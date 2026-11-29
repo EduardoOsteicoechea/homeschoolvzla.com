@@ -9,6 +9,7 @@ install -d -o deploy -g www-data -m 755 /var/www/homeschoolvzla.com/html
 install -d -o deploy -g www-data -m 750 /var/www/homeschoolvzla.com/media
 install -d -o deploy -g www-data -m 750 /var/www/homeschoolvzla.com/media/public
 install -d -o deploy -g deploy -m 755 /opt/apps/homeschoolvzla/releases
+chown deploy:deploy /opt/apps/homeschoolvzla
 if [ -d /var/www/eduardoos.com/media/eoschool ]; then
   mkdir -p /var/www/homeschoolvzla.com/media/eoschool
   cp -a /var/www/eduardoos.com/media/eoschool/. /var/www/homeschoolvzla.com/media/eoschool/
