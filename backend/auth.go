@@ -1,0 +1,309 @@
+package main
+
+import (
+	"context"
+	"crypto/rand"
+	"crypto/sha256"
+	"crypto/subtle"
+	"encoding/hex"
+	"net/http"
+	"strings"
+	"time"
+
+	"github.com/golang-jwt/jwt/v5"
+	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/mongo"
+	"golang.org/x/crypto/argon2"
+)
+
+const (
+	cookieAccess  = "__Host-access"
+	cookieRefresh = "__Host-refresh"
+	cookieCSRF    = "__Host-csrf"
+	accessTTL     = 15 * time.Minute
+	refreshTTL    = 30 * 24 * time.Hour
+)
+
+type userDoc struct {
+	ID           string `bson:"_id"`
+	Email        string `bson:"email"`
+	PasswordHash string `bson:"passwordHash"`
+	Role         string `bson:"role"`
+}
+
+type sessionDoc struct {
+	ID         string    `bson:"_id"`
+	UserID     string    `bson:"userId"`
+	FamilyID   string    `bson:"familyId"`
+	TokenHash  string    `bson:"tokenHash"`
+	Expires    time.Time `bson:"expires"`
+	ReplacedBy string    `bson:"replacedBy,omitempty"`
+	Revoked    bool      `bson:"revoked"`
+}
+
+func (a *App) users() *mongo.Collection    { return a.db.Collection("users") }
+func (a *App) sessions() *mongo.Collection { return a.db.Collection("auth_sessions") }
+
+func (a *App) ensureAdmin(ctx context.Context) error {
+	email := a.adminEmail
+	password := osGetenv("ADMIN_PASSWORD")
+	if email == "" || password == "" {
+		return nil
+	}
+	n, err := a.users().CountDocuments(ctx, bson.M{"email": email})
+	if err != nil || n > 0 {
+		return err
+	}
+	_, err = a.users().InsertOne(ctx, userDoc{
+		ID:           randomID(),
+		Email:        email,
+		PasswordHash: hashPassword(password),
+		Role:         "admin",
+	})
+	return err
+}
+
+func osGetenv(key string) string {
+	return strings.TrimSpace(getenv(key, ""))
+}
+
+func hashPassword(password string) string {
+	salt := make([]byte, 16)
+	_, _ = rand.Read(salt)
+	sum := argon2.IDKey([]byte(password), salt, 1, 64*1024, 4, 32)
+	return hex.EncodeToString(salt) + ":" + hex.EncodeToString(sum)
+}
+
+func checkPassword(password, stored string) bool {
+	saltHex, sumHex, ok := strings.Cut(stored, ":")
+	if !ok {
+		return false
+	}
+	salt, err1 := hex.DecodeString(saltHex)
+	want, err2 := hex.DecodeString(sumHex)
+	if err1 != nil || err2 != nil {
+		return false
+	}
+	got := argon2.IDKey([]byte(password), salt, 1, 64*1024, 4, 32)
+	return subtle.ConstantTimeCompare(got, want) == 1
+}
+
+func randomID() string {
+	buf := make([]byte, 16)
+	_, _ = rand.Read(buf)
+	return hex.EncodeToString(buf)
+}
+
+func tokenHash(token string) string {
+	sum := sha256.Sum256([]byte(token))
+	return hex.EncodeToString(sum[:])
+}
+
+func (a *App) setCookie(w http.ResponseWriter, name, value string, ttl time.Duration) {
+	http.SetCookie(w, &http.Cookie{
+		Name:     name,
+		Value:    value,
+		Path:     "/",
+		MaxAge:   int(ttl.Seconds()),
+		HttpOnly: true,
+		Secure:   true,
+		SameSite: http.SameSiteLaxMode,
+	})
+}
+
+func (a *App) clearCookie(w http.ResponseWriter, name string) {
+	http.SetCookie(w, &http.Cookie{Name: name, Value: "", Path: "/", MaxAge: -1, HttpOnly: true, Secure: true, SameSite: http.SameSiteLaxMode})
+}
+
+func (a *App) csrfHandler(w http.ResponseWriter, r *http.Request) {
+	id := ""
+	if c, err := r.Cookie(cookieCSRF); err == nil {
+		id = c.Value
+	}
+	if id == "" || a.csrf[id] == "" {
+		id = randomID()
+		a.csrf[id] = randomID()
+		a.setCookie(w, cookieCSRF, id, 12*time.Hour)
+	}
+	writeJSON(w, r, http.StatusOK, map[string]string{"csrf": a.csrf[id]})
+}
+
+func (a *App) csrfOK(r *http.Request) bool {
+	c, err := r.Cookie(cookieCSRF)
+	if err != nil {
+		return false
+	}
+	want := a.csrf[c.Value]
+	got := r.Header.Get("X-CSRF-Token")
+	return want != "" && subtle.ConstantTimeCompare([]byte(want), []byte(got)) == 1
+}
+
+func (a *App) issue(w http.ResponseWriter, ctx context.Context, user userDoc, family string) error {
+	if family == "" {
+		family = randomID()
+	}
+	refresh := randomID() + randomID()
+	sid := randomID()
+	_, err := a.sessions().InsertOne(ctx, sessionDoc{
+		ID:        sid,
+		UserID:    user.ID,
+		FamilyID:  family,
+		TokenHash: tokenHash(refresh),
+		Expires:   time.Now().Add(refreshTTL),
+	})
+	if err != nil {
+		return err
+	}
+	access, err := a.sign(user, sid)
+	if err != nil {
+		return err
+	}
+	a.setCookie(w, cookieAccess, access, accessTTL)
+	a.setCookie(w, cookieRefresh, refresh, refreshTTL)
+	return nil
+}
+
+func (a *App) sign(user userDoc, sid string) (string, error) {
+	now := time.Now()
+	claims := jwt.MapClaims{
+		"iss":  a.issuer,
+		"aud":  a.issuer,
+		"sub":  user.ID,
+		"role": user.Role,
+		"sid":  sid,
+		"iat":  now.Unix(),
+		"exp":  now.Add(accessTTL).Unix(),
+	}
+	return jwt.NewWithClaims(jwt.SigningMethodHS256, claims).SignedString(a.jwtSecret)
+}
+
+func (a *App) currentUser(r *http.Request) (userDoc, bool) {
+	c, err := r.Cookie(cookieAccess)
+	if err != nil {
+		return userDoc{}, false
+	}
+	token, err := jwt.Parse(c.Value, func(t *jwt.Token) (any, error) {
+		return a.jwtSecret, nil
+	}, jwt.WithValidMethods([]string{"HS256"}), jwt.WithIssuer(a.issuer), jwt.WithAudience(a.issuer))
+	if err != nil || !token.Valid {
+		return userDoc{}, false
+	}
+	claims, _ := token.Claims.(jwt.MapClaims)
+	var user userDoc
+	err = a.users().FindOne(r.Context(), bson.M{"_id": claims["sub"]}).Decode(&user)
+	return user, err == nil
+}
+
+func (a *App) login(w http.ResponseWriter, r *http.Request) {
+	if !a.csrfOK(r) {
+		writeErr(w, r, http.StatusForbidden, "forbidden", "Refresh the page and try again.")
+		return
+	}
+	var body struct {
+		Email    string `json:"email"`
+		Password string `json:"password"`
+	}
+	if readJSON(r, &body) != nil {
+		writeErr(w, r, http.StatusBadRequest, "invalid_request", "Check the form and try again.")
+		return
+	}
+	var user userDoc
+	err := a.users().FindOne(r.Context(), bson.M{"email": strings.ToLower(strings.TrimSpace(body.Email))}).Decode(&user)
+	if err != nil || !checkPassword(body.Password, user.PasswordHash) {
+		writeErr(w, r, http.StatusUnauthorized, "invalid_credentials", "Check the form and try again.")
+		return
+	}
+	if err = a.issue(w, r.Context(), user, ""); err != nil {
+		writeErr(w, r, http.StatusInternalServerError, "internal_error", "The service is unavailable.")
+		return
+	}
+	writeJSON(w, r, http.StatusOK, map[string]string{"email": user.Email, "role": user.Role})
+}
+
+func (a *App) logout(w http.ResponseWriter, r *http.Request) {
+	if !a.csrfOK(r) {
+		writeErr(w, r, http.StatusForbidden, "forbidden", "Refresh the page and try again.")
+		return
+	}
+	if c, err := r.Cookie(cookieRefresh); err == nil {
+		_, _ = a.sessions().UpdateOne(r.Context(), bson.M{"tokenHash": tokenHash(c.Value)}, bson.M{"$set": bson.M{"revoked": true}})
+	}
+	a.clearCookie(w, cookieAccess)
+	a.clearCookie(w, cookieRefresh)
+	writeJSON(w, r, http.StatusOK, map[string]bool{"ok": true})
+}
+
+func (a *App) refresh(w http.ResponseWriter, r *http.Request) {
+	if !a.csrfOK(r) {
+		writeErr(w, r, http.StatusForbidden, "forbidden", "Refresh the page and try again.")
+		return
+	}
+	c, err := r.Cookie(cookieRefresh)
+	if err != nil {
+		writeErr(w, r, http.StatusUnauthorized, "unauthorized", "Sign in again.")
+		return
+	}
+	var session sessionDoc
+	err = a.sessions().FindOne(r.Context(), bson.M{"tokenHash": tokenHash(c.Value)}).Decode(&session)
+	if err != nil || session.Revoked || session.Expires.Before(time.Now()) {
+		writeErr(w, r, http.StatusUnauthorized, "unauthorized", "Sign in again.")
+		return
+	}
+	if session.ReplacedBy != "" {
+		_, _ = a.sessions().UpdateMany(r.Context(), bson.M{"familyId": session.FamilyID}, bson.M{"$set": bson.M{"revoked": true}})
+		writeErr(w, r, http.StatusUnauthorized, "unauthorized", "Sign in again.")
+		return
+	}
+	var user userDoc
+	if a.users().FindOne(r.Context(), bson.M{"_id": session.UserID}).Decode(&user) != nil {
+		writeErr(w, r, http.StatusUnauthorized, "unauthorized", "Sign in again.")
+		return
+	}
+	next := randomID()
+	_, _ = a.sessions().UpdateOne(r.Context(), bson.M{"_id": session.ID}, bson.M{"$set": bson.M{"replacedBy": next}})
+	if err = a.issue(w, r.Context(), user, session.FamilyID); err != nil {
+		writeErr(w, r, http.StatusInternalServerError, "internal_error", "The service is unavailable.")
+		return
+	}
+	writeJSON(w, r, http.StatusOK, map[string]bool{"ok": true})
+}
+
+func (a *App) me(w http.ResponseWriter, r *http.Request) {
+	user, ok := a.currentUser(r)
+	if !ok {
+		writeErr(w, r, http.StatusUnauthorized, "unauthorized", "Sign in again.")
+		return
+	}
+	writeJSON(w, r, http.StatusOK, map[string]string{"id": user.ID, "email": user.Email, "role": user.Role})
+}
+
+func (a *App) register(w http.ResponseWriter, r *http.Request) {
+	if !a.csrfOK(r) {
+		writeErr(w, r, http.StatusForbidden, "forbidden", "Refresh the page and try again.")
+		return
+	}
+	user, ok := a.currentUser(r)
+	if !ok || user.Role != "admin" {
+		writeErr(w, r, http.StatusForbidden, "forbidden", "Only an admin can register a user.")
+		return
+	}
+	var body struct {
+		Email    string `json:"email"`
+		Password string `json:"password"`
+	}
+	if readJSON(r, &body) != nil || len(body.Password) < 8 || len(body.Password) > 128 || !strings.Contains(body.Email, "@") {
+		writeErr(w, r, http.StatusBadRequest, "invalid_request", "Check the form and try again.")
+		return
+	}
+	email := strings.ToLower(strings.TrimSpace(body.Email))
+	_, err := a.users().InsertOne(r.Context(), userDoc{ID: randomID(), Email: email, PasswordHash: hashPassword(body.Password), Role: "tutor"})
+	if mongo.IsDuplicateKeyError(err) {
+		writeErr(w, r, http.StatusConflict, "conflict", "Check the form and try again.")
+		return
+	}
+	if err != nil {
+		writeErr(w, r, http.StatusInternalServerError, "internal_error", "The service is unavailable.")
+		return
+	}
+	writeJSON(w, r, http.StatusCreated, map[string]string{"email": email, "role": "tutor"})
+}

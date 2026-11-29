@@ -1,0 +1,18 @@
+[Unit]
+Description=homeschoolvzla.com API
+After=network.target
+
+[Service]
+Type=simple
+User=deploy
+WorkingDirectory=/opt/apps/homeschoolvzla/current
+EnvironmentFile=/etc/homeschoolvzla-api.env
+ExecStart=/opt/apps/homeschoolvzla/current/api
+UMask=0027
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

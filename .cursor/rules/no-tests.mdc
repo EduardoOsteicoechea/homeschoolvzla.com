@@ -1,0 +1,8 @@
+---
+description: This repo does not contain tests
+alwaysApply: true
+---
+
+# No tests
+
+This repository ships raw code only. Do not add `*_test.go`, `*.test.js`, test runners, or a test step in GitHub Actions.

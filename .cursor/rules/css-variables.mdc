@@ -1,0 +1,14 @@
+---
+description: Closed list of CSS variables for homeschoolvzla.com
+alwaysApply: true
+---
+
+# CSS variables
+
+`frontend/css/site.css` is the only stylesheet. `:root` is the only place custom properties are declared.
+
+Allowed: `--color-bg`, `--color-surface`, `--color-text`, `--color-muted`, `--color-border`, `--color-accent`, `--color-link`, `--color-ok`, `--color-err`, `--color-button-bg`, `--color-button-fg`, `--font-family`, `--font-size-xs`, `--font-size-sm`, `--font-size-md`, `--font-size-lg`, `--space-padding`, `--rail-gap`, `--main-inline`, `--border-width`, `--border-radius`, `--button-size`, `--icon-size`, `--control-height`, `--control-padding-block`, `--control-padding-inline`, `--textarea-min-height`, `--mobile-header-height`, `--content-basis`, `--modal-width`, `--z-modal`, `--activity-thumb`.
+
+The index grid may set `--idx-sem`, `--idx-bib`, `--idx-ide`, `--idx-len`, `--idx-mat`, `--idx-cie`, and `--idx-grid` from those values. Do not add another variable, another stylesheet, or a per-page override.
+
+Item rows, inputs, and form buttons use `--control-height`. Square buttons use `--button-size`. Icons use `--icon-size`. Item padding is `--space-padding`. Gaps are `--rail-gap`. Item titles are `--font-size-sm`. Item meta is `--font-size-xs`. Typed text is `--font-size-md`.

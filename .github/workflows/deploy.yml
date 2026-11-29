@@ -1,0 +1,128 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scope:
+    runs-on: ubuntu-latest
+    outputs:
+      frontend: ${{ steps.resolve.outputs.frontend }}
+      backend: ${{ steps.resolve.outputs.backend }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: resolve
+        run: |
+          set -euo pipefail
+          frontend=false
+          backend=false
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            frontend=true
+            backend=true
+          else
+            BEFORE="${{ github.event.before }}"
+            AFTER="${{ github.sha }}"
+            if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+              frontend=true
+              backend=true
+            else
+              CHANGED="$(git diff --name-only "$BEFORE" "$AFTER" || true)"
+              while IFS= read -r f; do
+                [ -z "$f" ] && continue
+                case "$f" in
+                  frontend/*) frontend=true ;;
+                  backend/*) backend=true ;;
+                esac
+              done <<< "$CHANGED"
+            fi
+          fi
+          echo "frontend=$frontend" >> "$GITHUB_OUTPUT"
+          echo "backend=$backend" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: scope
+    if: needs.scope.outputs.frontend == 'true' || needs.scope.outputs.backend == 'true'
+    runs-on: ubuntu-latest
+    env:
+      SITE: homeschoolvzla.com
+      APP: homeschoolvzla
+      SERVICE: homeschoolvzla-api.service
+      API_PORT: "8088"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure SSH
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.ssh"
+          chmod 700 "$HOME/.ssh"
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          home = Path.home() / ".ssh"
+          key = os.environ["VPS_SSH_KEY"].replace("\r\n", "\n").replace("\r", "\n")
+          if "BEGIN" not in key and "\\n" in key:
+              key = key.replace("\\n", "\n")
+          key = key.strip() + "\n"
+          path = home / "deploy_key"
+          path.write_text(key)
+          path.chmod(0o600)
+          hosts = os.environ["VPS_KNOWN_HOSTS"].replace("\r\n", "\n").replace("\r", "\n").strip() + "\n"
+          known = home / "known_hosts"
+          known.write_text(hosts)
+          known.chmod(0o644)
+          PY
+          echo "SSH_KEY_PATH=$HOME/.ssh/deploy_key" >> "$GITHUB_ENV"
+          echo "SSH_KNOWN_HOSTS_PATH=$HOME/.ssh/known_hosts" >> "$GITHUB_ENV"
+
+      - name: Upload frontend
+        if: needs.scope.outputs.frontend == 'true'
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+        run: |
+          set -euo pipefail
+          PORT="${VPS_PORT:-22}"
+          RSH="ssh -i ${SSH_KEY_PATH} -p ${PORT} -o IdentitiesOnly=yes -o BatchMode=yes -o PreferredAuthentications=publickey -o UserKnownHostsFile=${SSH_KNOWN_HOSTS_PATH} -o StrictHostKeyChecking=yes"
+          rsync -az --delete -e "${RSH}" frontend/ "${VPS_USER}@${VPS_HOST}:/var/www/${SITE}/html/"
+
+      - name: Compile API
+        if: needs.scope.outputs.backend == 'true'
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.26"
+          cache: false
+
+      - name: Build Linux API
+        if: needs.scope.outputs.backend == 'true'
+        working-directory: backend
+        run: CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o api .
+
+      - name: Upload API and restart
+        if: needs.scope.outputs.backend == 'true'
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+        run: |
+          set -euo pipefail
+          PORT="${VPS_PORT:-22}"
+          RSH="ssh -i ${SSH_KEY_PATH} -p ${PORT} -o IdentitiesOnly=yes -o BatchMode=yes -o PreferredAuthentications=publickey -o UserKnownHostsFile=${SSH_KNOWN_HOSTS_PATH} -o StrictHostKeyChecking=yes"
+          SHA="${GITHUB_SHA}"
+          RELEASE="/opt/apps/${APP}/releases/${SHA}"
+          ${RSH} "${VPS_USER}@${VPS_HOST}" "mkdir -p '${RELEASE}'"
+          rsync -az -e "${RSH}" backend/api "${VPS_USER}@${VPS_HOST}:${RELEASE}/api"
+          ${RSH} "${VPS_USER}@${VPS_HOST}" "chmod +x '${RELEASE}/api' && ln -sfn '${RELEASE}' '/opt/apps/${APP}/current.tmp' && mv -Tf '/opt/apps/${APP}/current.tmp' '/opt/apps/${APP}/current'"
+          ${RSH} "${VPS_USER}@${VPS_HOST}" "sudo systemctl restart '${SERVICE}'"
+          ${RSH} "${VPS_USER}@${VPS_HOST}" "curl --fail --silent http://127.0.0.1:${API_PORT}/health"

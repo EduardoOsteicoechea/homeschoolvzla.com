@@ -1,0 +1,4 @@
+.env
+backend/api
+backend/api.exe
+*.exe

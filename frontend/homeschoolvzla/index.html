@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Homeschool Venezuela</title>
+  <meta name="description" content="Landing de Homeschool Venezuela.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://homeschoolvzla.com/homeschoolvzla">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;650&amp;family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0">
+  <link rel="stylesheet" href="/css/site.css">
+</head>
+<body data-page="landing">
+<header class="site-header">
+  <a href="/homeschoolvzla">Homeschool</a>
+  <a href="/homeschoolvzla/app" data-app-link hidden>App</a>
+  <button type="button" data-logout hidden>Salir</button>
+</header>
+<main>
+<h1 class="product-dash__card-title">Homeschool Venezuela</h1>
+<p class="lede">El currículo y el seguimiento de los niños viven en la app.</p>
+<form class="form-stack" data-login>
+  <input name="email" type="email" autocomplete="username" required aria-label="Correo">
+  <input name="password" type="password" autocomplete="current-password" required aria-label="Contraseña">
+  <button type="submit">Entrar</button>
+</form>
+<p class="status" data-login-status></p>
+</main>
+<div class="error-modal" data-error-modal hidden>
+  <div class="error-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="error-title">
+    <h2 id="error-title">Error</h2>
+    <p data-error-message></p>
+    <button type="button" data-error-close>Cerrar</button>
+  </div>
+</div>
+<script src="/js/app.js"></script>
+
+</body>
+</html>
