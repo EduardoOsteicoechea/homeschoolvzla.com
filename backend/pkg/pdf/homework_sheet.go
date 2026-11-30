@@ -4,6 +4,7 @@ import (
 	_ "embed"
 	"fmt"
 	"strings"
+	"time"
 )
 
 // Homework sheet: US Letter landscape. The printed task sits on both halves.
@@ -18,6 +19,8 @@ const (
 	homeworkLineHmm      = 4.55
 	homeworkFontPt       = 9.0
 	homeworkBodyTopMm    = 24.0
+	// 0.25 cm between the column border and the text or the writing rules.
+	homeworkPadMm = 2.5
 )
 
 //go:embed classsrc/d41/biblia.txt
@@ -205,11 +208,36 @@ func HomeworkSectionSVGs(planDay int, section string) ([]string, bool) {
 	if text == "" {
 		return nil, false
 	}
-	pages, err := renderHomeworkSVG(text)
+	pages, err := renderHomeworkSVG(text, homeworkHeadFor(planDay, section))
 	if err != nil || len(pages) == 0 {
 		return nil, false
 	}
 	return pages, true
+}
+
+type homeworkHead struct {
+	subject string
+	week    int
+	day     int
+	date    string
+}
+
+func homeworkHeadFor(planDay int, section string) homeworkHead {
+	names := map[string]string{
+		"bib": "Biblia",
+		"len": "Lenguaje",
+		"ide": "Identidad",
+		"cie": "Ciencias",
+		"mat": "Matemática",
+		"ia":  "IA",
+	}
+	day := time.Date(2026, 11, 30, 0, 0, 0, 0, time.UTC).AddDate(0, 0, planDay-41)
+	return homeworkHead{
+		subject: names[section],
+		week:    (planDay + 4) / 5,
+		day:     planDay,
+		date:    day.Format("2006-01-02"),
+	}
 }
 
 type homeworkLayout struct {
@@ -222,11 +250,13 @@ type homeworkLayout struct {
 	rightY  float64
 	bold    bool
 	fontPt  float64
+	head    homeworkHead
+	page    int
 }
 
-func renderHomeworkSVG(src string) ([]string, error) {
+func renderHomeworkSVG(src string, head homeworkHead) ([]string, error) {
 	lines := strings.Split(strings.ReplaceAll(src, "\r\n", "\n"), "\n")
-	lay := &homeworkLayout{}
+	lay := &homeworkLayout{head: head}
 	lay.setFont(false, homeworkFontPt)
 	lay.newSheet()
 	colW, maxY, leftX, rightX := homeworkGeom()
@@ -298,7 +328,9 @@ func (l *homeworkLayout) newSheet() {
 	l.side = "left"
 	l.leftY = homeworkBodyTopMm
 	l.rightY = homeworkBodyTopMm
+	l.page++
 	l.openSVG()
+	l.drawPageHeader()
 }
 
 func (l *homeworkLayout) openSVG() {
@@ -337,25 +369,28 @@ func (l *homeworkLayout) gap(amount float64) {
 	}
 }
 
-func (l *homeworkLayout) drawBanner(title, subtitle string) {
-	l.setFont(true, 14)
-	l.drawText(HomeworkMarginMm, HomeworkMarginMm, title)
-	l.setFont(false, homeworkFontPt)
-	if subtitle != "" {
-		l.drawText(HomeworkMarginMm, HomeworkMarginMm+6.5, subtitle)
+func (l *homeworkLayout) drawPageHeader() {
+	if l.head.subject == "" {
+		return
 	}
-	y := HomeworkMarginMm + 12
-	fmt.Fprintf(&l.cur, `<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke="#111111" stroke-width="0.3"/>`,
-		HomeworkMarginMm, y, HomeworkPageWidthMm-HomeworkMarginMm, y)
+	text := fmt.Sprintf("%s . S%d . D%d . %s . p%d", l.head.subject, l.head.week, l.head.day, l.head.date, l.page)
+	_, _, leftX, rightX := homeworkGeom()
+	l.setFont(true, homeworkFontPt)
+	y := HomeworkMarginMm + homeworkPadMm
+	l.drawText(leftX+homeworkPadMm, y, text)
+	l.drawText(rightX+homeworkPadMm, y, text)
+	l.setFont(false, homeworkFontPt)
+}
+
+func (l *homeworkLayout) drawBanner(_, _ string) {
 	l.leftY = homeworkBodyTopMm
 	l.rightY = homeworkBodyTopMm
 	l.side = "left"
-	l.drew = true
 	l.setFont(false, homeworkFontPt)
 }
 
 func (l *homeworkLayout) writeLine(text string, colW, maxY, leftX, rightX float64) {
-	for _, sub := range wrapClassLine(l.face(), l.fontPt, text, colW-1) {
+	for _, sub := range wrapClassLine(l.face(), l.fontPt, text, colW-2*homeworkPadMm) {
 		l.placeLine(sub, colW, maxY, leftX, rightX)
 	}
 }
@@ -386,11 +421,11 @@ func (l *homeworkLayout) paintLine(x, y, colW float64, text string) {
 	l.drew = true
 	if isUnderscoreLine(strings.TrimSpace(text)) {
 		ruleY := y + homeworkLineHmm*0.72
-		fmt.Fprintf(&l.cur, `<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke="#111111" stroke-width="0.25"/>`,
-			x+1, ruleY, x+colW-1, ruleY)
+		fmt.Fprintf(&l.cur, `<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke="#dddddd" stroke-width="0.25"/>`,
+			x+homeworkPadMm, ruleY, x+colW-homeworkPadMm, ruleY)
 		return
 	}
-	l.drawText(x+1, y, text)
+	l.drawText(x+homeworkPadMm, y, text)
 }
 
 func (l *homeworkLayout) drawText(x, yTop float64, text string) {
