@@ -597,28 +597,36 @@ function flushMoves() {
 
 function paintLivePath() {
   const draft = state.draft;
-  if (!draft || state.tool !== "draw") return;
+  if (!draft || state.tool !== "draw" || !draft.points.length) return;
   const extra = draft.predicted || [];
   const points = extra.length ? draft.points.concat(extra) : draft.points;
-  if (!points.length) return;
+  const tip = points[0];
+  const shown = points.length === 1 ? [tip, { x: tip.x + 0.02, y: tip.y }] : points;
   ensureInkGroups();
-  if (!livePath) {
-    livePath = document.createElementNS(SVG_NS, "path");
-    livePath.setAttribute("fill", "none");
-    livePath.setAttribute("stroke-linecap", "round");
-    livePath.setAttribute("stroke-linejoin", "round");
-    inkLive.append(livePath);
-  }
-  livePath.setAttribute("stroke", draft.color || "#111111");
-  livePath.setAttribute("stroke-width", String(draft.width));
-  livePath.setAttribute("stroke-opacity", String(draft.opacity ?? 1));
-  if (points.length === 1) {
-    const x = points[0].x.toFixed(2);
-    const y = points[0].y.toFixed(2);
-    livePath.setAttribute("d", `M ${x} ${y} L ${x} ${y}`);
+  const shapes = brushShapes({
+    points: shown,
+    width: draft.width,
+    color: draft.color,
+    opacity: draft.opacity,
+    brush: draft.brush,
+  });
+  const nodes = inkLive.childNodes;
+  if (nodes.length !== shapes.length) {
+    const frag = document.createDocumentFragment();
+    for (const shape of shapes) frag.append(shapeNode(shape));
+    inkLive.replaceChildren(frag);
     return;
   }
-  livePath.setAttribute("d", pathFromPoints(points));
+  for (let i = 0; i < shapes.length; i += 1) {
+    const node = nodes[i];
+    const shape = shapes[i];
+    node.setAttribute("d", shape.d);
+    node.setAttribute("fill", shape.fill);
+    node.setAttribute("stroke", shape.stroke);
+    node.setAttribute("fill-opacity", String(shape.fill === "none" ? 1 : shape.opacity));
+    node.setAttribute("stroke-opacity", String(shape.stroke === "none" ? 1 : shape.opacity));
+    node.setAttribute("stroke-width", String(shape.width || 0));
+  }
 }
 
 function paintFrame() {
@@ -1391,6 +1399,7 @@ function onPointerDown(event) {
       const last = current.points[current.points.length - 1];
       if (!last) return;
       current.points.push({ x: last.x, y: last.y });
+      scheduleLive();
     }, 80);
   }
   state.draft = {
