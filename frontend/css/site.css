@@ -3158,6 +3158,7 @@ body[data-page="entrar"] .form-stack button:disabled {
     gap: var(--rail-gap);
     flex: 1;
     min-width: 0;
+    padding-left: 1rem;
     font-size: 1rem;
   }
 
@@ -3184,6 +3185,7 @@ body[data-page="entrar"] .form-stack button:disabled {
     height: 100vh;
     max-height: 100vh;
     overflow-y: auto;
+    padding-left: 0.5rem;
     padding-right: var(--rail-gap);
   }
 
@@ -3243,6 +3245,10 @@ body[data-page="entrar"] .form-stack button:disabled {
     padding-left: var(--space-padding);
   }
 
+  .standards-tree__leaf {
+    margin-bottom: 1rem;
+  }
+
   .standards-main {
     display: flex;
     flex-direction: column;
@@ -3267,6 +3273,10 @@ body[data-page="entrar"] .form-stack button:disabled {
     padding: 0;
     font-size: 1.5rem;
     font-weight: 650;
+  }
+
+  .standards-unit > .standards-row:last-child {
+    margin-bottom: 2rem;
   }
 
   .standards-row {
