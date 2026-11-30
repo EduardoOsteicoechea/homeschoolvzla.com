@@ -276,6 +276,14 @@ let stage;
 let fit;
 let bg;
 let ink;
+let inkCommitted;
+let inkLive;
+let livePath;
+let liveFrame = 0;
+let pendingMoves = [];
+let inkRect = null;
+let saveQueued = false;
+let saveJob = null;
 let rail;
 let modal;
 let modalBody;
@@ -330,7 +338,7 @@ function armPen(event) {
     state.drawPointer = null;
     state.drawKind = "";
     stopSpray();
-    paintInk();
+    clearLive();
   }
 }
 
@@ -356,7 +364,7 @@ function bindSheetGestures() {
     if (state.fingers.size >= 2) {
       state.pinch = { dist: fingerDistance(), zoom: state.userZoom };
       state.draft = null;
-      paintInk();
+      clearLive();
       return;
     }
     if (state.tool === "pan") {
@@ -453,29 +461,168 @@ function paintBackground() {
   }
 }
 
+function ensureInkGroups() {
+  if (!ink) return;
+  if (inkCommitted && inkLive && ink.contains(inkCommitted) && ink.contains(inkLive)) return;
+  inkCommitted = document.createElementNS(SVG_NS, "g");
+  for (const id of HOMEWORK_LAYER_IDS) {
+    const layer = document.createElementNS(SVG_NS, "g");
+    layer.setAttribute("data-layer", id);
+    inkCommitted.append(layer);
+  }
+  inkLive = document.createElementNS(SVG_NS, "g");
+  ink.replaceChildren(inkCommitted, inkLive);
+  livePath = null;
+}
+
+function layerGroup(id) {
+  return inkCommitted?.querySelector(`[data-layer="${id}"]`);
+}
+
+function shapeNode(shape) {
+  const node = document.createElementNS(SVG_NS, "path");
+  node.setAttribute("d", shape.d);
+  node.setAttribute("fill", shape.fill);
+  node.setAttribute("stroke", shape.stroke);
+  node.setAttribute("fill-opacity", String(shape.fill === "none" ? 1 : shape.opacity));
+  node.setAttribute("stroke-opacity", String(shape.stroke === "none" ? 1 : shape.opacity));
+  node.setAttribute("stroke-width", String(shape.width || 0));
+  node.setAttribute("stroke-linecap", "round");
+  node.setAttribute("stroke-linejoin", "round");
+  return node;
+}
+
 function paintInk() {
+  ensureInkGroups();
+  clearLive();
+  if (!inkCommitted) return;
   if (state.reviewOn) {
-    ink.replaceChildren();
+    for (const id of HOMEWORK_LAYER_IDS) layerGroup(id)?.replaceChildren();
     return;
   }
-  const paths = HOMEWORK_LAYER_IDS.flatMap((id) => state.layers[id]);
-  if (state.draft && state.tool === "draw") paths.push(state.draft);
-  const nodes = [];
+  for (const id of HOMEWORK_LAYER_IDS) {
+    const nodes = [];
+    for (const path of state.layers[id] || []) {
+      for (const shape of brushShapes(path)) nodes.push(shapeNode(shape));
+    }
+    layerGroup(id)?.replaceChildren(...nodes);
+  }
+}
+
+function appendCommitted(paths) {
+  ensureInkGroups();
+  const frag = document.createDocumentFragment();
   for (const path of paths) {
-    for (const shape of brushShapes(path)) {
-      const node = document.createElementNS(SVG_NS, "path");
-      node.setAttribute("d", shape.d);
-      node.setAttribute("fill", shape.fill);
-      node.setAttribute("stroke", shape.stroke);
-      node.setAttribute("fill-opacity", String(shape.fill === "none" ? 1 : shape.opacity));
-      node.setAttribute("stroke-opacity", String(shape.stroke === "none" ? 1 : shape.opacity));
-      node.setAttribute("stroke-width", String(shape.width || 0));
-      node.setAttribute("stroke-linecap", "round");
-      node.setAttribute("stroke-linejoin", "round");
-      nodes.push(node);
+    for (const shape of brushShapes(path)) frag.append(shapeNode(shape));
+  }
+  layerGroup(state.layerId)?.append(frag);
+}
+
+function clearLive() {
+  if (liveFrame) {
+    window.cancelAnimationFrame(liveFrame);
+    liveFrame = 0;
+  }
+  pendingMoves = [];
+  livePath = null;
+  inkLive?.replaceChildren();
+}
+
+function scheduleLive() {
+  if (liveFrame) return;
+  liveFrame = window.requestAnimationFrame(paintFrame);
+}
+
+function readInkRect() {
+  inkRect = ink.getBoundingClientRect();
+}
+
+function pointFromClient(clientX, clientY) {
+  if (!inkRect || !inkRect.width || !inkRect.height) return null;
+  return {
+    x: ((clientX - inkRect.left) / inkRect.width) * HOMEWORK_PAGE_W,
+    y: ((clientY - inkRect.top) / inkRect.height) * HOMEWORK_PAGE_H,
+  };
+}
+
+function copyClients(list) {
+  const out = [];
+  for (const sample of list) {
+    if (Number.isFinite(sample.clientX) && Number.isFinite(sample.clientY)) {
+      out.push({ clientX: sample.clientX, clientY: sample.clientY });
     }
   }
-  ink.replaceChildren(...nodes);
+  return out;
+}
+
+function coalescedClients(event) {
+  if (typeof event.getCoalescedEvents === "function") {
+    const list = event.getCoalescedEvents();
+    if (list && list.length) return copyClients(list);
+  }
+  return copyClients([event]);
+}
+
+function predictedClients(event) {
+  if (typeof event.getPredictedEvents !== "function") return [];
+  const list = event.getPredictedEvents();
+  return list && list.length ? copyClients(list) : [];
+}
+
+function pushClientPoint(target, sample) {
+  const point = pointFromClient(sample.clientX, sample.clientY);
+  if (point) target.push(point);
+}
+
+function flushMoves() {
+  const draft = state.draft;
+  if (!draft) {
+    pendingMoves = [];
+    return;
+  }
+  readInkRect();
+  let predicted = [];
+  for (const batch of pendingMoves) {
+    for (const sample of batch.samples) pushClientPoint(draft.points, sample);
+    predicted = batch.predicted;
+  }
+  pendingMoves = [];
+  draft.predicted = [];
+  if (state.tool === "draw") {
+    for (const sample of predicted) pushClientPoint(draft.predicted, sample);
+  }
+}
+
+function paintLivePath() {
+  const draft = state.draft;
+  if (!draft || state.tool !== "draw") return;
+  const extra = draft.predicted || [];
+  const points = extra.length ? draft.points.concat(extra) : draft.points;
+  if (!points.length) return;
+  ensureInkGroups();
+  if (!livePath) {
+    livePath = document.createElementNS(SVG_NS, "path");
+    livePath.setAttribute("fill", "none");
+    livePath.setAttribute("stroke-linecap", "round");
+    livePath.setAttribute("stroke-linejoin", "round");
+    inkLive.append(livePath);
+  }
+  livePath.setAttribute("stroke", draft.color || "#111111");
+  livePath.setAttribute("stroke-width", String(draft.width));
+  livePath.setAttribute("stroke-opacity", String(draft.opacity ?? 1));
+  if (points.length === 1) {
+    const x = points[0].x.toFixed(2);
+    const y = points[0].y.toFixed(2);
+    livePath.setAttribute("d", `M ${x} ${y} L ${x} ${y}`);
+    return;
+  }
+  livePath.setAttribute("d", pathFromPoints(points));
+}
+
+function paintFrame() {
+  liveFrame = 0;
+  flushMoves();
+  paintLivePath();
 }
 
 function railButton(title, onClick, opts = {}) {
@@ -920,7 +1067,7 @@ function setTool(tool) {
   state.drawKind = "";
   state.panFrom = null;
   stopSpray();
-  paintInk();
+  clearLive();
   paintRail();
 }
 
@@ -962,8 +1109,7 @@ function writeLocalInk(day, sectionId, index, svg) {
   }
 }
 
-function rememberSheetInk(day, sectionId, index, layers) {
-  const svg = inkSvgFromLayers(layers);
+function rememberSheetInk(day, sectionId, index, svg) {
   const apply = (payload) => {
     if (!payload) return;
     const inks = Array.isArray(payload.inks) ? payload.inks : [];
@@ -1020,15 +1166,32 @@ function enqueuePut(day, sectionId, index, svg) {
   saveTails.set(key, next);
 }
 
+function flushSave() {
+  saveQueued = false;
+  const job = saveJob;
+  saveJob = null;
+  if (!job) return;
+  const svg = inkSvgFromLayers(job.layers);
+  writeLocalInk(job.day, job.sectionId, job.index, svg);
+  rememberSheetInk(job.day, job.sectionId, job.index, svg);
+  enqueuePut(job.day, job.sectionId, job.index, svg);
+}
+
 function scheduleSave(next, index) {
   if (!state.inkReady || locked() || !planDay || !section) return;
-  const svg = inkSvgFromLayers(next);
-  writeLocalInk(planDay, section, index, svg);
-  rememberSheetInk(planDay, section, index, next);
-  enqueuePut(planDay, section, index, svg);
+  saveJob = { layers: next, index, day: planDay, sectionId: section };
+  if (saveQueued) return;
+  saveQueued = true;
+  window.setTimeout(flushSave, 0);
+}
+
+function syncUndoButton() {
+  const button = rail?.querySelector('[aria-label="Deshacer"]');
+  if (button) button.disabled = locked() || state.undo.length === 0;
 }
 
 window.addEventListener("pagehide", () => {
+  flushSave();
   for (const body of saveBodies.values()) sendKeepalive("/eoschool/curriculum/homework", body);
 });
 
@@ -1036,17 +1199,7 @@ function remember(next) {
   state.undo = [...state.undo.slice(-30), cloneLayers(state.layers)];
   state.layers = next;
   scheduleSave(next, state.sheetIndex);
-  paintInk();
-  paintRail();
-}
-
-function mmFromEvent(event) {
-  const rect = ink.getBoundingClientRect();
-  if (!rect.width || !rect.height) return null;
-  return {
-    x: ((event.clientX - rect.left) / rect.width) * HOMEWORK_PAGE_W,
-    y: ((event.clientY - rect.top) / rect.height) * HOMEWORK_PAGE_H,
-  };
+  syncUndoButton();
 }
 
 function writingTool() {
@@ -1067,7 +1220,8 @@ function onPointerDown(event) {
     if (event.pointerType === "pen") state.penSeen = true;
     if (restingFinger(event) || state.drawPointer != null) return;
   } else if (state.fingers.size > 1) return;
-  const point = mmFromEvent(event);
+  readInkRect();
+  const point = pointFromClient(event.clientX, event.clientY);
   if (!point || !homeworkInkAllowed(point.x, point.y)) return;
   if (state.tool === "draw") {
     state.drawPointer = event.pointerId;
@@ -1080,8 +1234,8 @@ function onPointerDown(event) {
       const current = state.draft;
       if (!current || current.points.length > 280) return;
       const last = current.points[current.points.length - 1];
+      if (!last) return;
       current.points.push({ x: last.x, y: last.y });
-      paintInk();
     }, 80);
   }
   state.draft = {
@@ -1091,23 +1245,21 @@ function onPointerDown(event) {
     opacity: state.inkOpacity,
     brush: state.brush,
     points: [point],
+    predicted: [],
   };
-  paintInk();
+  scheduleLive();
 }
 
 function onPointerMove(event) {
   if (!writingTool()) {
     state.draft = null;
+    clearLive();
     return;
   }
   if (state.tool === "draw" && (restingFinger(event) || event.pointerId !== state.drawPointer)) return;
-  const current = state.draft;
-  if (!current) return;
-  const point = mmFromEvent(event);
-  if (!point) return;
-  current.points.push(point);
-  current.d = pathFromPoints(current.points);
-  paintInk();
+  if (!state.draft) return;
+  pendingMoves.push({ samples: coalescedClients(event), predicted: predictedClients(event) });
+  scheduleLive();
 }
 
 function onPointerUp(event) {
@@ -1115,35 +1267,43 @@ function onPointerUp(event) {
   state.drawPointer = null;
   state.drawKind = "";
   stopSpray();
+  if (liveFrame) {
+    window.cancelAnimationFrame(liveFrame);
+    liveFrame = 0;
+  }
+  if (Number.isFinite(event.clientX)) pendingMoves.push({ samples: [{ clientX: event.clientX, clientY: event.clientY }], predicted: [] });
+  flushMoves();
   const current = state.draft;
   state.draft = null;
-  if (!current || locked() || !writingTool()) {
-    paintInk();
-    return;
-  }
-  const next = cloneLayers(state.layers);
+  clearLive();
+  if (!current || locked() || !writingTool()) return;
   if (state.tool === "erase") {
+    const next = cloneLayers(state.layers);
+    const radius = ERASER_RADIUS * ERASER_RADIUS;
     next[state.layerId] = next[state.layerId].filter(
-      (path) => !path.points.some((point) => current.points.some((hit) => Math.hypot(point.x - hit.x, point.y - hit.y) <= ERASER_RADIUS)),
+      (path) => !path.points.some((point) => current.points.some((hit) => {
+        const dx = point.x - hit.x;
+        const dy = point.y - hit.y;
+        return dx * dx + dy * dy <= radius;
+      })),
     );
     remember(next);
+    paintInk();
     return;
   }
   const runs = clipStroke(current.points);
-  if (!runs.length) {
-    paintInk();
-    return;
-  }
-  for (const run of runs) {
-    next[state.layerId].push({
-      d: pathFromPoints(run),
-      width: current.width,
-      color: current.color || state.inkColor,
-      opacity: current.opacity ?? 1,
-      brush: current.brush || state.brush,
-      points: run,
-    });
-  }
+  if (!runs.length) return;
+  const added = runs.map((run) => ({
+    d: pathFromPoints(run),
+    width: current.width,
+    color: current.color || state.inkColor,
+    opacity: current.opacity ?? 1,
+    brush: current.brush || state.brush,
+    points: run,
+  }));
+  const next = cloneLayers(state.layers);
+  next[state.layerId].push(...added);
+  appendCommitted(added);
   remember(next);
 }
 
@@ -1169,7 +1329,7 @@ function showSheet(index) {
   const svg = pathCount(localSvg) > pathCount(serverSvg) ? localSvg : serverSvg;
   state.layers = svg ? layersFromInk(svg) : emptyHomeworkLayers();
   if (svg && svg !== serverSvg) {
-    rememberSheetInk(planDay, section, index, state.layers);
+    rememberSheetInk(planDay, section, index, svg);
     enqueuePut(planDay, section, index, svg);
   }
   if (svg) writeLocalInk(planDay, section, index, svg);
