@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"strings"
 	"time"
+
+	"github.com/EduardoOsteicoechea/homeschoolvzla.com/backend/pkg/arithsheet"
 )
 
 // Homework sheet: US Letter landscape. The printed task sits on both halves.
@@ -239,11 +241,45 @@ func HomeworkSectionSVGs(planDay int, section string) ([]string, bool) {
 	if text == "" {
 		return nil, false
 	}
-	pages, err := renderHomeworkSVG(text, homeworkHeadFor(planDay, section))
+	if section == "mat" {
+		if cut := strings.Index(text, "@@HOJA"); cut >= 0 {
+			text = strings.TrimSpace(text[:cut])
+		}
+	}
+	head := homeworkHeadFor(planDay, section)
+	pages, err := renderHomeworkSVG(text, head)
 	if err != nil || len(pages) == 0 {
 		return nil, false
 	}
+	if section == "mat" {
+		pages = append(pages, renderMathPracticeSVG(planDay, head, len(pages)+1))
+	}
 	return pages, true
+}
+
+func renderMathPracticeSVG(planDay int, head homeworkHead, page int) string {
+	var b strings.Builder
+	fmt.Fprintf(&b, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %.2f %.2f">`, HomeworkPageWidthMm, HomeworkPageHeightMm)
+	fmt.Fprintf(&b, `<rect width="%.2f" height="%.2f" fill="#ffffff"/>`, HomeworkPageWidthMm, HomeworkPageHeightMm)
+	headY, headH, bodyY, bodyH := homeworkFrames()
+	colW, _, leftX, rightX := homeworkGeom()
+	for _, x := range []float64{leftX, rightX} {
+		fmt.Fprintf(&b, `<rect x="%.2f" y="%.2f" width="%.2f" height="%.2f" fill="none" stroke="#111111" stroke-width="0.25"/>`,
+			x, headY, colW, headH)
+		fmt.Fprintf(&b, `<rect x="%.2f" y="%.2f" width="%.2f" height="%.2f" fill="none" stroke="#111111" stroke-width="0.25"/>`,
+			x, bodyY, colW, bodyH)
+	}
+	label := fmt.Sprintf("%s . S%d . D%d . %s . p%d", head.subject, head.week, head.day, head.date, page)
+	sizeMm := homeworkFontPt * 25.4 / 72.0
+	y := HomeworkMarginMm + homeworkPadMm + sizeMm*0.8
+	for _, x := range []float64{leftX, rightX} {
+		fmt.Fprintf(&b, `<text x="%.2f" y="%.2f" font-size="%.2f" font-weight="700" font-family="Raleway, Liberation Sans, sans-serif">%s</text>`,
+			x+homeworkPadMm, y, sizeMm, homeworkXML(label))
+	}
+	const pad = 1.2
+	b.WriteString(arithsheet.PracticeMarks(int64(20260000+planDay), leftX+pad, bodyY+pad, rightX+pad, colW-2*pad, bodyH-2*pad))
+	b.WriteString(`</svg>`)
+	return b.String()
 }
 
 type homeworkHead struct {
