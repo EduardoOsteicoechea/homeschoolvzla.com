@@ -130,6 +130,55 @@ button, input, select, textarea {
   cursor: default;
 }
 
+.site-rail [data-rail-hide] {
+  margin-top: auto;
+}
+
+.rail-exit {
+  position: fixed;
+  z-index: var(--z-modal);
+  top: var(--space-padding);
+  left: var(--space-padding);
+  display: flex;
+  align-items: center;
+  gap: var(--space-padding);
+}
+
+.rail-exit button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.rail-exit .material-symbols-outlined {
+  font-size: var(--icon-size);
+  line-height: 1;
+}
+
+.rail-exit [data-rail-restore] {
+  background: var(--color-err);
+  color: var(--color-bg);
+}
+
+html[data-rail="off"] .site-rail {
+  display: none;
+}
+
+html[data-rail="off"] main,
+html[data-rail="off"] .homework-task,
+html[data-rail="off"] .homework-task__modal {
+  margin-left: 0;
+  left: 0;
+}
+
 .site-menu {
   position: fixed;
   z-index: var(--z-modal);
@@ -4427,6 +4476,7 @@ body[data-page="actividades-editor"] main {
 @media print {
   .site-rail,
   .site-menu,
+  .rail-exit,
   .homework-task__rail,
   .homework-task__modal {
     display: none;

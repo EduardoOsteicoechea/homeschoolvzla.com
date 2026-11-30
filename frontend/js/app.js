@@ -104,7 +104,17 @@ function mountSiteChrome() {
   menuButton.append(icon);
   const tools = document.createElement("div");
   tools.dataset.siteRailTools = "";
-  rail.append(menuButton, tools);
+  const hideRailButton = document.createElement("button");
+  hideRailButton.type = "button";
+  hideRailButton.dataset.railHide = "";
+  hideRailButton.title = "Ocultar barra";
+  hideRailButton.setAttribute("aria-label", "Ocultar barra");
+  const hideIcon = document.createElement("span");
+  hideIcon.className = "material-symbols-outlined";
+  hideIcon.setAttribute("aria-hidden", "true");
+  hideIcon.textContent = "left_panel_close";
+  hideRailButton.append(hideIcon);
+  rail.append(menuButton, tools, hideRailButton);
 
   const modal = document.createElement("div");
   modal.className = "site-menu";
@@ -215,8 +225,54 @@ function mountSiteChrome() {
     if (event.key === "Escape" && !modal.hidden) setOpen(false);
   });
 
+  const railExit = document.createElement("div");
+  railExit.className = "rail-exit";
+  railExit.hidden = true;
+  const showRailButton = document.createElement("button");
+  showRailButton.type = "button";
+  showRailButton.dataset.railShow = "";
+  showRailButton.title = "Mostrar barra";
+  showRailButton.setAttribute("aria-label", "Mostrar barra");
+  const showIcon = document.createElement("span");
+  showIcon.className = "material-symbols-outlined";
+  showIcon.setAttribute("aria-hidden", "true");
+  showIcon.textContent = "left_panel_open";
+  showRailButton.append(showIcon);
+  const restoreButton = document.createElement("button");
+  restoreButton.type = "button";
+  restoreButton.dataset.railRestore = "";
+  restoreButton.title = "Salir";
+  restoreButton.setAttribute("aria-label", "Salir de pantalla completa y mostrar la barra");
+  const restoreIcon = document.createElement("span");
+  restoreIcon.className = "material-symbols-outlined";
+  restoreIcon.setAttribute("aria-hidden", "true");
+  restoreIcon.textContent = "close";
+  restoreButton.append(restoreIcon);
+  railExit.append(showRailButton, restoreButton);
+  const paintRailChrome = () => {
+    const hidden = document.documentElement.dataset.rail === "off";
+    const full = Boolean(document.fullscreenElement);
+    railExit.hidden = !hidden;
+    showRailButton.hidden = !hidden || full;
+  };
+  const showRail = () => {
+    delete document.documentElement.dataset.rail;
+    paintRailChrome();
+  };
+  hideRailButton.addEventListener("click", () => {
+    document.documentElement.dataset.rail = "off";
+    setOpen(false);
+    paintRailChrome();
+  });
+  showRailButton.addEventListener("click", showRail);
+  restoreButton.addEventListener("click", () => {
+    showRail();
+    if (document.fullscreenElement) void document.exitFullscreen();
+  });
+  document.addEventListener("fullscreenchange", paintRailChrome);
+
   document.body.prepend(rail);
-  document.body.append(modal);
+  document.body.append(modal, railExit);
 }
 
 function bindLogout() {

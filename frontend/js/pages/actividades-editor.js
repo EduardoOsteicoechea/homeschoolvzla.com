@@ -217,11 +217,35 @@ function fingerDistance() {
   return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
 }
 
+function armPen(event) {
+  if (event.pointerType !== "pen") return;
+  state.penSeen = true;
+  if (state.drawKind === "touch") {
+    state.draft = null;
+    state.drawPointer = null;
+    state.drawKind = "";
+    stopSpray();
+    paintInk();
+  }
+}
+
+function restingFinger(event) {
+  return state.tool === "draw" && state.penSeen && event.pointerType === "touch";
+}
+
 function bindSheetGestures() {
   const remember = (event) => {
     state.fingers.set(event.pointerId, { x: event.clientX, y: event.clientY });
   };
+  const blockFinger = (event) => {
+    armPen(event);
+    if (!restingFinger(event)) return false;
+    event.preventDefault();
+    event.stopPropagation();
+    return true;
+  };
   stage.addEventListener("pointerdown", (event) => {
+    if (blockFinger(event)) return;
     if (state.tool === "draw") return;
     remember(event);
     if (state.fingers.size >= 2) {
@@ -237,6 +261,7 @@ function bindSheetGestures() {
     }
   }, true);
   stage.addEventListener("pointermove", (event) => {
+    if (blockFinger(event)) return;
     if (!state.fingers.has(event.pointerId)) return;
     remember(event);
     if (state.fingers.size >= 2 && state.pinch?.dist) {
@@ -254,6 +279,7 @@ function bindSheetGestures() {
     }
   }, true);
   const release = (event) => {
+    if (blockFinger(event)) return;
     state.fingers.delete(event.pointerId);
     if (state.fingers.size < 2) state.pinch = null;
     if (!state.fingers.size) state.panFrom = null;
@@ -625,6 +651,7 @@ function setTool(tool) {
   state.tool = tool;
   state.draft = null;
   state.drawPointer = null;
+  state.drawKind = "";
   state.panFrom = null;
   stopSpray();
   paintInk();
@@ -724,11 +751,15 @@ function stopSpray() {
 function onPointerDown(event) {
   if (locked() || !writingTool()) return;
   if (state.tool === "draw") {
-    if (state.drawPointer != null) return;
+    if (event.pointerType === "pen") state.penSeen = true;
+    if (restingFinger(event) || state.drawPointer != null) return;
   } else if (state.fingers.size > 1) return;
   const point = mmFromEvent(event);
   if (!point || !homeworkInkAllowed(point.x, point.y)) return;
-  if (state.tool === "draw") state.drawPointer = event.pointerId;
+  if (state.tool === "draw") {
+    state.drawPointer = event.pointerId;
+    state.drawKind = event.pointerType;
+  }
   ink.setPointerCapture(event.pointerId);
   stopSpray();
   if (state.tool === "draw" && state.brush === "aspersor") {
@@ -756,7 +787,7 @@ function onPointerMove(event) {
     state.draft = null;
     return;
   }
-  if (state.tool === "draw" && event.pointerId !== state.drawPointer) return;
+  if (state.tool === "draw" && (restingFinger(event) || event.pointerId !== state.drawPointer)) return;
   const current = state.draft;
   if (!current) return;
   const point = mmFromEvent(event);
@@ -767,8 +798,9 @@ function onPointerMove(event) {
 }
 
 function onPointerUp(event) {
-  if (state.tool === "draw" && event.pointerId !== state.drawPointer) return;
+  if (state.tool === "draw" && (restingFinger(event) || event.pointerId !== state.drawPointer)) return;
   state.drawPointer = null;
+  state.drawKind = "";
   stopSpray();
   const current = state.draft;
   state.draft = null;
