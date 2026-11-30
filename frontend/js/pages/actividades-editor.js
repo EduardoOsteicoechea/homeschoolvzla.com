@@ -279,6 +279,7 @@ let inkRect = null;
 let saveQueued = false;
 let saveJob = null;
 let rail;
+let inkRail;
 let modal;
 let modalBody;
 let modalTitle;
@@ -309,6 +310,10 @@ function build() {
   fit.append(sheetBox);
   stage.append(fit);
   rail = document.querySelector("[data-site-rail-tools]");
+  if (!inkRail) {
+    inkRail = el("aside", { class: "homework-ink-rail", "aria-label": "Dibujo" });
+    document.body.append(inkRail);
+  }
   clock = el("p", { class: "homework-task__time", hidden: "" });
   clockMark = el("span", {});
   clock.append(clockMark);
@@ -1213,7 +1218,31 @@ async function startAttempt(n, closeHost) {
   await showSection(section, 1);
 }
 
+function paintInkRail() {
+  if (!inkRail) return;
+  const off = locked();
+  inkRail.replaceChildren(
+    railButton("Lápiz", () => setTool("draw"), { icon: "draw", pressed: state.tool === "draw", disabled: off }),
+    railButton("Más grueso", () => {
+      state.strokeAt = Math.min(STROKE_WIDTHS.length - 1, state.strokeAt + 1);
+      rememberStroke();
+      setTool("draw");
+    }, { icon: "add", disabled: off || state.strokeAt >= STROKE_WIDTHS.length - 1 }),
+    strokeGauge(),
+    railButton("Más fino", () => {
+      state.strokeAt = Math.max(0, state.strokeAt - 1);
+      rememberStroke();
+      setTool("draw");
+    }, { icon: "remove", disabled: off || state.strokeAt <= 0 }),
+    colorButton(),
+    brushButton(),
+    railButton("Goma", () => setTool("erase"), { icon: "ink_eraser", pressed: state.tool === "erase", disabled: off }),
+    railButton("Deshacer", undoLast, { icon: "undo", disabled: off || state.undo.length === 0 }),
+  );
+}
+
 function paintRail() {
+  paintInkRail();
   if (!rail) return;
   const off = locked();
   const nodes = [
@@ -1228,23 +1257,7 @@ function paintRail() {
     }),
     railButton("Acercar", () => stepZoom(1.25), { icon: "zoom_in" }),
     railButton("Alejar", () => stepZoom(0.8), { icon: "zoom_out" }),
-    colorButton(),
-    brushButton(),
     railButton("Mover", () => setTool("pan"), { icon: "pan_tool", pressed: state.tool === "pan" }),
-    railButton("Lápiz", () => setTool("draw"), { icon: "draw", pressed: state.tool === "draw", disabled: off }),
-    railButton("Más grueso", () => {
-      state.strokeAt = Math.min(STROKE_WIDTHS.length - 1, state.strokeAt + 1);
-      rememberStroke();
-      setTool("draw");
-    }, { icon: "add", disabled: off || state.strokeAt >= STROKE_WIDTHS.length - 1 }),
-    strokeGauge(),
-    railButton("Más fino", () => {
-      state.strokeAt = Math.max(0, state.strokeAt - 1);
-      rememberStroke();
-      setTool("draw");
-    }, { icon: "remove", disabled: off || state.strokeAt <= 0 }),
-    railButton("Goma", () => setTool("erase"), { icon: "ink_eraser", pressed: state.tool === "erase", disabled: off }),
-    railButton("Deshacer", undoLast, { icon: "undo", disabled: off || state.undo.length === 0 }),
     railButton("Imprimir", printSheet, { icon: "print" }),
   ];
   if (canLock() && !off) nodes.push(railButton("Corregir", () => void setLocked(true), { icon: "lock" }));
@@ -1632,7 +1645,7 @@ function scheduleSave(next, index) {
 }
 
 function syncUndoButton() {
-  const button = rail?.querySelector('[aria-label="Deshacer"]');
+  const button = inkRail?.querySelector('[aria-label="Deshacer"]');
   if (button) button.disabled = locked() || state.undo.length === 0;
 }
 
