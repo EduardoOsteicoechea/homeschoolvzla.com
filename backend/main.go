@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"log"
+	"net"
 	"net/http"
 	"os"
 	"strings"
@@ -81,7 +82,6 @@ func main() {
 	if err = app.adoptMigratedOwner(boot); err != nil {
 		log.Fatal(err)
 	}
-	app.logMigratedCounts(boot)
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /health", app.health)
@@ -124,9 +124,18 @@ func main() {
 	mux.HandleFunc("GET /api/eoschool/arithpack/days/{day}/photos/{name}", app.getArithpackPhotoHandler)
 
 	addr := "127.0.0.1:" + port
+	ln, err := net.Listen("tcp", addr)
+	if err != nil {
+		log.Fatal(err)
+	}
 	log.Printf("listening %s", addr)
+	go func() {
+		census, censusCancel := context.WithTimeout(context.Background(), 30*time.Second)
+		defer censusCancel()
+		app.logMigratedCounts(census)
+	}()
 	srv := &http.Server{Addr: addr, Handler: app.withID(mux), ReadHeaderTimeout: 10 * time.Second}
-	if err = srv.ListenAndServe(); err != nil {
+	if err = srv.Serve(ln); err != nil {
 		log.Fatal(err)
 	}
 }

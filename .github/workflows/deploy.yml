@@ -3,21 +3,27 @@ name: Deploy
 on:
   push:
     branches: [main]
+    paths:
+      - "frontend/**"
+      - "backend/**"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  scope:
+  deploy:
     runs-on: ubuntu-latest
-    outputs:
-      frontend: ${{ steps.resolve.outputs.frontend }}
-      backend: ${{ steps.resolve.outputs.backend }}
+    env:
+      SITE: homeschoolvzla.com
+      APP: homeschoolvzla
+      SERVICE: homeschoolvzla-api.service
+      API_PORT: "8088"
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
       - id: resolve
         run: |
           set -euo pipefail
@@ -46,22 +52,14 @@ jobs:
           echo "frontend=$frontend" >> "$GITHUB_OUTPUT"
           echo "backend=$backend" >> "$GITHUB_OUTPUT"
 
-  deploy:
-    needs: scope
-    if: needs.scope.outputs.frontend == 'true' || needs.scope.outputs.backend == 'true'
-    runs-on: ubuntu-latest
-    env:
-      SITE: homeschoolvzla.com
-      APP: homeschoolvzla
-      SERVICE: homeschoolvzla-api.service
-      API_PORT: "8088"
-    steps:
-      - uses: actions/checkout@v4
-
       - name: Configure SSH
+        if: steps.resolve.outputs.frontend == 'true' || steps.resolve.outputs.backend == 'true'
         env:
           VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
           VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
         run: |
           set -euo pipefail
           mkdir -p "$HOME/.ssh"
@@ -82,47 +80,63 @@ jobs:
           known.write_text(hosts)
           known.chmod(0o644)
           PY
+          PORT="${VPS_PORT:-22}"
+          CTRL="$HOME/.ssh/cm-deploy"
+          ssh -i "$HOME/.ssh/deploy_key" -p "$PORT" \
+            -o IdentitiesOnly=yes -o BatchMode=yes -o PreferredAuthentications=publickey \
+            -o UserKnownHostsFile="$HOME/.ssh/known_hosts" -o StrictHostKeyChecking=yes \
+            -o ControlMaster=yes -o ControlPath="$CTRL" -o ControlPersist=120 \
+            -fN "${VPS_USER}@${VPS_HOST}"
           echo "SSH_KEY_PATH=$HOME/.ssh/deploy_key" >> "$GITHUB_ENV"
           echo "SSH_KNOWN_HOSTS_PATH=$HOME/.ssh/known_hosts" >> "$GITHUB_ENV"
+          echo "SSH_CONTROL_PATH=$CTRL" >> "$GITHUB_ENV"
+          echo "VPS_PORT=$PORT" >> "$GITHUB_ENV"
 
       - name: Upload frontend
-        if: needs.scope.outputs.frontend == 'true'
+        if: steps.resolve.outputs.frontend == 'true'
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
-          VPS_PORT: ${{ secrets.VPS_PORT }}
         run: |
           set -euo pipefail
-          PORT="${VPS_PORT:-22}"
-          RSH="ssh -i ${SSH_KEY_PATH} -p ${PORT} -o IdentitiesOnly=yes -o BatchMode=yes -o PreferredAuthentications=publickey -o UserKnownHostsFile=${SSH_KNOWN_HOSTS_PATH} -o StrictHostKeyChecking=yes"
-          rsync -az --delete -e "${RSH}" frontend/ "${VPS_USER}@${VPS_HOST}:/var/www/${SITE}/html/"
+          RSH="ssh -i ${SSH_KEY_PATH} -p ${VPS_PORT} -o IdentitiesOnly=yes -o BatchMode=yes -o PreferredAuthentications=publickey -o UserKnownHostsFile=${SSH_KNOWN_HOSTS_PATH} -o StrictHostKeyChecking=yes -o ControlMaster=auto -o ControlPath=${SSH_CONTROL_PATH}"
+          nohup rsync -az --delete -e "${RSH}" frontend/ "${VPS_USER}@${VPS_HOST}:/var/www/${SITE}/html/" > "$RUNNER_TEMP/frontend-rsync.log" 2>&1 &
+          echo $! > "$RUNNER_TEMP/frontend-rsync.pid"
 
-      - name: Compile API
-        if: needs.scope.outputs.backend == 'true'
+      - name: Setup Go
+        if: steps.resolve.outputs.backend == 'true'
         uses: actions/setup-go@v5
         with:
           go-version: "1.26"
-          cache: false
+          cache: true
+          cache-dependency-path: backend/go.sum
 
       - name: Build Linux API
-        if: needs.scope.outputs.backend == 'true'
+        if: steps.resolve.outputs.backend == 'true'
         working-directory: backend
         run: CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o api .
 
       - name: Upload API and restart
-        if: needs.scope.outputs.backend == 'true'
+        if: steps.resolve.outputs.backend == 'true'
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
-          VPS_PORT: ${{ secrets.VPS_PORT }}
         run: |
           set -euo pipefail
-          PORT="${VPS_PORT:-22}"
-          RSH="ssh -i ${SSH_KEY_PATH} -p ${PORT} -o IdentitiesOnly=yes -o BatchMode=yes -o PreferredAuthentications=publickey -o UserKnownHostsFile=${SSH_KNOWN_HOSTS_PATH} -o StrictHostKeyChecking=yes"
-          SHA="${GITHUB_SHA}"
-          RELEASE="/opt/apps/${APP}/releases/${SHA}"
-          ${RSH} "${VPS_USER}@${VPS_HOST}" "mkdir -p '${RELEASE}'"
-          rsync -az -e "${RSH}" backend/api "${VPS_USER}@${VPS_HOST}:${RELEASE}/api"
-          ${RSH} "${VPS_USER}@${VPS_HOST}" "chmod +x '${RELEASE}/api' && ln -sfn '${RELEASE}' '/opt/apps/${APP}/current.tmp' && mv -Tf '/opt/apps/${APP}/current.tmp' '/opt/apps/${APP}/current'"
-          ${RSH} "${VPS_USER}@${VPS_HOST}" "sudo systemctl restart '${SERVICE}'"
-          ${RSH} "${VPS_USER}@${VPS_HOST}" "curl --fail --silent --retry 10 --retry-delay 1 --retry-connrefused http://127.0.0.1:${API_PORT}/health"
+          SSH=(ssh -i "$SSH_KEY_PATH" -p "$VPS_PORT"
+            -o IdentitiesOnly=yes -o BatchMode=yes -o PreferredAuthentications=publickey
+            -o UserKnownHostsFile="$SSH_KNOWN_HOSTS_PATH" -o StrictHostKeyChecking=yes
+            -o ControlMaster=auto -o ControlPath="$SSH_CONTROL_PATH")
+          RELEASE="/opt/apps/${APP}/releases/${GITHUB_SHA}"
+          "${SSH[@]}" "${VPS_USER}@${VPS_HOST}" "mkdir -p '${RELEASE}' && cat > '${RELEASE}/api' && chmod +x '${RELEASE}/api' && ln -sfn '${RELEASE}' '/opt/apps/${APP}/current.tmp' && mv -Tf '/opt/apps/${APP}/current.tmp' '/opt/apps/${APP}/current' && sudo systemctl restart '${SERVICE}' && curl --fail --silent --retry 10 --retry-delay 1 --retry-connrefused http://127.0.0.1:${API_PORT}/health" < backend/api
+
+      - name: Wait for frontend upload
+        if: steps.resolve.outputs.frontend == 'true'
+        run: |
+          set -euo pipefail
+          pid="$(cat "$RUNNER_TEMP/frontend-rsync.pid")"
+          if wait "$pid"; then
+            exit 0
+          fi
+          cat "$RUNNER_TEMP/frontend-rsync.log" >&2
+          exit 1
