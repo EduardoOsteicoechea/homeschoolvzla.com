@@ -100,7 +100,8 @@ jobs:
         run: |
           set -euo pipefail
           RSH="ssh -i ${SSH_KEY_PATH} -p ${VPS_PORT} -o IdentitiesOnly=yes -o BatchMode=yes -o PreferredAuthentications=publickey -o UserKnownHostsFile=${SSH_KNOWN_HOSTS_PATH} -o StrictHostKeyChecking=yes -o ControlMaster=auto -o ControlPath=${SSH_CONTROL_PATH}"
-          nohup rsync -az --delete -e "${RSH}" frontend/ "${VPS_USER}@${VPS_HOST}:/var/www/${SITE}/html/" > "$RUNNER_TEMP/frontend-rsync.log" 2>&1 &
+          rm -f "$RUNNER_TEMP/frontend-rsync.exit"
+          nohup bash -c 'rsync -az --delete -e "$1" frontend/ "$2"; echo $? > "$3"' _ "$RSH" "${VPS_USER}@${VPS_HOST}:/var/www/${SITE}/html/" "$RUNNER_TEMP/frontend-rsync.exit" > "$RUNNER_TEMP/frontend-rsync.log" 2>&1 &
           echo $! > "$RUNNER_TEMP/frontend-rsync.pid"
 
       - name: Setup Go
@@ -135,8 +136,18 @@ jobs:
         run: |
           set -euo pipefail
           pid="$(cat "$RUNNER_TEMP/frontend-rsync.pid")"
-          if wait "$pid"; then
-            exit 0
+          for _ in $(seq 1 180); do
+            if [ -f "$RUNNER_TEMP/frontend-rsync.exit" ]; then
+              break
+            fi
+            if ! kill -0 "$pid" 2>/dev/null; then
+              sleep 1
+              break
+            fi
+            sleep 1
+          done
+          code="$(cat "$RUNNER_TEMP/frontend-rsync.exit" 2>/dev/null || echo 1)"
+          if [ "$code" != "0" ]; then
+            cat "$RUNNER_TEMP/frontend-rsync.log" >&2 || true
+            exit 1
           fi
-          cat "$RUNNER_TEMP/frontend-rsync.log" >&2
-          exit 1
