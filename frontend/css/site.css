@@ -541,9 +541,6 @@ body[data-page="entrar"] .form-stack button:disabled {
 }
 
 .page-span-all { grid-column: 1 / -1; }
-.page-title { margin: 0 0 var(--space-padding); }
-.page-title h1 { margin: 0; font-size: var(--font-size-lg); line-height: 1.2; overflow-wrap: anywhere; }
-.product-dash__back { align-self: flex-start; display: inline-flex; align-items: center; gap: var(--rail-gap); }
 .product-dash__section-title { margin: 0; font-size: var(--font-size-md); font-weight: 650; }
 .product-dash__card-head { display: flex; align-items: center; gap: var(--rail-gap); }
 .product-dash__card .material-symbols-outlined { font-size: var(--icon-size); }
