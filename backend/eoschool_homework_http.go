@@ -254,19 +254,88 @@ func (a *App) homeworkView(r *http.Request, user *User, ownerID, studentKey stri
 	}
 	frozen := a.homeworkFrozen(r.Context(), ownerID, studentKey, planDay, section)
 	return map[string]any{
-		"planDay":      planDay,
-		"section":      section,
-		"pageWidthMm":  pdf.HomeworkPageWidthMm,
-		"pageHeightMm": pdf.HomeworkPageHeightMm,
-		"marginMm":     pdf.HomeworkMarginMm,
-		"gutterMm":     pdf.HomeworkGutterMm,
-		"columns":      columns,
-		"sheets":       sheets,
-		"inks":         inks,
-		"locked":       a.homeworkLocked(r, ownerID, studentKey, planDay, section) || frozen,
-		"readOnly":     frozen,
-		"canLock":      user != nil && user.Role == roleAdmin,
+		"planDay":        planDay,
+		"section":        section,
+		"pageWidthMm":    pdf.HomeworkPageWidthMm,
+		"pageHeightMm":   pdf.HomeworkPageHeightMm,
+		"marginMm":       pdf.HomeworkMarginMm,
+		"gutterMm":       pdf.HomeworkGutterMm,
+		"columns":        columns,
+		"sheets":         sheets,
+		"inks":           inks,
+		"locked":         a.homeworkLocked(r, ownerID, studentKey, planDay, section) || frozen,
+		"readOnly":       frozen,
+		"elapsedSeconds": a.homeworkElapsed(r.Context(), ownerID, studentKey, planDay, section),
+		"canLock":        user != nil && user.Role == roleAdmin,
 	}
+}
+
+func (a *App) homeworkElapsed(ctx context.Context, ownerID, studentKey string, planDay int, section string) int {
+	if a.eoschoolCurriculum == nil {
+		return 0
+	}
+	doc, found, err := a.eoschoolCurriculum.Get(ctx, ownerID, studentKey)
+	if err != nil || !found || doc.HomeworkElapsed == nil {
+		return 0
+	}
+	return doc.HomeworkElapsed[eoschoolCurriculumSectionKey("d"+strconv.Itoa(planDay), section)]
+}
+
+func (a *App) putHomeworkTimeHandler(w http.ResponseWriter, r *http.Request) {
+	if !a.validOrigin(r) || !a.validCSRF(r) {
+		a.writeSafeError(w, r, http.StatusForbidden, "forbidden")
+		return
+	}
+	raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 8192))
+	if err != nil {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	var body struct {
+		StudentKey string `json:"studentKey"`
+		PlanDay    int    `json:"planDay"`
+		Section    string `json:"section"`
+		Seconds    int    `json:"seconds"`
+	}
+	if err = json.Unmarshal(raw, &body); err != nil {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	section := strings.TrimSpace(body.Section)
+	if body.PlanDay < 1 || body.PlanDay > 200 || !eoschoolCurriculumSectionIDs[section] || body.Seconds < 0 {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	if body.Seconds > 24*60*60 {
+		body.Seconds = 24 * 60 * 60
+	}
+	studentKey := normalizeEoschoolCurriculumStudentKey(body.StudentKey)
+	user, ownerID, ok := a.requireEoschoolCurriculumOwner(w, r, studentKey)
+	if !ok {
+		return
+	}
+	if a.eoschoolCurriculum == nil {
+		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+		return
+	}
+	key := eoschoolCurriculumSectionKey("d"+strconv.Itoa(body.PlanDay), section)
+	stopped := a.homeworkFrozen(r.Context(), ownerID, studentKey, body.PlanDay, section)
+	stored := body.Seconds
+	if _, err = a.eoschoolCurriculum.UpdateStudent(r.Context(), ownerID, studentKey, func(row *EoschoolCurriculumProgressDoc) error {
+		if row.HomeworkElapsed == nil {
+			row.HomeworkElapsed = map[string]int{}
+		}
+		if body.Seconds > row.HomeworkElapsed[key] {
+			row.HomeworkElapsed[key] = body.Seconds
+		}
+		stored = row.HomeworkElapsed[key]
+		return nil
+	}); err != nil {
+		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+		return
+	}
+	a.auditEvent(r, "curriculum_homework_time", "ok", user.ID)
+	writeJSON(w, http.StatusOK, map[string]any{"seconds": stored, "stopped": stopped})
 }
 
 func (a *App) homeworkFrozen(ctx context.Context, ownerID, studentKey string, planDay int, section string) bool {

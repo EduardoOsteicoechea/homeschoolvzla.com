@@ -60,6 +60,7 @@ type EoschoolCurriculumProgressDoc struct {
 	ActivityRecords    map[string]EoschoolActivityRecord    `json:"activityRecords,omitempty" bson:"activity_records,omitempty"`
 	HomeworkAttempts   map[string][]EoschoolHomeworkAttempt `json:"homeworkAttempts,omitempty" bson:"homework_attempts,omitempty"`
 	HomeworkRetry      map[string]int                       `json:"homeworkRetry,omitempty" bson:"homework_retry,omitempty"`
+	HomeworkElapsed    map[string]int                       `json:"homeworkElapsed,omitempty" bson:"homework_elapsed,omitempty"`
 	ActivityPhotos     map[string]string                    `json:"-" bson:"activity_photos,omitempty"`
 	ActivityPhotoList  map[string][]string                  `json:"-" bson:"activity_photo_list,omitempty"`
 	SemesterWorks      []EoschoolSemesterWork               `json:"semesterWorks,omitempty" bson:"semester_works,omitempty"`

@@ -4262,6 +4262,31 @@ body[data-page="actividades-editor"] main {
   overflow: hidden;
 }
 
+.homework-task__time {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: var(--rail-gap);
+  height: var(--space-padding);
+  pointer-events: none;
+}
+
+.homework-task__time span {
+  height: var(--space-padding);
+  padding: 0 var(--rail-gap);
+  font-size: var(--font-size-xs);
+  line-height: 1;
+  color: var(--color-muted);
+  background: var(--color-bg);
+}
+
+.homework-task__time[data-stopped="true"] span {
+  color: var(--color-text);
+}
+
 .homework-task__fit {
   position: absolute;
   top: 0;

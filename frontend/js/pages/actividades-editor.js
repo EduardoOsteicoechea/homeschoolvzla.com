@@ -298,6 +298,14 @@ let colorModal;
 let colorWheel;
 let colorValue;
 let brushModal;
+let clock;
+let clockMark;
+let timeSeconds = 0;
+let timeAnchor = 0;
+let timeDay = 0;
+let timeSection = "";
+let timeStopped = false;
+let timeFlushing = false;
 
 function build() {
   root.replaceChildren();
@@ -312,7 +320,22 @@ function build() {
   fit.append(sheetBox);
   stage.append(fit);
   rail = document.querySelector("[data-site-rail-tools]");
-  root.append(stage);
+  clock = el("p", { class: "homework-task__time", hidden: "" });
+  clockMark = el("span", {});
+  clock.append(clockMark);
+  root.append(stage, clock);
+  window.setInterval(tickTime, 1000);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState !== "visible") {
+      timeAnchor = 0;
+      void flushTime();
+    }
+  });
+  window.addEventListener("pagehide", () => {
+    timeAnchor = 0;
+    const body = timeBody();
+    if (body) sendKeepalive("/eoschool/curriculum/homework/time", body);
+  });
   bindSheetGestures();
   ink.addEventListener("pointerdown", onPointerDown);
   ink.addEventListener("pointermove", onPointerMove);
@@ -1351,6 +1374,7 @@ function rememberPayload(day, sectionId, payload) {
     locked: Boolean(payload.locked),
     readOnly: Boolean(payload.readOnly),
     columns: payload.columns || [],
+    elapsedSeconds: timeDay === day && timeSection === sectionId ? Math.floor(timeSeconds) : Number(payload.elapsedSeconds) || 0,
   });
   try {
     localStorage.setItem(key, body);
@@ -1388,10 +1412,159 @@ function useStoredSheet(day, sectionId, sheetIndex) {
   overlayPending(day, sectionId, data);
   section = sectionId;
   state.payload = data;
+  adoptTime(day, sectionId, data.elapsedSeconds, Boolean(data.readOnly));
   const first = data.sheets[0]?.index ?? 1;
   const pick = data.sheets.some((item) => item.index === sheetIndex) ? sheetIndex : first;
   showSheet(pick);
   return true;
+}
+
+function timeStoreKey(day, sectionId) {
+  return `hs-time:${studentKey}:${day}:${sectionId}`;
+}
+
+function readLocalTime(day, sectionId) {
+  try {
+    const n = Number(localStorage.getItem(timeStoreKey(day, sectionId)));
+    return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
+  } catch {
+    return 0;
+  }
+}
+
+function writeLocalTime(day, sectionId, seconds) {
+  try { localStorage.setItem(timeStoreKey(day, sectionId), String(Math.floor(seconds))); } catch { /* the server copy still receives the flush */ }
+}
+
+function clearLocalTime(day, sectionId) {
+  try { localStorage.removeItem(timeStoreKey(day, sectionId)); } catch { /* already gone */ }
+}
+
+function formatTime(total) {
+  const s = Math.max(0, Math.floor(total));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sec = s % 60;
+  const pad = (n) => String(n).padStart(2, "0");
+  return h ? `${h}:${pad(m)}:${pad(sec)}` : `${m}:${pad(sec)}`;
+}
+
+function timeLabel(total) {
+  const s = Math.max(0, Math.floor(total));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sec = s % 60;
+  const parts = [];
+  if (h) parts.push(`${h} h`);
+  parts.push(`${m} min`, `${sec} s`);
+  return `Tiempo efectivo ${parts.join(" ")}`;
+}
+
+function paintTime() {
+  if (!clock || !clockMark) return;
+  if (!timeDay || !timeSection) {
+    clock.hidden = true;
+    return;
+  }
+  clock.hidden = false;
+  clock.dataset.stopped = timeStopped ? "true" : "false";
+  const text = formatTime(timeSeconds);
+  if (clockMark.textContent !== text) clockMark.textContent = text;
+  clock.title = timeLabel(timeSeconds);
+  clock.setAttribute("aria-label", timeLabel(timeSeconds));
+}
+
+function sheetIsEditing() {
+  return Boolean(state.inkReady && state.payload && planDay && section)
+    && !locked()
+    && !timeStopped
+    && !state.reviewOn
+    && !state.savedView
+    && document.visibilityState === "visible"
+    && !(modal && !modal.hidden)
+    && !(colorModal && !colorModal.hidden)
+    && !(brushModal && !brushModal.hidden);
+}
+
+function tickTime() {
+  const now = Date.now();
+  if (sheetIsEditing() && timeDay === planDay && timeSection === section) {
+    if (timeAnchor) {
+      const delta = now - timeAnchor;
+      if (delta > 0 && delta < 5000) timeSeconds += delta / 1000;
+    }
+    timeAnchor = now;
+    writeLocalTime(timeDay, timeSection, timeSeconds);
+    if (Math.floor(timeSeconds) > 0 && Math.floor(timeSeconds) % 15 === 0) void flushTime();
+  } else {
+    timeAnchor = 0;
+  }
+  paintTime();
+}
+
+function timeBody() {
+  if (!timeDay || !timeSection) return "";
+  const seconds = Math.floor(timeSeconds);
+  if (seconds < 1) return "";
+  return JSON.stringify({ studentKey, planDay: timeDay, section: timeSection, seconds });
+}
+
+async function flushTime() {
+  const body = timeBody();
+  if (!body || timeFlushing) return;
+  const day = timeDay;
+  const sectionId = timeSection;
+  const sent = Math.floor(timeSeconds);
+  timeFlushing = true;
+  try {
+    const { status, data } = await apiSend("/eoschool/curriculum/homework/time", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body,
+    });
+    if (status < 200 || status >= 300) return;
+    const stored = Number(data.seconds);
+    if (Number.isFinite(stored)) {
+      if (timeDay === day && timeSection === sectionId) {
+        timeSeconds = Math.max(timeSeconds, stored);
+        if (data.stopped) {
+          timeStopped = true;
+          timeSeconds = stored;
+          timeAnchor = 0;
+          if (state.payload && planDay === day && section === sectionId) {
+            state.payload.readOnly = true;
+            state.payload.elapsedSeconds = stored;
+            state.payload.locked = true;
+            paintRail();
+          }
+        }
+      }
+      if (stored >= sent) clearLocalTime(day, sectionId);
+    }
+    paintTime();
+  } catch {
+    /* the local copy keeps the seconds until the next flush */
+  } finally {
+    timeFlushing = false;
+  }
+}
+
+function adoptTime(day, sectionId, serverSeconds, stopped) {
+  if (!day || !sectionId) return;
+  if (timeDay !== day || timeSection !== sectionId) void flushTime();
+  const local = readLocalTime(day, sectionId);
+  const server = Number(serverSeconds) || 0;
+  const next = Math.max(server, local);
+  if (timeDay === day && timeSection === sectionId) timeSeconds = Math.max(timeSeconds, next);
+  else {
+    timeSeconds = next;
+    timeAnchor = 0;
+  }
+  timeDay = day;
+  timeSection = sectionId;
+  timeStopped = Boolean(stopped);
+  paintTime();
+  if (!timeStopped && local > server) void flushTime();
 }
 
 function noteSaveFailed(message) {
@@ -1659,7 +1832,12 @@ async function setLocked(next) {
     return;
   }
   if (state.payload) state.payload.locked = next;
+  if (next) {
+    timeAnchor = 0;
+    void flushTime();
+  }
   paintRail();
+  paintTime();
 }
 
 function closeModal() {
@@ -2087,6 +2265,7 @@ async function showSection(sectionId, sheetIndex) {
   section = sectionId;
   overlayPending(planDay, sectionId, result.data);
   state.payload = result.data;
+  adoptTime(planDay, sectionId, result.data.elapsedSeconds, Boolean(result.data.readOnly));
   rememberPayload(planDay, sectionId, result.data);
   history.replaceState(null, "", sheetUrl(planDay, sectionId, sheetIndex));
   const first = result.data.sheets?.[0]?.index ?? 1;
@@ -2248,6 +2427,7 @@ async function loadSheet() {
   }
   overlayPending(planDay, section, data);
   state.payload = data;
+  adoptTime(planDay, section, data.elapsedSeconds, Boolean(data.readOnly));
   rememberPayload(planDay, section, data);
   rememberWeek(Math.ceil(planDay / 5));
   const params = new URLSearchParams(location.search);
