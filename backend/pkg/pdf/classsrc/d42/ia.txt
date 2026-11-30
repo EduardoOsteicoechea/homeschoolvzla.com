@@ -1,37 +1,128 @@
-@@TITULO IA — Modelo
+@@TITULO IA — El modelo no está listo si falta una pieza
 @@SUB Día 42 · 1 de diciembre de 2026
 
 ## La clase
-Un modelo de ladrillos no está terminado si falta una pieza.
+Un modelo es un conjunto de piezas que ya tiene lista.
+Si falta una, no digas que terminaste.
 Hoy el modelo pide cuatro ladrillos azules de 2 por 4.
-Si solo hay tres, no digas que está listo.
-Dices el color que falta y cuántos faltan: falta un ladrillo azul de 2 por 4.
-No cambies el azul por rojo para «terminar». El color pedido es azul.
+Cuatro es la cantidad. Azul es el color. 2 por 4 es la medida.
+Las tres cosas tienen que cumplirse juntas.
+Si hay cuatro ladrillos, pero uno es rojo, no está listo.
+Si los cuatro son azules, pero uno es de 2 por 2, tampoco.
+Si son azules y de 2 por 4, pero hay tres, falta uno.
+La frase de la falta dice color, medida y cantidad que falta.
+Ejemplo: falta un ladrillo azul de 2 por 4.
+No digas faltan piezas, sin decir cuáles.
+El agente no completa la falta por su cuenta.
+Tú miras, cuentas y dices. Él solo anota.
+No cambies el azul por rojo para cerrar el modelo.
+El pedido no se negocia después de empezar a contar.
+Tampoco escondas la pieza que sobra.
+Si hay una verde de más, la anotas como sobra.
+Sobra y falta pueden ocurrir al mismo tiempo.
+Ejemplo: hay tres azules de 2 por 4 y una verde.
+Falta un azul de 2 por 4. Sobra una verde.
+El modelo sigue incompleto.
+Cuenta en voz alta, tocando cada pieza con la mirada.
+Uno, dos, tres, cuatro. Si te saltas una, vuelves a empezar.
+Separa las que sí sirven de las que no.
+A un lado, los azules de 2 por 4.
+Al otro, todo lo demás.
+Luego cuentas solo el lado que sí sirve.
+Si ese lado no llega a cuatro, la diferencia es la falta.
+Cuatro menos tres es uno. Por eso falta uno.
+No restes las piezas del otro lado como si contaran.
+La verde no suma para el cuatro.
+Cuando la frase esté dicha, el agente la repite.
+Si él cambia un número, tú lo corriges.
+La frase tuya es la que queda escrita.
+Al final lees la lista: lo que hay, lo que falta, lo que sobra.
+Si las tres líneas coinciden con lo que ves, cerraste bien.
+Si una no coincide, no digas listo.
+Mira un caso completo, despacio.
+Sobre la mesa hay tres azules de 2 por 4, una verde y un rojo de
+2 por 4.
+Los que sí sirven son los tres azules de 2 por 4.
+La verde no sirve. El rojo no sirve.
+Falta uno para llegar a cuatro.
+La frase es: falta un ladrillo azul de 2 por 4.
+Sobra una verde y sobra un rojo de 2 por 4.
+No juntes las sobras en una sola palabra.
+Otro caso: cinco azules de 2 por 4 y nada más.
+Hay uno de más. No falta ninguno.
+La frase es: sobra un ladrillo azul de 2 por 4.
+El modelo pide cuatro, no cinco.
+No tires el quinto sin anotarlo primero.
+Otro caso: cuatro azules, pero uno mide 2 por 2.
+Los que sirven son tres. Falta un azul de 2 por 4.
+El de 2 por 2 es sobra, aunque sea azul.
+El color solo no alcanza. La medida también manda.
+Cuando las tres líneas estén bien, las lees al agente.
+Él escribe. Tú miras que no cambie un número.
+Si cambia el tres por un cuatro, se lo señalas.
 @@HOJA
 @@TITULO Actividades
 @@SUB Día 42 · 1 de diciembre de 2026 · La respuesta está en la clase.
 
 ## Actividades
-1. ¿Cuántos ladrillos pide el modelo?
+1. ¿Cuántos ladrillos pide el modelo de hoy?
 ____________________________________
-
-2. ¿De qué color son?
+2. ¿De qué color y de qué medida son?
 ____________________________________
-
-3. ¿De qué medida son?
+3. Si hay cuatro y uno es rojo, ¿está listo?
 ____________________________________
-
-4. Si hay tres, ¿está terminado?
+4. Si hay tres azules de 2 por 4, ¿qué falta?
 ____________________________________
-
-5. Escribe la frase de lo que falta.
+5. Escribe la frase completa de esa falta.
 ____________________________________
-
-6. ¿Puedes cambiar el azul por rojo para terminar?
+6. ¿Puedes decir solo faltan piezas?
 ____________________________________
-
-7. Si faltan dos azules, escribe color y cantidad.
+7. ¿Quién cuenta, tú o el agente?
 ____________________________________
-
-8. ¿Quién dice que falta la pieza, tú o el agente?
+8. ¿Cambias el azul por rojo para terminar?
+____________________________________
+9. Hay tres azules y una verde. Escribe la falta y la sobra.
+____________________________________
+10. ¿La verde suma para llegar a cuatro?
+____________________________________
+11. ¿Cómo cuentas para no saltarte una?
+____________________________________
+12. ¿Dónde pones las piezas que no sirven?
+____________________________________
+13. Cuatro menos tres, ¿cuánto es, y qué significa hoy?
+____________________________________
+14. Si el agente cambia el número, ¿qué haces?
+____________________________________
+15. ¿Cuáles son las tres líneas del cierre?
+____________________________________
+16. Si una línea no coincide con lo que ves, ¿dices listo?
+____________________________________
+## Escribe
+Cuenta esta clase con tus palabras.
+Que se note el principio, el medio y el final.
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
 ____________________________________

@@ -1,50 +1,129 @@
-@@TITULO Lenguaje — Cuatro oraciones para exponer
-@@SUB Día 45 · 4 de diciembre de 2026 · Exposición
+@@TITULO Lenguaje — Cuatro oraciones, en este orden
+@@SUB Día 45 · 4 de diciembre de 2026
 
 ## La clase
-La exposición de lenguaje usa solo estas cuatro oraciones, en este orden.
+Hoy el escrito es de cuatro oraciones. No de tres y un extra.
+Van en este orden, y en ningún otro.
 Simón Bolívar nació en Caracas.
 Caracas es la capital de Venezuela.
 Simón Rodríguez fue un gran maestro.
 El 15 de enero es el Día del Maestro.
-Cada oración empieza con mayúscula y cierra con punto.
-Para defender una idea, lees la oración que corresponde. No armas una quinta.
-Si te preguntan el orden, el nacimiento va primero y el Día del Maestro va al final.
+La primera dice el nacimiento. La ciudad es Caracas.
+La segunda dice qué es Caracas: la capital.
+La tercera dice el oficio de Rodríguez: gran maestro.
+La cuarta dice la fecha: 15 de enero, no otro día.
+Cada una empieza con mayúscula y cierra con punto.
+Los nombres llevan mayúscula: Simón, Bolívar, Caracas,
+Venezuela, Rodríguez.
+Día del Maestro lleva las mayúsculas de ese nombre.
+capital y maestro, en medio de la segunda y la tercera, van en
+minúscula.
+No armes una quinta. Si te preguntan otra cosa, dices que no
+está.
+Para defender, lees la oración que corresponde.
+Si cambian la ciudad de Bolívar, lees la primera.
+Si cambian la capital, lees la segunda.
+Si niegan al maestro, lees la tercera.
+Si mueven el Día del Maestro a otro mes, lees la cuarta.
+Si ponen la cuarta de primero, el orden se rompe.
+El nacimiento abre. El Día del Maestro cierra.
+No empieces por la fecha. La fecha es el último escalón.
+Lee las cuatro en voz alta. Pausa en cada punto.
+El que escucha debe poder copiarlas iguales.
+Si copia mal una, repites solo esa.
+Luego vuelve a leer las cuatro, ya corregidas.
+No cambies nació por vivió. El verbo es nació.
+No cambies es por era, si la oración dice es.
+Caracas es la capital. Así está escrito.
+No agregues el año de Bolívar. La oración no lo trae.
+No agregues La Asunción. Esa ciudad es de otra clase.
+No agregues inventamos o erramos. No está en estas cuatro.
+Si las palabras llegan sueltas, el resultado es una de estas.
+maestro / gran / un / fue / Rodríguez / Simón da la tercera.
+Caracas / nació / Bolívar / en / Simón da la primera.
+No entregues la ficha. Entrega la oración con punto.
+Al terminar, numéralas 1, 2, 3 y 4 en el margen.
+El número 1 es el nacimiento. El número 4 es el 15 de enero.
+Si el 4 quedó arriba, reordena antes de soltar el lápiz.
+Lee otra vez, despacio, y cuenta los puntos.
+Tienen que ser cuatro puntos. Ni tres ni cinco.
+Si hay tres, falta el Día del Maestro o falta una ciudad.
+Si hay cinco, borraste de más: sobra una oración.
+La primera lleva el verbo nació. La segunda lleva es.
+La tercera lleva fue. La cuarta lleva es, otra vez.
+No son el mismo es. Una dice la capital. La otra dice el día.
+Caracas aparece en la primera y en la segunda. No es error.
+En la primera es el lugar del nacimiento. En la segunda es la
+capital.
+Rodríguez aparece solo en la tercera. No lo muevas a la cuarta.
+La cuarta no nombra una persona. Nombra el 15 de enero.
+Ciérrala con punto y no le pegues una quinta línea.
+Cuenta las mayúsculas de nombre: Simón, Bolívar, Caracas,
+Venezuela, Rodríguez.
+El 15 y la palabra enero van en la cuarta, no en la primera.
 @@HOJA
 @@TITULO Actividades
-@@SUB Día 45 · 4 de diciembre de 2026 · Exposición · La respuesta está en la clase.
+@@SUB Día 45 · 4 de diciembre de 2026 · La respuesta está en la clase.
 
 ## Actividades
 1. Escribe la oración 1.
 ____________________________________
-
 2. Escribe la oración 2.
 ____________________________________
-
 3. Escribe la oración 3.
 ____________________________________
-
 4. Escribe la oración 4.
 ____________________________________
-
 5. ¿Cuál va primero?
 ____________________________________
-
 6. ¿Cuál va al final?
 ____________________________________
-
-7. Alguien cambia el orden y pone el Día del Maestro de primero. ¿Qué oración lees para corregir el inicio?
+7. ¿Con qué empieza y con qué cierra cada una?
 ____________________________________
-
-8. Escribe las cuatro seguidas, con mayúscula y punto.
+8. ¿capital, en medio, lleva mayúscula?
 ____________________________________
-
-@@HOJA
-@@TITULO Actividades — segunda hoja
-@@SUB Día 45 · 4 de diciembre de 2026 · Exposición
-
-## Actividades
-9. Lee en voz alta. Escribe una mayúscula que corregiste o que ya estaba bien.
+9. Alguien pone el Día del Maestro de primero. ¿Qué oración debe abrir?
 ____________________________________
-10. Explica en una frase por qué importa el orden.
+10. Alguien dice que Bolívar nació en otra ciudad. ¿Cuál lees?
+____________________________________
+11. Alguien niega que Rodríguez fue maestro. ¿Cuál lees?
+____________________________________
+12. ¿Puedes armar una quinta?
+____________________________________
+13. ¿La oración 1 trae el año de Bolívar?
+____________________________________
+14. Ordena: Caracas / nació / Bolívar / en / Simón.
+____________________________________
+15. Ordena: maestro / gran / un / fue / Rodríguez / Simón.
+____________________________________
+16. Escribe las cuatro seguidas, con su número.
+____________________________________
+## Escribe
+Cuenta esta clase con tus palabras.
+Que se note el principio, el medio y el final.
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
 ____________________________________

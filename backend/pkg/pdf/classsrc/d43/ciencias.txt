@@ -1,13 +1,65 @@
-@@TITULO Ciencias — Mezclas
+@@TITULO Ciencias — Mezclas: sal que se va y arena que se queda
 @@SUB Día 43 · 2 de diciembre de 2026
 
 ## La clase
 Una mezcla junta dos o más materiales.
-Si la sal se disuelve en el agua y ya no se ve aparte, la mezcla es homogénea.
-Si la arena se queda en el fondo o se ve en granos, la mezcla es heterogénea.
-El agua con sal se puede probar: sabe salada y se ve clara.
-El agua con arena se puede filtrar: la arena se queda en el filtro y el agua pasa.
-No digas que todo lo que se moja se disolvió. La arena se moja y no se disuelve.
+Los materiales siguen siendo ellos. No nace un material nuevo.
+Hoy miras dos mezclas de agua. Una con sal. Otra con arena.
+Echas sal en el agua y revuelves.
+La sal deja de verse en granos. El agua se ve clara.
+Pruebas una gota, con permiso. Sabe salada.
+La sal se disolvió. Sigue ahí, aunque no se vea.
+Esa mezcla es homogénea. Se ve igual en todas partes.
+No hay un lado con sal y otro sin sal.
+Echas arena en otro vaso de agua y revuelves.
+La arena se ve en granos. Parte se va al fondo.
+El agua de arriba no queda igual que el fondo.
+Esa mezcla es heterogénea. Se distinguen las partes.
+La arena se moja. Mojarse no es disolverse.
+Si dejas el vaso quieto, la arena sigue viéndose.
+Puedes filtrar. El agua pasa. La arena se queda en el filtro.
+Lo que pasa no arrastra los granos.
+No digas que todo lo que se moja se disolvió.
+La sal se disolvió. La arena no.
+Para anotarlo, usa tres datos: materiales, qué viste, qué pasó.
+Sal y agua: se vio clara, sabe salada, se disolvió, homogénea.
+Arena y agua: se ven granos, se filtra, no se disolvió,
+heterogénea.
+El azúcar se parece a la sal: se disuelve y el agua queda clara.
+El aceite no se parece: se queda arriba, en manchas.
+El aceite con agua es heterogéneo. No se vuelve una sola cosa.
+Una piedra en agua tampoco se disuelve. Se ve. Es heterogénea.
+No nombres un animal ni una montaña. Hoy el tema es la mezcla.
+Si alguien dice que la arena desapareció, vuelves al filtro.
+La arena está en el filtro. No desapareció.
+Si alguien dice que la sal se fue del vaso, pruebas el sabor.
+Sabe salada. La sal sigue, disuelta.
+Homogénea quiere decir partes que ya no se distinguen.
+Heterogénea quiere decir partes que todavía se distinguen.
+Escribe las dos filas antes de cerrar la clase.
+Hoy el vaso de sal se prepara así.
+Un vaso con agua clara. Una cucharada de sal.
+Revuelves hasta que no veas granos en el fondo.
+Miras a la luz. Si el fondo brilla con cristales, sigues.
+Cuando el fondo queda limpio, anotas: se disolvió.
+El vaso de arena se prepara al lado, no en el mismo.
+Si los juntas, ya no puedes ver cuál se disolvió.
+Un vaso con agua. Una cucharada de arena.
+Revuelves y paras. Cuentas hasta diez.
+La arena baja. Los granos siguen viéndose.
+Pones un filtro o un paño limpio sobre otro vaso.
+Echas despacio. El agua cae. La arena no.
+Sacudes el filtro. La arena sigue ahí.
+Eso se anota: no se disolvió, se filtró.
+No pruebes la arena. La prueba de sabor es solo de la sal.
+El azúcar, si lo tienes, va en un tercer vaso.
+Se disuelve como la sal. No lo mezcles con la arena.
+El aceite, si lo tienes, flota. No atraviesa el filtro igual.
+Anota lo que ves, no lo que esperabas.
+Si esperabas que la arena desapareciera y no pasó, escribes no.
+La clase se cierra con las dos palabras: homogénea y
+heterogénea.
+Sal, homogénea. Arena, heterogénea. Sin cambiarlas de vaso.
 @@HOJA
 @@TITULO Actividades
 @@SUB Día 43 · 2 de diciembre de 2026 · La respuesta está en la clase.
@@ -15,24 +67,62 @@ No digas que todo lo que se moja se disolvió. La arena se moja y no se disuelve
 ## Actividades
 1. ¿Qué es una mezcla?
 ____________________________________
-
-2. Agua con sal disuelta, ¿homogénea o heterogénea?
+2. ¿Nace un material nuevo al mezclar?
 ____________________________________
-
-3. Agua con arena, ¿homogénea o heterogénea?
+3. Agua con sal disuelta, ¿cómo se ve?
 ____________________________________
-
-4. ¿Cómo se ve el agua con sal?
+4. ¿A qué sabe, y la sal se disolvió?
 ____________________________________
-
-5. ¿Qué le pasa a la arena en el filtro?
+5. ¿Esa mezcla es homogénea o heterogénea?
 ____________________________________
-
-6. ¿La arena se disuelve?
+6. Agua con arena, ¿se ven los granos?
 ____________________________________
-
-7. Escribe una fila: materiales, qué observé, se disuelve o no. Usa sal y agua.
+7. ¿Esa mezcla es homogénea o heterogénea?
 ____________________________________
-
-8. Escribe la misma fila con arena y agua.
+8. ¿Mojarse es lo mismo que disolverse?
+____________________________________
+9. En el filtro, ¿qué pasa y qué se queda?
+____________________________________
+10. ¿La arena desaparece?
+____________________________________
+11. Escribe la fila de sal y agua: qué viste y qué pasó.
+____________________________________
+12. Escribe la fila de arena y agua.
+____________________________________
+13. El azúcar, ¿se parece a la sal o a la arena?
+____________________________________
+14. El aceite con agua, ¿homogéneo o heterogéneo?
+____________________________________
+15. ¿Qué quiere decir homogénea?
+____________________________________
+16. Si dicen que la sal se fue, ¿qué prueba usas?
+____________________________________
+## Escribe
+Cuenta esta clase con tus palabras.
+Que se note el principio, el medio y el final.
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
 ____________________________________

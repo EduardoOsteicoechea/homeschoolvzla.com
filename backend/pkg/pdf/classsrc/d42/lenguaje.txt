@@ -1,40 +1,132 @@
-@@TITULO Lenguaje — Una frase del texto
+@@TITULO Lenguaje — Defender con una frase del texto
 @@SUB Día 42 · 1 de diciembre de 2026
 
 ## La clase
-El texto de hoy es corto. Estas son las cuatro ideas.
+Hoy el texto es corto y cerrado. No le agregues noticias.
+Léelo hasta poder decirlo sin mirar, y después míralo otra vez.
+Estas son las cuatro ideas, en este orden.
 Caracas es la capital de Venezuela.
 Simón Bolívar nació en Caracas.
 Simón Rodríguez fue un gran maestro.
 El 15 de enero es el Día del Maestro.
-Para defender una idea, copias una de estas frases. No cambias la capital ni la fecha.
-Si alguien dice que Bolívar nació en otra ciudad, respondes con la segunda frase.
-Si alguien cambia el día del maestro, respondes con la cuarta.
+La primera fija el lugar del país: la capital.
+La segunda fija el nacimiento de Bolívar en esa ciudad.
+La tercera nombra al maestro, no al alumno.
+La cuarta fija una fecha, no un mes suelto.
+Si cambias una, se caen las otras.
+Defender es leer la frase que corresponde.
+No es discutir más alto. Es mostrar la línea.
+Si alguien dice que la capital es otra ciudad, lees la primera.
+Si dice que Bolívar nació en Valencia, lees la segunda.
+Si dice que Rodríguez no enseñó, lees la tercera.
+Si pone el Día del Maestro en julio, lees la cuarta.
+No respondas con una quinta oración.
+El texto no tiene quinta. Inventarla es salirte.
+Puedes explicar con tus palabras después de la frase.
+Primero la frase del texto. Después tu explicación.
+Tu explicación no puede cambiar la ciudad ni la fecha.
+Tampoco puede cambiar quién fue el maestro.
+El orden de las cuatro no es adorno.
+Capital, nacimiento, maestro, día.
+Si las dices al revés, el oyente pierde el mapa.
+Para practicar, tapa el texto y di la primera.
+Destapa y corrige. Haz lo mismo con las otras tres.
+Si fallas una, no sigas. Vuélvela a leer.
+Escuchar al otro es dejar que diga su frase entera.
+Después señalas cuál de las cuatro la corrige.
+Si ninguna la corrige, di que el texto no habla de eso.
+Por ejemplo, el texto no dice el color de una bandera.
+No inventes el color para quedar bien.
+Hoy también miras las mayúsculas.
+Caracas, Venezuela, Simón, Bolívar y Rodríguez van con
+mayúscula.
+Son nombres. Capital y maestro, en medio, van con minúscula.
+El día se escribe con el número 15 y la palabra enero.
+No pongas 15 de julio para que suene parecido.
+Parecido no es el texto.
+Cuando escribas, una oración por renglón.
+Punto al final. Mayúscula al inicio.
+Si te sobra una palabra que no está, bórrala.
+El texto queda claro cuando no le añades.
+Al terminar, lee las cuatro en voz alta, en orden.
+El que escucha debe poder copiarlas iguales.
+Practica una defensa corta.
+Alguien dice: la capital es Maracaibo. Tú lees la primera.
+Alguien dice: Bolívar nació en 1830. El texto habla de
+nacimiento, no de muerte.
+Tú lees la segunda y no inventas el año.
+Alguien dice: el maestro fue otro. Tú lees la tercera.
+Alguien dice: el Día del Maestro es el 15 de julio. Tú lees la
+cuarta.
+Cada defensa usa una sola frase del texto.
+Después, si quieres, dices: eso es lo que está escrito.
+No alargues. La frase ya defendió.
+Si te piden las cuatro juntas, las dices en el orden de la
+clase.
+Capital, nacimiento, maestro, día. Sin saltos.
 @@HOJA
 @@TITULO Actividades
 @@SUB Día 42 · 1 de diciembre de 2026 · La respuesta está en la clase.
 
 ## Actividades
-1. ¿Cuál es la capital de Venezuela, según el texto?
+1. ¿Cuál es la capital, según el texto?
 ____________________________________
-
 2. ¿Dónde nació Simón Bolívar?
 ____________________________________
-
 3. ¿Quién fue un gran maestro?
 ____________________________________
-
 4. ¿Qué día es el Día del Maestro?
 ____________________________________
-
-5. Alguien dice que Bolívar nació en Valencia. Escribe la frase con la que respondes.
+5. Alguien dice que Bolívar nació en Valencia. ¿Qué frase lees?
 ____________________________________
-
-6. Alguien dice que el Día del Maestro es en julio. Escribe la frase del texto.
+6. Alguien pone el Día del Maestro en julio. ¿Qué frase lees?
 ____________________________________
-
-7. Escribe las cuatro ideas en el orden del texto.
+7. ¿Hay una quinta oración en el texto?
 ____________________________________
-
-8. Elige una frase y escribe por qué la usarías para defender el texto.
+8. ¿Qué va primero, tu explicación o la frase del texto?
+____________________________________
+9. Escribe el orden: capital, nacimiento, maestro y día.
+____________________________________
+10. Si fallas una al decirla de memoria, ¿qué haces?
+____________________________________
+11. El texto no habla de la bandera. ¿Inventas el color?
+____________________________________
+12. ¿Caracas lleva mayúscula?
+____________________________________
+13. ¿Maestro, en medio de la oración, lleva mayúscula?
+____________________________________
+14. ¿Cómo se escribe la fecha del Día del Maestro?
+____________________________________
+15. ¿Parecido vale igual que el texto?
+____________________________________
+16. Escribe las cuatro oraciones, en orden, con punto.
+____________________________________
+## Escribe
+Cuenta esta clase con tus palabras.
+Que se note el principio, el medio y el final.
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
 ____________________________________

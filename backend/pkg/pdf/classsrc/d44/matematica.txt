@@ -1,15 +1,66 @@
-@@TITULO Matemática — Fracciones
+@@TITULO Matemática — Fracciones: partes iguales
 @@SUB Día 44 · 3 de diciembre de 2026
 
 ## La clase
 Una fracción son partes iguales de un entero.
-1/2 es el entero partido en dos partes iguales. Tomas una.
-1/4 es el entero partido en cuatro partes iguales. Tomas una.
-1/4 es más pequeño que 1/2, porque el entero se partió en más pedazos.
-2/4 es lo mismo que 1/2: dos pedazos de cuatro equivalen a un pedazo de dos.
-En la recta, de izquierda a derecha: 0, luego 1/4, luego 1/2, luego 3/4, luego 1.
-3/4 está después de 1/2 y antes de 1.
-No se comparan fracciones de enteros distintos como si fueran el mismo pastel.
+El entero es uno. Las partes tienen el mismo tamaño.
+Si las partes no son iguales, todavía no es esa fracción.
+1/2 es el entero partido en dos partes iguales.
+Tomas una de esas dos. Una es la mitad.
+1/4 es el entero partido en cuatro partes iguales.
+Tomas una de esas cuatro.
+1/4 es más pequeño que 1/2.
+El entero se partió en más pedazos. Cada pedazo es menor.
+1/2 cabe dos veces 1/4. Dos cuartos hacen una mitad.
+2/4 es lo mismo que 1/2.
+Dos pedazos de cuatro equivalen a un pedazo de dos.
+No digas que 2/4 es mayor solo porque el 2 es mayor que el 1.
+Miras las partes iguales, no el número de arriba solo.
+3/4 son tres pedazos de cuatro.
+3/4 es mayor que 1/2. También es mayor que 1/4.
+3/4 es menor que 1. Le falta un cuarto para el entero.
+En la recta, de izquierda a derecha, el orden es este.
+Primero 0. Luego 1/4. Luego 1/2. Luego 3/4. Luego 1.
+1/4 está antes de 1/2. 1/2 está antes de 3/4.
+3/4 está antes de 1. 0 está antes de todos.
+No saltes 1/2 cuando ordenes. El lugar está entre 1/4 y 3/4.
+4/4 es el entero. Es lo mismo que 1.
+0/4 es nada. Es lo mismo que 0. No es un pedazo.
+No compares fracciones de enteros distintos como si fueran uno.
+Una mitad de una torta grande no es la mitad de una pequeña.
+Hoy el entero es el mismo para todas.
+Dibuja un rectángulo. Pártelo en cuatro columnas iguales.
+Pinta una: eso es 1/4. Pinta dos: eso es 2/4, o sea 1/2.
+Pinta tres: eso es 3/4. Pinta las cuatro: eso es 1.
+Si pintas de más, te saliste del entero.
+Si las columnas quedan desiguales, vuelve a partir.
+La pregunta de hoy no es el área en cuadritos.
+Tampoco es el perímetro en centímetros.
+Es qué fracción va antes y cuál equivale a otra.
+1/4 antes de 1/2. 2/4 igual a 1/2. 3/4 después de 1/2.
+Toma una tira de papel. Dóblala por la mitad.
+Esa doblez es 1/2. No la llames 1/4.
+Vuelve a doblar. Ahora hay cuatro partes. Cada una es 1/4.
+Abre dos de esas cuatro. Eso es 2/4, y coincide con la primera
+doblez.
+Por eso 2/4 y 1/2 ocupan el mismo largo.
+Abre tres. Eso es 3/4. Pasa de la mitad y no llega al borde.
+Si alguien dice que 1/4 es mayor porque 4 es mayor que 2, paras.
+El 4 parte más veces. La parte queda más chica.
+1/3 no entra hoy. No lo inventes para completar.
+1/8 tampoco. Hoy las partes son mitades y cuartos.
+Ordena en voz alta: cero, un cuarto, un medio, tres cuartos,
+uno.
+Señala con el dedo de izquierda a derecha mientras lo dices.
+Si tu dedo salta el medio, vuelve a empezar la recta.
+1/2 no se escribe 1/4 para que quepa antes.
+3/4 no se escribe 1/2 para acortar el camino.
+El entero pintado completo es 1, no 3/4.
+Dos columnas pintadas son media tira, aunque sean dos pedazos.
+Si pintas una sola columna, no la llames mitad.
+La mitad son dos columnas de las cuatro, o una de dos.
+Dilo otra vez señalando el papel: un cuarto, un medio, tres
+cuartos.
 @@HOJA
 @@TITULO Actividades
 @@SUB Día 44 · 3 de diciembre de 2026 · La respuesta está en la clase.
@@ -17,24 +68,62 @@ No se comparan fracciones de enteros distintos como si fueran el mismo pastel.
 ## Actividades
 1. ¿Qué es una fracción?
 ____________________________________
-
-2. ¿1/4 es mayor o menor que 1/2?
+2. ¿Las partes tienen que ser iguales?
 ____________________________________
-
-3. ¿2/4 equivale a qué otra fracción de la clase?
+3. ¿Qué es 1/2?
 ____________________________________
-
-4. En la recta, ¿qué va primero, 1/4 o 1/2?
+4. ¿Qué es 1/4?
 ____________________________________
-
-5. ¿Dónde queda 3/4 respecto de 1/2?
+5. ¿1/4 es mayor o menor que 1/2?
 ____________________________________
-
-6. Escribe en orden: 1/2, 1/4, 3/4.
+6. ¿Cuántos cuartos caben en una mitad?
 ____________________________________
-
-7. ¿Por qué 1/4 es más pequeño si el 4 es más grande?
+7. ¿2/4 es lo mismo que qué?
 ____________________________________
-
-8. Marca con palabras un punto: estoy en 1/2, camino hacia 1. ¿Cuál sigue, 1/4 o 3/4?
+8. ¿3/4 es mayor o menor que 1/2?
+____________________________________
+9. ¿A 3/4 cuánto le falta para el entero?
+____________________________________
+10. Escribe el orden: 0, 1/4, 1/2, 3/4, 1.
+____________________________________
+11. ¿1/4 va antes o después de 1/2?
+____________________________________
+12. ¿4/4 a qué entero equivale?
+____________________________________
+13. ¿Puedes comparar mitades de enteros distintos como si fueran una?
+____________________________________
+14. Si pintas dos columnas de cuatro, ¿qué fracción es?
+____________________________________
+15. ¿Hoy calculas perímetro en centímetros?
+____________________________________
+16. Escribe una equivalencia de esta clase.
+____________________________________
+## Escribe
+Cuenta esta clase con tus palabras.
+Que se note el principio, el medio y el final.
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
 ____________________________________

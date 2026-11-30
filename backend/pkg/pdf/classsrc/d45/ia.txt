@@ -1,49 +1,128 @@
-@@TITULO IA — La página muestra un dato
-@@SUB Día 45 · 4 de diciembre de 2026 · Exposición
+@@TITULO IA — La página muestra un solo dato del inventario
+@@SUB Día 45 · 4 de diciembre de 2026
 
 ## La clase
-El inventario de la semana dice: dos ladrillos azules de 2 por 4.
-La página solo puede mostrar un dato que esté en esa frase.
+El inventario de la semana ya está escrito.
+La frase es: dos ladrillos azules de 2 por 4.
+Tipo: ladrillo de 2 por 4. Color: azul. Cantidad: dos.
+La página de hoy no repite la frase entera en cinco versiones.
+Muestra un solo dato, y ese dato tiene que estar en la frase.
 Puede mostrar el color: azul.
 Puede mostrar la cantidad: dos.
 Puede mostrar la medida: 2 por 4.
-No puede mostrar un ladrillo rojo, ni tres ladrillos, ni una letra, porque eso no está en el inventario.
+Eliges uno. No los tres a la vez, si la página es de un dato.
+No puede mostrar un ladrillo rojo. Rojo no está.
+No puede mostrar tres ladrillos. La cantidad es dos.
+No puede mostrar una letra. El inventario no trae letras.
+No puede mostrar una mano. Tampoco una mesa con otro objeto.
 Tú eliges el dato. La página no inventa otro.
+Si eliges el color, escribes solo: azul.
+No agregues y son grandes. Grande no está en el inventario.
+Si eliges la cantidad, escribes solo: dos.
+No agregues o tres. Tres cambia el inventario.
+Si eliges la medida, escribes solo: 2 por 4.
+No la cambies a 2 por 2 para que quepa en el dibujo.
+El dibujo se ajusta al dato. El dato no se ajusta al dibujo.
+Antes de mostrar, lee la frase en voz alta.
+Señala la palabra que vas a usar. Tapa las otras con el dedo.
+Lo que queda destapado es lo único que la página puede decir.
+Si destapas dos palabras de datos distintos, te pasaste.
+Vuelve a tapar hasta que quede una.
+El agente no elige por ti. Tú señalas. Él no agrega.
+Si él pone un rojo al lado del azul, se lo quitas.
+Si él pone un tercer ladrillo para equilibrar, se lo quitas.
+La página queda con un dato fiel, no con una escena nueva.
+Al cerrar, comparas la página con la frase.
+Cada marca de la página debe poder señalarse en la frase.
+Si una marca no se señala, esa marca se borra.
+Ejemplo fiel: la página dice solo azul.
+Azul está en la frase. Puede quedarse.
+Ejemplo infiel: la página dice azul y tres.
+El tres no está. Se borra el tres y queda el azul, si era el
+dato.
+Ejemplo infiel: la página dice 2 por 2.
+La frase dice 2 por 4. Se corrige el 2 final.
+Ejemplo fiel de cantidad: la página dice solo dos.
+No dibuja los ladrillos si el dato elegido fue el número.
+Si dibuja, dibuja dos, azules, de 2 por 4, y ya no es un solo
+dato.
+Hoy la consigna es uno. No la página completa del inventario.
+Elige antes de dibujar. Escribe la palabra en la esquina.
+Color, o cantidad, o medida. Una de esas tres.
+Luego la página obedece esa esquina y a ninguna otra.
+Si la esquina dice color, no aparece un número.
+Si la esquina dice cantidad, no aparece una medida.
+Si la esquina dice medida, no aparece un color nuevo.
+La frase madre sigue en el cuaderno, completa.
+La página no la reemplaza. La página muestra un recorte.
+El recorte se puede comprobar con un dedo sobre la frase.
+Si el dedo no encuentra la palabra, el recorte está mal.
+Azul se encuentra. Dos se encuentra. 2 por 4 se encuentra.
+Rojo no. Tres no. Una letra no.
+Con eso la página ya puede mostrarse.
 @@HOJA
 @@TITULO Actividades
-@@SUB Día 45 · 4 de diciembre de 2026 · Exposición · La respuesta está en la clase.
+@@SUB Día 45 · 4 de diciembre de 2026 · La respuesta está en la clase.
 
 ## Actividades
 1. Escribe la frase del inventario.
 ____________________________________
-
-2. ¿Cuántos datos puede mostrar la página?
+2. ¿Cuáles son los tres datos?
 ____________________________________
-
-3. Escribe un dato permitido: el color.
+3. ¿La página muestra los tres a la vez o uno?
 ____________________________________
-
-4. Escribe otro dato permitido: la cantidad.
+4. Nombra un dato que sí puede mostrar.
 ____________________________________
-
 5. ¿Puede mostrar un ladrillo rojo?
 ____________________________________
-
 6. ¿Puede mostrar tres ladrillos?
 ____________________________________
-
-7. Elige el dato que va a mostrar tu página y escríbelo solo.
+7. ¿Puede mostrar una letra?
 ____________________________________
-
-8. Escribe qué no debe aparecer al lado de ese dato.
+8. Si eliges el color, ¿qué escribes?
 ____________________________________
-
-@@HOJA
-@@TITULO Actividades — segunda hoja
-@@SUB Día 45 · 4 de diciembre de 2026 · Exposición
-
-## Actividades
-9. Escribe el título de la página con el dato elegido.
+9. ¿Puedes agregar y son grandes?
 ____________________________________
-10. Revisa: ¿ese dato está en la frase del inventario? Escribe sí o no, y la frase.
+10. Si eliges la cantidad, ¿puedes escribir tres?
+____________________________________
+11. Si eliges la medida, ¿la cambias a 2 por 2?
+____________________________________
+12. ¿El dibujo manda sobre el dato o el dato manda?
+____________________________________
+13. ¿Quién elige el dato?
+____________________________________
+14. Si el agente agrega un rojo, ¿qué haces?
+____________________________________
+15. ¿Qué haces con una marca que no está en la frase?
+____________________________________
+16. Escribe el dato que vas a mostrar y nada más.
+____________________________________
+## Escribe
+Cuenta esta clase con tus palabras.
+Que se note el principio, el medio y el final.
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
 ____________________________________

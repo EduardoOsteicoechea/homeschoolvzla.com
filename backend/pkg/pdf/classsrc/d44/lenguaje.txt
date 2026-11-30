@@ -1,4 +1,4 @@
-@@TITULO Lenguaje — La oración que debe resultar
+@@TITULO Lenguaje — El escrito que debe resultar
 @@SUB Día 44 · 3 de diciembre de 2026
 
 ## La clase
@@ -7,10 +7,59 @@ Hoy deben resultar estas tres oraciones, y ninguna otra.
 Simón Bolívar nació en Caracas.
 Caracas es la capital de Venezuela.
 Simón Rodríguez fue un gran maestro.
-Si las palabras vienen así: maestro / gran / un / fue / Rodríguez / Simón,
-el resultado es la tercera oración.
-La mayúscula va en Simón, en Rodríguez, en Bolívar, en Caracas y en Venezuela, porque son nombres.
-«capital» y «maestro» van en minúscula en medio de la oración.
+Léelas. Tápalas. Dícelas. Destapa y compara.
+Si una palabra cambió, esa oración no resultó.
+Las palabras pueden venir sueltas.
+maestro / gran / un / fue / Rodríguez / Simón.
+El resultado es la tercera, no una frase nueva.
+Simón Rodríguez fue un gran maestro.
+No entregues: Rodríguez Simón maestro gran fue un.
+Eso es la ficha, no el escrito.
+La mayúscula va en los nombres.
+Simón, Rodríguez, Bolívar, Caracas y Venezuela.
+capital y maestro van en minúscula en medio.
+No escribas Capital con mayúscula en medio.
+No escribas Maestro con mayúscula en medio.
+El inicio de cada oración sí lleva mayúscula.
+Por eso Simón abre la primera y la tercera.
+Caracas abre la segunda, porque es el inicio.
+Cada oración cierra con punto. Sin punto no resultó.
+No agregues el 15 de enero. Hoy no es la cuarta.
+No agregues inventamos o erramos. Eso es otra clase.
+No cambies Caracas por La Asunción.
+La Asunción es otra ciudad y otro día.
+No cambies Bolívar por Rodríguez en la primera.
+Bolívar es el que nació. Rodríguez es el maestro.
+Si las tres están bien, léelas en este orden.
+Nacimiento, capital, maestro.
+El orden también es parte del escrito.
+Si las dices al revés, el mapa se pierde.
+Para defender, lees la oración que toca.
+Alguien dice que Bolívar nació en otra ciudad.
+Lees: Simón Bolívar nació en Caracas.
+Alguien dice que la capital es otra.
+Lees: Caracas es la capital de Venezuela.
+Alguien dice que Rodríguez no fue maestro.
+Lees: Simón Rodríguez fue un gran maestro.
+No armes una cuarta para quedar bien.
+Si el texto no habla de eso, dices que no está.
+Escribe las tres en renglones separados.
+Luego copia la ficha desordenada y, debajo, la oración.
+La de arriba es el material. La de abajo es el resultado.
+Prueba la primera con las fichas desordenadas.
+Caracas / nació / Bolívar / en / Simón.
+El resultado sigue siendo: Simón Bolívar nació en Caracas.
+Prueba la segunda.
+Venezuela / capital / la / es / de / Caracas.
+El resultado es: Caracas es la capital de Venezuela.
+Si el resultado cambia una ciudad, no lo entregues.
+Si el resultado pierde el verbo, no está completo.
+Nació, es y fue son los tres verbos. Uno por oración.
+No pongas los tres verbos en la misma línea.
+Cada renglón carga una sola oración y un solo punto.
+Al leer, haz una pausa en el punto. Luego sigue.
+El oyente escribe. Si no puede copiar, repites esa sola.
+No repitas las tres si solo falló una.
 @@HOJA
 @@TITULO Actividades
 @@SUB Día 44 · 3 de diciembre de 2026 · La respuesta está en la clase.
@@ -18,24 +67,62 @@ La mayúscula va en Simón, en Rodríguez, en Bolívar, en Caracas y en Venezuel
 ## Actividades
 1. Escribe la oración del nacimiento.
 ____________________________________
-
 2. Escribe la oración de la capital.
 ____________________________________
-
-3. Ordena: maestro / gran / un / fue / Rodríguez / Simón.
+3. Escribe la oración del maestro.
 ____________________________________
-
-4. ¿«maestro» lleva mayúscula en medio de la oración?
+4. Ordena: maestro / gran / un / fue / Rodríguez / Simón.
 ____________________________________
-
-5. ¿«Caracas» lleva mayúscula?
+5. ¿maestro lleva mayúscula en medio?
 ____________________________________
-
-6. Escribe cinco palabras clave del texto.
+6. ¿Caracas lleva mayúscula?
 ____________________________________
-
-7. Usa dos de esas palabras en una frase nueva, sin cambiar los hechos.
+7. ¿Venezuela lleva mayúscula?
 ____________________________________
-
-8. ¿Puede resultar una cuarta oración que no esté en la lista?
+8. ¿Qué lleva el inicio de cada oración?
+____________________________________
+9. ¿Qué lleva al final?
+____________________________________
+10. ¿Hoy agregas el 15 de enero?
+____________________________________
+11. ¿Puedes cambiar Caracas por La Asunción?
+____________________________________
+12. ¿Quién nació, Bolívar o Rodríguez?
+____________________________________
+13. ¿En qué orden van las tres?
+____________________________________
+14. Alguien cambia la ciudad de Bolívar. ¿Qué oración lees?
+____________________________________
+15. ¿Puede resultar una cuarta oración?
+____________________________________
+16. ¿La ficha suelta es el escrito o el material?
+____________________________________
+## Escribe
+Cuenta esta clase con tus palabras.
+Que se note el principio, el medio y el final.
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
 ____________________________________

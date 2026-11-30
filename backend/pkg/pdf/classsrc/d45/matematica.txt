@@ -1,48 +1,129 @@
-@@TITULO Matemática — Perímetro, área, redondeo y fracciones
-@@SUB Día 45 · 4 de diciembre de 2026 · Exposición
+@@TITULO Matemática — Cuatro datos, cada uno en su unidad
+@@SUB Día 45 · 4 de diciembre de 2026
 
 ## La clase
-Esta exposición usa cuatro datos, uno de cada tema de la semana.
-Perímetro del rectángulo de 6 cm por 4 cm: 6 + 4 + 6 + 4 = 20 cm.
-Área del mismo rectángulo: 6 × 4 = 24 cuadritos, sin huecos ni solapes.
-Redondeo: 47 va a 50 porque las unidades son 7. 240 va a 200 porque las decenas son 4.
-Fracciones: 1/4 va antes que 1/2. 2/4 es lo mismo que 1/2.
-En la exposición no mezcles cm con cuadritos. 20 cm es borde. 24 es área.
+Hoy no hay un tema nuevo. Hay cuatro datos, uno de cada día.
+No los mezcles. Cada uno tiene su unidad y su operación.
+Primero el perímetro. El rectángulo mide 6 cm por 4 cm.
+El perímetro suma el borde: 6 + 4 + 6 + 4.
+6 + 4 es 10. Otro 6 + 4 es 10. 10 + 10 es 20.
+El perímetro es 20 cm. La unidad es centímetros.
+Segundo el área del mismo rectángulo.
+El área cuenta cuadritos: 6 por 4.
+6 por 4 es 24. El área es 24 cuadritos.
+20 cm no es 24. Uno es borde. El otro es cubierta.
+No escribas 24 cm. No escribas 20 cuadritos.
+Tercero el redondeo. 47 va a 50.
+Las unidades son 7. Del 5 al 9 se sube. Por eso 50.
+240 va a 200. Las decenas son 4. Del 0 al 4 se queda.
+No mires las unidades de 240 para la centena.
+65 va a 70, porque el 5 sube. 350 va a 400, porque el 5 de las
+decenas sube.
+32 va a 30, porque el 2 se queda. 260 va a 300, porque el 6
+sube.
+Cuarto las fracciones. 1/4 va antes que 1/2.
+El entero partido en cuatro da pedazos menores que el partido en
+dos.
+2/4 es lo mismo que 1/2. Dos cuartos ocupan la misma mitad.
+El orden en la recta es 0, 1/4, 1/2, 3/4, 1.
+3/4 va después de 1/2 y antes de 1.
+Para decirlos, usa cuatro frases separadas.
+Frase de borde: el perímetro es 20 cm.
+Frase de cubierta: el área es 24 cuadritos.
+Frase de redondeo: 47 va a 50 y 240 va a 200.
+Frase de fracción: 1/4 va antes de 1/2, y 2/4 es 1/2.
+Si alguien suma 20 y 24, está mezclando unidades. No lo hagas.
+Si alguien dice que 47 va a 40, mira el 7. El 7 sube.
+Si alguien dice que 1/4 es mayor que 1/2, vuelve a partir el
+entero.
+El 4 no hace la parte más grande. La hace más chica.
+Puedes mostrar el rectángulo y, al lado, la recta de fracciones.
+No dibujes los cuadritos dentro de la fracción.
+No pongas centímetros en la recta de 0 a 1.
+Cada dibujo carga un solo dato.
+Al cerrar, lee las cuatro frases y toca la unidad de cada una.
+Centímetros. Cuadritos. Decena o centena. Partes del entero.
+Repite el rectángulo con el dedo: largo 6, ancho 4.
+Borde: sumo los cuatro lados y digo 20 cm.
+Cubierta: multiplico 6 por 4 y digo 24 cuadritos.
+Luego dejo el rectángulo. El redondeo no se dibuja ahí.
+47 se mira por la derecha: el 7 manda, sube a 50.
+240 se mira en las decenas: el 4 manda, se queda en 200.
+Luego dejas los números enteros. La fracción es otra hoja.
+Partes un entero en cuatro. Señalas el primer cuarto.
+Señalas el segundo y dices: esto ya es un medio.
+No vuelvas a decir 20 mientras señalas la fracción.
+No vuelvas a decir 24 mientras dices 50.
+Cuatro frases, cuatro silencios entre ellas.
+Si el silencio se llena con otra cuenta, paras y vuelves a la
+frase.
+20 cm es solo borde. 24 cuadritos es solo cubierta.
+50 es el redondeo de 47. 200 es el redondeo de 240.
+1/2 es la mitad, y también es 2/4. No es 20 ni es 24.
+Si dudas la unidad, no entregues el número pelado.
 @@HOJA
 @@TITULO Actividades
-@@SUB Día 45 · 4 de diciembre de 2026 · Exposición · La respuesta está en la clase.
+@@SUB Día 45 · 4 de diciembre de 2026 · La respuesta está en la clase.
 
 ## Actividades
-1. Escribe el perímetro del rectángulo de 6 por 4 y la suma.
+1. El rectángulo de 6 por 4, ¿cuál es el perímetro? Escribe la suma.
 ____________________________________
-
-2. Escribe el área del mismo rectángulo y la multiplicación.
+2. ¿En qué unidad está ese 20?
 ____________________________________
-
-3. ¿47 a qué decena va, y por qué?
+3. ¿Cuál es el área? Escribe la multiplicación.
 ____________________________________
-
-4. ¿240 a qué centena va?
+4. ¿24 es centímetros o cuadritos?
 ____________________________________
-
-5. ¿Qué va primero en la recta, 1/4 o 1/2?
+5. ¿20 y 24 son el mismo dato?
 ____________________________________
-
-6. ¿2/4 equivale a qué fracción?
+6. 47, ¿a qué número va y qué cifra miraste?
 ____________________________________
-
-7. ¿20 cm y 24 cuadritos son el mismo dato?
+7. 240, ¿a qué número va y qué cifra miraste?
 ____________________________________
-
-8. Escribe el orden de tu exposición: perímetro, área, redondeo, fracción.
+8. 65, ¿a qué decena va?
 ____________________________________
-
-@@HOJA
-@@TITULO Actividades — segunda hoja
-@@SUB Día 45 · 4 de diciembre de 2026 · Exposición
-
-## Actividades
-9. Explica en una frase la diferencia entre borde y cuadritos.
+9. 350, ¿a qué centena va?
 ____________________________________
-10. Elige un dato y escribe cómo lo vas a decir en voz alta.
+10. 32, ¿se queda o sube?
+____________________________________
+11. ¿1/4 va antes o después de 1/2?
+____________________________________
+12. ¿2/4 equivale a qué?
+____________________________________
+13. Escribe el orden desde 0 hasta 1.
+____________________________________
+14. ¿Puedes sumar 20 cm y 24 cuadritos?
+____________________________________
+15. ¿Por qué 1/4 no es mayor que 1/2?
+____________________________________
+16. Escribe las cuatro frases, una por tema.
+____________________________________
+## Escribe
+Cuenta esta clase con tus palabras.
+Que se note el principio, el medio y el final.
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
+____________________________________
 ____________________________________
