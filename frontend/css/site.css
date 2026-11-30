@@ -3881,17 +3881,50 @@ body[data-page="gestionarestudiantes"] .eoschool-students__edit-actions {
 
 
 /* page gestionartutores */
+body[data-page="gestionartutores"] .product-dash__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+@media (min-width: 48rem) {
+  body[data-page="gestionartutores"] .product-dash__grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+@media (min-width: 64rem) {
+  body[data-page="gestionartutores"] .product-dash__grid {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+}
+body[data-page="gestionartutores"] .eoschool-tutors__card {
+    align-items: stretch;
+    align-self: stretch;
+  }
+body[data-page="gestionartutores"] .eoschool-tutors__card .product-dash__card-head {
+    flex-direction: column;
+    align-items: flex-start;
+    align-self: stretch;
+    min-width: 0;
+  }
+body[data-page="gestionartutores"] .eoschool-tutors__card .product-dash__card-title,
+body[data-page="gestionartutores"] .eoschool-tutors__card .product-dash__card-desc {
+    overflow-wrap: anywhere;
+  }
 body[data-page="gestionartutores"] .eoschool-tutors__form {
     display: flex;
     flex-direction: column;
+    align-self: stretch;
     gap: var(--rail-gap);
     margin-top: var(--space-padding);
+  }
+body[data-page="gestionartutores"] .eoschool-tutors__card .button {
+    align-self: stretch;
   }
 body[data-page="gestionartutores"] .eoschool-tutors__check {
     display: flex;
     align-items: center;
     gap: var(--rail-gap);
+    min-width: 0;
     font-size: var(--font-size-sm);
+    overflow-wrap: anywhere;
   }
 
 
@@ -4197,7 +4230,10 @@ body[data-page="actividades-editor"] main {
 .homework-task__modal {
   position: fixed;
   z-index: var(--z-modal);
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: calc(var(--button-size) + (var(--rail-gap) * 3) + var(--border-width));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -4218,7 +4254,10 @@ body[data-page="actividades-editor"] main {
 }
 
 .homework-task__dialog--board {
-  width: calc(var(--content-basis) - (var(--space-padding) * 2));
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  margin: var(--space-padding);
 }
 
 .homework-task__dialog-head {
