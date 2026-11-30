@@ -17,17 +17,19 @@
   <button type="button" data-logout hidden>Salir</button>
 </header>
 <main>
-<h1 class="page-title-sr">Entrar</h1>
-<form class="form-stack" data-login>
-  <input name="email" type="email" autocomplete="username" required aria-label="Correo" placeholder="Correo">
-  <input name="password" type="password" autocomplete="current-password" required aria-label="Contraseña" placeholder="Contraseña">
-  <button type="submit">Entrar</button>
-</form>
-<nav class="auth-links" aria-label="Recuperar la cuenta">
-  <a href="https://wa.me/584147281033?text=Olvid%C3%A9%20mi%20contrase%C3%B1a">Olvidé la contraseña</a>
-  <a href="https://wa.me/584147281033?text=Necesito%20ayuda%20con%20el%20correo%20de%20la%20cuenta">Correo</a>
-  <a href="https://wa.me/584147281033">Olvidé todo · +58 414 728 1033</a>
-</nav>
+<div class="auth-modal" role="dialog" aria-labelledby="entrar-title">
+  <h1 id="entrar-title" class="page-title-sr">Entrar</h1>
+  <form class="form-stack" data-login>
+    <input name="email" type="email" autocomplete="username" required aria-label="Correo" placeholder="Correo">
+    <input name="password" type="password" autocomplete="current-password" required aria-label="Contraseña" placeholder="Contraseña">
+    <button type="submit">Entrar</button>
+  </form>
+  <nav class="auth-links" aria-label="Recuperar la cuenta">
+    <a href="https://wa.me/584147281033?text=Olvid%C3%A9%20mi%20contrase%C3%B1a">Olvidé la contraseña</a>
+    <a href="https://wa.me/584147281033?text=Necesito%20ayuda%20con%20el%20correo%20de%20la%20cuenta">Correo</a>
+    <a href="https://wa.me/584147281033">Olvidé todo · +58 414 728 1033</a>
+  </nav>
+</div>
 </main>
 <div id="error-modal" class="error-modal" hidden>
   <div class="error-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="error-modal-title">

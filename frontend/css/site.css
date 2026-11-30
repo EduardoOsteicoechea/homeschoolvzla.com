@@ -227,8 +227,8 @@ html[data-rail="off"] .homework-task__modal {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: var(--button-size);
-  height: var(--button-size);
+  width: 2rem;
+  height: 2rem;
   padding: 0;
   border: 0;
   background: transparent;
@@ -247,16 +247,25 @@ html[data-rail="off"] .homework-task__modal {
   display: flex;
   align-items: center;
   gap: var(--rail-gap);
-  height: var(--control-height);
-  padding: var(--control-padding-block) var(--control-padding-inline);
+  height: 2rem;
+  padding: 0 var(--control-padding-inline);
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--border-radius);
-  background: var(--color-button-bg);
-  color: var(--color-button-fg);
+  background: transparent;
+  color: var(--color-text);
   font-size: var(--font-size-md);
   text-align: left;
   text-decoration: none;
   cursor: pointer;
+}
+
+.site-menu__list .material-symbols-outlined {
+  font-size: var(--icon-size);
+}
+
+.site-menu__list a.button {
+  background: var(--color-button-bg);
+  color: var(--color-button-fg);
 }
 
 .site-header a { text-decoration: none; font-size: var(--font-size-sm); }
@@ -322,7 +331,43 @@ main {
   background: var(--color-surface);
 }
 .auth-links { display: flex; flex-direction: column; gap: var(--rail-gap); }
-.auth-links a { font-size: var(--font-size-sm); }
+.auth-links a { font-size: var(--font-size-md); }
+
+body[data-page="entrar"] {
+  display: flex;
+  flex-direction: column;
+}
+
+body[data-page="entrar"] main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+
+body[data-page="entrar"] .auth-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  width: 20rem;
+  padding: var(--space-padding);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--border-radius);
+}
+
+body[data-page="entrar"] .form-stack button {
+  margin-bottom: 2rem;
+}
+
+@media (max-width: 47.999rem) {
+  body[data-page="entrar"] .auth-modal {
+    align-self: stretch;
+    width: auto;
+  }
+}
 .form-stack button, .icon-btn {
   background: var(--color-button-bg);
   color: var(--color-button-fg);
