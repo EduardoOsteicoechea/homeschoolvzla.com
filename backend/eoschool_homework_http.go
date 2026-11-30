@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"io"
 	"net/http"
+	"sort"
 	"strconv"
 	"strings"
 
@@ -36,7 +37,7 @@ func (a *App) getEoschoolHomeworkHandler(w http.ResponseWriter, r *http.Request)
 	section := strings.TrimSpace(r.URL.Query().Get("section"))
 	if rawDay == "" {
 		a.mustLogf(r, "curriculum.homework.days")
-		writeJSON(w, http.StatusOK, map[string]any{"days": homeworkDayCatalog()})
+		writeJSON(w, http.StatusOK, map[string]any{"days": a.homeworkDayCatalog(r, ownerID, studentKey)})
 		return
 	}
 	planDay, err := strconv.Atoi(rawDay)
@@ -126,12 +127,32 @@ func homeworkSectionList(planDay int) []map[string]any {
 	return sections
 }
 
-func homeworkDayCatalog() []map[string]any {
+func (a *App) homeworkDayCatalog(r *http.Request, ownerID, studentKey string) []map[string]any {
+	ink := map[string][]int{}
+	if a.homeworkInk != nil {
+		marks, err := a.homeworkInk.Marks(r.Context(), ownerID, studentKey)
+		if err != nil {
+			a.mustLogf(r, "curriculum.homework.marks.error", "err", err.Error())
+		}
+		for _, mark := range marks {
+			key := strconv.Itoa(mark.PlanDay) + "/" + mark.SectionID
+			ink[key] = append(ink[key], mark.SheetIndex)
+		}
+	}
 	days := make([]map[string]any, 0)
 	for day := 1; day <= 200; day++ {
 		sections := homeworkSectionList(day)
 		if len(sections) == 0 {
 			continue
+		}
+		for _, section := range sections {
+			id, _ := section["id"].(string)
+			saved := ink[strconv.Itoa(day)+"/"+id]
+			if saved == nil {
+				saved = []int{}
+			}
+			sort.Ints(saved)
+			section["ink"] = saved
 		}
 		days = append(days, map[string]any{"planDay": day, "sections": sections})
 	}

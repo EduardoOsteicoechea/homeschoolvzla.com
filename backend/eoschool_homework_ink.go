@@ -29,8 +29,15 @@ type EoschoolHomeworkInk struct {
 	UpdatedAt   time.Time `json:"updatedAt" bson:"updated_at"`
 }
 
+type homeworkInkMark struct {
+	PlanDay    int
+	SectionID  string
+	SheetIndex int
+}
+
 type EoschoolHomeworkInkStore interface {
 	List(ctx context.Context, ownerUserID, studentKey string, planDay int, sectionID string) ([]EoschoolHomeworkInk, error)
+	Marks(ctx context.Context, ownerUserID, studentKey string) ([]homeworkInkMark, error)
 	Upsert(ctx context.Context, ink EoschoolHomeworkInk) (EoschoolHomeworkInk, error)
 }
 
@@ -85,6 +92,20 @@ func (s *memoryEoschoolHomeworkInkStore) List(_ context.Context, ownerUserID, st
 	return out, nil
 }
 
+func (s *memoryEoschoolHomeworkInkStore) Marks(_ context.Context, ownerUserID, studentKey string) ([]homeworkInkMark, error) {
+	studentKey = normalizeEoschoolCurriculumStudentKey(studentKey)
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	out := make([]homeworkInkMark, 0)
+	for _, row := range s.rows {
+		if row.OwnerUserID != ownerUserID || row.StudentKey != studentKey || !strings.Contains(row.SVG, "<path") {
+			continue
+		}
+		out = append(out, homeworkInkMark{PlanDay: row.PlanDay, SectionID: row.SectionID, SheetIndex: row.SheetIndex})
+	}
+	return out, nil
+}
+
 func (s *memoryEoschoolHomeworkInkStore) Upsert(_ context.Context, ink EoschoolHomeworkInk) (EoschoolHomeworkInk, error) {
 	ink.StudentKey = normalizeEoschoolCurriculumStudentKey(ink.StudentKey)
 	ink.UpdatedAt = time.Now().UTC()
@@ -133,6 +154,30 @@ func (s *mongoEoschoolHomeworkInkStore) List(ctx context.Context, ownerUserID, s
 	}
 	if out == nil {
 		out = []EoschoolHomeworkInk{}
+	}
+	return out, nil
+}
+
+func (s *mongoEoschoolHomeworkInkStore) Marks(ctx context.Context, ownerUserID, studentKey string) ([]homeworkInkMark, error) {
+	studentKey = normalizeEoschoolCurriculumStudentKey(studentKey)
+	cur, err := s.col.Find(ctx, bson.M{
+		"owner_user_id": ownerUserID,
+		"student_key":   studentKey,
+	})
+	if err != nil {
+		return nil, err
+	}
+	defer cur.Close(ctx)
+	var rows []EoschoolHomeworkInk
+	if err := cur.All(ctx, &rows); err != nil {
+		return nil, err
+	}
+	out := make([]homeworkInkMark, 0, len(rows))
+	for _, row := range rows {
+		if !strings.Contains(row.SVG, "<path") {
+			continue
+		}
+		out = append(out, homeworkInkMark{PlanDay: row.PlanDay, SectionID: row.SectionID, SheetIndex: row.SheetIndex})
 	}
 	return out, nil
 }

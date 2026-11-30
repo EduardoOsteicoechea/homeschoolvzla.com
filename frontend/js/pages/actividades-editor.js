@@ -18,6 +18,16 @@ import {
 const STROKE_WIDTHS = [0.3, 0.45, 0.7, 1.1];
 const ERASER_RADIUS = 2.5;
 const SVG_NS = "http://www.w3.org/2000/svg";
+const WEEK_COUNT = 40;
+const SUBJECTS = [
+  ["bib", "Biblia", "menu_book"],
+  ["len", "Lenguaje", "abc"],
+  ["ide", "Identidad", "person"],
+  ["cie", "Ciencias", "science"],
+  ["mat", "Matemática", "calculate"],
+  ["eng", "Inglés", "translate"],
+  ["ia", "IA", "smart_toy"],
+];
 
 const root = document.querySelector("[data-homework-task]");
 const studentKey = routeStudentKey();
@@ -26,7 +36,8 @@ const planDay = Number(rawDay);
 
 const state = {
   payload: null,
-  weekDays: [],
+  days: [],
+  modalWeek: 0,
   sheetIndex: 1,
   layers: emptyHomeworkLayers(),
   undo: [],
@@ -70,6 +81,10 @@ let fit;
 let bg;
 let ink;
 let rail;
+let modal;
+let modalBody;
+let modalTitle;
+let modalBack;
 
 function build() {
   root.replaceChildren();
@@ -90,27 +105,67 @@ function build() {
   ink.addEventListener("pointermove", onPointerMove);
   ink.addEventListener("pointerup", onPointerUp);
   ink.addEventListener("pointercancel", onPointerUp);
-  fit.addEventListener(
+  stage.addEventListener(
     "wheel",
     (event) => {
-      if (state.tool !== "zoom") return;
       event.preventDefault();
       state.userZoom = Math.min(4, Math.max(0.4, state.userZoom * (event.deltaY > 0 ? 0.9 : 1.1)));
       applyScale();
+      syncZoomPressed();
     },
     { passive: false },
   );
+  buildModal();
   new ResizeObserver(applyScale).observe(stage);
+}
+
+function dayDate(day) {
+  const date = new Date(Date.UTC(2026, 10, 30));
+  date.setUTCDate(date.getUTCDate() + (day - 41));
+  return date.toISOString().slice(0, 10);
+}
+
+function dayRow(day) {
+  return state.days.find((item) => item.planDay === day);
+}
+
+function noteInk(day, sectionId, sheetIndex, svg) {
+  const row = dayRow(day);
+  const subject = row?.sections?.find((item) => item.id === sectionId);
+  if (!subject) return;
+  const saved = new Set(subject.ink || []);
+  if (String(svg).includes("<path")) saved.add(sheetIndex);
+  else saved.delete(sheetIndex);
+  subject.ink = [...saved].sort((a, b) => a - b);
+  const dot = modal?.querySelector(`[data-evidence="${day}-${sectionId}-${sheetIndex}"]`);
+  if (dot) dot.dataset.saved = saved.has(sheetIndex) ? "true" : "false";
 }
 
 function applyScale() {
   const sheetBox = fit?.firstElementChild;
   if (!(sheetBox instanceof HTMLElement)) return;
+  fit.style.zoom = "1";
   const width = stage.clientWidth;
   const height = stage.clientHeight;
-  if (!width || !height || !sheetBox.offsetWidth || !sheetBox.offsetHeight) return;
-  const scale = Math.min(width / sheetBox.offsetWidth, height / sheetBox.offsetHeight);
-  fit.style.transform = `scale(${scale * state.userZoom})`;
+  const naturalW = sheetBox.offsetWidth;
+  const naturalH = sheetBox.offsetHeight;
+  if (!width || !height || !naturalW || !naturalH) return;
+  const zoom = Math.min(width / naturalW, height / naturalH) * state.userZoom;
+  fit.style.zoom = String(zoom);
+  const grown = state.userZoom > 1;
+  stage.style.alignItems = grown ? "flex-start" : "center";
+  stage.style.justifyContent = grown ? "flex-start" : "center";
+}
+
+function syncZoomPressed() {
+  const button = rail?.querySelector("[data-zoom]");
+  if (button) button.setAttribute("aria-pressed", String(state.userZoom !== 1));
+}
+
+function stepZoom() {
+  state.userZoom = state.userZoom >= 4 ? 1 : Math.min(4, +(state.userZoom * 1.25).toFixed(2));
+  applyScale();
+  syncZoomPressed();
 }
 
 function paintBackground() {
@@ -168,26 +223,33 @@ function printSheet() {
   }, 200);
 }
 
+function strokeGauge() {
+  const gauge = el("span", {
+    class: "homework-task__stroke",
+    title: "Grosor del lápiz",
+    "aria-label": `Grosor ${state.strokeAt + 1} de ${STROKE_WIDTHS.length}`,
+    "data-stroke": String(state.strokeAt),
+  });
+  gauge.append(el("i"));
+  return gauge;
+}
+
 function paintRail() {
   const off = locked();
-  const buttons = [
-    railButton("Elegir semana y materia", () => {
-      location.assign(`/app/actividades?estudiante=${encodeURIComponent(studentKey)}`);
-    }, { icon: "calendar_view_week" }),
-    ...state.weekDays.map((day) =>
-      railButton(`Día ${day}`, () => {
-        if (day !== planDay) location.assign(studentPath(studentKey, [String(day), section]));
-      }, { mark: String(day), pressed: day === planDay }),
-    ),
-    railButton("Zoom", () => setTool("zoom"), { icon: "zoom_in", pressed: state.tool === "zoom" }),
+  const zoom = railButton("Zoom", stepZoom, { icon: "zoom_in", pressed: state.userZoom !== 1 });
+  zoom.dataset.zoom = "true";
+  const nodes = [
+    railButton("Semanas", openWeeks, { icon: "calendar_view_week", pressed: modal ? !modal.hidden : false }),
+    zoom,
     railButton("Lápiz", () => setTool("draw"), { icon: "draw", pressed: state.tool === "draw", disabled: off }),
     railButton("Más grueso", () => {
       state.strokeAt = Math.min(STROKE_WIDTHS.length - 1, state.strokeAt + 1);
-      paintRail();
+      setTool("draw");
     }, { icon: "add", disabled: off }),
+    strokeGauge(),
     railButton("Más fino", () => {
       state.strokeAt = Math.max(0, state.strokeAt - 1);
-      paintRail();
+      setTool("draw");
     }, { icon: "remove", disabled: off }),
     railButton("Goma", () => setTool("erase"), { icon: "ink_eraser", pressed: state.tool === "erase", disabled: off }),
     ...HOMEWORK_LAYER_IDS.map((id, index) =>
@@ -203,9 +265,9 @@ function paintRail() {
     railButton("Pantalla completa", () => void root.requestFullscreen?.(), { icon: "fullscreen" }),
     railButton("Imprimir", printSheet, { icon: "print" }),
   ];
-  if (canLock() && !off) buttons.push(railButton("Corregir", () => void setLocked(true), { icon: "lock" }));
-  if (canLock() && off) buttons.push(railButton("Habilitar", () => void setLocked(false), { icon: "lock_open" }));
-  rail.replaceChildren(...buttons);
+  if (canLock() && !off) nodes.push(railButton("Corregir", () => void setLocked(true), { icon: "lock" }));
+  if (canLock() && off) nodes.push(railButton("Habilitar", () => void setLocked(false), { icon: "lock_open" }));
+  rail.replaceChildren(...nodes);
 }
 
 function setTool(tool) {
@@ -239,7 +301,9 @@ function scheduleSave(next, index) {
     }
     if (status < 200 || status >= 300) {
       showErrorModal({ message: data.message || "No se pudo guardar el dibujo.", requestId });
+      return;
     }
+    noteInk(planDay, section, index, inkSvgFromLayers(next));
   }, 400);
 }
 
@@ -261,7 +325,7 @@ function mmFromEvent(event) {
 }
 
 function onPointerDown(event) {
-  if (locked() || state.tool === "zoom") return;
+  if (locked()) return;
   const point = mmFromEvent(event);
   if (!point || !homeworkInkAllowed(point.x, point.y)) return;
   ink.setPointerCapture(event.pointerId);
@@ -328,6 +392,131 @@ async function setLocked(next) {
   paintRail();
 }
 
+function closeModal() {
+  if (!modal) return;
+  modal.hidden = true;
+  state.modalWeek = 0;
+  paintRail();
+}
+
+function openWeeks() {
+  state.modalWeek = 0;
+  modal.hidden = false;
+  modalTitle.textContent = "Semanas";
+  modalBack.hidden = true;
+  modalBody.className = "homework-task__weeks";
+  const current = Math.ceil(planDay / 5);
+  modalBody.replaceChildren(
+    ...Array.from({ length: WEEK_COUNT }, (_, index) => {
+      const week = index + 1;
+      const button = el("button", { type: "button", "aria-pressed": String(week === current) }, `s${week}`);
+      button.addEventListener("click", () => showWeek(week));
+      return button;
+    }),
+  );
+  paintRail();
+}
+
+function showWeek(week) {
+  state.modalWeek = week;
+  modalTitle.textContent = `S${week}`;
+  modalBack.hidden = false;
+  modalBody.className = "homework-task__days";
+  const first = (week - 1) * 5 + 1;
+  modalBody.replaceChildren(...Array.from({ length: 5 }, (_, index) => dayCard(first + index)));
+}
+
+function dayCard(day) {
+  const card = el("article", { class: "product-dash__card eoschool-curriculum__day-card", "data-plan-day": String(day) });
+  const tools = el("div", { class: "eoschool-curriculum__day-tools" });
+  const bubble = el("button", { type: "button", class: "eoschool-curriculum__day-bubble", title: `Día ${day}` });
+  bubble.append(el("span", { class: "eoschool-curriculum__day-bubble__num" }, String(day)));
+  tools.append(bubble);
+  const body = el("div", { class: "eoschool-curriculum__day-body" });
+  body.append(el("p", { class: "homework-task__day-date" }, dayDate(day)));
+  const sections = dayRow(day)?.sections || [];
+  const known = new Map(sections.map((item) => [item.id, item]));
+  const rows = SUBJECTS.filter(([id]) => known.has(id));
+  if (!rows.length) body.append(el("p", { class: "homework-task__empty" }, "Sin hoja"));
+  for (const [id, label, icon] of rows) {
+    const info = known.get(id);
+    const saved = new Set(info.ink || []);
+    const count = Number(info.sheets) || 0;
+    const row = el("div", { class: "eoschool-curriculum__subject", "data-curriculum-section": id });
+    const side = el("div", { class: "eoschool-curriculum__subject-rail" });
+    const mark = el("span", { class: "eoschool-curriculum__subject-icon", title: label });
+    mark.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, icon));
+    side.append(mark);
+    const main = el("div", { class: "eoschool-curriculum__subject-main" });
+    const open = el("button", { type: "button", class: "homework-task__subject-open", "aria-label": `${label}, día ${day}` });
+    open.append(el("p", { class: "eoschool-curriculum__subject-title" }, label));
+    open.addEventListener("click", () => openSheet(day, id, 1));
+    const photos = el("div", { class: "eoschool-curriculum__subject-photos" });
+    for (let sheetNo = 1; sheetNo <= count; sheetNo += 1) {
+      const dot = el("button", {
+        type: "button",
+        class: "eoschool-curriculum__subject-photo",
+        title: `Hoja ${sheetNo}`,
+        "aria-label": `${label}, hoja ${sheetNo}`,
+        "data-evidence": `${day}-${id}-${sheetNo}`,
+        "data-saved": saved.has(sheetNo) ? "true" : "false",
+      });
+      dot.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "fiber_manual_record"));
+      dot.addEventListener("click", () => openSheet(day, id, sheetNo));
+      photos.append(dot);
+    }
+    main.append(open, photos);
+    row.append(side, main);
+    body.append(row);
+  }
+  const first = rows[0];
+  bubble.addEventListener("click", () => {
+    if (first) openSheet(day, first[0], 1);
+  });
+  bubble.disabled = !first;
+  card.append(tools, body);
+  return card;
+}
+
+function openSheet(day, sectionId, sheetIndex) {
+  closeModal();
+  if (day === planDay && sectionId === section) {
+    showSheet(sheetIndex);
+    return;
+  }
+  const url = studentPath(studentKey, [String(day), sectionId]);
+  location.assign(sheetIndex > 1 ? `${url}?hoja=${sheetIndex}` : url);
+}
+
+function buildModal() {
+  modal = el("div", { class: "homework-task__modal", hidden: "" });
+  const dialog = el("div", {
+    class: "homework-task__dialog homework-task__dialog--board",
+    role: "dialog",
+    "aria-modal": "true",
+    "aria-labelledby": "homework-week-title",
+  });
+  const head = el("div", { class: "homework-task__dialog-head" });
+  modalBack = el("button", { type: "button", title: "Semanas", "aria-label": "Volver a las semanas", hidden: "" });
+  modalBack.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "arrow_back"));
+  modalBack.addEventListener("click", () => openWeeks());
+  modalTitle = el("p", { class: "homework-task__dialog-title", id: "homework-week-title" }, "Semanas");
+  const close = el("button", { type: "button", title: "Cerrar", "aria-label": "Cerrar" });
+  close.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "close"));
+  close.addEventListener("click", closeModal);
+  head.append(modalBack, modalTitle, close);
+  modalBody = el("div", { class: "homework-task__weeks" });
+  dialog.append(head, modalBody);
+  modal.append(dialog);
+  modal.addEventListener("click", (event) => {
+    if (event.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && modal && !modal.hidden) closeModal();
+  });
+  root.append(modal);
+}
+
 async function loadSheet() {
   if (!Number.isFinite(planDay) || planDay < 1 || !section) return;
   const q = new URLSearchParams({ studentKey, planDay: String(planDay), section });
@@ -338,13 +527,11 @@ async function loadSheet() {
   }
   state.payload = data;
   const catalog = await apiSend(`/eoschool/curriculum/homework?${new URLSearchParams({ studentKey })}`);
-  const week = Math.ceil(planDay / 5);
-  state.weekDays = catalog.status === 200
-    ? (catalog.data.days || [])
-        .filter((day) => Math.ceil(day.planDay / 5) === week && (day.sections || []).some((item) => item.id === section))
-        .map((day) => day.planDay)
-    : [planDay];
-  showSheet(data.sheets?.[0]?.index ?? 1);
+  state.days = catalog.status === 200 ? catalog.data.days || [] : [];
+  const asked = Number(new URLSearchParams(location.search).get("hoja"));
+  const first = data.sheets?.[0]?.index ?? 1;
+  const pick = (data.sheets || []).some((item) => item.index === asked) ? asked : first;
+  showSheet(pick);
   applyScale();
 }
 

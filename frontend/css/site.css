@@ -3865,7 +3865,7 @@ body[data-page="actividades-editor"] main {
 .homework-task__stage {
   flex: 1;
   min-width: 0;
-  overflow: hidden;
+  overflow: auto;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3943,6 +3943,35 @@ body[data-page="actividades-editor"] main {
   cursor: default;
 }
 
+.homework-task__stroke {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--button-size);
+  height: var(--button-size);
+}
+
+.homework-task__stroke i {
+  display: block;
+  width: var(--icon-size);
+  height: 0.125rem;
+  border-radius: var(--border-radius);
+  background: var(--color-text);
+}
+
+.homework-task__stroke[data-stroke="1"] i {
+  height: 0.1875rem;
+}
+
+.homework-task__stroke[data-stroke="2"] i {
+  height: 0.3125rem;
+}
+
+.homework-task__stroke[data-stroke="3"] i {
+  height: 0.5rem;
+}
+
 .homework-task__modal {
   position: fixed;
   z-index: var(--z-modal);
@@ -3964,6 +3993,96 @@ body[data-page="actividades-editor"] main {
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--border-radius);
   background: var(--color-surface);
+}
+
+.homework-task__dialog--board {
+  width: calc(var(--content-basis) - (var(--space-padding) * 2));
+}
+
+.homework-task__dialog-head {
+  display: flex;
+  align-items: center;
+  gap: var(--rail-gap);
+}
+
+.homework-task__dialog-title {
+  flex: 1;
+  margin: 0;
+  font-size: var(--font-size-md);
+}
+
+.homework-task__dialog-head button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--button-size);
+  height: var(--button-size);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.homework-task__weeks {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: var(--rail-gap);
+}
+
+.homework-task__weeks button {
+  height: var(--button-size);
+  padding: 0;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--border-radius);
+  background: var(--color-button-bg);
+  color: var(--color-button-fg);
+  font-size: var(--font-size-sm);
+  text-align: center;
+  cursor: pointer;
+}
+
+.homework-task__weeks button[aria-pressed="true"] {
+  background: var(--color-text);
+  color: var(--color-bg);
+}
+
+.homework-task__days {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--rail-gap);
+  align-items: start;
+  padding-top: var(--space-padding);
+}
+
+.homework-task__dialog .eoschool-curriculum__day-bubble {
+  grid-column: 2;
+}
+
+.homework-task__day-date,
+.homework-task__empty {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-muted);
+}
+
+.homework-task__subject-open {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: var(--control-height);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.homework-task__dialog .eoschool-curriculum__subject-photo[data-saved="true"],
+.homework-task__dialog .eoschool-curriculum__subject-photo[data-saved="true"] .material-symbols-outlined {
+  color: var(--color-text);
 }
 
 .homework-task__choices {
