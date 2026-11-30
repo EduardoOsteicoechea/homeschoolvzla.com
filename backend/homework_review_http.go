@@ -65,9 +65,14 @@ func (a *App) postHomeworkReviewHandler(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	sheet, _ := pdf.ReviewSheetText(planDay, section)
+	reprint := false
+	if doc, found, err := a.eoschoolCurriculum.Get(r.Context(), ownerID, studentKey); err == nil && found {
+		key := eoschoolCurriculumSectionKey(fmt.Sprintf("d%d", planDay), section)
+		reprint = openAttemptNumber(&doc, key) >= 2
+	}
 	ctx, cancel := context.WithTimeout(r.Context(), reviewVisionTimeout)
 	defer cancel()
-	raw, err := completeReviewVision(ctx, reviewVisionSystem, reviewPrompt(section, pdf.SheetQuestions(sheet)), images)
+	raw, err := completeReviewVision(ctx, reviewVisionSystem, reviewPrompt(section, pdf.SheetQuestions(sheet), reprint), images)
 	if err != nil {
 		a.mustLogf(r, "homework.review.vision", "day", planDay, "section", section)
 		a.auditEvent(r, "homework_review", "vision_failed", user.ID)
@@ -96,8 +101,19 @@ func (a *App) writeHomeworkReview(w http.ResponseWriter, r *http.Request, user *
 		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
 		return
 	}
+	score := reviewPercent(fills)
+	attemptN := 1
+	key := eoschoolCurriculumSectionKey(dayID, section)
 	if _, err = a.eoschoolCurriculum.UpdateStudent(r.Context(), ownerID, studentKey, func(row *EoschoolCurriculumProgressDoc) error {
-		applyEoschoolActivityRecord(row, eoschoolCurriculumSectionKey(dayID, section), record, nil)
+		attemptN = openAttemptNumber(row, key)
+		applyEoschoolActivityRecord(row, key, record, &score)
+		upsertHomeworkAttempt(row, key, EoschoolHomeworkAttempt{
+			N:       attemptN,
+			Summary: record.Summary,
+			Score:   score,
+			Items:   record.Items,
+			At:      time.Now().UTC(),
+		})
 		return nil
 	}); err != nil {
 		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
@@ -125,6 +141,8 @@ func (a *App) writeHomeworkReview(w http.ResponseWriter, r *http.Request, user *
 		"filename":   fmt.Sprintf("dia-%d-%s-repaso.pdf", planDay, section),
 		"pdf_base64": base64.StdEncoding.EncodeToString(pdfBytes),
 		"sheets":     sheets,
+		"attempt":    attemptN,
+		"score":      score,
 	})
 }
 

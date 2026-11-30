@@ -39,6 +39,7 @@ type EoschoolHomeworkInkStore interface {
 	List(ctx context.Context, ownerUserID, studentKey string, planDay int, sectionID string) ([]EoschoolHomeworkInk, error)
 	Marks(ctx context.Context, ownerUserID, studentKey string) ([]homeworkInkMark, error)
 	Upsert(ctx context.Context, ink EoschoolHomeworkInk) (EoschoolHomeworkInk, error)
+	Clear(ctx context.Context, ownerUserID, studentKey string, planDay int, sectionID string) error
 }
 
 func newEoschoolHomeworkInkStore(store DataStore) EoschoolHomeworkInkStore {
@@ -120,6 +121,18 @@ func (s *memoryEoschoolHomeworkInkStore) Upsert(_ context.Context, ink EoschoolH
 	}
 	s.rows[key] = ink
 	return ink, nil
+}
+
+func (s *memoryEoschoolHomeworkInkStore) Clear(_ context.Context, ownerUserID, studentKey string, planDay int, sectionID string) error {
+	studentKey = normalizeEoschoolCurriculumStudentKey(studentKey)
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for key, row := range s.rows {
+		if row.OwnerUserID == ownerUserID && row.StudentKey == studentKey && row.PlanDay == planDay && row.SectionID == sectionID {
+			delete(s.rows, key)
+		}
+	}
+	return nil
 }
 
 func sortHomeworkInk(rows []EoschoolHomeworkInk) {
@@ -204,6 +217,17 @@ func (s *mongoEoschoolHomeworkInkStore) Upsert(ctx context.Context, ink Eoschool
 	}
 	_, err = s.col.ReplaceOne(ctx, filter, ink, options.Replace().SetUpsert(true))
 	return ink, err
+}
+
+func (s *mongoEoschoolHomeworkInkStore) Clear(ctx context.Context, ownerUserID, studentKey string, planDay int, sectionID string) error {
+	studentKey = normalizeEoschoolCurriculumStudentKey(studentKey)
+	_, err := s.col.DeleteMany(ctx, bson.M{
+		"owner_user_id": ownerUserID,
+		"student_key":   studentKey,
+		"plan_day":      planDay,
+		"section_id":    sectionID,
+	})
+	return err
 }
 
 const colEoschoolHomeworkLock = "eoschool_homework_lock"

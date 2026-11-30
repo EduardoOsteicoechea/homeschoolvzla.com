@@ -9,17 +9,18 @@ import (
 )
 
 type eoschoolCurriculumProgressResponse struct {
-	Student            EoschoolCurriculumStudent         `json:"student"`
-	SectionsDone       []string                          `json:"sectionsDone"`
-	ActivityScores     map[string]int                    `json:"activityScores"`
-	ActivityScoreNotes map[string]string                 `json:"activityScoreNotes"`
-	ActivityRecords    map[string]EoschoolActivityRecord `json:"activityRecords"`
-	ActivityFacts      []EoschoolActivityFact            `json:"activityFacts"`
-	ActivityPhotos     []string                          `json:"activityPhotos"`
-	ActivityPhotoFiles map[string][]string               `json:"activityPhotoFiles"`
-	SemesterWorks      []EoschoolSemesterWork            `json:"semesterWorks"`
-	OutingYear         string                            `json:"outingYear"`
-	Outings            []EoschoolOuting                  `json:"outings"`
+	Student            EoschoolCurriculumStudent            `json:"student"`
+	SectionsDone       []string                             `json:"sectionsDone"`
+	ActivityScores     map[string]int                       `json:"activityScores"`
+	ActivityScoreNotes map[string]string                    `json:"activityScoreNotes"`
+	ActivityRecords    map[string]EoschoolActivityRecord    `json:"activityRecords"`
+	HomeworkAttempts   map[string][]EoschoolHomeworkAttempt `json:"homeworkAttempts"`
+	ActivityFacts      []EoschoolActivityFact               `json:"activityFacts"`
+	ActivityPhotos     []string                             `json:"activityPhotos"`
+	ActivityPhotoFiles map[string][]string                  `json:"activityPhotoFiles"`
+	SemesterWorks      []EoschoolSemesterWork               `json:"semesterWorks"`
+	OutingYear         string                               `json:"outingYear"`
+	Outings            []EoschoolOuting                     `json:"outings"`
 }
 
 func curriculumProgressJSON(doc EoschoolCurriculumProgressDoc) eoschoolCurriculumProgressResponse {
@@ -70,12 +71,17 @@ func curriculumProgressJSON(doc EoschoolCurriculumProgressDoc) eoschoolCurriculu
 	if outings == nil {
 		outings = []EoschoolOuting{}
 	}
+	attempts := doc.HomeworkAttempts
+	if attempts == nil {
+		attempts = map[string][]EoschoolHomeworkAttempt{}
+	}
 	return eoschoolCurriculumProgressResponse{
 		Student:            doc.studentView(),
 		SectionsDone:       doc.SectionsDone,
 		ActivityScores:     scores,
 		ActivityScoreNotes: notes,
 		ActivityRecords:    records,
+		HomeworkAttempts:   attempts,
 		ActivityFacts:      facts,
 		ActivityPhotos:     photos,
 		ActivityPhotoFiles: files,

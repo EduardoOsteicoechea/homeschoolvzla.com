@@ -45,6 +45,61 @@ func bearerToken(r *http.Request) string {
 	return strings.TrimSpace(h[len(prefix):])
 }
 
+func (a *App) getHomeworkSheetsHandler(w http.ResponseWriter, r *http.Request) {
+	user := a.homeworkAPIUser(w, r)
+	if user == nil {
+		return
+	}
+	planDay, err := strconv.Atoi(strings.TrimPrefix(strings.TrimSpace(r.URL.Query().Get("planDay")), "d"))
+	sectionFilter := strings.TrimSpace(r.URL.Query().Get("section"))
+	if err != nil || planDay < 1 || planDay > 200 {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	studentKey := normalizeEoschoolCurriculumStudentKey(r.URL.Query().Get("studentKey"))
+	ownerID, found, err := a.resolveEoschoolCurriculumOwner(r.Context(), user, studentKey)
+	if err != nil || !found {
+		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
+		return
+	}
+	ids := pdf.HomeworkSectionIDs(planDay)
+	sections := make([]map[string]any, 0, len(ids))
+	for _, id := range ids {
+		if sectionFilter != "" && id != sectionFilter {
+			continue
+		}
+		pages := a.homeworkSheetPages(r, ownerID, studentKey, planDay, id)
+		inks := map[int]string{}
+		if a.homeworkInk != nil {
+			rows, listErr := a.homeworkInk.List(r.Context(), ownerID, studentKey, planDay, id)
+			if listErr != nil {
+				a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+				return
+			}
+			for _, row := range rows {
+				if validHomeworkInkSVG(row.SVG) {
+					inks[row.SheetIndex] = row.SVG
+				}
+			}
+		}
+		sheets := make([]map[string]any, 0, len(pages))
+		for i, background := range pages {
+			index := i + 1
+			sheets = append(sheets, map[string]any{
+				"index":         index,
+				"backgroundSvg": background,
+				"svg":           inks[index],
+			})
+		}
+		sections = append(sections, map[string]any{"id": id, "sheets": sheets})
+	}
+	writeJSON(w, http.StatusOK, map[string]any{
+		"studentKey": studentKey,
+		"planDay":    planDay,
+		"sections":   sections,
+	})
+}
+
 func (a *App) getHomeworkTasksHandler(w http.ResponseWriter, r *http.Request) {
 	user := a.homeworkAPIUser(w, r)
 	if user == nil {

@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	"math"
 	"regexp"
 	"strings"
 
@@ -97,11 +98,82 @@ func reviewFills(read reviewRead) []pdf.ClassRetryAnswer {
 	return out
 }
 
-func reviewPrompt(section string, questions []string) string {
+func reviewPercent(fills []pdf.ClassRetryAnswer) int {
+	if len(fills) == 0 {
+		return 0
+	}
+	ok := 0
+	for _, fill := range fills {
+		if fill.Correct {
+			ok++
+		}
+	}
+	return int(math.Round(float64(ok) * 100 / float64(len(fills))))
+}
+
+func openAttemptNumber(row *EoschoolCurriculumProgressDoc, key string) int {
+	if row != nil && row.HomeworkRetry != nil && row.HomeworkRetry[key] >= 2 {
+		return row.HomeworkRetry[key]
+	}
+	return 1
+}
+
+func upsertHomeworkAttempt(row *EoschoolCurriculumProgressDoc, key string, attempt EoschoolHomeworkAttempt) {
+	if row.HomeworkAttempts == nil {
+		row.HomeworkAttempts = map[string][]EoschoolHomeworkAttempt{}
+	}
+	list := row.HomeworkAttempts[key]
+	replaced := false
+	for i := range list {
+		if list[i].N == attempt.N {
+			list[i] = attempt
+			replaced = true
+			break
+		}
+	}
+	if !replaced {
+		list = append(list, attempt)
+	}
+	if len(list) > 6 {
+		list = list[len(list)-6:]
+	}
+	row.HomeworkAttempts[key] = list
+}
+
+func fillsFromAttempt(list []EoschoolHomeworkAttempt, n int) []pdf.ClassRetryAnswer {
+	var found *EoschoolHomeworkAttempt
+	for i := range list {
+		if list[i].N == n {
+			found = &list[i]
+		}
+	}
+	if found == nil {
+		return nil
+	}
+	out := make([]pdf.ClassRetryAnswer, 0, len(found.Items))
+	for _, item := range found.Items {
+		if item.Kind != "" && item.Kind != "text" {
+			continue
+		}
+		correct := item.Correct != nil && *item.Correct
+		out = append(out, pdf.ClassRetryAnswer{
+			Prompt:    item.Prompt,
+			Answer:    item.Answer,
+			Correct:   correct,
+			Narration: item.Note,
+		})
+	}
+	return out
+}
+
+func reviewPrompt(section string, questions []string, reprint bool) string {
 	var b strings.Builder
 	b.WriteString("Materia: ")
 	b.WriteString(reviewSubjectName(section))
 	b.WriteString(".\n")
+	if reprint {
+		b.WriteString("La hoja ya trae impresas, en la letra de la hoja, las respuestas que salieron bien. Eso no es letra nueva. Califica la letra nueva de las rayas en blanco y deja correctas las que ya vienen impresas.\n")
+	}
 	if len(questions) == 0 {
 		b.WriteString("La hoja puede ser una planilla de cuentas o de figuras. Lee cada cuenta y lo que el niño escribió.\n")
 	} else {

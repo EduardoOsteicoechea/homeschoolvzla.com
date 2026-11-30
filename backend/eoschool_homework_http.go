@@ -223,7 +223,7 @@ func (a *App) postEoschoolHomeworkLockHandler(w http.ResponseWriter, r *http.Req
 }
 
 func (a *App) homeworkView(r *http.Request, user *User, ownerID, studentKey string, planDay int, section string) map[string]any {
-	pages, _ := pdf.HomeworkSectionSVGs(planDay, section)
+	pages := a.homeworkSheetPages(r, ownerID, studentKey, planDay, section)
 	sheets := make([]map[string]any, 0, len(pages))
 	for i, svg := range pages {
 		sheets = append(sheets, map[string]any{"index": i + 1, "backgroundSvg": svg})
@@ -260,4 +260,139 @@ func (a *App) homeworkView(r *http.Request, user *User, ownerID, studentKey stri
 		"locked":       a.homeworkLocked(r, ownerID, studentKey, planDay, section),
 		"canLock":      user != nil && user.Role == roleAdmin,
 	}
+}
+
+func (a *App) homeworkSheetPages(r *http.Request, ownerID, studentKey string, planDay int, section string) []string {
+	pages, _ := pdf.HomeworkSectionSVGs(planDay, section)
+	if a.eoschoolCurriculum == nil {
+		return pages
+	}
+	doc, found, err := a.eoschoolCurriculum.Get(r.Context(), ownerID, studentKey)
+	if err != nil || !found {
+		return pages
+	}
+	key := eoschoolCurriculumSectionKey(strconv.Itoa(planDay), section)
+	key = "d" + key
+	retry := openAttemptNumber(&doc, key)
+	if retry < 2 {
+		return pages
+	}
+	fills := fillsFromAttempt(doc.HomeworkAttempts[key], retry-1)
+	if len(fills) == 0 {
+		return pages
+	}
+	reviewed, ok := pdf.HomeworkReviewSVGs(planDay, section, fills)
+	if !ok {
+		return pages
+	}
+	return reviewed
+}
+
+func (a *App) getHomeworkAttemptsHandler(w http.ResponseWriter, r *http.Request) {
+	studentKey := normalizeEoschoolCurriculumStudentKey(r.URL.Query().Get("studentKey"))
+	planDay, err := strconv.Atoi(strings.TrimSpace(r.URL.Query().Get("planDay")))
+	section := strings.TrimSpace(r.URL.Query().Get("section"))
+	if err != nil || planDay < 1 || planDay > 200 || !eoschoolCurriculumSectionIDs[section] {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	_, ownerID, ok := a.requireEoschoolCurriculumOwner(w, r, studentKey)
+	if !ok {
+		return
+	}
+	doc, found, err := a.eoschoolCurriculum.Get(r.Context(), ownerID, studentKey)
+	if err != nil {
+		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+		return
+	}
+	key := eoschoolCurriculumSectionKey("d"+strconv.Itoa(planDay), section)
+	attempts := []EoschoolHomeworkAttempt{}
+	retry := 0
+	if found {
+		if doc.HomeworkAttempts != nil && doc.HomeworkAttempts[key] != nil {
+			attempts = doc.HomeworkAttempts[key]
+		}
+		if doc.HomeworkRetry != nil {
+			retry = doc.HomeworkRetry[key]
+		}
+	}
+	next := 0
+	if len(attempts) > 0 && retry != attempts[len(attempts)-1].N+1 {
+		next = attempts[len(attempts)-1].N + 1
+	}
+	writeJSON(w, http.StatusOK, map[string]any{
+		"attempts": attempts,
+		"retry":    retry,
+		"next":     next,
+	})
+}
+
+func (a *App) postHomeworkAttemptHandler(w http.ResponseWriter, r *http.Request) {
+	if !a.validOrigin(r) || !a.validCSRF(r) {
+		a.writeSafeError(w, r, http.StatusForbidden, "forbidden")
+		return
+	}
+	raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 8192))
+	if err != nil {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	var body struct {
+		StudentKey string `json:"studentKey"`
+		PlanDay    int    `json:"planDay"`
+		Section    string `json:"section"`
+	}
+	if err = json.Unmarshal(raw, &body); err != nil {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	section := strings.TrimSpace(body.Section)
+	if body.PlanDay < 1 || body.PlanDay > 200 || !eoschoolCurriculumSectionIDs[section] {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	studentKey := normalizeEoschoolCurriculumStudentKey(body.StudentKey)
+	user, ownerID, ok := a.requireEoschoolCurriculumOwner(w, r, studentKey)
+	if !ok {
+		return
+	}
+	if user.Role != roleAdmin {
+		a.writeSafeError(w, r, http.StatusForbidden, "forbidden")
+		return
+	}
+	doc, found, err := a.eoschoolCurriculum.Get(r.Context(), ownerID, studentKey)
+	if err != nil || !found {
+		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
+		return
+	}
+	key := eoschoolCurriculumSectionKey("d"+strconv.Itoa(body.PlanDay), section)
+	list := doc.HomeworkAttempts[key]
+	if len(list) == 0 {
+		writeErr(w, r, http.StatusBadRequest, "invalid_request", "Primero hay que corregir el intento 1.")
+		return
+	}
+	next := list[len(list)-1].N + 1
+	if doc.HomeworkRetry != nil && doc.HomeworkRetry[key] == next {
+		writeErr(w, r, http.StatusConflict, "conflict", "Ese intento ya está abierto.")
+		return
+	}
+	if _, err = a.eoschoolCurriculum.UpdateStudent(r.Context(), ownerID, studentKey, func(row *EoschoolCurriculumProgressDoc) error {
+		if row.HomeworkRetry == nil {
+			row.HomeworkRetry = map[string]int{}
+		}
+		row.HomeworkRetry[key] = next
+		return nil
+	}); err != nil {
+		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+		return
+	}
+	if a.homeworkInk != nil {
+		if err = a.homeworkInk.Clear(r.Context(), ownerID, studentKey, body.PlanDay, section); err != nil {
+			a.mustLogf(r, "curriculum.homework.attempt.clear", "err", err.Error())
+			a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+			return
+		}
+	}
+	a.auditEvent(r, "homework_attempt", "ok", user.ID)
+	writeJSON(w, http.StatusOK, map[string]any{"attempt": next})
 }

@@ -117,6 +117,45 @@ def cmd_pull(args: argparse.Namespace) -> None:
         print(f"  revision: {review_path}")
 
 
+def cmd_sheets(args: argparse.Namespace) -> None:
+    day = str(args.day).removeprefix("d")
+    query = {"planDay": day}
+    if args.student:
+        query["studentKey"] = args.student
+    if args.section:
+        query["section"] = args.section
+    raw, _ = request("GET", "/api/v1/homework/sheets?" + urllib.parse.urlencode(query))
+    catalog = json.loads(raw.decode("utf-8"))
+    student = catalog.get("studentKey") or "alumno"
+    plan = catalog.get("planDay") or day
+    root = INBOX / "sheets" / student / f"d{plan}"
+    for section in catalog.get("sections") or []:
+        folder = root / section["id"]
+        folder.mkdir(parents=True, exist_ok=True)
+        written = 0
+        for sheet in section.get("sheets") or []:
+            index = sheet.get("index")
+            background = sheet.get("backgroundSvg") or ""
+            ink = sheet.get("svg") or ""
+            (folder / f"hoja-{index}-fondo.svg").write_text(background, encoding="utf-8")
+            (folder / f"hoja-{index}-tinta.svg").write_text(ink, encoding="utf-8")
+            inner = ink
+            start = inner.lower().find("<svg")
+            if start >= 0:
+                end = inner.find(">", start)
+                inner = inner[end + 1:] if end >= 0 else ""
+            if inner.lower().rstrip().endswith("</svg>"):
+                inner = inner[: inner.lower().rfind("</svg>")]
+            composed = background
+            close = composed.lower().rfind("</svg>")
+            if close >= 0:
+                composed = composed[:close] + inner + composed[close:]
+            (folder / f"hoja-{index}.svg").write_text(composed, encoding="utf-8")
+            if "<path" in ink:
+                written += 1
+        print(f"{folder}  con letra: {written}")
+
+
 def cmd_push(args: argparse.Namespace) -> None:
     path = Path(args.file)
     body = json.loads(path.read_text(encoding="utf-8"))
@@ -141,6 +180,11 @@ def main() -> None:
     pull.add_argument("--day", default="")
     pull.add_argument("--section", default="")
     pull.set_defaults(func=cmd_pull)
+    sheets = sub.add_parser("sheets", help="Baja el fondo y la tinta SVG de un día")
+    sheets.add_argument("--student", default="")
+    sheets.add_argument("--day", required=True)
+    sheets.add_argument("--section", default="")
+    sheets.set_defaults(func=cmd_sheets)
     push = sub.add_parser("push", help="Sube un review.json y guarda el texto y el PDF")
     push.add_argument("--file", required=True)
     push.set_defaults(func=cmd_push)

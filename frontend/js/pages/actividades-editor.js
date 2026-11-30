@@ -219,6 +219,8 @@ const state = {
   days: [],
   themes: new Map(),
   scores: null,
+  records: null,
+  attempts: null,
   modalWeek: 0,
   sheetIndex: 1,
   layers: emptyHomeworkLayers(),
@@ -878,7 +880,7 @@ function rasterSvg(svg) {
   });
 }
 
-function openReviewDialog(transcript, pdfBase64, filename) {
+function openReviewDialog(transcript, pdfBase64, filename, attempt, score) {
   const host = el("div", { class: "homework-task__modal" });
   const dialog = el("div", {
     class: "homework-task__dialog",
@@ -887,7 +889,8 @@ function openReviewDialog(transcript, pdfBase64, filename) {
     "aria-labelledby": "homework-review-title",
   });
   const head = el("div", { class: "homework-task__dialog-head" });
-  const title = el("p", { class: "homework-task__dialog-title", id: "homework-review-title" }, "Lo que escribió");
+  const titleText = Number.isInteger(attempt) ? `Intento ${attempt} · ${score}` : "Lo que escribió";
+  const title = el("p", { class: "homework-task__dialog-title", id: "homework-review-title" }, titleText);
   const close = el("button", { type: "button", title: "Cerrar", "aria-label": "Cerrar" });
   close.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "close"));
   const closeHost = () => host.remove();
@@ -946,9 +949,10 @@ async function reviewTask() {
       backgroundSvg: item.backgroundSvg,
     }));
     state.reviewOn = state.reviewSheets.length > 0;
+    forgetScores();
     paintBackground();
     paintInk();
-    openReviewDialog(res.data.transcript, res.data.pdf_base64, res.data.filename);
+    openReviewDialog(res.data.transcript, res.data.pdf_base64, res.data.filename, res.data.attempt, res.data.score);
   } catch (err) {
     showErrorModal({ message: err instanceof Error ? err.message : "No se pudo revisar la tarea." });
   } finally {
@@ -993,11 +997,136 @@ function strokeGauge() {
   return gauge;
 }
 
+function gradeItems(record, attempts) {
+  const latest = Array.isArray(attempts) && attempts.length ? attempts[attempts.length - 1] : null;
+  const items = latest?.items || record?.items || [];
+  return { summary: latest?.summary || record?.summary || "", items };
+}
+
+function openGrade(label, score, record, attempts) {
+  const read = gradeItems(record, attempts);
+  const host = el("div", { class: "homework-task__modal" });
+  const dialog = el("div", {
+    class: "homework-task__dialog",
+    role: "dialog",
+    "aria-modal": "true",
+    "aria-labelledby": "homework-grade-title",
+  });
+  const head = el("div", { class: "homework-task__dialog-head" });
+  const title = el("p", { class: "homework-task__dialog-title", id: "homework-grade-title" }, `${label} · ${score}`);
+  const close = el("button", { type: "button", title: "Cerrar", "aria-label": "Cerrar" });
+  close.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "close"));
+  const closeHost = () => host.remove();
+  close.addEventListener("click", closeHost);
+  head.append(title, close);
+  const body = el("div", { class: "homework-task__transcript" });
+  body.append(el("p", {}, read.summary || "Este puntaje no tiene una explicación."));
+  for (const item of read.items) {
+    const row = el("article", { class: "eoschool-curriculum-activity__answer" });
+    const correct = item.correct === true;
+    const missed = item.correct === false;
+    if (correct || missed) {
+      row.dataset.curriculumScoreMark = correct ? "ok" : "bad";
+      const mark = el("span", {
+        class: "eoschool-curriculum-activity__mark",
+        "data-curriculum-score-mark": correct ? "ok" : "bad",
+        "aria-label": correct ? "Bien" : "Mal",
+      });
+      mark.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, correct ? "check" : "close"));
+      row.append(mark);
+    }
+    const copy = el("div", { class: "eoschool-curriculum-activity__answer-copy" });
+    if (item.prompt) copy.append(el("p", {}, item.prompt));
+    copy.append(el("p", {}, item.answer ? item.answer : "En blanco"));
+    if (missed && item.note) copy.append(el("p", {}, item.note));
+    row.append(copy);
+    body.append(row);
+  }
+  dialog.append(head, body);
+  host.append(dialog);
+  host.addEventListener("click", (event) => {
+    if (event.target === host) closeHost();
+  });
+  root.append(host);
+  close.focus();
+}
+
+async function openAttempts() {
+  if (!planDay || !section) {
+    showErrorModal({ message: "Abre una materia para ver sus intentos." });
+    return;
+  }
+  const q = new URLSearchParams({ studentKey, planDay: String(planDay), section });
+  const res = await apiSend(`/eoschool/curriculum/homework/attempts?${q}`, { cache: "no-store" });
+  if (res.status < 200 || res.status >= 300) {
+    showErrorModal({ message: res.data?.message || "No se pudieron leer los intentos.", requestId: res.requestId });
+    return;
+  }
+  const host = el("div", { class: "homework-task__modal" });
+  const dialog = el("div", {
+    class: "homework-task__dialog",
+    role: "dialog",
+    "aria-modal": "true",
+    "aria-labelledby": "homework-attempts-title",
+  });
+  const head = el("div", { class: "homework-task__dialog-head" });
+  const title = el("p", { class: "homework-task__dialog-title", id: "homework-attempts-title" }, "Intentos");
+  const close = el("button", { type: "button", title: "Cerrar", "aria-label": "Cerrar" });
+  close.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "close"));
+  const closeHost = () => host.remove();
+  close.addEventListener("click", closeHost);
+  head.append(title, close);
+  const body = el("div", { class: "homework-task__transcript" });
+  const attempts = res.data.attempts || [];
+  if (!attempts.length) body.append(el("p", {}, "Todavía no hay un intento corregido."));
+  for (const attempt of attempts) {
+    const block = el("article", {});
+    block.append(el("p", {}, `Intento ${attempt.n} · ${attempt.score}`));
+    if (attempt.summary) block.append(el("p", {}, attempt.summary));
+    body.append(block);
+  }
+  dialog.append(head, body);
+  if (canLock() && Number.isInteger(res.data.next) && res.data.next >= 2) {
+    const start = el("button", { type: "button", class: "button" }, `Hacer intento ${res.data.next}`);
+    start.addEventListener("click", () => { void startAttempt(res.data.next, closeHost); });
+    dialog.append(start);
+  }
+  host.append(dialog);
+  host.addEventListener("click", (event) => {
+    if (event.target === host) closeHost();
+  });
+  root.append(host);
+  close.focus();
+}
+
+async function startAttempt(n, closeHost) {
+  const res = await apiSend("/eoschool/curriculum/homework/attempt", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ studentKey, planDay, section }),
+  });
+  if (res.status < 200 || res.status >= 300) {
+    showErrorModal({ message: res.data?.message || "No se pudo abrir el intento.", requestId: res.requestId });
+    return;
+  }
+  const count = state.payload?.sheets?.length || 8;
+  for (let index = 1; index <= count; index += 1) {
+    try { localStorage.removeItem(inkStoreKey(planDay, section, index)); } catch { /* the server copy is already clear */ }
+  }
+  sheetCache.delete(sheetKey(planDay, section));
+  state.reviewOn = false;
+  state.reviewSheets = null;
+  state.undo = [];
+  closeHost();
+  await showSection(section, 1);
+}
+
 function paintRail() {
   if (!rail) return;
   const off = locked();
   const nodes = [
     railButton("Clases", () => openLastPlace(), { icon: "calendar_view_week", pressed: modal ? !modal.hidden : false }),
+    railButton("Intentos", () => { void openAttempts(); }, { icon: "history" }),
     ...(state.payload?.sheets || []).map((item) =>
       railButton(`Hoja ${item.index}`, () => showSheet(item.index), { mark: `H${item.index}`, pressed: state.sheetIndex === item.index }),
     ),
@@ -1576,10 +1705,18 @@ async function loadThemes(days) {
   }));
 }
 
+function forgetScores() {
+  state.scores = null;
+  state.records = null;
+  state.attempts = null;
+}
+
 async function loadScores() {
-  if (state.scores) return;
+  if (state.scores && state.records) return;
   const { status, data } = await apiSend(`/eoschool/curriculum/progress?${new URLSearchParams({ studentKey })}`);
   state.scores = status >= 200 && status < 300 ? data.activityScores || {} : {};
+  state.records = status >= 200 && status < 300 ? data.activityRecords || {} : {};
+  state.attempts = status >= 200 && status < 300 ? data.homeworkAttempts || {} : {};
 }
 
 async function showWeek(week) {
@@ -1658,11 +1795,29 @@ function dayCard(day) {
     }
     const title = el("h4", { class: "eoschool-curriculum__subject-title" });
     title.append(el("span", { class: "page-title-sr" }, label));
-    const score = state.scores?.[`d${day}:${id}`];
-    title.append(el("span", {
+    const scoreKey = `d${day}:${id}`;
+    const score = state.scores?.[scoreKey];
+    const scoreEl = el("span", {
       class: "eoschool-curriculum__subject-score",
       "data-curriculum-subject-score": "",
-    }, typeof score === "number" ? String(score) : ""));
+    }, typeof score === "number" ? String(score) : "");
+    if (typeof score === "number") {
+      scoreEl.role = "button";
+      scoreEl.tabIndex = 0;
+      scoreEl.title = `Ver el puntaje de ${label}`;
+      scoreEl.setAttribute("aria-label", `Puntaje de ${label}: ${score}`);
+      const open = (event) => {
+        event.stopPropagation();
+        openGrade(label, score, state.records?.[scoreKey], state.attempts?.[scoreKey]);
+      };
+      scoreEl.addEventListener("click", open);
+      scoreEl.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        event.preventDefault();
+        open(event);
+      });
+    }
+    title.append(scoreEl);
     head.append(start, photos, title);
     const copy = el("div", { class: "eoschool-curriculum__subject-copy" });
     const theme = el("p", { class: "homework-task__theme" });
