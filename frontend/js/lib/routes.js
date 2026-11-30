@@ -4,6 +4,7 @@ const STUDENT_ROUTES = [
   { prefix: ["progreso"], tail: [] },
   { prefix: ["salidas"], tail: [] },
   { prefix: ["trabajosemestral"], tail: ["1"] },
+  { prefix: ["clases"], tail: [] },
   { prefix: ["actividades", "editor"], tail: [] },
 ];
 
@@ -38,6 +39,10 @@ export function routeSemester() {
 
 export function routeTail() {
   return matchRoute()?.rest.slice(1) || [];
+}
+
+export function clasesPath(studentKey, tail = []) {
+  return [APP, "clases", studentKey, ...tail].map((part, i) => (i === 0 ? part : encodeURIComponent(part))).join("/");
 }
 
 export function studentPath(studentKey, tail) {

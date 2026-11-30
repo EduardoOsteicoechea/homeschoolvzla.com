@@ -3,6 +3,8 @@ import { apiSend } from "/js/lib/api.js";
 import { showErrorModal } from "/js/lib/error-modal.js";
 
 if (!(await shellReady)) await new Promise(() => {});
+location.replace("/app/clases");
+await new Promise(() => {});
 
 const SUBJECTS = {
   bib: "Biblia",

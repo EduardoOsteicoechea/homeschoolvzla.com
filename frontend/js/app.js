@@ -76,9 +76,8 @@ function iconButton(label, name) {
 const MENU = [
   ["/", "home", "Inicio", false],
   ["/app", "dashboard", "App", true],
-  ["/app/vistageneral", "school", "Clases", true],
+  ["/app/clases", "school", "Clases", true],
   ["/app/progreso", "monitoring", "Progreso", true],
-  ["/app/actividades", "draw", "Actividades", true],
   ["/app/portafolio", "folder_special", "Portafolio", true],
   ["/app/salidas", "hiking", "Salidas", true],
   ["/app/trabajosemestral", "assignment", "Trabajo semestral", true],

@@ -1,7 +1,7 @@
 import { shellReady } from "/js/app.js";
 import { apiSend } from "/js/lib/api.js";
 import { showErrorModal } from "/js/lib/error-modal.js";
-import { routeStudentKey, routeTail, studentPath } from "/js/lib/routes.js";
+import { clasesPath, routeStudentKey, routeTail } from "/js/lib/routes.js";
 import {
   HOMEWORK_LAYER_IDS,
   HOMEWORK_PAGE_H,
@@ -29,11 +29,28 @@ const SUBJECTS = [
   ["ia", "IA", "smart_toy"],
 ];
 
+const LEVELS = [["3er-grado", "3er grado"]];
 const root = document.querySelector("[data-homework-task]");
-const studentKey = routeStudentKey();
-const [rawDay = "", initialSection = ""] = routeTail();
-const planDay = Number(rawDay);
-let section = initialSection;
+
+function clasesRoute() {
+  const parts = location.pathname.split("/").filter(Boolean).map((part) => decodeURIComponent(part));
+  const at = parts.indexOf("clases");
+  const rest = at >= 0 ? parts.slice(at + 1) : [];
+  return {
+    student: rest[0] || "",
+    nivel: rest[1] || "",
+    week: Number(rest[2]) || 0,
+    day: Number(rest[3]) || 0,
+    section: rest[4] || "",
+  };
+}
+
+const opened = clasesRoute();
+const studentKey = opened.student || routeStudentKey();
+let nivel = opened.nivel;
+let planDay = opened.day;
+let section = opened.section;
+let modalStep = "levels";
 const sheetCache = new Map();
 const sheetLoads = new Map();
 let viewTicket = 0;
@@ -293,7 +310,7 @@ function paintRail() {
   if (!rail) return;
   const off = locked();
   const nodes = [
-    railButton("Semanas", openWeeks, { icon: "calendar_view_week", pressed: modal ? !modal.hidden : false }),
+    railButton("Clases", openLevels, { icon: "calendar_view_week", pressed: modal ? !modal.hidden : false }),
     ...(state.payload?.sheets || []).map((item) =>
       railButton(`Hoja ${item.index}`, () => showSheet(item.index), { mark: `H${item.index}`, pressed: state.sheetIndex === item.index }),
     ),
@@ -493,11 +510,47 @@ function rememberWeek(week) {
   localStorage.setItem(weekStorageKey(), String(week));
 }
 
+function sheetUrl(day, sectionId, sheetIndex) {
+  const grade = nivel || LEVELS[0][0];
+  const url = clasesPath(studentKey, [grade, String(Math.ceil(day / 5)), String(day), sectionId]);
+  return sheetIndex > 1 ? `${url}?hoja=${sheetIndex}` : url;
+}
+
+function setBack(label, hidden) {
+  modalBack.hidden = hidden;
+  if (!hidden) {
+    modalBack.title = label;
+    modalBack.setAttribute("aria-label", label);
+  }
+}
+
+function openLevels() {
+  modalStep = "levels";
+  state.modalWeek = 0;
+  modal.hidden = false;
+  modalTitle.textContent = "Nivel";
+  setBack("", true);
+  modalBody.className = "homework-task__levels";
+  modalBody.replaceChildren(
+    ...LEVELS.map(([slug, label]) => {
+      const button = el("button", { type: "button", "aria-pressed": String(slug === nivel) }, label);
+      button.addEventListener("click", () => {
+        nivel = slug;
+        if (!section) history.replaceState(null, "", clasesPath(studentKey, [slug]));
+        openWeeks();
+      });
+      return button;
+    }),
+  );
+  paintRail();
+}
+
 function openWeeks() {
+  modalStep = "weeks";
   state.modalWeek = 0;
   modal.hidden = false;
   modalTitle.textContent = "Semanas";
-  modalBack.hidden = true;
+  setBack("Nivel", false);
   modalBody.className = "homework-task__weeks";
   const current = savedWeek();
   let marked = null;
@@ -552,10 +605,12 @@ async function loadScores() {
 }
 
 async function showWeek(week) {
+  modalStep = "days";
   rememberWeek(week);
   state.modalWeek = week;
+  modal.hidden = false;
   modalTitle.textContent = `S${week}`;
-  modalBack.hidden = false;
+  setBack("Semanas", false);
   modalBody.className = "homework-task__days";
   const first = (week - 1) * 5 + 1;
   const days = [0, 1, 2, 3, 4].map((index) => first + index);
@@ -650,6 +705,7 @@ function dayCard(day) {
 function openSheet(day, sectionId, sheetIndex) {
   closeModal();
   if (day === planDay && sectionId === section) {
+    history.replaceState(null, "", sheetUrl(day, sectionId, sheetIndex));
     showSheet(sheetIndex);
     return;
   }
@@ -657,8 +713,7 @@ function openSheet(day, sectionId, sheetIndex) {
     void showSection(sectionId, sheetIndex);
     return;
   }
-  const url = studentPath(studentKey, [String(day), sectionId]);
-  location.assign(sheetIndex > 1 ? `${url}?hoja=${sheetIndex}` : url);
+  location.assign(sheetUrl(day, sectionId, sheetIndex));
 }
 
 function sheetKey(day, sectionId) {
@@ -695,9 +750,7 @@ async function showSection(sectionId, sheetIndex) {
   }
   section = sectionId;
   state.payload = result.data;
-  const url = studentPath(studentKey, [String(planDay), sectionId]);
-  const next = sheetIndex > 1 ? `${url}?hoja=${sheetIndex}` : url;
-  history.replaceState(null, "", next);
+  history.replaceState(null, "", sheetUrl(planDay, sectionId, sheetIndex));
   const first = result.data.sheets?.[0]?.index ?? 1;
   const pick = (result.data.sheets || []).some((item) => item.index === sheetIndex) ? sheetIndex : first;
   showSheet(pick);
@@ -715,7 +768,10 @@ function buildModal() {
   const head = el("div", { class: "homework-task__dialog-head" });
   modalBack = el("button", { type: "button", title: "Semanas", "aria-label": "Volver a las semanas", hidden: "" });
   modalBack.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "arrow_back"));
-  modalBack.addEventListener("click", () => openWeeks());
+  modalBack.addEventListener("click", () => {
+    if (modalStep === "days") openWeeks();
+    else openLevels();
+  });
   modalTitle = el("p", { class: "homework-task__dialog-title", id: "homework-week-title" }, "Semanas");
   const close = el("button", { type: "button", title: "Cerrar", "aria-label": "Cerrar" });
   close.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "close"));
@@ -755,14 +811,24 @@ async function loadSheet() {
 }
 
 if (root instanceof HTMLElement && (await shellReady)) {
-  if (!studentKey) {
+  if (location.pathname.includes("/app/actividades")) {
+    const [rawDay = "", rawSection = ""] = routeTail();
+    const day = Number(rawDay);
+    const tail = [LEVELS[0][0]];
+    if (day > 0 && rawSection) tail.push(String(Math.ceil(day / 5)), String(day), rawSection);
+    location.replace(studentKey ? clasesPath(studentKey, tail) : "/app/clases");
+  } else if (!studentKey) {
     setStatus("Elige un estudiante.");
-  } else if (!Number.isFinite(planDay) || planDay < 1 || !section) {
-    location.replace(`/app/actividades?estudiante=${encodeURIComponent(studentKey)}`);
-  } else {
+  } else if (Number.isFinite(planDay) && planDay > 0 && section && nivel) {
     build();
     paintRail();
     paintInk();
     await loadSheet();
+  } else {
+    build();
+    paintRail();
+    if (nivel && opened.week >= 1 && opened.week <= WEEK_COUNT) await showWeek(opened.week);
+    else if (nivel) openWeeks();
+    else openLevels();
   }
 }

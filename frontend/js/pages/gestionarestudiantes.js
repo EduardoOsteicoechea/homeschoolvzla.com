@@ -134,7 +134,7 @@ function renderCard(s) {
   const study = iconAction("a", {
     icon: "school",
     label: "Estudio",
-    href: `/app/vistageneral?studentKey=${encodeURIComponent(s.studentKey)}`
+    href: `/app/clases/${encodeURIComponent(s.studentKey)}`
   });
   const progress = iconAction("a", {
     icon: "monitoring",

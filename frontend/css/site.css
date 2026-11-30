@@ -4178,6 +4178,28 @@ body[data-page="actividades-editor"] main {
   cursor: pointer;
 }
 
+.homework-task__levels {
+  display: flex;
+  gap: var(--rail-gap);
+}
+
+.homework-task__levels button {
+  height: var(--control-height);
+  padding: var(--control-padding-block) var(--control-padding-inline);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--border-radius);
+  background: var(--color-button-bg);
+  color: var(--color-button-fg);
+  font-size: var(--font-size-md);
+  cursor: pointer;
+}
+
+.homework-task__levels button[aria-pressed="true"] {
+  background: var(--color-bg);
+  color: var(--color-text);
+  border-color: var(--color-accent);
+}
+
 .homework-task__weeks button[aria-pressed="true"],
 .homework-task__weeks button:focus-visible {
   background: var(--color-bg);
