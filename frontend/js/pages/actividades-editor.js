@@ -875,9 +875,7 @@ function pickBrush(id) {
 function inkForSheet(index) {
   if (index === state.sheetIndex && state.inkReady) return inkSvgFromLayers(state.layers);
   const saved = (state.payload?.inks || []).find((item) => item.index === index);
-  const serverSvg = saved?.svg || "";
-  const localSvg = readLocalInk(planDay, section, index);
-  return pathCount(localSvg) > pathCount(serverSvg) ? localSvg : serverSvg;
+  return readLocalInk(planDay, section, index) || saved?.svg || "";
 }
 
 function composedSheetSvg(backgroundSvg, inkSvg) {
@@ -1195,9 +1193,8 @@ async function startAttempt(n, closeHost) {
     return;
   }
   const count = state.payload?.sheets?.length || 8;
-  for (let index = 1; index <= count; index += 1) {
-    try { localStorage.removeItem(inkStoreKey(planDay, section, index)); } catch { /* the server copy is already clear */ }
-  }
+  for (let index = 1; index <= count; index += 1) clearPending(planDay, section, index);
+  try { localStorage.removeItem(payloadStoreKey(planDay, section)); } catch { /* the next fetch writes a fresh copy */ }
   sheetCache.delete(sheetKey(planDay, section));
   state.reviewOn = false;
   state.reviewSheets = null;
@@ -1298,13 +1295,14 @@ function undoLast() {
 
 const saveTails = new Map();
 const saveBodies = new Map();
+let saveWarned = false;
 
 function inkStoreKey(day, sectionId, index) {
   return `hs-ink:${studentKey}:${day}:${sectionId}:${index}`;
 }
 
-function pathCount(svg) {
-  return (String(svg || "").match(/<path\b/gi) || []).length;
+function payloadStoreKey(day, sectionId) {
+  return `hs-sheet:${studentKey}:${day}:${sectionId}`;
 }
 
 function readLocalInk(day, sectionId, index) {
@@ -1318,11 +1316,88 @@ function readLocalInk(day, sectionId, index) {
 }
 
 function writeLocalInk(day, sectionId, index, svg) {
+  const key = inkStoreKey(day, sectionId, index);
+  const write = () => localStorage.setItem(key, svg);
   try {
-    localStorage.setItem(inkStoreKey(day, sectionId, index), svg);
+    write();
+    return;
   } catch {
-    /* the upload still carries the drawing */
+    /* a full store drops other sheet copies and keeps this stroke */
   }
+  try {
+    for (let i = localStorage.length - 1; i >= 0; i -= 1) {
+      const name = localStorage.key(i);
+      if (name && name.startsWith(`hs-sheet:${studentKey}:`)) localStorage.removeItem(name);
+    }
+    write();
+  } catch {
+    if (!saveWarned) {
+      saveWarned = true;
+      showErrorModal({ message: "Este aparato no pudo guardar el dibujo. Sigue en la pantalla, pero una recarga lo perdería." });
+    }
+  }
+}
+
+function clearPending(day, sectionId, index) {
+  try { localStorage.removeItem(inkStoreKey(day, sectionId, index)); } catch { /* already gone */ }
+}
+
+function rememberPayload(day, sectionId, payload) {
+  if (!payload || !Array.isArray(payload.sheets) || !payload.sheets.length) return;
+  const key = payloadStoreKey(day, sectionId);
+  const body = JSON.stringify({
+    sheets: payload.sheets,
+    inks: payload.inks || [],
+    locked: Boolean(payload.locked),
+    readOnly: Boolean(payload.readOnly),
+    columns: payload.columns || [],
+  });
+  try {
+    localStorage.setItem(key, body);
+  } catch {
+    /* the pending stroke keys still hold what has not uploaded */
+  }
+}
+
+function readStoredPayload(day, sectionId) {
+  try {
+    const data = JSON.parse(localStorage.getItem(payloadStoreKey(day, sectionId)) || "null");
+    if (!data || !Array.isArray(data.sheets) || !data.sheets.length) return null;
+    return data;
+  } catch {
+    return null;
+  }
+}
+
+function overlayPending(day, sectionId, payload) {
+  if (!payload || !Array.isArray(payload.sheets)) return;
+  for (const sheet of payload.sheets) {
+    const localSvg = readLocalInk(day, sectionId, sheet.index);
+    if (!localSvg) continue;
+    const inks = Array.isArray(payload.inks) ? payload.inks : [];
+    const found = inks.find((item) => item.index === sheet.index);
+    if (found) found.svg = localSvg;
+    else inks.push({ index: sheet.index, svg: localSvg });
+    payload.inks = inks;
+  }
+}
+
+function useStoredSheet(day, sectionId, sheetIndex) {
+  const data = readStoredPayload(day, sectionId);
+  if (!data) return false;
+  overlayPending(day, sectionId, data);
+  section = sectionId;
+  state.payload = data;
+  const first = data.sheets[0]?.index ?? 1;
+  const pick = data.sheets.some((item) => item.index === sheetIndex) ? sheetIndex : first;
+  showSheet(pick);
+  return true;
+}
+
+function noteSaveFailed(message) {
+  if (saveWarned) return;
+  saveWarned = true;
+  showErrorModal({ message });
 }
 
 function rememberSheetInk(day, sectionId, index, svg) {
@@ -1342,6 +1417,7 @@ function rememberSheetInk(day, sectionId, index, svg) {
     cached = state.payload;
   }
   if (cached && cached !== state.payload) apply(cached);
+  rememberPayload(day, sectionId, day === planDay && sectionId === section ? state.payload : cached);
   noteInk(day, sectionId, index, svg);
 }
 
@@ -1353,28 +1429,36 @@ function enqueuePut(day, sectionId, index, svg) {
     let status = 0;
     let data = {};
     let requestId = "";
+    const send = () => apiSend("/eoschool/curriculum/homework", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body,
+    });
     try {
-      ({ status, data, requestId } = await apiSend("/eoschool/curriculum/homework", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body,
-      }, { keepalive: true }));
+      ({ status, data, requestId } = await send());
     } catch {
-      ({ status, data, requestId } = await apiSend("/eoschool/curriculum/homework", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body,
-      }));
+      try {
+        ({ status, data, requestId } = await send());
+      } catch {
+        status = 0;
+        data = { message: "No hay conexión. El dibujo sigue en este aparato." };
+      }
     }
-    if (status >= 200 && status < 300 && saveBodies.get(key) === body) saveBodies.delete(key);
+    if (status >= 200 && status < 300 && saveBodies.get(key) === body) {
+      saveBodies.delete(key);
+      clearPending(day, sectionId, index);
+      if (day === planDay && sectionId === section) rememberPayload(day, sectionId, state.payload);
+      saveWarned = false;
+      return;
+    }
     if (status === 409) {
       if (day === planDay && sectionId === section && state.payload) state.payload.locked = true;
       paintRail();
-      showErrorModal({ message: "La tarea ya está corregida.", requestId });
+      noteSaveFailed(data.message || "La tarea ya está corregida. El dibujo sigue en este aparato.");
       return;
     }
     if (status < 200 || status >= 300) {
-      showErrorModal({ message: data.message || "No se pudo guardar el dibujo.", requestId });
+      noteSaveFailed(data.message || "No se pudo guardar en el servidor. El dibujo sigue en este aparato.");
     }
   };
   const prev = saveTails.get(key) || Promise.resolve();
@@ -1552,13 +1636,9 @@ function showSheet(index) {
   const saved = state.payload?.inks.find((item) => item.index === index);
   const serverSvg = saved?.svg || "";
   const localSvg = readLocalInk(planDay, section, index);
-  const svg = !locked() && pathCount(localSvg) > pathCount(serverSvg) ? localSvg : serverSvg;
+  const svg = localSvg || serverSvg;
   state.layers = svg ? layersFromInk(svg) : emptyHomeworkLayers();
-  if (!locked() && svg && svg !== serverSvg) {
-    rememberSheetInk(planDay, section, index, svg);
-    enqueuePut(planDay, section, index, svg);
-  }
-  if (svg) writeLocalInk(planDay, section, index, svg);
+  if (localSvg && !locked()) enqueuePut(planDay, section, index, localSvg);
   state.inkReady = true;
   state.undo = [];
   state.draft = null;
@@ -1965,11 +2045,14 @@ async function fetchHomework(day, sectionId) {
   if (sheetCache.has(key)) return { status: 200, data: sheetCache.get(key), requestId: "" };
   if (sheetLoads.has(key)) return sheetLoads.get(key);
   const job = (async () => {
-    const q = new URLSearchParams({ studentKey, planDay: String(day), section: sectionId });
-    const result = await apiSend(`/eoschool/curriculum/homework?${q}`, { cache: "no-store" });
-    sheetLoads.delete(key);
-    if (result.status >= 200 && result.status < 300 && !sheetCache.has(key)) sheetCache.set(key, result.data);
-    return result;
+    try {
+      const q = new URLSearchParams({ studentKey, planDay: String(day), section: sectionId });
+      const result = await apiSend(`/eoschool/curriculum/homework?${q}`, { cache: "no-store" });
+      if (result.status >= 200 && result.status < 300 && !sheetCache.has(key)) sheetCache.set(key, result.data);
+      return result;
+    } finally {
+      sheetLoads.delete(key);
+    }
   })();
   sheetLoads.set(key, job);
   return job;
@@ -1977,7 +2060,7 @@ async function fetchHomework(day, sectionId) {
 
 function prefetchDay(day, except) {
   const ids = (dayRow(day)?.sections || []).map((item) => item.id).filter((id) => id && id !== except);
-  for (const id of ids) void fetchHomework(day, id);
+  for (const id of ids) void fetchHomework(day, id).catch(() => {});
 }
 
 async function showSection(sectionId, sheetIndex) {
@@ -1986,14 +2069,25 @@ async function showSection(sectionId, sheetIndex) {
   state.savedView = null;
   state.inkReady = false;
   const ticket = ++viewTicket;
-  const result = await fetchHomework(planDay, sectionId);
+  let result;
+  try {
+    result = await fetchHomework(planDay, sectionId);
+  } catch {
+    result = { status: 0, data: {}, requestId: "" };
+  }
   if (ticket !== viewTicket) return;
   if (result.status < 200 || result.status >= 300) {
+    if (useStoredSheet(planDay, sectionId, sheetIndex)) {
+      showErrorModal({ message: "No se pudo leer el servidor. Se abrió la copia de este aparato." });
+      return;
+    }
     showErrorModal({ message: result.data?.message || "No se pudo abrir la tarea.", requestId: result.requestId });
     return;
   }
   section = sectionId;
+  overlayPending(planDay, sectionId, result.data);
   state.payload = result.data;
+  rememberPayload(planDay, sectionId, result.data);
   history.replaceState(null, "", sheetUrl(planDay, sectionId, sheetIndex));
   const first = result.data.sheets?.[0]?.index ?? 1;
   const pick = (result.data.sheets || []).some((item) => item.index === sheetIndex) ? sheetIndex : first;
@@ -2134,14 +2228,27 @@ async function loadSheet() {
   catalogPromise.then((catalog) => {
     if (catalog.status === 200) state.days = catalog.data.days || [];
     prefetchDay(planDay, section);
-  });
-  const { status, data, requestId } = await fetchHomework(planDay, section);
+  }).catch(() => {});
+  let status = 0;
+  let data = {};
+  let requestId = "";
+  try {
+    ({ status, data, requestId } = await fetchHomework(planDay, section));
+  } catch {
+    status = 0;
+  }
   if (ticket !== viewTicket) return;
   if (status < 200 || status >= 300) {
+    if (useStoredSheet(planDay, section, storedSheetIndex(planDay, section) || 1)) {
+      showErrorModal({ message: "No se pudo leer el servidor. Se abrió la copia de este aparato." });
+      return;
+    }
     showErrorModal({ message: data.message || "No se pudo abrir la tarea.", requestId });
     return;
   }
+  overlayPending(planDay, section, data);
   state.payload = data;
+  rememberPayload(planDay, section, data);
   rememberWeek(Math.ceil(planDay / 5));
   const params = new URLSearchParams(location.search);
   const asked = Number(params.get("hoja"));

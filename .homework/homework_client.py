@@ -68,6 +68,34 @@ def request(method: str, path: str, body: dict | None = None) -> tuple[bytes, st
         sys.exit(1)
 
 
+def cmd_docs(_args: argparse.Namespace) -> None:
+    load_env()
+    base = os.environ.get("HOMESCHOOL_BASE_URL", "https://homeschoolvzla.com").rstrip("/")
+    req = urllib.request.Request(base + "/api/v1/docs", method="GET")
+    req.add_header("Accept", "application/json")
+    key = os.environ.get("HOMESCHOOL_API_KEY", "").strip()
+    if key:
+        req.add_header("Authorization", f"Bearer {key}")
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            catalog = json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as err:
+        print(f"HTTP {err.code}: {err.read().decode('utf-8', errors='replace')}", file=sys.stderr)
+        sys.exit(1)
+    except urllib.error.URLError as err:
+        print(f"No se pudo leer {base}/api/v1/docs ({err.reason})", file=sys.stderr)
+        sys.exit(1)
+    connector = catalog.get("connector") or {}
+    print(f"Cliente: {connector.get('client', '.homework/homework_client.py')}")
+    print("Instalar")
+    for step in connector.get("install") or []:
+        print(f"  {step}")
+    print("Comandos")
+    for item in connector.get("commands") or []:
+        print(f"  {item.get('run', '')}")
+        print(f"    {item.get('does', '')}")
+
+
 def cmd_pull(args: argparse.Namespace) -> None:
     query = {}
     if args.student:
@@ -277,6 +305,8 @@ def cmd_push(args: argparse.Namespace) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Baja fotos de tareas y sube la revisión.")
     sub = parser.add_subparsers(dest="cmd", required=True)
+    docs = sub.add_parser("docs", help="Imprime el catálogo vivo de la API")
+    docs.set_defaults(func=cmd_docs)
     pull = sub.add_parser("pull", help="Descarga las fotos a .homework/inbox/")
     pull.add_argument("--student", default="")
     pull.add_argument("--day", default="")

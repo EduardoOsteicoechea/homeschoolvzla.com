@@ -52,6 +52,57 @@ func bearerToken(r *http.Request) string {
 	return strings.TrimSpace(h[len(prefix):])
 }
 
+func (a *App) getHomeworkDocsHandler(w http.ResponseWriter, r *http.Request) {
+	writeJSON(w, http.StatusOK, map[string]any{
+		"auth": "Authorization: Bearer hsv_… La clave se crea en Claves API y se revoca ahí. El servidor guarda el hash.",
+		"connector": map[string]any{
+			"dir":    ".homework",
+			"client": ".homework/homework_client.py",
+			"env":    ".homework/.env",
+			"install": []string{
+				"El cliente ya está en el repo. No hace falta clonar otro.",
+				"Copia .homework/.env.example a .homework/.env.",
+				"Pon HOMESCHOOL_BASE_URL y HOMESCHOOL_API_KEY. La clave no se commitea.",
+				"python .homework/homework_client.py docs",
+			},
+			"commands": []map[string]string{
+				{"name": "docs", "run": "python .homework/homework_client.py docs", "does": "Lee este catálogo y lo imprime."},
+				{"name": "pull", "run": "python .homework/homework_client.py pull --day 41 --section ia", "does": "Baja las fotos de evidencia a .homework/inbox/ y deja review.json si no existe."},
+				{"name": "sheets", "run": "python .homework/homework_client.py sheets --day 41 --section bib", "does": "Pide el catálogo de intentos y baja solo el que no está en disco. El intento 1 queda en la carpeta de la materia; los siguientes en intento-<n>/."},
+				{"name": "push", "run": "python .homework/homework_client.py push --file .homework/inbox/sheets/<alumno>/d41/bib/intento-2/review.json", "does": "Sube la lectura. Lo correcto queda en la raya. Lo incorrecto queda en blanco, con la narración arriba."},
+				{"name": "evidence", "run": "python .homework/homework_client.py evidence --day 41 --section ia --file render.png", "does": "Sube uno o más renders como evidencia. --file se puede repetir. No entra en git."},
+			},
+		},
+		"routes": []map[string]any{
+			{"method": "GET", "path": "/api/v1/docs", "auth": false},
+			{"method": "GET", "path": "/api/v1/homework/tasks", "query": []string{"studentKey", "dayId", "sectionId"}},
+			{"method": "GET", "path": "/api/v1/homework/photo", "query": []string{"studentKey", "dayId", "sectionId", "name"}},
+			{"method": "GET", "path": "/api/v1/homework/sheets", "query": []string{"studentKey", "planDay", "section", "catalog", "attempt"}},
+			{"method": "PUT", "path": "/api/v1/homework/review"},
+			{"method": "POST", "path": "/api/v1/homework/evidence", "form": []string{"studentKey", "planDay", "section", "image"}},
+			{"method": "PUT", "path": "/api/v1/homework/attempt-drawing"},
+		},
+		"payloadSchema": map[string]any{
+			"review": map[string]any{
+				"studentKey": "elias-osteicoechea",
+				"planDay":    41,
+				"section":    "bib",
+				"summary":    "una frase",
+				"items": []map[string]any{{
+					"prompt": "la pregunta impresa", "answer": "lo que escribió", "correct": false, "narration": "qué falló, sin dictar la respuesta",
+				}},
+			},
+			"evidence": "multipart: planDay, section, image. studentKey es opcional. La respuesta trae name y path.",
+			"attemptDrawing": map[string]any{
+				"studentKey": "",
+				"planDay":    41,
+				"section":    "bib",
+				"inks":       []map[string]any{{"index": 1, "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\">…</svg>"}},
+			},
+		},
+	})
+}
+
 func (a *App) getHomeworkSheetsHandler(w http.ResponseWriter, r *http.Request) {
 	user := a.homeworkAPIUser(w, r)
 	if user == nil {
