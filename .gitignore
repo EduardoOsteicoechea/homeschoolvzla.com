@@ -1,6 +1,7 @@
 .env
 .homework/.env
 .homework/inbox/
+__pycache__/
 backend/api
 backend/api.exe
 *.exe
