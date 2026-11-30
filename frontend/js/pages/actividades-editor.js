@@ -31,8 +31,12 @@ const SUBJECTS = [
 
 const root = document.querySelector("[data-homework-task]");
 const studentKey = routeStudentKey();
-const [rawDay = "", section = ""] = routeTail();
+const [rawDay = "", initialSection = ""] = routeTail();
 const planDay = Number(rawDay);
+let section = initialSection;
+const sheetCache = new Map();
+const sheetLoads = new Map();
+let viewTicket = 0;
 
 const state = {
   payload: null,
@@ -421,6 +425,7 @@ function showSheet(index) {
   paintBackground();
   paintInk();
   paintRail();
+  applyScale();
 }
 
 async function setLocked(next) {
@@ -619,8 +624,55 @@ function openSheet(day, sectionId, sheetIndex) {
     showSheet(sheetIndex);
     return;
   }
+  if (day === planDay) {
+    void showSection(sectionId, sheetIndex);
+    return;
+  }
   const url = studentPath(studentKey, [String(day), sectionId]);
   location.assign(sheetIndex > 1 ? `${url}?hoja=${sheetIndex}` : url);
+}
+
+function sheetKey(day, sectionId) {
+  return `${day}/${sectionId}`;
+}
+
+async function fetchHomework(day, sectionId) {
+  const key = sheetKey(day, sectionId);
+  if (sheetCache.has(key)) return { status: 200, data: sheetCache.get(key), requestId: "" };
+  if (sheetLoads.has(key)) return sheetLoads.get(key);
+  const job = (async () => {
+    const q = new URLSearchParams({ studentKey, planDay: String(day), section: sectionId });
+    const result = await apiSend(`/eoschool/curriculum/homework?${q}`, { cache: "no-store" });
+    sheetLoads.delete(key);
+    if (result.status >= 200 && result.status < 300) sheetCache.set(key, result.data);
+    return result;
+  })();
+  sheetLoads.set(key, job);
+  return job;
+}
+
+function prefetchDay(day, except) {
+  const ids = (dayRow(day)?.sections || []).map((item) => item.id).filter((id) => id && id !== except);
+  for (const id of ids) void fetchHomework(day, id);
+}
+
+async function showSection(sectionId, sheetIndex) {
+  const ticket = ++viewTicket;
+  const result = await fetchHomework(planDay, sectionId);
+  if (ticket !== viewTicket) return;
+  if (result.status < 200 || result.status >= 300) {
+    showErrorModal({ message: result.data?.message || "No se pudo abrir la tarea.", requestId: result.requestId });
+    return;
+  }
+  section = sectionId;
+  state.payload = result.data;
+  const url = studentPath(studentKey, [String(planDay), sectionId]);
+  const next = sheetIndex > 1 ? `${url}?hoja=${sheetIndex}` : url;
+  history.replaceState(null, "", next);
+  const first = result.data.sheets?.[0]?.index ?? 1;
+  const pick = (result.data.sheets || []).some((item) => item.index === sheetIndex) ? sheetIndex : first;
+  showSheet(pick);
+  prefetchDay(planDay, sectionId);
 }
 
 function buildModal() {
@@ -654,20 +706,23 @@ function buildModal() {
 
 async function loadSheet() {
   if (!Number.isFinite(planDay) || planDay < 1 || !section) return;
-  const q = new URLSearchParams({ studentKey, planDay: String(planDay), section });
-  const { status, data, requestId } = await apiSend(`/eoschool/curriculum/homework?${q}`);
+  const ticket = ++viewTicket;
+  const catalogPromise = apiSend(`/eoschool/curriculum/homework?${new URLSearchParams({ studentKey })}`, { cache: "no-store" });
+  catalogPromise.then((catalog) => {
+    if (catalog.status === 200) state.days = catalog.data.days || [];
+    prefetchDay(planDay, section);
+  });
+  const { status, data, requestId } = await fetchHomework(planDay, section);
+  if (ticket !== viewTicket) return;
   if (status < 200 || status >= 300) {
     showErrorModal({ message: data.message || "No se pudo abrir la tarea.", requestId });
     return;
   }
   state.payload = data;
-  const catalog = await apiSend(`/eoschool/curriculum/homework?${new URLSearchParams({ studentKey })}`);
-  state.days = catalog.status === 200 ? catalog.data.days || [] : [];
   const asked = Number(new URLSearchParams(location.search).get("hoja"));
   const first = data.sheets?.[0]?.index ?? 1;
   const pick = (data.sheets || []).some((item) => item.index === asked) ? asked : first;
   showSheet(pick);
-  applyScale();
 }
 
 if (root instanceof HTMLElement && (await shellReady)) {

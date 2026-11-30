@@ -33,6 +33,7 @@ func (a *App) getEoschoolHomeworkHandler(w http.ResponseWriter, r *http.Request)
 	if !ok {
 		return
 	}
+	w.Header().Set("Cache-Control", "private, no-store")
 	rawDay := strings.TrimSpace(r.URL.Query().Get("planDay"))
 	section := strings.TrimSpace(r.URL.Query().Get("section"))
 	if rawDay == "" {
