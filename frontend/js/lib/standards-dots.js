@@ -23,7 +23,7 @@ function setup(compare) {
   const track = document.createElement("div");
   track.className = "standards-dots__track";
   rail.appendChild(track);
-  compare.appendChild(rail);
+  document.body.appendChild(rail);
   let rows = [];
 
   function rebuild() {
@@ -59,11 +59,8 @@ function setup(compare) {
       dots[index].classList.toggle("standards-dots__dot--current", index === current);
     }
     const dot = dots[current];
-    const shift = Number(track.dataset.shift || 0);
-    const center = dot.getBoundingClientRect().top + dot.offsetHeight / 2;
-    const next = shift + (PROBE - center);
-    track.dataset.shift = String(next);
-    track.style.transform = `translateY(${next}px)`;
+    const center = dot.offsetTop + dot.offsetHeight / 2;
+    track.style.transform = `translateY(${PROBE - center}px)`;
   }
 
   document.addEventListener("change", () => requestAnimationFrame(paint));
