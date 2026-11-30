@@ -1,6 +1,9 @@
 .env
 .homework/.env
 .homework/inbox/
+
+# Curso local del niño. Se abre como ventana propia. No va al sitio ni al deploy.
+ai_signature/
 __pycache__/
 backend/api
 backend/api.exe
