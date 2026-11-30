@@ -46,6 +46,9 @@ func (a *App) adoptMigratedOwner(ctx context.Context) error {
 			legacy = append(legacy, id)
 		}
 	}
+	if len(legacy) > 1 {
+		legacy = ownersWithMedia(a.mediaRoot, legacy)
+	}
 	if len(legacy) != 1 {
 		if len(legacy) > 1 {
 			log.Printf("migrate owner_skip reason=several_owners count=%d", len(legacy))
@@ -76,6 +79,18 @@ func (a *App) adoptMigratedOwner(ctx context.Context) error {
 	}
 	log.Printf("migrate owner_adopted admin=%s", admin.ID)
 	return nil
+}
+
+// ownersWithMedia keeps the legacy owners whose student media was copied;
+// the eduardoos homeschool household is the one that owns the photos.
+func ownersWithMedia(mediaRoot string, ids []string) []string {
+	var out []string
+	for _, id := range ids {
+		if st, err := os.Stat(filepath.Join(mediaRoot, "eoschool", "students", id)); err == nil && st.IsDir() {
+			out = append(out, id)
+		}
+	}
+	return out
 }
 
 func (a *App) logMigratedCounts(ctx context.Context) {
