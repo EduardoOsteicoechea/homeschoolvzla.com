@@ -23,19 +23,8 @@ const FONT_BASE = 16;
 const FONT_MIN = 12;
 const FONT_MAX = 24;
 const FONT_STEP = 2;
-const LIGHT = {
-  "--color-bg": "#f4f4f5",
-  "--color-surface": "#ffffff",
-  "--color-text": "#0b0b0c",
-  "--color-muted": "#52525b",
-  "--color-border": "#d4d4d8",
-  "--color-accent": "#0b0b0c",
-  "--color-link": "#0b0b0c",
-  "--color-ok": "#52525b",
-  "--color-err": "#b91c1c",
-  "--color-button-bg": "#0b0b0c",
-  "--color-button-fg": "#f4f4f5",
-};
+const LIGHT_BG = "#f4f4f5";
+const DARK_BG = "#0b0b0c";
 
 function savedFont() {
   const size = Number(localStorage.getItem(FONT_KEY));
@@ -50,16 +39,19 @@ function applyFont(size) {
   return next;
 }
 
+function savedTheme() {
+  return localStorage.getItem(THEME_KEY) === "dark" ? "dark" : "light";
+}
+
 function applyTheme(mode) {
   const root = document.documentElement;
-  const light = mode === "light";
-  for (const [name, value] of Object.entries(LIGHT)) {
-    if (light) root.style.setProperty(name, value);
-    else root.style.removeProperty(name);
-  }
-  if (light) root.dataset.theme = "light";
+  const dark = mode === "dark";
+  if (dark) root.dataset.theme = "dark";
   else delete root.dataset.theme;
-  localStorage.setItem(THEME_KEY, light ? "light" : "dark");
+  root.style.colorScheme = dark ? "dark" : "light";
+  root.style.backgroundColor = dark ? DARK_BG : LIGHT_BG;
+  if (dark) localStorage.setItem(THEME_KEY, "dark");
+  else localStorage.removeItem(THEME_KEY);
 }
 
 function iconButton(label, name) {
@@ -130,7 +122,7 @@ function mountSiteChrome() {
   const menuTools = document.createElement("div");
   menuTools.className = "site-menu__tools";
   applyFont(savedFont());
-  applyTheme(localStorage.getItem(THEME_KEY) === "light" ? "light" : "dark");
+  applyTheme(savedTheme());
   const smaller = iconButton("Reducir texto", "text_decrease");
   const larger = iconButton("Aumentar texto", "text_increase");
   const theme = iconButton("Cambiar tema", "contrast");
@@ -138,7 +130,7 @@ function mountSiteChrome() {
     const size = savedFont();
     smaller.disabled = size <= FONT_MIN + 0.001;
     larger.disabled = size >= FONT_MAX - 0.001;
-    theme.setAttribute("aria-pressed", String(document.documentElement.dataset.theme === "light"));
+    theme.setAttribute("aria-pressed", String(document.documentElement.dataset.theme === "dark"));
   };
   smaller.addEventListener("click", () => {
     applyFont(savedFont() - FONT_STEP);
@@ -149,7 +141,7 @@ function mountSiteChrome() {
     paintChrome();
   });
   theme.addEventListener("click", () => {
-    applyTheme(document.documentElement.dataset.theme === "light" ? "dark" : "light");
+    applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
     paintChrome();
   });
   paintChrome();
@@ -168,6 +160,7 @@ function mountSiteChrome() {
   list.className = "site-menu__list";
   const enter = document.createElement("a");
   enter.href = LOGIN;
+  enter.className = "button";
   enter.dataset.guestOnly = "";
   const enterIcon = document.createElement("span");
   enterIcon.className = "material-symbols-outlined";

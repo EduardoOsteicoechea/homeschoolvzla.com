@@ -16,8 +16,8 @@ import {
   pathFromPoints,
 } from "/js/lib/eoschool-homework-sheet.js";
 
-const STROKE_WIDTHS = [0.225, 0.45, 0.7, 1.1];
-const INK_COLOR = "#777";
+const STROKE_WIDTHS = [0.1125, 0.225, 0.45, 0.7, 1.1];
+const INK_COLOR = "#444";
 const INK_COLOR_KEY = "hs-ink-color";
 const BRUSHES = [
   ["grafito", "Grafito", "edit"],
@@ -146,7 +146,7 @@ const state = {
   undo: [],
   tool: "draw",
   layerId: "original",
-  strokeAt: 0,
+  strokeAt: 1,
   inkColor: openingInk,
   inkH: openingHsv.h,
   inkS: openingHsv.s,
@@ -611,14 +611,22 @@ function printSheet() {
   }, 200);
 }
 
+function strokeWidth() {
+  return STROKE_WIDTHS[state.strokeAt] ?? STROKE_WIDTHS[0];
+}
+
+function strokeMmText(mm) {
+  return mm.toFixed(4).replace(/0+$/, "").replace(/\.$/, "").replace(".", ",");
+}
+
 function strokeGauge() {
+  const text = strokeMmText(strokeWidth());
   const gauge = el("span", {
     class: "homework-task__stroke",
-    title: "Grosor del lápiz",
-    "aria-label": `Grosor ${state.strokeAt + 1} de ${STROKE_WIDTHS.length}`,
-    "data-stroke": String(state.strokeAt),
+    title: `Grosor ${text} mm`,
+    "aria-label": `Grosor ${text} milímetros`,
   });
-  gauge.append(el("i"));
+  gauge.append(document.createTextNode(text), el("span", {}, "mm"));
   return gauge;
 }
 
@@ -643,12 +651,12 @@ function paintRail() {
     railButton("Más grueso", () => {
       state.strokeAt = Math.min(STROKE_WIDTHS.length - 1, state.strokeAt + 1);
       setTool("draw");
-    }, { icon: "add", disabled: off }),
+    }, { icon: "add", disabled: off || state.strokeAt >= STROKE_WIDTHS.length - 1 }),
     strokeGauge(),
     railButton("Más fino", () => {
       state.strokeAt = Math.max(0, state.strokeAt - 1);
       setTool("draw");
-    }, { icon: "remove", disabled: off }),
+    }, { icon: "remove", disabled: off || state.strokeAt <= 0 }),
     railButton("Goma", () => setTool("erase"), { icon: "ink_eraser", pressed: state.tool === "erase", disabled: off }),
     ...HOMEWORK_LAYER_IDS.map((id, index) =>
       railButton(`Capa L${index + 1}`, () => {
@@ -845,7 +853,7 @@ function onPointerDown(event) {
   }
   state.draft = {
     d: "",
-    width: STROKE_WIDTHS[state.strokeAt] ?? STROKE_WIDTHS[0],
+    width: strokeWidth(),
     color: state.inkColor,
     opacity: state.inkOpacity,
     brush: state.brush,

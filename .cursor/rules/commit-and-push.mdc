@@ -1,0 +1,14 @@
+---
+description: Commit and push every completed change in this repo
+alwaysApply: true
+---
+
+# Commit and push
+
+After a change in this repo is done, commit and push it in the same turn. Do not leave the work only on disk.
+
+1. Stage the files for this change.
+2. Commit with a short why-focused message.
+3. Push the current branch to its remote.
+
+Do not commit secrets. Do not skip hooks, amend a pushed commit, or force-push unless the user asks.

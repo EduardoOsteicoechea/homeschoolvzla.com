@@ -1,15 +1,16 @@
 :root {
-  --color-bg: #0b0b0c;
-  --color-surface: #141416;
-  --color-text: #f4f4f5;
-  --color-muted: #a1a1aa;
-  --color-border: #2a2a2e;
-  --color-accent: #ffffff;
-  --color-link: #f4f4f5;
-  --color-ok: #a1a1aa;
-  --color-err: #f87171;
-  --color-button-bg: #f4f4f5;
-  --color-button-fg: #0b0b0c;
+  color-scheme: light;
+  --color-bg: #f4f4f5;
+  --color-surface: #ffffff;
+  --color-text: #0b0b0c;
+  --color-muted: #52525b;
+  --color-border: #d4d4d8;
+  --color-accent: #0b0b0c;
+  --color-link: #0b0b0c;
+  --color-ok: #52525b;
+  --color-err: #b91c1c;
+  --color-button-bg: #0b0b0c;
+  --color-button-fg: #f4f4f5;
   --font-family: "Raleway", ui-sans-serif, system-ui, sans-serif;
   --font-size-xs: 0.75rem;
   --font-size-sm: 0.875rem;
@@ -39,9 +40,24 @@
   --idx-cie: 1fr;
 }
 
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --color-bg: #0b0b0c;
+  --color-surface: #141416;
+  --color-text: #f4f4f5;
+  --color-muted: #a1a1aa;
+  --color-border: #2a2a2e;
+  --color-accent: #ffffff;
+  --color-link: #f4f4f5;
+  --color-ok: #a1a1aa;
+  --color-err: #f87171;
+  --color-button-bg: #f4f4f5;
+  --color-button-fg: #0b0b0c;
+}
+
 *, *::before, *::after { box-sizing: border-box; }
 
-html { font-size: 16px; }
+html { font-size: 16px; background: var(--color-bg); color: var(--color-text); }
 html, body { height: 100%; margin: 0; }
 
 body {
@@ -264,6 +280,11 @@ html[data-rail="off"] .homework-task__modal {
 }
 
 .site-menu__list a.button {
+  height: 2rem;
+  min-height: 2rem;
+  justify-content: flex-start;
+  font-size: var(--font-size-md);
+  font-weight: 400;
   background: var(--color-button-bg);
   color: var(--color-button-fg);
 }
@@ -359,7 +380,9 @@ body[data-page="entrar"] .auth-modal {
 }
 
 body[data-page="entrar"] .form-stack button {
+  margin-top: 2rem;
   margin-bottom: 2rem;
+  padding-top: 2rem;
 }
 
 @media (max-width: 47.999rem) {
@@ -1373,59 +1396,59 @@ body[data-page="entrar"] .form-stack button {
     padding: 0;
   }
 
-  html[data-theme="light"] .eoschool-curriculum__subject[data-curriculum-section="bib"] {
+  html:not([data-theme="dark"]) .eoschool-curriculum__subject[data-curriculum-section="bib"] {
     background: #f4eef8;
   }
 
-  html[data-theme="light"] .eoschool-curriculum__subject[data-curriculum-section="ide"] {
+  html:not([data-theme="dark"]) .eoschool-curriculum__subject[data-curriculum-section="ide"] {
     background: #f8f1ea;
   }
 
-  html[data-theme="light"] .eoschool-curriculum__subject[data-curriculum-section="len"] {
+  html:not([data-theme="dark"]) .eoschool-curriculum__subject[data-curriculum-section="len"] {
     background: #eef6f1;
   }
 
-  html[data-theme="light"] .eoschool-curriculum__subject[data-curriculum-section="mat"] {
+  html:not([data-theme="dark"]) .eoschool-curriculum__subject[data-curriculum-section="mat"] {
     background: #f7f4ea;
   }
 
-  html[data-theme="light"] .eoschool-curriculum__subject[data-curriculum-section="cie"] {
+  html:not([data-theme="dark"]) .eoschool-curriculum__subject[data-curriculum-section="cie"] {
     background: #eef4f8;
   }
 
-  html[data-theme="light"] .eoschool-curriculum__subject[data-curriculum-section="eng"] {
+  html:not([data-theme="dark"]) .eoschool-curriculum__subject[data-curriculum-section="eng"] {
     background: #f8eef2;
   }
 
-  html[data-theme="light"] .eoschool-curriculum__subject[data-curriculum-section="ia"] {
+  html:not([data-theme="dark"]) .eoschool-curriculum__subject[data-curriculum-section="ia"] {
     background: #e7f4f2;
   }
 
-  html:not([data-theme="light"]) .eoschool-curriculum__subject[data-curriculum-section="bib"] {
+  html[data-theme="dark"] .eoschool-curriculum__subject[data-curriculum-section="bib"] {
     background: #221e28;
   }
 
-  html:not([data-theme="light"]) .eoschool-curriculum__subject[data-curriculum-section="ide"] {
+  html[data-theme="dark"] .eoschool-curriculum__subject[data-curriculum-section="ide"] {
     background: #28221e;
   }
 
-  html:not([data-theme="light"]) .eoschool-curriculum__subject[data-curriculum-section="len"] {
+  html[data-theme="dark"] .eoschool-curriculum__subject[data-curriculum-section="len"] {
     background: #1c2620;
   }
 
-  html:not([data-theme="light"]) .eoschool-curriculum__subject[data-curriculum-section="mat"] {
+  html[data-theme="dark"] .eoschool-curriculum__subject[data-curriculum-section="mat"] {
     background: #28241c;
   }
 
-  html:not([data-theme="light"]) .eoschool-curriculum__subject[data-curriculum-section="cie"] {
+  html[data-theme="dark"] .eoschool-curriculum__subject[data-curriculum-section="cie"] {
     background: #1c2428;
   }
 
-  html:not([data-theme="light"]) .eoschool-curriculum__subject[data-curriculum-section="eng"] {
+  html[data-theme="dark"] .eoschool-curriculum__subject[data-curriculum-section="eng"] {
     background: #281e24;
   }
 
-  html:not([data-theme="light"]) .eoschool-curriculum__subject[data-curriculum-section="ia"] {
+  html[data-theme="dark"] .eoschool-curriculum__subject[data-curriculum-section="ia"] {
     background: #1c2826;
   }
 
@@ -4212,30 +4235,19 @@ body[data-page="actividades-editor"] main {
 .homework-task__stroke {
   flex: 0 0 auto;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  width: var(--button-size);
+  width: calc(var(--button-size) + var(--rail-gap));
   height: var(--button-size);
+  color: var(--color-text);
+  font-size: var(--font-size-xs);
+  line-height: 1.05;
+  text-align: center;
 }
 
-.homework-task__stroke i {
+.homework-task__stroke span {
   display: block;
-  width: var(--icon-size);
-  height: 0.125rem;
-  border-radius: var(--border-radius);
-  background: var(--color-text);
-}
-
-.homework-task__stroke[data-stroke="1"] i {
-  height: 0.1875rem;
-}
-
-.homework-task__stroke[data-stroke="2"] i {
-  height: 0.3125rem;
-}
-
-.homework-task__stroke[data-stroke="3"] i {
-  height: 0.5rem;
 }
 
 .site-rail .homework-task__swatch {
@@ -4437,8 +4449,15 @@ body[data-page="actividades-editor"] main {
   padding-top: var(--space-padding);
 }
 
+.homework-task__dialog .eoschool-curriculum__day-tools {
+  background: transparent;
+}
+
 .homework-task__dialog .eoschool-curriculum__day-bubble {
   grid-column: 2;
+  border-color: transparent;
+  background: transparent;
+  font-size: var(--font-size-md);
 }
 
 .homework-task__day-date,
