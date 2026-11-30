@@ -17,7 +17,8 @@ import {
 } from "/js/lib/eoschool-homework-sheet.js";
 
 const STROKE_WIDTHS = [0.225, 0.45, 0.7, 1.1];
-const INK_COLOR = "#aaa";
+const INK_COLOR = "#777";
+const INK_COLOR_KEY = "hs-ink-color";
 const BRUSHES = [
   ["grafito", "Grafito", "edit"],
   ["aspersor", "Aspersor", "blur_on"],
@@ -74,6 +75,27 @@ function paletteColors() {
   return colors;
 }
 const INK_COLORS = paletteColors();
+
+function storedInkColor() {
+  try {
+    const raw = String(localStorage.getItem(INK_COLOR_KEY) || "").trim().toLowerCase();
+    if (/^#[0-9a-f]{6}$/.test(raw)) return raw;
+  } catch {
+    /* a blocked store keeps the default gray */
+  }
+  return INK_COLOR;
+}
+
+function rememberInkColor() {
+  try {
+    localStorage.setItem(INK_COLOR_KEY, state.inkColor);
+  } catch {
+    /* the color still applies for this visit */
+  }
+}
+
+const openingInk = storedInkColor();
+const openingHsv = hexToHsv(openingInk);
 const ERASER_RADIUS = 2.5;
 const SVG_NS = "http://www.w3.org/2000/svg";
 const WEEK_COUNT = 40;
@@ -125,10 +147,10 @@ const state = {
   tool: "draw",
   layerId: "original",
   strokeAt: 0,
-  inkColor: INK_COLOR,
-  inkH: 0,
-  inkS: 0,
-  inkV: 170 / 255,
+  inkColor: openingInk,
+  inkH: openingHsv.h,
+  inkS: openingHsv.s,
+  inkV: openingHsv.v,
   inkOpacity: 1,
   brush: "grafito",
   userZoom: 1,
@@ -461,6 +483,7 @@ function syncSwatch() {
 function setInkFromHsv(arm) {
   const [r, g, b] = hsvToRgb(state.inkH, state.inkS, state.inkV);
   state.inkColor = rgbToHex(r, g, b);
+  rememberInkColor();
   paintColorUi();
   syncSwatch();
   if (!arm) return;
@@ -527,6 +550,7 @@ function pickSwatch(color) {
   state.inkS = hsv.s;
   state.inkV = hsv.v;
   state.inkColor = color;
+  rememberInkColor();
   state.tool = "draw";
   paintColorUi();
   syncSwatch();
