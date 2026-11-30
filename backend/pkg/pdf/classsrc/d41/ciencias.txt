@@ -1,58 +1,38 @@
 @@TITULO Ciencias — Fósiles
-@@SUB Día 41 · 30 de noviembre de 2026 · Izquierda: la dices. Derecha: la respondes.
+@@SUB Día 41 · 30 de noviembre de 2026
 
-## Resumen
-Un resumen dice de qué trata, en pocas frases.
-Hoy vi qué cuenta una marca vieja guardada en la piedra.
-Esa marca se llama fósil.
-No adivino el animal entero. Digo lo que la marca muestra.
+## La clase
+Un fósil es una huella o un resto de un ser vivo de hace mucho tiempo, guardado en la roca.
+Una concha en la montaña dice que ese lugar fue mar.
+Una hoja ancha dice que ahí hubo plantas.
+Un hueso no es una concha. No le pongas el mismo nombre.
+Con una sola huella no se nombra el animal entero. Se dice lo que la huella muestra: forma, tamaño y el lugar.
+Tres datos bastan para una fila: qué se ve, dónde está y qué ambiente sugiere.
+@@HOJA
+@@TITULO Actividades
+@@SUB Día 41 · 30 de noviembre de 2026 · La respuesta está en la clase.
 
-## Puntos principales
-Los puntos principales son los hechos, en orden.
-Un fósil es un resto o una huella de un ser vivo de hace mucho tiempo.
-La piedra guarda esa forma.
-Puede ser un hueso, una concha o la marca de una hoja.
-Una concha marina en la montaña cuenta que allí hubo mar.
-Una hoja ancha cuenta que hubo plantas, no un desierto pelado.
-Un hueso largo cuenta que hubo un animal con esqueleto.
-La concha y el hueso son restos. No son el mismo ser.
-La concha habla del agua. El hueso habla de un animal que se movía.
-Si solo veo una huella, no nombro al animal completo.
-Dibujo la parte que sí se ve y le pongo el nombre de esa parte.
-
-## Aprendizaje clave
-El aprendizaje clave es la idea que no se te olvida.
-El fósil no es el ser vivo de hoy. Es la marca de uno que vivió antes.
-La marca dice el lugar: agua, plantas o un animal con huesos.
-
-## Conclusión
-La conclusión es cómo cierras lo que dijiste.
-Primero digo qué es un fósil. Después, qué cuenta la concha y qué cuenta el hueso.
-Una frase por marca.
-@@COL
-## Preguntas
-Responde con una frase. Si no la sabes, déjala y la repasamos.
-
-1. ¿Qué es un fósil?
+## Actividades
+1. ¿Qué es un fósil, según la clase?
 ____________________________________
 
-2. ¿Qué guarda la forma: el aire o la piedra?
+2. Una concha en la montaña, ¿qué ambiente sugiere?
 ____________________________________
 
-3. Nombra tres marcas que pueden ser fósil.
+3. Una hoja ancha, ¿qué sugiere?
 ____________________________________
 
-4. ¿Qué cuenta una concha marina hallada en la montaña?
+4. ¿Un hueso es una concha?
 ____________________________________
 
-5. ¿Qué cuenta una hoja ancha?
+5. ¿Se puede nombrar el animal entero con una sola huella?
 ____________________________________
 
-6. ¿La concha y el hueso son el mismo ser?
+6. Escribe los tres datos de una fila.
 ____________________________________
 
-7. ¿De qué habla el hueso largo?
+7. Inventa una fila: ves una concha en una roca de montaña. Escribe qué se ve, dónde está y qué ambiente sugiere.
 ____________________________________
 
-8. Si solo ves una huella, ¿puedes ponerle nombre al animal completo?
+8. Escribe una diferencia entre un hueso y una concha.
 ____________________________________

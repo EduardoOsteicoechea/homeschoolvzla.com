@@ -1,60 +1,48 @@
-@@TITULO Identidad — Exposición
-@@SUB Día 45 · 4 de diciembre de 2026 · Izquierda: la dices. Derecha: la respondes.
+@@TITULO Identidad — Dos maestros, un día
+@@SUB Día 45 · 4 de diciembre de 2026 · Exposición
 
-## Resumen
-Un resumen dice de qué trata, en pocas frases.
-Esta semana conocí a dos maestros venezolanos.
-Los digo del más antiguo al más nuevo.
-No los fundo en una sola persona.
+## La clase
+La exposición de identidad nombra a dos maestros, en orden de edad.
+Primero Simón Rodríguez, Caracas, 28 de octubre de 1769, maestro de Bolívar, frase: inventamos o erramos.
+Después Luis Beltrán Prieto Figueroa, La Asunción, 14 de marzo de 1902, maestro de la escuela pública.
+El cierre es el 15 de enero, Día del Maestro.
+No los intercambies de ciudad. Rodríguez no nació en Margarita. Prieto Figueroa no fue el maestro de Bolívar.
+Un apoyo visual puede ser una línea de tiempo con dos puntos: 1769 y 1902.
+@@HOJA
+@@TITULO Actividades
+@@SUB Día 45 · 4 de diciembre de 2026 · Exposición · La respuesta está en la clase.
 
-## Puntos principales
-Los puntos principales son los hechos, en orden.
-Simón Rodríguez nació en Caracas.
-Fue el maestro de Simón Bolívar.
-Enseñó que la escuela es para todos, no solo para los ricos.
-Su frase es: inventamos o erramos.
-Inventar es hacer lo que todavía no existe. Errar es quedarse solo en la copia.
-Luis Beltrán Prieto Figueroa fue maestro de Venezuela.
-El Día del Maestro es el 15 de enero.
-Ese día recordamos a Prieto, no a Rodríguez.
-Rodríguez va primero porque es el maestro de Bolívar.
-Prieto va después, con su día.
-No cambio la frase de uno al otro.
-
-## Aprendizaje clave
-El aprendizaje clave es la idea que no se te olvida.
-Recordar a un maestro es decir su nombre, su obra y, si la tiene, su fecha.
-El orden importa: primero el más antiguo.
-
-## Conclusión
-La conclusión es cómo cierras lo que dijiste.
-Primero Rodríguez: Caracas, Bolívar y la frase.
-Después Prieto y el 15 de enero.
-Una frase por maestro.
-@@COL
-## Preguntas
-Responde con una frase. Si no la sabes, déjala y la repasamos.
-
-1. ¿Cuántos maestros contaste esta semana?
+## Actividades
+1. ¿Quién va primero en la exposición y por qué?
 ____________________________________
 
-2. ¿Dónde nació Simón Rodríguez?
+2. Escribe ciudad y año de Rodríguez.
 ____________________________________
 
-3. ¿De quién fue maestro?
+3. Escribe su frase.
 ____________________________________
 
-4. Escribe su frase.
+4. Escribe ciudad y año de Prieto Figueroa.
 ____________________________________
 
-5. ¿Qué quiere decir inventar en esa frase?
+5. ¿Quién defendió la escuela pública?
 ____________________________________
 
-6. ¿Qué día es el Día del Maestro?
+6. ¿Qué día cierra la exposición?
 ____________________________________
 
-7. ¿A quién recuerda ese día: a Rodríguez o a Prieto?
+7. ¿Rodríguez nació en Margarita? Responde con la ciudad de la clase.
 ____________________________________
 
-8. Ordena del más antiguo al más nuevo.
+8. Escribe los dos puntos de tu línea de tiempo.
+____________________________________
+
+@@HOJA
+@@TITULO Actividades — segunda hoja
+@@SUB Día 45 · 4 de diciembre de 2026 · Exposición
+
+## Actividades
+9. Escribe las tres frases de tu minuto, en orden.
+____________________________________
+10. Escribe qué vas a señalar en el apoyo visual.
 ____________________________________

@@ -11,6 +11,7 @@ import {
   homeworkInkAllowed,
   inkSvgFromLayers,
   layersFromInk,
+  printSvgDocument,
   pathFromPoints,
 } from "/js/lib/eoschool-homework-sheet.js";
 
@@ -83,7 +84,7 @@ function build() {
   fit.append(sheetBox);
   stage.append(fit);
   rail = el("aside", { class: "homework-task__rail", "aria-label": "Herramientas de la tarea" });
-  root.append(stage, rail);
+  root.append(rail, stage);
 
   ink.addEventListener("pointerdown", onPointerDown);
   ink.addEventListener("pointermove", onPointerMove);
@@ -138,49 +139,72 @@ function paintInk() {
   );
 }
 
-function railButton(label, title, onClick, opts = {}) {
-  const button = el("button", { type: "button", title, "aria-label": title }, label);
+function railButton(title, onClick, opts = {}) {
+  const button = el("button", { type: "button", title, "aria-label": opts.label || title });
+  if (opts.icon) {
+    button.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, opts.icon));
+  } else {
+    button.append(document.createTextNode(opts.mark || ""));
+  }
   if (opts.pressed !== undefined) button.setAttribute("aria-pressed", String(opts.pressed));
   button.disabled = Boolean(opts.disabled);
   button.addEventListener("click", onClick);
   return button;
 }
 
+function printSheet() {
+  const html = printSvgDocument(sheet()?.backgroundSvg || "", inkSvgFromLayers(state.layers));
+  const frame = window.open("", "tarea-print");
+  if (!frame) {
+    showErrorModal({ message: "El navegador bloqueó la ventana de impresión." });
+    return;
+  }
+  frame.document.open();
+  frame.document.write(html);
+  frame.document.close();
+  window.setTimeout(() => {
+    frame.focus();
+    frame.print();
+  }, 200);
+}
+
 function paintRail() {
   const off = locked();
   const buttons = [
-    railButton("Semana", "Elegir semana y materia", () => {
+    railButton("Elegir semana y materia", () => {
       location.assign(`/app/actividades?estudiante=${encodeURIComponent(studentKey)}`);
-    }),
+    }, { icon: "calendar_view_week" }),
     ...state.weekDays.map((day) =>
-      railButton(String(day), `Día ${day}`, () => {
+      railButton(`Día ${day}`, () => {
         if (day !== planDay) location.assign(studentPath(studentKey, [String(day), section]));
-      }, { pressed: day === planDay }),
+      }, { mark: String(day), pressed: day === planDay }),
     ),
-    railButton("Zoom", "Zoom", () => setTool("zoom"), { pressed: state.tool === "zoom" }),
-    railButton("Lápiz", "Lápiz", () => setTool("draw"), { pressed: state.tool === "draw", disabled: off }),
-    railButton("+", "Más grueso", () => {
+    railButton("Zoom", () => setTool("zoom"), { icon: "zoom_in", pressed: state.tool === "zoom" }),
+    railButton("Lápiz", () => setTool("draw"), { icon: "draw", pressed: state.tool === "draw", disabled: off }),
+    railButton("Más grueso", () => {
       state.strokeAt = Math.min(STROKE_WIDTHS.length - 1, state.strokeAt + 1);
-    }, { disabled: off }),
-    railButton("−", "Más fino", () => {
+      paintRail();
+    }, { icon: "add", disabled: off }),
+    railButton("Más fino", () => {
       state.strokeAt = Math.max(0, state.strokeAt - 1);
-    }, { disabled: off }),
-    railButton("Goma", "Goma", () => setTool("erase"), { pressed: state.tool === "erase", disabled: off }),
+      paintRail();
+    }, { icon: "remove", disabled: off }),
+    railButton("Goma", () => setTool("erase"), { icon: "ink_eraser", pressed: state.tool === "erase", disabled: off }),
     ...HOMEWORK_LAYER_IDS.map((id, index) =>
-      railButton(`L${index + 1}`, `Capa L${index + 1}`, () => {
+      railButton(`Capa L${index + 1}`, () => {
         state.layerId = id;
         paintRail();
-      }, { pressed: state.layerId === id, disabled: off }),
+      }, { mark: `L${index + 1}`, pressed: state.layerId === id, disabled: off }),
     ),
-    railButton("Volver", "Deshacer", undoLast, { disabled: off || state.undo.length === 0 }),
+    railButton("Deshacer", undoLast, { icon: "undo", disabled: off || state.undo.length === 0 }),
     ...(state.payload?.sheets || []).map((item) =>
-      railButton(`H${item.index}`, `Hoja ${item.index}`, () => showSheet(item.index), { pressed: state.sheetIndex === item.index }),
+      railButton(`Hoja ${item.index}`, () => showSheet(item.index), { mark: `H${item.index}`, pressed: state.sheetIndex === item.index }),
     ),
-    railButton("Pant.", "Pantalla completa", () => void root.requestFullscreen?.()),
-    railButton("Impr.", "Imprimir", () => window.print()),
+    railButton("Pantalla completa", () => void root.requestFullscreen?.(), { icon: "fullscreen" }),
+    railButton("Imprimir", printSheet, { icon: "print" }),
   ];
-  if (canLock() && !off) buttons.push(railButton("Corr.", "Corregir", () => void setLocked(true)));
-  if (canLock() && off) buttons.push(railButton("Hab.", "Habilitar", () => void setLocked(false)));
+  if (canLock() && !off) buttons.push(railButton("Corregir", () => void setLocked(true), { icon: "lock" }));
+  if (canLock() && off) buttons.push(railButton("Habilitar", () => void setLocked(false), { icon: "lock_open" }));
   rail.replaceChildren(...buttons);
 }
 

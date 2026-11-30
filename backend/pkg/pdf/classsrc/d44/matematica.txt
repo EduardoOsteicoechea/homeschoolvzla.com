@@ -1,58 +1,40 @@
 @@TITULO Matemática — Fracciones
-@@SUB Día 44 · 3 de diciembre de 2026 · Izquierda: la dices. Derecha: la respondes.
+@@SUB Día 44 · 3 de diciembre de 2026
 
-## Resumen
-Un resumen dice de qué trata, en pocas frases.
-Hoy partí un entero en partes iguales y ubiqué una en la recta.
-Un cuarto no es «un poco». Es una de cuatro partes iguales.
-En la recta, 1/4 queda antes de 1/2.
+## La clase
+Una fracción son partes iguales de un entero.
+1/2 es el entero partido en dos partes iguales. Tomas una.
+1/4 es el entero partido en cuatro partes iguales. Tomas una.
+1/4 es más pequeño que 1/2, porque el entero se partió en más pedazos.
+2/4 es lo mismo que 1/2: dos pedazos de cuatro equivalen a un pedazo de dos.
+En la recta, de izquierda a derecha: 0, luego 1/4, luego 1/2, luego 3/4, luego 1.
+3/4 está después de 1/2 y antes de 1.
+No se comparan fracciones de enteros distintos como si fueran el mismo pastel.
+@@HOJA
+@@TITULO Actividades
+@@SUB Día 44 · 3 de diciembre de 2026 · La respuesta está en la clase.
 
-## Puntos principales
-Los puntos principales son los hechos, en orden.
-Una fracción es partes iguales de un entero.
-1/4 es una de cuatro partes iguales.
-Si las partes no son iguales, eso no es 1/4.
-En la recta numérica, el cero está a la izquierda y el uno a la derecha.
-1/4 queda antes de 1/2. Antes quiere decir más cerca del cero.
-1/4 es menos que 1/2.
-2/4 son dos de esas cuatro partes iguales.
-Esas dos partes cubren lo mismo que 1/2.
-3/4 queda después de 1/2, más cerca del uno.
-El orden en la recta es 1/4, después 1/2, después 3/4.
-
-## Aprendizaje clave
-El aprendizaje clave es la idea que no se te olvida.
-La fracción pide partes iguales. Si no son iguales, el nombre no sirve.
-En la recta, más cerca del cero es menor.
-
-## Conclusión
-La conclusión es cómo cierras lo que dijiste.
-Señalo 1/4, 1/2 y 3/4 en ese orden.
-Digo que 2/4 cubre lo mismo que 1/2.
-@@COL
-## Preguntas
-Responde con una frase o con la fracción. Si no la sabes, déjala.
-
+## Actividades
 1. ¿Qué es una fracción?
 ____________________________________
 
-2. ¿Qué es 1/4?
+2. ¿1/4 es mayor o menor que 1/2?
 ____________________________________
 
-3. Si las cuatro partes no son iguales, ¿sigue siendo 1/4?
+3. ¿2/4 equivale a qué otra fracción de la clase?
 ____________________________________
 
-4. En la recta, ¿1/4 queda antes o después de 1/2?
+4. En la recta, ¿qué va primero, 1/4 o 1/2?
 ____________________________________
 
-5. ¿1/4 es más o menos que 1/2?
+5. ¿Dónde queda 3/4 respecto de 1/2?
 ____________________________________
 
-6. ¿2/4 cubre lo mismo que qué fracción?
+6. Escribe en orden: 1/2, 1/4, 3/4.
 ____________________________________
 
-7. ¿3/4 queda más cerca del cero o del uno?
+7. ¿Por qué 1/4 es más pequeño si el 4 es más grande?
 ____________________________________
 
-8. Ordena de menor a mayor: 1/2, 1/4, 3/4.
+8. Marca con palabras un punto: estoy en 1/2, camino hacia 1. ¿Cuál sigue, 1/4 o 3/4?
 ____________________________________

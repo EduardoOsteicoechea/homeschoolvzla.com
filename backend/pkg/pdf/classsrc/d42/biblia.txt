@@ -1,57 +1,41 @@
-@@TITULO Biblia
-@@SUB Día 42 · 1 de diciembre de 2026 · Izquierda: la dices. Derecha: la respondes.
+@@TITULO Biblia — La nube, el buen samaritano y el Padrenuestro
+@@SUB Día 42 · 1 de diciembre de 2026
 
-## Resumen
-Un resumen dice de qué trata, en pocas frases.
-Hoy leí Éxodo 40, Levítico 1 y 2, los salmos 60 a 62, y Lucas 10 y 11.
-Moisés arma la tienda y la nube la cubre.
-En Lucas, un hombre queda herido en el camino y uno solo se detiene.
+## La clase
+Éxodo 40: arman el tabernáculo el primer día del primer mes.
+La nube cubre la tienda y la gloria de Dios llena el lugar.
+Moisés no puede entrar mientras la nube está encima.
+Levítico 1 explica el holocausto: el animal entero se quema sobre el altar.
+Levítico 2 explica la ofrenda de grano: flor de harina, aceite e incienso. No lleva levadura ni miel.
+El Salmo 62 dice que Dios es refugio: en él descansa el alma.
+Lucas 10: Jesús cuenta al samaritano que se detiene, venda las heridas y paga la posada.
+En la misma lectura, Marta sirve y María se sienta a escuchar. Jesús dice que María escogió la mejor parte.
+Lucas 11 enseña el Padrenuestro: Padre, venga tu reino, el pan de cada día, perdona nuestras deudas.
+@@HOJA
+@@TITULO Actividades
+@@SUB Día 42 · 1 de diciembre de 2026 · La respuesta está en la clase.
 
-## Puntos principales
-Los puntos principales son los hechos, en orden.
-Moisés levanta el tabernáculo. Tabernáculo es la tienda del encuentro.
-La nube cubre la tienda. La gloria del Señor la llena.
-Moisés no puede entrar, porque la gloria llena el lugar.
-La ofrenda quemada es el animal entero sobre el altar.
-La ofrenda de cereal es flor de harina con aceite.
-En el salmo 62 Dios es la roca. Roca quiere decir que no se mueve.
-En Lucas 10 un hombre baja herido. El sacerdote pasa de largo.
-El levita también pasa. El samaritano se detiene.
-Le venda las heridas y paga la posada.
-Jesús dice: ve y haz tú lo mismo.
-
-## Aprendizaje clave
-El aprendizaje clave es la idea que no se te olvida.
-Dios llena su tienda. Y el prójimo es el que se detiene, no el que pasa.
-
-## Conclusión
-La conclusión es cómo cierras lo que dijiste.
-Primero la nube. Después las dos ofrendas. Después el samaritano.
-Una frase por hecho.
-@@COL
-## Preguntas
-Responde con una frase. Si no la sabes, déjala y la repasamos.
-
-1. ¿Qué es el tabernáculo?
+## Actividades
+1. ¿Qué cubre la tienda en Éxodo 40?
 ____________________________________
 
-2. ¿Qué cubre la tienda cuando Moisés la levanta?
+2. ¿Por qué Moisés no entra?
 ____________________________________
 
-3. ¿Por qué Moisés no puede entrar?
+3. En el holocausto, ¿qué parte del animal se quema?
 ____________________________________
 
-4. ¿La ofrenda quemada es una parte del animal o el animal entero?
+4. ¿Qué lleva la ofrenda de grano y qué no lleva?
 ____________________________________
 
-5. ¿Qué lleva la ofrenda de cereal?
+5. Según el Salmo 62, ¿qué es Dios?
 ____________________________________
 
-6. En el salmo 62, ¿qué quiere decir que Dios es roca?
+6. ¿Qué hace el samaritano con el herido?
 ____________________________________
 
-7. ¿Quiénes pasan de largo junto al herido?
+7. ¿Quién escogió la mejor parte, Marta o María?
 ____________________________________
 
-8. ¿Qué hace el samaritano, y qué pide Jesús?
+8. Escribe dos pedidos del Padrenuestro.
 ____________________________________

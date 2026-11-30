@@ -1,55 +1,37 @@
-@@TITULO Inteligencia artificial — Modelo
-@@SUB Día 42 · 1 de diciembre de 2026 · Izquierda: la dices. Derecha: la respondes.
+@@TITULO IA — Modelo
+@@SUB Día 42 · 1 de diciembre de 2026
 
-## Resumen
-Un resumen dice de qué trata, en pocas frases.
-Hoy dije qué hacer si falta un color.
-No finjo que el modelo está completo.
-Nombro el color y cuántas piezas faltan.
+## La clase
+Un modelo de ladrillos no está terminado si falta una pieza.
+Hoy el modelo pide cuatro ladrillos azules de 2 por 4.
+Si solo hay tres, no digas que está listo.
+Dices el color que falta y cuántos faltan: falta un ladrillo azul de 2 por 4.
+No cambies el azul por rojo para «terminar». El color pedido es azul.
+@@HOJA
+@@TITULO Actividades
+@@SUB Día 42 · 1 de diciembre de 2026 · La respuesta está en la clase.
 
-## Puntos principales
-Los puntos principales son los hechos, en orden.
-El modelo es el armado que pedí, no una foto de una pieza sola.
-Si faltan las azules, lo digo en voz alta: faltan las azules.
-También digo cuántas. Por ejemplo: faltan 2 azules.
-No le digo al agente que ya terminó.
-Espero esas piezas, o cambio el plan.
-Si cambio el plan, digo el cambio. No lo escondo.
-Un cambio es: sigo sin azul y uso 2 blancas en su lugar.
-El agente no decide el cambio. Lo decido yo y lo digo.
-
-## Aprendizaje clave
-El aprendizaje clave es la idea que no se te olvida.
-Faltar no es terminar. El modelo sigue abierto hasta que el color está o el cambio quedó dicho.
-
-## Conclusión
-La conclusión es cómo cierras lo que dijiste.
-Digo el color que falta, el número y qué elegí: esperar o cambiar.
-En ese orden.
-@@COL
-## Preguntas
-Responde con una frase. Si no la sabes, déjala y la repasamos.
-
-1. ¿El modelo es una pieza sola o el armado?
+## Actividades
+1. ¿Cuántos ladrillos pide el modelo?
 ____________________________________
 
-2. Si faltan las azules, ¿qué dices primero?
+2. ¿De qué color son?
 ____________________________________
 
-3. Además del color, ¿qué número dices?
+3. ¿De qué medida son?
 ____________________________________
 
-4. En el ejemplo, ¿cuántas azules faltan?
+4. Si hay tres, ¿está terminado?
 ____________________________________
 
-5. ¿Puedes decir que el modelo ya terminó?
+5. Escribe la frase de lo que falta.
 ____________________________________
 
-6. ¿Cuáles son las dos salidas: esperar y qué más?
+6. ¿Puedes cambiar el azul por rojo para terminar?
 ____________________________________
 
-7. Si cambias azul por blanco, ¿hay que decirlo?
+7. Si faltan dos azules, escribe color y cantidad.
 ____________________________________
 
-8. ¿Quién decide el cambio: tú o el agente?
+8. ¿Quién dice que falta la pieza, tú o el agente?
 ____________________________________

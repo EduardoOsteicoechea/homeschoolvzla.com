@@ -1,57 +1,42 @@
 @@TITULO Matemática — Redondeo
-@@SUB Día 43 · 2 de diciembre de 2026 · Izquierda: la dices. Derecha: la respondes.
+@@SUB Día 43 · 2 de diciembre de 2026
 
-## Resumen
-Un resumen dice de qué trata, en pocas frases.
-Hoy acerqué un número a la decena o a la centena.
-No cambié el número porque sí. Miré el dígito de al lado.
-De 0 a 4 me quedo. De 5 a 9 subo.
+## La clase
+Redondear a la decena mira la cifra de las unidades.
+Si esa cifra es 0, 1, 2, 3 o 4, la decena se queda.
+Si es 5, 6, 7, 8 o 9, la decena sube uno.
+32 tiene 2 unidades. Se queda en 30.
+47 tiene 7 unidades. Sube a 50.
+65 tiene 5 unidades. Sube a 70.
+Redondear a la centena mira la cifra de las decenas.
+240 tiene 4 decenas. Se queda en 200.
+260 tiene 6 decenas. Sube a 300.
+350 tiene 5 decenas. Sube a 400.
+@@HOJA
+@@TITULO Actividades
+@@SUB Día 43 · 2 de diciembre de 2026 · La respuesta está en la clase.
 
-## Puntos principales
-Los puntos principales son los hechos, en orden.
-Redondear a la decena es dejar el número en una decena cercana.
-Miro las unidades. Unidades son el último dígito.
-32 tiene 2. El 2 es menos que 5, así que 32 se queda en 30.
-47 tiene 7. El 7 es 5 o más, así que 47 sube a 50.
-65 tiene 5. El 5 sube. 65 queda en 70.
-Redondear a la centena es mirar las decenas, el dígito del medio en un número de tres cifras.
-240: el 4 es menos que 5, así que queda en 200.
-260: el 6 es 5 o más, así que sube a 300.
-350: el 5 sube, así que queda en 400.
-
-## Aprendizaje clave
-El aprendizaje clave es la idea que no se te olvida.
-No miro el dígito que voy a dejar. Miro el que está a su derecha.
-0, 1, 2, 3 y 4 se quedan. 5, 6, 7, 8 y 9 suben.
-
-## Conclusión
-La conclusión es cómo cierras lo que dijiste.
-Doy un ejemplo a la decena y uno a la centena.
-Digo el dígito que miré y por qué subí o me quedé.
-@@COL
-## Preguntas
-Responde con el número. Si no la sabes, déjala.
-
-1. Para redondear a la decena, ¿qué dígito miras?
+## Actividades
+1. Para la decena, ¿qué cifra miras?
 ____________________________________
 
-2. ¿32 a la decena queda en cuánto, y por qué?
+2. ¿32 se queda o sube? Escribe el resultado.
 ____________________________________
 
-3. ¿47 a la decena queda en cuánto?
+3. ¿47 a qué decena va?
 ____________________________________
 
-4. ¿65 a la decena queda en cuánto? ¿El 5 sube o se queda?
+4. ¿65 a qué decena va?
 ____________________________________
 
-5. Para redondear a la centena, ¿qué dígito miras?
+5. Para la centena, ¿qué cifra miras?
 ____________________________________
 
-6. ¿240 a la centena queda en cuánto?
+6. ¿240 a qué centena va?
 ____________________________________
 
-7. ¿260 a la centena queda en cuánto?
+7. ¿260 a qué centena va?
 ____________________________________
 
-8. ¿350 a la centena queda en cuánto?
+8. ¿350 a qué centena va?
 ____________________________________

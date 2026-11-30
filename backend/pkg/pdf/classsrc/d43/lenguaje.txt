@@ -1,57 +1,40 @@
-@@TITULO Lenguaje — Ordenar la oración
-@@SUB Día 43 · 2 de diciembre de 2026 · Izquierda: la dices. Derecha: la respondes.
+@@TITULO Lenguaje — Ordenar las palabras
+@@SUB Día 43 · 2 de diciembre de 2026
 
-## Resumen
-Un resumen dice de qué trata, en pocas frases.
-Hoy armé oraciones con palabras que llegaron sueltas.
-Una oración dice quién, qué hizo y dónde, y cierra con punto.
-No dejo las palabras en el orden en que me las dieron.
+## La clase
+Hoy las palabras llegan sueltas. El escrito que debe resultar ya está dicho.
+La primera oración es: Simón Bolívar nació en Caracas.
+Las palabras sueltas son: Caracas / nació / Bolívar / en / Simón.
+La segunda oración es: Caracas es la capital de Venezuela.
+Las palabras sueltas son: Venezuela / capital / la / es / de / Caracas.
+La tercera oración es: Simón Rodríguez fue un gran maestro.
+Empieza con mayúscula el nombre y el inicio de la oración.
+No agregues una ciudad que no está en la orden.
+@@HOJA
+@@TITULO Actividades
+@@SUB Día 43 · 2 de diciembre de 2026 · La respuesta está en la clase.
 
-## Puntos principales
-Los puntos principales son los hechos, en orden.
-Las sueltas de la primera son: Caracas, en, nació, Bolívar, Simón.
-Ordenadas dicen: Simón Bolívar nació en Caracas.
-Empieza con mayúscula y termina con punto.
-Las sueltas de la segunda son: Venezuela, de, capital, la, es, Caracas.
-Ordenadas dicen: Caracas es la capital de Venezuela.
-Las sueltas de la tercera son: maestro, gran, un, fue, Rodríguez, Simón.
-Ordenadas dicen: Simón Rodríguez fue un gran maestro.
-Quién va primero. Después lo que hizo. Después el lugar, si lo hay.
-Si el lugar se adelanta y el verbo queda al final, la oración no está ordenada.
-
-## Aprendizaje clave
-El aprendizaje clave es la idea que no se te olvida.
-Ordenar no es decorar. Es dejar la frase como se dice.
-Mayúscula al inicio, punto al final, y el verbo en su lugar.
-
-## Conclusión
-La conclusión es cómo cierras lo que dijiste.
-Leo las tres oraciones ya ordenadas, en el orden en que las armé.
-Bolívar, Caracas, Rodríguez.
-@@COL
-## Preguntas
-Escribe la oración completa. Si no la sabes, déjala.
-
-1. Ordena: Caracas, en, nació, Bolívar, Simón.
+## Actividades
+1. Ordena: Caracas / nació / Bolívar / en / Simón.
 ____________________________________
 
-2. ¿Con qué letra empieza esa oración, y con qué signo termina?
+2. Ordena: Venezuela / capital / la / es / de / Caracas.
 ____________________________________
 
-3. Ordena: Venezuela, de, capital, la, es, Caracas.
+3. Escribe: Simón Rodríguez fue un gran maestro.
 ____________________________________
 
-4. ¿Qué es Caracas en esa oración?
+4. ¿Qué palabra lleva mayúscula además del inicio: Caracas o capital?
 ____________________________________
 
-5. Ordena: maestro, gran, un, fue, Rodríguez, Simón.
+5. ¿Puedes cambiar Caracas por Valencia en la primera oración?
 ____________________________________
 
-6. ¿Quién fue un gran maestro?
+6. Escribe las tres oraciones una debajo de la otra.
 ____________________________________
 
-7. En una oración, ¿qué va primero: quién o el lugar?
+7. Subraya, copiándola, la palabra que dice el lugar de nacimiento.
 ____________________________________
 
-8. ¿En qué orden las lees al cerrar: Rodríguez, Bolívar y Caracas, o Bolívar, Caracas y Rodríguez?
+8. Explica en una frase por qué el orden importa.
 ____________________________________

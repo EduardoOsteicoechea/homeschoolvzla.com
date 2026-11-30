@@ -1,58 +1,40 @@
 @@TITULO Identidad — Simón Rodríguez
-@@SUB Día 42 · 1 de diciembre de 2026 · Izquierda: la dices. Derecha: la respondes.
+@@SUB Día 42 · 1 de diciembre de 2026
 
-## Resumen
-Un resumen dice de qué trata, en pocas frases.
-Hoy conocí a un maestro venezolano: Simón Rodríguez.
-No digo toda su vida. Me quedo con tres hechos.
-Un hecho tiene nombre, lugar y frase.
+## La clase
+Simón Rodríguez nació en Caracas el 28 de octubre de 1769.
+Fue maestro de primeras letras y maestro de Simón Bolívar.
+Quería escuelas para los pobres, no solo para las familias ricas.
+Su frase conocida es: inventamos o erramos.
+Inventar, para él, era pensar una escuela nueva para América.
+Errar era copiar sin pensar lo que no servía a este país.
+El Día del Maestro en Venezuela es el 15 de enero.
+Ese día recuerda a los maestros, y Rodríguez es uno de ellos.
+@@HOJA
+@@TITULO Actividades
+@@SUB Día 42 · 1 de diciembre de 2026 · La respuesta está en la clase.
 
-## Puntos principales
-Los puntos principales son los hechos, en orden.
-Simón Rodríguez nació en Caracas.
-Fue el maestro de Simón Bolívar.
-Enseñó que la escuela es para todos, no solo para los ricos.
-Su frase es: inventamos o erramos.
-Inventar es hacer lo que todavía no existe en América.
-Errar es equivocarse cuando solo copiamos lo de otros.
-No es un lema de un presidente. Es una frase de un maestro.
-El Día del Maestro, el 15 de enero, recuerda a otro maestro.
-Ese otro es Prieto Figueroa. Hoy el foco es Rodríguez.
-Rodríguez va primero porque es el maestro de Bolívar, el más antiguo de los dos.
-
-## Aprendizaje clave
-El aprendizaje clave es la idea que no se te olvida.
-Un maestro no solo repite. Enseña a pensar lo que todavía no está hecho.
-Por eso la frase dice inventamos.
-
-## Conclusión
-La conclusión es cómo cierras lo que dijiste.
-Digo el lugar, de quién fue maestro y la frase.
-No cambio el orden y no lo confundo con Prieto.
-@@COL
-## Preguntas
-Responde con una frase. Si no la sabes, déjala y la repasamos.
-
-1. ¿Dónde nació Simón Rodríguez?
+## Actividades
+1. ¿En qué ciudad y en qué fecha nació Simón Rodríguez?
 ____________________________________
 
 2. ¿De quién fue maestro?
 ____________________________________
 
-3. ¿Para quién es la escuela, según él?
+3. ¿Para quién quería las escuelas?
 ____________________________________
 
-4. Escribe su frase completa.
+4. Escribe su frase.
 ____________________________________
 
-5. ¿Qué quiere decir inventar en esa frase?
+5. ¿Qué quería decir inventar?
 ____________________________________
 
-6. ¿La frase es de un presidente o de un maestro?
+6. ¿Qué quería decir errar?
 ____________________________________
 
-7. ¿A quién recuerda el 15 de enero?
+7. ¿Qué día es el Día del Maestro en Venezuela?
 ____________________________________
 
-8. De Rodríguez y Prieto, ¿cuál va primero, y por qué?
+8. Completa: Esto me importa porque…, con un hecho de la clase.
 ____________________________________

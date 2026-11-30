@@ -1,57 +1,37 @@
-@@TITULO Inteligencia artificial — Inventario
-@@SUB Día 44 · 3 de diciembre de 2026 · Izquierda: la dices. Derecha: la respondes.
+@@TITULO IA — Inventario
+@@SUB Día 44 · 3 de diciembre de 2026
 
-## Resumen
-Un resumen dice de qué trata, en pocas frases.
-Hoy describí una pieza para el inventario.
-Dije tres datos: tipo, color y cantidad.
-Yo los dije. El agente solo los anotó.
-
-## Puntos principales
-Los puntos principales son los hechos, en orden.
-El inventario es la lista de las piezas, no el dibujo.
-Tipo es qué pieza es. Por ejemplo: ladrillo de 2 por 4.
-Color es el color que yo veo. Por ejemplo: azul.
-Cantidad es cuántas. Por ejemplo: 2.
+## La clase
+Un inventario anota tipo, color y cantidad. No anota «varios» si puedes contar.
+Hoy hay dos ladrillos azules de 2 por 4.
+Tipo: ladrillo de 2 por 4. Color: azul. Cantidad: dos.
 La frase completa es: dos ladrillos azules de 2 por 4.
-El agente escribe lo que oyó. No agrega una pieza.
-Si escribe «tres rojos», eso no es lo que dije.
-Lo corrijo. La lista queda con mis tres datos.
-Un dato que yo no dije no entra en el inventario.
+Tú lo dices. El agente solo lo escribe. No dejes que el agente invente un tercer ladrillo.
+@@HOJA
+@@TITULO Actividades
+@@SUB Día 44 · 3 de diciembre de 2026 · La respuesta está en la clase.
 
-## Aprendizaje clave
-El aprendizaje clave es la idea que no se te olvida.
-El inventario no adivina. Anota tipo, color y cantidad, dichos por mí.
-Si la nota no coincide, mando yo la corrección.
-
-## Conclusión
-La conclusión es cómo cierras lo que dijiste.
-Digo la frase de las dos piezas azules.
-Digo qué haría si la nota dijera «tres rojos».
-@@COL
-## Preguntas
-Responde con una frase. Si no la sabes, déjala y la repasamos.
-
-1. ¿El inventario es el dibujo o la lista?
+## Actividades
+1. ¿Cuáles son los tres datos del inventario?
 ____________________________________
 
-2. ¿Cuáles son los tres datos?
+2. ¿Cuál es el tipo de hoy?
 ____________________________________
 
-3. En el ejemplo, ¿qué tipo de pieza es?
+3. ¿Cuál es el color?
 ____________________________________
 
-4. ¿De qué color, y cuántas?
+4. ¿Cuál es la cantidad?
 ____________________________________
 
-5. Escribe la frase completa del ejemplo.
+5. Escribe la frase completa.
 ____________________________________
 
-6. ¿El agente puede agregar una pieza que tú no dijiste?
+6. ¿Quién dice el dato, tú o el agente?
 ____________________________________
 
-7. Si anota «tres rojos», ¿está bien?
+7. ¿El agente puede agregar un ladrillo que tú no dijiste?
 ____________________________________
 
-8. ¿Quién corrige la nota?
+8. Si hubiera un ladrillo rojo de 2 por 2, escribe tipo, color y cantidad en otra frase.
 ____________________________________

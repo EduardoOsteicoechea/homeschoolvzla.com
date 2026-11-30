@@ -1,57 +1,39 @@
 @@TITULO Matemática — Área
-@@SUB Día 42 · 1 de diciembre de 2026 · Izquierda: la dices. Derecha: la respondes.
+@@SUB Día 42 · 1 de diciembre de 2026
 
-## Resumen
-Un resumen dice de qué trata, en pocas frases.
-Ayer sumé el borde. Hoy cuento los cuadrados de adentro.
-Eso se llama área.
-El número del borde y el número de adentro no tienen que coincidir.
+## La clase
+El área es el número de cuadritos que cubren una figura, sin huecos y sin montarse.
+El mismo rectángulo de ayer mide 6 cm de largo y 4 cm de ancho.
+Si cada cuadrito mide 1 cm por 1 cm, caben 6 filas de 4, o 4 filas de 6.
+6 × 4 = 24. El área es 24 cuadritos.
+Un cuadrado de lado 3 cm se cubre con 3 × 3 = 9 cuadritos.
+El perímetro de ese rectángulo era 20 cm. El área es 24 cuadritos. No son el mismo número ni la misma unidad.
+Si dejas un hueco, contaste de menos. Si montas un cuadrito sobre otro, contaste de más.
+@@HOJA
+@@TITULO Actividades
+@@SUB Día 42 · 1 de diciembre de 2026 · La respuesta está en la clase.
 
-## Puntos principales
-Los puntos principales son los hechos, en orden.
-El área es cuántas unidades cuadradas cubren la figura.
-Sin huecos y sin montarse una encima de otra.
-El mismo rectángulo de ayer mide 6 cm por 4 cm.
-Su perímetro era 6 + 4 + 6 + 4 = 20 cm.
-Su área es 6 × 4 = 24 cuadrados.
-20 y 24 no son el mismo número. Borde y adentro no son la misma medida.
-Un cuadrado de lado 3 cm cubre 3 × 3 = 9 cuadrados.
-Si dejo un hueco, esos cuadrados no cuentan como área cubierta.
-Si monto uno sobre otro, conté de más.
-
-## Aprendizaje clave
-El aprendizaje clave es la idea que no se te olvida.
-Perímetro es la vuelta. Área es el cubrimiento, sin huecos ni montones.
-Hay que decir cuál de las dos estoy midiendo.
-
-## Conclusión
-La conclusión es cómo cierras lo que dijiste.
-Del rectángulo de 6 por 4 digo las dos medidas: 20 cm y 24 cuadrados.
-Digo cuál es el borde y cuál es el adentro.
-@@COL
-## Preguntas
-Responde con el número y qué mide. Si no la sabes, déjala.
-
+## Actividades
 1. ¿Qué es el área?
 ____________________________________
 
-2. ¿Qué no puede haber al cubrir: huecos, montones, o los dos?
+2. ¿Cuántos cuadritos cubren el rectángulo de 6 por 4?
 ____________________________________
 
-3. El rectángulo de 6 cm por 4 cm, ¿qué perímetro tenía ayer?
+3. Escribe la multiplicación.
 ____________________________________
 
-4. ¿Cuál es el área de ese mismo rectángulo?
+4. ¿Cuántos cuadritos cubren el cuadrado de lado 3 cm?
 ____________________________________
 
-5. ¿20 y 24 son la misma medida?
+5. ¿El área de 24 y el perímetro de 20 son el mismo dato?
 ____________________________________
 
-6. Un cuadrado de lado 3 cm, ¿cuántos cuadrados cubre?
+6. ¿Qué pasa si dejas un hueco?
 ____________________________________
 
-7. Si dejas un hueco, ¿ese espacio cuenta como área cubierta?
+7. ¿Qué pasa si montas un cuadrito sobre otro?
 ____________________________________
 
-8. ¿Perímetro es la vuelta o el cubrimiento?
+8. Un rectángulo mide 5 por 2. Escribe el área en cuadritos.
 ____________________________________

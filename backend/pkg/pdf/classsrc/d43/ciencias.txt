@@ -1,57 +1,38 @@
 @@TITULO Ciencias — Mezclas
-@@SUB Día 43 · 2 de diciembre de 2026 · Izquierda: la dices. Derecha: la respondes.
+@@SUB Día 43 · 2 de diciembre de 2026
 
-## Resumen
-Un resumen dice de qué trata, en pocas frases.
-Hoy junté dos cosas y miré si todavía se distinguen.
-Eso es una mezcla.
-Hay mezclas que se ven iguales por todos lados, y otras en las que se ven las partes.
+## La clase
+Una mezcla junta dos o más materiales.
+Si la sal se disuelve en el agua y ya no se ve aparte, la mezcla es homogénea.
+Si la arena se queda en el fondo o se ve en granos, la mezcla es heterogénea.
+El agua con sal se puede probar: sabe salada y se ve clara.
+El agua con arena se puede filtrar: la arena se queda en el filtro y el agua pasa.
+No digas que todo lo que se moja se disolvió. La arena se moja y no se disuelve.
+@@HOJA
+@@TITULO Actividades
+@@SUB Día 43 · 2 de diciembre de 2026 · La respuesta está en la clase.
 
-## Puntos principales
-Los puntos principales son los hechos, en orden.
-Una mezcla son dos o más cosas juntas.
-Sal en agua: revuelves y ya no ves la sal.
-Se ve igual en todo el vaso. Eso es homogénea.
-Homogénea quiere decir de un solo aspecto.
-Arena en agua: la arena se ve. Eso es heterogénea.
-Heterogénea quiere decir que las partes se notan.
-La arena se puede separar con un filtro. El filtro deja pasar el agua y detiene la arena.
-La sal vuelve a verse si el agua se seca.
-No es que la sal desapareció. Estaba disuelta.
-
-## Aprendizaje clave
-El aprendizaje clave es la idea que no se te olvida.
-Si no distingo las partes, la mezcla es homogénea.
-Si las distingo, es heterogénea. Y a veces las puedo separar.
-
-## Conclusión
-La conclusión es cómo cierras lo que dijiste.
-Primero la sal en agua. Después la arena en agua.
-Digo el nombre de cada mezcla y cómo se separa.
-@@COL
-## Preguntas
-Responde con una frase. Si no la sabes, déjala y la repasamos.
-
+## Actividades
 1. ¿Qué es una mezcla?
 ____________________________________
 
-2. Sal en agua, ¿se sigue viendo la sal?
+2. Agua con sal disuelta, ¿homogénea o heterogénea?
 ____________________________________
 
-3. ¿Esa mezcla es homogénea o heterogénea?
+3. Agua con arena, ¿homogénea o heterogénea?
 ____________________________________
 
-4. ¿Qué quiere decir homogénea?
+4. ¿Cómo se ve el agua con sal?
 ____________________________________
 
-5. Arena en agua, ¿se ven las partes?
+5. ¿Qué le pasa a la arena en el filtro?
 ____________________________________
 
-6. ¿Con qué separas la arena del agua?
+6. ¿La arena se disuelve?
 ____________________________________
 
-7. ¿Qué le pasa a la sal si el agua se seca?
+7. Escribe una fila: materiales, qué observé, se disuelve o no. Usa sal y agua.
 ____________________________________
 
-8. ¿La sal desapareció mientras estaba en el agua?
+8. Escribe la misma fila con arena y agua.
 ____________________________________

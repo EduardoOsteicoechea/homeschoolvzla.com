@@ -1,60 +1,50 @@
-@@TITULO Lenguaje — Exposición
-@@SUB Día 45 · 4 de diciembre de 2026 · Izquierda: la dices. Derecha: la respondes.
+@@TITULO Lenguaje — Cuatro oraciones para exponer
+@@SUB Día 45 · 4 de diciembre de 2026 · Exposición
 
-## Resumen
-Un resumen dice de qué trata, en pocas frases.
-Esta semana defendí una lectura con una frase del texto.
-También ordené cuatro oraciones y las digo de corrido.
-No grito la idea. La señalo.
-
-## Puntos principales
-Los puntos principales son los hechos, en orden.
-Simón Rodríguez nació en Caracas y fue maestro de Simón Bolívar.
-Enseñó que la escuela es para todos, no solo para los ricos.
-Decía: inventamos o erramos.
-Prieto Figueroa fue maestro de Venezuela.
-El Día del Maestro es el 15 de enero. Ese día lo recordamos.
-Las cuatro oraciones, ya ordenadas, son estas.
+## La clase
+La exposición de lenguaje usa solo estas cuatro oraciones, en este orden.
 Simón Bolívar nació en Caracas.
 Caracas es la capital de Venezuela.
 Simón Rodríguez fue un gran maestro.
 El 15 de enero es el Día del Maestro.
-Cada una empieza con mayúscula y cierra con punto.
-Para defender una lectura, primero repito la frase del otro y después la mía.
+Cada oración empieza con mayúscula y cierra con punto.
+Para defender una idea, lees la oración que corresponde. No armas una quinta.
+Si te preguntan el orden, el nacimiento va primero y el Día del Maestro va al final.
+@@HOJA
+@@TITULO Actividades
+@@SUB Día 45 · 4 de diciembre de 2026 · Exposición · La respuesta está en la clase.
 
-## Aprendizaje clave
-El aprendizaje clave es la idea que no se te olvida.
-Una lectura se defiende con una frase escrita, no con un grito.
-Una oración se lee de una vez, en su orden.
-
-## Conclusión
-La conclusión es cómo cierras lo que dijiste.
-Digo una frase de Rodríguez y las cuatro oraciones, en el orden de la semana.
-Bolívar, Caracas, Rodríguez, el 15 de enero.
-@@COL
-## Preguntas
-Responde con una frase. Si no la sabes, déjala y la repasamos.
-
-1. ¿Dónde nació Simón Rodríguez y de quién fue maestro?
+## Actividades
+1. Escribe la oración 1.
 ____________________________________
 
-2. Completa: inventamos o…
+2. Escribe la oración 2.
 ____________________________________
 
-3. ¿Para quién es la escuela, según Rodríguez?
+3. Escribe la oración 3.
 ____________________________________
 
-4. ¿Qué día es el Día del Maestro, y a quién recuerda?
+4. Escribe la oración 4.
 ____________________________________
 
-5. Escribe la oración de Bolívar y Caracas.
+5. ¿Cuál va primero?
 ____________________________________
 
-6. Escribe la oración de la capital.
+6. ¿Cuál va al final?
 ____________________________________
 
-7. ¿Qué va primero al defender: tu idea o la frase del otro?
+7. Alguien cambia el orden y pone el Día del Maestro de primero. ¿Qué oración lees para corregir el inicio?
 ____________________________________
 
-8. Ordena al leer: 15 de enero, Bolívar, Rodríguez, Caracas.
+8. Escribe las cuatro seguidas, con mayúscula y punto.
+____________________________________
+
+@@HOJA
+@@TITULO Actividades — segunda hoja
+@@SUB Día 45 · 4 de diciembre de 2026 · Exposición
+
+## Actividades
+9. Lee en voz alta. Escribe una mayúscula que corregiste o que ya estaba bien.
+____________________________________
+10. Explica en una frase por qué importa el orden.
 ____________________________________

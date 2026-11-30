@@ -51,6 +51,15 @@ function inkSvgFromLayers(layers) {
   }).join("");
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${HOMEWORK_PAGE_W} ${HOMEWORK_PAGE_H}">${groups}</svg>`;
 }
+function printSvgDocument(backgroundSvg, inkSvg) {
+  const background = String(backgroundSvg || "");
+  const ink = String(inkSvg || "");
+  const inner = ink.replace(/^[\s\S]*?<svg\b[^>]*>/i, "").replace(/<\/svg>\s*$/i, "");
+  const sheet = /<\/svg>\s*$/i.test(background)
+    ? background.replace(/<\/svg>\s*$/i, `${inner}</svg>`)
+    : background;
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Tarea</title><style>@page{size:279.4mm 215.9mm;margin:0}html,body{margin:0;background:#fff}svg{width:279.4mm;height:215.9mm;display:block}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}</style></head><body>${sheet}</body></html>`;
+}
 function inkSvg(paths) {
   const layers = emptyHomeworkLayers();
   layers.original = paths;
@@ -369,6 +378,7 @@ export {
   homeworkInkAllowed,
   inkSvg,
   inkSvgFromLayers,
+  printSvgDocument,
   layersFromInk,
   pathFromPoints,
   pathsFromInk,

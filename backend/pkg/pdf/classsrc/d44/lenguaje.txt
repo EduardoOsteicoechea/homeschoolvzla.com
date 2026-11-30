@@ -1,57 +1,41 @@
-@@TITULO Lenguaje — Ordenar la oración
-@@SUB Día 44 · 3 de diciembre de 2026 · Izquierda: la dices. Derecha: la respondes.
+@@TITULO Lenguaje — La oración que debe resultar
+@@SUB Día 44 · 3 de diciembre de 2026
 
-## Resumen
-Un resumen dice de qué trata, en pocas frases.
-Ayer armé tres oraciones. Hoy las vuelvo a armar y agrego la del Día del Maestro.
-Sigo el mismo orden: quién, qué hace, y el dato que falta.
-Mayúscula al inicio. Punto al final.
-
-## Puntos principales
-Los puntos principales son los hechos, en orden.
+## La clase
+Antes de ordenar, se dice el escrito que debe resultar.
+Hoy deben resultar estas tres oraciones, y ninguna otra.
 Simón Bolívar nació en Caracas.
 Caracas es la capital de Venezuela.
 Simón Rodríguez fue un gran maestro.
-El 15 de enero es el Día del Maestro.
-Las sueltas de esta última son: Maestro, del, Día, el, es, enero, de, 15, El.
-Ordenadas quedan: El 15 de enero es el Día del Maestro.
-El va con mayúscula porque abre la oración.
-Si escribo «enero de es 15 El Maestro Día», la oración no se puede leer.
-Quién o la fecha van primero. El verbo es queda en el medio.
+Si las palabras vienen así: maestro / gran / un / fue / Rodríguez / Simón,
+el resultado es la tercera oración.
+La mayúscula va en Simón, en Rodríguez, en Bolívar, en Caracas y en Venezuela, porque son nombres.
+«capital» y «maestro» van en minúscula en medio de la oración.
+@@HOJA
+@@TITULO Actividades
+@@SUB Día 44 · 3 de diciembre de 2026 · La respuesta está en la clase.
 
-## Aprendizaje clave
-El aprendizaje clave es la idea que no se te olvida.
-Una oración se lee de una vez. Si hay que saltar palabras, todavía no está ordenada.
-Las cuatro de esta semana ya tienen su orden fijo.
-
-## Conclusión
-La conclusión es cómo cierras lo que dijiste.
-Leo las cuatro, en este orden: Bolívar, Caracas, Rodríguez, el 15 de enero.
-Una oración por idea, sin volver a revolverlas.
-@@COL
-## Preguntas
-Escribe la oración completa. Si no la sabes, déjala.
-
-1. ¿Dónde nació Simón Bolívar? Escríbelo en oración.
+## Actividades
+1. Escribe la oración del nacimiento.
 ____________________________________
 
-2. ¿Qué es Caracas?
+2. Escribe la oración de la capital.
 ____________________________________
 
-3. ¿Quién fue un gran maestro?
+3. Ordena: maestro / gran / un / fue / Rodríguez / Simón.
 ____________________________________
 
-4. Ordena: Maestro, del, Día, el, es, enero, de, 15, El.
+4. ¿«maestro» lleva mayúscula en medio de la oración?
 ____________________________________
 
-5. ¿Por qué «El» lleva mayúscula?
+5. ¿«Caracas» lleva mayúscula?
 ____________________________________
 
-6. ¿Dónde queda el verbo es en esa oración: al inicio, en el medio o al final?
+6. Escribe cinco palabras clave del texto.
 ____________________________________
 
-7. ¿Cuántas oraciones fijas lleva esta semana?
+7. Usa dos de esas palabras en una frase nueva, sin cambiar los hechos.
 ____________________________________
 
-8. ¿En qué orden las lees al cerrar?
+8. ¿Puede resultar una cuarta oración que no esté en la lista?
 ____________________________________

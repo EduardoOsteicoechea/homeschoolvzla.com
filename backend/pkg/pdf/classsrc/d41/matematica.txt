@@ -1,57 +1,40 @@
 @@TITULO Matemática — Perímetro
-@@SUB Día 41 · 30 de noviembre de 2026 · Izquierda: la dices. Derecha: la respondes.
+@@SUB Día 41 · 30 de noviembre de 2026
 
-## Resumen
-Un resumen dice de qué trata, en pocas frases.
-Hoy medí el borde de una figura, no el espacio de adentro.
-Ese borde se llama perímetro.
-No recito la palabra sola. Explico una suma.
-
-## Puntos principales
-Los puntos principales son los hechos, en orden.
-El perímetro es la suma de todos los lados.
+## La clase
+El perímetro es la suma de todos los lados. Se recorre el borde y se vuelve al inicio.
 Un rectángulo mide 6 cm de largo y 4 cm de ancho.
-Sus lados son 6, 4, 6 y 4.
-6 + 4 + 6 + 4 = 20. El perímetro es 20 cm.
-Un cuadrado tiene los cuatro lados iguales.
-Si cada lado mide 5 cm, 5 + 5 + 5 + 5 = 20. También 20 cm.
-Un triángulo de lados 3 cm, 4 cm y 5 cm suma 3 + 4 + 5 = 12 cm.
-El perímetro cuenta el borde. El espacio de adentro no entra en esta suma.
-Si un lado no trae número, no lo invento.
+El borde es 6 + 4 + 6 + 4. El perímetro es 20 cm.
+Un cuadrado tiene el lado de 5 cm. Los cuatro lados son iguales.
+5 + 5 + 5 + 5 = 20 cm.
+Un triángulo tiene lados de 3 cm, 4 cm y 5 cm.
+3 + 4 + 5 = 12 cm.
+No se multiplica el área. El perímetro no cuenta los cuadritos de adentro. Cuenta solo el borde.
+@@HOJA
+@@TITULO Actividades
+@@SUB Día 41 · 30 de noviembre de 2026 · La respuesta está en la clase.
 
-## Aprendizaje clave
-El aprendizaje clave es la idea que no se te olvida.
-Perímetro es dar la vuelta completa y sumar lo que medí.
-Sin un lado, la suma no está lista.
-
-## Conclusión
-La conclusión es cómo cierras lo que dijiste.
-Digo la figura, los lados y el total, con la unidad.
-Una figura nada más. No mezclo el de adentro.
-@@COL
-## Preguntas
-Responde con el número y la unidad. Si no la sabes, déjala.
-
+## Actividades
 1. ¿Qué es el perímetro?
 ____________________________________
 
-2. ¿El perímetro suma el borde o el espacio de adentro?
+2. Un rectángulo mide 6 cm por 4 cm. Escribe la suma y el perímetro.
 ____________________________________
 
-3. Un rectángulo mide 6 cm por 4 cm. ¿Cuál es su perímetro?
+3. Un cuadrado tiene lado de 5 cm. ¿Cuál es el perímetro?
 ____________________________________
 
-4. ¿Qué cuatro números sumaste en ese rectángulo?
+4. Un triángulo tiene lados 3, 4 y 5. ¿Cuál es el perímetro?
 ____________________________________
 
-5. Un cuadrado tiene lados de 5 cm. ¿Cuál es su perímetro?
+5. ¿El perímetro cuenta los cuadritos de adentro?
 ____________________________________
 
-6. Un triángulo mide 3 cm, 4 cm y 5 cm. ¿Cuánto suma?
+6. Dibuja en la mente un cuadrado de lado 3 cm. Escribe la suma de sus lados.
 ____________________________________
 
-7. ¿Por qué el cuadrado de 5 cm y el rectángulo de 6 por 4 pueden dar el mismo perímetro?
+7. ¿Por qué el rectángulo de 6 por 4 y el cuadrado de lado 5 tienen el mismo perímetro?
 ____________________________________
 
-8. Si falta la medida de un lado, ¿qué haces?
+8. Escribe el perímetro de un triángulo de lados 2 cm, 2 cm y 3 cm.
 ____________________________________

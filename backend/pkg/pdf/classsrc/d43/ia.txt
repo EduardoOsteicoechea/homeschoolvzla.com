@@ -1,57 +1,37 @@
-@@TITULO Inteligencia artificial — Revisión
-@@SUB Día 43 · 2 de diciembre de 2026 · Izquierda: la dices. Derecha: la respondes.
+@@TITULO IA — Revisión
+@@SUB Día 43 · 2 de diciembre de 2026
 
-## Resumen
-Un resumen dice de qué trata, en pocas frases.
-Hoy revisé un dibujo con reglas que tienen puntos.
-Una regla de esas se llama criterio.
-Si el dibujo no cumple, esos puntos quedan en cero.
+## La clase
+Revisar una imagen es dar puntos por lo que se pidió.
+El color vale 2 puntos. Las cuatro puntas valen 2 puntos.
+Si el color está bien y faltan puntas, no se regalan los 2 puntos de las puntas.
+Un acierto no tapa un error.
+La mesa blanca no suma si no estaba en el criterio de hoy. Hoy los criterios son color y puntas.
+@@HOJA
+@@TITULO Actividades
+@@SUB Día 43 · 2 de diciembre de 2026 · La respuesta está en la clase.
 
-## Puntos principales
-Los puntos principales son los hechos, en orden.
-Un criterio es una sola cosa que reviso. No son todas juntas.
-Cada criterio vale unos puntos.
-El color igual a la foto vale 2 puntos.
-El número de tacos igual a la foto vale 2 puntos.
-Taco es el botoncito de arriba.
-Si el color no coincide, los 2 puntos del color son 0.
-Si los tacos sí coinciden, esos 2 puntos sí se dan.
-No regalo el punto del color porque los tacos estaban bien.
-Digo el criterio y cuánto vale, antes de mirar el dibujo.
-
-## Aprendizaje clave
-El aprendizaje clave es la idea que no se te olvida.
-Revisar es aplicar una regla con su puntaje.
-Un acierto no tapa el criterio que falló.
-
-## Conclusión
-La conclusión es cómo cierras lo que dijiste.
-Nombro los dos criterios y sus 2 puntos.
-Digo cuál se cumplió y cuál quedó en cero.
-@@COL
-## Preguntas
-Responde con una frase o con el número. Si no la sabes, déjala.
-
-1. ¿Qué es un criterio?
+## Actividades
+1. ¿Cuántos puntos vale el color?
 ____________________________________
 
-2. ¿Cuántos puntos vale el color igual a la foto?
+2. ¿Cuántos puntos valen las puntas?
 ____________________________________
 
-3. ¿Cuántos puntos vale el número de tacos?
+3. Si el color está bien y faltan puntas, ¿cuántos puntos de puntas das?
 ____________________________________
 
-4. ¿Qué es un taco?
+4. ¿Un acierto tapa un error?
 ____________________________________
 
-5. Si el color no coincide, ¿cuántos puntos de color se dan?
+5. ¿La mesa blanca suma hoy?
 ____________________________________
 
-6. Si los tacos sí coinciden, ¿se dan esos puntos?
+6. Escribe los dos criterios de hoy.
 ____________________________________
 
-7. ¿El acierto de los tacos tapa el color fallado?
+7. Una imagen es azul y tiene cuatro puntas. Escribe el puntaje.
 ____________________________________
 
-8. ¿Cuándo dices el criterio y su puntaje: antes o después de mirar?
+8. Una imagen es azul y tiene dos puntas. Escribe el puntaje y qué falló.
 ____________________________________

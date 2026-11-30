@@ -1,57 +1,49 @@
-@@TITULO Inteligencia artificial — Exposición
-@@SUB Día 45 · 4 de diciembre de 2026 · Izquierda: la dices. Derecha: la respondes.
+@@TITULO IA — La página muestra un dato
+@@SUB Día 45 · 4 de diciembre de 2026 · Exposición
 
-## Resumen
-Un resumen dice de qué trata, en pocas frases.
-Esta semana pedí una imagen, dije un color que faltaba, revisé con puntos y anoté el inventario.
-La página muestra un dato de esa lista. No inventa una pieza.
+## La clase
+El inventario de la semana dice: dos ladrillos azules de 2 por 4.
+La página solo puede mostrar un dato que esté en esa frase.
+Puede mostrar el color: azul.
+Puede mostrar la cantidad: dos.
+Puede mostrar la medida: 2 por 4.
+No puede mostrar un ladrillo rojo, ni tres ladrillos, ni una letra, porque eso no está en el inventario.
+Tú eliges el dato. La página no inventa otro.
+@@HOJA
+@@TITULO Actividades
+@@SUB Día 45 · 4 de diciembre de 2026 · Exposición · La respuesta está en la clase.
 
-## Puntos principales
-Los puntos principales son los hechos, en orden.
-El pedido de imagen tiene dos partes: lo que sí y lo que no.
-Sí: una pieza sola, azul, con cuatro tacos, en una mesa blanca.
-No: manos, otras piezas, ni letras. Taco es el botoncito de arriba.
-Si faltan 2 azules, lo digo. No digo que el modelo ya terminó.
-O espero, o cambio el plan y digo el cambio.
-Un criterio vale sus puntos. El color igual a la foto vale 2. Los tacos iguales valen 2.
-Si el color falla, esos 2 quedan en 0. El acierto de los tacos no los tapa.
-El inventario lo digo yo: tipo, color y cantidad.
-La frase es: dos ladrillos azules de 2 por 4. El agente solo anota.
-La página muestra un dato de esa lista. No agrega una pieza que no está.
-
-## Aprendizaje clave
-El aprendizaje clave es la idea que no se te olvida.
-Yo digo el pedido, la falta, el criterio y la lista.
-El agente anota. No decide y no inventa.
-
-## Conclusión
-La conclusión es cómo cierras lo que dijiste.
-Leo el sí y el no, el color que falta, los dos criterios y la frase del inventario.
-En ese orden.
-@@COL
-## Preguntas
-Responde con una frase. Si no la sabes, déjala y la repasamos.
-
-1. ¿Qué dos partes tiene el pedido de imagen?
+## Actividades
+1. Escribe la frase del inventario.
 ____________________________________
 
-2. En el ejemplo, ¿cuántos tacos tiene la pieza azul?
+2. ¿Cuántos datos puede mostrar la página?
 ____________________________________
 
-3. Nombra lo que no debe salir.
+3. Escribe un dato permitido: el color.
 ____________________________________
 
-4. Si faltan 2 azules, ¿puedes decir que el modelo terminó?
+4. Escribe otro dato permitido: la cantidad.
 ____________________________________
 
-5. ¿Cuántos puntos vale el color igual a la foto?
+5. ¿Puede mostrar un ladrillo rojo?
 ____________________________________
 
-6. Si el color falla y los tacos no, ¿los puntos del color se dan?
+6. ¿Puede mostrar tres ladrillos?
 ____________________________________
 
-7. Escribe la frase del inventario.
+7. Elige el dato que va a mostrar tu página y escríbelo solo.
 ____________________________________
 
-8. ¿La página puede mostrar una pieza que no está en la lista?
+8. Escribe qué no debe aparecer al lado de ese dato.
+____________________________________
+
+@@HOJA
+@@TITULO Actividades — segunda hoja
+@@SUB Día 45 · 4 de diciembre de 2026 · Exposición
+
+## Actividades
+9. Escribe el título de la página con el dato elegido.
+____________________________________
+10. Revisa: ¿ese dato está en la frase del inventario? Escribe sí o no, y la frase.
 ____________________________________

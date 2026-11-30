@@ -1,56 +1,36 @@
-@@TITULO Inteligencia artificial — Imagen
-@@SUB Día 41 · 30 de noviembre de 2026 · Izquierda: la dices. Derecha: la respondes.
+@@TITULO IA — Imagen
+@@SUB Día 41 · 30 de noviembre de 2026
 
-## Resumen
-Un resumen dice de qué trata, en pocas frases.
-Hoy pedí una imagen con dos partes: lo que sí y lo que no.
-Una pieza suelta no es un lego armado. Es una sola.
-Si el pedido es flojo, la imagen puede ser cualquier cosa.
+## La clase
+Hoy pides una imagen. Primero dices lo que sí debe salir. Después dices lo que no.
+La imagen de hoy: un ladrillo azul, con cuatro puntas, sobre una mesa blanca.
+No deben salir manos, ni otros ladrillos, ni letras.
+Si falta el color, la imagen no sirve. Si sobran manos, tampoco.
+@@HOJA
+@@TITULO Actividades
+@@SUB Día 41 · 30 de noviembre de 2026 · La respuesta está en la clase.
 
-## Puntos principales
-Los puntos principales son los hechos, en orden.
-Primero digo lo que quiero ver. Después digo lo que no debe salir.
-Quiero ver: una pieza sola, azul, con cuatro tacos, sobre una mesa blanca.
-Taco es el botoncito de arriba de la pieza.
-No debe salir: manos, otras piezas, ni letras.
-«Un animal» es un pedido flojo. No dice cuál, ni dónde, ni qué sobra.
-Un compañero tiene que poder dibujarlo sin adivinar.
-Si la imagen trae una mano o una letra, el pedido no se cumplió.
-Pido otra vez el mismo, no uno distinto.
-
-## Aprendizaje clave
-El aprendizaje clave es la idea que no se te olvida.
-La imagen no inventa el pedido. Muestra lo que yo dije, y nada de lo que prohibí.
-Primero el sí. Después el no.
-
-## Conclusión
-La conclusión es cómo cierras lo que dijiste.
-Leo el sí y el no de esta pieza azul.
-Señalo un error posible: una mano, otra pieza o una letra.
-@@COL
-## Preguntas
-Responde con una frase. Si no la sabes, déjala y la repasamos.
-
-1. ¿Qué dos partes lleva el pedido?
+## Actividades
+1. ¿Qué objeto debe salir?
 ____________________________________
 
-2. ¿Qué va primero: lo que sí o lo que no?
+2. ¿De qué color es?
 ____________________________________
 
-3. En el ejemplo, ¿de qué color es la pieza y cuántos tacos tiene?
+3. ¿Cuántas puntas tiene?
 ____________________________________
 
-4. ¿Qué es un taco?
+4. ¿Sobre qué está?
 ____________________________________
 
-5. Nombra las tres cosas que no deben salir.
+5. Escribe tres cosas que no deben salir.
 ____________________________________
 
-6. ¿Por qué «un animal» es un pedido flojo?
+6. Si la imagen trae letras, ¿sirve?
 ____________________________________
 
-7. Si sale una mano, ¿el pedido se cumplió?
+7. Escribe el pedido completo en una frase: qué sí y qué no.
 ____________________________________
 
-8. Si el dibujo no sirve, ¿pides otro tema o el mismo otra vez?
+8. ¿Qué revisas primero, el color o las manos? Escribe el orden que usaste.
 ____________________________________

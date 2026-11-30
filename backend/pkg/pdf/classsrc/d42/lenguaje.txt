@@ -1,57 +1,40 @@
-@@TITULO Lenguaje — Escuchar y defender
-@@SUB Día 42 · 1 de diciembre de 2026 · Izquierda: la dices. Derecha: la respondes.
+@@TITULO Lenguaje — Una frase del texto
+@@SUB Día 42 · 1 de diciembre de 2026
 
-## Resumen
-Un resumen dice de qué trata, en pocas frases.
-Hoy leí otra biografía. Esta es de Luis Beltrán Prieto Figueroa.
-Sigo la misma regla de ayer: oigo la frase del otro y defiendo la mía.
+## La clase
+El texto de hoy es corto. Estas son las cuatro ideas.
+Caracas es la capital de Venezuela.
+Simón Bolívar nació en Caracas.
+Simón Rodríguez fue un gran maestro.
+El 15 de enero es el Día del Maestro.
+Para defender una idea, copias una de estas frases. No cambias la capital ni la fecha.
+Si alguien dice que Bolívar nació en otra ciudad, respondes con la segunda frase.
+Si alguien cambia el día del maestro, respondes con la cuarta.
+@@HOJA
+@@TITULO Actividades
+@@SUB Día 42 · 1 de diciembre de 2026 · La respuesta está en la clase.
 
-## Puntos principales
-Los puntos principales son los hechos, en orden.
-Prieto Figueroa fue un maestro de Venezuela.
-El Día del Maestro es el 15 de enero.
-Ese día lo recordamos a él.
-Una lectura dice que el texto trata de un maestro.
-Otra dice que trata de una fecha del calendario.
-Las dos son justas si cada una señala una frase.
-La frase del maestro es: Prieto Figueroa fue un maestro de Venezuela.
-La frase de la fecha es: el Día del Maestro es el 15 de enero.
-Primero repito la del otro, sin burla. Después leo la mía.
-Una razón es esa frase. Un grito no es una razón.
-
-## Aprendizaje clave
-El aprendizaje clave es la idea que no se te olvida.
-Dos lecturas del mismo texto pueden ser justas.
-Cada una necesita su frase, no un insulto.
-
-## Conclusión
-La conclusión es cómo cierras lo que dijiste.
-Digo la frase del otro y luego la mía.
-Nombro al maestro y nombro el 15 de enero.
-@@COL
-## Preguntas
-Responde con una frase del texto. Si no la sabes, déjala y la repasamos.
-
-1. ¿De quién es la biografía de hoy?
+## Actividades
+1. ¿Cuál es la capital de Venezuela, según el texto?
 ____________________________________
 
-2. ¿Qué fue Prieto Figueroa?
+2. ¿Dónde nació Simón Bolívar?
 ____________________________________
 
-3. ¿Qué día es el Día del Maestro?
+3. ¿Quién fue un gran maestro?
 ____________________________________
 
-4. ¿A quién recordamos ese día?
+4. ¿Qué día es el Día del Maestro?
 ____________________________________
 
-5. ¿Qué frase sostiene la lectura «trata de un maestro»?
+5. Alguien dice que Bolívar nació en Valencia. Escribe la frase con la que respondes.
 ____________________________________
 
-6. ¿Qué frase sostiene la lectura «trata de una fecha»?
+6. Alguien dice que el Día del Maestro es en julio. Escribe la frase del texto.
 ____________________________________
 
-7. ¿Las dos lecturas pueden ser justas?
+7. Escribe las cuatro ideas en el orden del texto.
 ____________________________________
 
-8. ¿Un grito cuenta como razón?
+8. Elige una frase y escribe por qué la usarías para defender el texto.
 ____________________________________
