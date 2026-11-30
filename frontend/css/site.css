@@ -4060,6 +4060,13 @@ body[data-page="gestionarestudiantes"] .eoschool-students__edit-actions {
 body[data-page="gestionartutores"] .product-dash__grid {
     grid-template-columns: minmax(0, 1fr);
   }
+body[data-page="clavesapi"] .product-dash__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+body[data-page="clavesapi"] [data-keys] .product-dash__card label,
+body[data-page="clavesapi"] [data-keys] .product-dash__card input {
+    align-self: stretch;
+  }
 @media (min-width: 48rem) {
   body[data-page="gestionartutores"] .product-dash__grid {
       grid-template-columns: repeat(4, minmax(0, 1fr));

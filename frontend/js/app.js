@@ -187,7 +187,16 @@ function mountSiteChrome() {
   usersIcon.setAttribute("aria-hidden", "true");
   usersIcon.textContent = "person_add";
   users.append(usersIcon, document.createTextNode("Usuarios"));
-  list.append(users);
+  const keys = document.createElement("a");
+  keys.href = "/app/clavesapi";
+  keys.dataset.adminOnly = "";
+  keys.hidden = true;
+  const keysIcon = document.createElement("span");
+  keysIcon.className = "material-symbols-outlined";
+  keysIcon.setAttribute("aria-hidden", "true");
+  keysIcon.textContent = "key";
+  keys.append(keysIcon, document.createTextNode("Claves API"));
+  list.append(users, keys);
   for (const [href, mark, label, needsAuth] of MENU) {
     const link = document.createElement("a");
     link.href = href;

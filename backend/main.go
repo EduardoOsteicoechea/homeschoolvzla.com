@@ -79,6 +79,9 @@ func main() {
 	if _, err = app.users().Indexes().CreateOne(boot, mongo.IndexModel{Keys: bson.D{{Key: "username", Value: 1}}, Options: options.Index().SetUnique(true).SetSparse(true)}); err != nil {
 		log.Fatal(err)
 	}
+	if _, err = app.apiKeys().Indexes().CreateOne(boot, mongo.IndexModel{Keys: bson.D{{Key: "tokenHash", Value: 1}}, Options: options.Index().SetUnique(true)}); err != nil {
+		log.Fatal(err)
+	}
 	if err = app.ensureAdmin(boot); err != nil {
 		log.Fatal(err)
 	}
@@ -94,6 +97,9 @@ func main() {
 	mux.HandleFunc("POST /api/auth/refresh", app.refresh)
 	mux.HandleFunc("GET /api/auth/me", app.me)
 	mux.HandleFunc("POST /api/auth/register", app.register)
+	mux.HandleFunc("GET /api/auth/api-keys", app.listAPIKeysHandler)
+	mux.HandleFunc("POST /api/auth/api-keys", app.createAPIKeyHandler)
+	mux.HandleFunc("POST /api/auth/api-keys/{id}/revoke", app.revokeAPIKeyHandler)
 
 	mux.HandleFunc("GET /api/eoschool/curriculum/students", app.listEoschoolCurriculumStudentsHandler)
 	mux.HandleFunc("POST /api/eoschool/curriculum/students", app.createEoschoolCurriculumStudentHandler)

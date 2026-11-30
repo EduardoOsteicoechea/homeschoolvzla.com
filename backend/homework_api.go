@@ -1,13 +1,10 @@
 package main
 
 import (
-	"context"
-	"crypto/subtle"
 	"encoding/json"
 	"io"
 	"net/http"
 	"net/url"
-	"os"
 	"sort"
 	"strconv"
 	"strings"
@@ -17,19 +14,26 @@ import (
 )
 
 func (a *App) homeworkAPIUser(w http.ResponseWriter, r *http.Request) *User {
-	secret := strings.TrimSpace(os.Getenv("HOMESCHOOL_API_KEY"))
 	got := bearerToken(r)
-	if secret == "" || len(secret) < 16 || len(got) != len(secret) || subtle.ConstantTimeCompare([]byte(got), []byte(secret)) != 1 {
+	if !strings.HasPrefix(got, "hsv_") || len(got) < 20 {
 		a.writeSafeError(w, r, http.StatusUnauthorized, "unauthorized")
 		return nil
 	}
-	user, err := a.adminActor(r.Context())
-	if err != nil || user == nil || user.Role != roleAdmin {
-		a.mustLogf(r, "homework.api.admin_missing")
-		a.writeSafeError(w, r, http.StatusForbidden, "forbidden")
+	var key apiKeyDoc
+	err := a.apiKeys().FindOne(r.Context(), bson.M{
+		"tokenHash": tokenHash(got),
+		"revokedAt": bson.M{"$exists": false},
+	}).Decode(&key)
+	if err != nil || key.UserID == "" {
+		a.writeSafeError(w, r, http.StatusUnauthorized, "unauthorized")
 		return nil
 	}
-	return user
+	var doc userDoc
+	if err = a.users().FindOne(r.Context(), bson.M{"_id": key.UserID}).Decode(&doc); err != nil || doc.Role != roleAdmin {
+		a.writeSafeError(w, r, http.StatusUnauthorized, "unauthorized")
+		return nil
+	}
+	return userFromDoc(doc)
 }
 
 func bearerToken(r *http.Request) string {
@@ -39,18 +43,6 @@ func bearerToken(r *http.Request) string {
 		return ""
 	}
 	return strings.TrimSpace(h[len(prefix):])
-}
-
-func (a *App) adminActor(ctx context.Context) (*User, error) {
-	var doc userDoc
-	err := a.users().FindOne(ctx, bson.M{"email": a.adminEmail}).Decode(&doc)
-	if err != nil {
-		err = a.users().FindOne(ctx, bson.M{"role": roleAdmin}).Decode(&doc)
-	}
-	if err != nil {
-		return nil, err
-	}
-	return userFromDoc(doc), nil
 }
 
 func (a *App) getHomeworkTasksHandler(w http.ResponseWriter, r *http.Request) {
