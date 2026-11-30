@@ -222,6 +222,7 @@ function bindSheetGestures() {
     state.fingers.set(event.pointerId, { x: event.clientX, y: event.clientY });
   };
   stage.addEventListener("pointerdown", (event) => {
+    if (state.tool === "draw") return;
     remember(event);
     if (state.fingers.size >= 2) {
       state.pinch = { dist: fingerDistance(), zoom: state.userZoom };
@@ -623,7 +624,9 @@ function toggleFullscreen() {
 function setTool(tool) {
   state.tool = tool;
   state.draft = null;
+  state.drawPointer = null;
   state.panFrom = null;
+  stopSpray();
   paintInk();
   paintRail();
 }
@@ -637,27 +640,56 @@ function undoLast() {
   paintRail();
 }
 
-function scheduleSave(next, index) {
-  if (locked()) return;
-  window.clearTimeout(state.saveTimer);
-  state.saveTimer = window.setTimeout(async () => {
+const saveTails = new Map();
+
+function rememberSheetInk(day, sectionId, index, layers) {
+  const svg = inkSvgFromLayers(layers);
+  const apply = (payload) => {
+    if (!payload) return;
+    const inks = Array.isArray(payload.inks) ? payload.inks : [];
+    const found = inks.find((item) => item.index === index);
+    if (found) found.svg = svg;
+    else inks.push({ index, svg });
+    payload.inks = inks;
+  };
+  if (day === planDay && sectionId === section) apply(state.payload);
+  const key = sheetKey(day, sectionId);
+  let cached = sheetCache.get(key);
+  if (!cached && state.payload && day === planDay && sectionId === section) {
+    sheetCache.set(key, state.payload);
+    cached = state.payload;
+  }
+  if (cached && cached !== state.payload) apply(cached);
+  noteInk(day, sectionId, index, svg);
+}
+
+function enqueuePut(day, sectionId, index, svg) {
+  const key = `${studentKey}|${day}|${sectionId}|${index}`;
+  const run = async () => {
     const { status, data, requestId } = await apiSend("/eoschool/curriculum/homework", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ studentKey, planDay, section, sheet: index, svg: inkSvgFromLayers(next) }),
+      body: JSON.stringify({ studentKey, planDay: day, section: sectionId, sheet: index, svg }),
     });
     if (status === 409) {
-      if (state.payload) state.payload.locked = true;
+      if (day === planDay && sectionId === section && state.payload) state.payload.locked = true;
       paintRail();
       showErrorModal({ message: "La tarea ya está corregida.", requestId });
       return;
     }
     if (status < 200 || status >= 300) {
       showErrorModal({ message: data.message || "No se pudo guardar el dibujo.", requestId });
-      return;
     }
-    noteInk(planDay, section, index, inkSvgFromLayers(next));
-  }, 400);
+  };
+  const prev = saveTails.get(key) || Promise.resolve();
+  const next = prev.then(run, run);
+  saveTails.set(key, next);
+}
+
+function scheduleSave(next, index) {
+  if (locked() || !planDay || !section) return;
+  rememberSheetInk(planDay, section, index, next);
+  enqueuePut(planDay, section, index, inkSvgFromLayers(next));
 }
 
 function remember(next) {
@@ -690,9 +722,13 @@ function stopSpray() {
 }
 
 function onPointerDown(event) {
-  if (locked() || !writingTool() || state.fingers.size > 1) return;
+  if (locked() || !writingTool()) return;
+  if (state.tool === "draw") {
+    if (state.drawPointer != null) return;
+  } else if (state.fingers.size > 1) return;
   const point = mmFromEvent(event);
   if (!point || !homeworkInkAllowed(point.x, point.y)) return;
+  if (state.tool === "draw") state.drawPointer = event.pointerId;
   ink.setPointerCapture(event.pointerId);
   stopSpray();
   if (state.tool === "draw" && state.brush === "aspersor") {
@@ -720,6 +756,7 @@ function onPointerMove(event) {
     state.draft = null;
     return;
   }
+  if (state.tool === "draw" && event.pointerId !== state.drawPointer) return;
   const current = state.draft;
   if (!current) return;
   const point = mmFromEvent(event);
@@ -729,7 +766,9 @@ function onPointerMove(event) {
   paintInk();
 }
 
-function onPointerUp() {
+function onPointerUp(event) {
+  if (state.tool === "draw" && event.pointerId !== state.drawPointer) return;
+  state.drawPointer = null;
   stopSpray();
   const current = state.draft;
   state.draft = null;
@@ -763,7 +802,18 @@ function onPointerUp() {
   remember(next);
 }
 
+function commitDraft() {
+  if (!state.draft || state.drawPointer == null) {
+    state.draft = null;
+    state.drawPointer = null;
+    stopSpray();
+    return;
+  }
+  onPointerUp({ pointerId: state.drawPointer });
+}
+
 function showSheet(index) {
+  if (index !== state.sheetIndex) commitDraft();
   state.sheetIndex = index;
   const saved = state.payload?.inks.find((item) => item.index === index);
   state.layers = saved ? layersFromInk(saved.svg) : emptyHomeworkLayers();
@@ -1108,6 +1158,7 @@ function dayCard(day) {
 
 function openSheet(day, sectionId, sheetIndex) {
   closeModal();
+  commitDraft();
   if (!nivel) nivel = LEVELS[0][0];
   const same = day === planDay && sectionId === section && state.payload;
   planDay = day;
@@ -1137,7 +1188,11 @@ async function fetchHomework(day, sectionId) {
     const q = new URLSearchParams({ studentKey, planDay: String(day), section: sectionId });
     const result = await apiSend(`/eoschool/curriculum/homework?${q}`, { cache: "no-store" });
     sheetLoads.delete(key);
-    if (result.status >= 200 && result.status < 300) sheetCache.set(key, result.data);
+    if (result.status >= 200 && result.status < 300) {
+      const kept = sheetCache.get(key);
+      if (kept?.inks) result.data.inks = kept.inks;
+      sheetCache.set(key, result.data);
+    }
     return result;
   })();
   sheetLoads.set(key, job);

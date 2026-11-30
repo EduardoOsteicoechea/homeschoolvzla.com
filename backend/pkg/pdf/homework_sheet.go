@@ -264,12 +264,6 @@ func renderMathPracticeSVG(planDay int, head homeworkHead, page int) string {
 	fmt.Fprintf(&b, `<rect width="%.2f" height="%.2f" fill="#ffffff"/>`, HomeworkPageWidthMm, HomeworkPageHeightMm)
 	headY, headH, bodyY, bodyH := homeworkFrames()
 	colW, _, leftX, rightX := homeworkGeom()
-	for _, x := range []float64{leftX, rightX} {
-		fmt.Fprintf(&b, `<rect x="%.2f" y="%.2f" width="%.2f" height="%.2f" fill="none" stroke="#111111" stroke-width="0.25"/>`,
-			x, headY, colW, headH)
-		fmt.Fprintf(&b, `<rect x="%.2f" y="%.2f" width="%.2f" height="%.2f" fill="none" stroke="#111111" stroke-width="0.25"/>`,
-			x, bodyY, colW, bodyH)
-	}
 	label := fmt.Sprintf("%s . S%d . D%d . %s . p%d", head.subject, head.week, head.day, head.date, page)
 	sizeMm := homeworkFontPt * 25.4 / 72.0
 	y := headY + (headH-sizeMm)/2 + sizeMm*0.8
@@ -406,14 +400,6 @@ func (l *homeworkLayout) newSheet() {
 func (l *homeworkLayout) openSVG() {
 	fmt.Fprintf(&l.cur, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %.2f %.2f">`, HomeworkPageWidthMm, HomeworkPageHeightMm)
 	fmt.Fprintf(&l.cur, `<rect width="%.2f" height="%.2f" fill="#ffffff"/>`, HomeworkPageWidthMm, HomeworkPageHeightMm)
-	headY, headH, bodyY, bodyH := homeworkFrames()
-	colW, _, leftX, rightX := homeworkGeom()
-	for _, x := range []float64{leftX, rightX} {
-		fmt.Fprintf(&l.cur, `<rect x="%.2f" y="%.2f" width="%.2f" height="%.2f" fill="none" stroke="#111111" stroke-width="0.25"/>`,
-			x, headY, colW, headH)
-		fmt.Fprintf(&l.cur, `<rect x="%.2f" y="%.2f" width="%.2f" height="%.2f" fill="none" stroke="#111111" stroke-width="0.25"/>`,
-			x, bodyY, colW, bodyH)
-	}
 }
 
 func (l *homeworkLayout) flush() {
