@@ -1204,12 +1204,16 @@ async function showWeek(week) {
 
 function dayCard(day) {
   const card = el("article", { class: "product-dash__card eoschool-curriculum__day-card", "data-plan-day": String(day) });
-  const tools = el("div", { class: "eoschool-curriculum__day-tools" });
-  const bubble = el("button", { type: "button", class: "eoschool-curriculum__day-bubble", title: `Día ${day}` });
-  bubble.append(el("span", { class: "eoschool-curriculum__day-bubble__num" }, String(day)));
-  tools.append(bubble);
   const body = el("div", { class: "eoschool-curriculum__day-body" });
-  body.append(el("p", { class: "homework-task__day-date" }, dayDate(day)));
+  const head = el("div", { class: "homework-task__day-head" });
+  const bubble = el("button", {
+    type: "button",
+    class: "homework-task__day-num",
+    title: `Día ${day}`,
+    "aria-label": `Día ${day}`,
+  }, String(day));
+  head.append(el("p", { class: "homework-task__day-date" }, dayDate(day)), bubble);
+  body.append(head);
   const sections = dayRow(day)?.sections || [];
   const known = new Map(sections.map((item) => [item.id, item]));
   const themeMap = state.themes.get(day) || new Map();
@@ -1279,7 +1283,7 @@ function dayCard(day) {
     if (openable) openSheet(day, openable[0], 1);
   });
   bubble.disabled = !openable;
-  card.append(tools, body);
+  card.append(body);
   return card;
 }
 

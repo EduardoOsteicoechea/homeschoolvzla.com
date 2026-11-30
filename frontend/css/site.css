@@ -4507,15 +4507,15 @@ body[data-page="actividades-editor"] main {
   padding-top: var(--space-padding);
 }
 
-.homework-task__dialog .eoschool-curriculum__day-tools {
-  background: transparent;
+.homework-task__dialog .eoschool-curriculum__day-card {
+  padding-top: var(--space-padding);
 }
 
-.homework-task__dialog .eoschool-curriculum__day-bubble {
-  grid-column: 2;
-  border-color: transparent;
-  background: transparent;
-  font-size: var(--font-size-md);
+.homework-task__day-head {
+  display: flex;
+  align-items: center;
+  gap: var(--rail-gap);
+  min-width: 0;
 }
 
 .homework-task__day-date,
@@ -4523,6 +4523,30 @@ body[data-page="actividades-editor"] main {
   margin: 0;
   font-size: var(--font-size-xs);
   color: var(--color-muted);
+}
+
+.homework-task__day-head .homework-task__day-date {
+  flex: 1;
+  min-width: 0;
+}
+
+.homework-task__day-num {
+  flex: 0 0 auto;
+  margin: 0;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font-size: var(--font-size-md);
+  font-weight: 650;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.homework-task__day-num:disabled {
+  opacity: 1;
+  cursor: default;
 }
 
 .homework-task__subject-open {
