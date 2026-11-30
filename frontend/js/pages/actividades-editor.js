@@ -974,9 +974,14 @@ function weekStorageKey() {
   return `hs-last-week:${studentKey}`;
 }
 
-function savedWeek() {
+function storedWeek() {
   const stored = Number(localStorage.getItem(weekStorageKey()));
-  if (stored >= 1 && stored <= WEEK_COUNT) return stored;
+  return stored >= 1 && stored <= WEEK_COUNT ? stored : 0;
+}
+
+function savedWeek() {
+  const stored = storedWeek();
+  if (stored) return stored;
   const fromDay = Math.ceil(planDay / 5);
   return fromDay >= 1 && fromDay <= WEEK_COUNT ? fromDay : 1;
 }
@@ -1024,19 +1029,19 @@ function resetSheet() {
   paintInk();
 }
 
-function openLastPlace() {
+async function openLastPlace() {
   const place = readPlace();
   if (!place) {
-    void openStudents();
+    await openStudents();
     return;
   }
   if (place.student !== studentKey) {
     studentKey = place.student;
     resetSheet();
-    history.replaceState(null, "", clasesPath(studentKey, [place.nivel]));
   }
   nivel = place.nivel;
-  void showWeek(place.week);
+  history.replaceState(null, "", clasesPath(studentKey, [nivel]));
+  await showWeek(place.week);
 }
 
 function levelTitle() {
@@ -1498,7 +1503,7 @@ if (root instanceof HTMLElement && (await shellReady)) {
   } else if (!studentKey) {
     build();
     paintRail();
-    await openStudents();
+    await openLastPlace();
   } else if (Number.isFinite(planDay) && planDay > 0 && section && nivel) {
     build();
     paintRail();
@@ -1508,7 +1513,15 @@ if (root instanceof HTMLElement && (await shellReady)) {
     build();
     paintRail();
     if (nivel && opened.week >= 1 && opened.week <= WEEK_COUNT) await showWeek(opened.week);
+    else if (nivel && storedWeek()) await showWeek(storedWeek());
     else if (nivel) openWeeks();
-    else await openStudents();
+    else {
+      const place = readPlace();
+      if (place && place.student === studentKey) {
+        nivel = place.nivel;
+        history.replaceState(null, "", clasesPath(studentKey, [nivel]));
+        await showWeek(place.week);
+      } else await openStudents();
+    }
   }
 }
