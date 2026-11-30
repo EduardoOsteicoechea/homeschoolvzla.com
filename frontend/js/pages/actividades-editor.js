@@ -20,6 +20,10 @@ const STROKE_WIDTHS = [0.1125, 0.225, 0.45, 0.7, 1.1];
 const INK_COLOR = "#444";
 const INK_COLOR_KEY = "hs-ink-color";
 const STROKE_KEY = "hs-stroke-at";
+const TOOL_KEY = "hs-tool";
+const LAYER_KEY = "hs-layer";
+const BRUSH_KEY = "hs-brush";
+const TOOLS = ["draw", "pan", "erase"];
 const BRUSHES = [
   ["grafito", "Grafito", "edit"],
   ["aspersor", "Aspersor", "blur_on"],
@@ -115,6 +119,60 @@ function rememberStroke() {
   }
 }
 
+function storedChoice(key, allowed, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    if (raw != null && allowed.includes(raw)) return raw;
+  } catch {
+    /* a blocked store keeps the default control */
+  }
+  return fallback;
+}
+
+function rememberChoice(key, value) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    /* the control still applies for this visit */
+  }
+}
+
+function storedTool() {
+  return storedChoice(TOOL_KEY, TOOLS, "draw");
+}
+
+function storedLayer() {
+  return storedChoice(LAYER_KEY, HOMEWORK_LAYER_IDS, HOMEWORK_LAYER_IDS[0]);
+}
+
+function storedBrush() {
+  return storedChoice(BRUSH_KEY, BRUSHES.map((item) => item[0]), BRUSHES[0][0]);
+}
+
+function sheetStoreKey(day, sectionId) {
+  return `hs-sheet:${studentKey}:${day}:${sectionId}`;
+}
+
+function storedSheetIndex(day, sectionId) {
+  try {
+    const raw = localStorage.getItem(sheetStoreKey(day, sectionId));
+    if (raw == null) return 0;
+    const index = Number(raw);
+    if (Number.isInteger(index) && index >= 1) return index;
+  } catch {
+    /* a blocked store opens the first sheet */
+  }
+  return 0;
+}
+
+function rememberSheet(day, sectionId, index) {
+  try {
+    localStorage.setItem(sheetStoreKey(day, sectionId), String(index));
+  } catch {
+    /* the open sheet still applies for this visit */
+  }
+}
+
 const openingInk = storedInkColor();
 const openingHsv = hexToHsv(openingInk);
 const ERASER_RADIUS = 2.5;
@@ -165,15 +223,15 @@ const state = {
   sheetIndex: 1,
   layers: emptyHomeworkLayers(),
   undo: [],
-  tool: "draw",
-  layerId: "original",
+  tool: storedTool(),
+  layerId: storedLayer(),
   strokeAt: storedStrokeAt(),
   inkColor: openingInk,
   inkH: openingHsv.h,
   inkS: openingHsv.s,
   inkV: openingHsv.v,
   inkOpacity: 1,
-  brush: "grafito",
+  brush: storedBrush(),
   userZoom: 1,
   panX: 0,
   panY: 0,
@@ -512,6 +570,7 @@ function setInkFromHsv(arm) {
   syncSwatch();
   if (!arm) return;
   state.tool = "draw";
+  rememberChoice(TOOL_KEY, state.tool);
   paintRail();
 }
 
@@ -576,6 +635,7 @@ function pickSwatch(color) {
   state.inkColor = color;
   rememberInkColor();
   state.tool = "draw";
+  rememberChoice(TOOL_KEY, state.tool);
   paintColorUi();
   syncSwatch();
   paintRail();
@@ -615,6 +675,8 @@ function pickBrush(id) {
   state.brush = id;
   state.inkOpacity = 1;
   state.tool = "draw";
+  rememberChoice(BRUSH_KEY, state.brush);
+  rememberChoice(TOOL_KEY, state.tool);
   closeBrushModal();
 }
 
@@ -686,6 +748,7 @@ function paintRail() {
     ...HOMEWORK_LAYER_IDS.map((id, index) =>
       railButton(`Capa L${index + 1}`, () => {
         state.layerId = id;
+        rememberChoice(LAYER_KEY, state.layerId);
         paintRail();
       }, { mark: `L${index + 1}`, pressed: state.layerId === id, disabled: off }),
     ),
@@ -707,6 +770,7 @@ function toggleFullscreen() {
 
 function setTool(tool) {
   state.tool = tool;
+  rememberChoice(TOOL_KEY, state.tool);
   state.draft = null;
   state.drawPointer = null;
   state.drawKind = "";
@@ -953,6 +1017,8 @@ function showSheet(index) {
   if (index !== state.sheetIndex) commitDraft();
   state.inkReady = false;
   state.sheetIndex = index;
+  rememberSheet(planDay, section, index);
+  if (planDay > 0 && section) history.replaceState(null, "", sheetUrl(planDay, section, index));
   const saved = state.payload?.inks.find((item) => item.index === index);
   const serverSvg = saved?.svg || "";
   const localSvg = readLocalInk(planDay, section, index);
@@ -1300,12 +1366,12 @@ function dayCard(day) {
     copy.append(theme);
     main.append(head, copy);
     row.append(progress, main);
-    row.addEventListener("click", () => openSheet(day, id, 1));
+    row.addEventListener("click", () => openSheet(day, id));
     body.append(row);
   }
   const openable = rows.find(([id]) => known.has(id));
   bubble.addEventListener("click", () => {
-    if (openable) openSheet(day, openable[0], 1);
+    if (openable) openSheet(day, openable[0]);
   });
   bubble.disabled = !openable;
   card.append(body);
@@ -1316,14 +1382,15 @@ function openSheet(day, sectionId, sheetIndex) {
   closeModal();
   commitDraft();
   if (!nivel) nivel = LEVELS[0][0];
+  const index = Number(sheetIndex) > 0 ? Number(sheetIndex) : (storedSheetIndex(day, sectionId) || 1);
   const same = day === planDay && sectionId === section && state.payload;
   planDay = day;
-  history.replaceState(null, "", sheetUrl(day, sectionId, sheetIndex));
+  history.replaceState(null, "", sheetUrl(day, sectionId, index));
   if (same) {
-    showSheet(sheetIndex);
+    showSheet(index);
     return;
   }
-  void showSection(sectionId, sheetIndex);
+  void showSection(sectionId, index);
 }
 
 async function loadCatalog() {
@@ -1516,9 +1583,12 @@ async function loadSheet() {
   }
   state.payload = data;
   rememberWeek(Math.ceil(planDay / 5));
-  const asked = Number(new URLSearchParams(location.search).get("hoja"));
+  const params = new URLSearchParams(location.search);
+  const asked = Number(params.get("hoja"));
+  const stored = storedSheetIndex(planDay, section);
   const first = data.sheets?.[0]?.index ?? 1;
-  const pick = (data.sheets || []).some((item) => item.index === asked) ? asked : first;
+  const wanted = params.has("hoja") ? asked : (stored || first);
+  const pick = (data.sheets || []).some((item) => item.index === wanted) ? wanted : first;
   showSheet(pick);
 }
 
