@@ -51,20 +51,32 @@ export async function getMe() {
   return apiSend("/auth/me", {}, { skipAuthRetry: true });
 }
 
-export async function apiSend(path, init = {}, opts = {}) {
+function wait(ms) {
+  return new Promise((resolve) => { window.setTimeout(resolve, ms); });
+}
+
+function canRetry(status) {
+  return status === 0 || status === 502 || status === 503 || status === 504;
+}
+
+async function apiSendOnce(path, init, opts) {
   const headers = new Headers(init.headers);
   headers.set("Accept", "application/json");
   const method = (init.method || "GET").toUpperCase();
-  if (isUnsafe(method)) {
-    await getCsrf();
-    if (csrfToken) headers.set("X-CSRF-Token", csrfToken);
-  }
   const keepalive = Boolean(opts.keepalive);
   const controller = keepalive ? null : new AbortController();
   const outer = opts.signal || init.signal;
   if (controller && outer) outer.addEventListener("abort", () => controller.abort(), { once: true });
-  const timer = controller ? window.setTimeout(() => controller.abort(), opts.timeoutMs ?? DEFAULT_TIMEOUT_MS) : 0;
+  let timedOut = false;
+  const timer = controller ? window.setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, opts.timeoutMs ?? DEFAULT_TIMEOUT_MS) : 0;
   try {
+    if (isUnsafe(method)) {
+      await getCsrf();
+      if (csrfToken) headers.set("X-CSRF-Token", csrfToken);
+    }
     const response = await fetch(apiUrl(path), {
       ...init,
       method,
@@ -79,17 +91,45 @@ export async function apiSend(path, init = {}, opts = {}) {
     if (mustLog) console.log("[api]", { method, path, status: response.status, requestId, error: data.error });
     if (response.status === 401 && !opts.skipAuthRetry && !isAuthPath(path)) {
       const refreshed = await refreshSession();
-      if (refreshed.status === 200) return apiSend(path, init, { ...opts, skipAuthRetry: true });
+      if (refreshed.status === 200) return apiSend(path, init, { ...opts, skipAuthRetry: true, report: false });
     }
     return { status: response.status, data, requestId };
   } catch (err) {
-    if (err instanceof DOMException && err.name === "AbortError") {
-      return { status: 0, data: { error: "timeout", message: "La solicitud tardó demasiado. Intenta de nuevo." }, requestId: "" };
+    if (outer?.aborted) {
+      return { status: 0, data: { error: "aborted" }, requestId: "" };
     }
-    throw err;
+    const error = timedOut ? "timeout" : "network";
+    if (mustLog) console.log("[api]", { method, path, status: 0, error });
+    return { status: 0, data: { error }, requestId: "" };
   } finally {
     window.clearTimeout(timer);
   }
+}
+
+function reportClientFailure(path, result) {
+  const target = apiUrl(path);
+  if (target === "/api/client-event") return;
+  const error = typeof result.data?.error === "string" ? result.data.error.slice(0, 40) : "failed";
+  void apiSend("/client-event", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ path: target, status: result.status, error }),
+  }, { retries: 0, report: false, skipAuthRetry: true }).catch(() => {});
+}
+
+export async function apiSend(path, init = {}, opts = {}) {
+  const method = (init.method || "GET").toUpperCase();
+  const extra = Number.isInteger(opts.retries) ? opts.retries : (method === "GET" || method === "HEAD" ? 2 : 1);
+  let last = { status: 0, data: { error: "network" }, requestId: "" };
+  for (let attempt = 0; attempt <= extra; attempt += 1) {
+    last = await apiSendOnce(path, init, opts);
+    if (!canRetry(last.status) || last.data?.error === "aborted" || attempt === extra) break;
+    await wait(300 * (attempt + 1));
+  }
+  if (opts.report !== false && (last.status === 0 || last.status >= 500) && last.data?.error !== "aborted") {
+    reportClientFailure(path, last);
+  }
+  return last;
 }
 
 export function sendKeepalive(path, body) {
@@ -163,7 +203,8 @@ export async function uploadFileWithProgress(path, file, opts = {}) {
       xhr.send(body);
     });
   };
-  const first = await send();
+  let first = await send();
+  if (first.status === 0 || first.status === 502 || first.status === 503 || first.status === 504) first = await send();
   if (first.status !== 401) return first;
   const refreshed = await refreshSession();
   return refreshed.status === 200 ? send() : first;

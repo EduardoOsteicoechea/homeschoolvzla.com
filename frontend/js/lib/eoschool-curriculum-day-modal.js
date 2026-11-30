@@ -56,7 +56,7 @@ function openPdfPreview(bytes) {
   const url = URL.createObjectURL(new Blob([copy], { type: "application/pdf" }));
   const opened = window.open(url, "_blank", "noopener");
   window.setTimeout(() => URL.revokeObjectURL(url), 6e4);
-  if (!opened) showErrorModal({ message: "No se pudo abrir la vista previa del PDF." });
+  if (!opened) showErrorModal({ message: "No se pudo abrir la vista previa del PDF.", local: true });
 }
 function setPdfPanelLoading(modal, loading) {
   const loader = modal.querySelector("[data-curriculum-modal-pdf-loading]");
@@ -74,25 +74,23 @@ async function showPackedDayPdf(modal, href, seq, isStale) {
   const host = modal.querySelector("[data-curriculum-modal-pdf]");
   const empty = modal.querySelector("[data-curriculum-modal-pdf-empty]");
   if (!host) return false;
-  let response;
+  let response = null;
   try {
     response = await fetch(href);
-  } catch (err) {
-    if (mustLog) console.log("[curriculum-day-modal] packet fetch failed", { href });
-    if (!isStale()) {
-      showErrorModal({
-        message: err instanceof Error ? err.message : "No se pudo abrir el PDF de las clases de este d\xEDa."
-      });
+    if (!response.ok && response.status >= 500) response = await fetch(href);
+  } catch {
+    try {
+      response = await fetch(href);
+    } catch {
+      response = null;
     }
-    return false;
   }
   if (isStale()) return true;
-  if (!response.ok) {
+  if (!response || !response.ok) {
     setPdfPanelLoading(modal, false);
-    showErrorModal({ message: "No se pudo abrir el PDF de las clases de este d\xEDa." });
     if (empty) {
       empty.hidden = false;
-      empty.textContent = "No se pudo abrir el PDF de las clases de este d\xEDa.";
+      empty.textContent = "La hoja no cargó. Vuelve a abrir el día.";
     }
     setPdfActionsEnabled(modal, false);
     return false;

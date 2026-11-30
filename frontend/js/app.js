@@ -1,7 +1,7 @@
 import { attachAntibot, consumeAntibot } from "./lib/antibot.js";
 import { apiSend } from "./lib/api.js";
 import { currentSession, refreshAuthSession } from "./lib/auth.js";
-import { showErrorModal, startErrorModal } from "./lib/error-modal.js";
+import { startErrorModal } from "./lib/error-modal.js";
 import { isStudentRoute, routeStudentKey, studentPath } from "./lib/routes.js";
 
 const LANDING = "/";
@@ -287,6 +287,17 @@ function bindLogout() {
   });
 }
 
+function loginNote(form, text) {
+  let note = form.querySelector("[data-login-note]");
+  if (!(note instanceof HTMLElement)) {
+    note = document.createElement("p");
+    note.className = "item-meta";
+    note.dataset.loginNote = "";
+    form.append(note);
+  }
+  note.textContent = text;
+}
+
 function bindLogin() {
   const form = document.querySelector("[data-login]");
   if (!(form instanceof HTMLFormElement)) return;
@@ -296,6 +307,7 @@ function bindLogin() {
     event.preventDefault();
     if (!(button instanceof HTMLButtonElement) || button.disabled) return;
     consumeAntibot(button);
+    form.querySelector("[data-login-note]")?.remove();
     const fd = new FormData(form);
     const res = await apiSend("/auth/login", {
       method: "POST",
@@ -306,7 +318,8 @@ function bindLogin() {
       location.assign("/app");
       return;
     }
-    showErrorModal({ message: res.data.message || "No se pudo iniciar sesión.", requestId: res.requestId });
+    loginNote(form, "Revisa el correo y la contraseña.");
+    form.querySelector("input[name='password']")?.focus();
   });
   const forgot = document.querySelector("[data-forgot-password]");
   forgot?.addEventListener("click", (event) => {
@@ -314,7 +327,7 @@ function bindLogin() {
     const emailInput = form.querySelector("input[name='email']");
     const email = emailInput instanceof HTMLInputElement ? emailInput.value.trim() : "";
     if (!email.includes("@") || /\s/.test(email)) {
-      showErrorModal({ message: "Escribe el correo para recuperar la contraseña." });
+      loginNote(form, "Escribe el correo para recuperar la contraseña.");
       if (emailInput instanceof HTMLInputElement) emailInput.focus();
       return;
     }

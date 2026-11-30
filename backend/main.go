@@ -93,6 +93,7 @@ func main() {
 	mux.HandleFunc("GET /health", app.health)
 	mux.HandleFunc("GET /api/auth/csrf", app.csrfHandler)
 	mux.HandleFunc("POST /api/auth/login", app.login)
+	mux.HandleFunc("POST /api/client-event", app.postClientEvent)
 	mux.HandleFunc("POST /api/auth/logout", app.logout)
 	mux.HandleFunc("POST /api/auth/refresh", app.refresh)
 	mux.HandleFunc("GET /api/auth/me", app.me)

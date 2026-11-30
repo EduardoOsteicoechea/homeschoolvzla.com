@@ -48,7 +48,7 @@ onAstroPageLoad("eoschool-portfolio", async () => {
   btn?.addEventListener("click", async () => {
     const studentKey = select?.value?.trim();
     if (!studentKey) {
-      apiFail("Selecciona un estudiante.");
+      apiFail("Selecciona un estudiante.", { local: true });
       return;
     }
     if (statusEl instanceof HTMLElement) statusEl.textContent = "Generando PDF\u2026";

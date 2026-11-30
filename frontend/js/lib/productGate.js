@@ -12,9 +12,8 @@ function safeFailMessage(raw, fallback) {
 
 export function apiFail(message, opts) {
   showErrorModal({
-    message: safeFailMessage(message, "Algo salió mal."),
-    requestId: opts?.requestId,
-    details: opts?.details,
+    message: safeFailMessage(message, "Revisa el formulario e intenta de nuevo."),
+    local: opts?.local === true,
   });
 }
 
@@ -45,7 +44,6 @@ export function onAstroPageLoad(_page, boot) {
       await boot();
     } catch (err) {
       if (mustLog) console.log("[productGate] boot failed", { err: err instanceof Error ? err.message : String(err) });
-      apiFail(safeFailMessage(err, "No se pudo cargar esta página."));
     }
   })();
 }

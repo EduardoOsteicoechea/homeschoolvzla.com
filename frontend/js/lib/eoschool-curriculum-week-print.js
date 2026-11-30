@@ -11,7 +11,7 @@ async function printWeekPdf(section, button) {
   const week = Number.parseInt(section.dataset.week ?? "", 10);
   const planDays = parseWeekPlanDays(section);
   if (!planDays.length) {
-    showErrorModal({ message: "No hay d\xEDas de planificaci\xF3n en esta semana." });
+    showErrorModal({ message: "No hay días de planificación en esta semana.", local: true });
     return;
   }
   button.disabled = true;

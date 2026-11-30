@@ -1023,7 +1023,7 @@ function printSheet() {
   const html = printSvgDocument(sheet()?.backgroundSvg || "", inkSvg);
   const frame = window.open("", "tarea-print");
   if (!frame) {
-    showErrorModal({ message: "El navegador bloqueó la ventana de impresión." });
+    showErrorModal({ message: "El navegador bloqueó la ventana de impresión.", local: true });
     return;
   }
   frame.document.open();
@@ -1122,7 +1122,7 @@ function openGrade(label, score, record, attempts) {
 
 async function openAttempts() {
   if (!planDay || !section) {
-    showErrorModal({ message: "Abre una materia para ver sus intentos." });
+    showErrorModal({ message: "Abre una materia para ver sus intentos.", local: true });
     return;
   }
   const q = new URLSearchParams({ studentKey, planDay: String(planDay), section });
@@ -1354,10 +1354,7 @@ function writeLocalInk(day, sectionId, index, svg) {
     }
     write();
   } catch {
-    if (!saveWarned) {
-      saveWarned = true;
-      showErrorModal({ message: "Este aparato no pudo guardar el dibujo. Sigue en la pantalla, pero una recarga lo perdería." });
-    }
+    saveWarned = true;
   }
 }
 
@@ -1567,10 +1564,8 @@ function adoptTime(day, sectionId, serverSeconds, stopped) {
   if (!timeStopped && local > server) void flushTime();
 }
 
-function noteSaveFailed(message) {
-  if (saveWarned) return;
+function noteSaveFailed() {
   saveWarned = true;
-  showErrorModal({ message });
 }
 
 function rememberSheetInk(day, sectionId, index, svg) {
@@ -2255,11 +2250,7 @@ async function showSection(sectionId, sheetIndex) {
   }
   if (ticket !== viewTicket) return;
   if (result.status < 200 || result.status >= 300) {
-    if (useStoredSheet(planDay, sectionId, sheetIndex)) {
-      showErrorModal({ message: "No se pudo leer el servidor. Se abrió la copia de este aparato." });
-      return;
-    }
-    showErrorModal({ message: result.data?.message || "No se pudo abrir la tarea.", requestId: result.requestId });
+    useStoredSheet(planDay, sectionId, sheetIndex);
     return;
   }
   section = sectionId;
@@ -2418,11 +2409,7 @@ async function loadSheet() {
   }
   if (ticket !== viewTicket) return;
   if (status < 200 || status >= 300) {
-    if (useStoredSheet(planDay, section, storedSheetIndex(planDay, section) || 1)) {
-      showErrorModal({ message: "No se pudo leer el servidor. Se abrió la copia de este aparato." });
-      return;
-    }
-    showErrorModal({ message: data.message || "No se pudo abrir la tarea.", requestId });
+    useStoredSheet(planDay, section, storedSheetIndex(planDay, section) || 1);
     return;
   }
   overlayPending(planDay, section, data);

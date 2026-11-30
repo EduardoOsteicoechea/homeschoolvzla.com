@@ -486,7 +486,7 @@ function renderCurriculumActivity(modal, card, sectionId) {
   save.addEventListener("click", () => {
     const next = Number(scoreInput.value);
     if (!Number.isInteger(next) || next < 0 || next > 100) {
-      showErrorModal({ message: "El puntaje va de 0 a 100." });
+      showErrorModal({ message: "El puntaje va de 0 a 100.", local: true });
       return;
     }
     openScoreKeyDialog(modal, async (keyValue) => {

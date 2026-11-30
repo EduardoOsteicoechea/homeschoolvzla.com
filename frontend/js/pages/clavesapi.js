@@ -50,7 +50,7 @@ async function createKey(form, secret, list) {
   if (!(form instanceof HTMLFormElement)) return;
   const label = String(new FormData(form).get("label") || "").trim();
   if (!label) {
-    apiFail("Escribe un nombre para la clave.");
+    apiFail("Escribe un nombre para la clave.", { local: true });
     return;
   }
   const { status, data, requestId } = await apiSend("/auth/api-keys", {

@@ -205,7 +205,7 @@ onAstroPageLoad("eoschool-salidas", async () => {
     const cards = Array.from(rows.querySelectorAll(".eoschool-salidas__row"));
     const parsed = readRows(rows);
     if (!parsed.ok) {
-      apiFail("Cada fila necesita fecha, lugar, objetivo, materia y qu\xE9 se aprendi\xF3.");
+      apiFail("Cada fila necesita fecha, lugar, objetivo, materia y qué se aprendió.", { local: true });
       return;
     }
     const filled = cards.filter((card) => {

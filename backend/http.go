@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"regexp"
 	"runtime/debug"
+	"strings"
 )
 
 type ctxKey int
@@ -53,11 +54,54 @@ func writeJSON(w http.ResponseWriter, status int, body any) {
 }
 
 func writeErr(w http.ResponseWriter, r *http.Request, status int, code, message string) {
+	route := ""
+	if r != nil && r.URL != nil {
+		route = r.URL.Path
+	}
+	if status >= 500 {
+		log.Printf("api_error request_id=%s status=%d code=%s route=%s", requestID(r), status, code, route)
+	}
 	writeJSON(w, status, map[string]string{
 		"error":      code,
 		"message":    message,
 		"request_id": w.Header().Get("X-Request-ID"),
 	})
+}
+
+func (a *App) postClientEvent(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Cache-Control", "no-store")
+	if !a.validOrigin(r) || !a.validCSRF(r) {
+		w.WriteHeader(http.StatusNoContent)
+		return
+	}
+	raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 1024))
+	if err != nil {
+		w.WriteHeader(http.StatusNoContent)
+		return
+	}
+	var body struct {
+		Path   string `json:"path"`
+		Status int    `json:"status"`
+		Error  string `json:"error"`
+	}
+	if json.Unmarshal(raw, &body) != nil {
+		w.WriteHeader(http.StatusNoContent)
+		return
+	}
+	path := strings.TrimSpace(body.Path)
+	code := strings.TrimSpace(body.Error)
+	if len(path) > 120 {
+		path = path[:120]
+	}
+	if len(code) > 40 {
+		code = code[:40]
+	}
+	if path == "" || strings.Contains(path, " ") {
+		w.WriteHeader(http.StatusNoContent)
+		return
+	}
+	log.Printf("client_event request_id=%s status=%d code=%s path=%s", requestID(r), body.Status, code, path)
+	w.WriteHeader(http.StatusNoContent)
 }
 
 func readJSON(r *http.Request, dst any) error {

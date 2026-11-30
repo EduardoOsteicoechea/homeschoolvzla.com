@@ -104,7 +104,7 @@ function paintMaterias(week) {
         choice(SUBJECTS[materia.id] || materia.id, () => {
           const student = studentKey();
           if (!student) {
-            showErrorModal({ message: "Elige un estudiante." });
+            showErrorModal({ message: "Elige un estudiante.", local: true });
             return;
           }
           location.assign(

@@ -33,25 +33,30 @@ export function closeErrorModal() {
 }
 
 export function showErrorModal(payload) {
-  lastPayload = payload;
-  if (mustLog) console.log("[error-modal] open", { message: payload.message, requestId: payload.requestId });
+  if (!payload?.local) {
+    if (mustLog) console.log("[error-modal] hidden", { message: payload?.message });
+    return;
+  }
+  lastPayload = { message: payload.message || "" };
+  if (mustLog) console.log("[error-modal] open", { message: lastPayload.message });
   const modal = modalEl();
   if (!modal) return;
   const message = modal.querySelector("[data-error-message]");
   const details = modal.querySelector("[data-error-details]");
   const debug = modal.querySelector("[data-error-debug]");
   const copyDebug = modal.querySelector("[data-error-copy-debug]");
-  if (message) message.textContent = payload.message || "Algo salió mal.";
+  const copyDetails = modal.querySelector("[data-error-copy-details]");
+  if (message) message.textContent = lastPayload.message || "Revisa el formulario e intenta de nuevo.";
   if (details) {
-    details.textContent = detailText(payload);
-    details.hidden = !details.textContent;
+    details.textContent = "";
+    details.hidden = true;
   }
-  const showDebug = Boolean(payload.debug);
   if (debug) {
-    debug.textContent = payload.debug || "";
-    debug.hidden = !showDebug;
+    debug.textContent = "";
+    debug.hidden = true;
   }
-  if (copyDebug) copyDebug.hidden = !showDebug;
+  if (copyDebug) copyDebug.hidden = true;
+  if (copyDetails) copyDetails.hidden = true;
   modal.hidden = false;
   modal.inert = false;
   modal.querySelector("[data-error-close]")?.focus();
