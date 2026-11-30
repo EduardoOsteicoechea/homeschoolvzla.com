@@ -574,7 +574,7 @@ function paintRail() {
   if (!rail) return;
   const off = locked();
   const nodes = [
-    railButton("Clases", () => void openStudents(), { icon: "calendar_view_week", pressed: modal ? !modal.hidden : false }),
+    railButton("Clases", () => openLastPlace(), { icon: "calendar_view_week", pressed: modal ? !modal.hidden : false }),
     ...(state.payload?.sheets || []).map((item) =>
       railButton(`Hoja ${item.index}`, () => showSheet(item.index), { mark: `H${item.index}`, pressed: state.sheetIndex === item.index }),
     ),
@@ -796,6 +796,8 @@ function closeModal() {
   paintRail();
 }
 
+const PLACE_KEY = "hs-last-place";
+
 function weekStorageKey() {
   return `hs-last-week:${studentKey}`;
 }
@@ -807,8 +809,62 @@ function savedWeek() {
   return fromDay >= 1 && fromDay <= WEEK_COUNT ? fromDay : 1;
 }
 
+function readPlace() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(PLACE_KEY) || "null");
+    const week = Number(raw?.week);
+    const student = String(raw?.student || "");
+    const grade = String(raw?.nivel || "");
+    if (!student || !LEVELS.some(([id]) => id === grade)) return null;
+    if (!(week >= 1 && week <= WEEK_COUNT)) return null;
+    return { student, nivel: grade, week };
+  } catch {
+    return null;
+  }
+}
+
 function rememberWeek(week) {
-  localStorage.setItem(weekStorageKey(), String(week));
+  const grade = nivel || LEVELS[0][0];
+  if (!studentKey || !(week >= 1 && week <= WEEK_COUNT)) return;
+  try {
+    localStorage.setItem(weekStorageKey(), String(week));
+    localStorage.setItem(PLACE_KEY, JSON.stringify({ student: studentKey, nivel: grade, week }));
+  } catch {
+    /* a full or private store still lets the week open this time */
+  }
+}
+
+function resetSheet() {
+  sheetCache.clear();
+  sheetLoads.clear();
+  state.days = [];
+  state.scores = null;
+  state.themes = new Map();
+  state.payload = null;
+  state.undo = [];
+  state.layers = emptyHomeworkLayers();
+  state.draft = null;
+  section = "";
+  planDay = 0;
+  nivel = "";
+  viewTicket += 1;
+  paintBackground();
+  paintInk();
+}
+
+function openLastPlace() {
+  const place = readPlace();
+  if (!place) {
+    void openStudents();
+    return;
+  }
+  if (place.student !== studentKey) {
+    studentKey = place.student;
+    resetSheet();
+    history.replaceState(null, "", clasesPath(studentKey, [place.nivel]));
+  }
+  nivel = place.nivel;
+  void showWeek(place.week);
 }
 
 function levelTitle() {
@@ -868,21 +924,7 @@ async function openStudents() {
 function chooseStudent(key) {
   if (key !== studentKey) {
     studentKey = key;
-    sheetCache.clear();
-    sheetLoads.clear();
-    state.days = [];
-    state.scores = null;
-    state.themes = new Map();
-    state.payload = null;
-    state.undo = [];
-    state.layers = emptyHomeworkLayers();
-    state.draft = null;
-    section = "";
-    planDay = 0;
-    nivel = "";
-    viewTicket += 1;
-    paintBackground();
-    paintInk();
+    resetSheet();
   }
   history.replaceState(null, "", clasesPath(studentKey));
   openLevels();
@@ -1265,6 +1307,7 @@ async function loadSheet() {
     return;
   }
   state.payload = data;
+  rememberWeek(Math.ceil(planDay / 5));
   const asked = Number(new URLSearchParams(location.search).get("hoja"));
   const first = data.sheets?.[0]?.index ?? 1;
   const pick = (data.sheets || []).some((item) => item.index === asked) ? asked : first;
