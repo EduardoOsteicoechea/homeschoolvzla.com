@@ -399,25 +399,44 @@ function closeModal() {
   paintRail();
 }
 
+function weekStorageKey() {
+  return `hs-last-week:${studentKey}`;
+}
+
+function savedWeek() {
+  const stored = Number(localStorage.getItem(weekStorageKey()));
+  if (stored >= 1 && stored <= WEEK_COUNT) return stored;
+  const fromDay = Math.ceil(planDay / 5);
+  return fromDay >= 1 && fromDay <= WEEK_COUNT ? fromDay : 1;
+}
+
+function rememberWeek(week) {
+  localStorage.setItem(weekStorageKey(), String(week));
+}
+
 function openWeeks() {
   state.modalWeek = 0;
   modal.hidden = false;
   modalTitle.textContent = "Semanas";
   modalBack.hidden = true;
   modalBody.className = "homework-task__weeks";
-  const current = Math.ceil(planDay / 5);
+  const current = savedWeek();
+  let marked = null;
   modalBody.replaceChildren(
     ...Array.from({ length: WEEK_COUNT }, (_, index) => {
       const week = index + 1;
       const button = el("button", { type: "button", "aria-pressed": String(week === current) }, `s${week}`);
       button.addEventListener("click", () => showWeek(week));
+      if (week === current) marked = button;
       return button;
     }),
   );
   paintRail();
+  marked?.focus();
 }
 
 function showWeek(week) {
+  rememberWeek(week);
   state.modalWeek = week;
   modalTitle.textContent = `S${week}`;
   modalBack.hidden = false;
