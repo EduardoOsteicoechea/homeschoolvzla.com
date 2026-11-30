@@ -19,6 +19,7 @@ import {
 const STROKE_WIDTHS = [0.1125, 0.225, 0.45, 0.7, 1.1];
 const INK_COLOR = "#444";
 const INK_COLOR_KEY = "hs-ink-color";
+const STROKE_KEY = "hs-stroke-at";
 const BRUSHES = [
   ["grafito", "Grafito", "edit"],
   ["aspersor", "Aspersor", "blur_on"],
@@ -94,6 +95,26 @@ function rememberInkColor() {
   }
 }
 
+function storedStrokeAt() {
+  try {
+    const raw = localStorage.getItem(STROKE_KEY);
+    if (raw == null) return 1;
+    const at = Number(raw);
+    if (Number.isInteger(at) && at >= 0 && at < STROKE_WIDTHS.length) return at;
+  } catch {
+    /* a blocked store keeps the default thickness */
+  }
+  return 1;
+}
+
+function rememberStroke() {
+  try {
+    localStorage.setItem(STROKE_KEY, String(state.strokeAt));
+  } catch {
+    /* the thickness still applies for this visit */
+  }
+}
+
 const openingInk = storedInkColor();
 const openingHsv = hexToHsv(openingInk);
 const ERASER_RADIUS = 2.5;
@@ -146,7 +167,7 @@ const state = {
   undo: [],
   tool: "draw",
   layerId: "original",
-  strokeAt: 1,
+  strokeAt: storedStrokeAt(),
   inkColor: openingInk,
   inkH: openingHsv.h,
   inkS: openingHsv.s,
@@ -651,11 +672,13 @@ function paintRail() {
     railButton("Lápiz", () => setTool("draw"), { icon: "draw", pressed: state.tool === "draw", disabled: off }),
     railButton("Más grueso", () => {
       state.strokeAt = Math.min(STROKE_WIDTHS.length - 1, state.strokeAt + 1);
+      rememberStroke();
       setTool("draw");
     }, { icon: "add", disabled: off || state.strokeAt >= STROKE_WIDTHS.length - 1 }),
     strokeGauge(),
     railButton("Más fino", () => {
       state.strokeAt = Math.max(0, state.strokeAt - 1);
+      rememberStroke();
       setTool("draw");
     }, { icon: "remove", disabled: off || state.strokeAt <= 0 }),
     railButton("Goma", () => setTool("erase"), { icon: "ink_eraser", pressed: state.tool === "erase", disabled: off }),
