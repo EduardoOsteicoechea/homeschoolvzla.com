@@ -83,22 +83,21 @@ button, input, select, textarea {
   flex-direction: column;
   align-items: center;
   gap: var(--rail-gap);
-  width: calc(var(--button-size) + (var(--rail-gap) * 2) + var(--border-width));
+  width: calc(var(--button-size) + (var(--rail-gap) * 3) + var(--border-width));
   padding: var(--rail-gap);
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
   border-right: var(--border-width) solid var(--color-border);
   background: var(--color-bg);
 }
 
 .site-rail [data-site-rail-tools] {
   display: flex;
-  flex: 1;
+  flex: 0 0 auto;
   flex-direction: column;
   align-items: center;
   gap: var(--rail-gap);
-  min-height: 0;
-  overflow-x: hidden;
-  overflow-y: auto;
 }
 
 .site-rail button {
@@ -214,7 +213,7 @@ button, input, select, textarea {
 .site-header a { text-decoration: none; font-size: var(--font-size-sm); }
 
 main {
-  margin-left: calc(var(--button-size) + (var(--rail-gap) * 2) + var(--border-width));
+  margin-left: calc(var(--button-size) + (var(--rail-gap) * 3) + var(--border-width));
   padding: var(--space-padding) var(--main-inline) var(--space-padding);
 }
 
@@ -3993,7 +3992,7 @@ body[data-page="actividades-editor"] main {
   top: 0;
   right: 0;
   bottom: 0;
-  left: calc(var(--button-size) + (var(--rail-gap) * 2) + var(--border-width));
+  left: calc(var(--button-size) + (var(--rail-gap) * 3) + var(--border-width));
   display: flex;
   flex-direction: row;
   background: var(--color-bg);
