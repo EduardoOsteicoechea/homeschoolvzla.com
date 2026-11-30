@@ -3145,22 +3145,22 @@ body[data-page="entrar"] .form-stack button:disabled {
 
 /* Grade3StandardsCompare.astro */
 
-  .standards-compare {
+.standards-compare {
     display: flex;
     align-items: flex-start;
-    gap: 0.5rem;
+    gap: var(--rail-gap);
     padding-left: 0;
   }
 
   .standards-body {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: var(--rail-gap);
     flex: 1;
     min-width: 0;
   }
 
-  .standards-rail__input {
+  .standards-pick {
     position: absolute;
     width: 0.0625rem;
     height: 0.0625rem;
@@ -3172,75 +3172,92 @@ body[data-page="entrar"] .form-stack button:disabled {
     border: 0;
   }
 
-  .standards-rail {
+  .standards-tree {
     position: sticky;
     top: var(--space-padding);
     display: flex;
     flex-direction: column;
-    align-items: center;
     gap: var(--rail-gap);
-    width: calc(var(--button-size) * 1.25);
-    flex: 0 0 calc(var(--button-size) * 1.25);
-    padding-left: 0;
-    padding-right: 0;
+    width: 16rem;
+    flex: 0 0 16rem;
+    max-height: 36rem;
+    overflow-y: auto;
+    padding-right: var(--rail-gap);
   }
 
-  .standards-rail__btn {
+  .standards-tree__branch {
     display: flex;
-    align-items: center;
-    justify-content: center;
-    width: var(--button-size);
-    height: var(--button-size);
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 0;
+  }
+
+  .standards-tree__branch .standards-tree__branch {
+    padding-left: var(--space-padding);
+  }
+
+  .standards-tree__summary {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--rail-gap);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .standards-tree__summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .standards-tree__twist {
+    flex: 0 0 auto;
+    width: var(--icon-size);
+    height: var(--icon-size);
+    font-size: var(--icon-size);
+  }
+
+  .standards-tree__branch[open] > .standards-tree__summary .standards-tree__twist {
+    transform: rotate(90deg);
+  }
+
+  .standards-tree__label {
+    display: block;
+    flex: 1;
+    min-width: 0;
     margin: 0;
-    padding: 0;
+    padding: 0.25rem;
+    font-size: var(--font-size-xs);
+    line-height: 1.3;
     color: var(--color-text);
     background: transparent;
-    border: var(--border-width) solid var(--color-border);
+    border: var(--border-width) solid transparent;
     border-radius: var(--border-radius);
     cursor: pointer;
   }
 
-  .standards-rail__btn .material-symbols-outlined {
-    font-size: var(--icon-size);
-  }
-
-  .standards-rail__input[data-area="len"]:checked ~ .standards-rail label[data-area="len"],
-  .standards-rail__input[data-area="mat"]:checked ~ .standards-rail label[data-area="mat"],
-  .standards-rail__input[data-area="cie"]:checked ~ .standards-rail label[data-area="cie"],
-  .standards-rail__input[data-area="ide"]:checked ~ .standards-rail label[data-area="ide"],
-  .standards-rail__input[data-area="len"]:focus-visible ~ .standards-rail label[data-area="len"],
-  .standards-rail__input[data-area="mat"]:focus-visible ~ .standards-rail label[data-area="mat"],
-  .standards-rail__input[data-area="cie"]:focus-visible ~ .standards-rail label[data-area="cie"],
-  .standards-rail__input[data-area="ide"]:focus-visible ~ .standards-rail label[data-area="ide"] {
-    color: var(--color-bg);
-    background: var(--color-text);
-    border-color: var(--color-text);
+  .standards-tree__leaves {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding-left: var(--space-padding);
   }
 
   .standards-main {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: var(--rail-gap);
     min-width: 0;
   }
 
   .standards-panel {
     display: none;
     flex-direction: column;
-    gap: 0.5rem;
-  }
-
-  .standards-rail__input[data-area="len"]:checked ~ .standards-body .standards-panel[data-area="len"],
-  .standards-rail__input[data-area="mat"]:checked ~ .standards-body .standards-panel[data-area="mat"],
-  .standards-rail__input[data-area="cie"]:checked ~ .standards-body .standards-panel[data-area="cie"],
-  .standards-rail__input[data-area="ide"]:checked ~ .standards-body .standards-panel[data-area="ide"] {
-    display: flex;
+    gap: var(--rail-gap);
   }
 
   .standards-unit {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: var(--rail-gap);
   }
 
   .standards-unit__title {
@@ -3254,8 +3271,8 @@ body[data-page="entrar"] .form-stack button:disabled {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: start;
-    gap: 0.5rem;
-    padding: 0.5rem;
+    gap: var(--rail-gap);
+    padding: var(--rail-gap);
     border-bottom: var(--border-width) solid color-mix(in srgb, var(--color-text) 22%, var(--color-border));
   }
 
@@ -3277,9 +3294,9 @@ body[data-page="entrar"] .form-stack button:disabled {
 
   .standards-row__cards {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     align-items: start;
-    gap: 0.5rem;
+    gap: var(--rail-gap);
     min-width: 0;
   }
 
@@ -3300,8 +3317,8 @@ body[data-page="entrar"] .form-stack button:disabled {
   .standards-card.product-dash__card {
     height: auto;
     min-height: 0;
-    gap: 0.5rem;
-    padding: 0.5rem;
+    gap: var(--rail-gap);
+    padding: var(--rail-gap);
     background: var(--color-bg);
     border-color: var(--color-border);
     cursor: default;
@@ -3330,18 +3347,6 @@ body[data-page="entrar"] .form-stack button:disabled {
     margin: 0;
   }
 
-  .standards-card__place {
-    position: absolute;
-    width: 0.0625rem;
-    height: 0.0625rem;
-    padding: 0;
-    margin: -0.0625rem;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
-  }
-
   .standards-card__place,
   .standards-card__code {
     font-size: var(--font-size-xs);
@@ -3349,6 +3354,7 @@ body[data-page="entrar"] .form-stack button:disabled {
 
   .standards-card__place {
     color: var(--color-muted);
+    font-weight: 650;
   }
 
   .standards-card__code {
@@ -3412,6 +3418,28 @@ body[data-page="entrar"] .form-stack button:disabled {
     color: var(--color-muted);
   }
 
+  @media (max-width: 63.999rem) {
+    .standards-row__cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 47.999rem) {
+    .standards-compare {
+      flex-direction: column;
+    }
+
+    .standards-tree {
+      position: static;
+      width: auto;
+      flex-basis: auto;
+      max-height: 14rem;
+    }
+
+    .standards-row__cards {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
 
 /* Grade3EvalCriteria.astro */
 
