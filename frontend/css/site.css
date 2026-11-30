@@ -4226,6 +4226,7 @@ body[data-page="actividades-editor"] main {
   position: relative;
   width: 66rem;
   height: 51rem;
+  overflow: hidden;
   background: var(--color-surface);
   touch-action: none;
 }
@@ -4234,6 +4235,12 @@ body[data-page="actividades-editor"] main {
 .homework-task__ink {
   position: absolute;
   inset: 0;
+  width: 66rem;
+  height: 51rem;
+}
+
+.homework-task__bg svg {
+  display: block;
   width: 66rem;
   height: 51rem;
 }

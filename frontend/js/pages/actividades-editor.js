@@ -364,8 +364,9 @@ function paintBackground() {
   bg.innerHTML = sheet()?.backgroundSvg || "";
   const svg = bg.querySelector("svg");
   if (svg) {
-    svg.setAttribute("width", `${HOMEWORK_PAGE_W}mm`);
-    svg.setAttribute("height", `${HOMEWORK_PAGE_H}mm`);
+    svg.setAttribute("width", "100%");
+    svg.setAttribute("height", "100%");
+    svg.setAttribute("preserveAspectRatio", "none");
   }
 }
 
