@@ -308,6 +308,19 @@ function bindLogin() {
     }
     showErrorModal({ message: res.data.message || "No se pudo iniciar sesión.", requestId: res.requestId });
   });
+  const forgot = document.querySelector("[data-forgot-password]");
+  forgot?.addEventListener("click", (event) => {
+    event.preventDefault();
+    const emailInput = form.querySelector("input[name='email']");
+    const email = emailInput instanceof HTMLInputElement ? emailInput.value.trim() : "";
+    if (!email.includes("@") || /\s/.test(email)) {
+      showErrorModal({ message: "Escribe el correo para recuperar la contraseña." });
+      if (emailInput instanceof HTMLInputElement) emailInput.focus();
+      return;
+    }
+    const text = `Olvidé mi contraseña. Correo: ${email}`;
+    location.assign(`https://wa.me/584147281033?text=${encodeURIComponent(text)}`);
+  });
 }
 
 export async function bootShell() {
