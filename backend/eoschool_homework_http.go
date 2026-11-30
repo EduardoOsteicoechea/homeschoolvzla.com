@@ -352,14 +352,11 @@ func (a *App) homeworkSheetPages(r *http.Request, ownerID, studentKey string, pl
 	}
 	key := eoschoolCurriculumSectionKey(strconv.Itoa(planDay), section)
 	key = "d" + key
-	retry := openAttemptNumber(&doc, key)
-	if retry < 2 {
+	latest, graded := latestGradedAttempt(doc.HomeworkAttempts[key])
+	if !graded {
 		return pages
 	}
-	fills := fillsFromAttempt(doc.HomeworkAttempts[key], retry-1)
-	if len(fills) == 0 {
-		fills = fillsFromAttempt(doc.HomeworkAttempts[key], 1)
-	}
+	fills := fillsFromAttempt(doc.HomeworkAttempts[key], latest.N)
 	if len(fills) == 0 {
 		return pages
 	}

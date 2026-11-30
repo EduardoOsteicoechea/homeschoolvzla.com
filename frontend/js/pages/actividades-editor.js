@@ -1033,10 +1033,21 @@ function strokeGauge() {
   return gauge;
 }
 
+function latestAttempt(attempts) {
+  if (!Array.isArray(attempts)) return null;
+  let best = null;
+  for (const item of attempts) {
+    if (!item || !Number.isInteger(item.n)) continue;
+    if (!Array.isArray(item.items) || item.items.length === 0) continue;
+    if (!best || item.n > best.n) best = item;
+  }
+  return best;
+}
+
 function gradeItems(record, attempts) {
-  const latest = Array.isArray(attempts) && attempts.length ? attempts[attempts.length - 1] : null;
+  const latest = latestAttempt(attempts);
   const items = latest?.items || record?.items || [];
-  return { summary: latest?.summary || record?.summary || "", items };
+  return { summary: latest?.summary || record?.summary || "", items, score: latest?.score };
 }
 
 function openGrade(label, score, record, attempts) {
@@ -1049,7 +1060,8 @@ function openGrade(label, score, record, attempts) {
     "aria-labelledby": "homework-grade-title",
   });
   const head = el("div", { class: "homework-task__dialog-head" });
-  const title = el("p", { class: "homework-task__dialog-title", id: "homework-grade-title" }, `${label} · ${score}`);
+  const shown = Number.isInteger(read.score) ? read.score : score;
+  const title = el("p", { class: "homework-task__dialog-title", id: "homework-grade-title" }, `${label} · ${shown}`);
   const close = el("button", { type: "button", title: "Cerrar", "aria-label": "Cerrar" });
   close.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "close"));
   const closeHost = () => host.remove();
@@ -1881,7 +1893,8 @@ function dayCard(day) {
     const title = el("h4", { class: "eoschool-curriculum__subject-title" });
     title.append(el("span", { class: "page-title-sr" }, label));
     const scoreKey = `d${day}:${id}`;
-    const score = state.scores?.[scoreKey];
+    const fromAttempt = latestAttempt(state.attempts?.[scoreKey])?.score;
+    const score = Number.isInteger(fromAttempt) ? fromAttempt : state.scores?.[scoreKey];
     const scoreEl = el("span", {
       class: "eoschool-curriculum__subject-score",
       "data-curriculum-subject-score": "",

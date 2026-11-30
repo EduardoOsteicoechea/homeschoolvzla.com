@@ -96,12 +96,15 @@ func drawFigureCells(c *canvas, g sheetGeom, originX float64, figs []func(*canva
 
 func figureArea(cell rectMm) rectMm {
 	h := cell.H * 0.75
-	return rectMm{
+	box := rectMm{
 		X:   cell.X + 1.5,
 		Top: cell.Top + 0.4,
 		W:   cell.W - 3,
 		H:   h,
 	}
+	// One scale for width and height, centered in the cell. A wide cell must
+	// not squash the figure.
+	return innerSquare(box, 1)
 }
 
 func drawNameLine(c *canvas, cell rectMm) {

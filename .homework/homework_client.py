@@ -13,11 +13,13 @@ from __future__ import annotations
 import argparse
 import base64
 import json
+import mimetypes
 import os
 import sys
 import urllib.error
 import urllib.parse
 import urllib.request
+import uuid
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -210,6 +212,52 @@ def cmd_sheets(args: argparse.Namespace) -> None:
             print(f"  intento {number}: bajado ({state})  con letra: {written}")
 
 
+def post_file(path: str, fields: dict[str, str], filename: str, data: bytes, mime: str) -> bytes:
+    base, key = cfg()
+    boundary = uuid.uuid4().hex
+    chunks: list[bytes] = []
+    for name, value in fields.items():
+        chunks.append(f"--{boundary}\r\n".encode())
+        chunks.append(f'Content-Disposition: form-data; name="{name}"\r\n\r\n'.encode())
+        chunks.append(value.encode("utf-8"))
+        chunks.append(b"\r\n")
+    chunks.append(f"--{boundary}\r\n".encode())
+    chunks.append(
+        f'Content-Disposition: form-data; name="image"; filename="{filename}"\r\n'.encode()
+    )
+    chunks.append(f"Content-Type: {mime}\r\n\r\n".encode())
+    chunks.append(data)
+    chunks.append(f"\r\n--{boundary}--\r\n".encode())
+    body = b"".join(chunks)
+    req = urllib.request.Request(base + path, data=body, method="POST")
+    req.add_header("Authorization", f"Bearer {key}")
+    req.add_header("Accept", "application/json")
+    req.add_header("Content-Type", f"multipart/form-data; boundary={boundary}")
+    try:
+        with urllib.request.urlopen(req, timeout=120) as resp:
+            return resp.read()
+    except urllib.error.HTTPError as err:
+        detail = err.read().decode("utf-8", errors="replace")
+        print(f"HTTP {err.code}: {detail}", file=sys.stderr)
+        sys.exit(1)
+
+
+def cmd_evidence(args: argparse.Namespace) -> None:
+    day = str(args.day).removeprefix("d")
+    fields = {"planDay": day, "section": args.section}
+    if args.student:
+        fields["studentKey"] = args.student
+    for raw in args.file:
+        path = Path(raw)
+        if not path.is_file():
+            print(f"No está el archivo {path}", file=sys.stderr)
+            sys.exit(2)
+        mime = mimetypes.guess_type(path.name)[0] or "application/octet-stream"
+        filename = path.name.replace('"', "").replace("\r", "").replace("\n", "")
+        out = json.loads(post_file("/api/v1/homework/evidence", fields, filename, path.read_bytes(), mime))
+        print(f"{path.name}  {out.get('name', '')}  {out.get('path', '')}")
+
+
 def cmd_push(args: argparse.Namespace) -> None:
     path = Path(args.file)
     body = json.loads(path.read_text(encoding="utf-8"))
@@ -242,6 +290,12 @@ def main() -> None:
     push = sub.add_parser("push", help="Sube un review.json y guarda el texto y el PDF")
     push.add_argument("--file", required=True)
     push.set_defaults(func=cmd_push)
+    evidence = sub.add_parser("evidence", help="Sube renders como evidencia de una materia")
+    evidence.add_argument("--student", default="")
+    evidence.add_argument("--day", required=True)
+    evidence.add_argument("--section", required=True)
+    evidence.add_argument("--file", action="append", required=True)
+    evidence.set_defaults(func=cmd_evidence)
     args = parser.parse_args()
     args.func(args)
 

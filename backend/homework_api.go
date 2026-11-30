@@ -375,6 +375,119 @@ func (a *App) putHomeworkReviewHandler(w http.ResponseWriter, r *http.Request) {
 	a.writeHomeworkReview(w, r, user, ownerID, studentKey, body.PlanDay, section, read)
 }
 
+func (a *App) postHomeworkEvidenceHandler(w http.ResponseWriter, r *http.Request) {
+	user := a.homeworkAPIUser(w, r)
+	if user == nil {
+		return
+	}
+	if a.curriculumMaterialsFS == nil || a.eoschoolCurriculum == nil {
+		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+		return
+	}
+	r.Body = http.MaxBytesReader(w, r.Body, eoschoolCurriculumStudentMaxPhoto+1<<20)
+	if err := r.ParseMultipartForm(eoschoolCurriculumStudentMaxPhoto + 1<<20); err != nil {
+		a.writeSafeError(w, r, http.StatusRequestEntityTooLarge, "payload_too_large")
+		return
+	}
+	rawDay := strings.TrimSpace(r.FormValue("planDay"))
+	if rawDay == "" {
+		rawDay = strings.TrimSpace(r.FormValue("dayId"))
+	}
+	planDay, err := strconv.Atoi(strings.TrimPrefix(rawDay, "d"))
+	section := strings.TrimSpace(r.FormValue("section"))
+	if section == "" {
+		section = strings.TrimSpace(r.FormValue("sectionId"))
+	}
+	if err != nil || planDay < 1 || planDay > 200 || !eoschoolCurriculumSectionIDs[section] {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	dayID := fmt.Sprintf("d%d", planDay)
+	studentKey := normalizeEoschoolCurriculumStudentKey(r.FormValue("studentKey"))
+	ownerID, found, err := a.resolveEoschoolCurriculumOwner(r.Context(), user, studentKey)
+	if err != nil || !found {
+		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
+		return
+	}
+	file, header, err := r.FormFile("image")
+	if err != nil {
+		file, header, err = r.FormFile("photo")
+	}
+	if err != nil {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	defer file.Close()
+	if header != nil && strings.Contains(header.Filename, "..") {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	data, err := io.ReadAll(io.LimitReader(file, eoschoolCurriculumStudentMaxPhoto+1))
+	if err != nil || int64(len(data)) > eoschoolCurriculumStudentMaxPhoto {
+		a.writeSafeError(w, r, http.StatusRequestEntityTooLarge, "payload_too_large")
+		return
+	}
+	prepared, prepErr := prepareEoschoolActivityPhoto(data)
+	if prepErr != nil {
+		status, code := mapEoschoolStudentPhotoErr(prepErr)
+		a.writeSafeError(w, r, status, code)
+		return
+	}
+	name := "p" + randomID(8) + ".webp"
+	key := eoschoolCurriculumSectionKey(dayID, section)
+	if _, err = a.eoschoolCurriculum.GetOrCreate(r.Context(), ownerID, studentKey); err != nil {
+		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+		return
+	}
+	current, _, err := a.eoschoolCurriculum.Get(r.Context(), ownerID, studentKey)
+	if err != nil {
+		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+		return
+	}
+	if len(eoschoolActivityPhotoNames(current, key)) >= eoschoolActivityPhotoMax {
+		writeErr(w, r, http.StatusConflict, "conflict", "Esa materia ya tiene todas las evidencias que caben.")
+		return
+	}
+	if err = a.curriculumMaterialsFS.put(ownerID, studentKey, dayID, section, name, prepared); err != nil {
+		a.mustLogf(r, "homework.evidence.put", "err", "write_failed")
+		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+		return
+	}
+	if _, err = a.eoschoolCurriculum.UpdateStudent(r.Context(), ownerID, studentKey, func(row *EoschoolCurriculumProgressDoc) error {
+		if row.ActivityPhotos == nil {
+			row.ActivityPhotos = map[string]string{}
+		}
+		if row.ActivityPhotoList == nil {
+			row.ActivityPhotoList = map[string][]string{}
+		}
+		names := append([]string{}, eoschoolActivityPhotoNames(*row, key)...)
+		if len(names) >= eoschoolActivityPhotoMax {
+			return errEoschoolActivityPhotoLimit
+		}
+		row.ActivityPhotoList[key] = append(names, name)
+		row.ActivityPhotos[key] = name
+		return nil
+	}); err != nil {
+		_ = a.curriculumMaterialsFS.delete(ownerID, studentKey, dayID, section, name)
+		if errors.Is(err, errEoschoolActivityPhotoLimit) {
+			writeErr(w, r, http.StatusConflict, "conflict", "Esa materia ya tiene todas las evidencias que caben.")
+			return
+		}
+		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+		return
+	}
+	q := url.Values{}
+	q.Set("studentKey", studentKey)
+	q.Set("dayId", dayID)
+	q.Set("sectionId", section)
+	q.Set("name", name)
+	a.auditEvent(r, "homework_evidence", "ok", user.ID)
+	writeJSON(w, http.StatusOK, map[string]any{
+		"name": name,
+		"path": "/api/v1/homework/photo?" + q.Encode(),
+	})
+}
+
 func validAttemptDrawingSVG(raw string) bool {
 	if validHomeworkInkSVG(raw) && strings.Contains(strings.ToLower(raw), "<path") {
 		return true

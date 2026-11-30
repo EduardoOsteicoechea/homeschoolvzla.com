@@ -118,6 +118,45 @@ func openAttemptNumber(row *EoschoolCurriculumProgressDoc, key string) int {
 	return 1
 }
 
+func applyLatestAttemptGrades(scores map[string]int, notes map[string]string, records map[string]EoschoolActivityRecord, attempts map[string][]EoschoolHomeworkAttempt) {
+	if scores == nil || records == nil {
+		return
+	}
+	for key, list := range attempts {
+		latest, ok := latestGradedAttempt(list)
+		if !ok {
+			continue
+		}
+		scores[key] = latest.Score
+		summary := clipEoschoolText(latest.Summary, eoschoolActivitySummaryMax)
+		if notes != nil && summary != "" {
+			notes[key] = summary
+		}
+		rec := records[key]
+		rec.Summary = summary
+		rec.Items = append([]EoschoolActivityItem(nil), latest.Items...)
+		if rec.Kind == "" {
+			rec.Kind = "prose"
+		}
+		records[key] = rec
+	}
+}
+
+func latestGradedAttempt(list []EoschoolHomeworkAttempt) (EoschoolHomeworkAttempt, bool) {
+	var found EoschoolHomeworkAttempt
+	ok := false
+	for _, item := range list {
+		if len(item.Items) == 0 {
+			continue
+		}
+		if !ok || item.N > found.N {
+			found = item
+			ok = true
+		}
+	}
+	return found, ok
+}
+
 func latestAttemptNumber(list []EoschoolHomeworkAttempt) int {
 	latest := 0
 	for _, item := range list {

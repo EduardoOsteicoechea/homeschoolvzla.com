@@ -24,9 +24,9 @@ type eoschoolCurriculumProgressResponse struct {
 }
 
 func curriculumProgressJSON(doc EoschoolCurriculumProgressDoc) eoschoolCurriculumProgressResponse {
-	scores := doc.ActivityScores
-	if scores == nil {
-		scores = map[string]int{}
+	scores := map[string]int{}
+	for key, score := range doc.ActivityScores {
+		scores[key] = score
 	}
 	notes := map[string]string{}
 	for key, note := range doc.ActivityScoreNotes {
@@ -36,7 +36,9 @@ func curriculumProgressJSON(doc EoschoolCurriculumProgressDoc) eoschoolCurriculu
 		}
 		notes[key] = text
 	}
-	records, facts := eoschoolActivityRecordsView(doc)
+	records, _ := eoschoolActivityRecordsView(doc)
+	applyLatestAttemptGrades(scores, notes, records, doc.HomeworkAttempts)
+	facts := eoschoolActivityFacts(records)
 	if facts == nil {
 		facts = []EoschoolActivityFact{}
 	}
