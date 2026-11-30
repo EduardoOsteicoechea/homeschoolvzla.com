@@ -16,6 +16,8 @@ import {
 } from "/js/lib/eoschool-homework-sheet.js";
 
 const STROKE_WIDTHS = [0.225, 0.45, 0.7, 1.1];
+const INK_COLOR = "#aaa";
+const INK_COLORS = ["#aaa", "#111111", "#d23b3b", "#e0a100", "#2f8f4e", "#2a6fdb", "#7a4ea3", "#e07a2f"];
 const ERASER_RADIUS = 2.5;
 const SVG_NS = "http://www.w3.org/2000/svg";
 const WEEK_COUNT = 40;
@@ -67,6 +69,7 @@ const state = {
   tool: "draw",
   layerId: "original",
   strokeAt: 0,
+  inkColor: INK_COLOR,
   userZoom: 1,
   panX: 0,
   panY: 0,
@@ -112,6 +115,7 @@ let modal;
 let modalBody;
 let modalTitle;
 let modalBack;
+let colorModal;
 
 function build() {
   root.replaceChildren();
@@ -133,6 +137,7 @@ function build() {
   ink.addEventListener("pointerup", onPointerUp);
   ink.addEventListener("pointercancel", onPointerUp);
   buildModal();
+  buildColorModal();
   document.addEventListener("fullscreenchange", () => paintRail());
   new ResizeObserver(applyScale).observe(stage);
 }
@@ -257,7 +262,7 @@ function paintInk() {
       const node = document.createElementNS(SVG_NS, "path");
       node.setAttribute("d", path.d);
       node.setAttribute("fill", "none");
-      node.setAttribute("stroke", "#111111");
+      node.setAttribute("stroke", path.color || "#111111");
       node.setAttribute("stroke-width", String(path.width));
       node.setAttribute("stroke-linecap", "round");
       node.setAttribute("stroke-linejoin", "round");
@@ -277,6 +282,39 @@ function railButton(title, onClick, opts = {}) {
   button.disabled = Boolean(opts.disabled);
   button.addEventListener("click", onClick);
   return button;
+}
+
+function colorButton() {
+  const button = railButton("Color del lápiz", openColorModal, {
+    pressed: colorModal ? !colorModal.hidden : false,
+  });
+  const swatch = el("span", { class: "homework-task__swatch" });
+  swatch.style.background = state.inkColor;
+  button.replaceChildren(swatch);
+  return button;
+}
+
+function openColorModal() {
+  if (!colorModal) return;
+  colorModal.querySelectorAll("[data-ink-color]").forEach((node) => {
+    node.setAttribute("aria-pressed", String(node.getAttribute("data-ink-color") === state.inkColor));
+  });
+  colorModal.hidden = false;
+  const picked = colorModal.querySelector(`[data-ink-color="${state.inkColor}"]`);
+  if (picked instanceof HTMLElement) picked.focus();
+  paintRail();
+}
+
+function closeColorModal() {
+  if (!colorModal) return;
+  colorModal.hidden = true;
+  paintRail();
+}
+
+function pickInkColor(color) {
+  state.inkColor = color;
+  state.tool = "draw";
+  closeColorModal();
 }
 
 function printSheet() {
@@ -320,6 +358,7 @@ function paintRail() {
     }),
     railButton("Acercar", () => stepZoom(1.25), { icon: "zoom_in" }),
     railButton("Alejar", () => stepZoom(0.8), { icon: "zoom_out" }),
+    colorButton(),
     railButton("Mover", () => setTool("pan"), { icon: "pan_tool", pressed: state.tool === "pan" }),
     railButton("Lápiz", () => setTool("draw"), { icon: "draw", pressed: state.tool === "draw", disabled: off }),
     railButton("Más grueso", () => {
@@ -420,7 +459,12 @@ function onPointerDown(event) {
   const point = mmFromEvent(event);
   if (!point || !homeworkInkAllowed(point.x, point.y)) return;
   ink.setPointerCapture(event.pointerId);
-  state.draft = { d: "", width: STROKE_WIDTHS[state.strokeAt] ?? STROKE_WIDTHS[0], points: [point] };
+  state.draft = {
+    d: "",
+    width: STROKE_WIDTHS[state.strokeAt] ?? STROKE_WIDTHS[0],
+    color: state.inkColor,
+    points: [point],
+  };
   paintInk();
 }
 
@@ -458,7 +502,9 @@ function onPointerUp() {
     paintInk();
     return;
   }
-  for (const run of runs) next[state.layerId].push({ d: pathFromPoints(run), width: current.width, points: run });
+  for (const run of runs) {
+    next[state.layerId].push({ d: pathFromPoints(run), width: current.width, color: current.color || state.inkColor, points: run });
+  }
   remember(next);
 }
 
@@ -793,9 +839,48 @@ function buildModal() {
     if (event.target === modal) closeModal();
   });
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && modal && !modal.hidden) closeModal();
+    if (event.key !== "Escape") return;
+    if (colorModal && !colorModal.hidden) {
+      closeColorModal();
+      return;
+    }
+    if (modal && !modal.hidden) closeModal();
   });
   root.append(modal);
+}
+
+function buildColorModal() {
+  colorModal = el("div", { class: "homework-task__modal", hidden: "" });
+  const dialog = el("div", {
+    class: "homework-task__dialog",
+    role: "dialog",
+    "aria-modal": "true",
+    "aria-labelledby": "homework-color-title",
+  });
+  const head = el("div", { class: "homework-task__dialog-head" });
+  const title = el("p", { class: "homework-task__dialog-title", id: "homework-color-title" }, "Color");
+  const close = el("button", { type: "button", title: "Cerrar", "aria-label": "Cerrar" });
+  close.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "close"));
+  close.addEventListener("click", closeColorModal);
+  head.append(title, close);
+  const palette = el("div", { class: "homework-task__colors" });
+  for (const color of INK_COLORS) {
+    const swatch = el("button", {
+      type: "button",
+      title: color,
+      "aria-label": color,
+      "data-ink-color": color,
+    });
+    swatch.style.background = color;
+    swatch.addEventListener("click", () => pickInkColor(color));
+    palette.append(swatch);
+  }
+  dialog.append(head, palette);
+  colorModal.append(dialog);
+  colorModal.addEventListener("click", (event) => {
+    if (event.target === colorModal) closeColorModal();
+  });
+  root.append(colorModal);
 }
 
 async function loadSheet() {

@@ -4110,6 +4110,33 @@ body[data-page="actividades-editor"] main {
   height: 0.5rem;
 }
 
+.site-rail .homework-task__swatch {
+  width: var(--icon-size);
+  height: var(--icon-size);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: 50%;
+}
+
+.homework-task__colors {
+  display: grid;
+  grid-template-columns: repeat(4, var(--button-size));
+  gap: var(--rail-gap);
+}
+
+.homework-task__colors button {
+  width: var(--button-size);
+  height: var(--button-size);
+  padding: 0;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.homework-task__colors button[aria-pressed="true"] {
+  outline: var(--border-width) solid var(--color-text);
+  outline-offset: var(--border-width);
+}
+
 .homework-task__modal {
   position: fixed;
   z-index: var(--z-modal);

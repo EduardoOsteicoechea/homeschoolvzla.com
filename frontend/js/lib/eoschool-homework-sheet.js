@@ -7,6 +7,7 @@ const HOMEWORK_PAGE_H = 215.9;
 const HOMEWORK_MARGIN = 10;
 const HOMEWORK_GUTTER = 20;
 const INK_WIDTH = 0.45;
+const INK_FALLBACK = "#111111";
 const ERASER_RADIUS = 2.5;
 const HOMEWORK_LAYER_IDS = ["original", "translation1", "translation2"];
 function emptyHomeworkLayers() {
@@ -47,7 +48,7 @@ function pathFromPoints(points) {
 function inkSvgFromLayers(layers) {
   const groups = HOMEWORK_LAYER_IDS.map((id) => {
     const body = layers[id].map(
-      (path) => `<path d="${path.d}" fill="none" stroke="#111111" stroke-width="${path.width}" stroke-linecap="round" stroke-linejoin="round"/>`
+      (path) => `<path d="${path.d}" fill="none" stroke="${strokeColor(path.color)}" stroke-width="${path.width}" stroke-linecap="round" stroke-linejoin="round"/>`
     ).join("");
     return `<g data-layer="${id}">${body}</g>`;
   }).join("");
@@ -90,9 +91,10 @@ function pathsFromInk(svg) {
     const d = /(?:\sd|^d)="([^"]+)"/.exec(` ${attrs}`)?.[1] ?? "";
     if (!/^[ML0-9\s.,-]+$/.test(d)) continue;
     const width = Number(/(?:\sstroke-width|^stroke-width)="([^"]+)"/.exec(` ${attrs}`)?.[1] ?? INK_WIDTH);
+    const color = strokeColor(/(?:\sstroke|^stroke)="([^"]+)"/.exec(` ${attrs}`)?.[1]);
     const points = pointsFromPath(d);
     if (points.length < 2) continue;
-    out.push({ d, width: Number.isFinite(width) ? width : INK_WIDTH, points });
+    out.push({ d, width: Number.isFinite(width) ? width : INK_WIDTH, color, points });
   }
   return out;
 }
@@ -299,16 +301,21 @@ function pathHits(path, point, radius) {
     return dx * dx + dy * dy <= radius * radius;
   });
 }
+function strokeColor(color) {
+  const value = String(color || "").trim().toLowerCase();
+  if (/^#[0-9a-f]{3}$/.test(value) || /^#[0-9a-f]{6}$/.test(value)) return value;
+  return INK_FALLBACK;
+}
 function paintInk(ink, paths, live = []) {
   ink.replaceChildren();
-  for (const path of paths) appendPath(ink, path.d, path.width);
+  for (const path of paths) appendPath(ink, path.d, path.width, path.color);
   for (const run of live) appendPath(ink, pathFromPoints(run), INK_WIDTH);
 }
-function appendPath(ink, d, width) {
+function appendPath(ink, d, width, color) {
   const node = document.createElementNS("http://www.w3.org/2000/svg", "path");
   node.setAttribute("d", d);
   node.setAttribute("fill", "none");
-  node.setAttribute("stroke", "#111111");
+  node.setAttribute("stroke", strokeColor(color));
   node.setAttribute("stroke-width", String(width));
   node.setAttribute("stroke-linecap", "round");
   node.setAttribute("stroke-linejoin", "round");
