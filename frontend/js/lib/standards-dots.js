@@ -23,7 +23,9 @@ function setup(compare) {
   const track = document.createElement("div");
   track.className = "standards-dots__track";
   rail.appendChild(track);
-  document.body.appendChild(rail);
+  const panel = compare.querySelector(".standards-body");
+  if (panel) compare.insertBefore(rail, panel);
+  else compare.appendChild(rail);
   let rows = [];
 
   function rebuild() {
@@ -58,9 +60,6 @@ function setup(compare) {
     for (let index = 0; index < dots.length; index += 1) {
       dots[index].classList.toggle("standards-dots__dot--current", index === current);
     }
-    const dot = dots[current];
-    const center = dot.offsetTop + dot.offsetHeight / 2;
-    track.style.transform = `translateY(${PROBE - center}px)`;
   }
 
   document.addEventListener("change", () => requestAnimationFrame(paint));
