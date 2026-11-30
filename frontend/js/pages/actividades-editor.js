@@ -116,6 +116,7 @@ function build() {
   ink.addEventListener("pointerup", onPointerUp);
   ink.addEventListener("pointercancel", onPointerUp);
   buildModal();
+  document.addEventListener("fullscreenchange", () => paintRail());
   new ResizeObserver(applyScale).observe(stage);
 }
 
@@ -141,7 +142,11 @@ function bindSheetGestures() {
       paintInk();
       return;
     }
-    if (state.tool === "pan") state.panFrom = { x: event.clientX, y: event.clientY };
+    if (state.tool === "pan") {
+      state.draft = null;
+      state.panFrom = { x: event.clientX, y: event.clientY };
+      event.stopPropagation();
+    }
   }, true);
   stage.addEventListener("pointermove", (event) => {
     if (!state.fingers.has(event.pointerId)) return;
@@ -152,10 +157,12 @@ function bindSheetGestures() {
       return;
     }
     if (state.tool === "pan" && state.panFrom) {
+      state.draft = null;
       state.panX += event.clientX - state.panFrom.x;
       state.panY += event.clientY - state.panFrom.y;
       state.panFrom = { x: event.clientX, y: event.clientY };
       applyScale();
+      event.stopPropagation();
     }
   }, true);
   const release = (event) => {
@@ -290,7 +297,10 @@ function paintRail() {
     ...(state.payload?.sheets || []).map((item) =>
       railButton(`Hoja ${item.index}`, () => showSheet(item.index), { mark: `H${item.index}`, pressed: state.sheetIndex === item.index }),
     ),
-    railButton("Pantalla completa", () => void document.documentElement.requestFullscreen?.(), { icon: "fullscreen" }),
+    railButton(document.fullscreenElement ? "Salir de pantalla completa" : "Pantalla completa", toggleFullscreen, {
+      icon: document.fullscreenElement ? "fullscreen_exit" : "fullscreen",
+      pressed: Boolean(document.fullscreenElement),
+    }),
     railButton("Acercar", () => stepZoom(1.25), { icon: "zoom_in" }),
     railButton("Alejar", () => stepZoom(0.8), { icon: "zoom_out" }),
     railButton("Mover", () => setTool("pan"), { icon: "pan_tool", pressed: state.tool === "pan" }),
@@ -319,8 +329,19 @@ function paintRail() {
   rail.replaceChildren(...nodes);
 }
 
+function toggleFullscreen() {
+  if (document.fullscreenElement) {
+    void document.exitFullscreen();
+    return;
+  }
+  void document.documentElement.requestFullscreen();
+}
+
 function setTool(tool) {
   state.tool = tool;
+  state.draft = null;
+  state.panFrom = null;
+  paintInk();
   paintRail();
 }
 
@@ -373,8 +394,12 @@ function mmFromEvent(event) {
   };
 }
 
+function writingTool() {
+  return state.tool === "draw" || state.tool === "erase";
+}
+
 function onPointerDown(event) {
-  if (locked() || state.tool === "pan" || state.fingers.size > 1) return;
+  if (locked() || !writingTool() || state.fingers.size > 1) return;
   const point = mmFromEvent(event);
   if (!point || !homeworkInkAllowed(point.x, point.y)) return;
   ink.setPointerCapture(event.pointerId);
@@ -383,6 +408,10 @@ function onPointerDown(event) {
 }
 
 function onPointerMove(event) {
+  if (!writingTool()) {
+    state.draft = null;
+    return;
+  }
   const current = state.draft;
   if (!current) return;
   const point = mmFromEvent(event);
@@ -395,7 +424,7 @@ function onPointerMove(event) {
 function onPointerUp() {
   const current = state.draft;
   state.draft = null;
-  if (!current || locked()) {
+  if (!current || locked() || !writingTool()) {
     paintInk();
     return;
   }
