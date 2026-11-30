@@ -320,11 +320,30 @@ func (a *App) getHomeworkAttemptsHandler(w http.ResponseWriter, r *http.Request)
 	if len(attempts) > 0 && retry != attempts[len(attempts)-1].N+1 {
 		next = attempts[len(attempts)-1].N + 1
 	}
-	writeJSON(w, http.StatusOK, map[string]any{
+	out := map[string]any{
 		"attempts": attempts,
 		"retry":    retry,
 		"next":     next,
-	})
+	}
+	if rawN := strings.TrimSpace(r.URL.Query().Get("n")); rawN != "" {
+		n, nErr := strconv.Atoi(rawN)
+		fills := fillsFromAttempt(attempts, n)
+		if nErr != nil || n < 1 || len(fills) == 0 {
+			writeErr(w, r, http.StatusNotFound, "not_found", "Ese intento no está.")
+			return
+		}
+		pages, ok := pdf.HomeworkReviewSVGs(planDay, section, fills)
+		if !ok {
+			a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+			return
+		}
+		sheets := make([]map[string]any, 0, len(pages))
+		for i, svg := range pages {
+			sheets = append(sheets, map[string]any{"index": i + 1, "backgroundSvg": svg})
+		}
+		out["sheets"] = sheets
+	}
+	writeJSON(w, http.StatusOK, out)
 }
 
 func (a *App) postHomeworkAttemptHandler(w http.ResponseWriter, r *http.Request) {

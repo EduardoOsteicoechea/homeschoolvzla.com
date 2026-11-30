@@ -1086,8 +1086,13 @@ async function openAttempts() {
     body.append(block);
   }
   dialog.append(head, body);
+  for (const attempt of attempts) {
+    const view = el("button", { type: "button" }, `Ver intento ${attempt.n}`);
+    view.addEventListener("click", () => { void showSavedAttempt(attempt.n, closeHost); });
+    dialog.append(view);
+  }
   if (canLock() && Number.isInteger(res.data.next) && res.data.next >= 2) {
-    const start = el("button", { type: "button", class: "button" }, `Hacer intento ${res.data.next}`);
+    const start = el("button", { type: "button" }, `Hacer intento ${res.data.next}`);
     start.addEventListener("click", () => { void startAttempt(res.data.next, closeHost); });
     dialog.append(start);
   }
@@ -1097,6 +1102,27 @@ async function openAttempts() {
   });
   root.append(host);
   close.focus();
+}
+
+async function showSavedAttempt(n, closeHost) {
+  const q = new URLSearchParams({ studentKey, planDay: String(planDay), section, n: String(n) });
+  const res = await apiSend(`/eoschool/curriculum/homework/attempts?${q}`, { cache: "no-store" });
+  const sheets = (res.data?.sheets || []).map((item) => ({
+    index: item.index,
+    backgroundSvg: item.backgroundSvg,
+  }));
+  if (res.status < 200 || res.status >= 300 || !sheets.length) {
+    showErrorModal({ message: res.data?.message || "No se pudo abrir ese intento.", requestId: res.requestId });
+    return;
+  }
+  state.reviewSheets = sheets;
+  state.reviewOn = true;
+  state.sheetIndex = sheets[0].index;
+  closeHost();
+  paintBackground();
+  paintInk();
+  paintRail();
+  applyScale();
 }
 
 async function startAttempt(n, closeHost) {
