@@ -48,7 +48,7 @@ function pathFromPoints(points) {
 function inkSvgFromLayers(layers) {
   const groups = HOMEWORK_LAYER_IDS.map((id) => {
     const body = layers[id].map(
-      (path) => `<path d="${path.d}" fill="none" stroke="${strokeColor(path.color)}" stroke-width="${path.width}" stroke-linecap="round" stroke-linejoin="round"/>`
+      (path) => `<path d="${path.d}" fill="none" stroke="${strokeColor(path.color)}" stroke-opacity="${strokeOpacity(path.opacity)}" stroke-width="${path.width}" stroke-linecap="round" stroke-linejoin="round"/>`
     ).join("");
     return `<g data-layer="${id}">${body}</g>`;
   }).join("");
@@ -92,9 +92,10 @@ function pathsFromInk(svg) {
     if (!/^[ML0-9\s.,-]+$/.test(d)) continue;
     const width = Number(/(?:\sstroke-width|^stroke-width)="([^"]+)"/.exec(` ${attrs}`)?.[1] ?? INK_WIDTH);
     const color = strokeColor(/(?:\sstroke|^stroke)="([^"]+)"/.exec(` ${attrs}`)?.[1]);
+    const opacity = strokeOpacity(/(?:\sstroke-opacity|^stroke-opacity)="([^"]+)"/.exec(` ${attrs}`)?.[1]);
     const points = pointsFromPath(d);
     if (points.length < 2) continue;
-    out.push({ d, width: Number.isFinite(width) ? width : INK_WIDTH, color, points });
+    out.push({ d, width: Number.isFinite(width) ? width : INK_WIDTH, color, opacity, points });
   }
   return out;
 }
@@ -306,16 +307,22 @@ function strokeColor(color) {
   if (/^#[0-9a-f]{3}$/.test(value) || /^#[0-9a-f]{6}$/.test(value)) return value;
   return INK_FALLBACK;
 }
+function strokeOpacity(value) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return 1;
+  return Math.min(1, Math.max(0.05, n));
+}
 function paintInk(ink, paths, live = []) {
   ink.replaceChildren();
-  for (const path of paths) appendPath(ink, path.d, path.width, path.color);
+  for (const path of paths) appendPath(ink, path.d, path.width, path.color, path.opacity);
   for (const run of live) appendPath(ink, pathFromPoints(run), INK_WIDTH);
 }
-function appendPath(ink, d, width, color) {
+function appendPath(ink, d, width, color, opacity) {
   const node = document.createElementNS("http://www.w3.org/2000/svg", "path");
   node.setAttribute("d", d);
   node.setAttribute("fill", "none");
   node.setAttribute("stroke", strokeColor(color));
+  node.setAttribute("stroke-opacity", String(strokeOpacity(opacity)));
   node.setAttribute("stroke-width", String(width));
   node.setAttribute("stroke-linecap", "round");
   node.setAttribute("stroke-linejoin", "round");

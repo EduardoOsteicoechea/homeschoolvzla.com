@@ -17,7 +17,62 @@ import {
 
 const STROKE_WIDTHS = [0.225, 0.45, 0.7, 1.1];
 const INK_COLOR = "#aaa";
-const INK_COLORS = ["#aaa", "#111111", "#d23b3b", "#e0a100", "#2f8f4e", "#2a6fdb", "#7a4ea3", "#e07a2f"];
+const BRUSHES = [
+  ["lapiz", "Lápiz", 0, 1],
+  ["pluma", "Pluma", 1, 1],
+  ["marcador", "Marcador", 3, 1],
+  ["resaltador", "Resaltador", 3, 0.35],
+];
+function hsvToRgb(h, s, v) {
+  const c = v * s;
+  const hh = (((h % 360) + 360) % 360) / 60;
+  const x = c * (1 - Math.abs((hh % 2) - 1));
+  let r = 0;
+  let g = 0;
+  let b = 0;
+  if (hh < 1) [r, g, b] = [c, x, 0];
+  else if (hh < 2) [r, g, b] = [x, c, 0];
+  else if (hh < 3) [r, g, b] = [0, c, x];
+  else if (hh < 4) [r, g, b] = [0, x, c];
+  else if (hh < 5) [r, g, b] = [x, 0, c];
+  else [r, g, b] = [c, 0, x];
+  const m = v - c;
+  return [r, g, b].map((n) => Math.round((n + m) * 255));
+}
+function rgbToHex(r, g, b) {
+  return `#${[r, g, b].map((n) => n.toString(16).padStart(2, "0")).join("")}`;
+}
+function hexToHsv(hex) {
+  let body = String(hex || "").trim().toLowerCase().replace(/^#/, "");
+  if (body.length === 3) body = body.split("").map((ch) => ch + ch).join("");
+  const r = parseInt(body.slice(0, 2), 16) / 255;
+  const g = parseInt(body.slice(2, 4), 16) / 255;
+  const b = parseInt(body.slice(4, 6), 16) / 255;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const d = max - min;
+  let hue = 0;
+  if (d) {
+    if (max === r) hue = ((g - b) / d) % 6;
+    else if (max === g) hue = (b - r) / d + 2;
+    else hue = (r - g) / d + 4;
+    hue *= 60;
+    if (hue < 0) hue += 360;
+  }
+  return { h: hue, s: max === 0 ? 0 : d / max, v: max };
+}
+function paletteColors() {
+  const colors = [];
+  for (let i = 0; i < 12; i++) {
+    const n = Math.round((255 * (11 - i)) / 11);
+    colors.push(rgbToHex(n, n, n));
+  }
+  for (const v of [1, 0.82, 0.64, 0.46, 0.28]) {
+    for (let i = 0; i < 12; i++) colors.push(rgbToHex(...hsvToRgb(i * 30, 1, v)));
+  }
+  return colors;
+}
+const INK_COLORS = paletteColors();
 const ERASER_RADIUS = 2.5;
 const SVG_NS = "http://www.w3.org/2000/svg";
 const WEEK_COUNT = 40;
@@ -70,6 +125,11 @@ const state = {
   layerId: "original",
   strokeAt: 0,
   inkColor: INK_COLOR,
+  inkH: 0,
+  inkS: 0,
+  inkV: 170 / 255,
+  inkOpacity: 1,
+  brush: "lapiz",
   userZoom: 1,
   panX: 0,
   panY: 0,
@@ -116,6 +176,9 @@ let modalBody;
 let modalTitle;
 let modalBack;
 let colorModal;
+let colorWheel;
+let colorValue;
+let brushModal;
 
 function build() {
   root.replaceChildren();
@@ -138,6 +201,7 @@ function build() {
   ink.addEventListener("pointercancel", onPointerUp);
   buildModal();
   buildColorModal();
+  buildBrushModal();
   document.addEventListener("fullscreenchange", () => paintRail());
   new ResizeObserver(applyScale).observe(stage);
 }
@@ -263,6 +327,7 @@ function paintInk() {
       node.setAttribute("d", path.d);
       node.setAttribute("fill", "none");
       node.setAttribute("stroke", path.color || "#111111");
+      node.setAttribute("stroke-opacity", String(path.opacity ?? 1));
       node.setAttribute("stroke-width", String(path.width));
       node.setAttribute("stroke-linecap", "round");
       node.setAttribute("stroke-linejoin", "round");
@@ -294,15 +359,129 @@ function colorButton() {
   return button;
 }
 
-function openColorModal() {
-  if (!colorModal) return;
-  colorModal.querySelectorAll("[data-ink-color]").forEach((node) => {
+function paintWheel(canvas) {
+  const size = canvas.width;
+  const ctx = canvas.getContext("2d");
+  const cx = (size - 1) / 2;
+  const img = ctx.createImageData(size, size);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const dx = x - cx;
+      const dy = y - cx;
+      const dist = Math.hypot(dx, dy) / cx;
+      const i = (y * size + x) * 4;
+      if (dist > 1) continue;
+      let hue = (Math.atan2(dy, dx) * 180) / Math.PI;
+      if (hue < 0) hue += 360;
+      const [r, g, b] = hsvToRgb(hue, dist, state.inkV);
+      img.data[i] = r;
+      img.data[i + 1] = g;
+      img.data[i + 2] = b;
+      img.data[i + 3] = 255;
+    }
+  }
+  ctx.clearRect(0, 0, size, size);
+  ctx.putImageData(img, 0, 0);
+  const ang = (state.inkH * Math.PI) / 180;
+  ctx.beginPath();
+  ctx.arc(cx + Math.cos(ang) * state.inkS * cx, cx + Math.sin(ang) * state.inkS * cx, size * 0.035, 0, Math.PI * 2);
+  ctx.strokeStyle = state.inkV > 0.55 ? "#111111" : "#ffffff";
+  ctx.lineWidth = Math.max(2, size * 0.012);
+  ctx.stroke();
+}
+
+function paintValueBar(canvas) {
+  const w = canvas.width;
+  const h = canvas.height;
+  const ctx = canvas.getContext("2d");
+  const img = ctx.createImageData(w, h);
+  for (let y = 0; y < h; y++) {
+    const [r, g, b] = hsvToRgb(state.inkH, state.inkS, 1 - y / (h - 1));
+    for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4;
+      img.data[i] = r;
+      img.data[i + 1] = g;
+      img.data[i + 2] = b;
+      img.data[i + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  const y = (1 - state.inkV) * (h - 1);
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = "#111111";
+  ctx.strokeRect(1, y - 4, w - 2, 8);
+  ctx.strokeStyle = "#ffffff";
+  ctx.strokeRect(2, y - 2, w - 4, 4);
+}
+
+function paintColorUi() {
+  if (colorWheel) paintWheel(colorWheel);
+  if (colorValue) paintValueBar(colorValue);
+  colorModal?.querySelectorAll("[data-ink-color]").forEach((node) => {
     node.setAttribute("aria-pressed", String(node.getAttribute("data-ink-color") === state.inkColor));
   });
-  colorModal.hidden = false;
-  const picked = colorModal.querySelector(`[data-ink-color="${state.inkColor}"]`);
-  if (picked instanceof HTMLElement) picked.focus();
+}
+
+function syncSwatch() {
+  const swatch = rail?.querySelector(".homework-task__swatch");
+  if (swatch) swatch.style.background = state.inkColor;
+}
+
+function setInkFromHsv(arm) {
+  const [r, g, b] = hsvToRgb(state.inkH, state.inkS, state.inkV);
+  state.inkColor = rgbToHex(r, g, b);
+  paintColorUi();
+  syncSwatch();
+  if (!arm) return;
+  state.tool = "draw";
   paintRail();
+}
+
+function readWheel(event) {
+  const rect = colorWheel.getBoundingClientRect();
+  const x = ((event.clientX - rect.left) / rect.width) * colorWheel.width;
+  const y = ((event.clientY - rect.top) / rect.height) * colorWheel.height;
+  const cx = (colorWheel.width - 1) / 2;
+  const dx = x - cx;
+  const dy = y - cx;
+  let hue = (Math.atan2(dy, dx) * 180) / Math.PI;
+  if (hue < 0) hue += 360;
+  state.inkH = hue;
+  state.inkS = Math.min(1, Math.hypot(dx, dy) / cx);
+}
+
+function readValue(event) {
+  const rect = colorValue.getBoundingClientRect();
+  state.inkV = 1 - Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height));
+}
+
+function bindPicker(canvas, read) {
+  const apply = (event, arm) => {
+    read(event);
+    setInkFromHsv(arm);
+  };
+  canvas.addEventListener("pointerdown", (event) => {
+    event.preventDefault();
+    canvas.setPointerCapture(event.pointerId);
+    apply(event, false);
+  });
+  canvas.addEventListener("pointermove", (event) => {
+    if (!canvas.hasPointerCapture(event.pointerId)) return;
+    apply(event, false);
+  });
+  canvas.addEventListener("pointerup", (event) => {
+    if (!canvas.hasPointerCapture(event.pointerId)) return;
+    apply(event, true);
+  });
+}
+
+function openColorModal() {
+  if (!colorModal) return;
+  if (brushModal) brushModal.hidden = true;
+  paintColorUi();
+  colorModal.hidden = false;
+  paintRail();
+  colorWheel?.focus();
 }
 
 function closeColorModal() {
@@ -311,10 +490,49 @@ function closeColorModal() {
   paintRail();
 }
 
-function pickInkColor(color) {
+function pickSwatch(color) {
+  const hsv = hexToHsv(color);
+  state.inkH = hsv.h;
+  state.inkS = hsv.s;
+  state.inkV = hsv.v;
   state.inkColor = color;
   state.tool = "draw";
-  closeColorModal();
+  paintColorUi();
+  syncSwatch();
+  paintRail();
+}
+
+function brushButton() {
+  return railButton("Pincel", openBrushModal, {
+    icon: "brush",
+    pressed: brushModal ? !brushModal.hidden : false,
+    disabled: locked(),
+  });
+}
+
+function openBrushModal() {
+  if (!brushModal) return;
+  if (colorModal) colorModal.hidden = true;
+  brushModal.querySelectorAll("[data-brush]").forEach((node) => {
+    node.setAttribute("aria-pressed", String(node.getAttribute("data-brush") === state.brush));
+  });
+  brushModal.hidden = false;
+  paintRail();
+  brushModal.querySelector(`[data-brush="${state.brush}"]`)?.focus();
+}
+
+function closeBrushModal() {
+  if (!brushModal) return;
+  brushModal.hidden = true;
+  paintRail();
+}
+
+function pickBrush(id, at, opacity) {
+  state.brush = id;
+  state.strokeAt = at;
+  state.inkOpacity = opacity;
+  state.tool = "draw";
+  closeBrushModal();
 }
 
 function printSheet() {
@@ -359,6 +577,7 @@ function paintRail() {
     railButton("Acercar", () => stepZoom(1.25), { icon: "zoom_in" }),
     railButton("Alejar", () => stepZoom(0.8), { icon: "zoom_out" }),
     colorButton(),
+    brushButton(),
     railButton("Mover", () => setTool("pan"), { icon: "pan_tool", pressed: state.tool === "pan" }),
     railButton("Lápiz", () => setTool("draw"), { icon: "draw", pressed: state.tool === "draw", disabled: off }),
     railButton("Más grueso", () => {
@@ -463,6 +682,7 @@ function onPointerDown(event) {
     d: "",
     width: STROKE_WIDTHS[state.strokeAt] ?? STROKE_WIDTHS[0],
     color: state.inkColor,
+    opacity: state.inkOpacity,
     points: [point],
   };
   paintInk();
@@ -503,7 +723,13 @@ function onPointerUp() {
     return;
   }
   for (const run of runs) {
-    next[state.layerId].push({ d: pathFromPoints(run), width: current.width, color: current.color || state.inkColor, points: run });
+    next[state.layerId].push({
+      d: pathFromPoints(run),
+      width: current.width,
+      color: current.color || state.inkColor,
+      opacity: current.opacity ?? 1,
+      points: run,
+    });
   }
   remember(next);
 }
@@ -840,6 +1066,10 @@ function buildModal() {
   });
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape") return;
+    if (brushModal && !brushModal.hidden) {
+      closeBrushModal();
+      return;
+    }
     if (colorModal && !colorModal.hidden) {
       closeColorModal();
       return;
@@ -872,15 +1102,62 @@ function buildColorModal() {
       "data-ink-color": color,
     });
     swatch.style.background = color;
-    swatch.addEventListener("click", () => pickInkColor(color));
+    swatch.addEventListener("click", () => pickSwatch(color));
     palette.append(swatch);
   }
-  dialog.append(head, palette);
+  const picker = el("div", { class: "homework-task__picker" });
+  colorWheel = el("canvas", {
+    class: "homework-task__wheel",
+    width: "256",
+    height: "256",
+    "aria-label": "Círculo de color",
+    tabindex: "0",
+  });
+  colorValue = el("canvas", {
+    class: "homework-task__value",
+    width: "32",
+    height: "256",
+    "aria-label": "Intensidad",
+    tabindex: "0",
+  });
+  bindPicker(colorWheel, readWheel);
+  bindPicker(colorValue, readValue);
+  picker.append(colorWheel, colorValue);
+  dialog.append(head, palette, picker);
   colorModal.append(dialog);
   colorModal.addEventListener("click", (event) => {
     if (event.target === colorModal) closeColorModal();
   });
   root.append(colorModal);
+}
+
+function buildBrushModal() {
+  brushModal = el("div", { class: "homework-task__modal", hidden: "" });
+  const dialog = el("div", {
+    class: "homework-task__dialog",
+    role: "dialog",
+    "aria-modal": "true",
+    "aria-labelledby": "homework-brush-title",
+  });
+  const head = el("div", { class: "homework-task__dialog-head" });
+  const title = el("p", { class: "homework-task__dialog-title", id: "homework-brush-title" }, "Pincel");
+  const close = el("button", { type: "button", title: "Cerrar", "aria-label": "Cerrar" });
+  close.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "close"));
+  close.addEventListener("click", closeBrushModal);
+  head.append(title, close);
+  const list = el("div", { class: "homework-task__brushes" });
+  for (const [id, label, at, opacity] of BRUSHES) {
+    const button = el("button", { type: "button", "data-brush": id, "aria-label": label });
+    button.append(el("span", {}, label), el("i"));
+    button.addEventListener("click", () => pickBrush(id, at, opacity));
+    list.append(button);
+  }
+  dialog.append(head, list);
+  brushModal.append(dialog);
+  brushModal.addEventListener("click", (event) => {
+    if (event.target === brushModal) closeBrushModal();
+  });
+  root.append(brushModal);
 }
 
 async function loadSheet() {

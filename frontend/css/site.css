@@ -4119,17 +4119,88 @@ body[data-page="actividades-editor"] main {
 
 .homework-task__colors {
   display: grid;
-  grid-template-columns: repeat(4, var(--button-size));
-  gap: var(--rail-gap);
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: calc(var(--rail-gap) / 4);
 }
 
 .homework-task__colors button {
-  width: var(--button-size);
-  height: var(--button-size);
+  aspect-ratio: 1;
+  width: auto;
+  height: auto;
   padding: 0;
   border: var(--border-width) solid var(--color-border);
-  border-radius: 50%;
+  border-radius: var(--border-radius);
   cursor: pointer;
+}
+
+.homework-task__picker {
+  display: flex;
+  align-items: stretch;
+  gap: var(--rail-gap);
+}
+
+.homework-task__wheel,
+.homework-task__value {
+  display: block;
+  touch-action: none;
+  border: var(--border-width) solid var(--color-border);
+  cursor: crosshair;
+}
+
+.homework-task__wheel {
+  width: calc(var(--button-size) * 4);
+  height: calc(var(--button-size) * 4);
+  border-radius: 50%;
+}
+
+.homework-task__value {
+  width: var(--button-size);
+  height: calc(var(--button-size) * 4);
+  border-radius: var(--border-radius);
+}
+
+.homework-task__brushes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rail-gap);
+}
+
+.homework-task__brushes button {
+  display: flex;
+  align-items: center;
+  gap: var(--rail-gap);
+  height: var(--control-height);
+  padding: var(--control-padding-block) var(--control-padding-inline);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--border-radius);
+  background: transparent;
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.homework-task__brushes i {
+  flex: 1;
+  height: 0.125rem;
+  border-radius: var(--border-radius);
+  background: var(--color-text);
+}
+
+.homework-task__brushes button[data-brush="pluma"] i {
+  height: 0.1875rem;
+}
+
+.homework-task__brushes button[data-brush="marcador"] i {
+  height: 0.3125rem;
+}
+
+.homework-task__brushes button[data-brush="resaltador"] i {
+  height: 0.5rem;
+  opacity: 0.35;
+}
+
+.homework-task__brushes button[aria-pressed="true"] {
+  outline: var(--border-width) solid var(--color-text);
+  outline-offset: var(--border-width);
 }
 
 .homework-task__colors button[aria-pressed="true"] {
