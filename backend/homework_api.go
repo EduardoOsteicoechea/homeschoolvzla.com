@@ -293,7 +293,7 @@ func validAttemptDrawingSVG(raw string) bool {
 	if cut := strings.Index(lower, "base64,"); cut >= 0 {
 		head = lower[:cut]
 	}
-	for _, bad := range []string{"<script", "javascript:", "onload=", "onerror=", "<foreignobject", "<iframe", "<use", "http:", "https:"} {
+	for _, bad := range []string{"<script", "javascript:", "onload=", "onerror=", "<foreignobject", "<iframe", "<use", "href=\"http", "href='http"} {
 		if strings.Contains(head, bad) {
 			return false
 		}
