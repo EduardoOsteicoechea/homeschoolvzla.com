@@ -43,7 +43,7 @@ func validEoschoolActivityPhotoName(name string) bool {
 }
 
 func eoschoolActivityScoreKeyOK(user *User, key string) bool {
-	if user == nil || user.Role != roleAdmin {
+	if user == nil || (user.Role != roleAdmin && user.Role != roleTutor) {
 		return false
 	}
 	got := []byte(strings.TrimSpace(key))
@@ -70,6 +70,20 @@ func applyEoschoolActivityScore(row *EoschoolCurriculumProgressDoc, key string, 
 	row.ActivityScores[key] = score
 	delete(row.ActivityScoreNotes, key)
 	markEoschoolSectionDone(row, key)
+	if row.HomeworkAttempts == nil {
+		return
+	}
+	list := row.HomeworkAttempts[key]
+	latest, ok := latestGradedAttempt(list)
+	if !ok {
+		return
+	}
+	for i := range list {
+		if list[i].N == latest.N {
+			list[i].Score = score
+		}
+	}
+	row.HomeworkAttempts[key] = list
 }
 
 func clipEoschoolText(s string, max int) string {

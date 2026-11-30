@@ -4754,7 +4754,22 @@ body[data-page="actividades-editor"] main {
   gap: var(--rail-gap);
 }
 
+.homework-task__grade {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rail-gap);
+}
+
+.homework-task__grade label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rail-gap);
+  font-size: var(--font-size-sm);
+  color: var(--color-text);
+}
+
 .homework-task__choices button,
+.homework-task__grade button,
 .homework-task__dialog > button {
   height: var(--control-height);
   padding: var(--control-padding-block) var(--control-padding-inline);

@@ -259,6 +259,7 @@ function setStatus(text) {
 const readOnly = () => Boolean(state.payload?.readOnly) || Boolean(state.savedView);
 const locked = () => Boolean(state.payload?.locked) || readOnly();
 const canLock = () => Boolean(state.payload?.canLock);
+const canGrade = () => Boolean(state.payload?.canGrade) || canLock();
 
 function sheet() {
   const saved = state.savedView?.sheets || [];
@@ -288,6 +289,7 @@ let colorModal;
 let colorWheel;
 let colorValue;
 let brushModal;
+let gradeHost;
 let clock;
 let clockMark;
 let timeSeconds = 0;
@@ -966,6 +968,134 @@ function openReviewDialog(transcript, pdfBase64, filename, attempt, score) {
   close.focus();
 }
 
+function closeTutorGrade() {
+  document.removeEventListener("keydown", onTutorGradeKey);
+  if (!gradeHost) return;
+  gradeHost.remove();
+  gradeHost = null;
+  paintTime();
+}
+
+function onTutorGradeKey(event) {
+  if (event.key === "Escape") closeTutorGrade();
+}
+
+function openTutorGrade() {
+  closeTutorGrade();
+  const host = el("div", { class: "homework-task__modal" });
+  const dialog = el("div", {
+    class: "homework-task__dialog",
+    role: "dialog",
+    "aria-modal": "true",
+    "aria-labelledby": "homework-grade-title",
+  });
+  const head = el("div", { class: "homework-task__dialog-head" });
+  const title = el("p", { class: "homework-task__dialog-title", id: "homework-grade-title" }, "Nota");
+  const close = el("button", { type: "button", title: "Cerrar", "aria-label": "Cerrar" });
+  close.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "close"));
+  close.addEventListener("click", closeTutorGrade);
+  head.append(title, close);
+  const form = el("form", { class: "homework-task__grade" });
+  const scoreLabel = el("label");
+  scoreLabel.append(document.createTextNode("Nota"));
+  const scoreInput = el("input", {
+    type: "number",
+    name: "score",
+    min: "0",
+    max: "100",
+    step: "1",
+    inputmode: "numeric",
+    required: "",
+    "aria-label": "Nota",
+  });
+  const known = latestAttempt(state.attempts?.[`d${planDay}:${section}`])?.score;
+  const stored = state.scores?.[`d${planDay}:${section}`];
+  const current = Number.isInteger(known) ? known : stored;
+  if (Number.isInteger(current)) scoreInput.value = String(current);
+  scoreLabel.append(scoreInput);
+  const passwordLabel = el("label");
+  passwordLabel.append(document.createTextNode("Contraseña"));
+  const passwordInput = el("input", {
+    type: "password",
+    name: "password",
+    autocomplete: "new-password",
+    required: "",
+    "aria-label": "Contraseña",
+  });
+  passwordLabel.append(passwordInput);
+  const submit = el("button", { type: "submit" }, "Guardar la nota");
+  form.append(scoreLabel, passwordLabel, submit);
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    void saveTutorGrade(scoreInput, passwordInput, submit);
+  });
+  dialog.append(head, form);
+  host.append(dialog);
+  host.addEventListener("click", (event) => {
+    if (event.target === host) closeTutorGrade();
+  });
+  document.addEventListener("keydown", onTutorGradeKey);
+  root.append(host);
+  gradeHost = host;
+  paintTime();
+  scoreInput.focus();
+}
+
+async function saveTutorGrade(scoreInput, passwordInput, submit) {
+  const rawScore = scoreInput.value.trim();
+  const score = Number(rawScore);
+  if (!/^\d{1,3}$/.test(rawScore) || !Number.isInteger(score) || score > 100) {
+    showErrorModal({ message: "La nota es un número del 0 al 100.", local: true });
+    return;
+  }
+  const password = passwordInput.value;
+  passwordInput.value = "";
+  if (!password) {
+    showErrorModal({ message: "Escribe la contraseña.", local: true });
+    return;
+  }
+  submit.disabled = true;
+  try {
+    const res = await apiSend("/eoschool/curriculum/activities/score", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        studentKey,
+        dayId: `d${planDay}`,
+        sectionId: section,
+        score,
+        key: password,
+      }),
+    });
+    if (res.status === 403) {
+      showErrorModal({ message: "La contraseña no es válida.", requestId: res.requestId });
+      return;
+    }
+    if (res.status < 200 || res.status >= 300) {
+      showErrorModal({
+        message: res.data?.message || "No se pudo guardar la nota.",
+        requestId: res.requestId,
+      });
+      return;
+    }
+    forgetScores();
+    if (state.payload) {
+      state.payload.readOnly = true;
+      state.payload.locked = true;
+    }
+    timeStopped = true;
+    timeAnchor = 0;
+    paintTime();
+    paintRail();
+    closeTutorGrade();
+    void flushTime();
+  } catch (err) {
+    showErrorModal({ message: err instanceof Error ? err.message : "No se pudo guardar la nota." });
+  } finally {
+    submit.disabled = false;
+  }
+}
+
 async function reviewTask() {
   if (!canLock() || state.reviewing || !state.payload?.sheets?.length) return;
   state.reviewing = true;
@@ -1262,7 +1392,7 @@ function paintRail() {
   ];
   if (canLock() && !off) nodes.push(railButton("Corregir", () => void setLocked(true), { icon: "lock" }));
   if (canLock() && off && !state.payload?.readOnly && !state.savedView) nodes.push(railButton("Habilitar", () => void setLocked(false), { icon: "lock_open" }));
-  if (canLock() && state.payload?.sheets?.length) {
+  if (canGrade() && state.payload?.sheets?.length) {
     nodes.push(railButton(state.reviewOn || state.savedView ? "Tarea del niño" : "Revisar", () => {
       if (state.reviewOn || state.savedView) {
         state.reviewOn = false;
@@ -1273,7 +1403,7 @@ function paintRail() {
         paintRail();
         return;
       }
-      void reviewTask();
+      openTutorGrade();
     }, { icon: state.reviewOn || state.savedView ? "draw" : "grading", disabled: state.reviewing }));
   }
   rail.replaceChildren(...nodes);
@@ -1471,7 +1601,8 @@ function sheetIsEditing() {
     && document.visibilityState === "visible"
     && !(modal && !modal.hidden)
     && !(colorModal && !colorModal.hidden)
-    && !(brushModal && !brushModal.hidden);
+    && !(brushModal && !brushModal.hidden)
+    && !gradeHost;
 }
 
 function tickTime() {

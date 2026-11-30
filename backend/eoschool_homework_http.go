@@ -267,6 +267,7 @@ func (a *App) homeworkView(r *http.Request, user *User, ownerID, studentKey stri
 		"readOnly":       frozen,
 		"elapsedSeconds": a.homeworkElapsed(r.Context(), ownerID, studentKey, planDay, section),
 		"canLock":        user != nil && user.Role == roleAdmin,
+		"canGrade":       user != nil && (user.Role == roleAdmin || user.Role == roleTutor),
 	}
 }
 
@@ -346,7 +347,15 @@ func (a *App) homeworkFrozen(ctx context.Context, ownerID, studentKey string, pl
 	if err != nil || !found {
 		return false
 	}
-	return homeworkAttemptFrozen(&doc, eoschoolCurriculumSectionKey("d"+strconv.Itoa(planDay), section))
+	key := eoschoolCurriculumSectionKey("d"+strconv.Itoa(planDay), section)
+	if homeworkAttemptFrozen(&doc, key) {
+		return true
+	}
+	if doc.ActivityScores == nil {
+		return false
+	}
+	_, scored := doc.ActivityScores[key]
+	return scored
 }
 
 func (a *App) drawingInks(ctx context.Context, ownerID, studentKey string, planDay int, section string) []EoschoolHomeworkInkSnap {
