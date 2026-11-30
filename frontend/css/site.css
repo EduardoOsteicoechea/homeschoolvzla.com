@@ -4178,24 +4178,10 @@ body[data-page="actividades-editor"] main {
   cursor: pointer;
 }
 
-.homework-task__brushes i {
-  flex: 1;
-  height: 0.125rem;
-  border-radius: var(--border-radius);
-  background: var(--color-text);
-}
-
-.homework-task__brushes button[data-brush="pluma"] i {
-  height: 0.1875rem;
-}
-
-.homework-task__brushes button[data-brush="marcador"] i {
-  height: 0.3125rem;
-}
-
-.homework-task__brushes button[data-brush="resaltador"] i {
-  height: 0.5rem;
-  opacity: 0.35;
+.homework-task__brushes .material-symbols-outlined {
+  width: var(--icon-size);
+  height: var(--icon-size);
+  font-size: var(--icon-size);
 }
 
 .homework-task__brushes button[aria-pressed="true"] {

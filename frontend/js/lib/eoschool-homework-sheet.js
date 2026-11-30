@@ -45,11 +45,199 @@ function clipStroke(points, columns = homeworkColumns()) {
 function pathFromPoints(points) {
   return points.map((point, index) => `${index === 0 ? "M" : "L"} ${point.x.toFixed(2)} ${point.y.toFixed(2)}`).join(" ");
 }
+function unitHash(n) {
+  const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+  return x - Math.floor(x);
+}
+function resamplePoints(points, step) {
+  if (!points || points.length < 2) return points ? points.map((point) => ({ x: point.x, y: point.y })) : [];
+  const gap = Math.max(step, 0.05);
+  const out = [{ x: points[0].x, y: points[0].y }];
+  let prev = points[0];
+  let remain = 0;
+  for (let i = 1; i < points.length; i += 1) {
+    const dx = points[i].x - prev.x;
+    const dy = points[i].y - prev.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist < 1e-6) continue;
+    const ux = dx / dist;
+    const uy = dy / dist;
+    let walked = gap - remain;
+    while (walked <= dist) {
+      out.push({ x: prev.x + ux * walked, y: prev.y + uy * walked });
+      walked += gap;
+    }
+    remain = dist - (walked - gap);
+    prev = points[i];
+  }
+  const last = points[points.length - 1];
+  const tail = out[out.length - 1];
+  if (Math.hypot(last.x - tail.x, last.y - tail.y) > 0.02) out.push({ x: last.x, y: last.y });
+  return out;
+}
+function normalsOf(points) {
+  return points.map((point, i) => {
+    const a = points[Math.max(0, i - 1)];
+    const b = points[Math.min(points.length - 1, i + 1)];
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const len = Math.hypot(dx, dy) || 1;
+    return { x: -dy / len, y: dx / len, theta: Math.atan2(dy, dx) };
+  });
+}
+function loadsOf(points) {
+  const raw = points.map((point, i) => {
+    const prev = points[Math.max(0, i - 1)];
+    const next = points[Math.min(points.length - 1, i + 1)];
+    const speed = Math.hypot(next.x - prev.x, next.y - prev.y);
+    return Math.max(0.22, Math.min(1, 1.15 / (0.45 + speed)));
+  });
+  return raw.map((value, i) => {
+    const a = raw[Math.max(0, i - 1)];
+    const b = raw[Math.min(raw.length - 1, i + 1)];
+    return (a + value + b) / 3;
+  });
+}
+function ribbonD(points, radii) {
+  if (points.length < 2) return "";
+  const left = [];
+  const right = [];
+  for (let i = 0; i < points.length; i += 1) {
+    const a = points[Math.max(0, i - 1)];
+    const b = points[Math.min(points.length - 1, i + 1)];
+    let dx = b.x - a.x;
+    let dy = b.y - a.y;
+    const len = Math.hypot(dx, dy) || 1;
+    dx /= len;
+    dy /= len;
+    const r = Math.max(0.04, radii[i] || 0);
+    left.push({ x: points[i].x - dy * r, y: points[i].y + dx * r });
+    right.push({ x: points[i].x + dy * r, y: points[i].y - dx * r });
+  }
+  const fmt = (point) => `${point.x.toFixed(2)} ${point.y.toFixed(2)}`;
+  let d = `M ${fmt(left[0])}`;
+  for (let i = 1; i < left.length; i += 1) d += ` L ${fmt(left[i])}`;
+  for (let i = right.length - 1; i >= 0; i -= 1) d += ` L ${fmt(right[i])}`;
+  return `${d} Z`;
+}
+function circleD(cx, cy, r) {
+  const x1 = (cx - r).toFixed(2);
+  const x2 = (cx + r).toFixed(2);
+  const y = cy.toFixed(2);
+  const rad = Math.max(r, 0.05).toFixed(2);
+  return `M ${x1} ${y} A ${rad} ${rad} 0 1 0 ${x2} ${y} A ${rad} ${rad} 0 1 0 ${x1} ${y} Z`;
+}
+function filled(d, color, opacity, stamp) {
+  return { d, fill: color, stroke: "none", width: 0, opacity, stamp };
+}
+function graphiteShapes(points, width, color) {
+  const samples = resamplePoints(points, Math.max(0.35, width * 1.4));
+  const load = loadsOf(samples);
+  const norms = normalsOf(samples);
+  return [0, 1, 2].map((strand) => {
+    const shifted = samples.map((point, i) => {
+      const wobble = (unitHash(i * 13 + strand * 97) - 0.5) * width * (1.6 - load[i]);
+      return { x: point.x + norms[i].x * wobble, y: point.y + norms[i].y * wobble };
+    });
+    const radii = load.map((value) => width * (0.28 + 0.45 * value) * (strand === 1 ? 0.7 : 1));
+    return filled(ribbonD(shifted, radii), color, 0.38, strand > 0);
+  }).filter((shape) => shape.d);
+}
+function sprayShapes(points, width, color) {
+  const radius = Math.max(1.2, width * 8);
+  const anchors = [];
+  let last = null;
+  for (const point of points) {
+    if (anchors.length >= 240) break;
+    const moved = last ? Math.hypot(point.x - last.x, point.y - last.y) : radius;
+    if (!last || moved >= radius * 0.5 || moved < 0.2) {
+      anchors.push(point);
+      if (moved >= 0.2) last = point;
+    }
+  }
+  const shapes = [];
+  let n = 0;
+  for (const point of anchors) {
+    for (let k = 0; k < 7 && shapes.length < 1600; k += 1) {
+      const ang = unitHash(n + 1) * Math.PI * 2;
+      const dist = radius * Math.sqrt(unitHash(n + 2));
+      const dot = radius * (0.045 + 0.05 * unitHash(n + 3));
+      shapes.push(filled(
+        circleD(point.x + Math.cos(ang) * dist, point.y + Math.sin(ang) * dist, dot),
+        color,
+        0.42,
+        shapes.length > 0,
+      ));
+      n += 3;
+    }
+  }
+  return shapes;
+}
+function brushRibbon(points, width, color) {
+  const size = Math.max(0.45, width * 3.5);
+  const samples = resamplePoints(points, Math.max(0.3, size * 0.25));
+  const load = loadsOf(samples);
+  const norms = normalsOf(samples);
+  const total = Math.max(1, samples.length - 1);
+  return [-1, 0, 1].map((strand) => {
+    const shifted = samples.map((point, i) => ({
+      x: point.x + norms[i].x * strand * size * 0.22,
+      y: point.y + norms[i].y * strand * size * 0.22,
+    }));
+    const radii = load.map((value, i) => {
+      const t = i / total;
+      const taper = Math.min(1, t / 0.12, (1 - t) / 0.18);
+      return size * (0.25 + 0.75 * value) * taper * (strand === 0 ? 1 : 0.45);
+    });
+    return filled(ribbonD(shifted, radii), color, strand === 0 ? 0.8 : 0.35, strand !== 0);
+  }).filter((shape) => shape.d);
+}
+function penRibbon(points, width, color) {
+  const nib = (40 * Math.PI) / 180;
+  const samples = resamplePoints(points, Math.max(0.25, width));
+  const norms = normalsOf(samples);
+  const long = Math.max(0.45, width * 3.4);
+  const short = Math.max(0.12, width * 0.4);
+  const radii = norms.map((norm) => long * Math.abs(Math.sin(norm.theta - nib)) + short * Math.abs(Math.cos(norm.theta - nib)));
+  if (radii.length) {
+    radii[0] *= 0.35;
+    radii[radii.length - 1] *= 0.35;
+  }
+  const d = ribbonD(samples, radii);
+  return d ? [filled(d, color, 1, false)] : [];
+}
+function brushShapes(path) {
+  const points = path.points && path.points.length >= 2 ? path.points : pointsFromPath(path.d || "");
+  if (points.length < 2) return [];
+  const width = Number(path.width) > 0 ? Number(path.width) : INK_WIDTH;
+  const color = strokeColor(path.color);
+  if (path.brush === "grafito") return graphiteShapes(points, width, color);
+  if (path.brush === "aspersor") return sprayShapes(points, width, color);
+  if (path.brush === "pincel") return brushRibbon(points, width, color);
+  if (path.brush === "pluma") return penRibbon(points, width, color);
+  return [{
+    d: path.d || pathFromPoints(points),
+    fill: "none",
+    stroke: color,
+    width,
+    opacity: strokeOpacity(path.opacity),
+    stamp: false,
+  }];
+}
+function spineAttr(points) {
+  return (points || []).map((point) => `${point.x.toFixed(2)},${point.y.toFixed(2)}`).join(" ");
+}
+function shapeMarkup(shape, path) {
+  const mark = shape.stamp
+    ? ` data-stamp="1"`
+    : ` data-brush="${path.brush || ""}" data-width="${path.width}" data-spine="${spineAttr(path.points)}"`;
+  const fillOpacity = shape.fill === "none" ? 1 : shape.opacity;
+  const strokeOpacityValue = shape.stroke === "none" ? 1 : shape.opacity;
+  return `<path d="${shape.d}" fill="${shape.fill}" fill-opacity="${fillOpacity}" stroke="${shape.stroke}" stroke-opacity="${strokeOpacityValue}" stroke-width="${shape.width || 0}" stroke-linecap="round" stroke-linejoin="round"${mark}/>`;
+}
 function inkSvgFromLayers(layers) {
   const groups = HOMEWORK_LAYER_IDS.map((id) => {
-    const body = layers[id].map(
-      (path) => `<path d="${path.d}" fill="none" stroke="${strokeColor(path.color)}" stroke-opacity="${strokeOpacity(path.opacity)}" stroke-width="${path.width}" stroke-linecap="round" stroke-linejoin="round"/>`
-    ).join("");
+    const body = layers[id].flatMap((path) => brushShapes(path).map((shape) => shapeMarkup(shape, path))).join("");
     return `<g data-layer="${id}">${body}</g>`;
   }).join("");
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${HOMEWORK_PAGE_W} ${HOMEWORK_PAGE_H}">${groups}</svg>`;
@@ -82,20 +270,42 @@ function layersFromInk(svg) {
   }
   return layers;
 }
+function spineFromAttr(raw) {
+  if (!raw) return [];
+  const out = [];
+  for (const pair of raw.split(" ")) {
+    const [xs, ys] = pair.split(",");
+    const x = Number(xs);
+    const y = Number(ys);
+    if (Number.isFinite(x) && Number.isFinite(y)) out.push({ x, y });
+  }
+  return out;
+}
 function pathsFromInk(svg) {
   const out = [];
   const re = /<path\b([^>]*)\/?>/gi;
   let match;
   while (match = re.exec(svg)) {
     const attrs = match[1] ?? "";
+    if (/data-stamp="1"/.test(attrs)) continue;
+    const brush = /data-brush="(grafito|aspersor|pincel|pluma)"/.exec(attrs)?.[1] || "";
+    const spine = spineFromAttr(/data-spine="([^"]+)"/.exec(attrs)?.[1]);
+    const marked = Number(/data-width="([^"]+)"/.exec(attrs)?.[1]);
+    const stroked = Number(/(?:\sstroke-width|^stroke-width)="([^"]+)"/.exec(` ${attrs}`)?.[1]);
+    const width = Number.isFinite(marked) && marked > 0 ? marked : (Number.isFinite(stroked) ? stroked : INK_WIDTH);
+    const strokeValue = /(?:\sstroke|^stroke)="([^"]+)"/.exec(` ${attrs}`)?.[1];
+    const fillValue = /(?:\sfill|^fill)="([^"]+)"/.exec(` ${attrs}`)?.[1];
+    const color = strokeColor(strokeValue && strokeValue !== "none" ? strokeValue : fillValue);
+    const opacity = strokeOpacity(/(?:\sstroke-opacity|^stroke-opacity)="([^"]+)"/.exec(` ${attrs}`)?.[1]);
+    if (brush && spine.length >= 2) {
+      out.push({ d: pathFromPoints(spine), width, color, opacity, brush, points: spine });
+      continue;
+    }
     const d = /(?:\sd|^d)="([^"]+)"/.exec(` ${attrs}`)?.[1] ?? "";
     if (!/^[ML0-9\s.,-]+$/.test(d)) continue;
-    const width = Number(/(?:\sstroke-width|^stroke-width)="([^"]+)"/.exec(` ${attrs}`)?.[1] ?? INK_WIDTH);
-    const color = strokeColor(/(?:\sstroke|^stroke)="([^"]+)"/.exec(` ${attrs}`)?.[1]);
-    const opacity = strokeOpacity(/(?:\sstroke-opacity|^stroke-opacity)="([^"]+)"/.exec(` ${attrs}`)?.[1]);
     const points = pointsFromPath(d);
     if (points.length < 2) continue;
-    out.push({ d, width: Number.isFinite(width) ? width : INK_WIDTH, color, opacity, points });
+    out.push({ d, width, color, opacity, points });
   }
   return out;
 }
@@ -396,6 +606,7 @@ export {
   inkSvgFromLayers,
   printSvgDocument,
   layersFromInk,
+  brushShapes,
   pathFromPoints,
   pathsFromInk,
   showCurriculumHomework

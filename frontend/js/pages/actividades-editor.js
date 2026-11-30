@@ -6,6 +6,7 @@ import {
   HOMEWORK_LAYER_IDS,
   HOMEWORK_PAGE_H,
   HOMEWORK_PAGE_W,
+  brushShapes,
   clipStroke,
   emptyHomeworkLayers,
   homeworkInkAllowed,
@@ -18,10 +19,10 @@ import {
 const STROKE_WIDTHS = [0.225, 0.45, 0.7, 1.1];
 const INK_COLOR = "#aaa";
 const BRUSHES = [
-  ["lapiz", "Lápiz", 0, 1],
-  ["pluma", "Pluma", 1, 1],
-  ["marcador", "Marcador", 3, 1],
-  ["resaltador", "Resaltador", 3, 0.35],
+  ["grafito", "Grafito", "edit"],
+  ["aspersor", "Aspersor", "blur_on"],
+  ["pincel", "Pincel", "brush"],
+  ["pluma", "Pluma", "ink_pen"],
 ];
 function hsvToRgb(h, s, v) {
   const c = v * s;
@@ -103,7 +104,7 @@ function clasesRoute() {
 }
 
 const opened = clasesRoute();
-const studentKey = opened.student || routeStudentKey();
+let studentKey = opened.student || routeStudentKey();
 let nivel = opened.nivel;
 let planDay = opened.day;
 let section = opened.section;
@@ -129,7 +130,7 @@ const state = {
   inkS: 0,
   inkV: 170 / 255,
   inkOpacity: 1,
-  brush: "lapiz",
+  brush: "grafito",
   userZoom: 1,
   panX: 0,
   panY: 0,
@@ -320,20 +321,23 @@ function paintBackground() {
 
 function paintInk() {
   const paths = HOMEWORK_LAYER_IDS.flatMap((id) => state.layers[id]);
-  if (state.draft) paths.push(state.draft);
-  ink.replaceChildren(
-    ...paths.map((path) => {
+  if (state.draft && state.tool === "draw") paths.push(state.draft);
+  const nodes = [];
+  for (const path of paths) {
+    for (const shape of brushShapes(path)) {
       const node = document.createElementNS(SVG_NS, "path");
-      node.setAttribute("d", path.d);
-      node.setAttribute("fill", "none");
-      node.setAttribute("stroke", path.color || "#111111");
-      node.setAttribute("stroke-opacity", String(path.opacity ?? 1));
-      node.setAttribute("stroke-width", String(path.width));
+      node.setAttribute("d", shape.d);
+      node.setAttribute("fill", shape.fill);
+      node.setAttribute("stroke", shape.stroke);
+      node.setAttribute("fill-opacity", String(shape.fill === "none" ? 1 : shape.opacity));
+      node.setAttribute("stroke-opacity", String(shape.stroke === "none" ? 1 : shape.opacity));
+      node.setAttribute("stroke-width", String(shape.width || 0));
       node.setAttribute("stroke-linecap", "round");
       node.setAttribute("stroke-linejoin", "round");
-      return node;
-    }),
-  );
+      nodes.push(node);
+    }
+  }
+  ink.replaceChildren(...nodes);
 }
 
 function railButton(title, onClick, opts = {}) {
@@ -502,9 +506,14 @@ function pickSwatch(color) {
   paintRail();
 }
 
+function brushMeta(id) {
+  return BRUSHES.find((item) => item[0] === id) || BRUSHES[0];
+}
+
 function brushButton() {
-  return railButton("Pincel", openBrushModal, {
-    icon: "brush",
+  const [, label, icon] = brushMeta(state.brush);
+  return railButton(label, openBrushModal, {
+    icon,
     pressed: brushModal ? !brushModal.hidden : false,
     disabled: locked(),
   });
@@ -527,10 +536,9 @@ function closeBrushModal() {
   paintRail();
 }
 
-function pickBrush(id, at, opacity) {
+function pickBrush(id) {
   state.brush = id;
-  state.strokeAt = at;
-  state.inkOpacity = opacity;
+  state.inkOpacity = 1;
   state.tool = "draw";
   closeBrushModal();
 }
@@ -566,7 +574,7 @@ function paintRail() {
   if (!rail) return;
   const off = locked();
   const nodes = [
-    railButton("Clases", openLevels, { icon: "calendar_view_week", pressed: modal ? !modal.hidden : false }),
+    railButton("Clases", () => void openStudents(), { icon: "calendar_view_week", pressed: modal ? !modal.hidden : false }),
     ...(state.payload?.sheets || []).map((item) =>
       railButton(`Hoja ${item.index}`, () => showSheet(item.index), { mark: `H${item.index}`, pressed: state.sheetIndex === item.index }),
     ),
@@ -673,16 +681,35 @@ function writingTool() {
   return state.tool === "draw" || state.tool === "erase";
 }
 
+let sprayTimer = 0;
+
+function stopSpray() {
+  if (!sprayTimer) return;
+  window.clearInterval(sprayTimer);
+  sprayTimer = 0;
+}
+
 function onPointerDown(event) {
   if (locked() || !writingTool() || state.fingers.size > 1) return;
   const point = mmFromEvent(event);
   if (!point || !homeworkInkAllowed(point.x, point.y)) return;
   ink.setPointerCapture(event.pointerId);
+  stopSpray();
+  if (state.tool === "draw" && state.brush === "aspersor") {
+    sprayTimer = window.setInterval(() => {
+      const current = state.draft;
+      if (!current || current.points.length > 280) return;
+      const last = current.points[current.points.length - 1];
+      current.points.push({ x: last.x, y: last.y });
+      paintInk();
+    }, 80);
+  }
   state.draft = {
     d: "",
     width: STROKE_WIDTHS[state.strokeAt] ?? STROKE_WIDTHS[0],
     color: state.inkColor,
     opacity: state.inkOpacity,
+    brush: state.brush,
     points: [point],
   };
   paintInk();
@@ -703,6 +730,7 @@ function onPointerMove(event) {
 }
 
 function onPointerUp() {
+  stopSpray();
   const current = state.draft;
   state.draft = null;
   if (!current || locked() || !writingTool()) {
@@ -728,6 +756,7 @@ function onPointerUp() {
       width: current.width,
       color: current.color || state.inkColor,
       opacity: current.opacity ?? 1,
+      brush: current.brush || state.brush,
       points: run,
     });
   }
@@ -802,12 +831,69 @@ function setBack(label, hidden) {
   }
 }
 
+async function openStudents() {
+  modalStep = "students";
+  state.modalWeek = 0;
+  modal.hidden = false;
+  modalTitle.textContent = "Estudiante";
+  setBack("", true);
+  modalBody.className = "homework-task__levels";
+  modalBody.replaceChildren(el("p", { class: "homework-task__empty" }, "Cargando"));
+  paintRail();
+  const res = await apiSend("/eoschool/curriculum/students");
+  if (modalStep !== "students") return;
+  if (res.status < 200 || res.status >= 300) {
+    showErrorModal({ message: res.data?.message || "No se pudieron cargar los estudiantes.", requestId: res.requestId });
+    modalBody.replaceChildren(el("p", { class: "homework-task__empty" }, "Sin estudiantes"));
+    return;
+  }
+  const rows = res.data.students || [];
+  if (!rows.length) {
+    modalBody.replaceChildren(el("p", { class: "homework-task__empty" }, "Sin estudiantes"));
+    return;
+  }
+  modalBody.replaceChildren(
+    ...rows.map((student) => {
+      const key = student.studentKey;
+      const button = el("button", {
+        type: "button",
+        "aria-pressed": String(key === studentKey),
+      }, student.displayName || key);
+      button.addEventListener("click", () => chooseStudent(key));
+      return button;
+    }),
+  );
+}
+
+function chooseStudent(key) {
+  if (key !== studentKey) {
+    studentKey = key;
+    sheetCache.clear();
+    sheetLoads.clear();
+    state.days = [];
+    state.scores = null;
+    state.themes = new Map();
+    state.payload = null;
+    state.undo = [];
+    state.layers = emptyHomeworkLayers();
+    state.draft = null;
+    section = "";
+    planDay = 0;
+    nivel = "";
+    viewTicket += 1;
+    paintBackground();
+    paintInk();
+  }
+  history.replaceState(null, "", clasesPath(studentKey));
+  openLevels();
+}
+
 function openLevels() {
   modalStep = "levels";
   state.modalWeek = 0;
   modal.hidden = false;
   modalTitle.textContent = "Nivel";
-  setBack("", true);
+  setBack("Estudiante", false);
   modalBody.className = "homework-task__levels";
   modalBody.replaceChildren(
     ...LEVELS.map(([slug, label]) => {
@@ -1051,7 +1137,8 @@ function buildModal() {
   modalBack.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "arrow_back"));
   modalBack.addEventListener("click", () => {
     if (modalStep === "days") openWeeks();
-    else openLevels();
+    else if (modalStep === "weeks") openLevels();
+    else void openStudents();
   });
   modalTitle = el("p", { class: "homework-task__dialog-title", id: "homework-week-title" }, "Semanas");
   const close = el("button", { type: "button", title: "Cerrar", "aria-label": "Cerrar" });
@@ -1140,16 +1227,19 @@ function buildBrushModal() {
     "aria-labelledby": "homework-brush-title",
   });
   const head = el("div", { class: "homework-task__dialog-head" });
-  const title = el("p", { class: "homework-task__dialog-title", id: "homework-brush-title" }, "Pincel");
+  const title = el("p", { class: "homework-task__dialog-title", id: "homework-brush-title" }, "Pluma");
   const close = el("button", { type: "button", title: "Cerrar", "aria-label": "Cerrar" });
   close.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "close"));
   close.addEventListener("click", closeBrushModal);
   head.append(title, close);
   const list = el("div", { class: "homework-task__brushes" });
-  for (const [id, label, at, opacity] of BRUSHES) {
+  for (const [id, label, icon] of BRUSHES) {
     const button = el("button", { type: "button", "data-brush": id, "aria-label": label });
-    button.append(el("span", {}, label), el("i"));
-    button.addEventListener("click", () => pickBrush(id, at, opacity));
+    button.append(
+      el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, icon),
+      el("span", {}, label),
+    );
+    button.addEventListener("click", () => pickBrush(id));
     list.append(button);
   }
   dialog.append(head, list);
@@ -1189,7 +1279,9 @@ if (root instanceof HTMLElement && (await shellReady)) {
     if (day > 0 && rawSection) tail.push(String(Math.ceil(day / 5)), String(day), rawSection);
     location.replace(studentKey ? clasesPath(studentKey, tail) : "/app/clases");
   } else if (!studentKey) {
-    setStatus("Elige un estudiante.");
+    build();
+    paintRail();
+    await openStudents();
   } else if (Number.isFinite(planDay) && planDay > 0 && section && nivel) {
     build();
     paintRail();
@@ -1200,6 +1292,6 @@ if (root instanceof HTMLElement && (await shellReady)) {
     paintRail();
     if (nivel && opened.week >= 1 && opened.week <= WEEK_COUNT) await showWeek(opened.week);
     else if (nivel) openWeeks();
-    else openLevels();
+    else await openStudents();
   }
 }
