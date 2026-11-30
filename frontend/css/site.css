@@ -4443,6 +4443,15 @@ body[data-page="actividades-editor"] main {
   gap: var(--rail-gap);
 }
 
+.homework-task__transcript {
+  margin: 0;
+  max-height: 20rem;
+  overflow: auto;
+  white-space: pre-wrap;
+  font-family: var(--font-family);
+  font-size: var(--font-size-sm);
+}
+
 .homework-task__dialog-title {
   flex: 1;
   margin: 0;

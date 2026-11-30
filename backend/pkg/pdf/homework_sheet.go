@@ -254,6 +254,26 @@ func HomeworkSectionSVGs(planDay int, section string) ([]string, bool) {
 	return pages, true
 }
 
+// HomeworkReviewSVGs reprints the sheet with correct answers filled in.
+// Wrong answers stay on a blank rule, with the narration on the line above.
+func HomeworkReviewSVGs(planDay int, section string, fills []ClassRetryAnswer) ([]string, bool) {
+	text, ok := ReviewSheetText(planDay, section)
+	if !ok {
+		return nil, false
+	}
+	text, used := applyClassRetryLines(text, fills)
+	text = AppendUnmatchedRetry(text, fills, used)
+	head := homeworkHeadFor(planDay, section)
+	pages, err := renderHomeworkSVG(text, head)
+	if err != nil || len(pages) == 0 {
+		return nil, false
+	}
+	if section == "mat" && strings.TrimSpace(homeworkSources(planDay)[section]) != "" {
+		pages = append(pages, renderMathPracticeSVG(planDay, head, len(pages)+1))
+	}
+	return pages, true
+}
+
 func renderMathPracticeSVG(planDay int, head homeworkHead, page int) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %.2f %.2f">`, HomeworkPageWidthMm, HomeworkPageHeightMm)

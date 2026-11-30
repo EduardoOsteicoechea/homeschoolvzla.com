@@ -69,12 +69,13 @@ func init() {
 	}
 }
 
-// ClassRetryAnswer is one graded written line. Correct answers are printed
-// on the blank. Incorrect answers are not.
+// ClassRetryAnswer is one graded written line. A correct answer is printed
+// on the blank. A wrong answer stays blank, with Narration on the line above.
 type ClassRetryAnswer struct {
-	Prompt  string
-	Answer  string
-	Correct bool
+	Prompt    string
+	Answer    string
+	Correct   bool
+	Narration string
 }
 
 type classSheetSource struct {
@@ -113,25 +114,122 @@ func ClassRetrySectionIDs(planDay int) []string {
 }
 
 // ApplyClassRetryLines returns the class text with correct answers written
-// on their blank lines. Wrong and unmatched questions keep the underscore line.
+// on their blank lines. A wrong answer keeps the underscore line and gains a
+// short narration on the line above. Each fill is used once.
 func ApplyClassRetryLines(src string, fills []ClassRetryAnswer) string {
+	text, _ := applyClassRetryLines(src, fills)
+	return text
+}
+
+func applyClassRetryLines(src string, fills []ClassRetryAnswer) (string, []bool) {
+	lines := strings.Split(strings.ReplaceAll(src, "\r\n", "\n"), "\n")
+	used := make([]bool, len(fills))
+	out := make([]string, 0, len(lines)+len(fills))
+	prev := ""
+	for _, line := range lines {
+		trim := strings.TrimSpace(line)
+		if trim == "" || strings.HasPrefix(trim, "@@") || strings.HasPrefix(trim, "## ") {
+			out = append(out, line)
+			continue
+		}
+		if isUnderscoreLine(trim) {
+			fill, idx, ok := matchRetryFill(prev, fills, used)
+			if ok {
+				used[idx] = true
+				if fill.Correct {
+					if words := childRetryAnswer(fill.Answer); words != "" {
+						out = append(out, words)
+						prev = ""
+						continue
+					}
+				} else if note := retryNarration(fill.Narration); note != "" {
+					out = append(out, note)
+				}
+			}
+			out = append(out, line)
+			prev = ""
+			continue
+		}
+		out = append(out, line)
+		prev = trim
+	}
+	return strings.Join(out, "\n"), used
+}
+
+// SheetQuestions is the printed line immediately above each writing rule.
+func SheetQuestions(src string) []string {
 	lines := strings.Split(strings.ReplaceAll(src, "\r\n", "\n"), "\n")
 	prev := ""
-	for i, line := range lines {
+	out := make([]string, 0)
+	for _, line := range lines {
 		trim := strings.TrimSpace(line)
 		if trim == "" || strings.HasPrefix(trim, "@@") || strings.HasPrefix(trim, "## ") {
 			continue
 		}
 		if isUnderscoreLine(trim) {
-			if words := retryWords(prev, fills); words != "" {
-				lines[i] = words
+			if prev != "" {
+				out = append(out, prev)
 			}
 			prev = ""
 			continue
 		}
 		prev = trim
 	}
-	return strings.Join(lines, "\n")
+	return out
+}
+
+// AppendUnmatchedRetry adds one extra page for answers that had no writing rule.
+// Correct lines are printed. Wrong lines stay blank under their narration.
+func AppendUnmatchedRetry(src string, fills []ClassRetryAnswer, used []bool) string {
+	var correct, wrong []ClassRetryAnswer
+	for i, fill := range fills {
+		if i < len(used) && used[i] {
+			continue
+		}
+		if fill.Correct && strings.TrimSpace(fill.Answer) != "" {
+			correct = append(correct, fill)
+			continue
+		}
+		if !fill.Correct && retryNarration(fill.Narration) != "" {
+			wrong = append(wrong, fill)
+		}
+	}
+	if len(correct) == 0 && len(wrong) == 0 {
+		return src
+	}
+	var b strings.Builder
+	b.WriteString(strings.TrimRight(src, "\n"))
+	b.WriteString("\n\n@@HOJA\n@@TITULO Para volver a hacer\n@@SUB Lo que escribiste, y lo que quedó en blanco.\n\n")
+	if len(correct) > 0 {
+		b.WriteString("## Lo que escribiste bien\n")
+		for _, fill := range correct {
+			if prompt := strings.TrimSpace(fill.Prompt); prompt != "" {
+				b.WriteString(prompt)
+				b.WriteString("\n")
+			}
+			b.WriteString(childRetryAnswer(fill.Answer))
+			b.WriteString("\n\n")
+		}
+	}
+	if len(wrong) > 0 {
+		b.WriteString("## Esto quedó en blanco\n")
+		for _, fill := range wrong {
+			b.WriteString(retryNarration(fill.Narration))
+			b.WriteString("\n____________________________________\n\n")
+		}
+	}
+	return b.String()
+}
+
+func retryNarration(s string) string {
+	s = strings.TrimSpace(s)
+	s = strings.ReplaceAll(s, "_", "")
+	s = strings.Join(strings.Fields(s), " ")
+	runes := []rune(s)
+	if len(runes) > 160 {
+		s = strings.TrimSpace(string(runes[:160]))
+	}
+	return s
 }
 
 func isUnderscoreLine(s string) bool {
@@ -146,20 +244,15 @@ func isUnderscoreLine(s string) bool {
 	return true
 }
 
-func retryWords(question string, fills []ClassRetryAnswer) string {
-	fill, ok := matchRetryFill(question, fills)
-	if !ok || !fill.Correct {
-		return ""
-	}
-	return childRetryAnswer(fill.Answer)
-}
-
-func matchRetryFill(question string, fills []ClassRetryAnswer) (ClassRetryAnswer, bool) {
+func matchRetryFill(question string, fills []ClassRetryAnswer, used []bool) (ClassRetryAnswer, int, bool) {
 	q := normRetryText(question)
-	var best ClassRetryAnswer
+	best := ClassRetryAnswer{}
 	bestLen := 0
-	found := false
-	for _, fill := range fills {
+	bestAt := -1
+	for i, fill := range fills {
+		if i < len(used) && used[i] {
+			continue
+		}
 		p := normRetryText(fill.Prompt)
 		if len([]rune(p)) < 8 {
 			continue
@@ -168,11 +261,14 @@ func matchRetryFill(question string, fills []ClassRetryAnswer) (ClassRetryAnswer
 			if n := len([]rune(p)); n > bestLen {
 				best = fill
 				bestLen = n
-				found = true
+				bestAt = i
 			}
 		}
 	}
-	return best, found
+	if bestAt < 0 {
+		return ClassRetryAnswer{}, 0, false
+	}
+	return best, bestAt, true
 }
 
 var retryNumberPrefix = regexp.MustCompile(`^\d+\.\s*`)
@@ -222,7 +318,9 @@ func BuildClassRetryPDF(planDay int, answers map[string][]ClassRetryAnswer) ([]b
 	for _, src := range sources {
 		text := src.text
 		if answers != nil {
-			text = ApplyClassRetryLines(text, answers[src.section])
+			var used []bool
+			text, used = applyClassRetryLines(text, answers[src.section])
+			text = AppendUnmatchedRetry(text, answers[src.section], used)
 		}
 		rendered, err := renderClassSheet(text)
 		if err != nil {
@@ -232,6 +330,39 @@ func BuildClassRetryPDF(planDay int, answers map[string][]ClassRetryAnswer) ([]b
 	}
 	if len(pages) == 0 {
 		return nil, fmt.Errorf("empty class sheet")
+	}
+	return assembleClassSheetPDF(pages), nil
+}
+
+// ReviewSheetText is the printed sheet for a day and subject.
+func ReviewSheetText(planDay int, section string) (string, bool) {
+	if src := homeworkSources(planDay); len(src) > 0 {
+		text := strings.TrimSpace(src[section])
+		return text, text != ""
+	}
+	for _, item := range classSources(planDay) {
+		if item.section == section {
+			text := strings.TrimSpace(item.text)
+			return text, text != ""
+		}
+	}
+	return "", false
+}
+
+// BuildFilledSheetPDF reprints one subject with the child's graded lines.
+func BuildFilledSheetPDF(planDay int, section string, fills []ClassRetryAnswer) ([]byte, error) {
+	text, ok := ReviewSheetText(planDay, section)
+	if !ok {
+		return nil, fmt.Errorf("no sheet")
+	}
+	text, used := applyClassRetryLines(text, fills)
+	text = AppendUnmatchedRetry(text, fills, used)
+	pages, err := renderClassSheet(text)
+	if err != nil {
+		return nil, err
+	}
+	if len(pages) == 0 {
+		return nil, fmt.Errorf("empty sheet")
 	}
 	return assembleClassSheetPDF(pages), nil
 }

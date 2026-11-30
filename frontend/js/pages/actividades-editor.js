@@ -240,6 +240,9 @@ const state = {
   draft: null,
   saveTimer: 0,
   inkReady: false,
+  reviewing: false,
+  reviewOn: false,
+  reviewSheets: null,
 };
 
 function cloneLayers(layers) {
@@ -265,7 +268,7 @@ const locked = () => Boolean(state.payload?.locked);
 const canLock = () => Boolean(state.payload?.canLock);
 
 function sheet() {
-  const sheets = state.payload?.sheets || [];
+  const sheets = state.reviewOn && state.reviewSheets?.length ? state.reviewSheets : state.payload?.sheets || [];
   return sheets.find((item) => item.index === state.sheetIndex) || sheets[0];
 }
 
@@ -451,6 +454,10 @@ function paintBackground() {
 }
 
 function paintInk() {
+  if (state.reviewOn) {
+    ink.replaceChildren();
+    return;
+  }
   const paths = HOMEWORK_LAYER_IDS.flatMap((id) => state.layers[id]);
   if (state.draft && state.tool === "draw") paths.push(state.draft);
   const nodes = [];
@@ -680,8 +687,132 @@ function pickBrush(id) {
   closeBrushModal();
 }
 
+function inkForSheet(index) {
+  if (index === state.sheetIndex && state.inkReady) return inkSvgFromLayers(state.layers);
+  const saved = (state.payload?.inks || []).find((item) => item.index === index);
+  const serverSvg = saved?.svg || "";
+  const localSvg = readLocalInk(planDay, section, index);
+  return pathCount(localSvg) > pathCount(serverSvg) ? localSvg : serverSvg;
+}
+
+function composedSheetSvg(backgroundSvg, inkSvg) {
+  const html = printSvgDocument(backgroundSvg, inkSvg);
+  const match = html.match(/<svg[\s\S]*<\/svg>/i);
+  return match ? match[0] : backgroundSvg;
+}
+
+function rasterSvg(svg) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }));
+    img.onload = () => {
+      const width = 1200;
+      const height = Math.round((width * HOMEWORK_PAGE_H) / HOMEWORK_PAGE_W);
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) {
+        URL.revokeObjectURL(url);
+        reject(new Error("imagen"));
+        return;
+      }
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, width, height);
+      ctx.drawImage(img, 0, 0, width, height);
+      URL.revokeObjectURL(url);
+      canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("imagen"))), "image/png");
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error("imagen"));
+    };
+    img.src = url;
+  });
+}
+
+function openReviewDialog(transcript, pdfBase64, filename) {
+  const host = el("div", { class: "homework-task__modal" });
+  const dialog = el("div", {
+    class: "homework-task__dialog",
+    role: "dialog",
+    "aria-modal": "true",
+    "aria-labelledby": "homework-review-title",
+  });
+  const head = el("div", { class: "homework-task__dialog-head" });
+  const title = el("p", { class: "homework-task__dialog-title", id: "homework-review-title" }, "Lo que escribió");
+  const close = el("button", { type: "button", title: "Cerrar", "aria-label": "Cerrar" });
+  close.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "close"));
+  const closeHost = () => host.remove();
+  close.addEventListener("click", closeHost);
+  head.append(title, close);
+  const body = el("pre", { class: "homework-task__transcript" }, transcript || "");
+  const download = el("button", { type: "button", class: "button" }, "Descargar la hoja");
+  download.addEventListener("click", () => {
+    const raw = atob(pdfBase64 || "");
+    const bytes = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+    const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename || "repaso.pdf";
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+  dialog.append(head, body, download);
+  host.append(dialog);
+  host.addEventListener("click", (event) => {
+    if (event.target === host) closeHost();
+  });
+  root.append(host);
+  close.focus();
+}
+
+async function reviewTask() {
+  if (!canLock() || state.reviewing || !state.payload?.sheets?.length) return;
+  state.reviewing = true;
+  paintRail();
+  try {
+    const fd = new FormData();
+    fd.append("studentKey", studentKey);
+    fd.append("planDay", String(planDay));
+    fd.append("section", section);
+    for (const item of state.payload.sheets) {
+      const svg = composedSheetSvg(item.backgroundSvg || "", inkForSheet(item.index));
+      const blob = await rasterSvg(svg);
+      fd.append("images", blob, `hoja-${item.index}.png`);
+    }
+    const res = await apiSend(
+      "/eoschool/curriculum/homework/review",
+      { method: "POST", body: fd },
+      { timeoutMs: 120000 },
+    );
+    if (res.status < 200 || res.status >= 300) {
+      showErrorModal({
+        message: res.data?.message || "No se pudo revisar la tarea.",
+        requestId: res.requestId,
+      });
+      return;
+    }
+    state.reviewSheets = (res.data.sheets || []).map((item) => ({
+      index: item.index,
+      backgroundSvg: item.backgroundSvg,
+    }));
+    state.reviewOn = state.reviewSheets.length > 0;
+    paintBackground();
+    paintInk();
+    openReviewDialog(res.data.transcript, res.data.pdf_base64, res.data.filename);
+  } catch (err) {
+    showErrorModal({ message: err instanceof Error ? err.message : "No se pudo revisar la tarea." });
+  } finally {
+    state.reviewing = false;
+    paintRail();
+  }
+}
+
 function printSheet() {
-  const html = printSvgDocument(sheet()?.backgroundSvg || "", inkSvgFromLayers(state.layers));
+  const inkSvg = state.reviewOn ? "" : inkSvgFromLayers(state.layers);
+  const html = printSvgDocument(sheet()?.backgroundSvg || "", inkSvg);
   const frame = window.open("", "tarea-print");
   if (!frame) {
     showErrorModal({ message: "El navegador bloqueó la ventana de impresión." });
@@ -757,6 +888,19 @@ function paintRail() {
   ];
   if (canLock() && !off) nodes.push(railButton("Corregir", () => void setLocked(true), { icon: "lock" }));
   if (canLock() && off) nodes.push(railButton("Habilitar", () => void setLocked(false), { icon: "lock_open" }));
+  if (canLock() && state.payload?.sheets?.length) {
+    nodes.push(railButton(state.reviewOn ? "Tarea del niño" : "Revisar", () => {
+      if (state.reviewOn) {
+        state.reviewOn = false;
+        state.reviewSheets = null;
+        paintBackground();
+        paintInk();
+        paintRail();
+        return;
+      }
+      void reviewTask();
+    }, { icon: state.reviewOn ? "draw" : "grading", disabled: state.reviewing }));
+  }
   rail.replaceChildren(...nodes);
 }
 
@@ -1424,6 +1568,8 @@ function prefetchDay(day, except) {
 }
 
 async function showSection(sectionId, sheetIndex) {
+  state.reviewOn = false;
+  state.reviewSheets = null;
   state.inkReady = false;
   const ticket = ++viewTicket;
   const result = await fetchHomework(planDay, sectionId);

@@ -36,8 +36,12 @@ func (a *App) postEoschoolClassRetryPDFHandler(w http.ResponseWriter, r *http.Re
 		return
 	}
 	studentKey := normalizeEoschoolCurriculumStudentKey(body.StudentKey)
-	_, ownerID, ok := a.requireEoschoolCurriculumOwner(w, r, studentKey)
+	user, ownerID, ok := a.requireEoschoolCurriculumOwner(w, r, studentKey)
 	if !ok {
+		return
+	}
+	if user.Role != roleAdmin {
+		a.writeSafeError(w, r, http.StatusForbidden, "forbidden")
 		return
 	}
 	doc, err := a.eoschoolCurriculum.GetOrCreate(r.Context(), ownerID, studentKey)
@@ -90,9 +94,10 @@ func eoschoolClassRetryAnswers(doc EoschoolCurriculumProgressDoc, planDay int) m
 				continue
 			}
 			out[sectionID] = append(out[sectionID], pdf.ClassRetryAnswer{
-				Prompt:  item.Prompt,
-				Answer:  item.Answer,
-				Correct: *item.Correct,
+				Prompt:    item.Prompt,
+				Answer:    item.Answer,
+				Correct:   *item.Correct,
+				Narration: item.Note,
 			})
 		}
 	}
