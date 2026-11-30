@@ -70,17 +70,143 @@ button, input, select, textarea {
   cursor: pointer;
 }
 
-.site-header {
+.site-header { display: none; }
+
+.site-rail {
+  position: fixed;
+  z-index: 20;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--rail-gap);
+  width: calc(var(--button-size) + var(--rail-gap));
+  padding: var(--rail-gap) 0;
+  overflow: hidden;
+  border-right: var(--border-width) solid var(--color-border);
+  background: var(--color-bg);
+}
+
+.site-rail [data-site-rail-tools] {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--rail-gap);
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.site-rail button {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--button-size);
+  height: var(--button-size);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font-size: var(--font-size-xs);
+  cursor: pointer;
+}
+
+.site-rail .material-symbols-outlined {
+  font-size: var(--icon-size);
+  line-height: 1;
+}
+
+.site-rail button[aria-pressed="true"] {
+  background: var(--color-text);
+  color: var(--color-bg);
+}
+
+.site-rail button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.site-menu {
+  position: fixed;
+  z-index: var(--z-modal);
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--color-bg) 72%, transparent);
+}
+
+.site-menu__dialog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rail-gap);
+  width: var(--modal-width);
+  max-height: calc(100% - 2rem);
+  overflow: auto;
+  padding: var(--space-padding);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--border-radius);
+  background: var(--color-surface);
+}
+
+.site-menu__head {
   display: flex;
   align-items: center;
   gap: var(--rail-gap);
-  padding: var(--rail-gap) var(--main-inline);
-  min-height: var(--mobile-header-height);
+}
+
+.site-menu__title {
+  flex: 1;
+  margin: 0;
+  font-size: var(--font-size-md);
+}
+
+.site-menu__head button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--button-size);
+  height: var(--button-size);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.site-menu__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rail-gap);
+}
+
+.site-menu__list a,
+.site-menu__list button {
+  display: flex;
+  align-items: center;
+  gap: var(--rail-gap);
+  height: var(--control-height);
+  padding: var(--control-padding-block) var(--control-padding-inline);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--border-radius);
+  background: var(--color-button-bg);
+  color: var(--color-button-fg);
+  font-size: var(--font-size-md);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
 }
 
 .site-header a { text-decoration: none; font-size: var(--font-size-sm); }
 
-main { padding: var(--space-padding) var(--main-inline) var(--space-padding); }
+main {
+  margin-left: calc(var(--button-size) + var(--rail-gap));
+  padding: var(--space-padding) var(--main-inline) var(--space-padding);
+}
 
 .product-dash {
   display: flex;
@@ -3852,10 +3978,10 @@ body[data-page="actividades-editor"] main {
 .homework-task {
   position: fixed;
   z-index: 1;
-  top: var(--mobile-header-height);
+  top: 0;
   right: 0;
   bottom: 0;
-  left: 0;
+  left: calc(var(--button-size) + var(--rail-gap));
   display: flex;
   flex-direction: row;
   background: var(--color-bg);
@@ -3863,16 +3989,17 @@ body[data-page="actividades-editor"] main {
 }
 
 .homework-task__stage {
+  position: relative;
   flex: 1;
   min-width: 0;
-  overflow: auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  overflow: hidden;
 }
 
 .homework-task__fit {
-  transform-origin: center center;
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
 }
 
 .homework-task__sheet {
@@ -4142,8 +4269,12 @@ body[data-page="actividades-editor"] main {
 }
 
 @media print {
+  .site-rail,
+  .site-menu,
   .homework-task__rail,
   .homework-task__modal {
     display: none;
   }
+
+  main { margin-left: 0; }
 }

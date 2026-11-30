@@ -47,6 +47,10 @@ const state = {
   layerId: "original",
   strokeAt: 1,
   userZoom: 1,
+  panX: 0,
+  panY: 0,
+  fingers: new Map(),
+  pinch: null,
   draft: null,
   saveTimer: 0,
 };
@@ -100,25 +104,68 @@ function build() {
   sheetBox.append(bg, ink);
   fit.append(sheetBox);
   stage.append(fit);
-  rail = el("aside", { class: "homework-task__rail", "aria-label": "Herramientas de la tarea" });
-  root.append(rail, stage);
-
+  rail = document.querySelector("[data-site-rail-tools]");
+  root.append(stage);
+  bindSheetGestures();
   ink.addEventListener("pointerdown", onPointerDown);
   ink.addEventListener("pointermove", onPointerMove);
   ink.addEventListener("pointerup", onPointerUp);
   ink.addEventListener("pointercancel", onPointerUp);
-  stage.addEventListener(
-    "wheel",
-    (event) => {
-      event.preventDefault();
-      state.userZoom = Math.min(4, Math.max(0.4, state.userZoom * (event.deltaY > 0 ? 0.9 : 1.1)));
-      applyScale();
-      syncZoomPressed();
-    },
-    { passive: false },
-  );
   buildModal();
   new ResizeObserver(applyScale).observe(stage);
+}
+
+function clampZoom(value) {
+  return Math.min(4, Math.max(0.4, value));
+}
+
+function fingerDistance() {
+  const pts = [...state.fingers.values()];
+  if (pts.length < 2) return 0;
+  return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+}
+
+function bindSheetGestures() {
+  const remember = (event) => {
+    state.fingers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+  };
+  stage.addEventListener("pointerdown", (event) => {
+    remember(event);
+    if (state.fingers.size >= 2) {
+      state.pinch = { dist: fingerDistance(), zoom: state.userZoom };
+      state.draft = null;
+      paintInk();
+      return;
+    }
+    if (state.tool === "pan") state.panFrom = { x: event.clientX, y: event.clientY };
+  }, true);
+  stage.addEventListener("pointermove", (event) => {
+    if (!state.fingers.has(event.pointerId)) return;
+    remember(event);
+    if (state.fingers.size >= 2 && state.pinch?.dist) {
+      state.userZoom = clampZoom(state.pinch.zoom * (fingerDistance() / state.pinch.dist));
+      applyScale();
+      return;
+    }
+    if (state.tool === "pan" && state.panFrom) {
+      state.panX += event.clientX - state.panFrom.x;
+      state.panY += event.clientY - state.panFrom.y;
+      state.panFrom = { x: event.clientX, y: event.clientY };
+      applyScale();
+    }
+  }, true);
+  const release = (event) => {
+    state.fingers.delete(event.pointerId);
+    if (state.fingers.size < 2) state.pinch = null;
+    if (!state.fingers.size) state.panFrom = null;
+  };
+  stage.addEventListener("pointerup", release, true);
+  stage.addEventListener("pointercancel", release, true);
+  stage.addEventListener("wheel", (event) => {
+    event.preventDefault();
+    state.userZoom = clampZoom(state.userZoom * (event.deltaY > 0 ? 0.9 : 1.1));
+    applyScale();
+  }, { passive: false });
 }
 
 function dayDate(day) {
@@ -147,27 +194,22 @@ function applyScale() {
   const sheetBox = fit?.firstElementChild;
   if (!(sheetBox instanceof HTMLElement)) return;
   fit.style.zoom = "1";
+  fit.style.transform = "none";
   const width = stage.clientWidth;
   const height = stage.clientHeight;
   const naturalW = sheetBox.offsetWidth;
   const naturalH = sheetBox.offsetHeight;
   if (!width || !height || !naturalW || !naturalH) return;
   const zoom = Math.min(width / naturalW, height / naturalH) * state.userZoom;
-  fit.style.zoom = String(zoom);
-  const grown = state.userZoom > 1;
-  stage.style.alignItems = grown ? "flex-start" : "center";
-  stage.style.justifyContent = grown ? "flex-start" : "center";
+  const x = (width - naturalW * zoom) / 2 + state.panX;
+  const y = (height - naturalH * zoom) / 2 + state.panY;
+  fit.style.transformOrigin = "0 0";
+  fit.style.transform = `translate(${x}px, ${y}px) scale(${zoom})`;
 }
 
-function syncZoomPressed() {
-  const button = rail?.querySelector("[data-zoom]");
-  if (button) button.setAttribute("aria-pressed", String(state.userZoom !== 1));
-}
-
-function stepZoom() {
-  state.userZoom = state.userZoom >= 4 ? 1 : Math.min(4, +(state.userZoom * 1.25).toFixed(2));
+function stepZoom(factor) {
+  state.userZoom = clampZoom(state.userZoom * factor);
   applyScale();
-  syncZoomPressed();
 }
 
 function paintBackground() {
@@ -237,12 +279,17 @@ function strokeGauge() {
 }
 
 function paintRail() {
+  if (!rail) return;
   const off = locked();
-  const zoom = railButton("Zoom", stepZoom, { icon: "zoom_in", pressed: state.userZoom !== 1 });
-  zoom.dataset.zoom = "true";
   const nodes = [
     railButton("Semanas", openWeeks, { icon: "calendar_view_week", pressed: modal ? !modal.hidden : false }),
-    zoom,
+    ...(state.payload?.sheets || []).map((item) =>
+      railButton(`Hoja ${item.index}`, () => showSheet(item.index), { mark: `H${item.index}`, pressed: state.sheetIndex === item.index }),
+    ),
+    railButton("Pantalla completa", () => void document.documentElement.requestFullscreen?.(), { icon: "fullscreen" }),
+    railButton("Acercar", () => stepZoom(1.25), { icon: "zoom_in" }),
+    railButton("Alejar", () => stepZoom(0.8), { icon: "zoom_out" }),
+    railButton("Mover", () => setTool("pan"), { icon: "pan_tool", pressed: state.tool === "pan" }),
     railButton("Lápiz", () => setTool("draw"), { icon: "draw", pressed: state.tool === "draw", disabled: off }),
     railButton("Más grueso", () => {
       state.strokeAt = Math.min(STROKE_WIDTHS.length - 1, state.strokeAt + 1);
@@ -261,10 +308,6 @@ function paintRail() {
       }, { mark: `L${index + 1}`, pressed: state.layerId === id, disabled: off }),
     ),
     railButton("Deshacer", undoLast, { icon: "undo", disabled: off || state.undo.length === 0 }),
-    ...(state.payload?.sheets || []).map((item) =>
-      railButton(`Hoja ${item.index}`, () => showSheet(item.index), { mark: `H${item.index}`, pressed: state.sheetIndex === item.index }),
-    ),
-    railButton("Pantalla completa", () => void root.requestFullscreen?.(), { icon: "fullscreen" }),
     railButton("Imprimir", printSheet, { icon: "print" }),
   ];
   if (canLock() && !off) nodes.push(railButton("Corregir", () => void setLocked(true), { icon: "lock" }));
@@ -327,7 +370,7 @@ function mmFromEvent(event) {
 }
 
 function onPointerDown(event) {
-  if (locked()) return;
+  if (locked() || state.tool === "pan" || state.fingers.size > 1) return;
   const point = mmFromEvent(event);
   if (!point || !homeworkInkAllowed(point.x, point.y)) return;
   ink.setPointerCapture(event.pointerId);

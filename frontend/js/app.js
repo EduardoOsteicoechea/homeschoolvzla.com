@@ -16,6 +16,109 @@ async function redirectToStudent() {
   location.replace(first ? studentPath(first, semester ? [semester] : undefined) : "/app/gestionarestudiantes");
 }
 
+const MENU = [
+  ["/", "home", "Inicio", false],
+  ["/app", "dashboard", "App", true],
+  ["/app/vistageneral", "school", "Clases", true],
+  ["/app/progreso", "monitoring", "Progreso", true],
+  ["/app/actividades", "draw", "Actividades", true],
+  ["/app/portafolio", "folder_special", "Portafolio", true],
+  ["/app/salidas", "hiking", "Salidas", true],
+  ["/app/trabajosemestral", "assignment", "Trabajo semestral", true],
+];
+
+function mountSiteChrome() {
+  if (document.querySelector("[data-site-rail]")) return;
+  const rail = document.createElement("aside");
+  rail.className = "site-rail";
+  rail.dataset.siteRail = "";
+  rail.setAttribute("aria-label", "Barra del sitio");
+  const menuButton = document.createElement("button");
+  menuButton.type = "button";
+  menuButton.title = "Menú";
+  menuButton.setAttribute("aria-label", "Abrir menú");
+  menuButton.setAttribute("aria-expanded", "false");
+  menuButton.dataset.siteMenu = "";
+  const icon = document.createElement("span");
+  icon.className = "material-symbols-outlined";
+  icon.setAttribute("aria-hidden", "true");
+  icon.textContent = "menu";
+  menuButton.append(icon);
+  const tools = document.createElement("div");
+  tools.dataset.siteRailTools = "";
+  rail.append(menuButton, tools);
+
+  const modal = document.createElement("div");
+  modal.className = "site-menu";
+  modal.dataset.siteMenuModal = "";
+  modal.hidden = true;
+  const dialog = document.createElement("div");
+  dialog.className = "site-menu__dialog";
+  dialog.setAttribute("role", "dialog");
+  dialog.setAttribute("aria-modal", "true");
+  dialog.setAttribute("aria-label", "Menú");
+  const head = document.createElement("div");
+  head.className = "site-menu__head";
+  const title = document.createElement("p");
+  title.className = "site-menu__title";
+  title.textContent = "Menú";
+  const close = document.createElement("button");
+  close.type = "button";
+  close.title = "Cerrar";
+  close.setAttribute("aria-label", "Cerrar");
+  const closeIcon = document.createElement("span");
+  closeIcon.className = "material-symbols-outlined";
+  closeIcon.setAttribute("aria-hidden", "true");
+  closeIcon.textContent = "close";
+  close.append(closeIcon);
+  head.append(title, close);
+  const list = document.createElement("div");
+  list.className = "site-menu__list";
+  for (const [href, mark, label, needsAuth] of MENU) {
+    const link = document.createElement("a");
+    link.href = href;
+    if (needsAuth) {
+      link.dataset.appLink = "";
+      link.hidden = true;
+    }
+    const markIcon = document.createElement("span");
+    markIcon.className = "material-symbols-outlined";
+    markIcon.setAttribute("aria-hidden", "true");
+    markIcon.textContent = mark;
+    link.append(markIcon, document.createTextNode(label));
+    list.append(link);
+  }
+  const logout = document.createElement("button");
+  logout.type = "button";
+  logout.dataset.logout = "";
+  logout.hidden = true;
+  const outIcon = document.createElement("span");
+  outIcon.className = "material-symbols-outlined";
+  outIcon.setAttribute("aria-hidden", "true");
+  outIcon.textContent = "logout";
+  logout.append(outIcon, document.createTextNode("Salir"));
+  list.append(logout);
+  dialog.append(head, list);
+  modal.append(dialog);
+
+  const setOpen = (open) => {
+    modal.hidden = !open;
+    menuButton.setAttribute("aria-expanded", String(open));
+    menuButton.setAttribute("aria-pressed", String(open));
+  };
+  menuButton.addEventListener("click", () => setOpen(modal.hidden));
+  close.addEventListener("click", () => setOpen(false));
+  modal.addEventListener("click", (event) => {
+    if (event.target === modal) setOpen(false);
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !modal.hidden) setOpen(false);
+  });
+
+  document.body.prepend(rail);
+  document.body.append(modal);
+}
+
 function bindLogout() {
   document.querySelectorAll("[data-logout]").forEach((button) => {
     button.addEventListener("click", async () => {
@@ -46,6 +149,7 @@ function bindLogin() {
 
 export async function bootShell() {
   startErrorModal();
+  mountSiteChrome();
   bindLogout();
   bindLogin();
   const authed = await refreshAuthSession();
