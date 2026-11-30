@@ -75,3 +75,5 @@ function setup(compare) {
 export function initStandardsDots() {
   document.querySelectorAll(".standards-compare").forEach(setup);
 }
+
+if (document.querySelector(".standards-compare")) initStandardsDots();

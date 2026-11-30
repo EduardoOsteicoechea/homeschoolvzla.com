@@ -1,5 +1,7 @@
 import { shellReady, firstStudentKey } from "/js/app.js";
 import { routeStudentKey, routeSemester, syncStudentSelect } from "/js/lib/routes.js";
+import { initStandardsDots } from "/js/lib/standards-dots.js";
+initStandardsDots();
 if (!(await shellReady)) await new Promise(() => {});
 import { initCurriculumDayCollapse } from "/js/lib/eoschool-curriculum-day-collapse.js";
 import { initCurriculumDayHeights } from "/js/lib/eoschool-curriculum-day-heights.js";
@@ -9,7 +11,6 @@ import { initCurriculumSubjectCollapse } from "/js/lib/eoschool-curriculum-subje
 import { bindCurriculumTreatModal } from "/js/lib/eoschool-curriculum-treat-modal.js";
 import { initCurriculumWeekPrint } from "/js/lib/eoschool-curriculum-week-print.js";
 import { initCurriculumWeekCollapse } from "/js/lib/eoschool-curriculum-week-collapse.js";
-import { initStandardsDots } from "/js/lib/standards-dots.js";
 function bootCurriculumChrome() {
   const params = new URLSearchParams(location.search);
   const view = params.get("view");
