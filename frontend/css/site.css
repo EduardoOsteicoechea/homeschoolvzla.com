@@ -352,7 +352,7 @@ main {
   background: var(--color-surface);
 }
 .auth-links { display: flex; flex-direction: column; gap: var(--rail-gap); }
-.auth-links a { font-size: var(--font-size-md); }
+.auth-links a { margin-top: 0.5rem; font-size: var(--font-size-md); }
 
 body[data-page="entrar"] {
   display: flex;
@@ -380,9 +380,9 @@ body[data-page="entrar"] .auth-modal {
 }
 
 body[data-page="entrar"] .form-stack button {
+  height: var(--control-height);
   margin-top: 2rem;
-  margin-bottom: 2rem;
-  padding-top: 2rem;
+  margin-bottom: calc(2rem - 0.5rem);
 }
 
 @media (max-width: 47.999rem) {
