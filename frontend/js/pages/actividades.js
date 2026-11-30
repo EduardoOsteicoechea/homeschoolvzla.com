@@ -106,7 +106,7 @@ function paintMaterias(week) {
             return;
           }
           location.assign(
-            `/homeschoolvzla/app/actividades/editor/${encodeURIComponent(student)}/${materia.planDay}/${materia.id}`,
+            `/app/actividades/editor/${encodeURIComponent(student)}/${materia.planDay}/${materia.id}`,
           );
         }),
       ),

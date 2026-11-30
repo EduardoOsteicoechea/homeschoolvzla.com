@@ -97,9 +97,9 @@ def map_routes(text: str) -> str:
         if name == "app":
             return match.group(0)
         if name in ROUTE_RENAMES:
-            return f"/homeschoolvzla/app/{ROUTE_RENAMES[name]}"
+            return f"/app/{ROUTE_RENAMES[name]}"
         if name in KEPT_ROUTES:
-            return f"/homeschoolvzla/app/{name}"
+            return f"/app/{name}"
         return match.group(0)
 
     return re.sub(r"/homeschoolvzla/([a-z0-9]+)", repl, text)
@@ -218,12 +218,12 @@ def clean_main(main: str) -> str:
         return f"<span>{inner}</span>"
 
     main = REMOVED_LINK.sub(unlink, main)
-    main = main.replace('href="/homeschoolvzla"', 'href="/homeschoolvzla/app"')
-    main = main.replace('href="/session"', 'href="/homeschoolvzla"')
+    main = main.replace('href="/homeschoolvzla"', 'href="/app"')
+    main = main.replace('href="/session"', 'href="/"')
     main = main.replace("Necesitas sesión y suscripción Homescool.", "Necesitas iniciar sesión.")
     main = main.replace(">Sign in</a>", ">Entrar</a>")
     main = map_routes(main)
-    left = re.findall(r'href="(/(?!homeschoolvzla/app|homeschoolvzla"|eoschool/classes)[^"]*)"', main)
+    left = re.findall(r'href="(/(?!app(?:/|")|eoschool/classes)[^"]*)"', main)
     for href in sorted(set(left)):
         warnings.append(f"unmapped link {href}")
     return main
@@ -243,8 +243,8 @@ SHELL_HEAD = """<!DOCTYPE html>
 </head>
 <body data-page="{page}"{extra}>
 <header class="site-header">
-  <a href="/homeschoolvzla">Homeschool</a>
-  <a href="/homeschoolvzla/app" data-app-link hidden>App</a>
+  <a href="/">Homeschool</a>
+  <a href="/app" data-app-link hidden>App</a>
   <button type="button" data-logout hidden>Salir</button>
 </header>
 <main>
@@ -284,7 +284,7 @@ def write_page(path: str, page_id: str, title: str, description: str, body: str,
         title=esc(title),
         description=esc(description),
         robots="index,follow" if public else "noindex,nofollow",
-        path=path if path != "/" else "/homeschoolvzla",
+        path=path,
         page=page_id,
         extra="" if public else ' data-require-session="true"',
     ) + body + SHELL_FOOT.format(scripts=scripts)
@@ -420,11 +420,11 @@ def main() -> None:
         return main
 
     def hub_body(main: str) -> str:
-        anchor = '<a class="product-dash__card" href="/homeschoolvzla/app/actividades/editor"'
+        anchor = '<a class="product-dash__card" href="/app/actividades/editor"'
         if anchor not in main:
             sys.exit("hub: task card anchor not found")
         card = (
-            '<a class="product-dash__card" href="/homeschoolvzla/app/actividades">'
+            '<a class="product-dash__card" href="/app/actividades">'
             ' <span class="material-symbols-outlined" aria-hidden="true">calculate</span>'
             ' <span class="product-dash__card-title">Actividades</span>'
             ' <span class="product-dash__card-desc">Tablas y figuras de cada día, con fotos y calificación.</span> </a>'
@@ -432,7 +432,7 @@ def main() -> None:
         return main.replace(anchor, card + " " + anchor, 1)
 
     app_page(
-        "/homeschoolvzla/app", "hub", "", PAGES / "index.astro",
+        "/app", "hub", "", PAGES / "index.astro",
         edits=[("const email = getAuthEmailFromToken();", "const email = await firstStudentKey();")],
         pre_edit=hub_drop_print,
         body_edit=hub_body,
@@ -447,23 +447,23 @@ def main() -> None:
         title, desc, main = dist_page(dist_rel)
         main = clean_main(main)
         mains.append(main)
-        write_page(f"/homeschoolvzla/app/{route}", route, title, desc, main, public=False,
+        write_page(f"/app/{route}", route, title, desc, main, public=False,
                    scripts='<script type="module" src="/js/pages/curriculum.js"></script>')
     page_script("curriculum", curriculum)
 
-    app_page("/homeschoolvzla/app/criteriosdeevaluacion", "criteriosdeevaluacion", "criterios", PAGES / "criterios.astro")
+    app_page("/app/criteriosdeevaluacion", "criteriosdeevaluacion", "criterios", PAGES / "criterios.astro")
     student_q = ('new URLSearchParams(location.search).get("studentKey") || ""', "routeStudentKey()")
-    app_page("/homeschoolvzla/app/progreso", "progreso", "progreso", PAGES / "progreso.astro", edits=[student_q])
-    app_page("/homeschoolvzla/app/portafolio", "portafolio", "portafolio", PAGES / "portafolio.astro", edits=[student_q])
+    app_page("/app/progreso", "progreso", "progreso", PAGES / "progreso.astro", edits=[student_q])
+    app_page("/app/portafolio", "portafolio", "portafolio", PAGES / "portafolio.astro", edits=[student_q])
     preselect = ("      select.append(option);\n    }\n", "      select.append(option);\n    }\n    syncStudentSelect(select);\n")
     app_page(
-        "/homeschoolvzla/app/trabajosemestral", "trabajosemestral", "trabajosemestral1", PAGES / "trabajosemestral1.astro",
+        "/app/trabajosemestral", "trabajosemestral", "trabajosemestral1", PAGES / "trabajosemestral1.astro",
         edits=[preselect, ('Number(root.dataset.semester || "1")', "routeSemester()")],
         tail=SEMESTER_COPY,
     )
-    app_page("/homeschoolvzla/app/salidas", "salidas", "salidas", PAGES / "salidas.astro", edits=[preselect])
-    app_page("/homeschoolvzla/app/registrarestudiante", "registrarestudiante", "registrarestudiante", PAGES / "registrarestudiante.astro")
-    app_page("/homeschoolvzla/app/gestionarestudiantes", "gestionarestudiantes", "gestionarestudiantes", PAGES / "gestionarestudiantes.astro")
+    app_page("/app/salidas", "salidas", "salidas", PAGES / "salidas.astro", edits=[preselect])
+    app_page("/app/registrarestudiante", "registrarestudiante", "registrarestudiante", PAGES / "registrarestudiante.astro")
+    app_page("/app/gestionarestudiantes", "gestionarestudiantes", "gestionarestudiantes", PAGES / "gestionarestudiantes.astro")
 
     register_form = """<form class="product-dash__card eoschool-tutors__register" data-register hidden>
       <h2 class="product-dash__card-title">Crear cuenta de acceso</h2>
@@ -473,21 +473,20 @@ def main() -> None:
       <button class="button" type="submit">Crear cuenta</button>
     </form>"""
     app_page(
-        "/homeschoolvzla/app/gestionartutores", "gestionartutores", "gestionartutores", PAGES / "gestionartutores.astro",
+        "/app/gestionartutores", "gestionartutores", "gestionartutores", PAGES / "gestionartutores.astro",
         body_edit=lambda main: main.replace('<div class="product-dash__grid" data-list hidden>', register_form + ' <div class="product-dash__grid" data-list hidden>', 1),
         extra_scripts='\n<script type="module" src="/js/pages/gestionartutores-register.js"></script>',
     )
-    app_page("/homeschoolvzla/app/actividades", "actividades", "actividades", PAGES / "actividades.astro")
+    app_page("/app/actividades", "actividades", "actividades", PAGES / "actividades.astro")
     write_page(
-        "/homeschoolvzla/app/actividades/editor", "actividades-editor", "Tarea", "Hoja de tarea apaisada del día.",
+        "/app/actividades/editor", "actividades-editor", "Tarea", "Hoja de tarea apaisada del día.",
         '<h1 class="page-title-sr">Tarea</h1>\n<section class="homework-task" data-homework-task><p class="homework-task__status">Cargando…</p></section>',
         public=False, scripts='<script type="module" src="/js/pages/actividades-editor.js"></script>',
     )
     emit_lib("eoschool-homework-sheet")
 
-    write_page("/", "landing", "Homeschool Venezuela", "Homeschool Venezuela", '<p><a href="/homeschoolvzla">Continuar</a></p>', public=True)
     write_page(
-        "/homeschoolvzla", "landing", "Homeschool Venezuela",
+        "/", "landing", "Homeschool Venezuela",
         "Homeschool Venezuela: currículo MPPE de 40 semanas, progreso por niño, portafolio y trabajos semestrales.",
         """<h1>Homeschool Venezuela</h1>
 <p class="lede">El currículo y el seguimiento de los niños viven en la app. Las cuentas las crea el administrador.</p>
@@ -503,7 +502,7 @@ def main() -> None:
     (FE / "css" / "site.css").write_text(css, encoding="utf-8")
     js_all = "\n".join(p.read_text(encoding="utf-8") for p in (FE / "js").rglob("*.js") if not p.name.endswith(".json.js"))
     report_missing_classes(mains, css, js_all)
-    (FE / "robots.txt").write_text("User-agent: *\nAllow: /homeschoolvzla\nDisallow: /homeschoolvzla/app\n", encoding="utf-8")
+    (FE / "robots.txt").write_text("User-agent: *\nAllow: /\nDisallow: /app\n", encoding="utf-8")
     print("libs:", len(emitted), "pages written")
     for w in warnings:
         print("WARN", w)

@@ -134,17 +134,17 @@ function renderCard(s) {
   const study = iconAction("a", {
     icon: "school",
     label: "Estudio",
-    href: `/homeschoolvzla/app/vistageneral&studentKey=${encodeURIComponent(s.studentKey)}`
+    href: `/app/vistageneral?studentKey=${encodeURIComponent(s.studentKey)}`
   });
   const progress = iconAction("a", {
     icon: "monitoring",
     label: "Progreso",
-    href: `/homeschoolvzla/app/progreso?studentKey=${encodeURIComponent(s.studentKey)}`
+    href: `/app/progreso?studentKey=${encodeURIComponent(s.studentKey)}`
   });
   const portfolio = iconAction("a", {
     icon: "folder_special",
     label: "Portafolio",
-    href: `/homeschoolvzla/app/portafolio?studentKey=${encodeURIComponent(s.studentKey)}`
+    href: `/app/portafolio?studentKey=${encodeURIComponent(s.studentKey)}`
   });
   const edit = iconAction("button", { icon: "edit", label: "Editar" });
   const del = iconAction("button", { icon: "delete", label: "Eliminar", danger: true });

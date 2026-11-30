@@ -29,7 +29,7 @@ export async function requireService() {
   const session = await requireSession();
   const isAdmin = session.role === "admin";
   if (!session.ok) {
-    location.replace("/homeschoolvzla");
+    location.replace("/");
     return { sessionOk: false, access: { allowed: false, isAdmin: false, hasEntitlement: false, isHomescoolStudent: false } };
   }
   return { sessionOk: true, access: { allowed: true, isAdmin, hasEntitlement: true, isHomescoolStudent: false } };

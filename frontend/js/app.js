@@ -3,7 +3,7 @@ import { currentSession, refreshAuthSession } from "./lib/auth.js";
 import { showErrorModal, startErrorModal } from "./lib/error-modal.js";
 import { isStudentRoute, routeStudentKey, studentPath } from "./lib/routes.js";
 
-const LANDING = "/homeschoolvzla";
+const LANDING = "/";
 
 export async function firstStudentKey() {
   const res = await apiSend("/eoschool/curriculum/students");
@@ -13,7 +13,7 @@ export async function firstStudentKey() {
 async function redirectToStudent() {
   const first = await firstStudentKey();
   const semester = new URLSearchParams(location.search).get("semestre");
-  location.replace(first ? studentPath(first, semester ? [semester] : undefined) : "/homeschoolvzla/app/gestionarestudiantes");
+  location.replace(first ? studentPath(first, semester ? [semester] : undefined) : "/app/gestionarestudiantes");
 }
 
 function bindLogout() {
@@ -37,7 +37,7 @@ function bindLogin() {
       body: JSON.stringify({ email: fd.get("email"), password: fd.get("password") }),
     });
     if (res.status === 200) {
-      location.assign("/homeschoolvzla/app");
+      location.assign("/app");
       return;
     }
     showErrorModal({ message: res.data.message || "No se pudo iniciar sesión.", requestId: res.requestId });

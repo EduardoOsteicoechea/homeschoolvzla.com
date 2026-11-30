@@ -150,7 +150,7 @@ function paintRail() {
   const off = locked();
   const buttons = [
     railButton("Semana", "Elegir semana y materia", () => {
-      location.assign(`/homeschoolvzla/app/actividades?estudiante=${encodeURIComponent(studentKey)}`);
+      location.assign(`/app/actividades?estudiante=${encodeURIComponent(studentKey)}`);
     }),
     ...state.weekDays.map((day) =>
       railButton(String(day), `Día ${day}`, () => {
@@ -328,7 +328,7 @@ if (root instanceof HTMLElement && (await shellReady)) {
   if (!studentKey) {
     setStatus("Elige un estudiante.");
   } else if (!Number.isFinite(planDay) || planDay < 1 || !section) {
-    location.replace(`/homeschoolvzla/app/actividades?estudiante=${encodeURIComponent(studentKey)}`);
+    location.replace(`/app/actividades?estudiante=${encodeURIComponent(studentKey)}`);
   } else {
     build();
     paintRail();

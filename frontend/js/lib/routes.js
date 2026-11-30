@@ -1,4 +1,4 @@
-const APP = "/homeschoolvzla/app";
+const APP = "/app";
 
 const STUDENT_ROUTES = [
   { prefix: ["progreso"], tail: [] },

@@ -59,6 +59,6 @@ onAstroPageLoad("eoschool-student-register", async () => {
       resultEl.hidden = false;
       resultEl.textContent = `Registrado: ${res.student.displayName} (${res.student.studentKey}).`;
     }
-    window.location.href = `/homeschoolvzla/app/gestionarestudiantes?studentKey=${encodeURIComponent(res.student.studentKey)}`;
+    window.location.href = `/app/gestionarestudiantes?studentKey=${encodeURIComponent(res.student.studentKey)}`;
   });
 });
