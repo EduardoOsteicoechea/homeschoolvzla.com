@@ -1,65 +1,76 @@
 @@TITULO IA — Revisar: un acierto no tapa un error
 @@SUB Día 43 · 2 de diciembre de 2026
 
-## La clase
-Revisar es dar puntos solo por lo que se pidió.
-Hoy hay dos criterios. El color vale 2 puntos.
-Las cuatro puntas valen 2 puntos. Nada más suma.
-La mesa blanca no suma. No está en el criterio de hoy.
-Una mano no suma. Una letra no suma.
-Si el color está bien, anotas 2 en color.
-Si faltan puntas, anotas 0 en puntas.
-No regales los 2 de las puntas porque el color salió bien.
+
+## Dos criterios
+Revisar es dar puntos solo por lo que se pidió. Hoy hay dos criterios. El color vale 2 puntos.
+
+Las cuatro puntas valen 2 puntos. Nada más suma. La mesa blanca no suma. No está en el criterio de hoy.
+
+Una mano no suma. Una letra no suma. Si el color está bien, anotas 2 en color.
+
+Si faltan puntas, anotas 0 en puntas. No regales los 2 de las puntas porque el color salió bien.
+
 Un acierto no tapa un error.
+
 Caso uno: ladrillo azul, cuatro puntas.
 Color 2. Puntas 2. Total 4.
+
 Caso dos: ladrillo azul, tres puntas.
-Color 2. Puntas 0. Total 2.
-No escribas 4. Las puntas fallaron.
+Color 2. Puntas 0. Total 2. No escribas 4. Las puntas fallaron.
+
 Caso tres: ladrillo rojo, cuatro puntas.
-Color 0. Puntas 2. Total 2.
-El rojo no se perdona por las puntas.
+
+## Casos
+Color 0. Puntas 2. Total 2. El rojo no se perdona por las puntas.
+
 Caso cuatro: ladrillo azul, cuatro puntas y una mano.
-Color 2. Puntas 2. La mano no quita esos puntos.
-Tampoco los sube. La anotas aparte: sobra una mano.
+Color 2. Puntas 2. La mano no quita esos puntos. Tampoco los sube. La anotas aparte: sobra una mano.
+
 Caso cinco: ladrillo azul, sin puntas claras, sobre mesa blanca.
-Color 2. Puntas 0. La mesa no da puntos.
-Total 2. No digas que está perfecto.
-El máximo de hoy es 4. Dos más dos.
-Si sacas 2, dilo. No lo redondees a 4.
-Tú miras la imagen. Tú pones los números.
-El agente solo copia la nota. No cambia un 0 por un 2.
-Si él sube el total, se lo señalas y vuelves a los criterios.
-El orden de la nota es: color, puntas, total, sobras.
-Primero los puntos. Después lo que sobró y no puntúa.
-No empieces por la mesa. La mesa no es criterio.
-Al cerrar, lee los dos números y el total.
-Si no suman, la nota está mal. 2 más 0 es 2, no 4.
+Color 2. Puntas 0. La mesa no da puntos. Total 2. No digas que está perfecto.
+
+El máximo de hoy es 4. Dos más dos. Si sacas 2, dilo. No lo redondees a 4.
+
+Tú miras la imagen. Tú pones los números. El agente solo copia la nota. No cambia un 0 por un 2.
+
+Si él sube el total, se lo señalas y vuelves a los criterios. El orden de la nota es: color, puntas, total, sobras.
+@@COL
+## La mano no suma
+Primero los puntos. Después lo que sobró y no puntúa. No empieces por la mesa. La mesa no es criterio.
+
+Al cerrar, lee los dos números y el total. Si no suman, la nota está mal. 2 más 0 es 2, no 4.
+
 Caso seis: dos ladrillos azules, uno con cuatro puntas.
-Hoy no se pide cantidad. La cantidad no suma ni resta.
-Miras un ladrillo. Si ese tiene color y puntas, son 4.
+Hoy no se pide cantidad. La cantidad no suma ni resta. Miras un ladrillo. Si ese tiene color y puntas, son 4.
+
 No promedies los dos. La nota es de la imagen que revisas.
+
 Caso siete: ladrillo azul claro. Sigue siendo azul.
 Anotas 2 en color. No lo bajes a 1. No hay medio punto.
+
 Caso ocho: cuatro puntas, pero el cuerpo es gris.
 Color 0. Puntas 2. Total 2.
+
 Caso nueve: azul, dos puntas, mesa blanca, sin letras.
-Color 2. Puntas 0. Mesa no suma. Total 2.
-Sobra: nada que puntúe, y la mesa se ignora.
+Color 2. Puntas 0. Mesa no suma. Total 2. Sobra: nada que puntúe, y la mesa se ignora.
+
+## Cómo se cierra la nota
 Caso diez: rojo, dos puntas y una letra.
-Color 0. Puntas 0. Total 0.
-Sobra la letra. Lo escribes aunque el total sea cero.
-Un cero también es una nota. No lo dejes en blanco.
-Antes de entregar, sumas en voz alta.
-Dos más dos, cuatro. Dos más cero, dos. Cero más dos, dos.
-Cero más cero, cero. Si tu total no está en esa lista, fallaste.
-El agente escribe la misma lista. Tú comparas cifra por cifra.
-Si una cifra no coincide, no firmes la nota.
-Vuelves a la imagen. Cuentas las puntas con el dedo.
-Una, dos, tres, cuatro. Si te quedas en tres, el punto es 0.
-El color se decide con una sola palabra: azul o no azul.
-No azul es 0, aunque el resto esté bonito.
+Color 0. Puntas 0. Total 0. Sobra la letra. Lo escribes aunque el total sea cero.
+
+Un cero también es una nota. No lo dejes en blanco. Antes de entregar, sumas en voz alta.
+
+Dos más dos, cuatro. Dos más cero, dos. Cero más dos, dos. Cero más cero, cero. Si tu total no está en esa lista, fallaste.
+
+El agente escribe la misma lista. Tú comparas cifra por cifra. Si una cifra no coincide, no firmes la nota.
+
+Vuelves a la imagen. Cuentas las puntas con el dedo. Una, dos, tres, cuatro. Si te quedas en tres, el punto es 0.
+
+El color se decide con una sola palabra: azul o no azul. No azul es 0, aunque el resto esté bonito.
+
 Recién entonces el total puede quedar escrito.
+
 @@HOJA
 @@TITULO Actividades
 @@SUB Día 43 · 2 de diciembre de 2026 · La respuesta está en la clase.
@@ -67,36 +78,52 @@ Recién entonces el total puede quedar escrito.
 ## Actividades
 1. ¿Cuántos puntos vale el color?
 ____________________________________
+
 2. ¿Cuántos puntos valen las cuatro puntas?
 ____________________________________
+
 3. ¿La mesa blanca suma puntos hoy?
 ____________________________________
+
 4. Color bien y tres puntas: ¿cuánto en color y cuánto en puntas?
 ____________________________________
+
 5. ¿Ese total es 4 o 2?
 ____________________________________
+
 6. Ladrillo rojo con cuatro puntas: ¿cuánto en color?
 ____________________________________
+
 7. ¿Un acierto tapa un error?
 ____________________________________
+
 8. Azul, cuatro puntas y una mano: ¿la mano suma?
 ____________________________________
+
 9. ¿Dónde anotas la mano?
 ____________________________________
+
 10. ¿Cuál es el máximo de hoy?
 ____________________________________
+
 11. Si sacas 2, ¿lo subes a 4?
 ____________________________________
+
 12. ¿Quién pone los números, tú o el agente?
 ____________________________________
+
 13. Si el agente cambia un 0 por un 2, ¿qué haces?
 ____________________________________
+
 14. ¿Cuál es el orden de la nota?
 ____________________________________
+
 15. ¿2 más 0 cuánto es?
 ____________________________________
+
 16. Escribe la nota del caso azul con tres puntas.
 ____________________________________
+
 ## Escribe
 Cuenta esta clase con tus palabras.
 Que se note el principio, el medio y el final.

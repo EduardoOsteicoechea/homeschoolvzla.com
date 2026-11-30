@@ -1,65 +1,69 @@
 @@TITULO IA — Inventario: tipo, color y cantidad
 @@SUB Día 44 · 3 de diciembre de 2026
 
-## La clase
-Un inventario anota tres datos. Tipo, color y cantidad.
-No anota varios si puedes contar.
-No anota cosas si puedes decir el tipo.
-Hoy hay dos ladrillos azules de 2 por 4.
-Tipo: ladrillo de 2 por 4.
-Color: azul.
-Cantidad: dos.
-La frase completa es: dos ladrillos azules de 2 por 4.
-Las tres palabras de la frase cargan un dato.
-Dos es la cantidad. Azules es el color. 2 por 4 es el tipo.
-Si quitas una, el inventario queda cojo.
-Tú lo dices. El agente solo lo escribe.
-No dejes que el agente invente un tercer ladrillo.
-Si él escribe tres, lo corriges a dos.
+
+## Tres datos
+Un inventario anota tres datos. Tipo, color y cantidad. No anota varios si puedes contar.
+
+No anota cosas si puedes decir el tipo. Hoy hay dos ladrillos azules de 2 por 4.
+
+Tipo: ladrillo de 2 por 4. Color: azul.
+
+Cantidad: dos. La frase completa es: dos ladrillos azules de 2 por 4.
+
+Las tres palabras de la frase cargan un dato. Dos es la cantidad. Azules es el color. 2 por 4 es el tipo.
+
+Si quitas una, el inventario queda cojo. Tú lo dices. El agente solo lo escribe.
+
+No dejes que el agente invente un tercer ladrillo. Si él escribe tres, lo corriges a dos.
+
 Si él escribe rojos, lo corriges a azules.
-Si él escribe 2 por 2, lo corriges a 2 por 4.
-Cuentas antes de hablar. Uno. Dos. Parar.
-No sigas hasta tres por costumbre.
-Miras el color a la luz. Azul es azul.
-Un azul más claro sigue siendo azul, si es azul.
-Si hay uno verde al lado, no entra en esta frase.
-La frase de hoy es solo de los que cumplen las tres.
-El verde se anota aparte, si te piden sobras.
-Hoy la frase principal no lo incluye.
-No escribas aproximadamente dos. Son dos.
-No escribas unos ladrillos. Son dos, y son de 2 por 4.
-El orden de la frase puede ser el de la clase.
-Cantidad, color, tipo. Dos, azules, de 2 por 4.
-Otro orden vale si no cambia ningún dato.
-Dos ladrillos de 2 por 4, azules. Sigue siendo el mismo
-inventario.
-Tres ladrillos azules de 2 por 4. Ese ya es otro. No lo uses.
-Al cerrar, el agente lee la frase. Tú cuentas otra vez.
-Si la lectura y la mesa coinciden, el inventario quedó.
-Si no coinciden, no digas listo. Se vuelve a escribir.
-Mira la mesa antes de la frase, no después.
-Pieza uno: ladrillo, azul, 2 por 4. Cuenta uno.
-Pieza dos: ladrillo, azul, 2 por 4. Cuenta dos.
-Si la pieza dos es roja, no cuenta. Vuelves a uno.
-Si la pieza dos mide 2 por 2, no cuenta. Vuelves a uno.
-Solo cuando las dos cumplen, dices la frase.
-El agente la escribe en una línea, sin agregar y además.
-Si agrega una letra o un número, se borra ese agregado.
-La línea queda: dos ladrillos azules de 2 por 4.
-Léela al revés para comprobar: 2 por 4, azules, dos.
-El revés no cambia los datos. Si cambia, hay un error.
-Tipo, color y cantidad se dicen los tres, aunque parezca largo.
-Corto y sin un dato no es inventario. Es un apuro.
-Di el tipo solo: ladrillo de 2 por 4.
-Di el color solo: azul.
-Di la cantidad sola: dos.
-Luego júntalos en la frase de siempre.
-Si al juntar se te va un dato, separa otra vez.
-La mesa puede tener otras piezas. La frase no las adopta.
-El agente no completa lo que tú no dijiste.
-Si falta el color en la frase, la frase no se entrega.
-Si falta la medida, tampoco. Si falta el dos, tampoco.
-Recién con los tres datos la línea puede quedar.
+
+## La frase
+Si él escribe 2 por 2, lo corriges a 2 por 4. Cuentas antes de hablar. Uno. Dos. Parar.
+
+No sigas hasta tres por costumbre. Miras el color a la luz. Azul es azul.
+
+Un azul más claro sigue siendo azul, si es azul. Si hay uno verde al lado, no entra en esta frase.
+
+La frase de hoy es solo de los que cumplen las tres. El verde se anota aparte, si te piden sobras.
+
+Hoy la frase principal no lo incluye. No escribas aproximadamente dos. Son dos.
+
+No escribas unos ladrillos. Son dos, y son de 2 por 4. El orden de la frase puede ser el de la clase.
+
+Cantidad, color, tipo. Dos, azules, de 2 por 4. Otro orden vale si no cambia ningún dato.
+@@COL
+## El agente solo escribe
+Dos ladrillos de 2 por 4, azules. Sigue siendo el mismo inventario. Tres ladrillos azules de 2 por 4. Ese ya es otro. No lo uses.
+
+Al cerrar, el agente lee la frase. Tú cuentas otra vez. Si la lectura y la mesa coinciden, el inventario quedó.
+
+Si no coinciden, no digas listo. Se vuelve a escribir. Mira la mesa antes de la frase, no después.
+
+Pieza uno: ladrillo, azul, 2 por 4. Cuenta uno. Pieza dos: ladrillo, azul, 2 por 4. Cuenta dos.
+
+Si la pieza dos es roja, no cuenta. Vuelves a uno. Si la pieza dos mide 2 por 2, no cuenta. Vuelves a uno.
+
+Solo cuando las dos cumplen, dices la frase. El agente la escribe en una línea, sin agregar y además.
+
+Si agrega una letra o un número, se borra ese agregado. La línea queda: dos ladrillos azules de 2 por 4.
+
+## Comprobar la mesa
+Léela al revés para comprobar: 2 por 4, azules, dos. El revés no cambia los datos. Si cambia, hay un error.
+
+Tipo, color y cantidad se dicen los tres, aunque parezca largo. Corto y sin un dato no es inventario. Es un apuro.
+
+Di el tipo solo: ladrillo de 2 por 4. Di el color solo: azul.
+
+Di la cantidad sola: dos. Luego júntalos en la frase de siempre.
+
+Si al juntar se te va un dato, separa otra vez. La mesa puede tener otras piezas. La frase no las adopta.
+
+El agente no completa lo que tú no dijiste. Si falta el color en la frase, la frase no se entrega.
+
+Si falta la medida, tampoco. Si falta el dos, tampoco. Recién con los tres datos la línea puede quedar.
+
 @@HOJA
 @@TITULO Actividades
 @@SUB Día 44 · 3 de diciembre de 2026 · La respuesta está en la clase.
@@ -67,36 +71,52 @@ Recién con los tres datos la línea puede quedar.
 ## Actividades
 1. ¿Cuáles son los tres datos del inventario?
 ____________________________________
+
 2. ¿Puedes anotar varios si puedes contar?
 ____________________________________
+
 3. ¿Cuántos ladrillos hay hoy?
 ____________________________________
+
 4. ¿De qué color son?
 ____________________________________
+
 5. ¿De qué medida son?
 ____________________________________
+
 6. Escribe la frase completa.
 ____________________________________
+
 7. ¿Qué dato es la palabra dos?
 ____________________________________
+
 8. ¿Quién dice la frase, tú o el agente?
 ____________________________________
+
 9. Si el agente escribe tres, ¿qué haces?
 ____________________________________
+
 10. Si el agente escribe rojos, ¿qué haces?
 ____________________________________
+
 11. ¿Hasta cuánto cuentas hoy?
 ____________________________________
+
 12. Un ladrillo verde al lado, ¿entra en la frase?
 ____________________________________
+
 13. ¿Aproximadamente dos vale igual que dos?
 ____________________________________
+
 14. ¿Unos ladrillos es una cantidad?
 ____________________________________
+
 15. Escribe la frase en otro orden, sin cambiar datos.
 ____________________________________
+
 16. Si la lectura y la mesa no coinciden, ¿dices listo?
 ____________________________________
+
 ## Escribe
 Cuenta esta clase con tus palabras.
 Que se note el principio, el medio y el final.

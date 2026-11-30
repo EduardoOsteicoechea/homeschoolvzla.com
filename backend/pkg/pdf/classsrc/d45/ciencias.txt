@@ -1,65 +1,67 @@
 @@TITULO Ciencias — La concha en la montaña y los dos vasos
 @@SUB Día 45 · 4 de diciembre de 2026
 
-## La clase
-Hoy juntas dos observaciones. No las conviertas en una sola.
-La primera es el fósil. Un fósil es resto o huella antigua en la
-roca.
-No es un hueso de ayer. Lleva muchísimo tiempo guardado.
-Con una sola huella no nombras el animal entero.
-Dices tres datos: qué se ve, dónde está y qué ambiente sugiere.
-Una concha en la roca de una montaña sugiere mar.
-Ese lugar, antes, estuvo bajo el agua.
-La montaña de ahora no borra el mar de antes.
-Una hoja ancha sugiere plantas. No le pongas nombre de árbol.
-Di: había plantas de hoja ancha.
-Un hueso no es una concha. El hueso sugiere esqueleto.
-La concha sugiere caparazón, a menudo de agua.
-No los pongas en la misma fila.
-Si solo hay una pata en el barro vuelto roca, di que un animal
-caminó.
-No digas la especie. El nombre completo no está en la huella.
-La segunda observación es la mezcla. Una mezcla junta
-materiales.
-Los materiales no se vuelven otro. Siguen siendo ellos.
-Agua con sal disuelta se ve clara y sabe salada.
-La sal no se ve y sigue ahí. Esa mezcla es homogénea.
-Agua con arena muestra granos. La arena se va al fondo.
-Se puede filtrar: el agua pasa y la arena se queda.
-Esa mezcla es heterogénea. Mojarse no es disolverse.
-El azúcar se parece a la sal. El aceite no: se queda aparte.
-No digas que la arena desapareció. Está en el filtro.
-No digas que la sal se fue. El sabor la delata.
-Para contarlo, usa dos recuadros, no uno.
+
+## El fósil
+Hoy juntas dos observaciones. No las conviertas en una sola. La primera es el fósil. Un fósil es resto o huella antigua en la roca.
+
+No es un hueso de ayer. Lleva muchísimo tiempo guardado. Con una sola huella no nombras el animal entero.
+
+Dices tres datos: qué se ve, dónde está y qué ambiente sugiere. Una concha en la roca de una montaña sugiere mar.
+
+Ese lugar, antes, estuvo bajo el agua. La montaña de ahora no borra el mar de antes.
+
+Una hoja ancha sugiere plantas. No le pongas nombre de árbol. Di: había plantas de hoja ancha.
+
+Un hueso no es una concha. El hueso sugiere esqueleto. La concha sugiere caparazón, a menudo de agua.
+
+No los pongas en la misma fila. Si solo hay una pata en el barro vuelto roca, di que un animal caminó.
+
+## La mezcla
+No digas la especie. El nombre completo no está en la huella. La segunda observación es la mezcla. Una mezcla junta materiales.
+
+Los materiales no se vuelven otro. Siguen siendo ellos. Agua con sal disuelta se ve clara y sabe salada.
+
+La sal no se ve y sigue ahí. Esa mezcla es homogénea. Agua con arena muestra granos. La arena se va al fondo.
+
+Se puede filtrar: el agua pasa y la arena se queda. Esa mezcla es heterogénea. Mojarse no es disolverse.
+
+El azúcar se parece a la sal. El aceite no: se queda aparte. No digas que la arena desapareció. Está en el filtro.
+
+No digas que la sal se fue. El sabor la delata. Para contarlo, usa dos recuadros, no uno.
+
 Recuadro uno: una concha, la palabra montaña y la palabra mar.
-Recuadro dos: un vaso claro de sal y un vaso con granos de
-arena.
-Debajo del primero: huella, lugar, ambiente.
-Debajo del segundo: homogénea o heterogénea, y si se filtra.
-No pongas la concha dentro del vaso. No es una mezcla de hoy.
-No pongas sal en la montaña. La sal no es el fósil.
-Si te preguntan el fósil, respondes concha, montaña, mar.
-Si te preguntan la mezcla, respondes sal disuelta y arena que se
-filtra.
-Si te preguntan el nombre del animal, dices que no alcanza.
-Esa respuesta es correcta. Inventar el nombre no lo es.
-En el recuadro del fósil escribes tres palabras cortas.
-Concha. Montaña. Mar.
-Si agregas un pez con nombre, lo tachas.
+@@COL
+## Dos recuadros
+Recuadro dos: un vaso claro de sal y un vaso con granos de arena. Debajo del primero: huella, lugar, ambiente.
+
+Debajo del segundo: homogénea o heterogénea, y si se filtra. No pongas la concha dentro del vaso. No es una mezcla de hoy.
+
+No pongas sal en la montaña. La sal no es el fósil. Si te preguntan el fósil, respondes concha, montaña, mar.
+
+Si te preguntan la mezcla, respondes sal disuelta y arena que se filtra. Si te preguntan el nombre del animal, dices que no alcanza.
+
+Esa respuesta es correcta. Inventar el nombre no lo es. En el recuadro del fósil escribes tres palabras cortas.
+
+Concha. Montaña. Mar. Si agregas un pez con nombre, lo tachas.
+
 En el recuadro de la mezcla escribes dos resultados.
-Sal: se disolvió, homogénea, el agua queda clara.
-Arena: no se disolvió, heterogénea, se queda en el filtro.
-Si escribes que las dos se disuelven, corriges la arena.
-Si escribes que las dos se filtran igual, corriges la sal.
-La sal no se queda en el filtro. Ya no está en granos.
-La concha no se disuelve en el vaso. Está en la roca.
-Dos observaciones, dos lugares, ninguna frase que las cruce.
-Al final señalas un recuadro y dices solo lo de ese recuadro.
-Si señalas la concha, no hables del filtro.
-Si señalas el vaso, no hables de la montaña.
-La clase tiene dos finales, uno por recuadro.
-Concha, montaña, mar. Sal clara. Arena en el filtro.
+
+## Qué no se cruza
+Sal: se disolvió, homogénea, el agua queda clara. Arena: no se disolvió, heterogénea, se queda en el filtro.
+
+Si escribes que las dos se disuelven, corriges la arena. Si escribes que las dos se filtran igual, corriges la sal.
+
+La sal no se queda en el filtro. Ya no está en granos. La concha no se disuelve en el vaso. Está en la roca.
+
+Dos observaciones, dos lugares, ninguna frase que las cruce. Al final señalas un recuadro y dices solo lo de ese recuadro.
+
+Si señalas la concha, no hables del filtro. Si señalas el vaso, no hables de la montaña.
+
+La clase tiene dos finales, uno por recuadro. Concha, montaña, mar. Sal clara. Arena en el filtro.
+
 Nada de pez con nombre. Nada de arena disuelta.
+
 @@HOJA
 @@TITULO Actividades
 @@SUB Día 45 · 4 de diciembre de 2026 · La respuesta está en la clase.
@@ -67,36 +69,52 @@ Nada de pez con nombre. Nada de arena disuelta.
 ## Actividades
 1. ¿Qué es un fósil en esta clase?
 ____________________________________
+
 2. ¿Nombras el animal entero con una sola huella?
 ____________________________________
+
 3. ¿Cuáles son los tres datos de la fila del fósil?
 ____________________________________
+
 4. Una concha en la montaña, ¿qué ambiente sugiere?
 ____________________________________
+
 5. ¿La montaña de ahora niega el mar de antes?
 ____________________________________
+
 6. Una hoja ancha, ¿qué sugiere, sin nombrar el árbol?
 ____________________________________
+
 7. ¿Un hueso es una concha?
 ____________________________________
+
 8. Si solo hay una pata, ¿dices la especie?
 ____________________________________
+
 9. Agua con sal disuelta, ¿homogénea o heterogénea?
 ____________________________________
+
 10. ¿La sal se fue del vaso?
 ____________________________________
+
 11. Agua con arena, ¿qué se queda en el filtro?
 ____________________________________
+
 12. ¿Mojarse es disolverse?
 ____________________________________
+
 13. ¿En qué recuadro va la concha?
 ____________________________________
+
 14. ¿En qué recuadro van los dos vasos?
 ____________________________________
+
 15. ¿La sal es el fósil?
 ____________________________________
+
 16. Si no alcanza el nombre del animal, ¿qué respondes?
 ____________________________________
+
 ## Escribe
 Cuenta esta clase con tus palabras.
 Que se note el principio, el medio y el final.

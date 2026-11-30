@@ -1,65 +1,69 @@
 @@TITULO Lenguaje — Ordenar hasta la oración dicha
 @@SUB Día 43 · 2 de diciembre de 2026
 
-## La clase
-Hoy las palabras llegan sueltas. El escrito ya está dicho.
-No inventes otra oración. Arma solo la que toca.
-La primera es: Simón Bolívar nació en Caracas.
-Las sueltas son: Caracas / nació / Bolívar / en / Simón.
-El nombre va primero. Luego el verbo. Luego el lugar.
-Simón Bolívar nació en Caracas. Así queda.
-Si pones Caracas al inicio, ya no es la misma oración.
-La segunda es: Caracas es la capital de Venezuela.
-Las sueltas son: Venezuela / capital / la / es / de / Caracas.
-Empieza por la ciudad. El verbo es es. El dato es la capital.
-Caracas es la capital de Venezuela. Punto.
-La tercera es: Simón Rodríguez fue un gran maestro.
-Esta no llega en fichas. La escribes tal cual.
-Empieza con mayúscula el nombre y el inicio.
+
+## Tres oraciones
+Hoy las palabras llegan sueltas. El escrito ya está dicho. No inventes otra oración. Arma solo la que toca.
+
+La primera es: Simón Bolívar nació en Caracas. Las sueltas son: Caracas / nació / Bolívar / en / Simón.
+
+El nombre va primero. Luego el verbo. Luego el lugar. Simón Bolívar nació en Caracas. Así queda.
+
+Si pones Caracas al inicio, ya no es la misma oración. La segunda es: Caracas es la capital de Venezuela.
+
+Las sueltas son: Venezuela / capital / la / es / de / Caracas. Empieza por la ciudad. El verbo es es. El dato es la capital.
+
+Caracas es la capital de Venezuela. Punto. La tercera es: Simón Rodríguez fue un gran maestro.
+
+Esta no llega en fichas. La escribes tal cual. Empieza con mayúscula el nombre y el inicio.
+
 Simón, Bolívar, Rodríguez, Caracas y Venezuela son nombres.
-Capital y maestro, en medio, van con minúscula.
-No cambies Caracas por Valencia. Valencia no está en la orden.
-No cambies nació por murió. El verbo de la orden es nació.
-No agregues una fecha. La orden no trae año.
-Si te sobra una palabra, no la metas a la fuerza.
-Si te falta una, vuelve a mirar la ficha.
-El orden se prueba leyendo en voz alta.
-Si suena a lista, todavía no es oración.
-Una oración tiene sujeto y lo que se dice de él.
-Bolívar es el sujeto de la primera. Nació en Caracas es lo
-dicho.
-Caracas es el sujeto de la segunda. Es la capital es lo dicho.
-Rodríguez es el sujeto de la tercera. Fue maestro es lo dicho.
-Escribe una debajo de la otra, en ese orden.
-Primera, nacimiento. Segunda, capital. Tercera, maestro.
-No las mezcles en un solo renglón.
-Cada una cierra con punto. Cada una abre con mayúscula.
-Si dudas una mayúscula, pregunta: ¿es nombre?
-Si es nombre, mayúscula. Si no, minúscula en medio.
-Al terminar, compara con las tres oraciones de la clase.
-Si una palabra cambió, corrige antes de entregar.
-El escrito que debe resultar es solo esas tres.
-Prueba un orden malo para ver por qué se rechaza.
-Nació Simón Caracas en Bolívar. No es la oración.
-Bolívar Caracas nació Simón en. Sigue siendo lista.
-En Caracas nació Bolívar Simón. El nombre quedó partido.
-La buena es una sola: Simón Bolívar nació en Caracas.
-Ahora la segunda, mal armada.
-Venezuela es la capital de Caracas. Invertiste el dato.
-Capital es Caracas de Venezuela la. No se lee.
-La buena es: Caracas es la capital de Venezuela.
-La tercera, mal escrita a propósito.
-Un gran maestro fue Simón Rodríguez. El sentido se parece.
-Aun así, la clase pide el orden dicho.
-Simón Rodríguez fue un gran maestro. Ese es el que entregas.
-Si escribes las tres y te sobra una ciudad, bórrala.
-Si escribes las tres y te falta el punto, ponlo.
-Lee la primera. Tapa el papel. Escríbela de nuevo.
-Haz lo mismo con la segunda y con la tercera.
-Si una palabra no coincide, no la defiendas. Corrígela.
-Luego lee las tres seguidas, sin agregar una cuarta.
-El oyente debe copiarlas iguales a las de la clase.
-Si no puede, todavía falta un orden o un punto.
+
+## Mayúsculas
+Capital y maestro, en medio, van con minúscula. No cambies Caracas por Valencia. Valencia no está en la orden.
+
+No cambies nació por murió. El verbo de la orden es nació. No agregues una fecha. La orden no trae año.
+
+Si te sobra una palabra, no la metas a la fuerza. Si te falta una, vuelve a mirar la ficha.
+
+El orden se prueba leyendo en voz alta. Si suena a lista, todavía no es oración.
+
+Una oración tiene sujeto y lo que se dice de él. Bolívar es el sujeto de la primera. Nació en Caracas es lo dicho.
+
+Caracas es el sujeto de la segunda. Es la capital es lo dicho. Rodríguez es el sujeto de la tercera. Fue maestro es lo dicho.
+
+Escribe una debajo de la otra, en ese orden. Primera, nacimiento. Segunda, capital. Tercera, maestro.
+@@COL
+## Sujeto y orden
+No las mezcles en un solo renglón. Cada una cierra con punto. Cada una abre con mayúscula.
+
+Si dudas una mayúscula, pregunta: ¿es nombre? Si es nombre, mayúscula. Si no, minúscula en medio.
+
+Al terminar, compara con las tres oraciones de la clase. Si una palabra cambió, corrige antes de entregar.
+
+El escrito que debe resultar es solo esas tres. Prueba un orden malo para ver por qué se rechaza.
+
+Nació Simón Caracas en Bolívar. No es la oración. Bolívar Caracas nació Simón en. Sigue siendo lista.
+
+En Caracas nació Bolívar Simón. El nombre quedó partido. La buena es una sola: Simón Bolívar nació en Caracas.
+
+Ahora la segunda, mal armada. Venezuela es la capital de Caracas. Invertiste el dato.
+
+## Un orden que se rechaza
+Capital es Caracas de Venezuela la. No se lee. La buena es: Caracas es la capital de Venezuela.
+
+La tercera, mal escrita a propósito. Un gran maestro fue Simón Rodríguez. El sentido se parece.
+
+Aun así, la clase pide el orden dicho. Simón Rodríguez fue un gran maestro. Ese es el que entregas.
+
+Si escribes las tres y te sobra una ciudad, bórrala. Si escribes las tres y te falta el punto, ponlo.
+
+Lee la primera. Tapa el papel. Escríbela de nuevo. Haz lo mismo con la segunda y con la tercera.
+
+Si una palabra no coincide, no la defiendas. Corrígela. Luego lee las tres seguidas, sin agregar una cuarta.
+
+El oyente debe copiarlas iguales a las de la clase. Si no puede, todavía falta un orden o un punto.
+
 @@HOJA
 @@TITULO Actividades
 @@SUB Día 43 · 2 de diciembre de 2026 · La respuesta está en la clase.
@@ -67,36 +71,52 @@ Si no puede, todavía falta un orden o un punto.
 ## Actividades
 1. Escribe la primera oración, ya ordenada.
 ____________________________________
+
 2. Escribe las palabras sueltas de la primera, como vienen.
 ____________________________________
+
 3. ¿Puedes empezar la primera por Caracas?
 ____________________________________
+
 4. Escribe la segunda oración, ya ordenada.
 ____________________________________
+
 5. ¿Cuál es el verbo de la segunda?
 ____________________________________
+
 6. Escribe la tercera oración.
 ____________________________________
+
 7. ¿La tercera llega en fichas?
 ____________________________________
+
 8. Nombra tres palabras que llevan mayúscula por ser nombres.
 ____________________________________
+
 9. ¿Capital, en medio, lleva mayúscula?
 ____________________________________
+
 10. ¿Puedes cambiar Caracas por Valencia?
 ____________________________________
+
 11. ¿Puedes cambiar nació por murió?
 ____________________________________
+
 12. ¿La orden trae un año?
 ____________________________________
+
 13. ¿Quién es el sujeto de la primera?
 ____________________________________
+
 14. ¿En qué orden escribes las tres?
 ____________________________________
+
 15. ¿Con qué cierra cada oración?
 ____________________________________
+
 16. Si una palabra cambió al comparar, ¿qué haces?
 ____________________________________
+
 ## Escribe
 Cuenta esta clase con tus palabras.
 Que se note el principio, el medio y el final.

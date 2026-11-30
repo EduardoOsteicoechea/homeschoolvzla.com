@@ -1,65 +1,69 @@
 @@TITULO Matemática — Redondeo: la cifra que decide
 @@SUB Día 43 · 2 de diciembre de 2026
 
-## La clase
-Redondear es cambiar un número a una decena o a una centena.
-No es adivinar. Mira una sola cifra y aplicas la regla.
-Para la decena miras las unidades.
-Si las unidades son 0, 1, 2, 3 o 4, la decena se queda.
-Si son 5, 6, 7, 8 o 9, la decena sube uno.
-32 tiene 2 unidades. El 2 está en quedarse. Queda 30.
-47 tiene 7 unidades. El 7 está en subir. Queda 50.
-65 tiene 5 unidades. El 5 sube. Queda 70.
-31 queda en 30. 34 queda en 30. 35 sube a 40.
-41 queda en 40. 44 queda en 40. 45 sube a 50.
-58 sube a 60. 62 queda en 60. 69 sube a 70.
-20 ya es decena. Las unidades son 0. Se queda en 20.
-Para la centena miras las decenas, no las unidades.
-240 tiene 4 decenas. El 4 se queda. Queda 200.
+
+## La cifra que decide
+Redondear es cambiar un número a una decena o a una centena. No es adivinar. Mira una sola cifra y aplicas la regla.
+
+Para la decena miras las unidades. Si las unidades son 0, 1, 2, 3 o 4, la decena se queda.
+
+Si son 5, 6, 7, 8 o 9, la decena sube uno. 32 tiene 2 unidades. El 2 está en quedarse. Queda 30.
+
+47 tiene 7 unidades. El 7 está en subir. Queda 50. 65 tiene 5 unidades. El 5 sube. Queda 70.
+
+31 queda en 30. 34 queda en 30. 35 sube a 40. 41 queda en 40. 44 queda en 40. 45 sube a 50.
+
+58 sube a 60. 62 queda en 60. 69 sube a 70. 20 ya es decena. Las unidades son 0. Se queda en 20.
+
+Para la centena miras las decenas, no las unidades. 240 tiene 4 decenas. El 4 se queda. Queda 200.
+
 260 tiene 6 decenas. El 6 sube. Queda 300.
-350 tiene 5 decenas. El 5 sube. Queda 400.
-210 tiene 1 decena. Se queda en 200.
-290 tiene 9 decenas. Sube a 300.
-140 se queda en 100. 160 sube a 200.
-No mires las unidades cuando redondeas a la centena.
-241 y 249 se quedan en 200, porque las decenas son 4.
-251 sube a 300, porque las decenas son 5.
-Escribe primero la cifra que miraste. Después el resultado.
-32: miro el 2, me quedo, 30.
-47: miro el 7, subo, 50.
-240: miro el 4 de las decenas, me quedo, 200.
-Si sumas 32 más 47, ya no estás redondeando.
-Hoy no sumas. Hoy decides si te quedas o subes.
-La raya de corte es el 5. Del 0 al 4 te quedas. Del 5 al 9
-subes.
-Dilo en voz alta con un número antes de escribirlo.
-Sigue con estos, uno por uno, sin saltar.
-33 se queda en 30. 36 sube a 40. 39 sube a 40.
-42 se queda en 40. 46 sube a 50. 49 sube a 50.
-51 se queda en 50. 55 sube a 60. 59 sube a 60.
-71 se queda en 70. 75 sube a 80. 78 sube a 80.
-84 se queda en 80. 85 sube a 90. 90 se queda en 90.
-Para las centenas, otros cuatro.
-320 tiene 2 decenas. Se queda en 300.
-370 tiene 7 decenas. Sube a 400.
-450 tiene 5 decenas. Sube a 500.
-180 tiene 8 decenas. Sube a 200.
-120 tiene 2 decenas. Se queda en 100.
-No uses el perímetro de ayer. 20 cm no se redondea hoy.
-No uses el área. 24 cuadritos no se redondean hoy.
-Si te dan 47, escribes 50. Si te dan 240, escribes 200.
-Si te dan 65, escribes 70. Si te dan 350, escribes 400.
-Esos cuatro son los de la clase. Los otros son práctica.
-En la práctica dices la cifra y luego el resultado.
-Sin la cifra, el resultado parece un número suelto.
-Con la cifra, se ve por qué te quedaste o subiste.
-Un compañero dice que 65 va a 60. Tú miras el 5.
-El 5 sube. 65 va a 70, no a 60.
-Otro dice que 240 va a 300. Tú miras el 4.
-El 4 se queda. 240 va a 200, no a 300.
-Otro dice que 32 va a 40. El 2 se queda. Es 30.
-Si la cifra es 4, no la trates como 5.
-Si la cifra es 5, no la trates como 4.
+
+## A la decena
+350 tiene 5 decenas. El 5 sube. Queda 400. 210 tiene 1 decena. Se queda en 200.
+
+290 tiene 9 decenas. Sube a 300. 140 se queda en 100. 160 sube a 200.
+
+No mires las unidades cuando redondeas a la centena. 241 y 249 se quedan en 200, porque las decenas son 4.
+
+251 sube a 300, porque las decenas son 5. Escribe primero la cifra que miraste. Después el resultado.
+
+32: miro el 2, me quedo, 30. 47: miro el 7, subo, 50.
+
+240: miro el 4 de las decenas, me quedo, 200. Si sumas 32 más 47, ya no estás redondeando.
+
+Hoy no sumas. Hoy decides si te quedas o subes. La raya de corte es el 5. Del 0 al 4 te quedas. Del 5 al 9 subes.
+@@COL
+## A la centena
+Dilo en voz alta con un número antes de escribirlo. Sigue con estos, uno por uno, sin saltar.
+
+33 se queda en 30. 36 sube a 40. 39 sube a 40. 42 se queda en 40. 46 sube a 50. 49 sube a 50.
+
+51 se queda en 50. 55 sube a 60. 59 sube a 60. 71 se queda en 70. 75 sube a 80. 78 sube a 80.
+
+84 se queda en 80. 85 sube a 90. 90 se queda en 90. Para las centenas, otros cuatro.
+
+320 tiene 2 decenas. Se queda en 300. 370 tiene 7 decenas. Sube a 400.
+
+450 tiene 5 decenas. Sube a 500. 180 tiene 8 decenas. Sube a 200.
+
+120 tiene 2 decenas. Se queda en 100. No uses el perímetro de ayer. 20 cm no se redondea hoy.
+
+## Práctica
+No uses el área. 24 cuadritos no se redondean hoy. Si te dan 47, escribes 50. Si te dan 240, escribes 200.
+
+Si te dan 65, escribes 70. Si te dan 350, escribes 400. Esos cuatro son los de la clase. Los otros son práctica.
+
+En la práctica dices la cifra y luego el resultado. Sin la cifra, el resultado parece un número suelto.
+
+Con la cifra, se ve por qué te quedaste o subiste. Un compañero dice que 65 va a 60. Tú miras el 5.
+
+El 5 sube. 65 va a 70, no a 60. Otro dice que 240 va a 300. Tú miras el 4.
+
+El 4 se queda. 240 va a 200, no a 300. Otro dice que 32 va a 40. El 2 se queda. Es 30.
+
+Si la cifra es 4, no la trates como 5. Si la cifra es 5, no la trates como 4.
+
 @@HOJA
 @@TITULO Actividades
 @@SUB Día 43 · 2 de diciembre de 2026 · La respuesta está en la clase.
@@ -67,36 +71,52 @@ Si la cifra es 5, no la trates como 4.
 ## Actividades
 1. Para redondear a la decena, ¿qué cifra miras?
 ____________________________________
+
 2. ¿Qué unidades hacen que la decena se quede?
 ____________________________________
+
 3. ¿Qué unidades hacen que la decena suba?
 ____________________________________
+
 4. 32, ¿a qué decena va? Di la cifra que miraste.
 ____________________________________
+
 5. 47, ¿a qué decena va?
 ____________________________________
+
 6. 65, ¿a qué decena va, y por qué el 5 sube?
 ____________________________________
+
 7. 35, ¿se queda o sube?
 ____________________________________
+
 8. 44, ¿se queda o sube?
 ____________________________________
+
 9. 20, ¿cambia?
 ____________________________________
+
 10. Para la centena, ¿miras unidades o decenas?
 ____________________________________
+
 11. 240, ¿a qué centena va?
 ____________________________________
+
 12. 260, ¿a qué centena va?
 ____________________________________
+
 13. 350, ¿a qué centena va?
 ____________________________________
+
 14. 249, ¿a qué centena va, y por qué?
 ____________________________________
+
 15. 251, ¿a qué centena va?
 ____________________________________
+
 16. ¿Hoy sumas 32 más 47, o redondeas cada uno?
 ____________________________________
+
 ## Escribe
 Cuenta esta clase con tus palabras.
 Que se note el principio, el medio y el final.

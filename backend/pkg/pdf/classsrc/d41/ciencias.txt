@@ -1,73 +1,77 @@
 @@TITULO Ciencias — Fósiles: huella, lugar y ambiente
 @@SUB Día 41 · 30 de noviembre de 2026
 
-## La clase
-Un fósil es un resto o una huella de un ser vivo antiguo.
-Ese resto quedó guardado en la roca durante mucho tiempo.
-No es un hueso de ayer. Es una marca de hace muchísimo.
-Hoy no vas a nombrar el animal entero.
-Con una sola huella no alcanza para ponerle nombre.
-Sí puedes decir qué se ve, dónde está y qué ambiente sugiere.
+
+## Qué es un fósil
+Un fósil es un resto o una huella de un ser vivo antiguo. Ese resto quedó guardado en la roca durante mucho tiempo.
+
+No es un hueso de ayer. Es una marca de hace muchísimo. Hoy no vas a nombrar el animal entero.
+
+Con una sola huella no alcanza para ponerle nombre. Sí puedes decir qué se ve, dónde está y qué ambiente sugiere.
+
 Esos son los tres datos de cada fila.
+
 Primero: qué se ve. Puede ser concha, hoja o hueso.
 Segundo: dónde está. Puede ser montaña, costa o capa de roca.
 Tercero: qué ambiente sugiere. Mar, bosque o tierra seca.
-Una concha en la roca de una montaña sugiere mar.
-Eso quiere decir que ese lugar, antes, estuvo bajo el agua.
-La montaña de ahora no niega el mar de antes.
-La roca guardó la concha cuando el fondo era marino.
-Una hoja ancha sugiere plantas.
-Si la hoja es ancha, había vegetación en ese sitio.
-No digas el nombre del árbol si solo ves la hoja.
-Di: había plantas de hoja ancha.
-Un hueso no es una concha. No le pongas el mismo nombre.
-El hueso sugiere un animal con esqueleto.
-La concha sugiere un animal de caparazón, a menudo de agua.
-No los mezcles en la misma fila.
-Si ves solo una pata marcada en el barro vuelto roca, paras.
-No digas de qué especie era. Di que caminó un animal.
-La marca puede decir si el paso era ancho o angosto.
-También puede decir si había dedos.
-Eso es dato. El nombre completo no lo es, si no está.
-El ambiente se deduce de la pista, no del gusto.
-Concha apunta a agua. Hoja ancha apunta a plantas.
-Hueso solo, sin más, no dice el clima entero.
-Puedes escribir: no alcanza para decir el clima.
-Eso es una respuesta correcta.
+Una concha en la roca de una montaña sugiere mar. Eso quiere decir que ese lugar, antes, estuvo bajo el agua.
+
+La montaña de ahora no niega el mar de antes. La roca guardó la concha cuando el fondo era marino.
+
+Una hoja ancha sugiere plantas. Si la hoja es ancha, había vegetación en ese sitio.
+
+## La concha y la hoja
+No digas el nombre del árbol si solo ves la hoja. Di: había plantas de hoja ancha.
+
+Un hueso no es una concha. No le pongas el mismo nombre. El hueso sugiere un animal con esqueleto.
+
+La concha sugiere un animal de caparazón, a menudo de agua. No los mezcles en la misma fila.
+
+Si ves solo una pata marcada en el barro vuelto roca, paras. No digas de qué especie era. Di que caminó un animal.
+
+La marca puede decir si el paso era ancho o angosto. También puede decir si había dedos.
+
+Eso es dato. El nombre completo no lo es, si no está. El ambiente se deduce de la pista, no del gusto.
+
+Concha apunta a agua. Hoja ancha apunta a plantas. Hueso solo, sin más, no dice el clima entero.
+
+Puedes escribir: no alcanza para decir el clima. Eso es una respuesta correcta.
+@@COL
+## La tabla
 Haz una tabla de tres filas, como mínimo.
+
 Fila uno: concha, montaña, mar antiguo.
 Fila dos: hoja ancha, roca, había plantas.
 Fila tres: hueso, capa de tierra, animal con esqueleto.
-En cada fila, una similitud y una diferencia con la otra.
-La concha y la hoja son fósiles. No son el mismo resto.
-La concha sugiere agua. La hoja sugiere plantas.
-No sumes un fósil que no observaste.
-Si no lo viste, la casilla queda vacía.
-Vacío es mejor que un dato inventado.
-Al final escribes una frase de conclusión.
-La conclusión usa solo las filas de tu tabla.
-Por ejemplo: en esa roca hubo mar, porque hay una concha.
-No digas que viste el animal nadando.
-La concha es la pista. El mar es lo que la pista sugiere.
-Ahora mira un segundo caso, despacio.
-En una laja hay tres marcas juntas, no una sola.
-Una parece concha. Otra parece hoja. La tercera es un hueso
-pequeño.
-No las juntes en una sola frase. Haz tres filas.
-La concha de esa laja sigue sugiriendo agua.
-La hoja sigue sugiriendo plantas cerca de ese agua.
-El hueso pequeño no dice el nombre del animal.
-Puede ser de un animal que vivía en la orilla.
-Orilla es una idea posible, no un dato cerrado.
-Escríbela así: podría ser orilla, porque hay agua y plantas.
-La palabra podría importa. No es lo mismo que seguro.
-Si la roca está partida, describes solo la cara que ves.
-La cara de atrás no cuenta hasta que la mires.
-Anota el tamaño con palabras: más chica que tu uña, o más grande
-que tu mano.
-No hace falta el milímetro si no tienes regla.
-El orden de la tabla no se cambia: qué se ve, dónde, ambiente.
-Si cambias el orden, el que lee confunde la pista con el lugar.
+En cada fila, una similitud y una diferencia con la otra. La concha y la hoja son fósiles. No son el mismo resto.
+
+La concha sugiere agua. La hoja sugiere plantas. No sumes un fósil que no observaste.
+
+Si no lo viste, la casilla queda vacía. Vacío es mejor que un dato inventado.
+
+Al final escribes una frase de conclusión. La conclusión usa solo las filas de tu tabla.
+
+Por ejemplo: en esa roca hubo mar, porque hay una concha. No digas que viste el animal nadando.
+
+La concha es la pista. El mar es lo que la pista sugiere. Ahora mira un segundo caso, despacio.
+
+## Tres marcas en una laja
+En una laja hay tres marcas juntas, no una sola. Una parece concha. Otra parece hoja. La tercera es un hueso pequeño.
+
+No las juntes en una sola frase. Haz tres filas. La concha de esa laja sigue sugiriendo agua.
+
+La hoja sigue sugiriendo plantas cerca de ese agua. El hueso pequeño no dice el nombre del animal.
+
+Puede ser de un animal que vivía en la orilla. Orilla es una idea posible, no un dato cerrado.
+
+Escríbela así: podría ser orilla, porque hay agua y plantas. La palabra podría importa. No es lo mismo que seguro.
+
+Si la roca está partida, describes solo la cara que ves. La cara de atrás no cuenta hasta que la mires.
+
+Anota el tamaño con palabras: más chica que tu uña, o más grande que tu mano. No hace falta el milímetro si no tienes regla.
+
+El orden de la tabla no se cambia: qué se ve, dónde, ambiente. Si cambias el orden, el que lee confunde la pista con el lugar.
+
 @@HOJA
 @@TITULO Actividades
 @@SUB Día 41 · 30 de noviembre de 2026 · La respuesta está en la clase.
@@ -75,36 +79,52 @@ Si cambias el orden, el que lee confunde la pista con el lugar.
 ## Actividades
 1. ¿Qué es un fósil, según la clase?
 ____________________________________
+
 2. ¿Se puede nombrar el animal entero con una sola huella?
 ____________________________________
+
 3. Escribe los tres datos de una fila.
 ____________________________________
+
 4. Una concha en la montaña, ¿qué ambiente sugiere?
 ____________________________________
+
 5. Una hoja ancha, ¿qué sugiere, y qué no debes nombrar?
 ____________________________________
+
 6. ¿Un hueso es una concha?
 ____________________________________
+
 7. Si solo hay una pata marcada, ¿qué sí puedes decir?
 ____________________________________
+
 8. ¿La marca puede decir algo del paso?
 ____________________________________
+
 9. Un hueso solo, ¿alcanza para decir todo el clima?
 ____________________________________
+
 10. Escribe la fila de la concha: qué se ve, dónde, ambiente.
 ____________________________________
+
 11. Escribe la fila de la hoja ancha.
 ____________________________________
+
 12. Escribe una similitud entre la concha y la hoja.
 ____________________________________
+
 13. Escribe una diferencia entre la concha y la hoja.
 ____________________________________
+
 14. Si no observaste un fósil, ¿qué va en la casilla?
 ____________________________________
+
 15. Escribe una conclusión que use solo la concha.
 ____________________________________
+
 16. ¿Puedes decir que viste el animal nadando?
 ____________________________________
+
 ## Escribe
 Cuenta esta clase con tus palabras.
 Que se note el principio, el medio y el final.

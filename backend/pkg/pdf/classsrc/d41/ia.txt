@@ -1,68 +1,75 @@
 @@TITULO IA — La imagen: qué sí y qué no
 @@SUB Día 41 · 30 de noviembre de 2026
 
-## La clase
-Hoy le pides una imagen a un agente. Tú mandas. Él dibuja.
-Primero dices lo que sí debe salir.
-Después dices lo que no debe salir.
-Si saltas el no, el dibujo se llena de cosas de más.
-La imagen de hoy es una sola pieza, no un mural.
-Es un ladrillo azul, de medida 2 por 4.
-Tiene cuatro puntas en la cara de arriba.
-Está solo, sobre una mesa blanca.
-El fondo no tiene otras piezas.
-No deben salir manos. Las manos tapan el ladrillo.
-No deben salir otros ladrillos. Hoy es uno.
-No deben salir letras ni números escritos encima.
-No debe salir un muñeco armado con muchas piezas.
-El color pedido es azul. No es rojo ni amarillo.
+
+## El pedido
+Hoy le pides una imagen a un agente. Tú mandas. Él dibuja. Primero dices lo que sí debe salir.
+
+Después dices lo que no debe salir. Si saltas el no, el dibujo se llena de cosas de más.
+
+La imagen de hoy es una sola pieza, no un mural. Es un ladrillo azul, de medida 2 por 4.
+
+Tiene cuatro puntas en la cara de arriba. Está solo, sobre una mesa blanca.
+
+El fondo no tiene otras piezas. No deben salir manos. Las manos tapan el ladrillo.
+
+No deben salir otros ladrillos. Hoy es uno. No deben salir letras ni números escritos encima.
+
+No debe salir un muñeco armado con muchas piezas. El color pedido es azul. No es rojo ni amarillo.
+
 Si el ladrillo sale verde, el color falló.
-Si salen tres ladrillos, la cantidad falló.
-Si no se ven las puntas, la forma falló.
-Un acierto no tapa un error.
-Puede estar azul y, aun así, sobrar una mano.
-En ese caso no dices que la imagen está bien.
-Dices: el color sí, la mano no.
-El pedido completo cabe en dos frases.
-Frase uno: un ladrillo azul de 2 por 4, con cuatro puntas.
-Frase dos: sobre una mesa blanca, sin manos, sin otros ladrillos
-y sin letras.
-Léelo en voz alta antes de pedirlo.
-Si tú no puedes repetirlo, el agente tampoco va a acertar.
-Después de la imagen, revisas en este orden.
-Primero el color. ¿Es azul?
-Segundo la cantidad. ¿Hay uno solo?
+
+## Qué sí y qué no
+Si salen tres ladrillos, la cantidad falló. Si no se ven las puntas, la forma falló.
+
+Un acierto no tapa un error. Puede estar azul y, aun así, sobrar una mano.
+
+En ese caso no dices que la imagen está bien. Dices: el color sí, la mano no.
+
+El pedido completo cabe en dos frases. Frase uno: un ladrillo azul de 2 por 4, con cuatro puntas.
+
+Frase dos: sobre una mesa blanca, sin manos, sin otros ladrillos y sin letras. Léelo en voz alta antes de pedirlo.
+
+Si tú no puedes repetirlo, el agente tampoco va a acertar. Después de la imagen, revisas en este orden.
+
+Primero el color. ¿Es azul? Segundo la cantidad. ¿Hay uno solo?
+
 Tercero las puntas. ¿Se ven cuatro?
-Cuarto lo prohibido. ¿Hay manos, letras u otras piezas?
-Anota sí o no en cada punto. No pongas casi.
-Casi no es un dato. Sí y no sí lo son.
-Si fallan dos puntos, los escribes los dos.
-No elijas solo el que se ve más bonito.
-La mesa blanca es parte del pedido de hoy.
-Si la mesa sale negra, también lo anotas.
-El agente no decide el pedido. Tú lo decidiste antes.
-Si él agrega un sol o una ventana, eso no estaba pedido.
-Lo marcas como sobra.
-Sobra es tan importante como falta.
-Al cerrar, escribes el pedido otra vez, igual que al inicio.
-Si tu frase final no coincide con la primera, te corregiste mal.
-La primera frase manda.
+@@COL
+## El orden de la revisión
+Cuarto lo prohibido. ¿Hay manos, letras u otras piezas? Anota sí o no en cada punto. No pongas casi.
+
+Casi no es un dato. Sí y no sí lo son. Si fallan dos puntos, los escribes los dos.
+
+No elijas solo el que se ve más bonito. La mesa blanca es parte del pedido de hoy.
+
+Si la mesa sale negra, también lo anotas. El agente no decide el pedido. Tú lo decidiste antes.
+
+Si él agrega un sol o una ventana, eso no estaba pedido. Lo marcas como sobra.
+
+Sobra es tan importante como falta. Al cerrar, escribes el pedido otra vez, igual que al inicio.
+
+Si tu frase final no coincide con la primera, te corregiste mal. La primera frase manda.
+
 Mira ahora un ejemplo ya revisado, para copiar el método.
-Pedido: un ladrillo azul de 2 por 4, cuatro puntas, mesa blanca.
-La imagen trajo un ladrillo azul, cuatro puntas y una mano.
-Color: sí. Cantidad: sí, hay uno. Puntas: sí, cuatro.
-Mano: no debía salir. Mesa: blanca, sí.
-El resultado no es aprobado. La mano estorba.
-Otro ejemplo: dos ladrillos azules y ninguna mano.
-Cantidad: no, porque pediste uno. Color: sí.
-No digas que está casi listo. Escribe el no de la cantidad.
-Un tercer ejemplo: el ladrillo es rojo, solo, con cuatro puntas.
-Color: no. Lo demás puede estar bien, y aun así falla.
-El orden de la nota es el mismo de la revisión.
-Primero color, después cantidad, después puntas, después sobras.
-Si escribes las sobras al principio, no cambies el pedido.
-El pedido se escribió antes de ver la imagen.
+
+## Un ejemplo ya revisado
+Pedido: un ladrillo azul de 2 por 4, cuatro puntas, mesa blanca. La imagen trajo un ladrillo azul, cuatro puntas y una mano.
+
+Color: sí. Cantidad: sí, hay uno. Puntas: sí, cuatro. Mano: no debía salir. Mesa: blanca, sí.
+
+El resultado no es aprobado. La mano estorba. Otro ejemplo: dos ladrillos azules y ninguna mano.
+
+Cantidad: no, porque pediste uno. Color: sí. No digas que está casi listo. Escribe el no de la cantidad.
+
+Un tercer ejemplo: el ladrillo es rojo, solo, con cuatro puntas. Color: no. Lo demás puede estar bien, y aun así falla.
+
+El orden de la nota es el mismo de la revisión. Primero color, después cantidad, después puntas, después sobras.
+
+Si escribes las sobras al principio, no cambies el pedido. El pedido se escribió antes de ver la imagen.
+
 La imagen no manda. El pedido manda.
+
 @@HOJA
 @@TITULO Actividades
 @@SUB Día 41 · 30 de noviembre de 2026 · La respuesta está en la clase.
@@ -70,36 +77,52 @@ La imagen no manda. El pedido manda.
 ## Actividades
 1. ¿Quién decide el pedido, tú o el agente?
 ____________________________________
+
 2. ¿Qué objeto debe salir, de qué color y de qué medida?
 ____________________________________
+
 3. ¿Cuántas puntas debe tener?
 ____________________________________
+
 4. ¿Sobre qué está, y cuántos ladrillos son?
 ____________________________________
+
 5. Escribe tres cosas que no deben salir.
 ____________________________________
+
 6. Si el ladrillo es azul y hay una mano, ¿está bien?
 ____________________________________
+
 7. Escribe las dos frases del pedido completo.
 ____________________________________
+
 8. ¿Qué revisas primero, el color o las letras?
 ____________________________________
+
 9. ¿Qué revisas segundo?
 ____________________________________
+
 10. ¿Qué revisas tercero?
 ____________________________________
+
 11. ¿Casi cuenta como dato?
 ____________________________________
+
 12. Si fallan dos puntos, ¿cuántos escribes?
 ____________________________________
+
 13. Si la mesa sale negra, ¿lo anotas?
 ____________________________________
+
 14. Un sol que nadie pidió, ¿cómo se marca?
 ____________________________________
+
 15. ¿Qué frase manda al final, la primera o una nueva?
 ____________________________________
+
 16. Escribe el pedido otra vez, igual que al inicio.
 ____________________________________
+
 ## Escribe
 Cuenta esta clase con tus palabras.
 Que se note el principio, el medio y el final.

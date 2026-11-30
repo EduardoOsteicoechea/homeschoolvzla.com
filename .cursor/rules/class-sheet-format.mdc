@@ -1,0 +1,26 @@
+---
+description: Formato de las hojas de clase para que no queden un muro de texto
+globs: backend/pkg/pdf/classsrc/**/*.txt
+alwaysApply: false
+---
+
+# Formato de la hoja de clase
+
+La hoja es apaisada, dos columnas. El texto se lee. Un renglón por frase, sin aire, es un muro: no se entrega así.
+
+El render solo entiende esto: `## ` (negrita y un hueco), una línea en blanco (pausa corta), `@@COL` (la columna derecha empieza aquí), `@@HOJA` (otra hoja) y `____________________________________` (raya para escribir). No inventes otra marca.
+
+## La clase
+
+- De tres a cinco `## ` con el nombre del contenido (el altar, la concha, el perímetro). No uses Resumen, Puntos principales, Aprendizaje clave ni Conclusión.
+- Cada bloque son dos o tres frases seguidas, unidas en un párrafo. Línea en blanco entre párrafos.
+- Una lista corta puede ir con renglón propio: Primero, Segundo, Fila uno, Caso uno.
+- `@@COL` justo antes de un `## `, para que la columna derecha abra con título y no a media frase.
+- La clase ocupa las dos columnas de la primera hoja y no se cae a una tercera.
+
+## Las actividades
+
+Van en la hoja siguiente, separadas de la clase con `@@HOJA`.
+
+- Preguntas numeradas. Debajo, una raya. Una línea en blanco antes de la pregunta siguiente.
+- `## Escribe` aparte, con sus rayas. No pegues el bloque de escritura a la pregunta 16.

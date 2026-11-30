@@ -1,68 +1,75 @@
 @@TITULO Matemática — Perímetro: sumar el borde
 @@SUB Día 41 · 30 de noviembre de 2026
 
-## La clase
-El perímetro es la suma de todos los lados.
-Recorres el borde y vuelves al mismo punto.
-No cuentas los cuadritos de adentro. Eso sería el área.
-Hoy solo el borde. La unidad de hoy es el centímetro.
-Un rectángulo mide 6 cm de largo y 4 cm de ancho.
-Tiene dos largos y dos anchos.
-La suma es 6 + 4 + 6 + 4.
-6 + 4 es 10. Otro 6 + 4 es otro 10. 10 + 10 es 20.
-El perímetro de ese rectángulo es 20 cm.
-Puedes pensarlo así: 2 por 6, más 2 por 4.
-2 por 6 es 12. 2 por 4 es 8. 12 + 8 es 20. Igual.
-Un cuadrado tiene los cuatro lados iguales.
-Si el lado mide 5 cm, sumas 5 cuatro veces.
-5 + 5 es 10. Otros 5 + 5 son 10. El total es 20 cm.
+
+## Sumar el borde
+El perímetro es la suma de todos los lados. Recorres el borde y vuelves al mismo punto.
+
+No cuentas los cuadritos de adentro. Eso sería el área. Hoy solo el borde. La unidad de hoy es el centímetro.
+
+Un rectángulo mide 6 cm de largo y 4 cm de ancho. Tiene dos largos y dos anchos.
+
+La suma es 6 + 4 + 6 + 4. 6 + 4 es 10. Otro 6 + 4 es otro 10. 10 + 10 es 20.
+
+El perímetro de ese rectángulo es 20 cm. Puedes pensarlo así: 2 por 6, más 2 por 4.
+
+2 por 6 es 12. 2 por 4 es 8. 12 + 8 es 20. Igual. Un cuadrado tiene los cuatro lados iguales.
+
+Si el lado mide 5 cm, sumas 5 cuatro veces. 5 + 5 es 10. Otros 5 + 5 son 10. El total es 20 cm.
+
 También es 4 por 5. 4 por 5 es 20.
-El rectángulo de 6 por 4 y el cuadrado de lado 5
-tienen el mismo perímetro. No tienen la misma forma.
-Mismo borde no quiere decir misma figura.
-Un triángulo tiene tres lados: 3 cm, 4 cm y 5 cm.
-3 + 4 es 7. 7 + 5 es 12. El perímetro es 12 cm.
-Otro triángulo tiene lados de 2 cm, 2 cm y 3 cm.
-2 + 2 + 3 es 7. El perímetro es 7 cm.
-Es isósceles: dos lados iguales. El tercero es distinto.
-Un pentágono de esta clase tiene cinco lados de 4 cm.
-5 por 4 es 20. El perímetro es 20 cm.
-Otra vez 20, y la figura no es el rectángulo ni el cuadrado.
-Un hexágono tiene seis lados de 3 cm.
-6 por 3 es 18. El perímetro es 18 cm.
-Si te falta un lado, no inventes el número.
-Di: falta un dato. No hay perímetro todavía.
+
+## Rectángulo y cuadrado
+El rectángulo de 6 por 4 y el cuadrado de lado 5 tienen el mismo perímetro. No tienen la misma forma. Mismo borde no quiere decir misma figura.
+
+Un triángulo tiene tres lados: 3 cm, 4 cm y 5 cm. 3 + 4 es 7. 7 + 5 es 12. El perímetro es 12 cm.
+
+Otro triángulo tiene lados de 2 cm, 2 cm y 3 cm. 2 + 2 + 3 es 7. El perímetro es 7 cm.
+
+Es isósceles: dos lados iguales. El tercero es distinto. Un pentágono de esta clase tiene cinco lados de 4 cm.
+
+5 por 4 es 20. El perímetro es 20 cm. Otra vez 20, y la figura no es el rectángulo ni el cuadrado.
+
+Un hexágono tiene seis lados de 3 cm. 6 por 3 es 18. El perímetro es 18 cm.
+
+Si te falta un lado, no inventes el número. Di: falta un dato. No hay perímetro todavía.
+
 Ejemplo: lados 8 cm, 5 cm y uno que no mediste.
-8 + 5 es 13, pero falta el tercer lado. Paras.
-Un rectángulo de 10 cm por 2 cm tiene este borde.
-2 por 10 es 20. 2 por 2 es 4. 20 + 4 es 24 cm.
-No lo confundas con el de 6 por 4, que daba 20.
-El de 9 cm por 1 cm: 2 por 9 es 18. 2 por 1 es 2.
-18 + 2 es 20 cm. Otra vez el mismo perímetro.
-Cuatro figuras distintas pueden medir 20 cm de borde.
-Eso no las hace iguales. El perímetro es un solo dato.
-Para explicarlo, escribes la suma, no solo el 20.
-El 20 sin la suma no muestra el camino.
-Hoy el camino es la suma de los lados, en orden.
-Sigue con estas figuras. Escríbelas igual, con la suma.
-Un cuadrado de lado 8 cm: 4 por 8 es 32 cm.
-Un cuadrado de lado 7 cm: 4 por 7 es 28 cm.
+@@COL
+## Si falta un lado
+8 + 5 es 13, pero falta el tercer lado. Paras. Un rectángulo de 10 cm por 2 cm tiene este borde.
+
+2 por 10 es 20. 2 por 2 es 4. 20 + 4 es 24 cm. No lo confundas con el de 6 por 4, que daba 20.
+
+El de 9 cm por 1 cm: 2 por 9 es 18. 2 por 1 es 2. 18 + 2 es 20 cm. Otra vez el mismo perímetro.
+
+Cuatro figuras distintas pueden medir 20 cm de borde. Eso no las hace iguales. El perímetro es un solo dato.
+
+Para explicarlo, escribes la suma, no solo el 20. El 20 sin la suma no muestra el camino.
+
+Hoy el camino es la suma de los lados, en orden. Sigue con estas figuras. Escríbelas igual, con la suma.
+
+Un cuadrado de lado 8 cm: 4 por 8 es 32 cm. Un cuadrado de lado 7 cm: 4 por 7 es 28 cm.
+
 Un rectángulo de 7 cm por 3 cm: 7 + 3 + 7 + 3.
-7 + 3 es 10, y otra vez 10. El perímetro es 20 cm.
-Un rectángulo de 12 cm por 3 cm: 12 + 3 + 12 + 3.
-12 + 3 es 15, y otra vez 15. El perímetro es 30 cm.
-Un triángulo de lados 6 cm, 6 cm y 6 cm es equilátero.
-6 + 6 + 6 es 18. También es 3 por 6. El perímetro es 18 cm.
-Un triángulo de lados 5 cm, 5 cm y 8 cm: 5 + 5 + 8 es 18 cm.
-Mismo perímetro que el equilátero, y no es la misma forma.
-Un pentágono de lado 3 cm: 5 por 3 es 15 cm.
-Un pentágono de lado 6 cm: 5 por 6 es 30 cm.
-Si duplicas el lado, no sumas dos. Multiplicas el borde.
-De 3 cm a 6 cm el lado se dobló, y 15 cm pasaron a 30 cm.
-Un hexágono de lado 4 cm: 6 por 4 es 24 cm.
-Un hexágono de lado 5 cm: 6 por 5 es 30 cm.
-Para cerrar, elige una figura y lee la suma en voz alta.
+
+## Más figuras
+7 + 3 es 10, y otra vez 10. El perímetro es 20 cm. Un rectángulo de 12 cm por 3 cm: 12 + 3 + 12 + 3.
+
+12 + 3 es 15, y otra vez 15. El perímetro es 30 cm. Un triángulo de lados 6 cm, 6 cm y 6 cm es equilátero.
+
+6 + 6 + 6 es 18. También es 3 por 6. El perímetro es 18 cm. Un triángulo de lados 5 cm, 5 cm y 8 cm: 5 + 5 + 8 es 18 cm.
+
+Mismo perímetro que el equilátero, y no es la misma forma. Un pentágono de lado 3 cm: 5 por 3 es 15 cm.
+
+Un pentágono de lado 6 cm: 5 por 6 es 30 cm. Si duplicas el lado, no sumas dos. Multiplicas el borde.
+
+De 3 cm a 6 cm el lado se dobló, y 15 cm pasaron a 30 cm. Un hexágono de lado 4 cm: 6 por 4 es 24 cm.
+
+Un hexágono de lado 5 cm: 6 por 5 es 30 cm. Para cerrar, elige una figura y lee la suma en voz alta.
+
 Si te trabas, vuelve al primer lado y no saltes.
+
 @@HOJA
 @@TITULO Actividades
 @@SUB Día 41 · 30 de noviembre de 2026 · La respuesta está en la clase.
@@ -70,36 +77,52 @@ Si te trabas, vuelve al primer lado y no saltes.
 ## Actividades
 1. ¿Qué es el perímetro?
 ____________________________________
+
 2. ¿El perímetro cuenta los cuadritos de adentro?
 ____________________________________
+
 3. Un rectángulo mide 6 cm por 4 cm. Escribe la suma y el resultado.
 ____________________________________
+
 4. Escribe el otro camino: 2 por 6 más 2 por 4.
 ____________________________________
+
 5. Un cuadrado tiene lado de 5 cm. ¿Cuál es el perímetro?
 ____________________________________
+
 6. ¿El rectángulo de 6 por 4 y el cuadrado de lado 5 tienen la misma forma?
 ____________________________________
+
 7. Un triángulo tiene lados 3, 4 y 5. ¿Cuál es el perímetro?
 ____________________________________
+
 8. Un triángulo tiene lados 2, 2 y 3. ¿Cuál es el perímetro?
 ____________________________________
+
 9. Un pentágono tiene cinco lados de 4 cm. ¿Cuál es el perímetro?
 ____________________________________
+
 10. Un hexágono tiene seis lados de 3 cm. ¿Cuál es el perímetro?
 ____________________________________
+
 11. Te dan 8 cm y 5 cm, y falta un lado. ¿Qué haces?
 ____________________________________
+
 12. Un rectángulo mide 10 cm por 2 cm. ¿Cuál es el perímetro?
 ____________________________________
+
 13. Un rectángulo mide 9 cm por 1 cm. ¿Cuál es el perímetro?
 ____________________________________
+
 14. ¿Cuatro figuras de 20 cm de borde son la misma figura?
 ____________________________________
+
 15. ¿Basta escribir 20, sin la suma?
 ____________________________________
+
 16. Escribe la suma del cuadrado de lado 3 cm y su perímetro.
 ____________________________________
+
 ## Escribe
 Cuenta esta clase con tus palabras.
 Que se note el principio, el medio y el final.

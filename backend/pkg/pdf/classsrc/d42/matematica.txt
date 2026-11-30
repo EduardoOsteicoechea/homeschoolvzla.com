@@ -1,65 +1,67 @@
 @@TITULO Matemática — Área: cuadritos sin huecos
 @@SUB Día 42 · 1 de diciembre de 2026
 
-## La clase
-El área es el número de cuadritos que cubren una figura.
-Los cuadritos no dejan huecos y no se montan.
-Si dejas un hueco, contaste de menos.
-Si montas uno sobre otro, contaste de más.
-Hoy cada cuadrito mide un centímetro por un centímetro.
-El área se dice en cuadritos, no en centímetros de borde.
-El borde era el perímetro de ayer. Hoy no es el borde.
-El rectángulo de 6 cm por 4 cm se cubre así.
-Puedes hacer 6 filas de 4 cuadritos.
-6 por 4 es 24. El área es 24 cuadritos.
-Puedes hacer 4 filas de 6. 4 por 6 también es 24.
-El orden de los factores no cambia este producto.
-Ayer ese mismo rectángulo tenía perímetro 20 cm.
-20 cm y 24 cuadritos no son el mismo dato.
-Uno es borde. El otro es cubierta.
-Un cuadrado de lado 3 cm se cubre con 3 por 3.
-3 por 3 es 9. El área es 9 cuadritos.
-Su perímetro sería 4 por 3, o sea 12 cm. Distinto.
-Un cuadrado de lado 5 cm: 5 por 5 es 25 cuadritos.
-Un cuadrado de lado 4 cm: 4 por 4 es 16 cuadritos.
-Un rectángulo de 8 cm por 2 cm: 8 por 2 es 16 cuadritos.
-Mismo 16 que el cuadrado de lado 4, y otra forma.
-Un rectángulo de 10 cm por 3 cm: 10 por 3 es 30 cuadritos.
-Un rectángulo de 7 cm por 1 cm es una tira.
-7 por 1 es 7 cuadritos. No lo cuentes como 7 cm de perímetro.
-Un rectángulo de 9 cm por 2 cm: 9 por 2 es 18 cuadritos.
+
+## Cuadritos sin huecos
+El área es el número de cuadritos que cubren una figura. Los cuadritos no dejan huecos y no se montan.
+
+Si dejas un hueco, contaste de menos. Si montas uno sobre otro, contaste de más.
+
+Hoy cada cuadrito mide un centímetro por un centímetro. El área se dice en cuadritos, no en centímetros de borde.
+
+El borde era el perímetro de ayer. Hoy no es el borde. El rectángulo de 6 cm por 4 cm se cubre así.
+
+Puedes hacer 6 filas de 4 cuadritos. 6 por 4 es 24. El área es 24 cuadritos.
+
+Puedes hacer 4 filas de 6. 4 por 6 también es 24. El orden de los factores no cambia este producto.
+
+Ayer ese mismo rectángulo tenía perímetro 20 cm. 20 cm y 24 cuadritos no son el mismo dato.
+
+## Borde y cubierta
+Uno es borde. El otro es cubierta. Un cuadrado de lado 3 cm se cubre con 3 por 3.
+
+3 por 3 es 9. El área es 9 cuadritos. Su perímetro sería 4 por 3, o sea 12 cm. Distinto.
+
+Un cuadrado de lado 5 cm: 5 por 5 es 25 cuadritos. Un cuadrado de lado 4 cm: 4 por 4 es 16 cuadritos.
+
+Un rectángulo de 8 cm por 2 cm: 8 por 2 es 16 cuadritos. Mismo 16 que el cuadrado de lado 4, y otra forma.
+
+Un rectángulo de 10 cm por 3 cm: 10 por 3 es 30 cuadritos. Un rectángulo de 7 cm por 1 cm es una tira.
+
+7 por 1 es 7 cuadritos. No lo cuentes como 7 cm de perímetro. Un rectángulo de 9 cm por 2 cm: 9 por 2 es 18 cuadritos.
+
 Si te dan solo un lado, no hay área.
-Falta el otro lado. Paras y lo dices.
-Ejemplo: largo 6 cm, ancho desconocido. No multipliques por
-cero.
-Cero no es desconocido. Desconocido es que no te lo dieron.
-Para comprobar, dibuja las filas con puntos si quieres.
-Seis puntos por cuatro filas siguen siendo 24.
-No cuentes dos veces el cuadrito de la esquina.
-La esquina pertenece a una fila, no a dos.
-Al explicar, escribe la multiplicación y después el número.
-24 solo, sin el 6 por 4, no muestra el camino.
-El camino de hoy es filas por cuadritos de cada fila.
-Otro rectángulo: 5 cm por 4 cm.
-5 por 4 es 20 cuadritos. Ayer 5 y 4 en un triángulo eran
-perímetro.
-Hoy 5 por 4 es área. No los sumes.
-Un cuadrado de lado 6 cm: 6 por 6 es 36 cuadritos.
-Un cuadrado de lado 2 cm: 2 por 2 es 4 cuadritos.
-Un rectángulo de 12 cm por 2 cm: 12 por 2 es 24 cuadritos.
-Mismo 24 que el de 6 por 4. Dos formas, una cubierta.
-Un rectángulo de 11 cm por 3 cm: 11 por 3 es 33 cuadritos.
-Un rectángulo de 6 cm por 6 cm es un cuadrado. 36, como el de
-lado 6.
-Si el lado mide 0, no hay figura. No calcules.
-Si alguien suma 6 más 4 y dice que el área es 10, está en el
-perímetro.
-Corrígelo: 6 por 4 es 24 cuadritos.
-Dibuja una fila y repítela. Cuatro filas de seis.
-Cuenta 6, 12, 18, 24. El último número es el área.
-Si te detienes en 18, te faltó una fila.
-Al entregar, la unidad es cuadritos. No escribas 24 cm.
+@@COL
+## Otras cubiertas
+Falta el otro lado. Paras y lo dices. Ejemplo: largo 6 cm, ancho desconocido. No multipliques por cero.
+
+Cero no es desconocido. Desconocido es que no te lo dieron. Para comprobar, dibuja las filas con puntos si quieres.
+
+Seis puntos por cuatro filas siguen siendo 24. No cuentes dos veces el cuadrito de la esquina.
+
+La esquina pertenece a una fila, no a dos. Al explicar, escribe la multiplicación y después el número.
+
+24 solo, sin el 6 por 4, no muestra el camino. El camino de hoy es filas por cuadritos de cada fila.
+
+Otro rectángulo: 5 cm por 4 cm. 5 por 4 es 20 cuadritos. Ayer 5 y 4 en un triángulo eran perímetro.
+
+Hoy 5 por 4 es área. No los sumes. Un cuadrado de lado 6 cm: 6 por 6 es 36 cuadritos.
+
+## Si falta un lado
+Un cuadrado de lado 2 cm: 2 por 2 es 4 cuadritos. Un rectángulo de 12 cm por 2 cm: 12 por 2 es 24 cuadritos.
+
+Mismo 24 que el de 6 por 4. Dos formas, una cubierta. Un rectángulo de 11 cm por 3 cm: 11 por 3 es 33 cuadritos.
+
+Un rectángulo de 6 cm por 6 cm es un cuadrado. 36, como el de lado 6. Si el lado mide 0, no hay figura. No calcules.
+
+Si alguien suma 6 más 4 y dice que el área es 10, está en el perímetro. Corrígelo: 6 por 4 es 24 cuadritos.
+
+Dibuja una fila y repítela. Cuatro filas de seis. Cuenta 6, 12, 18, 24. El último número es el área.
+
+Si te detienes en 18, te faltó una fila. Al entregar, la unidad es cuadritos. No escribas 24 cm.
+
 Si dudas, vuelve a contar las filas antes de entregar.
+
 @@HOJA
 @@TITULO Actividades
 @@SUB Día 42 · 1 de diciembre de 2026 · La respuesta está en la clase.
@@ -67,36 +69,52 @@ Si dudas, vuelve a contar las filas antes de entregar.
 ## Actividades
 1. ¿Qué es el área?
 ____________________________________
+
 2. ¿Qué pasa si dejas un hueco?
 ____________________________________
+
 3. ¿Qué pasa si montas un cuadrito sobre otro?
 ____________________________________
+
 4. ¿El área se dice en centímetros de borde o en cuadritos?
 ____________________________________
+
 5. El rectángulo de 6 por 4, ¿cuántos cuadritos tiene? Escribe la multiplicación.
 ____________________________________
+
 6. ¿4 por 6 da otro número?
 ____________________________________
+
 7. Ese rectángulo medía 20 cm de perímetro. ¿Es el mismo dato que 24?
 ____________________________________
+
 8. Un cuadrado de lado 3 cm, ¿qué área tiene?
 ____________________________________
+
 9. Un cuadrado de lado 5 cm, ¿qué área tiene?
 ____________________________________
+
 10. Un cuadrado de lado 4 y un rectángulo de 8 por 2. ¿Qué área comparten?
 ____________________________________
+
 11. Un rectángulo de 10 por 3, ¿qué área tiene?
 ____________________________________
+
 12. Un rectángulo de 7 por 1, ¿qué área tiene?
 ____________________________________
+
 13. Te dan solo el largo de 6 cm. ¿Multiplicas?
 ____________________________________
+
 14. ¿Cero es lo mismo que un lado desconocido?
 ____________________________________
+
 15. ¿El cuadrito de la esquina se cuenta dos veces?
 ____________________________________
+
 16. Escribe la multiplicación del rectángulo de 9 por 2 y su área.
 ____________________________________
+
 ## Escribe
 Cuenta esta clase con tus palabras.
 Que se note el principio, el medio y el final.
