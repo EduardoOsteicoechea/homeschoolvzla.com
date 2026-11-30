@@ -21,6 +21,8 @@ const (
 	homeworkBodyTopMm    = 24.0
 	// 0.25 cm between the column border and the text or the writing rules.
 	homeworkPadMm = 2.5
+	// Metadata band: pad, one line, pad. The writing box starts below it.
+	homeworkHeadBandMm = homeworkPadMm + homeworkLineHmm + homeworkPadMm
 )
 
 //go:embed classsrc/d41/biblia.txt
@@ -109,14 +111,23 @@ type HomeworkColumn struct {
 	H float64 `json:"h"`
 }
 
-// HomeworkColumns returns the left and right writable rectangles.
+// HomeworkColumns returns the left and right writing rectangles, under the metadata band.
 func HomeworkColumns() [2]HomeworkColumn {
-	colW, maxY, leftX, rightX := homeworkGeom()
-	h := maxY - HomeworkMarginMm
+	colW, _, leftX, rightX := homeworkGeom()
+	_, _, bodyY, bodyH := homeworkFrames()
 	return [2]HomeworkColumn{
-		{X: leftX, Y: HomeworkMarginMm, W: colW, H: h},
-		{X: rightX, Y: HomeworkMarginMm, W: colW, H: h},
+		{X: leftX, Y: bodyY, W: colW, H: bodyH},
+		{X: rightX, Y: bodyY, W: colW, H: bodyH},
 	}
+}
+
+func homeworkFrames() (headY, headH, bodyY, bodyH float64) {
+	_, maxY, _, _ := homeworkGeom()
+	headY = HomeworkMarginMm
+	headH = homeworkHeadBandMm
+	bodyY = homeworkBodyTopMm - homeworkPadMm
+	bodyH = maxY - bodyY
+	return headY, headH, bodyY, bodyH
 }
 
 // HomeworkInkAllowed reports whether a point in page millimetres may receive ink.
@@ -294,6 +305,7 @@ func renderHomeworkSVG(src string, head homeworkHead) ([]string, error) {
 			lay.setFont(true, 11)
 			lay.writeLine(line[3:], colW, maxY, leftX, rightX)
 			lay.setFont(false, homeworkFontPt)
+			lay.gap(homeworkLineHmm * 0.55)
 			continue
 		}
 		lay.writeLine(line, colW, maxY, leftX, rightX)
@@ -336,10 +348,13 @@ func (l *homeworkLayout) newSheet() {
 func (l *homeworkLayout) openSVG() {
 	fmt.Fprintf(&l.cur, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %.2f %.2f">`, HomeworkPageWidthMm, HomeworkPageHeightMm)
 	fmt.Fprintf(&l.cur, `<rect width="%.2f" height="%.2f" fill="#ffffff"/>`, HomeworkPageWidthMm, HomeworkPageHeightMm)
-	cols := HomeworkColumns()
-	for _, col := range cols {
+	headY, headH, bodyY, bodyH := homeworkFrames()
+	colW, _, leftX, rightX := homeworkGeom()
+	for _, x := range []float64{leftX, rightX} {
 		fmt.Fprintf(&l.cur, `<rect x="%.2f" y="%.2f" width="%.2f" height="%.2f" fill="none" stroke="#111111" stroke-width="0.25"/>`,
-			col.X, col.Y, col.W, col.H)
+			x, headY, colW, headH)
+		fmt.Fprintf(&l.cur, `<rect x="%.2f" y="%.2f" width="%.2f" height="%.2f" fill="none" stroke="#111111" stroke-width="0.25"/>`,
+			x, bodyY, colW, bodyH)
 	}
 }
 

@@ -14,10 +14,12 @@ function emptyHomeworkLayers() {
 }
 function homeworkColumns() {
   const colW = (HOMEWORK_PAGE_W - 2 * HOMEWORK_MARGIN - HOMEWORK_GUTTER) / 2;
-  const h = HOMEWORK_PAGE_H - 2 * HOMEWORK_MARGIN;
+  const bodyY = 24 - 2.5;
+  const h = HOMEWORK_PAGE_H - HOMEWORK_MARGIN - bodyY;
+  const rightX = HOMEWORK_MARGIN + colW + HOMEWORK_GUTTER;
   return [
-    { x: HOMEWORK_MARGIN, y: HOMEWORK_MARGIN, w: colW, h },
-    { x: HOMEWORK_MARGIN + colW + HOMEWORK_GUTTER, y: HOMEWORK_MARGIN, w: colW, h }
+    { x: HOMEWORK_MARGIN, y: bodyY, w: colW, h },
+    { x: rightX, y: bodyY, w: colW, h }
   ];
 }
 function homeworkInkAllowed(x, y, columns = homeworkColumns()) {

@@ -10,7 +10,7 @@ La hoja es apaisada, dos columnas. El texto se lee. Un renglón por frase, sin a
 
 El render solo entiende esto: `## ` (negrita y un hueco), una línea en blanco (pausa corta), `@@COL` (la columna derecha empieza aquí), `@@HOJA` (otra hoja) y `____________________________________` (raya para escribir). No inventes otra marca.
 
-La cabecera no se escribe en el texto. El render la pone en cada página, dentro de las dos columnas, a 0,25 cm del borde: `Materia . S9 . D41 . 2026-11-30 . p1`. Las rayas de escribir son `#ddd` y también quedan a 0,25 cm del borde. No hay línea atravesando el margen del centro.
+La cabecera no se escribe en el texto. El render la pone en un recuadro propio, arriba de cada columna: `Materia . S9 . D41 . 2026-11-30 . p1`. El texto y las rayas van en el recuadro de abajo. `## ` lleva un hueco antes y otro después. Las rayas de escribir son `#ddd` y quedan a 0,25 cm del borde. No hay línea atravesando el margen del centro.
 
 ## La clase
 
