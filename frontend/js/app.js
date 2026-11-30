@@ -16,6 +16,63 @@ async function redirectToStudent() {
   location.replace(first ? studentPath(first, semester ? [semester] : undefined) : "/app/gestionarestudiantes");
 }
 
+const FONT_KEY = "hs-font-rem";
+const THEME_KEY = "hs-theme";
+const FONT_MIN = 0.75;
+const FONT_MAX = 1.5;
+const FONT_STEP = 0.125;
+const LIGHT = {
+  "--color-bg": "#f4f4f5",
+  "--color-surface": "#ffffff",
+  "--color-text": "#0b0b0c",
+  "--color-muted": "#52525b",
+  "--color-border": "#d4d4d8",
+  "--color-accent": "#0b0b0c",
+  "--color-link": "#0b0b0c",
+  "--color-ok": "#52525b",
+  "--color-err": "#b91c1c",
+  "--color-button-bg": "#0b0b0c",
+  "--color-button-fg": "#f4f4f5",
+};
+
+function savedFont() {
+  const size = Number(localStorage.getItem(FONT_KEY));
+  if (!Number.isFinite(size)) return 1;
+  return Math.min(FONT_MAX, Math.max(FONT_MIN, size));
+}
+
+function applyFont(size) {
+  const next = Math.round(Math.min(FONT_MAX, Math.max(FONT_MIN, size)) * 1000) / 1000;
+  document.documentElement.style.fontSize = `${next}rem`;
+  localStorage.setItem(FONT_KEY, String(next));
+  return next;
+}
+
+function applyTheme(mode) {
+  const root = document.documentElement;
+  const light = mode === "light";
+  for (const [name, value] of Object.entries(LIGHT)) {
+    if (light) root.style.setProperty(name, value);
+    else root.style.removeProperty(name);
+  }
+  if (light) root.dataset.theme = "light";
+  else delete root.dataset.theme;
+  localStorage.setItem(THEME_KEY, light ? "light" : "dark");
+}
+
+function iconButton(label, name) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.title = label;
+  button.setAttribute("aria-label", label);
+  const icon = document.createElement("span");
+  icon.className = "material-symbols-outlined";
+  icon.setAttribute("aria-hidden", "true");
+  icon.textContent = name;
+  button.append(icon);
+  return button;
+}
+
 const MENU = [
   ["/", "home", "Inicio", false],
   ["/app", "dashboard", "App", true],
@@ -35,8 +92,8 @@ function mountSiteChrome() {
   rail.setAttribute("aria-label", "Barra del sitio");
   const menuButton = document.createElement("button");
   menuButton.type = "button";
-  menuButton.title = "Menú";
-  menuButton.setAttribute("aria-label", "Abrir menú");
+  menuButton.title = "Abrir";
+  menuButton.setAttribute("aria-label", "Abrir");
   menuButton.setAttribute("aria-expanded", "false");
   menuButton.dataset.siteMenu = "";
   const icon = document.createElement("span");
@@ -56,12 +113,36 @@ function mountSiteChrome() {
   dialog.className = "site-menu__dialog";
   dialog.setAttribute("role", "dialog");
   dialog.setAttribute("aria-modal", "true");
-  dialog.setAttribute("aria-label", "Menú");
+  dialog.setAttribute("aria-label", "Sitio");
   const head = document.createElement("div");
   head.className = "site-menu__head";
-  const title = document.createElement("p");
-  title.className = "site-menu__title";
-  title.textContent = "Menú";
+  const menuTools = document.createElement("div");
+  menuTools.className = "site-menu__tools";
+  applyFont(savedFont());
+  applyTheme(localStorage.getItem(THEME_KEY) === "light" ? "light" : "dark");
+  const smaller = iconButton("Reducir texto", "text_decrease");
+  const larger = iconButton("Aumentar texto", "text_increase");
+  const theme = iconButton("Cambiar tema", "contrast");
+  const paintChrome = () => {
+    const size = savedFont();
+    smaller.disabled = size <= FONT_MIN + 0.001;
+    larger.disabled = size >= FONT_MAX - 0.001;
+    theme.setAttribute("aria-pressed", String(document.documentElement.dataset.theme === "light"));
+  };
+  smaller.addEventListener("click", () => {
+    applyFont(savedFont() - FONT_STEP);
+    paintChrome();
+  });
+  larger.addEventListener("click", () => {
+    applyFont(savedFont() + FONT_STEP);
+    paintChrome();
+  });
+  theme.addEventListener("click", () => {
+    applyTheme(document.documentElement.dataset.theme === "light" ? "dark" : "light");
+    paintChrome();
+  });
+  paintChrome();
+  menuTools.append(smaller, larger, theme);
   const close = document.createElement("button");
   close.type = "button";
   close.title = "Cerrar";
@@ -71,7 +152,7 @@ function mountSiteChrome() {
   closeIcon.setAttribute("aria-hidden", "true");
   closeIcon.textContent = "close";
   close.append(closeIcon);
-  head.append(title, close);
+  head.append(menuTools, close);
   const list = document.createElement("div");
   list.className = "site-menu__list";
   for (const [href, mark, label, needsAuth] of MENU) {

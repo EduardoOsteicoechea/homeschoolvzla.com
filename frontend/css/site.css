@@ -159,10 +159,19 @@ button, input, select, textarea {
   gap: var(--rail-gap);
 }
 
-.site-menu__title {
-  flex: 1;
-  margin: 0;
-  font-size: var(--font-size-md);
+.site-menu__tools {
+  display: flex;
+  align-items: center;
+  gap: var(--rail-gap);
+  margin-right: auto;
+}
+
+.material-symbols-outlined {
+  font-family: "Material Symbols Outlined";
+  font-weight: 400;
+  font-style: normal;
+  line-height: 1;
+  letter-spacing: normal;
 }
 
 .site-menu__head button {
