@@ -3434,6 +3434,48 @@ body[data-page="entrar"] .form-stack button:disabled {
     font-size: 0.85rem;
   }
 
+  .standards-compare {
+    margin-right: 30px;
+  }
+
+  .standards-dots {
+    position: fixed;
+    top: 0;
+    right: 0;
+    z-index: 25;
+    width: 30px;
+    height: 100vh;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .standards-dots__track {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.625rem;
+  }
+
+  .standards-dots__dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    padding: 0;
+    pointer-events: auto;
+    background: transparent;
+    border: 0.125rem solid #9a9a9a;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+
+  .standards-dots__dot--current {
+    background: #1f9d55;
+    border-color: #1f9d55;
+  }
+
   @media (max-width: 63.999rem) {
     .standards-row__cards {
       grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -9,6 +9,7 @@ import { initCurriculumSubjectCollapse } from "/js/lib/eoschool-curriculum-subje
 import { bindCurriculumTreatModal } from "/js/lib/eoschool-curriculum-treat-modal.js";
 import { initCurriculumWeekPrint } from "/js/lib/eoschool-curriculum-week-print.js";
 import { initCurriculumWeekCollapse } from "/js/lib/eoschool-curriculum-week-collapse.js";
+import { initStandardsDots } from "/js/lib/standards-dots.js";
 function bootCurriculumChrome() {
   const params = new URLSearchParams(location.search);
   const view = params.get("view");
@@ -41,6 +42,7 @@ function bootCurriculumChrome() {
   initCurriculumDayCollapse(root);
   initCurriculumWeekPrint(root);
   initCurriculumDayHeights(root);
+  initStandardsDots();
 }
 bootCurriculumChrome();
 document.addEventListener("astro:page-load", bootCurriculumChrome);
