@@ -1,0 +1,95 @@
+{
+  "format": "mppe-curriculum-day",
+  "version": 3,
+  "planDay": 146,
+  "week": 30,
+  "grade": "3er grado",
+  "title": "Día 146",
+  "dayKind": "teach",
+  "calendarDate": "2027-04-26",
+  "holidayName": null,
+  "holidayDate": null,
+  "scheduledSections": [
+    "bib",
+    "len",
+    "cie",
+    "mat",
+    "ia"
+  ],
+  "sections": [
+    {
+      "id": "bib",
+      "label": "Biblia",
+      "objective": "Lectura bíblica diaria (tres pistas)",
+      "learning": "Gén–Ester: 2 Reyes 4, 5 · Job–Mal: Jeremías 49, 50, 51 · NT: 2 Tesalonicenses 3",
+      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "mode": "directo",
+      "activityKind": "bible",
+      "minutesEstimate": 10,
+      "topicShort": "el tema del día",
+      "activities": [
+        "Lee por turnos una pista cada persona.",
+        "Anota 2 palabras nuevas y su significado. Cierra con 1 frase de aplicación en familia."
+      ]
+    },
+    {
+      "id": "len",
+      "label": "Lenguaje",
+      "objective": "Escribir sus nombres y apellidos, y los de otras personas de su entorno cercano.",
+      "learning": "Escribe convencionalmente su nombre y un repertorio de palabras familiares (Nombres propios y otras de uso común).",
+      "canDo": "Al terminar puedes leer y escribir con oraciones completas sobre el tema.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 18,
+      "topicShort": "escribe convencionalmente su nombre y un repertorio de palabras familiares…",
+      "activities": [
+        "Lee un texto corto con un adulto; anota 3 ideas y escribe 4 oraciones con ellas.",
+        "Lista 5 palabras clave del texto y úsalas en 2 frases nuevas."
+      ]
+    },
+    {
+      "id": "cie",
+      "label": "Ciencias Naturales",
+      "objective": "Seres vivos — Las plantas",
+      "learning": "Reflexiona sobre la importancia de las plantas en el ambiente y su rol en la producción de oxígeno.",
+      "canDo": "Al terminar puedes observar una planta y registrar partes y función.",
+      "mode": "directo",
+      "activityKind": "plants",
+      "minutesEstimate": 18,
+      "topicShort": "reflexiona sobre la importancia de las plantas en el ambiente…",
+      "activities": [
+        "Observa una planta 10 min; dibujo etiquetado (raíz, tallo, hoja).",
+        "2 frases: qué necesita para vivir según reflexiona sobre la importancia de las plantas en el ambiente…."
+      ]
+    },
+    {
+      "id": "mat",
+      "label": "Matemáticas",
+      "objective": "Magnitudes y medidas",
+      "learning": "Realiza cálculos con cambios de la moneda nacional.",
+      "canDo": "Al terminar puedes calcular un total y un vuelto con bolívares.",
+      "mode": "directo",
+      "activityKind": "money",
+      "minutesEstimate": 18,
+      "topicShort": "realiza cálculos con cambios de la moneda nacional",
+      "activities": [
+        "3 precios de realiza cálculos con cambios de la moneda nacional; suma el total y simula pago con billetes/monedas…",
+        "Un problema de vuelto en 2 pasos; muestra cuentas."
+      ]
+    },
+    {
+      "id": "ia",
+      "label": "Inteligencia Artificial",
+      "objective": "Imagen",
+      "learning": "Dicta qué quieres ver en la imagen y qué no debe salir.",
+      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
+      "mode": "directo",
+      "activityKind": "ai",
+      "minutesEstimate": 15,
+      "topicShort": "Imagen",
+      "activities": [
+        "Dicta qué quieres ver en la imagen y qué no debe salir."
+      ]
+    }
+  ]
+}

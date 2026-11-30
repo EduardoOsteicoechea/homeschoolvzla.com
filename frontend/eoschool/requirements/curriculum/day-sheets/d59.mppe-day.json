@@ -1,0 +1,32 @@
+{
+  "format": "mppe-curriculum-day",
+  "version": 3,
+  "planDay": 59,
+  "week": 12,
+  "grade": "3er grado",
+  "title": "Día 59 · Feriado — Nochebuena",
+  "dayKind": "holiday",
+  "calendarDate": "2026-12-24",
+  "holidayName": "Nochebuena",
+  "holidayDate": "2026-12-24",
+  "scheduledSections": [
+    "bib"
+  ],
+  "sections": [
+    {
+      "id": "bib",
+      "label": "Biblia · Feriado",
+      "objective": "Feriado nacional — Nochebuena",
+      "learning": "Lectura bíblica del día (feriado). Gén–Ester: Números 10, 11, 12 · Job–Mal: Salmos 102, 103 · NT: Juan 8, 9",
+      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "mode": "holiday",
+      "activityKind": "bible",
+      "minutesEstimate": 10,
+      "topicShort": "el tema del día",
+      "activities": [
+        "Lee en silencio y marca un versículo clave (8–12 versículos si es largo).",
+        "Responde: ¿qué pasó? — 2 frases."
+      ]
+    }
+  ]
+}

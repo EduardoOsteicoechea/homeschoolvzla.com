@@ -1,0 +1,64 @@
+@@TITULO Matemática — Día 44
+@@SUB Fracciones
+
+## La idea
+Una fracción son partes iguales de un entero.
+El entero es la cosa completa: una barra, un segmento, una figura.
+1/2 es una de dos partes iguales.
+1/4 es una de cuatro partes iguales.
+Si las partes no son iguales, esa figura no muestra la fracción.
+
+## En la recta
+La recta de hoy va de 0 a 1.
+1/2 queda en el medio.
+1/4 queda a la mitad del camino entre 0 y 1/2.
+1/4 está más cerca de 0 que 1/2.
+Más cerca de 0 quiere decir que es menor.
+
+## Cuidado
+El número de abajo dice en cuántas partes iguales se cortó el entero.
+El de arriba dice cuántas de esas partes tomas.
+@@COL
+## Preguntas
+1. ¿Qué es una fracción?
+________________________________
+
+2. ¿Qué es 1/2?
+________________________________
+
+3. ¿Qué es 1/4?
+________________________________
+
+4. En la recta de 0 a 1, ¿dónde queda 1/2?
+________________________________
+
+5. ¿1/4 es mayor o menor que 1/2?
+________________________________
+
+6. Dibuja una barra en cuatro partes iguales y pinta una.
+________________________________
+@@HOJA
+@@TITULO Matemática — Día 44 · Hoja 2
+@@SUB Partes iguales
+
+## Problema
+Una cuerda va de 0 a 1.
+La doblas en dos partes iguales. El doblez es 1/2.
+Luego doblas cada mitad en dos. Esos dobleces marcan 1/4 y 3/4.
+
+## Otro
+Una pizza se corta en cuatro. Te toca una parte.
+Eso es 1/4, solo si los cuatro trozos son iguales.
+@@COL
+## Resuelve
+1. ¿Dónde queda 1/4: antes o después de 1/2?
+________________________________
+
+2. ¿Cuántas partes iguales tiene el entero en 1/4?
+________________________________
+
+3. Si pintas dos de esas cuatro partes, ¿qué fracción es?
+________________________________
+
+4. Si un trozo es enorme y los otros tres son migas, ¿sigue siendo 1/4? ¿Por qué?
+________________________________

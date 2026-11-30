@@ -1,0 +1,111 @@
+{
+  "format": "mppe-curriculum-day",
+  "version": 3,
+  "planDay": 85,
+  "week": 17,
+  "grade": "3er grado",
+  "title": "Día 85 · Exposiciones",
+  "dayKind": "exposition",
+  "calendarDate": "2027-01-29",
+  "holidayName": null,
+  "holidayDate": null,
+  "scheduledSections": [
+    "bib",
+    "ide",
+    "len",
+    "mat",
+    "cie",
+    "ia"
+  ],
+  "sections": [
+    {
+      "id": "bib",
+      "label": "Biblia · Exposición",
+      "objective": "Exposición bíblica (repaso de la semana)",
+      "learning": "Prepara una exposición breve sobre la lectura de la semana. Gén–Ester: Deuteronomio 31, 32 · Job–Mal: Proverbios 16, 17, 18 · NT: Hechos 21, 22",
+      "canDo": "Al terminar puedes contar en 1 minuto la idea del pasaje y una aplicación en casa.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 12,
+      "topicShort": "el tema del día",
+      "activities": [
+        "Lee en voz alta el pasaje de la semana sobre el tema del día; subraya 3 palabras clave.",
+        "Ensayo oral: explica qué pasó, qué enseña y una frase que puedes aplicar hoy en casa."
+      ]
+    },
+    {
+      "id": "ide",
+      "label": "Identidad · Exposición",
+      "objective": "Exposición · Otra civilización",
+      "learning": "Prepara una exposición sobre el foco de Identidad de la semana: En los grados 3–5 se compara cómo vivía la gente en otro tiempo y en otro lugar. En los grados 3–5 se usan mapas para localizar lugares y explicar cómo la geografía marca la vida de la gente.",
+      "canDo": "Al terminar puedes explicar el tema de Identidad de la semana con un ejemplo personal.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 18,
+      "topicShort": "en los grados 3–5 se compara cómo vivía la gente…",
+      "activities": [
+        "Prepara una exposición de 1 minuto sobre en los grados 3–5 se compara cómo vivía la gente…: 3 hechos y por qué…",
+        "Dibuja o etiqueta un apoyo visual (mapa, línea o cartel) y ensaya la exposición con un adulto."
+      ]
+    },
+    {
+      "id": "len",
+      "label": "Lenguaje · Exposición",
+      "objective": "Exposición · Narrar cuentos conocidos para distintas audiencias. · Interpretar la función de ciertos signos ortográficos.",
+      "learning": "Prepara una exposición sobre lo visto esta semana: Narra cuentos conocidos siguiendo la secuencia de los hechos y utilizando descriptores para caracterizar personajes y otros recursos de la narración. · Interpreta las funciones de los signos de interrogación y exclamación en la lectura de textos.",
+      "canDo": "Al terminar puedes exponer el aprendizaje de Lenguaje con un ejemplo oral o escrito corto.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 18,
+      "topicShort": "ideas de un texto leído",
+      "activities": [
+        "Escribe 4 oraciones o un párrafo corto que resuma ideas de un texto leído para tu exposición.",
+        "Lee en voz alta tu texto; corrige mayúsculas y explica por qué importa lo que escribiste."
+      ]
+    },
+    {
+      "id": "mat",
+      "label": "Matemáticas · Exposición",
+      "objective": "Exposición · Geometría",
+      "learning": "Prepara una exposición sobre lo visto esta semana: Es capaz de trazar un croquis partiendo de un punto de referencia.",
+      "canDo": "Al terminar puedes mostrar un ejemplo resuelto y explicar los pasos en voz alta.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 18,
+      "topicShort": "es capaz de trazar un croquis partiendo de un punto…",
+      "activities": [
+        "Resuelve en el cuaderno 1 problema o croquis sobre es capaz de trazar un croquis partiendo de un punto….",
+        "Exposición: explica el procedimiento, compara con un adulto y corrige si hace falta."
+      ]
+    },
+    {
+      "id": "cie",
+      "label": "Ciencias Naturales · Exposición",
+      "objective": "Exposición · El ambiente y sus interacciones — Biodiversidad",
+      "learning": "Prepara una exposición sobre lo visto esta semana: Observa y describe la biodiversidad y su importancia en los ecosistemas de su entorno.",
+      "canDo": "Al terminar puedes explicar la idea científica de la semana con una evidencia u observación.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 18,
+      "topicShort": "observa y describe la biodiversidad y su importancia en los…",
+      "activities": [
+        "Prepara una exposición sobre observa y describe la biodiversidad y su importancia en los…: observa o recuerda una…",
+        "Explica en voz alta tu conclusión y por qué crees que es así; dibuja un esquema de apoyo."
+      ]
+    },
+    {
+      "id": "ia",
+      "label": "Inteligencia Artificial",
+      "objective": "Página",
+      "learning": "Decide un dato del inventario que la página muestra.",
+      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
+      "mode": "directo",
+      "activityKind": "ai",
+      "minutesEstimate": 15,
+      "topicShort": "Página",
+      "activities": [
+        "Decide un dato del inventario que la página muestra."
+      ]
+    }
+  ]
+}

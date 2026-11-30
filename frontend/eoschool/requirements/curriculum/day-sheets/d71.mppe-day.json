@@ -1,0 +1,95 @@
+{
+  "format": "mppe-curriculum-day",
+  "version": 3,
+  "planDay": 71,
+  "week": 15,
+  "grade": "3er grado",
+  "title": "Día 71",
+  "dayKind": "teach",
+  "calendarDate": "2027-01-11",
+  "holidayName": null,
+  "holidayDate": null,
+  "scheduledSections": [
+    "bib",
+    "len",
+    "cie",
+    "mat",
+    "ia"
+  ],
+  "sections": [
+    {
+      "id": "bib",
+      "label": "Biblia",
+      "objective": "Lectura bíblica diaria (tres pistas)",
+      "learning": "Gén–Ester: Deuteronomio 1, 2 · Job–Mal: Salmos 132, 133 · NT: Hechos 3",
+      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "mode": "directo",
+      "activityKind": "bible",
+      "minutesEstimate": 10,
+      "topicShort": "el tema del día",
+      "activities": [
+        "Lee en silencio y marca un versículo clave (8–12 versículos si es largo).",
+        "Responde: ¿qué pasó? — 2 frases."
+      ]
+    },
+    {
+      "id": "len",
+      "label": "Lenguaje",
+      "objective": "Comprender la estructura de textos narrativos.",
+      "learning": "Conoce la estructura de la trama y demás rasgos de los textos narrativos: personajes, escenarios, diálogos.",
+      "canDo": "Al terminar puedes escribir un párrafo narrativo de 6 líneas.",
+      "mode": "directo",
+      "activityKind": "narrative",
+      "minutesEstimate": 20,
+      "topicShort": "la estructura de la trama y demás rasgos de los…",
+      "activities": [
+        "Lee un texto corto del tema; escribe un final alternativo de 6 líneas.",
+        "Subraya verbo y sustantivo en 3 oraciones."
+      ]
+    },
+    {
+      "id": "cie",
+      "label": "Ciencias Naturales",
+      "objective": "Ciencia, tecnología y sociedad — Las mezclas",
+      "learning": "Desarrolla la curiosidad científica a través de la realización de experimentos simples que impliquen la mezcla de materiales, observando los cambios que ocurren.",
+      "canDo": "Al terminar puedes probar 3 mezclas seguras y registrar qué pasa.",
+      "mode": "directo",
+      "activityKind": "mixture",
+      "minutesEstimate": 18,
+      "topicShort": "la curiosidad científica a través de la realización de experimentos…",
+      "activities": [
+        "3 mezclas con agua, sal, aceite o azúcar (con adulto); tabla: materiales, qué observé.",
+        "Clasifica: ¿se disuelve o no? Una frase con evidencia."
+      ]
+    },
+    {
+      "id": "mat",
+      "label": "Matemáticas",
+      "objective": "Geometría",
+      "learning": "Diferencia círculo de una circunferencia.",
+      "canDo": "Al terminar puedes comparar círculo y circunferencia en objetos de la casa.",
+      "mode": "apalancado",
+      "activityKind": "geometryCircles",
+      "minutesEstimate": 20,
+      "topicShort": "diferencia círculo de una circunferencia",
+      "activities": [
+        "Busca 2 objetos (plato, aro, moneda); marca si ves círculo relleno o solo borde.",
+        "Tabla: objeto → círculo o circunferencia → por qué."
+      ]
+    },
+    {
+      "id": "ia",
+      "label": "Inteligencia Artificial",
+      "objective": "Imagen",
+      "learning": "Dicta qué quieres ver en la imagen y qué no debe salir.",
+      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
+      "mode": "directo",
+      "activityKind": "ai",
+      "minutesEstimate": 15,
+      "topicShort": "Imagen",
+      "activities": [
+        "Dicta qué quieres ver en la imagen y qué no debe salir."
+      ]
+    }
+  ]
+}

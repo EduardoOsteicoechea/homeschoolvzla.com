@@ -1,0 +1,95 @@
+{
+  "format": "mppe-curriculum-day",
+  "version": 3,
+  "planDay": 194,
+  "week": 39,
+  "grade": "3er grado",
+  "title": "Día 194",
+  "dayKind": "teach",
+  "calendarDate": "2027-07-01",
+  "holidayName": null,
+  "holidayDate": null,
+  "scheduledSections": [
+    "bib",
+    "len",
+    "ide",
+    "mat",
+    "ia"
+  ],
+  "sections": [
+    {
+      "id": "bib",
+      "label": "Biblia",
+      "objective": "Lectura bíblica diaria (tres pistas)",
+      "learning": "Gén–Ester: Nehemías 9, 10 · Job–Mal: Zacarías 2, 3 · NT: Apocalipsis 14",
+      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "mode": "directo",
+      "activityKind": "bible",
+      "minutesEstimate": 10,
+      "topicShort": "el tema del día",
+      "activities": [
+        "Lee por turnos una pista cada persona.",
+        "Anota 2 palabras nuevas y su significado. Cierra con 1 frase de aplicación en familia."
+      ]
+    },
+    {
+      "id": "len",
+      "label": "Lenguaje",
+      "objective": "Producir cuentos a partir de títulos o imágenes.",
+      "learning": "Escribe cuentos a partir de títulos e imágenes.",
+      "canDo": "Al terminar puedes escribir un párrafo narrativo de 6 líneas.",
+      "mode": "directo",
+      "activityKind": "narrative",
+      "minutesEstimate": 20,
+      "topicShort": "escribir cuentos a partir de títulos e imágenes",
+      "activities": [
+        "Lee un texto corto del tema; escribe un final alternativo de 6 líneas.",
+        "Subraya verbo y sustantivo en 3 oraciones."
+      ]
+    },
+    {
+      "id": "ide",
+      "label": "Identidad",
+      "objective": "Cultura Venezolana",
+      "learning": "Conoce a los grandes maestros venezolanos Simón Rodríguez y Luis Beltrán Prieto Figueroa y valora el día del Maestro.",
+      "canDo": "Al terminar puedes explicar 4 hechos concretos del tema con tus palabras.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 18,
+      "topicShort": "a los grandes maestros venezolanos Simón Rodríguez y Luis Beltrán…",
+      "activities": [
+        "Investiga con un adulto 4 hechos de Cultura Venezolana; escríbelos en oraciones.",
+        "Conecta 1 hecho con tu vida: «Esto me importa porque…»."
+      ]
+    },
+    {
+      "id": "mat",
+      "label": "Matemáticas",
+      "objective": "Estadística y probabilidad",
+      "learning": "Recopila, organiza, clasifica y representa gráficamente datos.",
+      "canDo": "Al terminar puedes armar un pictograma o barras con 4 datos y leerlo.",
+      "mode": "directo",
+      "activityKind": "data",
+      "minutesEstimate": 18,
+      "topicShort": "organiza, clasifica y representa gráficamente datos",
+      "activities": [
+        "Encuesta a 4 personas: «¿Cuál es tu fruta favorita?»; registra y haz barras o pictograma.",
+        "Escribe 2 preguntas que se respondan mirando tu gráfico."
+      ]
+    },
+    {
+      "id": "ia",
+      "label": "Inteligencia Artificial",
+      "objective": "Inventario",
+      "learning": "Describe una pieza: tipo, color y cantidad. Tú lo dices; el agente solo lo anota.",
+      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
+      "mode": "directo",
+      "activityKind": "ai",
+      "minutesEstimate": 15,
+      "topicShort": "Inventario",
+      "activities": [
+        "Describe una pieza: tipo, color y cantidad. Tú lo dices; el agente solo lo anota."
+      ]
+    }
+  ]
+}

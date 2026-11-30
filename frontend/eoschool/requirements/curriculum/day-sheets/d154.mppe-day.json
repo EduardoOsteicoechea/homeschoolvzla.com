@@ -1,0 +1,95 @@
+{
+  "format": "mppe-curriculum-day",
+  "version": 3,
+  "planDay": 154,
+  "week": 31,
+  "grade": "3er grado",
+  "title": "Día 154",
+  "dayKind": "teach",
+  "calendarDate": "2027-05-06",
+  "holidayName": null,
+  "holidayDate": null,
+  "scheduledSections": [
+    "bib",
+    "len",
+    "ide",
+    "mat",
+    "ia"
+  ],
+  "sections": [
+    {
+      "id": "bib",
+      "label": "Biblia",
+      "objective": "Lectura bíblica diaria (tres pistas)",
+      "learning": "Gén–Ester: 2 Reyes 22, 23 · Job–Mal: Ezequiel 12, 13, 14 · NT: 2 Timoteo 4",
+      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "mode": "directo",
+      "activityKind": "bible",
+      "minutesEstimate": 10,
+      "topicShort": "el tema del día",
+      "activities": [
+        "Lee por turnos una pista cada persona.",
+        "Anota 2 palabras nuevas y su significado. Cierra con 1 frase de aplicación en familia."
+      ]
+    },
+    {
+      "id": "len",
+      "label": "Lenguaje",
+      "objective": "Participar en la escritura de normas de convivencia y deberes.",
+      "learning": "Participa en la revisión permanente y rescritura de las normas de convivencia en la escuela, los deberes con respecto a las demás personas, el cuido del ambiente y el respeto a la patria.",
+      "canDo": "Al terminar puedes leer y escribir con oraciones completas sobre el tema.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 18,
+      "topicShort": "normas de convivencia y trabajo en equipo",
+      "activities": [
+        "Lee un texto corto con un adulto; anota 3 ideas y escribe 4 oraciones con ellas.",
+        "Lista 5 palabras clave del texto y úsalas en 2 frases nuevas."
+      ]
+    },
+    {
+      "id": "ide",
+      "label": "Identidad",
+      "objective": "Otra civilización",
+      "learning": "En los grados 3–5 se compara cómo vivía la gente en otro tiempo y en otro lugar.",
+      "canDo": "Al terminar puedes explicar 4 hechos concretos del tema con tus palabras.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 18,
+      "topicShort": "en los grados 3–5 se compara cómo vivía la gente…",
+      "activities": [
+        "Investiga con un adulto 4 hechos de Otra civilización; escríbelos en oraciones.",
+        "Conecta 1 hecho con tu vida: «Esto me importa porque…»."
+      ]
+    },
+    {
+      "id": "mat",
+      "label": "Matemáticas",
+      "objective": "Números y operaciones",
+      "learning": "Utilizan el cartel de valores para ubicar números o cantidades, hasta el diez mil.",
+      "canDo": "Al terminar puedes resolver 4 ítems y explicar un procedimiento en el cuaderno.",
+      "mode": "directo",
+      "activityKind": "operations",
+      "minutesEstimate": 20,
+      "topicShort": "utilizan el cartel de valores para ubicar números o cantidades,…",
+      "activities": [
+        "Resuelve en el cuaderno: 1250 + 340 = 5000 − 1278 = 8 × 125 = 96 ÷ 8 =. Muestra el procedimiento en al menos 2.",
+        "Elige 1 resultado y explica con palabras por qué tiene sentido."
+      ]
+    },
+    {
+      "id": "ia",
+      "label": "Inteligencia Artificial",
+      "objective": "Inventario",
+      "learning": "Describe una pieza: tipo, color y cantidad. Tú lo dices; el agente solo lo anota.",
+      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
+      "mode": "directo",
+      "activityKind": "ai",
+      "minutesEstimate": 15,
+      "topicShort": "Inventario",
+      "activities": [
+        "Describe una pieza: tipo, color y cantidad. Tú lo dices; el agente solo lo anota."
+      ]
+    }
+  ]
+}

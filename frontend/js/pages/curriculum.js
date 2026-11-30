@@ -1,0 +1,46 @@
+import { shellReady, firstStudentKey } from "/js/app.js";
+import { routeStudentKey, routeSemester, syncStudentSelect } from "/js/lib/routes.js";
+if (!(await shellReady)) await new Promise(() => {});
+import { initCurriculumDayCollapse } from "/js/lib/eoschool-curriculum-day-collapse.js";
+import { initCurriculumDayHeights } from "/js/lib/eoschool-curriculum-day-heights.js";
+import { initCurriculumDayModal } from "/js/lib/eoschool-curriculum-day-modal.js";
+import { initCurriculumProgress } from "/js/lib/eoschool-curriculum-progress.js";
+import { initCurriculumSubjectCollapse } from "/js/lib/eoschool-curriculum-subject-collapse.js";
+import { bindCurriculumTreatModal } from "/js/lib/eoschool-curriculum-treat-modal.js";
+import { initCurriculumWeekPrint } from "/js/lib/eoschool-curriculum-week-print.js";
+import { initCurriculumWeekCollapse } from "/js/lib/eoschool-curriculum-week-collapse.js";
+function bootCurriculumChrome() {
+  const params = new URLSearchParams(location.search);
+  const view = params.get("view");
+  const preset = document.querySelector("[data-curriculum-progress]")?.dataset.curriculumView;
+  const planRadio = document.querySelector("#curriculum-view-plan");
+  const standardsRadio = document.querySelector("#curriculum-view-standards");
+  const gapsRadio = document.querySelector("#curriculum-view-gaps");
+  if (preset === "standards" && standardsRadio) standardsRadio.checked = true;
+  else if (preset === "gaps" && gapsRadio) gapsRadio.checked = true;
+  else if (preset === "plan" && planRadio) planRadio.checked = true;
+  else if (view === "standards" && standardsRadio) standardsRadio.checked = true;
+  else if (view === "gaps" && gapsRadio) gapsRadio.checked = true;
+  else if (planRadio) planRadio.checked = true;
+  const root = document.querySelector("[data-curriculum-progress]");
+  if (root && params.get("mode") === "browse") root.dataset.curriculumMode = "browse";
+  bindCurriculumTreatModal();
+  const mode = root?.dataset.curriculumMode || "study";
+  if (mode === "browse") {
+    const banner = root?.querySelector("[data-curriculum-student-banner]");
+    if (banner) {
+      banner.hidden = false;
+      banner.textContent = "Modo consulta: sin seguimiento de progreso.";
+    }
+  } else {
+    void initCurriculumProgress(root);
+  }
+  initCurriculumSubjectCollapse(root);
+  initCurriculumWeekCollapse(root);
+  initCurriculumDayModal(root);
+  initCurriculumDayCollapse(root);
+  initCurriculumWeekPrint(root);
+  initCurriculumDayHeights(root);
+}
+bootCurriculumChrome();
+document.addEventListener("astro:page-load", bootCurriculumChrome);

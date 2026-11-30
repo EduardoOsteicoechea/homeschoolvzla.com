@@ -1,0 +1,95 @@
+{
+  "format": "mppe-curriculum-day",
+  "version": 3,
+  "planDay": 68,
+  "week": 14,
+  "grade": "3er grado",
+  "title": "Día 68",
+  "dayKind": "teach",
+  "calendarDate": "2027-01-06",
+  "holidayName": null,
+  "holidayDate": null,
+  "scheduledSections": [
+    "bib",
+    "len",
+    "cie",
+    "mat",
+    "ia"
+  ],
+  "sections": [
+    {
+      "id": "bib",
+      "label": "Biblia",
+      "objective": "Lectura bíblica diaria (tres pistas)",
+      "learning": "Gén–Ester: Números 30, 31 · Job–Mal: Salmos 124, 125, 126 · NT: Juan 20",
+      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "mode": "directo",
+      "activityKind": "bible",
+      "minutesEstimate": 10,
+      "topicShort": "el tema del día",
+      "activities": [
+        "Elige solo NT o AT si el día es muy largo; lee una sección.",
+        "Dibuja un símbolo del pasaje. Cierra con 1 frase de aplicación en familia."
+      ]
+    },
+    {
+      "id": "len",
+      "label": "Lenguaje",
+      "objective": "Participar en cine foros.",
+      "learning": "Actúa como espectador de películas y, posteriormente, en comentarios grupales acerca de los contenidos.",
+      "canDo": "Al terminar puedes leer y escribir con oraciones completas sobre el tema.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 18,
+      "topicShort": "actúa como espectador de películas y, posteriormente, en comentarios grupales…",
+      "activities": [
+        "Lee un texto corto con un adulto; anota 3 ideas y escribe 4 oraciones con ellas.",
+        "Lista 5 palabras clave del texto y úsalas en 2 frases nuevas."
+      ]
+    },
+    {
+      "id": "cie",
+      "label": "Ciencias Naturales",
+      "objective": "Ciencia, tecnología y sociedad — Las mezclas",
+      "learning": "Identifica diferentes métodos sencillos para separar componentes en mezclas y describe cómo funcionan.",
+      "canDo": "Al terminar puedes probar 3 mezclas seguras y registrar qué pasa.",
+      "mode": "directo",
+      "activityKind": "mixture",
+      "minutesEstimate": 18,
+      "topicShort": "diferentes métodos sencillos para separar componentes en mezclas y describe…",
+      "activities": [
+        "3 mezclas con agua, sal, aceite o azúcar (con adulto); tabla: materiales, qué observé.",
+        "Clasifica: ¿se disuelve o no? Una frase con evidencia."
+      ]
+    },
+    {
+      "id": "mat",
+      "label": "Matemáticas",
+      "objective": "Geometría",
+      "learning": "Diferencia círculo de una circunferencia.",
+      "canDo": "Al terminar puedes comparar círculo y circunferencia en objetos de la casa.",
+      "mode": "apalancado",
+      "activityKind": "geometryCircles",
+      "minutesEstimate": 20,
+      "topicShort": "diferencia círculo de una circunferencia",
+      "activities": [
+        "Busca 2 objetos (plato, aro, moneda); marca si ves círculo relleno o solo borde.",
+        "Tabla: objeto → círculo o circunferencia → por qué."
+      ]
+    },
+    {
+      "id": "ia",
+      "label": "Inteligencia Artificial",
+      "objective": "Revisión",
+      "learning": "Di un criterio y cuántos puntos vale.",
+      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
+      "mode": "directo",
+      "activityKind": "ai",
+      "minutesEstimate": 15,
+      "topicShort": "Revisión",
+      "activities": [
+        "Di un criterio y cuántos puntos vale."
+      ]
+    }
+  ]
+}

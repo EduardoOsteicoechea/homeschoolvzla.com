@@ -1,0 +1,96 @@
+{
+  "format": "mppe-curriculum-day",
+  "version": 3,
+  "planDay": 10,
+  "week": 2,
+  "grade": "3er grado",
+  "title": "Día 10 · Exposiciones",
+  "dayKind": "exposition",
+  "calendarDate": "2026-10-02",
+  "holidayName": null,
+  "holidayDate": null,
+  "scheduledSections": [
+    "bib",
+    "ide",
+    "len",
+    "mat",
+    "cie"
+  ],
+  "sections": [
+    {
+      "id": "bib",
+      "label": "Biblia · Exposición",
+      "objective": "Exposición bíblica (repaso de la semana)",
+      "learning": "Prepara una exposición breve sobre la lectura de la semana. Gén–Ester: Génesis 21, 22 · Job–Mal: Job 23, 24, 25 · NT: Mateo 13",
+      "canDo": "Al terminar puedes contar en 1 minuto la idea del pasaje y una aplicación en casa.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 12,
+      "topicShort": "el tema del día",
+      "activities": [
+        "Lee en voz alta el pasaje de la semana sobre el tema del día; subraya 3 palabras clave.",
+        "Ensayo oral: explica qué pasó, qué enseña y una frase que puedes aplicar hoy en casa."
+      ]
+    },
+    {
+      "id": "ide",
+      "label": "Identidad · Exposición",
+      "objective": "Exposición · Nuestro Mundo",
+      "learning": "Prepara una exposición sobre el foco de Identidad de la semana: Reconoce las características de su vivienda y de un caserío campesino e identifica los elementos que conforman una comunidad, y elabora pequeños planos de su entorno.",
+      "canDo": "Al terminar puedes explicar el tema de Identidad de la semana con un ejemplo personal.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 18,
+      "topicShort": "las características de su vivienda y de un caserío campesino…",
+      "activities": [
+        "Prepara una exposición de 1 minuto sobre las características de su vivienda y de un caserío campesino…: 3 hechos y…",
+        "Dibuja o etiqueta un apoyo visual (mapa, línea o cartel) y ensaya la exposición con un adulto."
+      ]
+    },
+    {
+      "id": "len",
+      "label": "Lenguaje · Exposición",
+      "objective": "Exposición · Leer para conocer sobre la vida y obra de personajes destacados en diferentes áreas. (Biografías). · Escribir convencionalmente palabras que contienen sílabas indirectas (VC) y del grupo silábico CVC.",
+      "learning": "Prepara una exposición sobre lo visto esta semana: Conoce datos y hechos fundamentales de la biografía de varios personajes destacados: Simón Bolívar, Simón Rodríguez; los epónimos de su estado, municipio e institución escolar (si es el caso); nombres y motivo de la fama de personajes destacados de su localidad. · Escribe, en forma convencional, palabras con sílabas indirectas (VC): antonio, asterisco, olmo, elsa, intriga, alto, usted…",
+      "canDo": "Al terminar puedes exponer el aprendizaje de Lenguaje con un ejemplo oral o escrito corto.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 18,
+      "topicShort": "datos clave de la biografía de un personaje destacado",
+      "activities": [
+        "Escribe 4 oraciones o un párrafo corto que resuma datos clave de la biografía de un personaje destacado para tu…",
+        "Lee en voz alta tu texto; corrige mayúsculas y explica por qué importa lo que escribiste."
+      ]
+    },
+    {
+      "id": "mat",
+      "label": "Matemáticas · Exposición",
+      "objective": "Exposición · Geometría",
+      "learning": "Prepara una exposición sobre lo visto esta semana: Se orienta espacialmente.",
+      "canDo": "Al terminar puedes mostrar un ejemplo resuelto y explicar los pasos en voz alta.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 18,
+      "topicShort": "orientarte en el espacio",
+      "activities": [
+        "Resuelve en el cuaderno 1 problema o croquis sobre orientarte en el espacio y etiqueta los pasos.",
+        "Exposición: explica el procedimiento, compara con un adulto y corrige si hace falta."
+      ]
+    },
+    {
+      "id": "cie",
+      "label": "Ciencias Naturales · Exposición",
+      "objective": "Exposición · Salud integral — La alimentación en Venezuela",
+      "learning": "Prepara una exposición sobre lo visto esta semana: Comprende qué es una alimentación saludable e identifica los diferentes grupos de alimentos.",
+      "canDo": "Al terminar puedes explicar la idea científica de la semana con una evidencia u observación.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 18,
+      "topicShort": "alimentación saludable y grupos de alimentos",
+      "activities": [
+        "Prepara una exposición sobre alimentación saludable y grupos de alimentos: observa o recuerda una evidencia y anota…",
+        "Explica en voz alta tu conclusión y por qué crees que es así; dibuja un esquema de apoyo."
+      ]
+    }
+  ]
+}

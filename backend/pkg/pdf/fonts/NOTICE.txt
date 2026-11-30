@@ -1,0 +1,4 @@
+Raleway font files in this folder are (c) The League of Moveable Type /
+Impallari Type / Matt McInerney / Pablo Impallari / Rodrigo Fuenzalida,
+licensed under the SIL Open Font License 1.1.
+See https://github.com/googlefonts/raleway and OFL.txt upstream.

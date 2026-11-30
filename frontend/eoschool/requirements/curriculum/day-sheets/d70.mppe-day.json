@@ -1,0 +1,111 @@
+{
+  "format": "mppe-curriculum-day",
+  "version": 3,
+  "planDay": 70,
+  "week": 14,
+  "grade": "3er grado",
+  "title": "Día 70 · Exposiciones",
+  "dayKind": "exposition",
+  "calendarDate": "2027-01-08",
+  "holidayName": null,
+  "holidayDate": null,
+  "scheduledSections": [
+    "bib",
+    "ide",
+    "len",
+    "mat",
+    "cie",
+    "ia"
+  ],
+  "sections": [
+    {
+      "id": "bib",
+      "label": "Biblia · Exposición",
+      "objective": "Exposición bíblica (repaso de la semana)",
+      "learning": "Prepara una exposición breve sobre la lectura de la semana. Gén–Ester: Números 34, 35, 36 · Job–Mal: Salmos 129, 130, 131 · NT: Hechos 2",
+      "canDo": "Al terminar puedes contar en 1 minuto la idea del pasaje y una aplicación en casa.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 12,
+      "topicShort": "el tema del día",
+      "activities": [
+        "Lee en voz alta el pasaje de la semana sobre el tema del día; subraya 3 palabras clave.",
+        "Ensayo oral: explica qué pasó, qué enseña y una frase que puedes aplicar hoy en casa."
+      ]
+    },
+    {
+      "id": "ide",
+      "label": "Identidad · Exposición",
+      "objective": "Exposición · Otra civilización",
+      "learning": "Prepara una exposición sobre el foco de Identidad de la semana: En los grados 3–5 se compara cómo vivía la gente en otro tiempo y en otro lugar. En los grados 3–5 se usan mapas para localizar lugares y explicar cómo la geografía marca la vida de la gente.",
+      "canDo": "Al terminar puedes explicar el tema de Identidad de la semana con un ejemplo personal.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 18,
+      "topicShort": "en los grados 3–5 se compara cómo vivía la gente…",
+      "activities": [
+        "Prepara una exposición de 1 minuto sobre en los grados 3–5 se compara cómo vivía la gente…: 3 hechos y por qué…",
+        "Dibuja o etiqueta un apoyo visual (mapa, línea o cartel) y ensaya la exposición con un adulto."
+      ]
+    },
+    {
+      "id": "len",
+      "label": "Lenguaje · Exposición",
+      "objective": "Exposición · Comprender la estructura de textos narrativos. · Participar en cine foros.",
+      "learning": "Prepara una exposición sobre lo visto esta semana: Conoce la estructura de la trama y demás rasgos de los textos narrativos: personajes, escenarios, diálogos. · Actúa como espectador de películas y, posteriormente, en comentarios grupales acerca de los contenidos.",
+      "canDo": "Al terminar puedes exponer el aprendizaje de Lenguaje con un ejemplo oral o escrito corto.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 18,
+      "topicShort": "la estructura de la trama y demás rasgos de los…",
+      "activities": [
+        "Escribe 4 oraciones o un párrafo corto que resuma la estructura de la trama y demás rasgos de los… para tu exposición.",
+        "Lee en voz alta tu texto; corrige mayúsculas y explica por qué importa lo que escribiste."
+      ]
+    },
+    {
+      "id": "mat",
+      "label": "Matemáticas · Exposición",
+      "objective": "Exposición · Geometría",
+      "learning": "Prepara una exposición sobre lo visto esta semana: Identifica los elementos de los cuerpos geométricos. · Diferencia círculo de una circunferencia.",
+      "canDo": "Al terminar puedes mostrar un ejemplo resuelto y explicar los pasos en voz alta.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 18,
+      "topicShort": "los elementos de los cuerpos geométricos. · Diferencia círculo de…",
+      "activities": [
+        "Resuelve en el cuaderno 1 problema o croquis sobre los elementos de los cuerpos geométricos. · Diferencia círculo…",
+        "Exposición: explica el procedimiento, compara con un adulto y corrige si hace falta."
+      ]
+    },
+    {
+      "id": "cie",
+      "label": "Ciencias Naturales · Exposición",
+      "objective": "Exposición · Ciencia, tecnología y sociedad — Las mezclas",
+      "learning": "Prepara una exposición sobre lo visto esta semana: Identifica diferentes métodos sencillos para separar componentes en mezclas y describe cómo funcionan.",
+      "canDo": "Al terminar puedes explicar la idea científica de la semana con una evidencia u observación.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 18,
+      "topicShort": "diferentes métodos sencillos para separar componentes en mezclas y describe…",
+      "activities": [
+        "Prepara una exposición sobre diferentes métodos sencillos para separar componentes en mezclas y describe…: observa…",
+        "Explica en voz alta tu conclusión y por qué crees que es así; dibuja un esquema de apoyo."
+      ]
+    },
+    {
+      "id": "ia",
+      "label": "Inteligencia Artificial",
+      "objective": "Página",
+      "learning": "Decide un dato del inventario que la página muestra.",
+      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
+      "mode": "directo",
+      "activityKind": "ai",
+      "minutesEstimate": 15,
+      "topicShort": "Página",
+      "activities": [
+        "Decide un dato del inventario que la página muestra."
+      ]
+    }
+  ]
+}

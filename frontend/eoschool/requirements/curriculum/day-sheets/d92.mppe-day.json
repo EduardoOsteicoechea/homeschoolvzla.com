@@ -1,0 +1,32 @@
+{
+  "format": "mppe-curriculum-day",
+  "version": 3,
+  "planDay": 92,
+  "week": 19,
+  "grade": "3er grado",
+  "title": "Día 92 · Feriado — Martes de Carnaval",
+  "dayKind": "holiday",
+  "calendarDate": "2027-02-09",
+  "holidayName": "Martes de Carnaval",
+  "holidayDate": "2027-02-09",
+  "scheduledSections": [
+    "bib"
+  ],
+  "sections": [
+    {
+      "id": "bib",
+      "label": "Biblia · Feriado",
+      "objective": "Feriado nacional — Martes de Carnaval",
+      "learning": "Lectura bíblica del día (feriado). Gén–Ester: Josué 12, 13, 14 · Job–Mal: Eclesiastés 2, 3, 4 · NT: Romanos 2, 3",
+      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "mode": "holiday",
+      "activityKind": "bible",
+      "minutesEstimate": 10,
+      "topicShort": "el tema del día",
+      "activities": [
+        "Elige solo NT o AT si el día es muy largo; lee una sección.",
+        "Dibuja un símbolo del pasaje. Cierra con 1 frase de aplicación en familia."
+      ]
+    }
+  ]
+}

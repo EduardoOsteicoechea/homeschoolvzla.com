@@ -1,0 +1,96 @@
+{
+  "format": "mppe-curriculum-day",
+  "version": 3,
+  "planDay": 35,
+  "week": 7,
+  "grade": "3er grado",
+  "title": "Día 35 · Exposiciones",
+  "dayKind": "exposition",
+  "calendarDate": "2026-11-06",
+  "holidayName": null,
+  "holidayDate": null,
+  "scheduledSections": [
+    "bib",
+    "ide",
+    "len",
+    "mat",
+    "cie"
+  ],
+  "sections": [
+    {
+      "id": "bib",
+      "label": "Biblia · Exposición",
+      "objective": "Exposición bíblica (repaso de la semana)",
+      "learning": "Prepara una exposición breve sobre la lectura de la semana. Gén–Ester: Éxodo 25, 26 · Job–Mal: Salmos 43, 44 · NT: Lucas 1, 2",
+      "canDo": "Al terminar puedes contar en 1 minuto la idea del pasaje y una aplicación en casa.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 12,
+      "topicShort": "el tema del día",
+      "activities": [
+        "Lee en voz alta el pasaje de la semana sobre el tema del día; subraya 3 palabras clave.",
+        "Ensayo oral: explica qué pasó, qué enseña y una frase que puedes aplicar hoy en casa."
+      ]
+    },
+    {
+      "id": "ide",
+      "label": "Identidad · Exposición",
+      "objective": "Exposición · Nación Agrícola",
+      "learning": "Prepara una exposición sobre el foco de Identidad de la semana: Conoce al general Ezequiel Zamora, líder de las luchas campesinas y al general Cipriano Castro, defensor de la soberanía nacional ante el bloqueo extranjero.",
+      "canDo": "Al terminar puedes explicar el tema de Identidad de la semana con un ejemplo personal.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 18,
+      "topicShort": "al general Ezequiel Zamora, líder de las luchas campesinas y…",
+      "activities": [
+        "Prepara una exposición de 1 minuto sobre al general Ezequiel Zamora, líder de las luchas campesinas y…: 3 hechos y…",
+        "Dibuja o etiqueta un apoyo visual (mapa, línea o cartel) y ensaya la exposición con un adulto."
+      ]
+    },
+    {
+      "id": "len",
+      "label": "Lenguaje · Exposición",
+      "objective": "Exposición · Utilizar la modalidad de lectura adecuada al propósito. · Hacer escuchar la voz propia y considerar la de otros en la toma de decisiones colectivas.",
+      "learning": "Prepara una exposición sobre lo visto esta semana: Lee aplicando la modalidad exploratoria del texto para localizar determinados datos. · Aporta ideas para la toma de decisiones durante la construcción y revisión permanente de las normas de convivencia en el salón y en otros espacios de la institución escolar. · Lee en forma acuciosa con la finalidad de aprender e informar a otros.",
+      "canDo": "Al terminar puedes exponer el aprendizaje de Lenguaje con un ejemplo oral o escrito corto.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 18,
+      "topicShort": "normas de convivencia y trabajo en equipo",
+      "activities": [
+        "Escribe 4 oraciones o un párrafo corto que resuma normas de convivencia y trabajo en equipo para tu exposición.",
+        "Lee en voz alta tu texto; corrige mayúsculas y explica por qué importa lo que escribiste."
+      ]
+    },
+    {
+      "id": "mat",
+      "label": "Matemáticas · Exposición",
+      "objective": "Exposición · Geometría",
+      "learning": "Prepara una exposición sobre lo visto esta semana: Identifica las semejanzas y diferencias entre formas y cuerpos geométricos.",
+      "canDo": "Al terminar puedes mostrar un ejemplo resuelto y explicar los pasos en voz alta.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 18,
+      "topicShort": "las semejanzas y diferencias entre formas y cuerpos geométricos",
+      "activities": [
+        "Resuelve en el cuaderno 1 problema o croquis sobre las semejanzas y diferencias entre formas y cuerpos geométricos…",
+        "Exposición: explica el procedimiento, compara con un adulto y corrige si hace falta."
+      ]
+    },
+    {
+      "id": "cie",
+      "label": "Ciencias Naturales · Exposición",
+      "objective": "Exposición · Salud integral — La alimentación en Venezuela",
+      "learning": "Prepara una exposición sobre lo visto esta semana: Demuestra gusto por las tradiciones culinarias venezolanas y la diversidad alimentaria.",
+      "canDo": "Al terminar puedes explicar la idea científica de la semana con una evidencia u observación.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 18,
+      "topicShort": "demuestra gusto por las tradiciones culinarias venezolanas y la diversidad…",
+      "activities": [
+        "Prepara una exposición sobre demuestra gusto por las tradiciones culinarias venezolanas y la diversidad….",
+        "Explica en voz alta tu conclusión y por qué crees que es así; dibuja un esquema de apoyo."
+      ]
+    }
+  ]
+}

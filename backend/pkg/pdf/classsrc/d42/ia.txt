@@ -1,0 +1,62 @@
+@@TITULO Inteligencia artificial — Día 42
+@@SUB Si falta un color
+
+## La idea
+Un modelo de pieza usa las piezas que sí tienes.
+Si faltan las azules, tú lo dices.
+El agente no inventa piezas azules.
+Tú decides qué hacer con el hueco.
+
+## Qué puedes decir
+«Faltan las piezas azules. Márcalo.»
+O: «Usa rojas y escribe que cambié el color.»
+Las dos frases son claras.
+«Arréglalo» no dice qué falta ni qué hacer.
+
+## Orden
+Primero el color que falta.
+Después la orden: marcar el hueco o cambiar el color.
+@@COL
+## Preguntas
+1. ¿Quién dice que faltan piezas?
+________________________________
+
+2. ¿Puede el agente inventar las piezas que no tienes?
+________________________________
+
+3. Escribe la frase si faltan las verdes.
+________________________________
+
+4. Escribe la orden: marcar el hueco.
+________________________________
+
+5. Escribe la otra orden: cambiar el color y decirlo.
+________________________________
+
+6. ¿Por qué «arréglalo» no alcanza?
+________________________________
+@@HOJA
+@@TITULO Inteligencia artificial — Día 42 · Hoja 2
+@@SUB Un modelo con un hueco
+
+## Caso
+Quieres un muro de cuatro ladrillos.
+Tienes tres rojos y ningún azul.
+El plano pedía dos rojos y dos azules.
+
+## Tu decisión
+No pidas piezas que no existen.
+Di el cambio en una frase.
+@@COL
+## Escribe
+1. ¿Cuántos azules faltan?
+________________________________
+
+2. ¿Qué piezas sí tienes?
+________________________________
+
+3. Escribe la orden completa para el agente.
+________________________________
+
+4. ¿Qué debe anotar para que el cambio no se olvide?
+________________________________

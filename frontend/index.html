@@ -19,14 +19,27 @@
 <main>
 <p><a href="/homeschoolvzla">Continuar</a></p>
 </main>
-<div class="error-modal" data-error-modal hidden>
-  <div class="error-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="error-title">
-    <h2 id="error-title">Error</h2>
-    <p data-error-message></p>
-    <button type="button" data-error-close>Cerrar</button>
+<div id="error-modal" class="error-modal" hidden>
+  <div class="error-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="error-modal-title">
+    <header class="error-modal-top">
+      <h2 id="error-modal-title">Error</h2>
+      <button class="error-modal-close" type="button" data-error-close aria-label="Cerrar">
+        <span class="material-symbols-outlined" aria-hidden="true">close</span>
+      </button>
+    </header>
+    <div class="error-modal-body">
+      <p class="error-modal-box" data-error-message></p>
+      <pre class="error-modal-box" data-error-details hidden></pre>
+      <pre class="error-modal-box" data-error-debug hidden></pre>
+    </div>
+    <footer class="error-modal-actions">
+      <button type="button" data-error-copy-message>Copiar mensaje</button>
+      <button type="button" data-error-copy-details>Copiar detalles</button>
+      <button type="button" data-error-copy-debug hidden>Copiar debug</button>
+    </footer>
   </div>
 </div>
-<script src="/js/app.js"></script>
+<script type="module" src="/js/app.js"></script>
 
 </body>
 </html>

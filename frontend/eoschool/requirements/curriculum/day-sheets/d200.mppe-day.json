@@ -1,0 +1,111 @@
+{
+  "format": "mppe-curriculum-day",
+  "version": 3,
+  "planDay": 200,
+  "week": 40,
+  "grade": "3er grado",
+  "title": "Día 200 · Exposiciones",
+  "dayKind": "exposition",
+  "calendarDate": "2027-07-09",
+  "holidayName": null,
+  "holidayDate": null,
+  "scheduledSections": [
+    "bib",
+    "ide",
+    "len",
+    "mat",
+    "cie",
+    "ia"
+  ],
+  "sections": [
+    {
+      "id": "bib",
+      "label": "Biblia · Exposición",
+      "objective": "Exposición bíblica (repaso de la semana)",
+      "learning": "Prepara una exposición breve sobre la lectura de la semana. Gén–Ester: Ester 9, 10 · Job–Mal: Malaquías 3, 4 · NT: Apocalipsis 22",
+      "canDo": "Al terminar puedes contar en 1 minuto la idea del pasaje y una aplicación en casa.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 12,
+      "topicShort": "el tema del día",
+      "activities": [
+        "Lee en voz alta el pasaje de la semana sobre el tema del día; subraya 3 palabras clave.",
+        "Ensayo oral: explica qué pasó, qué enseña y una frase que puedes aplicar hoy en casa."
+      ]
+    },
+    {
+      "id": "ide",
+      "label": "Identidad · Exposición",
+      "objective": "Exposición · Cultura Venezolana · Territorio Productivo · Sociedad y Ciudadanía",
+      "learning": "Prepara una exposición sobre el foco de Identidad de la semana: Reconoce la importancia de las normas y reglas para la convivencia en la escuela y desarrolla habilidades para el trabajo en equipo, incluyendo la colaboración y la distribución de tareas. En los grados 3–5 se compara cómo vivía la gente en otro tiempo y en otro lugar.",
+      "canDo": "Al terminar puedes explicar el tema de Identidad de la semana con un ejemplo personal.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 18,
+      "topicShort": "normas de convivencia y trabajo en equipo",
+      "activities": [
+        "Prepara una exposición de 1 minuto sobre normas de convivencia y trabajo en equipo: 3 hechos y por qué importa en…",
+        "Dibuja o etiqueta un apoyo visual (mapa, línea o cartel) y ensaya la exposición con un adulto."
+      ]
+    },
+    {
+      "id": "len",
+      "label": "Lenguaje · Exposición",
+      "objective": "Exposición · Crear nuevas versiones de cuentos conocidos. · Usar en la escritura ciertas restricciones del sistema de escritura alfabético. · Escribir reseñas de obras literarias. · Producir textos a partir de diferentes inicios. · Utilizar en la escritura recursos ortográficos fundamentales. · Conocer nociones ortográficas del sistema de escritura. · Escribir convencionalmente palabras con sílabas complejas.",
+      "learning": "Prepara una exposición sobre lo visto esta semana: Escribe nuevas versiones de cuentos conocidos. · Aplica a la escritura algunas restricciones del sistema de escritura alfabético: dígrafo gu en gue-gui; qu en que-qui. · Recomienda obras literarias mediante breves reseñas escritas. · Crea textos a partir de diferentes inicios: sueño con…; si yo fuera escritor/a…; cuando sea grande…; si yo fuera un caballo…; Simón Bolívar fue… · Escribe utilizando algunos recursos ortográficos básicos: mayúsculas en nombres propios y de lugares, al inicio de un texto; el punto al final de un texto. · Usa en la escritura ciertas reglas ortográficas básicas: al principio y al final de palabras siempre va una sola r (Rama, reto, risa, ruta, rosa / cantar, trepar, nacer, radar, hangar). Identifica cambios de significado según el uso de r/rr al interior de palabras: carro/ caro; perra/pera; cerro/cero. · Comienza a escribir convencionalmente las palabras que contienen sílabas del grupo consonante-consonante-vocal (CCV): clase, copla, tropa, fruta, flor, cobre, grama, drama, grillo…",
+      "canDo": "Al terminar puedes exponer el aprendizaje de Lenguaje con un ejemplo oral o escrito corto.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 18,
+      "topicShort": "reglas de r y rr en palabras",
+      "activities": [
+        "Escribe 4 oraciones o un párrafo corto que resuma reglas de r y rr en palabras para tu exposición.",
+        "Lee en voz alta tu texto; corrige mayúsculas y explica por qué importa lo que escribiste."
+      ]
+    },
+    {
+      "id": "mat",
+      "label": "Matemáticas · Exposición",
+      "objective": "Exposición · Estadística y probabilidad · División",
+      "learning": "Prepara una exposición sobre lo visto esta semana: Recopila, organiza, clasifica y representa gráficamente datos. · Grade 3 entiende la división como un reparto en grupos iguales y la relaciona con la multiplicación.",
+      "canDo": "Al terminar puedes mostrar un ejemplo resuelto y explicar los pasos en voz alta.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 18,
+      "topicShort": "organiza, clasifica y representa gráficamente datos. · Grade 3 entiende…",
+      "activities": [
+        "Resuelve en el cuaderno 1 problema o croquis sobre organiza, clasifica y representa gráficamente datos. · Grade 3…",
+        "Exposición: explica el procedimiento, compara con un adulto y corrige si hace falta."
+      ]
+    },
+    {
+      "id": "cie",
+      "label": "Ciencias Naturales · Exposición",
+      "objective": "Exposición · La Tierra en el universo — La fuerza de gravedad",
+      "learning": "Prepara una exposición sobre lo visto esta semana: Desarrolla habilidades para observar y registrar fenómenos astronómicos.",
+      "canDo": "Al terminar puedes explicar la idea científica de la semana con una evidencia u observación.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 18,
+      "topicShort": "observar y registrar fenómenos astronómicos",
+      "activities": [
+        "Prepara una exposición sobre observar y registrar fenómenos astronómicos: observa o recuerda una evidencia y anota…",
+        "Explica en voz alta tu conclusión y por qué crees que es así; dibuja un esquema de apoyo."
+      ]
+    },
+    {
+      "id": "ia",
+      "label": "Inteligencia Artificial",
+      "objective": "Página",
+      "learning": "Decide un dato del inventario que la página muestra.",
+      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
+      "mode": "directo",
+      "activityKind": "ai",
+      "minutesEstimate": 15,
+      "topicShort": "Página",
+      "activities": [
+        "Decide un dato del inventario que la página muestra."
+      ]
+    }
+  ]
+}

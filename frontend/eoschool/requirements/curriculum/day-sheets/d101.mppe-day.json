@@ -1,0 +1,95 @@
+{
+  "format": "mppe-curriculum-day",
+  "version": 3,
+  "planDay": 101,
+  "week": 21,
+  "grade": "3er grado",
+  "title": "Día 101",
+  "dayKind": "teach",
+  "calendarDate": "2027-02-22",
+  "holidayName": null,
+  "holidayDate": null,
+  "scheduledSections": [
+    "bib",
+    "len",
+    "cie",
+    "mat",
+    "ia"
+  ],
+  "sections": [
+    {
+      "id": "bib",
+      "label": "Biblia",
+      "objective": "Lectura bíblica diaria (tres pistas)",
+      "learning": "Gén–Ester: Jueces 8, 9 · Job–Mal: Isaías 5, 6 · NT: Romanos 14",
+      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "mode": "directo",
+      "activityKind": "bible",
+      "minutesEstimate": 10,
+      "topicShort": "el tema del día",
+      "activities": [
+        "Lee la pista más corta en voz alta; subraya 1 verbo importante.",
+        "Escribe 1 pregunta de comprensión y respóndela con el texto. Cierra con 1 frase de aplicación en familia."
+      ]
+    },
+    {
+      "id": "len",
+      "label": "Lenguaje",
+      "objective": "Participar en intercambios sobre la utilidad de la tecnología.",
+      "learning": "Participa en discusiones sobre la utilidad de la tecnología.",
+      "canDo": "Al terminar puedes leer y escribir con oraciones completas sobre el tema.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 18,
+      "topicShort": "discusiones sobre la utilidad de la tecnología",
+      "activities": [
+        "Lee un texto corto con un adulto; anota 3 ideas y escribe 4 oraciones con ellas.",
+        "Lista 5 palabras clave del texto y úsalas en 2 frases nuevas."
+      ]
+    },
+    {
+      "id": "cie",
+      "label": "Ciencias Naturales",
+      "objective": "Tiempo y ciclo del agua",
+      "learning": "Grade 3 representa datos del tiempo de una estación y describe el clima de una región.",
+      "canDo": "Al terminar puedes observar, registrar y comparar con una tabla.",
+      "mode": "directo",
+      "activityKind": "observation",
+      "minutesEstimate": 18,
+      "topicShort": "el clima y su cuidado",
+      "activities": [
+        "Observa 15 min algo de el clima y su cuidado; tabla con 3 filas de datos.",
+        "Compara 2 filas: similitud y diferencia."
+      ]
+    },
+    {
+      "id": "mat",
+      "label": "Matemáticas",
+      "objective": "Perímetro",
+      "learning": "Grade 3 halla el perímetro de un polígono a partir de sus lados y resuelve problemas con esa medida.",
+      "canDo": "Al terminar puedes clasificar figuras por lados y vértices y nombrarlas con precisión.",
+      "mode": "directo",
+      "activityKind": "geometryShapes",
+      "minutesEstimate": 18,
+      "topicShort": "grade 3 halla el perímetro de un polígono a partir…",
+      "activities": [
+        "Recorta o dibuja 6 figuras; ordena en tabla: nombre, número de lados, número de vértices.",
+        "Elige 2 figuras y explica en una oración qué las hace diferentes."
+      ]
+    },
+    {
+      "id": "ia",
+      "label": "Inteligencia Artificial",
+      "objective": "Imagen",
+      "learning": "Dicta qué quieres ver en la imagen y qué no debe salir.",
+      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
+      "mode": "directo",
+      "activityKind": "ai",
+      "minutesEstimate": 15,
+      "topicShort": "Imagen",
+      "activities": [
+        "Dicta qué quieres ver en la imagen y qué no debe salir."
+      ]
+    }
+  ]
+}

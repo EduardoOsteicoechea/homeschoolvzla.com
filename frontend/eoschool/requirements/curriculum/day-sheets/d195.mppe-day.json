@@ -1,0 +1,111 @@
+{
+  "format": "mppe-curriculum-day",
+  "version": 3,
+  "planDay": 195,
+  "week": 39,
+  "grade": "3er grado",
+  "title": "Día 195 · Exposiciones",
+  "dayKind": "exposition",
+  "calendarDate": "2027-07-02",
+  "holidayName": null,
+  "holidayDate": null,
+  "scheduledSections": [
+    "bib",
+    "ide",
+    "len",
+    "mat",
+    "cie",
+    "ia"
+  ],
+  "sections": [
+    {
+      "id": "bib",
+      "label": "Biblia · Exposición",
+      "objective": "Exposición bíblica (repaso de la semana)",
+      "learning": "Prepara una exposición breve sobre la lectura de la semana. Gén–Ester: Nehemías 11, 12 · Job–Mal: Zacarías 4, 5, 6 · NT: Apocalipsis 15, 16",
+      "canDo": "Al terminar puedes contar en 1 minuto la idea del pasaje y una aplicación en casa.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 12,
+      "topicShort": "el tema del día",
+      "activities": [
+        "Lee en voz alta el pasaje de la semana sobre el tema del día; subraya 3 palabras clave.",
+        "Ensayo oral: explica qué pasó, qué enseña y una frase que puedes aplicar hoy en casa."
+      ]
+    },
+    {
+      "id": "ide",
+      "label": "Identidad · Exposición",
+      "objective": "Exposición · Cultura Venezolana",
+      "learning": "Prepara una exposición sobre el foco de Identidad de la semana: Conoce a los grandes maestros venezolanos Simón Rodríguez y Luis Beltrán Prieto Figueroa y valora el día del Maestro.",
+      "canDo": "Al terminar puedes explicar el tema de Identidad de la semana con un ejemplo personal.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 18,
+      "topicShort": "a los grandes maestros venezolanos Simón Rodríguez y Luis Beltrán…",
+      "activities": [
+        "Prepara una exposición de 1 minuto sobre a los grandes maestros venezolanos Simón Rodríguez y Luis Beltrán…: 3…",
+        "Dibuja o etiqueta un apoyo visual (mapa, línea o cartel) y ensaya la exposición con un adulto."
+      ]
+    },
+    {
+      "id": "len",
+      "label": "Lenguaje · Exposición",
+      "objective": "Exposición · Conocer y usar en la escritura la diferencia de género femenino/masculino. · Producir cuentos a partir de títulos o imágenes.",
+      "learning": "Prepara una exposición sobre lo visto esta semana: B) el género se diferencia usando palabras diferentes: hombre/mujer, caballo/yegua, vaca/toro. · Escribe cuentos a partir de títulos e imágenes.",
+      "canDo": "Al terminar puedes exponer el aprendizaje de Lenguaje con un ejemplo oral o escrito corto.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 18,
+      "topicShort": "b) el género se diferencia usando palabras diferentes",
+      "activities": [
+        "Escribe 4 oraciones o un párrafo corto que resuma b) el género se diferencia usando palabras diferentes para tu…",
+        "Lee en voz alta tu texto; corrige mayúsculas y explica por qué importa lo que escribiste."
+      ]
+    },
+    {
+      "id": "mat",
+      "label": "Matemáticas · Exposición",
+      "objective": "Exposición · Números y operaciones · Estadística y probabilidad",
+      "learning": "Prepara una exposición sobre lo visto esta semana: Realiza cálculos de multiplicaciones con dos dígitos y por la unidad seguida de cero. · Recopila, organiza, clasifica y representa gráficamente datos.",
+      "canDo": "Al terminar puedes mostrar un ejemplo resuelto y explicar los pasos en voz alta.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 18,
+      "topicShort": "realiza cálculos de multiplicaciones con dos dígitos y por la…",
+      "activities": [
+        "Resuelve en el cuaderno 1 problema o croquis sobre realiza cálculos de multiplicaciones con dos dígitos y por la… y…",
+        "Exposición: explica el procedimiento, compara con un adulto y corrige si hace falta."
+      ]
+    },
+    {
+      "id": "cie",
+      "label": "Ciencias Naturales · Exposición",
+      "objective": "Exposición · La Tierra en el universo — La fuerza de gravedad",
+      "learning": "Prepara una exposición sobre lo visto esta semana: Realiza actividades prácticas para observar los efectos de la fuerza de gravedad en diferentes objetos (caída libre, peso).",
+      "canDo": "Al terminar puedes explicar la idea científica de la semana con una evidencia u observación.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 18,
+      "topicShort": "realiza actividades prácticas para observar los efectos de la fuerza…",
+      "activities": [
+        "Prepara una exposición sobre realiza actividades prácticas para observar los efectos de la fuerza…: observa o…",
+        "Explica en voz alta tu conclusión y por qué crees que es así; dibuja un esquema de apoyo."
+      ]
+    },
+    {
+      "id": "ia",
+      "label": "Inteligencia Artificial",
+      "objective": "Página",
+      "learning": "Decide un dato del inventario que la página muestra.",
+      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
+      "mode": "directo",
+      "activityKind": "ai",
+      "minutesEstimate": 15,
+      "topicShort": "Página",
+      "activities": [
+        "Decide un dato del inventario que la página muestra."
+      ]
+    }
+  ]
+}

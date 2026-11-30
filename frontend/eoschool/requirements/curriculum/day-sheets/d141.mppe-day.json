@@ -1,0 +1,32 @@
+{
+  "format": "mppe-curriculum-day",
+  "version": 3,
+  "planDay": 141,
+  "week": 29,
+  "grade": "3er grado",
+  "title": "Día 141 · Feriado — Declaración de la Independencia",
+  "dayKind": "holiday",
+  "calendarDate": "2027-04-19",
+  "holidayName": "Declaración de la Independencia",
+  "holidayDate": "2027-04-19",
+  "scheduledSections": [
+    "bib"
+  ],
+  "sections": [
+    {
+      "id": "bib",
+      "label": "Biblia · Feriado",
+      "objective": "Feriado nacional — Declaración de la Independencia",
+      "learning": "Lectura bíblica del día (feriado). Gén–Ester: 1 Reyes 15, 16 · Job–Mal: Jeremías 37, 38, 39 · NT: 1 Tesalonicenses 1",
+      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "mode": "holiday",
+      "activityKind": "bible",
+      "minutesEstimate": 10,
+      "topicShort": "el tema del día",
+      "activities": [
+        "Lee la pista más corta en voz alta; subraya 1 verbo importante.",
+        "Escribe 1 pregunta de comprensión y respóndela con el texto. Cierra con 1 frase de aplicación en familia."
+      ]
+    }
+  ]
+}

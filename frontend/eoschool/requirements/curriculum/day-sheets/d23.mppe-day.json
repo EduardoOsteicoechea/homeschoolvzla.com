@@ -1,0 +1,64 @@
+{
+  "format": "mppe-curriculum-day",
+  "version": 3,
+  "planDay": 23,
+  "week": 5,
+  "grade": "3er grado",
+  "title": "Día 23",
+  "dayKind": "teach",
+  "calendarDate": "2026-10-21",
+  "holidayName": null,
+  "holidayDate": null,
+  "scheduledSections": [
+    "bib",
+    "len",
+    "cie"
+  ],
+  "sections": [
+    {
+      "id": "bib",
+      "label": "Biblia",
+      "objective": "Lectura bíblica diaria (tres pistas)",
+      "learning": "Gén–Ester: Génesis 49, 50 · Job–Mal: Salmos 13, 14, 15 · NT: Marcos 2",
+      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "mode": "directo",
+      "activityKind": "bible",
+      "minutesEstimate": 10,
+      "topicShort": "el tema del día",
+      "activities": [
+        "Lee en silencio y marca un versículo clave (8–12 versículos si es largo).",
+        "Responde: ¿qué pasó? — 2 frases."
+      ]
+    },
+    {
+      "id": "len",
+      "label": "Lenguaje",
+      "objective": "Expresarse con diversas intenciones: manifestar sentimientos, solicitar, reclamar, narrar, opinar, describir, explicar, argumentar…",
+      "learning": "Actúa como hablante-oyente reflexivo y crítico en diversas situaciones comunicativas.",
+      "canDo": "Al terminar puedes leer y escribir con oraciones completas sobre el tema.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 18,
+      "topicShort": "actúa como hablante-oyente reflexivo y crítico en diversas situaciones comunicativas",
+      "activities": [
+        "Lee un texto corto con un adulto; anota 3 ideas y escribe 4 oraciones con ellas.",
+        "Lista 5 palabras clave del texto y úsalas en 2 frases nuevas."
+      ]
+    },
+    {
+      "id": "cie",
+      "label": "Ciencias Naturales",
+      "objective": "Salud integral — La alimentación en Venezuela",
+      "learning": "Reconoce los platos típicos de Venezuela y sus ingredientes principales.",
+      "canDo": "Al terminar puedes observar, registrar y comparar con una tabla.",
+      "mode": "directo",
+      "activityKind": "observation",
+      "minutesEstimate": 18,
+      "topicShort": "los platos típicos de Venezuela y sus ingredientes principales",
+      "activities": [
+        "Observa 15 min algo de los platos típicos de Venezuela y sus ingredientes principales; tabla con 3 filas de datos.",
+        "Compara 2 filas: similitud y diferencia."
+      ]
+    }
+  ]
+}

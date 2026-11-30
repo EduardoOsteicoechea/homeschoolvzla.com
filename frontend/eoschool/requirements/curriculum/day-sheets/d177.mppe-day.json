@@ -1,0 +1,95 @@
+{
+  "format": "mppe-curriculum-day",
+  "version": 3,
+  "planDay": 177,
+  "week": 36,
+  "grade": "3er grado",
+  "title": "Día 177",
+  "dayKind": "teach",
+  "calendarDate": "2027-06-08",
+  "holidayName": null,
+  "holidayDate": null,
+  "scheduledSections": [
+    "bib",
+    "len",
+    "ide",
+    "mat",
+    "ia"
+  ],
+  "sections": [
+    {
+      "id": "bib",
+      "label": "Biblia",
+      "objective": "Lectura bíblica diaria (tres pistas)",
+      "learning": "Gén–Ester: 2 Crónicas 18, 19 · Job–Mal: Oseas 9, 10 · NT: 2 Pedro 3",
+      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "mode": "directo",
+      "activityKind": "bible",
+      "minutesEstimate": 10,
+      "topicShort": "el tema del día",
+      "activities": [
+        "Lee la pista más corta en voz alta; subraya 1 verbo importante.",
+        "Escribe 1 pregunta de comprensión y respóndela con el texto. Cierra con 1 frase de aplicación en familia."
+      ]
+    },
+    {
+      "id": "len",
+      "label": "Lenguaje",
+      "objective": "Tomar dictados con propósitos definidos.",
+      "learning": "Toma dictado de textos cortos con propósitos específicos; por ejemplo, para comparar y corregir el escrito con un compañero/o; para registrar información de interés.",
+      "canDo": "Al terminar puedes escribir un dictado con ortografía revisada.",
+      "mode": "directo",
+      "activityKind": "dictation",
+      "minutesEstimate": 18,
+      "topicShort": "toma dictado de textos cortos con propósitos específicos",
+      "activities": [
+        "Dictado: el adulto lee 8 palabras (tema del día); corrige y copia la versión final.",
+        "Elige 3 palabras y úsalas en oraciones propias."
+      ]
+    },
+    {
+      "id": "ide",
+      "label": "Identidad",
+      "objective": "El mundo",
+      "learning": "En los grados 3–5 se usan mapas para localizar lugares y explicar cómo la geografía marca la vida de la gente.",
+      "canDo": "Al terminar puedes ubicar en un mapa 4 lugares del aprendizaje.",
+      "mode": "directo",
+      "activityKind": "mapPlaces",
+      "minutesEstimate": 18,
+      "topicShort": "en los grados 3–5 se usan mapas para localizar lugares…",
+      "activities": [
+        "Mapa de Venezuela; etiqueta 4 lugares del tema del día.",
+        "2 frases: «___ está al ___ de ___»."
+      ]
+    },
+    {
+      "id": "mat",
+      "label": "Matemáticas",
+      "objective": "Números y operaciones",
+      "learning": "Cuenta y lee cantidades hasta el diez mil.",
+      "canDo": "Al terminar puedes practicar el contenido de hoy con procedimiento escrito.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 18,
+      "topicShort": "cuenta y lee cantidades hasta el diez mil",
+      "activities": [
+        "Resuelve: 234 + 156 = 8000 − 325 = 47 × 6 = 84 ÷ 4 =. Si no aplica, haz 4 ítems cortos del cuaderno del día.",
+        "Explica en 2 oraciones qué estrategia usaste."
+      ]
+    },
+    {
+      "id": "ia",
+      "label": "Inteligencia Artificial",
+      "objective": "Modelo",
+      "learning": "Di qué hacer si faltan piezas de un color.",
+      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
+      "mode": "directo",
+      "activityKind": "ai",
+      "minutesEstimate": 15,
+      "topicShort": "Modelo",
+      "activities": [
+        "Di qué hacer si faltan piezas de un color."
+      ]
+    }
+  ]
+}

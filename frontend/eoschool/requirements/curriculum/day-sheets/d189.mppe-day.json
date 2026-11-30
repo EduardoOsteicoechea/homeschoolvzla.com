@@ -1,0 +1,32 @@
+{
+  "format": "mppe-curriculum-day",
+  "version": 3,
+  "planDay": 189,
+  "week": 38,
+  "grade": "3er grado",
+  "title": "Día 189 · Feriado — Batalla de Carabobo",
+  "dayKind": "holiday",
+  "calendarDate": "2027-06-24",
+  "holidayName": "Batalla de Carabobo",
+  "holidayDate": "2027-06-24",
+  "scheduledSections": [
+    "bib"
+  ],
+  "sections": [
+    {
+      "id": "bib",
+      "label": "Biblia · Feriado",
+      "objective": "Feriado nacional — Batalla de Carabobo",
+      "learning": "Lectura bíblica del día (feriado). Gén–Ester: Esdras 8, 9 · Job–Mal: Miqueas 7; Nahúm 1, 2 · NT: Apocalipsis 7, 8",
+      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "mode": "holiday",
+      "activityKind": "bible",
+      "minutesEstimate": 10,
+      "topicShort": "el tema del día",
+      "activities": [
+        "Lee la pista más corta en voz alta; subraya 1 verbo importante.",
+        "Escribe 1 pregunta de comprensión y respóndela con el texto. Cierra con 1 frase de aplicación en familia."
+      ]
+    }
+  ]
+}

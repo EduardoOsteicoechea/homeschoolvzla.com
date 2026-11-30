@@ -1,0 +1,96 @@
+{
+  "format": "mppe-curriculum-day",
+  "version": 3,
+  "planDay": 20,
+  "week": 4,
+  "grade": "3er grado",
+  "title": "Día 20 · Exposiciones",
+  "dayKind": "exposition",
+  "calendarDate": "2026-10-16",
+  "holidayName": null,
+  "holidayDate": null,
+  "scheduledSections": [
+    "bib",
+    "ide",
+    "len",
+    "mat",
+    "cie"
+  ],
+  "sections": [
+    {
+      "id": "bib",
+      "label": "Biblia · Exposición",
+      "objective": "Exposición bíblica (repaso de la semana)",
+      "learning": "Prepara una exposición breve sobre la lectura de la semana. Gén–Ester: Génesis 42, 43, 44 · Job–Mal: Salmos 6, 7 · NT: Mateo 26",
+      "canDo": "Al terminar puedes contar en 1 minuto la idea del pasaje y una aplicación en casa.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 12,
+      "topicShort": "el tema del día",
+      "activities": [
+        "Lee en voz alta el pasaje de la semana sobre el tema del día; subraya 3 palabras clave.",
+        "Ensayo oral: explica qué pasó, qué enseña y una frase que puedes aplicar hoy en casa."
+      ]
+    },
+    {
+      "id": "ide",
+      "label": "Identidad · Exposición",
+      "objective": "Exposición · Pueblos Indígenas",
+      "learning": "Prepara una exposición sobre el foco de Identidad de la semana: Comprende el significado y la importancia de la resistencia indígena y conoce cómo es el cacicazgo y quiénes fueron las principales lideresas y líderes que enfrentaron a la invasión europea.",
+      "canDo": "Al terminar puedes explicar el tema de Identidad de la semana con un ejemplo personal.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 18,
+      "topicShort": "el significado y la importancia de la resistencia indígena y…",
+      "activities": [
+        "Prepara una exposición de 1 minuto sobre el significado y la importancia de la resistencia indígena y…: 3 hechos y…",
+        "Dibuja o etiqueta un apoyo visual (mapa, línea o cartel) y ensaya la exposición con un adulto."
+      ]
+    },
+    {
+      "id": "len",
+      "label": "Lenguaje · Exposición",
+      "objective": "Exposición · Leer para informarse y aprender sobre diversas áreas del conocimiento. (Textos informativos: científicos, noticias). · Conocer funciones y usos de los signos de interrogación y exclamación.",
+      "learning": "Prepara una exposición sobre lo visto esta semana: Se interesa por saber acerca del acontecer diario (Lectura de noticias). · Diferencia oraciones interrogativas y exclamativas, y comienza a utilizar los signos convencionales en la escritura de esas clases de oraciones.",
+      "canDo": "Al terminar puedes exponer el aprendizaje de Lenguaje con un ejemplo oral o escrito corto.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 18,
+      "topicShort": "se interesa por saber acerca del acontecer diario…",
+      "activities": [
+        "Escribe 4 oraciones o un párrafo corto que resuma se interesa por saber acerca del acontecer diario… para tu…",
+        "Lee en voz alta tu texto; corrige mayúsculas y explica por qué importa lo que escribiste."
+      ]
+    },
+    {
+      "id": "mat",
+      "label": "Matemáticas · Exposición",
+      "objective": "Exposición · Geometría",
+      "learning": "Prepara una exposición sobre lo visto esta semana: Se orienta temporalmente.",
+      "canDo": "Al terminar puedes mostrar un ejemplo resuelto y explicar los pasos en voz alta.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 18,
+      "topicShort": "se orienta temporalmente",
+      "activities": [
+        "Resuelve en el cuaderno 1 problema o croquis sobre se orienta temporalmente y etiqueta los pasos.",
+        "Exposición: explica el procedimiento, compara con un adulto y corrige si hace falta."
+      ]
+    },
+    {
+      "id": "cie",
+      "label": "Ciencias Naturales · Exposición",
+      "objective": "Exposición · Salud integral — La alimentación en Venezuela",
+      "learning": "Prepara una exposición sobre lo visto esta semana: Reconoce la importancia de la alimentación saludable, para mantener un estado óptimo de salud.",
+      "canDo": "Al terminar puedes explicar la idea científica de la semana con una evidencia u observación.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 18,
+      "topicShort": "alimentación saludable y grupos de alimentos",
+      "activities": [
+        "Prepara una exposición sobre alimentación saludable y grupos de alimentos: observa o recuerda una evidencia y anota…",
+        "Explica en voz alta tu conclusión y por qué crees que es así; dibuja un esquema de apoyo."
+      ]
+    }
+  ]
+}

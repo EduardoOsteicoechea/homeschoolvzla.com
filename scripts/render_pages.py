@@ -1,357 +1,232 @@
 # One-shot local renderer. CI does not run this.
+# Source of truth: eduardoos.com (src + a fresh `astro build` in frontend/dist).
 import html
 import json
 import re
-import shutil
+import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SRC = Path(r"c:\Users\eduar\Documents\work\int\eduardoos_services\eduardoos.com")
-ASTRO = SRC / "frontend/src/pages/homeschoolvzla/_curriculum.astro"
-CURR = SRC / "frontend/src/lib/eoschool-mppe-40week-curriculum.json"
-CROSS = SRC / "frontend/src/lib/eoschool-grade3-standards-crosswalk.json"
+SRC = ROOT.parent / "eduardoos.com" / "frontend"
+DIST = SRC / "dist" / "homeschoolvzla"
+LIB = SRC / "src" / "lib"
+PAGES = SRC / "src" / "pages" / "homeschoolvzla"
+COMPONENTS = SRC / "src" / "components"
+ESBUILD = SRC / "node_modules" / "esbuild" / "bin" / "esbuild"
 FE = ROOT / "frontend"
-DATA = FE / "data"
-CURRENT_WEEK = 8
-AREAS = [
-    ("bib", "Biblia", "menu_book"),
-    ("ide", "Identidad", "public"),
-    ("len", "Lenguaje", "article"),
-    ("mat", "Matemáticas", "calculate"),
-    ("cie", "Ciencias Naturales", "science"),
-    ("eng", "Inglés", "translate"),
-    ("ia", "Inteligencia Artificial", "psychology"),
+JS_LIB = FE / "js" / "lib"
+JS_PAGES = FE / "js" / "pages"
+
+SHIMS = {"api", "auth", "dev-log", "error-modal", "productGate", "homescool-pdf-preview"}
+
+ALLOWED_VARS = {
+    "color-bg", "color-surface", "color-text", "color-muted", "color-border", "color-accent", "color-link",
+    "color-ok", "color-err", "color-button-bg", "color-button-fg", "font-family", "font-size-xs", "font-size-sm",
+    "font-size-md", "font-size-lg", "space-padding", "rail-gap", "main-inline", "border-width", "border-radius",
+    "button-size", "icon-size", "control-height", "control-padding-block", "control-padding-inline",
+    "textarea-min-height", "mobile-header-height", "content-basis", "modal-width", "z-modal", "activity-thumb",
+    "idx-sem", "idx-bib", "idx-ide", "idx-len", "idx-mat", "idx-cie", "idx-grid",
+}
+
+CSS_SUBST = [
+    ("var(--font-size-2xl)", "calc(var(--font-size-lg) * 1.6)"),
+    ("var(--rail-button-size)", "calc(var(--button-size) * 0.7)"),
+    ("var(--z-content)", "1"),
+    ("var(--header-size)", "var(--mobile-header-height)"),
+    ("27.94cm", "66rem"),
+    ("21.59cm", "51rem"),
+    ("3.125rem", "calc(var(--button-size) * 1.25)"),
+    ("#16a34a", "var(--color-ok)"),
 ]
-AREA = {k: (label, icon) for k, label, icon in AREAS}
+
+ROUTE_RENAMES = {
+    "carenciasdeprograma": "carenciasdeprogramavzla",
+    "criterios": "criteriosdeevaluacion",
+    "trabajosemestral1": "trabajosemestral",
+    "trabajosemestral2": "trabajosemestral?semestre=2",
+}
+KEPT_ROUTES = {
+    "vistageneral", "programadevzla", "comparaciondeprogramas", "progreso", "portafolio", "salidas",
+    "registrarestudiante", "gestionarestudiantes", "gestionartutores", "actividades",
+}
+REMOVED_LINK = re.compile(
+    r'<a\s[^>]*href="(/homeschoolvzla/(?:exposicion|imprimirprograma|revision|materiales?|aprendizaje|espacio|nacional|compromiso|ciclo)[^"]*|/eoschool/requirements/national)"[^>]*>(.*?)</a>',
+    re.S,
+)
+
+PAGE_PRELUDE = """import { shellReady, firstStudentKey } from "/js/app.js";
+import { routeStudentKey, routeSemester, syncStudentSelect } from "/js/lib/routes.js";
+if (!(await shellReady)) await new Promise(() => {});
+"""
+
+SEMESTER_COPY = """
+if (routeSemester() === 2) {
+  const swaps = [["Trabajo semestral 1", "Trabajo semestral 2"], ["El primer semestre", "El segundo semestre"], ["1.er semestre", "2.º semestre"]];
+  document.title = "Trabajo semestral 2";
+  document.querySelector("[data-proyecto-semestral]")?.setAttribute("data-semester", "2");
+  const walker = document.createTreeWalker(document.querySelector("main"), NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    for (const [from, to] of swaps) node.nodeValue = node.nodeValue.replace(from, to);
+  }
+}
+"""
+
+warnings: list[str] = []
 
 
 def esc(value) -> str:
     return html.escape("" if value is None else str(value), quote=True)
 
 
-def unwrap_global(css: str) -> str:
-    out = []
-    i = 0
-    token = ":global("
-    while True:
-        j = css.find(token, i)
-        if j < 0:
-            out.append(css[i:])
-            break
-        out.append(css[i:j])
-        k = j + len(token)
-        depth = 1
-        while k < len(css) and depth:
-            if css[k] == "(":
-                depth += 1
-            elif css[k] == ")":
-                depth -= 1
-            k += 1
-        out.append(css[j + len(token) : k - 1])
-        i = k
-    return "".join(out)
-
-
-def extract_css() -> str:
-    text = ASTRO.read_text(encoding="utf-8")
-    blocks = re.findall(r"<style(?: is:global)?>\n?(.*?)</style>", text, re.S)
-    body = unwrap_global("\n".join(blocks))
-    body = body.replace("#16a34a", "var(--color-ok)")
-    body = re.sub(r"(?m)^  ", "", body)
-    root = """:root {
-  --color-bg: #0b0b0c;
-  --color-surface: #141416;
-  --color-text: #f4f4f5;
-  --color-muted: #a1a1aa;
-  --color-border: #2a2a2e;
-  --color-accent: #ffffff;
-  --color-link: #f4f4f5;
-  --color-ok: #16a34a;
-  --color-err: #f87171;
-  --color-button-bg: #f4f4f5;
-  --color-button-fg: #0b0b0c;
-  --font-family: "Raleway", ui-sans-serif, system-ui, sans-serif;
-  --font-size-xs: 0.75rem;
-  --font-size-sm: 0.875rem;
-  --font-size-md: 1rem;
-  --font-size-lg: 1.25rem;
-  --space-padding: 1rem;
-  --rail-gap: 0.5rem;
-  --main-inline: 1rem;
-  --border-width: 0.0625rem;
-  --border-radius: 0.25rem;
-  --button-size: 2.5rem;
-  --icon-size: 1.5rem;
-  --control-height: 2.5rem;
-  --control-padding-block: 0.5rem;
-  --control-padding-inline: 0.75rem;
-  --textarea-min-height: 5rem;
-  --mobile-header-height: 3.5rem;
-  --content-basis: 64rem;
-  --modal-width: calc(var(--content-basis) * 8 / 24);
-  --z-modal: 40;
-  --activity-thumb: calc(var(--button-size) * 2);
-  --idx-sem: 2.5rem;
-  --idx-bib: 1fr;
-  --idx-ide: 1fr;
-  --idx-len: 1fr;
-  --idx-mat: 1fr;
-  --idx-cie: 1fr;
-}
-
-*, *::before, *::after { box-sizing: border-box; }
-
-html, body { height: 100%; margin: 0; }
-
-body {
-  font-family: var(--font-family);
-  font-size: var(--font-size-md);
-  color: var(--color-text);
-  background: var(--color-bg);
-}
-
-a { color: var(--color-link); }
-
-button, input, select, textarea {
-  font-family: inherit;
-  color: inherit;
-}
-
-.site-header {
-  display: flex;
-  align-items: center;
-  gap: var(--rail-gap);
-  padding: var(--rail-gap) var(--main-inline);
-  min-height: var(--mobile-header-height);
-}
-
-.site-header a { text-decoration: none; font-size: var(--font-size-sm); }
-
-main { padding: var(--space-padding) var(--main-inline) var(--space-padding); }
-
-.product-dash {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-padding);
-  min-width: 0;
-}
-
-.product-dash__grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(calc(var(--control-height) * 4), 1fr));
-  gap: var(--space-padding);
-  margin: 0;
-  padding: 0;
-}
-
-.product-dash__card {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--rail-gap);
-  min-width: 0;
-  min-height: calc(var(--control-height) * 3);
-  padding: var(--space-padding);
-  color: var(--color-text);
-  text-align: left;
-  text-decoration: none;
-  background: var(--color-surface);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--border-radius);
-}
-
-.product-dash__card-title { margin: 0; font-size: var(--font-size-sm); font-weight: 650; }
-.product-dash__card-desc, .hint, .status, .lede { margin: 0; font-size: var(--font-size-sm); color: var(--color-muted); }
-
-.page-title-sr {
-  position: absolute;
-  width: 0.0625rem;
-  height: 0.0625rem;
-  padding: 0;
-  margin: -0.0625rem;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
-.form-stack, .item-list { display: flex; flex-direction: column; gap: var(--rail-gap); }
-.form-stack input, .form-stack select, .form-stack textarea, .form-stack button, .item-row {
-  min-height: var(--control-height);
-  padding: var(--control-padding-block) var(--control-padding-inline);
-  font-size: var(--font-size-md);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--border-radius);
-  background: var(--color-surface);
-}
-.form-stack button, .icon-btn {
-  background: var(--color-button-bg);
-  color: var(--color-button-fg);
-  cursor: pointer;
-}
-.item-row { display: flex; align-items: center; gap: var(--rail-gap); }
-.item-title { font-size: var(--font-size-sm); }
-.item-meta { font-size: var(--font-size-xs); color: var(--color-muted); }
-.error-modal[hidden] { display: none; }
-.error-modal { position: fixed; inset: 0; z-index: var(--z-modal); display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--color-bg) 35%, transparent); }
-.error-modal-dialog { width: var(--modal-width); max-height: calc(100% - 2rem); display: flex; flex-direction: column; gap: var(--rail-gap); padding: var(--space-padding); background: var(--color-surface); border: var(--border-width) solid var(--color-border); border-radius: var(--border-radius); }
-.grade3-criteria { display: flex; flex-direction: column; gap: var(--space-padding); }
-.grade3-criteria__list { display: flex; flex-direction: column; gap: var(--rail-gap); margin: 0; padding-left: var(--space-padding); }
-.grade3-criteria__source { color: var(--color-muted); font-size: var(--font-size-xs); }
-
-"""
-    return root + body
-
-
-def bible_lines(day) -> list[str]:
-    lines = []
-    for track in ("genEster", "jobMal", "nt"):
-        for ch in day.get(track) or []:
-            lines.append(f"{ch.get('book', '')} {ch.get('chapter', '')}".strip())
-    return lines
-
-
-def learning_lines(refs) -> list[str]:
-    return [ref.get("text") or "" for ref in refs or [] if ref.get("text")]
-
-
-def scheduled(block, week: int) -> list[str]:
-    out = list(block.get("scheduledSections") or ["bib"])
-    if not block.get("scheduledSections"):
-        if block.get("identity"):
-            out.append("ide")
-        if block.get("len"):
-            out.append("len")
-        if block.get("mat"):
-            out.append("mat")
-        if block.get("cie"):
-            out.append("cie")
-    kind = block.get("dayKind") or "teach"
-    if week >= 8 and kind != "holiday" and "eng" not in out:
-        out.append("eng")
-    plan_day = ((block.get("bible") or {}).get("days") or [{}])[0].get("dayInPlan") or 0
-    if plan_day >= 38 and kind != "holiday" and "ia" not in out:
-        out.append("ia")
-    return out
-
-
-def subject_lines(block, section: str, day) -> list[str]:
-    if section == "bib":
-        return bible_lines(day)
-    if section == "ide":
-        ident = block.get("identity") or {}
-        lines = []
-        if ident.get("title"):
-            lines.append(ident["title"])
-        lines.extend(ident.get("contenidos") or [])
-        return lines
-    if section == "len":
-        return learning_lines(block.get("len"))
-    if section == "mat":
-        return learning_lines(block.get("mat"))
-    if section == "cie":
-        return learning_lines(block.get("cie"))
-    if section == "eng":
-        return ["Inglés del día."]
-    if section == "ia":
-        return ["Inteligencia artificial del día."]
-    return []
-
-
-def fmt_date(iso: str) -> str:
-    parts = (iso or "").split("-")
-    if len(parts) != 3:
-        return ""
-    y, m, d = parts
-    return f"{d}/{m}/{y}"
-
-
-def render_curriculum(doc: dict, mode: str) -> str:
-    weeks_html = []
-    for week in doc["weeks"]:
-        n = week["week"]
-        days = []
-        for block in week.get("blocks") or []:
-            for day in (block.get("bible") or {}).get("days") or []:
-                days.append((block, day))
-        days.sort(key=lambda pair: pair[1].get("dayInPlan") or 0)
-        plan_days = ",".join(str(day.get("dayInPlan")) for _, day in days)
-        start = ""
-        if week.get("blocks"):
-            start = fmt_date(week["blocks"][0].get("calendarDate") or "")
-        collapsed = n != CURRENT_WEEK
-        week_cls = "product-dash__card eoschool-curriculum__week"
-        if collapsed:
-            week_cls += " eoschool-curriculum__week--collapsed"
-        current = "" if collapsed else ' aria-current="true"'
-        hidden = " hidden" if collapsed else ""
-        day_html = []
-        for slot, (block, day) in enumerate(days):
-            day_n = day.get("dayInPlan")
-            day_id = f"d{day_n}"
-            kind = block.get("dayKind") or "teach"
-            sections = scheduled(block, n)
-            cls = "product-dash__card eoschool-curriculum__day-card"
-            if slot == 4:
-                cls += " eoschool-curriculum__day-card--slot5"
-            if kind == "exposition":
-                cls += " eoschool-curriculum__day-card--expo"
-            if kind == "holiday":
-                cls += " eoschool-curriculum__day-card--holiday"
-            open_subjects = " eoschool-curriculum__subject--open" if not collapsed else ""
-            body_hidden = "" if not collapsed else " hidden"
-            subjects = []
-            for section in sections:
-                label, icon = AREA[section]
-                if kind == "holiday":
-                    label = f"{label} · Feriado"
-                lines = subject_lines(block, section, day)
-                if lines:
-                    items = "".join(f"<li>{esc(line)}</li>" for line in lines)
-                    body = f'<ul class="eoschool-curriculum__learnings eoschool-curriculum__learnings--card">{items}</ul>'
-                else:
-                    body = '<p class="eoschool-curriculum__empty">—</p>'
-                if kind == "holiday" and section == "bib":
-                    body = f'<p class="eoschool-curriculum__expo-hint">Feriado: solo lectura bíblica · {esc(block.get("calendarDate") or "")}</p>' + body
-                subjects.append(
-                    f'<div class="eoschool-curriculum__subject{open_subjects}" data-curriculum-section="{section}">'
-                    f'<div class="eoschool-curriculum__subject-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-curriculum-subject-progress>'
-                    f'<span class="eoschool-curriculum__subject-progress__fill"></span></div>'
-                    f'<div class="eoschool-curriculum__subject-main"><div class="eoschool-curriculum__subject-head">'
-                    f'<button class="eoschool-curriculum__subject-icon" type="button" data-curriculum-section-toggle title="{esc(label)}" aria-label="Marcar {esc(label)}">'
-                    f'<span class="material-symbols-outlined" aria-hidden="true">{icon}</span></button>'
-                    f'<div class="eoschool-curriculum__subject-photos" data-curriculum-subject-photos></div>'
-                    f'<h4 class="eoschool-curriculum__subject-title"><span class="page-title-sr">{esc(label)}</span>'
-                    f'<span class="eoschool-curriculum__subject-score" data-curriculum-subject-score></span></h4></div>'
-                    f'<div class="eoschool-curriculum__subject-copy"><div class="eoschool-curriculum__subject-body eoschool-curriculum__subject-body--card" data-curriculum-subject-body{body_hidden}>{body}</div></div></div></div>'
-                )
-            day_html.append(
-                f'<article class="{cls}" data-curriculum-day="{day_id}" data-plan-day="{day_n}" data-curriculum-day-slot="{slot + 1}" '
-                f'data-curriculum-scheduled="{esc(",".join(sections))}" data-curriculum-week="{n}" data-curriculum-day-kind="{esc(kind)}">'
-                f'<div class="eoschool-curriculum__day-tools"><div class="eoschool-curriculum__day-tools-progress" data-curriculum-day-progress role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">'
-                f'<span class="eoschool-curriculum__day-tools-progress__fill" data-curriculum-day-progress-fill></span></div>'
-                f'<button class="eoschool-curriculum__day-bubble" type="button" data-curriculum-day-bubble aria-label="Día {day_n}"><span class="eoschool-curriculum__day-bubble__num">{day_n}</span></button>'
-                f'<button class="eoschool-curriculum__day-collapse" type="button" data-curriculum-day-collapse aria-expanded="{"false" if collapsed else "true"}" aria-label="Colapsar día {day_n}">'
-                f'<span class="material-symbols-outlined" aria-hidden="true">expand_less</span></button></div>'
-                f'<div class="eoschool-curriculum__day-body" id="curriculum-day-body-{day_id}">{"".join(subjects)}</div></article>'
-            )
-        weeks_html.append(
-            f'<section class="{week_cls}" id="week-{n}" data-curriculum-week="w{n}" data-week="{n}" data-week-plan-days="{plan_days}"{current}>'
-            f'<div class="eoschool-curriculum__week-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-curriculum-week-progress>'
-            f'<span class="eoschool-curriculum__week-progress__fill" data-curriculum-week-progress-fill></span></div>'
-            f'<div class="eoschool-curriculum__week-layout"><div class="eoschool-curriculum__week-rail">'
-            f'<label class="eoschool-curriculum__week-current" title="Semana {n} actual"><input class="eoschool-curriculum__week-radio" type="radio" name="curriculum-current-week" value="{n}"{" checked" if not collapsed else ""}></label>'
-            f'<button class="icon-btn eoschool-curriculum__week-print" type="button" data-curriculum-week-print title="Imprimir semana" aria-label="Imprimir semana {n}">'
-            f'<span class="material-symbols-outlined" aria-hidden="true">print</span></button>'
-            f'<h3 class="eoschool-curriculum__week-title" id="week-title-{n}"><span class="eoschool-curriculum__week-name">{n}</span>'
-            f'{f"<span class=\"eoschool-curriculum__week-date\">{esc(start)}</span>" if start else ""}</h3></div>'
-            f'<div class="eoschool-curriculum__week-days" id="week-days-{n}"{hidden}>{"".join(day_html)}</div></div></section>'
-        )
-    return (
-        f'<h1 class="page-title-sr">Currículo MPPE 40 semanas</h1>'
-        f'<section class="product-dash eoschool-curriculum page-span-all" data-curriculum-progress data-curriculum-mode="{mode}" data-curriculum-view="plan">'
-        f'<div class="eoschool-curriculum__plan"><div class="eoschool-curriculum__weeks">{"".join(weeks_html)}</div></div></section>'
+def transpile(source: str, name: str) -> str:
+    out = subprocess.run(
+        ["node", str(ESBUILD), "--loader=ts", "--format=esm", "--target=es2022", f"--sourcefile={name}"],
+        input=source.encode("utf-8"),
+        capture_output=True,
+        check=False,
     )
+    if out.returncode != 0:
+        sys.exit(f"esbuild failed for {name}:\n{out.stderr.decode('utf-8', 'replace')}")
+    return out.stdout.decode("utf-8")
+
+
+def map_routes(text: str) -> str:
+    def repl(match: re.Match) -> str:
+        name = match.group(1)
+        if name == "app":
+            return match.group(0)
+        if name in ROUTE_RENAMES:
+            return f"/homeschoolvzla/app/{ROUTE_RENAMES[name]}"
+        if name in KEPT_ROUTES:
+            return f"/homeschoolvzla/app/{name}"
+        return match.group(0)
+
+    return re.sub(r"/homeschoolvzla/([a-z0-9]+)", repl, text)
+
+
+# ---------- libs ----------
+
+emitted: set[str] = set()
+
+
+def json_module(rel: str) -> str:
+    path = (LIB / rel).resolve()
+    out_name = path.name + ".js"
+    if out_name not in emitted:
+        emitted.add(out_name)
+        data = json.loads(path.read_text(encoding="utf-8"))
+        (JS_LIB / out_name).write_text(
+            "export default " + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8"
+        )
+    return out_name
+
+
+def rewrite_imports(code: str, owner: str, base: str) -> str:
+    def repl(match: re.Match) -> str:
+        quote, spec = match.group(1), match.group(2)
+        if spec.startswith("/js/"):
+            return match.group(0)
+        if spec.endswith(".json"):
+            rel = spec if base == "./" else spec.replace("../../lib/", "")
+            target = json_module(rel)
+        elif spec.endswith(".mjs"):
+            target = Path(spec).name
+            if target not in emitted:
+                emitted.add(target)
+                code = (LIB / target).read_text(encoding="utf-8")
+                (JS_LIB / target).write_text(rewrite_imports(code, target, "./"), encoding="utf-8")
+        else:
+            if base == "./":
+                if not spec.startswith("./"):
+                    sys.exit(f"{owner}: unsupported import {spec}")
+                name = spec[2:]
+            else:
+                if not spec.startswith("../../lib/"):
+                    sys.exit(f"{owner}: unsupported import {spec}")
+                name = spec[len("../../lib/"):]
+            target = name + ".js"
+            if name not in SHIMS:
+                emit_lib(name)
+        prefix = "./" if base == "./" else "/js/lib/"
+        return f"{match.group(0)[: match.start(1) - match.start(0)]}{quote}{prefix}{target}{quote}"
+
+    return re.sub(r"""(?:from\s*|import\s*\(?\s*)(["'])([^"']+)\1""", repl, code)
+
+
+def emit_lib(name: str) -> None:
+    if name in emitted:
+        return
+    emitted.add(name)
+    src = LIB / f"{name}.ts"
+    if not src.exists():
+        sys.exit(f"missing lib {src}")
+    code = transpile(src.read_text(encoding="utf-8"), src.name)
+    code = rewrite_imports(code, name, "./")
+    code = map_routes(code)
+    (JS_LIB / f"{name}.js").write_text(code, encoding="utf-8")
+
+
+# ---------- pages ----------
+
+def astro_script(astro: Path) -> str:
+    text = astro.read_text(encoding="utf-8")
+    blocks = re.findall(r"<script>(.*?)</script>", text, re.S)
+    return "\n".join(blocks)
+
+
+def astro_styles(path: Path) -> str:
+    text = path.read_text(encoding="utf-8")
+    return "\n".join(re.findall(r"<style(?: is:global)?>(.*?)</style>", text, re.S))
+
+
+def apply_edits(source: str, edits, owner: str) -> str:
+    for old, new in edits:
+        if old not in source:
+            sys.exit(f"{owner}: edit anchor not found: {old[:60]!r}")
+        source = source.replace(old, new, 1)
+    return source
+
+
+def page_script(name: str, astro: Path, edits=(), tail: str = "") -> str:
+    source = apply_edits(astro_script(astro), edits, name)
+    code = transpile(source, astro.name)
+    code = rewrite_imports(code, name, "../../lib/")
+    code = map_routes(code)
+    (JS_PAGES / f"{name}.js").write_text(PAGE_PRELUDE + code + tail, encoding="utf-8")
+    return f'<script type="module" src="/js/pages/{name}.js"></script>'
+
+
+def dist_page(rel: str) -> tuple[str, str, str]:
+    path = DIST / rel / "index.html" if rel else DIST / "index.html"
+    text = path.read_text(encoding="utf-8")
+    title = html.unescape(re.search(r"<title>(.*?)</title>", text, re.S).group(1)).split(" | ")[0].strip()
+    desc = re.search(r'<meta name="description" content="([^"]*)"', text)
+    start = text.index("<main>") + len("<main>")
+    main = text[start : text.index("</main>")]
+    return title, html.unescape(desc.group(1)) if desc else title, main
+
+
+def clean_main(main: str) -> str:
+    main = re.sub(r"\sdata-astro-cid-[a-z0-9]+", "", main)
+    main = re.sub(r'\sdata-route(="true")?', "", main)
+
+    def unlink(match: re.Match) -> str:
+        inner = match.group(2).strip()
+        if "exposicion" in match.group(1):
+            inner = "Día de exposición"
+        return f"<span>{inner}</span>"
+
+    main = REMOVED_LINK.sub(unlink, main)
+    main = main.replace('href="/homeschoolvzla"', 'href="/homeschoolvzla/app"')
+    main = main.replace('href="/session"', 'href="/homeschoolvzla"')
+    main = main.replace("Necesitas sesión y suscripción Homescool.", "Necesitas iniciar sesión.")
+    main = main.replace(">Sign in</a>", ">Entrar</a>")
+    main = map_routes(main)
+    left = re.findall(r'href="(/(?!homeschoolvzla/app|homeschoolvzla"|eoschool/classes)[^"]*)"', main)
+    for href in sorted(set(left)):
+        warnings.append(f"unmapped link {href}")
+    return main
 
 
 SHELL_HEAD = """<!DOCTYPE html>
@@ -377,100 +252,261 @@ SHELL_HEAD = """<!DOCTYPE html>
 
 SHELL_FOOT = """
 </main>
-<div class="error-modal" data-error-modal hidden>
-  <div class="error-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="error-title">
-    <h2 id="error-title">Error</h2>
-    <p data-error-message></p>
-    <button type="button" data-error-close>Cerrar</button>
+<div id="error-modal" class="error-modal" hidden>
+  <div class="error-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="error-modal-title">
+    <header class="error-modal-top">
+      <h2 id="error-modal-title">Error</h2>
+      <button class="error-modal-close" type="button" data-error-close aria-label="Cerrar">
+        <span class="material-symbols-outlined" aria-hidden="true">close</span>
+      </button>
+    </header>
+    <div class="error-modal-body">
+      <p class="error-modal-box" data-error-message></p>
+      <pre class="error-modal-box" data-error-details hidden></pre>
+      <pre class="error-modal-box" data-error-debug hidden></pre>
+    </div>
+    <footer class="error-modal-actions">
+      <button type="button" data-error-copy-message>Copiar mensaje</button>
+      <button type="button" data-error-copy-details>Copiar detalles</button>
+      <button type="button" data-error-copy-debug hidden>Copiar debug</button>
+    </footer>
   </div>
 </div>
-<script src="/js/app.js"></script>
+<script type="module" src="/js/app.js"></script>
 {scripts}
 </body>
 </html>
 """
 
 
-def page(path: str, title: str, description: str, body: str, *, public: bool, scripts: str = "") -> None:
-    robots = "index,follow" if public else "noindex,nofollow"
-    extra = "" if public else ' data-require-session="true"'
-    html_doc = SHELL_HEAD.format(
+def write_page(path: str, page_id: str, title: str, description: str, body: str, *, public: bool, scripts: str = "") -> None:
+    doc = SHELL_HEAD.format(
         title=esc(title),
         description=esc(description),
-        robots=robots,
+        robots="index,follow" if public else "noindex,nofollow",
         path=path if path != "/" else "/homeschoolvzla",
-        page="landing" if public else "app",
-        extra=extra,
+        page=page_id,
+        extra="" if public else ' data-require-session="true"',
     ) + body + SHELL_FOOT.format(scripts=scripts)
     dest = FE / "index.html" if path == "/" else FE / path.strip("/") / "index.html"
     dest.parent.mkdir(parents=True, exist_ok=True)
-    dest.write_text(html_doc, encoding="utf-8")
+    dest.write_text(doc, encoding="utf-8")
 
+
+# ---------- css ----------
+
+def unwrap_global(css: str) -> str:
+    out, i, token = [], 0, ":global("
+    while True:
+        j = css.find(token, i)
+        if j < 0:
+            out.append(css[i:])
+            break
+        out.append(css[i:j])
+        k, depth = j + len(token), 1
+        while k < len(css) and depth:
+            depth += {"(": 1, ")": -1}.get(css[k], 0)
+            k += 1
+        out.append(css[j + len(token) : k - 1])
+        i = k
+    return "".join(out)
+
+
+def split_selectors(selector: str) -> list[str]:
+    parts, depth, cur = [], 0, ""
+    for ch in selector:
+        if ch in "([":
+            depth += 1
+        elif ch in ")]":
+            depth -= 1
+        if ch == "," and depth == 0:
+            parts.append(cur)
+            cur = ""
+        else:
+            cur += ch
+    parts.append(cur)
+    return [p.strip() for p in parts if p.strip()]
+
+
+def scope_css(css: str, scope: str) -> str:
+    out, i = [], 0
+    while i < len(css):
+        brace = css.find("{", i)
+        if brace < 0:
+            out.append(css[i:])
+            break
+        head = css[i:brace].strip()
+        depth, k = 1, brace + 1
+        while k < len(css) and depth:
+            depth += {"{": 1, "}": -1}.get(css[k], 0)
+            k += 1
+        body = css[brace + 1 : k - 1]
+        if head.startswith("@media") or head.startswith("@supports") or head.startswith("@container"):
+            out.append(f"{head} {{\n{scope_css(body, scope)}\n}}\n")
+        elif head.startswith("@"):
+            out.append(f"{head} {{{body}}}\n")
+        else:
+            sels = []
+            for sel in split_selectors(head):
+                if sel.startswith(("html", "body", ":root")):
+                    sels.append(sel)
+                else:
+                    sels.append(f"{scope} {sel}")
+            out.append(f"{', '.join(sels)} {{{body}}}\n")
+        i = k
+    return "".join(out)
+
+
+def build_css(page_styles: list[tuple[str, str]]) -> str:
+    base = (ROOT / "scripts" / "site-base.css").read_text(encoding="utf-8")
+    parts = [base, "/* Vista general (curriculum) */\n" + unwrap_global(astro_styles(PAGES / "_curriculum.astro"))]
+    for comp in ("Grade3StandardsCompare.astro", "Grade3EvalCriteria.astro"):
+        parts.append(f"/* {comp} */\n" + unwrap_global(astro_styles(COMPONENTS / comp)))
+    for page_id, css in page_styles:
+        if css.strip():
+            parts.append(f"/* page {page_id} */\n" + scope_css(unwrap_global(css), f'body[data-page="{page_id}"]'))
+    homework = (SRC / "src" / "styles" / "homework-task.css").read_text(encoding="utf-8")
+    homework = homework.replace('html[data-page="homeschoolvzla-task"]', 'body[data-page="actividades-editor"]')
+    parts.append("/* homework task */\n" + homework)
+    css = "\n".join(parts)
+    for old, new in CSS_SUBST:
+        css = css.replace(old, new)
+    for var in sorted(set(re.findall(r"var\(--([\w-]+)", css)) - ALLOWED_VARS):
+        warnings.append(f"css var not allowed: --{var}")
+    declared = re.findall(r"(?<![\w-])--([\w-]+)\s*:", css)
+    for var in sorted(set(declared) - ALLOWED_VARS):
+        warnings.append(f"css custom property declared: --{var}")
+    for unit in sorted(set(re.findall(r"\d(px|em|vw|vh|vmin|vmax|ch|ex|pt|cm|mm|dvh|svh)\b", css))):
+        warnings.append(f"css unit not allowed: {unit}")
+    return css
+
+
+def report_missing_classes(mains: list[str], css: str, js: str) -> None:
+    used = set()
+    for main in mains:
+        for attr in re.findall(r'class="([^"]+)"', main):
+            used.update(attr.split())
+    defined = set(re.findall(r"\.([A-Za-z_][\w-]*)", css))
+    missing = sorted(c for c in used if c not in defined and c != "material-symbols-outlined")
+    if missing:
+        warnings.append("classes without css: " + " ".join(missing))
+
+
+# ---------- main ----------
 
 def main() -> None:
-    FE.mkdir(parents=True, exist_ok=True)
-    (FE / "css").mkdir(exist_ok=True)
-    (FE / "css/site.css").write_text(extract_css(), encoding="utf-8")
-    DATA.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(CURR, DATA / "curriculum.json")
-    shutil.copyfile(CURR, ROOT / "backend" / "data" / "curriculum.json") if False else None
-    (ROOT / "backend" / "data").mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(CURR, ROOT / "backend" / "data" / "curriculum.json")
-    shutil.copyfile(CROSS, DATA / "standards.json")
-    doc = json.loads(CURR.read_text(encoding="utf-8"))
-    curriculum = render_curriculum(doc, "study")
-    browse = render_curriculum(doc, "browse")
-    page("/", "Homeschool Venezuela", "Homeschool Venezuela", '<p><a href="/homeschoolvzla">Continuar</a></p>', public=True)
-    page(
-        "/homeschoolvzla",
-        "Homeschool Venezuela",
-        "Landing de Homeschool Venezuela.",
-        """<h1 class="product-dash__card-title">Homeschool Venezuela</h1>
-<p class="lede">El currículo y el seguimiento de los niños viven en la app.</p>
+    JS_LIB.mkdir(parents=True, exist_ok=True)
+    JS_PAGES.mkdir(parents=True, exist_ok=True)
+    page_styles: list[tuple[str, str]] = []
+    mains: list[str] = []
+
+    def app_page(route: str, page_id: str, dist_rel: str, astro: Path | None, *, edits=(), tail="", body_edit=None, pre_edit=None, extra_scripts=""):
+        title, desc, main = dist_page(dist_rel)
+        if pre_edit:
+            main = pre_edit(main)
+        main = clean_main(main)
+        if body_edit:
+            main = body_edit(main)
+        mains.append(main)
+        scripts = page_script(page_id, astro, edits, tail) if astro else ""
+        write_page(route, page_id, title, desc, main, public=False, scripts=scripts + extra_scripts)
+        if astro:
+            page_styles.append((page_id, astro_styles(astro)))
+
+    def hub_drop_print(main: str) -> str:
+        main, n = re.subn(r'<a class="product-dash__card"[^>]*href="/homeschoolvzla/imprimirprograma"[^>]*>.*?</a>', "", main, flags=re.S)
+        if n != 1:
+            sys.exit("hub: Imprimir programa card not found")
+        return main
+
+    def hub_body(main: str) -> str:
+        anchor = '<a class="product-dash__card" href="/homeschoolvzla/app/actividades/editor"'
+        if anchor not in main:
+            sys.exit("hub: task card anchor not found")
+        card = (
+            '<a class="product-dash__card" href="/homeschoolvzla/app/actividades">'
+            ' <span class="material-symbols-outlined" aria-hidden="true">calculate</span>'
+            ' <span class="product-dash__card-title">Actividades</span>'
+            ' <span class="product-dash__card-desc">Tablas y figuras de cada día, con fotos y calificación.</span> </a>'
+        )
+        return main.replace(anchor, card + " " + anchor, 1)
+
+    app_page(
+        "/homeschoolvzla/app", "hub", "", PAGES / "index.astro",
+        edits=[("const email = getAuthEmailFromToken();", "const email = await firstStudentKey();")],
+        pre_edit=hub_drop_print,
+        body_edit=hub_body,
+    )
+    curriculum = PAGES / "_curriculum.astro"
+    for route, dist_rel in (
+        ("vistageneral", "vistageneral"),
+        ("programadevzla", "programadevzla"),
+        ("comparaciondeprogramas", "comparaciondeprogramas"),
+        ("carenciasdeprogramavzla", "carenciasdeprograma"),
+    ):
+        title, desc, main = dist_page(dist_rel)
+        main = clean_main(main)
+        mains.append(main)
+        write_page(f"/homeschoolvzla/app/{route}", route, title, desc, main, public=False,
+                   scripts='<script type="module" src="/js/pages/curriculum.js"></script>')
+    page_script("curriculum", curriculum)
+
+    app_page("/homeschoolvzla/app/criteriosdeevaluacion", "criteriosdeevaluacion", "criterios", PAGES / "criterios.astro")
+    student_q = ('new URLSearchParams(location.search).get("studentKey") || ""', "routeStudentKey()")
+    app_page("/homeschoolvzla/app/progreso", "progreso", "progreso", PAGES / "progreso.astro", edits=[student_q])
+    app_page("/homeschoolvzla/app/portafolio", "portafolio", "portafolio", PAGES / "portafolio.astro", edits=[student_q])
+    preselect = ("      select.append(option);\n    }\n", "      select.append(option);\n    }\n    syncStudentSelect(select);\n")
+    app_page(
+        "/homeschoolvzla/app/trabajosemestral", "trabajosemestral", "trabajosemestral1", PAGES / "trabajosemestral1.astro",
+        edits=[preselect, ('Number(root.dataset.semester || "1")', "routeSemester()")],
+        tail=SEMESTER_COPY,
+    )
+    app_page("/homeschoolvzla/app/salidas", "salidas", "salidas", PAGES / "salidas.astro", edits=[preselect])
+    app_page("/homeschoolvzla/app/registrarestudiante", "registrarestudiante", "registrarestudiante", PAGES / "registrarestudiante.astro")
+    app_page("/homeschoolvzla/app/gestionarestudiantes", "gestionarestudiantes", "gestionarestudiantes", PAGES / "gestionarestudiantes.astro")
+
+    register_form = """<form class="product-dash__card eoschool-tutors__register" data-register hidden>
+      <h2 class="product-dash__card-title">Crear cuenta de acceso</h2>
+      <p class="product-dash__card-desc">Solo el administrador crea cuentas. Después asigna los estudiantes en la tarjeta del tutor.</p>
+      <label>Correo <input name="email" type="email" required autocomplete="off"></label>
+      <label>Contraseña <input name="password" type="password" minlength="8" maxlength="128" required autocomplete="new-password"></label>
+      <button class="button" type="submit">Crear cuenta</button>
+    </form>"""
+    app_page(
+        "/homeschoolvzla/app/gestionartutores", "gestionartutores", "gestionartutores", PAGES / "gestionartutores.astro",
+        body_edit=lambda main: main.replace('<div class="product-dash__grid" data-list hidden>', register_form + ' <div class="product-dash__grid" data-list hidden>', 1),
+        extra_scripts='\n<script type="module" src="/js/pages/gestionartutores-register.js"></script>',
+    )
+    app_page("/homeschoolvzla/app/actividades", "actividades", "actividades", PAGES / "actividades.astro")
+    write_page(
+        "/homeschoolvzla/app/actividades/editor", "actividades-editor", "Tarea", "Hoja de tarea apaisada del día.",
+        '<h1 class="page-title-sr">Tarea</h1>\n<section class="homework-task" data-homework-task><p class="homework-task__status">Cargando…</p></section>',
+        public=False, scripts='<script type="module" src="/js/pages/actividades-editor.js"></script>',
+    )
+    emit_lib("eoschool-homework-sheet")
+
+    write_page("/", "landing", "Homeschool Venezuela", "Homeschool Venezuela", '<p><a href="/homeschoolvzla">Continuar</a></p>', public=True)
+    write_page(
+        "/homeschoolvzla", "landing", "Homeschool Venezuela",
+        "Homeschool Venezuela: currículo MPPE de 40 semanas, progreso por niño, portafolio y trabajos semestrales.",
+        """<h1>Homeschool Venezuela</h1>
+<p class="lede">El currículo y el seguimiento de los niños viven en la app. Las cuentas las crea el administrador.</p>
 <form class="form-stack" data-login>
-  <input name="email" type="email" autocomplete="username" required aria-label="Correo">
-  <input name="password" type="password" autocomplete="current-password" required aria-label="Contraseña">
+  <input name="email" type="email" autocomplete="username" required aria-label="Correo" placeholder="Correo">
+  <input name="password" type="password" autocomplete="current-password" required aria-label="Contraseña" placeholder="Contraseña">
   <button type="submit">Entrar</button>
-</form>
-<p class="status" data-login-status></p>""",
+</form>""",
         public=True,
     )
-    cards = [
-        ("/homeschoolvzla/app/vistageneral", "Clases", "Programa con checks por niño."),
-        ("/homeschoolvzla/app/progreso", "Progreso", "Materias completadas."),
-        ("/homeschoolvzla/app/portafolio", "Portafolio", "Vista del trabajo del niño."),
-        ("/homeschoolvzla/app/trabajosemestral", "Trabajo semestral", "Semestre 1 y 2."),
-        ("/homeschoolvzla/app/salidas", "Salidas", "Planilla de salidas."),
-        ("/homeschoolvzla/app/comparaciondeprogramas", "Comparación de programas", "Venezuela, Estados Unidos e Inglaterra."),
-        ("/homeschoolvzla/app/programadevzla", "Programa de Venezuela", "Las 40 semanas MPPE."),
-        ("/homeschoolvzla/app/carenciasdeprogramavzla", "Carencias de programa", "Lo que el programa de Venezuela no pide."),
-        ("/homeschoolvzla/app/criteriosdeevaluacion", "Criterios de evaluación", "La barra de tercer grado."),
-        ("/homeschoolvzla/app/registrarestudiante", "Registrar estudiante", "Nombre, apellido, edad y grado."),
-        ("/homeschoolvzla/app/gestionarestudiantes", "Gestionar estudiantes", "Lista de niños."),
-        ("/homeschoolvzla/app/gestionartutores", "Gestionar tutores", "El admin crea cuentas."),
-        ("/homeschoolvzla/app/actividades", "Actividades", "Registro del día."),
-    ]
-    card_html = "".join(
-        f'<a class="product-dash__card" href="{href}"><span class="product-dash__card-title">{esc(title)}</span><span class="product-dash__card-desc">{esc(desc)}</span></a>'
-        for href, title, desc in cards
-    )
-    page("/homeschoolvzla/app", "App", "Hub de Homeschool.", f'<div class="product-dash__grid" data-student-links>{card_html}</div>', public=False)
-    page("/homeschoolvzla/app/vistageneral", "Vista general", "Clases del currículo.", curriculum, public=False, scripts='<script src="/js/curriculum.js"></script>')
-    page("/homeschoolvzla/app/programadevzla", "Programa de Venezuela", "Consulta de las 40 semanas.", browse, public=False, scripts='<script src="/js/curriculum.js"></script>')
-    page("/homeschoolvzla/app/comparaciondeprogramas", "Comparación de programas", "Comparación tema por tema.", '<div data-standards="compare"></div>', public=False, scripts='<script src="/js/standards.js"></script>')
-    page("/homeschoolvzla/app/carenciasdeprogramavzla", "Carencias de programa", "Carencias frente a otros programas.", '<div data-standards="gaps"></div>', public=False, scripts='<script src="/js/standards.js"></script>')
-    page("/homeschoolvzla/app/criteriosdeevaluacion", "Criterios de evaluación", "Criterios de tercer grado.", '<div data-criteria></div>', public=False, scripts='<script src="/js/criteria.js"></script>')
-    page("/homeschoolvzla/app/progreso", "Progreso", "Progreso del estudiante.", '<div data-progress></div>', public=False, scripts='<script src="/js/records.js"></script>')
-    page("/homeschoolvzla/app/portafolio", "Portafolio", "Portafolio del estudiante.", '<div data-portfolio></div>', public=False, scripts='<script src="/js/records.js"></script>')
-    page("/homeschoolvzla/app/trabajosemestral", "Trabajo semestral", "Enlace del semestre.", '<form class="form-stack" data-semester><input name="driveUrl" type="url" required aria-label="Enlace"><button type="submit">Guardar</button></form>', public=False, scripts='<script src="/js/records.js"></script>')
-    page("/homeschoolvzla/app/salidas", "Salidas", "Planilla de salidas.", '<form class="form-stack" data-outing><input name="date" type="date" required aria-label="Fecha"><input name="place" required aria-label="Lugar"><input name="objective" required aria-label="Objetivo"><button type="submit">Agregar</button></form><div class="item-list" data-outing-list></div>', public=False, scripts='<script src="/js/records.js"></script>')
-    page("/homeschoolvzla/app/registrarestudiante", "Registrar estudiante", "Alta de un niño.", '<form class="form-stack" data-student-create><input name="firstName" required aria-label="Nombre"><input name="lastName" required aria-label="Apellido"><input name="age" type="number" min="1" required aria-label="Edad"><input name="grade" required aria-label="Grado"><input name="photo" type="file" accept="image/jpeg,image/png" aria-label="Foto"><button type="submit">Registrar</button></form>', public=False, scripts='<script src="/js/people.js"></script>')
-    page("/homeschoolvzla/app/gestionarestudiantes", "Gestionar estudiantes", "Lista de estudiantes.", '<div class="item-list" data-student-list></div>', public=False, scripts='<script src="/js/people.js"></script>')
-    page("/homeschoolvzla/app/gestionartutores", "Gestionar tutores", "Cuentas y asignación.", '<form class="form-stack" data-register-user><input name="email" type="email" required aria-label="Correo"><input name="password" type="password" required minlength="8" aria-label="Contraseña"><button type="submit">Crear cuenta</button></form><div class="item-list" data-user-list></div>', public=False, scripts='<script src="/js/people.js"></script>')
-    page("/homeschoolvzla/app/actividades", "Actividades", "Actividades del estudiante.", '<p class="lede">Elige el día en Vista general. El editor guarda la foto y la nota de una materia.</p><p><a href="/homeschoolvzla/app/actividades/editor">Abrir editor</a></p>', public=False)
-    page("/homeschoolvzla/app/actividades/editor", "Editor de actividad", "Foto y nota de una materia.", '<form class="form-stack" data-activity><input name="dayId" required aria-label="Día, por ejemplo d1"><input name="sectionId" required aria-label="Materia: bib, len, mat, cie, eng, ia, ide"><input name="note" aria-label="Nota"><input name="photo" type="file" accept="image/jpeg,image/png" aria-label="Foto"><button type="submit">Guardar</button></form>', public=False, scripts='<script src="/js/records.js"></script>')
+
+    css = build_css(page_styles)
+    (FE / "css" / "site.css").write_text(css, encoding="utf-8")
+    js_all = "\n".join(p.read_text(encoding="utf-8") for p in (FE / "js").rglob("*.js") if not p.name.endswith(".json.js"))
+    report_missing_classes(mains, css, js_all)
     (FE / "robots.txt").write_text("User-agent: *\nAllow: /homeschoolvzla\nDisallow: /homeschoolvzla/app\n", encoding="utf-8")
-    print("rendered", FE)
+    print("libs:", len(emitted), "pages written")
+    for w in warnings:
+        print("WARN", w)
 
 
 if __name__ == "__main__":

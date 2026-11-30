@@ -1,0 +1,54 @@
+@@TITULO Lenguaje — Día 44
+@@SUB Ordenar otra vez
+
+## La idea
+Hoy las palabras forman oraciones de esta semana.
+El orden cambia el sentido.
+«Rodríguez fue maestro de Bolívar» no es lo mismo que
+«Bolívar fue maestro de Rodríguez».
+La segunda oración es falsa. El orden importa.
+
+## Modelo
+Palabras: docente / el / deber / tiene / de / dar / escuela / Estado / El
+Oración: El Estado docente tiene el deber de dar escuela.
+@@COL
+## Preguntas
+Ordena. Si el orden que armas es falso, no lo dejes así: usa el orden verdadero.
+
+1. de / maestro / fue / Bolívar / Rodríguez
+________________________________
+
+2. enero / Maestro / 15 / del / Día / el / es / de / El
+________________________________
+
+3. partes / se / ven / las / heterogénea / mezcla / una / En
+________________________________
+
+4. ¿Cuál de esas oraciones habla de una fecha?
+________________________________
+@@HOJA
+@@TITULO Lenguaje — Día 44 · Hoja 2
+@@SUB Tú armas el montón
+
+## Pedido
+Escribe primero la oración correcta.
+Luego desordena sus palabras en una línea.
+Un compañero debe poder volver a armarla.
+
+## Temas
+Una oración de fracciones.
+Una de mezclas.
+Una del Día del Maestro.
+@@COL
+## Escribe
+1. Oración de fracciones, en orden.
+________________________________
+
+2. Sus palabras sueltas.
+________________________________
+
+3. Oración de mezclas, en orden.
+________________________________
+
+4. Oración del Día del Maestro, en orden.
+________________________________

@@ -1,0 +1,64 @@
+@@TITULO Inteligencia artificial — Día 41
+@@SUB Pedir una imagen
+
+## La idea
+Para pedir una imagen dices qué quieres ver.
+También dices qué no debe salir.
+Las dos partes importan.
+Si solo dices «un animal», la imagen puede ser cualquier animal.
+
+## Ejemplo
+Quiero ver: un fósil de concha sobre una mesa, con una regla al lado.
+No debe salir: personas, texto inventado, ni otro animal.
+
+El pedido es concreto. Nombra el objeto, el lugar y lo que sobra.
+
+## Orden
+Primero lo que sí. Después lo que no.
+Usa palabras que un compañero pueda dibujar sin adivinar.
+@@COL
+## Preguntas
+1. ¿Qué dos cosas debe llevar un pedido de imagen?
+________________________________
+
+2. ¿Por qué «un animal» es un pedido flojo?
+________________________________
+
+3. En el ejemplo, ¿qué sí debe verse?
+________________________________
+
+4. ¿Qué no debe salir?
+________________________________
+
+5. Escribe un pedido para una imagen del perímetro de un rectángulo.
+________________________________
+
+6. Escribe qué no debe salir en esa imagen.
+________________________________
+@@HOJA
+@@TITULO Inteligencia artificial — Día 41 · Hoja 2
+@@SUB Corrige un pedido
+
+## Pedido flojo
+«Haz un dibujo bonito de la Biblia.»
+No dice qué escena. No dice qué sobra.
+Puede salir cualquier cosa.
+
+## Pedido mejor
+Quiero ver: el altar del Éxodo, visto de lado, sin personas.
+No debe salir: letras, caras, ni objetos de hoy.
+
+Compara los dos. El segundo se puede dibujar.
+@@COL
+## Escribe
+1. ¿Qué le falta al pedido flojo?
+________________________________
+
+2. Reescribe el pedido flojo con una escena concreta.
+________________________________
+
+3. Añade qué no debe salir.
+________________________________
+
+4. Léelo en voz alta. ¿Un compañero podría dibujarlo?
+________________________________

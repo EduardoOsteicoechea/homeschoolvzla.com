@@ -1,0 +1,80 @@
+{
+  "format": "mppe-curriculum-day",
+  "version": 3,
+  "planDay": 36,
+  "week": 8,
+  "grade": "3er grado",
+  "title": "Día 36",
+  "dayKind": "teach",
+  "calendarDate": "2026-11-09",
+  "holidayName": null,
+  "holidayDate": null,
+  "scheduledSections": [
+    "bib",
+    "len",
+    "cie",
+    "mat"
+  ],
+  "sections": [
+    {
+      "id": "bib",
+      "label": "Biblia",
+      "objective": "Lectura bíblica diaria (tres pistas)",
+      "learning": "Gén–Ester: Éxodo 27, 28 · Job–Mal: Salmos 45, 46, 47 · NT: Lucas 3",
+      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "mode": "directo",
+      "activityKind": "bible",
+      "minutesEstimate": 10,
+      "topicShort": "el tema del día",
+      "activities": [
+        "Elige solo NT o AT si el día es muy largo; lee una sección.",
+        "Dibuja un símbolo del pasaje. Cierra con 1 frase de aplicación en familia."
+      ]
+    },
+    {
+      "id": "len",
+      "label": "Lenguaje",
+      "objective": "Actuar en intercambios grupales para confrontar interpretaciones y puntos de vista acerca de textos leídos por la/el docente (Cuentos, biografías, noticias, historietas, textos informativos sobre diversos temas).",
+      "learning": "Manifiesta sus interpretaciones y puntos de vista sobre textos leídos por la/el docente.",
+      "canDo": "Al terminar puedes leer y escribir con oraciones completas sobre el tema.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 18,
+      "topicShort": "manifiesta sus interpretaciones y puntos de vista sobre textos leídos…",
+      "activities": [
+        "Lee un texto corto con un adulto; anota 3 ideas y escribe 4 oraciones con ellas.",
+        "Lista 5 palabras clave del texto y úsalas en 2 frases nuevas."
+      ]
+    },
+    {
+      "id": "cie",
+      "label": "Ciencias Naturales",
+      "objective": "Salud integral — La alimentación en Venezuela",
+      "learning": "Valora la importancia de una alimentación saludable para el bienestar comunitario.",
+      "canDo": "Al terminar puedes clasificar alimentos en grupos y elegir una comida equilibrada.",
+      "mode": "directo",
+      "activityKind": "nutrition",
+      "minutesEstimate": 18,
+      "topicShort": "alimentación saludable y grupos de alimentos",
+      "activities": [
+        "Dibuja o lista 8 alimentos de tu cocina; clasifica en 3 grupos (energía, construcción, protección).",
+        "Marca con ✓ una merienda saludable y explica en 2 frases."
+      ]
+    },
+    {
+      "id": "mat",
+      "label": "Matemáticas",
+      "objective": "Geometría",
+      "learning": "Identifica las semejanzas y diferencias entre formas y cuerpos geométricos.",
+      "canDo": "Al terminar puedes practicar el contenido de hoy con procedimiento escrito.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 18,
+      "topicShort": "las semejanzas y diferencias entre formas y cuerpos geométricos",
+      "activities": [
+        "Resuelve: 589 + 211 = 4500 − 1893 = 25 × 4 = 63 ÷ 7 =. Si no aplica, haz 4 ítems cortos del cuaderno del día.",
+        "Explica en 2 oraciones qué estrategia usaste."
+      ]
+    }
+  ]
+}

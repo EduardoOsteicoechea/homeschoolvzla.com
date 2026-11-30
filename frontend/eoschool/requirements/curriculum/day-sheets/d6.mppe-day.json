@@ -1,0 +1,64 @@
+{
+  "format": "mppe-curriculum-day",
+  "version": 3,
+  "planDay": 6,
+  "week": 2,
+  "grade": "3er grado",
+  "title": "Día 6",
+  "dayKind": "teach",
+  "calendarDate": "2026-09-28",
+  "holidayName": null,
+  "holidayDate": null,
+  "scheduledSections": [
+    "bib",
+    "len",
+    "cie"
+  ],
+  "sections": [
+    {
+      "id": "bib",
+      "label": "Biblia",
+      "objective": "Lectura bíblica diaria (tres pistas)",
+      "learning": "Gén–Ester: Génesis 12, 13 · Job–Mal: Job 13, 14, 15 · NT: Mateo 8",
+      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "mode": "directo",
+      "activityKind": "bible",
+      "minutesEstimate": 10,
+      "topicShort": "el tema del día",
+      "activities": [
+        "Lee por turnos una pista cada persona.",
+        "Anota 2 palabras nuevas y su significado. Cierra con 1 frase de aplicación en familia."
+      ]
+    },
+    {
+      "id": "len",
+      "label": "Lenguaje",
+      "objective": "Leer para conocer sobre la vida y obra de personajes destacados en diferentes áreas. (Biografías).",
+      "learning": "Conoce datos y hechos fundamentales de la biografía de varios personajes destacados: Simón Bolívar, Simón Rodríguez; los epónimos de su estado, municipio e institución escolar (si es el caso); nombres y motivo de la fama de personajes destacados de su localidad.",
+      "canDo": "Al terminar puedes resumir la idea central en 4 oraciones.",
+      "mode": "fragmentado",
+      "activityKind": "default",
+      "minutesEstimate": 15,
+      "topicShort": "datos clave de la biografía de un personaje destacado",
+      "activities": [
+        "4 oraciones que expliquen la idea central de datos clave de la biografía de un personaje destacado; no todo el…",
+        "Dibuja un ícono que represente la idea."
+      ]
+    },
+    {
+      "id": "cie",
+      "label": "Ciencias Naturales",
+      "objective": "Salud integral — La alimentación en Venezuela",
+      "learning": "Comprende qué es una alimentación saludable e identifica los diferentes grupos de alimentos.",
+      "canDo": "Al terminar puedes clasificar alimentos en grupos y elegir una comida equilibrada.",
+      "mode": "directo",
+      "activityKind": "nutrition",
+      "minutesEstimate": 18,
+      "topicShort": "alimentación saludable y grupos de alimentos",
+      "activities": [
+        "Dibuja o lista 8 alimentos de tu cocina; clasifica en 3 grupos (energía, construcción, protección).",
+        "Marca con ✓ una merienda saludable y explica en 2 frases."
+      ]
+    }
+  ]
+}

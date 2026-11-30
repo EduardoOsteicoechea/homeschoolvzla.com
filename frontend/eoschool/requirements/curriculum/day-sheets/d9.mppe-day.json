@@ -1,0 +1,80 @@
+{
+  "format": "mppe-curriculum-day",
+  "version": 3,
+  "planDay": 9,
+  "week": 2,
+  "grade": "3er grado",
+  "title": "Día 9",
+  "dayKind": "teach",
+  "calendarDate": "2026-10-01",
+  "holidayName": null,
+  "holidayDate": null,
+  "scheduledSections": [
+    "bib",
+    "len",
+    "ide",
+    "mat"
+  ],
+  "sections": [
+    {
+      "id": "bib",
+      "label": "Biblia",
+      "objective": "Lectura bíblica diaria (tres pistas)",
+      "learning": "Gén–Ester: Génesis 18, 19, 20 · Job–Mal: Job 21, 22 · NT: Mateo 11, 12",
+      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "mode": "directo",
+      "activityKind": "bible",
+      "minutesEstimate": 10,
+      "topicShort": "el tema del día",
+      "activities": [
+        "Lee la pista más corta en voz alta; subraya 1 verbo importante.",
+        "Escribe 1 pregunta de comprensión y respóndela con el texto. Cierra con 1 frase de aplicación en familia."
+      ]
+    },
+    {
+      "id": "len",
+      "label": "Lenguaje",
+      "objective": "Escribir convencionalmente palabras que contienen sílabas indirectas (VC) y del grupo silábico CVC.",
+      "learning": "Escribe, en forma convencional, palabras con sílabas indirectas (VC): antonio, asterisco, olmo, elsa, intriga, alto, usted…",
+      "canDo": "Al terminar puedes leer y escribir con oraciones completas sobre el tema.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 18,
+      "topicShort": "escribe, en forma convencional, palabras con sílabas indirectas (VC)",
+      "activities": [
+        "Lee un texto corto con un adulto; anota 3 ideas y escribe 4 oraciones con ellas.",
+        "Lista 5 palabras clave del texto y úsalas en 2 frases nuevas."
+      ]
+    },
+    {
+      "id": "ide",
+      "label": "Identidad",
+      "objective": "Nuestro Mundo",
+      "learning": "Reconoce las características de su vivienda y de un caserío campesino e identifica los elementos que conforman una comunidad, y elabora pequeños planos de su entorno.",
+      "canDo": "Al terminar puedes ubicar en un mapa 4 lugares del aprendizaje.",
+      "mode": "directo",
+      "activityKind": "mapPlaces",
+      "minutesEstimate": 18,
+      "topicShort": "las características de su vivienda y de un caserío campesino…",
+      "activities": [
+        "Mapa de Venezuela; etiqueta 4 lugares del tema del día.",
+        "2 frases: «___ está al ___ de ___»."
+      ]
+    },
+    {
+      "id": "mat",
+      "label": "Matemáticas",
+      "objective": "Geometría",
+      "learning": "Se orienta espacialmente.",
+      "canDo": "Al terminar puedes leer un croquis y seguir 4 instrucciones con palabras de posición.",
+      "mode": "directo",
+      "activityKind": "spatialOrientation",
+      "minutesEstimate": 18,
+      "topicShort": "orientarte en el espacio",
+      "activities": [
+        "Dibuja un croquis de tu cuarto y marca norte, puerta y ventana; escribe 4 instrucciones para ir de la puerta a la…",
+        "Intercambia con un adulto: sigue sus instrucciones en el croquis y corrige si algo no cuadra."
+      ]
+    }
+  ]
+}

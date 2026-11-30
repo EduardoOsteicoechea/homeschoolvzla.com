@@ -1,0 +1,62 @@
+@@TITULO Matemática — Exposición
+@@SUB Día 45 · Perímetro, área, redondeo y fracciones
+
+## Resumen
+Esta semana medí de cuatro maneras.
+El perímetro es el borde. El área es el espacio de adentro.
+Redondear deja el número en la decena o la centena más cercana.
+Una fracción son partes iguales de un entero.
+
+## Puntos principales
+Un rectángulo de 6 cm por 4 cm tiene perímetro 6+4+6+4 = 20 cm.
+El mismo rectángulo, en unidades de 1 cm, tiene área 6×4 = 24.
+47 a la decena es 50, porque el 7 sube.
+132 a la decena es 130, porque el 2 se queda.
+1/2 es una de dos partes iguales y queda en el medio de 0 a 1.
+1/4 es una de cuatro y queda antes de 1/2. Es menor.
+
+## Aprendizaje clave
+Borde, adentro, número cercano y partes iguales no son la misma pregunta.
+
+## Conclusión
+Doy un ejemplo de cada uno. Digo la cuenta y la unidad.
+@@COL
+## Preguntas
+1. Un cuadrado de lado 5 cm: ¿perímetro?
+________________________________
+
+2. Un rectángulo de 5 por 2: ¿área?
+________________________________
+
+3. 64 a la decena.
+________________________________
+
+4. 249 a la centena.
+________________________________
+
+5. En la recta de 0 a 1, ¿1/4 queda antes o después de 1/2?
+________________________________
+
+6. Si las partes no son iguales, ¿siguen siendo 1/4?
+________________________________
+@@HOJA
+@@TITULO Matemática — Día 45 · Hoja 2
+@@SUB El ejemplo que vas a mostrar
+
+## Elige uno
+Perímetro, área, redondeo o fracción.
+Escribe el ejemplo, el procedimiento y el resultado.
+En voz alta di qué pregunta responde: borde, adentro, cercano o partes.
+@@COL
+## Escribe
+1. ¿Cuál ejemplo elegiste?
+________________________________
+
+2. Los datos.
+________________________________
+
+3. El procedimiento.
+________________________________
+
+4. El resultado, con la unidad o el nombre.
+________________________________

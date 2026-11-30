@@ -1,0 +1,111 @@
+{
+  "format": "mppe-curriculum-day",
+  "version": 3,
+  "planDay": 50,
+  "week": 10,
+  "grade": "3er grado",
+  "title": "Día 50 · Exposiciones",
+  "dayKind": "exposition",
+  "calendarDate": "2026-12-11",
+  "holidayName": null,
+  "holidayDate": null,
+  "scheduledSections": [
+    "bib",
+    "ide",
+    "len",
+    "mat",
+    "cie",
+    "ia"
+  ],
+  "sections": [
+    {
+      "id": "bib",
+      "label": "Biblia · Exposición",
+      "objective": "Exposición bíblica (repaso de la semana)",
+      "learning": "Prepara una exposición breve sobre la lectura de la semana. Gén–Ester: Levítico 18, 19 · Job–Mal: Salmos 80, 81 · NT: Lucas 21",
+      "canDo": "Al terminar puedes contar en 1 minuto la idea del pasaje y una aplicación en casa.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 12,
+      "topicShort": "el tema del día",
+      "activities": [
+        "Lee en voz alta el pasaje de la semana sobre el tema del día; subraya 3 palabras clave.",
+        "Ensayo oral: explica qué pasó, qué enseña y una frase que puedes aplicar hoy en casa."
+      ]
+    },
+    {
+      "id": "ide",
+      "label": "Identidad · Exposición",
+      "objective": "Exposición · Cultura Venezolana · Territorio Productivo · Sociedad y Ciudadanía",
+      "learning": "Prepara una exposición sobre el foco de Identidad de la semana: Reconoce los paisajes naturales y conjuntos regionales: Costa-montaña, Llanos y Guayana, así como sus características productivas y conoce momentos de las actividades productivas en la Historia de Venezuela.",
+      "canDo": "Al terminar puedes explicar el tema de Identidad de la semana con un ejemplo personal.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 18,
+      "topicShort": "los paisajes naturales y conjuntos regionales",
+      "activities": [
+        "Prepara una exposición de 1 minuto sobre los paisajes naturales y conjuntos regionales: 3 hechos y por qué importa…",
+        "Dibuja o etiqueta un apoyo visual (mapa, línea o cartel) y ensaya la exposición con un adulto."
+      ]
+    },
+    {
+      "id": "len",
+      "label": "Lenguaje · Exposición",
+      "objective": "Exposición · Dialogar con diferentes intenciones y propósitos. · Participar en actividades lúdicas y significativas para conocer los nombres de todas las letras del alfabeto. · Formular preguntas y emitir respuestas acerca de diversos temas.",
+      "learning": "Prepara una exposición sobre lo visto esta semana: Participa en diálogos en variados contextos comunicativos, considerando los puntos de vista de otros/otras: para resolver diferencias, acordar reglas de un juego, manifestar y resolver desacuerdos… · Menciona las letras del alfabeto por sus nombres y las usa en la escritura con su valor sonoro. · Pregunta y responde sobre contenidos de estudio tratados en el aula.",
+      "canDo": "Al terminar puedes exponer el aprendizaje de Lenguaje con un ejemplo oral o escrito corto.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 18,
+      "topicShort": "diálogos en variados contextos comunicativos, considerando los puntos de vista…",
+      "activities": [
+        "Escribe 4 oraciones o un párrafo corto que resuma diálogos en variados contextos comunicativos, considerando los…",
+        "Lee en voz alta tu texto; corrige mayúsculas y explica por qué importa lo que escribiste."
+      ]
+    },
+    {
+      "id": "mat",
+      "label": "Matemáticas · Exposición",
+      "objective": "Exposición · Geometría",
+      "learning": "Prepara una exposición sobre lo visto esta semana: Diferencia los polígonos de acuerdo al número de lados.",
+      "canDo": "Al terminar puedes mostrar un ejemplo resuelto y explicar los pasos en voz alta.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 18,
+      "topicShort": "diferencia los polígonos de acuerdo al número de lados",
+      "activities": [
+        "Resuelve en el cuaderno 1 problema o croquis sobre diferencia los polígonos de acuerdo al número de lados y…",
+        "Exposición: explica el procedimiento, compara con un adulto y corrige si hace falta."
+      ]
+    },
+    {
+      "id": "cie",
+      "label": "Ciencias Naturales · Exposición",
+      "objective": "Exposición · Ciencia, tecnología y sociedad — Las mezclas",
+      "learning": "Prepara una exposición sobre lo visto esta semana: Observa, describe, identifica y clasifica mezclas homogéneas y heterogéneas, a partir de experiencias prácticas.",
+      "canDo": "Al terminar puedes explicar la idea científica de la semana con una evidencia u observación.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 18,
+      "topicShort": "observa, describe, identifica y clasifica mezclas homogéneas y heterogéneas, a…",
+      "activities": [
+        "Prepara una exposición sobre observa, describe, identifica y clasifica mezclas homogéneas y heterogéneas, a…:…",
+        "Explica en voz alta tu conclusión y por qué crees que es así; dibuja un esquema de apoyo."
+      ]
+    },
+    {
+      "id": "ia",
+      "label": "Inteligencia Artificial",
+      "objective": "Página",
+      "learning": "Decide un dato del inventario que la página muestra.",
+      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
+      "mode": "directo",
+      "activityKind": "ai",
+      "minutesEstimate": 15,
+      "topicShort": "Página",
+      "activities": [
+        "Decide un dato del inventario que la página muestra."
+      ]
+    }
+  ]
+}

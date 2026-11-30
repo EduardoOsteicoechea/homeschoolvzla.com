@@ -1,0 +1,95 @@
+{
+  "format": "mppe-curriculum-day",
+  "version": 3,
+  "planDay": 133,
+  "week": 27,
+  "grade": "3er grado",
+  "title": "Día 133",
+  "dayKind": "teach",
+  "calendarDate": "2027-04-07",
+  "holidayName": null,
+  "holidayDate": null,
+  "scheduledSections": [
+    "bib",
+    "len",
+    "cie",
+    "mat",
+    "ia"
+  ],
+  "sections": [
+    {
+      "id": "bib",
+      "label": "Biblia",
+      "objective": "Lectura bíblica diaria (tres pistas)",
+      "learning": "Gén–Ester: 2 Samuel 22, 23 · Job–Mal: Jeremías 17, 18, 19 · NT: Efesios 5",
+      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "mode": "directo",
+      "activityKind": "bible",
+      "minutesEstimate": 10,
+      "topicShort": "el tema del día",
+      "activities": [
+        "Lee la pista más corta en voz alta; subraya 1 verbo importante.",
+        "Escribe 1 pregunta de comprensión y respóndela con el texto. Cierra con 1 frase de aplicación en familia."
+      ]
+    },
+    {
+      "id": "len",
+      "label": "Lenguaje",
+      "objective": "Comentar con docentes y compañeros noticias de actualidad (Locales, nacionales e internacionales).",
+      "learning": "Participa en comentarios de grupo sobre noticias de especial interés.",
+      "canDo": "Al terminar puedes leer y escribir con oraciones completas sobre el tema.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 18,
+      "topicShort": "comentarios de grupo sobre noticias de especial interés",
+      "activities": [
+        "Lee un texto corto con un adulto; anota 3 ideas y escribe 4 oraciones con ellas.",
+        "Lista 5 palabras clave del texto y úsalas en 2 frases nuevas."
+      ]
+    },
+    {
+      "id": "cie",
+      "label": "Ciencias Naturales",
+      "objective": "Seres vivos — Las plantas",
+      "learning": "Comprende la importancia de la fotosíntesis para las plantas y otros seres vivos.",
+      "canDo": "Al terminar puedes observar una planta y registrar partes y función.",
+      "mode": "directo",
+      "activityKind": "plants",
+      "minutesEstimate": 18,
+      "topicShort": "la importancia de la fotosíntesis para las plantas y otros…",
+      "activities": [
+        "Observa una planta 10 min; dibujo etiquetado (raíz, tallo, hoja).",
+        "2 frases: qué necesita para vivir según la importancia de la fotosíntesis para las plantas y otros…."
+      ]
+    },
+    {
+      "id": "mat",
+      "label": "Matemáticas",
+      "objective": "Magnitudes y medidas",
+      "learning": "Utiliza las medidas de longitud, masa, capacidad y tiempo para medir diferentes objetos.",
+      "canDo": "Al terminar puedes medir, registrar y comparar dos longitudes con unidades.",
+      "mode": "directo",
+      "activityKind": "measurement",
+      "minutesEstimate": 18,
+      "topicShort": "utiliza las medidas de longitud, masa, capacidad y tiempo para…",
+      "activities": [
+        "Mide 4 objetos con regla o cinta; tabla: objeto, medida, unidad.",
+        "Compara dos medidas: ¿cuánto más largo es uno? Escribe la resta."
+      ]
+    },
+    {
+      "id": "ia",
+      "label": "Inteligencia Artificial",
+      "objective": "Revisión",
+      "learning": "Di un criterio y cuántos puntos vale.",
+      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
+      "mode": "directo",
+      "activityKind": "ai",
+      "minutesEstimate": 15,
+      "topicShort": "Revisión",
+      "activities": [
+        "Di un criterio y cuántos puntos vale."
+      ]
+    }
+  ]
+}

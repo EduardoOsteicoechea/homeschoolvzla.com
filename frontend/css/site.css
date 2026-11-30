@@ -6,7 +6,7 @@
   --color-border: #2a2a2e;
   --color-accent: #ffffff;
   --color-link: #f4f4f5;
-  --color-ok: #16a34a;
+  --color-ok: var(--color-ok);
   --color-err: #f87171;
   --color-button-bg: #f4f4f5;
   --color-button-fg: #0b0b0c;
@@ -134,2557 +134,3813 @@ main { padding: var(--space-padding) var(--main-inline) var(--space-padding); }
 .item-meta { font-size: var(--font-size-xs); color: var(--color-muted); }
 .error-modal[hidden] { display: none; }
 .error-modal { position: fixed; inset: 0; z-index: var(--z-modal); display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--color-bg) 35%, transparent); }
-.error-modal-dialog { width: var(--modal-width); max-height: calc(100% - 2rem); display: flex; flex-direction: column; gap: var(--rail-gap); padding: var(--space-padding); background: var(--color-surface); border: var(--border-width) solid var(--color-border); border-radius: var(--border-radius); }
-.grade3-criteria { display: flex; flex-direction: column; gap: var(--space-padding); }
-.grade3-criteria__list { display: flex; flex-direction: column; gap: var(--rail-gap); margin: 0; padding-left: var(--space-padding); }
-.grade3-criteria__source { color: var(--color-muted); font-size: var(--font-size-xs); }
-
-.eoschool-curriculum__view-input {
-  position: absolute;
-  width: 0.0625rem;
-  height: 0.0625rem;
+.error-modal-dialog { width: var(--modal-width); max-width: calc(100% - 2rem); max-height: calc(100% - 2rem); display: flex; flex-direction: column; gap: var(--rail-gap); padding: var(--space-padding); background: var(--color-surface); border: var(--border-width) solid var(--color-border); border-radius: var(--border-radius); }
+.error-modal-top { display: flex; align-items: center; justify-content: space-between; gap: var(--rail-gap); }
+.error-modal-top h2 { margin: 0; font-size: var(--font-size-lg); }
+.error-modal-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--button-size);
+  height: var(--button-size);
   padding: 0;
-  margin: -0.0625rem;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
   border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
 }
-
-.eoschool-curriculum {
-  padding-top: var(--space-padding);
-}
-
-html[data-page="eoschool-requirements-curriculum"] main {
-  padding-left: var(--space-padding);
-}
-
-html[data-page="eoschool-requirements-curriculum"] .standards-compare {
-  padding-left: 0;
-}
-
-.eoschool-curriculum__plan {
-  display: contents;
-}
-
-.eoschool-curriculum__standards,
-.eoschool-curriculum__gaps {
-  display: none;
-}
-
-#curriculum-view-standards:checked ~ .eoschool-curriculum__plan,
-#curriculum-view-gaps:checked ~ .eoschool-curriculum__plan {
-  display: none;
-}
-
-#curriculum-view-standards:checked ~ .eoschool-curriculum__standards,
-#curriculum-view-gaps:checked ~ .eoschool-curriculum__gaps {
-  display: block;
-}
-
-
-.eoschool-curriculum {
-  min-width: 0;
-  max-width: 100%;
-  font-size: calc(var(--font-size-sm) * 0.9);
-}
-
-.eoschool-curriculum__holidays {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-padding);
-  margin-block: var(--space-padding) 0;
-  min-width: 0;
-  width: 100%;
-  background: color-mix(in srgb, var(--color-text) 16%, var(--color-surface));
-  border-color: color-mix(in srgb, var(--color-text) 28%, var(--color-border));
-}
-
-.eoschool-curriculum__holidays-title {
+.error-modal-close .material-symbols-outlined { font-size: var(--icon-size); }
+.error-modal-body { display: flex; flex-direction: column; gap: var(--rail-gap); overflow-y: auto; overflow-x: hidden; }
+.error-modal-box {
   margin: 0;
-  font-size: var(--font-size-md);
-  font-weight: 650;
-  line-height: 1.3;
-}
-
-.eoschool-curriculum__holidays-subtitle {
-  margin: 0;
+  padding: var(--control-padding-block) var(--control-padding-inline);
+  font-family: inherit;
   font-size: var(--font-size-sm);
-  font-weight: 650;
-  color: var(--color-muted);
-}
-
-.eoschool-curriculum__holidays-cards {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
-  gap: var(--rail-gap);
-  min-width: 0;
-}
-
-.eoschool-curriculum__holidays-plan {
-  display: flex;
-  flex-direction: column;
-  gap: var(--rail-gap);
-  min-width: 0;
-}
-
-.eoschool-curriculum__holiday-card {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  min-width: 8rem;
-  max-width: 14rem;
-  flex: 1 1 8rem;
-  padding: var(--rail-gap) var(--space-padding);
-  border: var(--border-width) solid color-mix(in srgb, var(--color-text) 22%, var(--color-border));
-  border-radius: var(--border-radius);
-  background: color-mix(in srgb, var(--color-text) 10%, var(--color-bg));
-  color: var(--color-text);
-  line-height: 1.3;
-  text-decoration: none;
-}
-
-.eoschool-curriculum__holiday-card--plan {
-  color: inherit;
-}
-
-.eoschool-curriculum__holiday-card--plan:hover,
-.eoschool-curriculum__holiday-card--plan:focus-visible {
-  border-color: var(--color-accent);
-  outline: none;
-}
-
-.eoschool-curriculum__holiday-card-kind {
-  font-size: var(--font-size-xs);
-  font-weight: 650;
-  color: var(--color-muted);
-  text-transform: uppercase;
-}
-
-.eoschool-curriculum__holidays-name {
-  font-weight: 600;
-  color: var(--color-text);
-}
-
-.eoschool-curriculum__holidays-when {
-  color: var(--color-muted);
-  font-size: var(--font-size-xs);
-}
-
-.eoschool-curriculum__meta {
-  display: none;
-}
-
-.eoschool-curriculum__student {
-  margin: 0;
-  font-size: var(--font-size-sm);
-  font-weight: 650;
-  color: var(--color-text);
-}
-
-.eoschool-curriculum__bible-report {
-  color: var(--color-muted);
-}
-
-.eoschool-curriculum__index {
-  margin-block-start: var(--space-padding);
-  --idx-sem: 2.25rem;
-  --idx-bib: 1fr;
-  --idx-ide: 1fr;
-  --idx-len: 1fr;
-  --idx-mat: 1fr;
-  --idx-cie: 1fr;
-  --idx-grid: var(--idx-sem) var(--idx-bib) var(--idx-ide) var(--idx-len) var(--idx-mat) var(--idx-cie);
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  font-size: var(--font-size-xs);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--border-radius);
-  overflow: hidden;
-  margin-block-end: var(--space-padding);
-  width: 100%;
-  min-width: 0;
-}
-
-.eoschool-curriculum__index-head,
-.eoschool-curriculum__index-row {
-  display: grid;
-  grid-template-columns: var(--idx-grid);
-  column-gap: 0;
-  align-items: start;
-  padding-block: var(--rail-gap);
-  padding-inline: var(--space-padding);
-  min-width: 0;
-  width: 100%;
-}
-
-.eoschool-curriculum__index-cell {
-  min-width: 0;
-  padding-inline: var(--rail-gap);
-  line-height: 1.35;
+  white-space: pre-wrap;
   overflow-wrap: anywhere;
-}
-
-.eoschool-curriculum__index-cell--sem {
-  padding-inline-start: 0;
-  flex-shrink: 0;
-}
-
-.eoschool-curriculum__index-cell--bordered {
-  border-inline-end: var(--border-width) solid var(--color-border);
-}
-
-.eoschool-curriculum__index-head .eoschool-curriculum__index-cell {
-  position: relative;
-}
-
-.eoschool-curriculum__index-resizer {
-  position: absolute;
-  inset-block: -0.375rem;
-  inset-inline-end: 0;
-  width: 0.5rem;
-  transform: translateX(50%);
-  padding: 0;
-  border: 0;
-  margin: 0;
-  cursor: col-resize;
-  background: transparent;
-  touch-action: none;
-  z-index: 2;
-}
-
-.eoschool-curriculum__index-resizer:hover,
-.eoschool-curriculum__index-resizer:focus-visible {
-  background: color-mix(in srgb, var(--color-accent) 35%, transparent);
-}
-
-.eoschool-curriculum__index-head {
-  font-weight: 650;
-  color: var(--color-muted);
-  background: var(--color-surface);
-  border-block-end: var(--border-width) solid var(--color-border);
-}
-
-.eoschool-curriculum__index-row {
-  color: var(--color-link);
-  text-decoration: none;
-  border-block-end: var(--border-width) solid var(--color-border);
-  line-height: 1.35;
-  overflow-wrap: anywhere;
-}
-
-.eoschool-curriculum__index-row:last-child {
-  border-block-end: 0;
-}
-
-.eoschool-curriculum__index-row:hover,
-.eoschool-curriculum__index-row:focus-visible {
-  background: var(--color-surface);
-}
-
-.eoschool-curriculum__index-week {
-  font-weight: 650;
-  color: var(--color-text);
-}
-
-.eoschool-curriculum__weeks {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: var(--rail-gap);
-  align-items: start;
-  min-width: 0;
-  width: 100%;
-}
-
-.eoschool-curriculum__week:not(.eoschool-curriculum__week--collapsed) {
-  grid-column: 1 / -1;
-  margin-block: var(--space-padding);
-}
-
-.eoschool-curriculum__week {
-  min-width: 0;
-  width: 100%;
-  max-width: none;
-  min-height: 0;
-  align-items: stretch;
-  cursor: default;
-  padding: 0;
-}
-
-.eoschool-curriculum__week.product-dash__card {
-  padding: 0;
-  gap: 0;
-  min-height: 0;
-  overflow: visible;
-  border: 0;
-  background: transparent;
-}
-
-.eoschool-curriculum__week.product-dash__card::after {
-  display: none;
-}
-
-.eoschool-curriculum__week.product-dash__card:hover,
-.eoschool-curriculum__week.product-dash__card:focus-visible {
-  background: transparent;
-  border-color: transparent;
-  box-shadow: none;
-  transform: none;
-}
-
-.eoschool-curriculum__week.product-dash__card--done:hover,
-.eoschool-curriculum__week.product-dash__card--done:focus-visible {
-  background: transparent;
-}
-
-.eoschool-curriculum__week-progress {
-  align-self: stretch;
-  position: relative;
-  height: 0.1rem;
-  overflow: hidden;
-  background: color-mix(in srgb, var(--color-ok) 22%, var(--color-border));
-  border-start-start-radius: var(--border-radius);
-  border-start-end-radius: var(--border-radius);
-}
-
-.eoschool-curriculum__week-progress__fill {
-  position: absolute;
-  inset: 0;
-  background: var(--color-ok);
-  transform: scaleX(0);
-  transform-origin: left center;
-}
-
-.eoschool-curriculum__week:not(.eoschool-curriculum__week--collapsed) > .eoschool-curriculum__week-progress {
-  display: none;
-}
-
-.eoschool-curriculum__week-layout {
-  display: flex;
-  flex-direction: row;
-  align-items: stretch;
-  width: 100%;
-  min-width: 0;
-  min-height: 0;
-}
-
-.eoschool-curriculum__week-rail {
-  flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  gap: var(--rail-gap);
-  padding: var(--space-padding) var(--rail-gap);
-  min-width: 2rem;
-}
-
-.eoschool-curriculum__week-print.icon-btn {
-  flex-shrink: 0;
-  width: calc(var(--button-size) * 0.87);
-  height: calc(var(--button-size) * 0.87);
-  color: var(--color-text);
-  background: transparent;
-  border: 0;
-}
-
-.eoschool-curriculum__week-print.icon-btn:hover,
-.eoschool-curriculum__week-print.icon-btn:focus-visible {
-  background: transparent;
-  color: var(--color-accent);
-}
-
-.eoschool-curriculum__week-print.icon-btn .material-symbols-outlined {
-  font-size: calc(var(--icon-size) * 0.87);
-  color: currentColor;
-}
-
-.eoschool-curriculum__week-current {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: calc(var(--button-size) * 0.87);
-  height: calc(var(--button-size) * 0.87);
-  margin: 0;
-  cursor: pointer;
-}
-
-.eoschool-curriculum__week-radio {
-  width: 1rem;
-  height: 1rem;
-  margin: 0;
-  accent-color: var(--color-text);
-  cursor: pointer;
-}
-
-.eoschool-curriculum__week.product-dash__card.eoschool-curriculum__week--collapsed {
-  min-height: 0;
-  height: auto;
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--border-radius);
-  background: var(--color-surface);
 }
-
-.eoschool-curriculum__week.product-dash__card.eoschool-curriculum__week--done.eoschool-curriculum__week--collapsed {
-  border-color: var(--color-border);
-  background: color-mix(in srgb, var(--color-ok) 8%, var(--color-surface));
-}
-
-.eoschool-curriculum__week--collapsed .eoschool-curriculum__week-layout {
-  align-items: center;
-  min-height: 0;
-}
-
-.eoschool-curriculum__week--collapsed .eoschool-curriculum__week-rail {
-  flex-direction: row;
-  align-items: center;
-  justify-content: flex-start;
-  width: 100%;
-  min-width: 0;
-  min-height: 0;
-  padding: var(--rail-gap);
-}
-
-.eoschool-curriculum__week--collapsed .eoschool-curriculum__week-current {
-  order: 0;
-}
-
-.eoschool-curriculum__week--collapsed .eoschool-curriculum__week-print {
-  display: none;
-}
-
-.eoschool-curriculum__week--collapsed .eoschool-curriculum__week-days {
-  display: none;
-}
-
-.eoschool-curriculum__week--collapsed .eoschool-curriculum__week-title {
-  order: 1;
-  flex: 1 1 auto;
-  min-width: 0;
-  justify-content: flex-start;
-  gap: var(--rail-gap);
-  writing-mode: horizontal-tb;
-  text-orientation: mixed;
-  transform: none;
-  white-space: nowrap;
-  overflow: visible;
-}
-
-.eoschool-curriculum__week--collapsed .eoschool-curriculum__week-name {
-  min-width: 0;
-  overflow: hidden;
-}
-
-.eoschool-curriculum__week--collapsed .eoschool-curriculum__week-date {
-  flex-shrink: 0;
-  padding: 0.125rem 0.375rem;
-  border-radius: var(--border-radius);
-  background: color-mix(in srgb, var(--color-text) 12%, var(--color-surface));
-  line-height: 1.2;
-}
-
-.eoschool-curriculum__week-title {
-  margin: 0;
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-padding);
+.error-modal-actions { display: flex; flex-wrap: wrap; gap: var(--rail-gap); }
+.error-modal-actions button {
+  height: var(--control-height);
+  padding: var(--control-padding-block) var(--control-padding-inline);
   font-size: var(--font-size-sm);
-  font-weight: 650;
-  line-height: 1;
-  writing-mode: vertical-lr;
-  text-orientation: mixed;
-  transform: rotate(180deg);
-}
-
-.eoschool-curriculum__week--done .eoschool-curriculum__week-title {
-  color: var(--color-ok);
-}
-
-.eoschool-curriculum__week-days {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: var(--space-padding);
-  flex: 1;
-  min-width: 0;
-  align-items: start;
-  overflow: visible;
-  padding-block: calc(var(--button-size) * 0.421875) 0;
-  padding-inline: calc(var(--button-size) * 0.421875);
-}
-
-.eoschool-curriculum__day-card {
-  cursor: default;
-  position: relative;
-  align-self: start;
-  align-items: stretch;
-  height: auto;
-  min-height: 0;
-  max-height: none;
-  gap: 0;
-  min-width: 0;
-  padding: var(--rail-gap);
-  padding-top: calc(var(--rail-gap) + var(--space-padding));
-  display: flex;
-  flex-direction: column;
-  overflow: visible;
-}
-
-.eoschool-curriculum__day-tools {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  z-index: 2;
-  transform: translate(-50%, -50%);
-  display: grid;
-  grid-template-columns: repeat(3, calc(var(--icon-size) * 1.25));
-  align-items: center;
-  justify-items: center;
-  box-sizing: border-box;
-  height: auto;
-  gap: var(--rail-gap);
-  padding: 0.25rem;
-  margin: 0;
-  border: 0;
-  border-radius: var(--border-radius);
-  background: var(--color-bg);
-  overflow: hidden;
-}
-
-.eoschool-curriculum__day-tools-progress {
-  display: none;
-}
-
-.eoschool-curriculum__day-bubble {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 auto;
-  width: 100%;
-  height: calc(var(--button-size) * 0.84375 - (var(--border-width) * 2) - 0.25rem);
-  margin: 0;
-  padding: 0;
   border: var(--border-width) solid var(--color-border);
-  border-radius: var(--border-radius);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font-size: calc(var(--font-size-xs) * 1.125);
-  font-weight: 650;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.eoschool-curriculum__day-bubble__num {
-  position: relative;
-  z-index: 1;
-}
-
-.eoschool-curriculum__day-open {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 auto;
-  width: 100%;
-  height: calc(var(--button-size) * 0.84375 - (var(--border-width) * 2) - 0.25rem);
-  margin: 0;
-  padding: 0;
-  border: 0;
   border-radius: var(--border-radius);
   background: var(--color-button-bg);
   color: var(--color-button-fg);
   cursor: pointer;
 }
 
-.eoschool-curriculum__day-open:hover,
-.eoschool-curriculum__day-open:focus-visible {
-  background: var(--color-accent);
-  color: var(--color-bg);
+.page-span-all { grid-column: 1 / -1; }
+.page-title { margin: 0 0 var(--space-padding); }
+.page-title h1 { margin: 0; font-size: var(--font-size-lg); line-height: 1.2; overflow-wrap: anywhere; }
+.product-dash__back { align-self: flex-start; display: inline-flex; align-items: center; gap: var(--rail-gap); }
+.product-dash__section-title { margin: 0; font-size: var(--font-size-md); font-weight: 650; }
+.product-dash__card-head { display: flex; align-items: center; gap: var(--rail-gap); }
+.product-dash__card .material-symbols-outlined { font-size: var(--icon-size); }
+.product-gate, .product-form, .session-grid { display: flex; flex-direction: column; gap: var(--space-padding); }
+.product-form label, .session-grid label, .product-dash__card label, .eoschool-tutors__register label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rail-gap);
+  font-size: var(--font-size-xs);
 }
+.eoschool-tutors__register { align-self: stretch; }
 
-.eoschool-curriculum__day-open .material-symbols-outlined {
-  width: var(--font-size-md);
-  height: var(--font-size-md);
+:where(main) :where(input:not([type="checkbox"], [type="radio"], [type="file"]), select) {
+  height: var(--control-height);
+  padding: var(--control-padding-block) var(--control-padding-inline);
   font-size: var(--font-size-md);
-  line-height: 1;
-  color: inherit;
-  background: transparent;
-  border-radius: 0;
-}
-
-.eoschool-curriculum__day-collapse {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 auto;
-  width: 100%;
-  height: calc(var(--button-size) * 0.84375 - (var(--border-width) * 2) - 0.25rem);
-  margin: 0;
-  padding: 0;
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--border-radius);
   background: var(--color-surface);
-  color: var(--color-text);
-  cursor: pointer;
 }
-
-.eoschool-curriculum__day-collapse .material-symbols-outlined {
-  width: var(--font-size-md);
-  height: var(--font-size-md);
+:where(main) :where(textarea) {
+  min-height: var(--textarea-min-height);
+  padding: var(--control-padding-block) var(--control-padding-inline);
   font-size: var(--font-size-md);
-  line-height: 1;
-  color: var(--color-text);
-  background: transparent;
-  border-radius: 0;
-}
-
-.eoschool-curriculum__day-card--collapsed {
-  align-self: start;
-}
-
-.eoschool-curriculum__day-card--collapsed .eoschool-curriculum__day-body {
-  display: none;
-}
-
-.eoschool-curriculum__day-card.product-dash__card {
-  height: auto;
-  min-height: 0;
-  max-height: none;
-  overflow: visible;
-  border-color: transparent;
-  background: transparent;
-  box-shadow: none;
-}
-
-.eoschool-curriculum__day-card.product-dash__card:hover,
-.eoschool-curriculum__day-card.product-dash__card:focus-visible {
-  border-color: transparent;
-  background: transparent;
-  box-shadow: none;
-}
-
-.eoschool-curriculum__day-body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--rail-gap);
-  min-width: 0;
-  min-height: 0;
-  flex: 0 0 auto;
-  overflow: visible;
-  max-height: none;
-}
-
-.eoschool-curriculum__day-card--slot5 {
-  overflow: visible;
-}
-
-.eoschool-curriculum__day-card--slot5 .eoschool-curriculum__day-body {
-  overflow: visible;
-  min-height: 0;
-}
-
-.eoschool-curriculum__day-card--expo .eoschool-curriculum__day-body {
-  flex-direction: column;
-  flex-wrap: nowrap;
-  align-items: stretch;
-}
-
-.eoschool-curriculum__day-card:hover,
-.eoschool-curriculum__day-card:focus-visible {
-  transform: none;
-}
-
-.eoschool-curriculum__day-card.product-dash__card::after,
-.eoschool-curriculum__day-card.product-dash__card:hover::after,
-.eoschool-curriculum__day-card.product-dash__card:focus-visible::after {
-  display: none;
-}
-
-.eoschool-curriculum__day-card--done,
-.eoschool-curriculum__day-card.product-dash__card--done,
-.eoschool-curriculum__day-card--done:hover,
-.eoschool-curriculum__day-card--done:focus-visible,
-.eoschool-curriculum__day-card.product-dash__card--done:hover,
-.eoschool-curriculum__day-card.product-dash__card--done:focus-visible {
-  border-color: transparent;
-  box-shadow: none;
-  background: transparent;
-}
-
-.eoschool-curriculum__week.product-dash__card--done {
-  border-color: transparent;
-  background: transparent;
-}
-
-.eoschool-curriculum__subject-head {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  column-gap: 0.35rem;
-  min-width: 0;
-  width: 100%;
-  margin: 0;
-  margin-bottom: 0.25rem;
-}
-
-.eoschool-curriculum__subject-head-start {
-  display: flex;
-  align-items: center;
-  gap: var(--rail-gap);
-  min-width: 0;
-}
-
-.eoschool-curriculum__subject-head .eoschool-curriculum__subject-title {
-  margin: 0;
-  align-self: center;
-  width: 100%;
-}
-
-.eoschool-curriculum__day-card--expo .eoschool-curriculum__subject-title {
-  min-height: 0;
-}
-
-.eoschool-curriculum__subject-toggle {
-  display: flex;
-  align-items: center;
-  gap: var(--rail-gap);
-  flex: 1;
-  min-width: 0;
-  margin: 0;
-  padding-block: 0.25rem;
-  padding-inline: var(--rail-gap);
-  height: auto;
-  min-height: 0;
-  border: 0;
-  border-radius: var(--border-radius);
-  background: transparent;
-  color: var(--color-text);
-  cursor: pointer;
-  text-align: start;
-  font: inherit;
-}
-
-.eoschool-curriculum__subject-toggle:focus-visible {
-  outline: var(--border-width) solid var(--color-accent);
-  outline-offset: 0.125rem;
-}
-
-.eoschool-curriculum__subject-toggle--icon {
-  flex: 0 0 auto;
-  width: var(--icon-size);
-  height: var(--icon-size);
-  padding: 0;
-  justify-content: center;
-}
-
-.eoschool-curriculum__day-card .eoschool-curriculum__subject-chevron.material-symbols-outlined {
-  flex-shrink: 0;
-  font-size: var(--icon-size);
-  width: var(--icon-size);
-  height: var(--icon-size);
-  line-height: 1;
-  color: var(--color-muted);
-  background: transparent;
-  border-radius: 0;
-}
-
-.eoschool-curriculum__subject--open .eoschool-curriculum__subject-chevron {
-  color: var(--color-accent);
-}
-
-.eoschool-curriculum__subject--done .eoschool-curriculum__subject-title {
-  color: inherit;
-}
-
-.eoschool-curriculum__subject-body[hidden] {
-  display: none;
-}
-
-.eoschool-curriculum__subject {
-  display: flex;
-  flex-direction: row;
-  align-items: stretch;
-  gap: var(--rail-gap);
-  box-sizing: border-box;
-  width: 100%;
-  height: 6.875rem;
-  min-height: 6.875rem;
-  max-height: 6.875rem;
-  min-width: 0;
-  position: relative;
-  padding: var(--rail-gap);
-  overflow: hidden;
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--border-radius);
+  background: var(--color-surface);
 }
-
-.eoschool-curriculum__subject[data-curriculum-section="bib"] {
-  height: 4.0625rem;
-  min-height: 4.0625rem;
-  max-height: 4.0625rem;
-}
-
-.eoschool-curriculum__subject-main {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  align-self: stretch;
-  min-width: 0;
-  min-height: 0;
-  height: auto;
-  overflow: hidden;
-  gap: 0;
-}
-
-.eoschool-curriculum__subject-progress {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 0.125rem;
-  overflow: hidden;
-  background: color-mix(in srgb, #ca8a04 28%, transparent);
-  border-start-start-radius: var(--border-radius);
-  border-start-end-radius: var(--border-radius);
-  pointer-events: none;
-}
-
-.eoschool-curriculum__subject-progress__fill {
-  position: absolute;
-  inset: 0;
-  background: #eab308;
-  transform: scaleX(0.1);
-  transform-origin: left center;
-}
-
-.eoschool-curriculum__subject--done .eoschool-curriculum__subject-progress {
-  background: color-mix(in srgb, var(--color-ok) 22%, transparent);
-}
-
-.eoschool-curriculum__subject--done .eoschool-curriculum__subject-progress__fill {
-  background: var(--color-ok);
-  transform: scaleX(1);
-}
-
-.eoschool-curriculum__subject-rail {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  align-items: flex-start;
-  align-self: stretch;
-  flex-shrink: 0;
-  gap: var(--rail-gap);
-}
-
-.eoschool-curriculum__subject-icon {
+.button, .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: var(--color-text);
-  line-height: 1;
-}
-
-.eoschool-curriculum__day-card .eoschool-curriculum__subject-icon .material-symbols-outlined {
-  font-size: var(--icon-size);
-  width: var(--icon-size);
-  height: var(--icon-size);
-  line-height: 1;
-  color: var(--color-text);
-  background: transparent;
-  border-radius: 0;
-}
-
-.eoschool-curriculum__subject-copy {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  align-self: stretch;
-  min-width: 0;
-  min-height: 0;
-  gap: 0;
-  margin: 0;
-  padding: 0;
-  overflow-x: hidden;
-  overflow-y: auto;
-}
-
-.eoschool-curriculum__subject-body,
-.eoschool-curriculum__learnings--card {
-  align-self: stretch;
-  min-width: 0;
-}
-
-.eoschool-curriculum__subject-photos {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
   gap: var(--rail-gap);
-  min-width: 0;
-}
-
-.eoschool-curriculum__subject-photos[aria-hidden="true"] {
-  display: none;
-}
-
-.eoschool-curriculum__subject-body {
-  margin: 0;
-  padding: 0;
-}
-
-html[data-theme="light"] .eoschool-curriculum__subject[data-curriculum-section="bib"] {
-  background: #f4eef8;
-}
-
-html[data-theme="light"] .eoschool-curriculum__subject[data-curriculum-section="ide"] {
-  background: #f8f1ea;
-}
-
-html[data-theme="light"] .eoschool-curriculum__subject[data-curriculum-section="len"] {
-  background: #eef6f1;
-}
-
-html[data-theme="light"] .eoschool-curriculum__subject[data-curriculum-section="mat"] {
-  background: #f7f4ea;
-}
-
-html[data-theme="light"] .eoschool-curriculum__subject[data-curriculum-section="cie"] {
-  background: #eef4f8;
-}
-
-html[data-theme="light"] .eoschool-curriculum__subject[data-curriculum-section="eng"] {
-  background: #f8eef2;
-}
-
-html[data-theme="light"] .eoschool-curriculum__subject[data-curriculum-section="ia"] {
-  background: #e7f4f2;
-}
-
-html:not([data-theme="light"]) .eoschool-curriculum__subject[data-curriculum-section="bib"] {
-  background: #221e28;
-}
-
-html:not([data-theme="light"]) .eoschool-curriculum__subject[data-curriculum-section="ide"] {
-  background: #28221e;
-}
-
-html:not([data-theme="light"]) .eoschool-curriculum__subject[data-curriculum-section="len"] {
-  background: #1c2620;
-}
-
-html:not([data-theme="light"]) .eoschool-curriculum__subject[data-curriculum-section="mat"] {
-  background: #28241c;
-}
-
-html:not([data-theme="light"]) .eoschool-curriculum__subject[data-curriculum-section="cie"] {
-  background: #1c2428;
-}
-
-html:not([data-theme="light"]) .eoschool-curriculum__subject[data-curriculum-section="eng"] {
-  background: #281e24;
-}
-
-html:not([data-theme="light"]) .eoschool-curriculum__subject[data-curriculum-section="ia"] {
-  background: #1c2826;
-}
-
-.eoschool-curriculum__day-body > .eoschool-curriculum__subject:first-child {
-  margin-block-start: 0;
-}
-
-.eoschool-curriculum__subject-title {
-  display: flex;
-  align-items: center;
-  gap: var(--rail-gap);
-  margin: 0;
-  min-height: 1.25rem;
+  min-height: var(--control-height);
+  padding: var(--control-padding-block) var(--control-padding-inline);
   font-size: var(--font-size-sm);
-  font-weight: 400;
-  line-height: 1.25;
-  color: var(--color-text);
-  overflow-wrap: anywhere;
-}
-
-.eoschool-curriculum__subject-score {
-  margin-inline-start: auto;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  flex: 0 0 auto;
-  width: calc(var(--font-size-xs) * 3.2);
-  min-width: calc(var(--font-size-xs) * 3.2);
-  padding: 0.125rem 0.25rem;
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--border-radius);
-  font-size: var(--font-size-xs);
   font-weight: 650;
-  font-variant-numeric: tabular-nums;
   line-height: 1.2;
-  color: var(--color-text);
-  cursor: default;
-}
-
-.eoschool-curriculum__subject-score[role="button"] {
+  text-decoration: none;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--border-radius);
   cursor: pointer;
 }
+.button { background: var(--color-button-bg); color: var(--color-button-fg); }
+.btn { background: transparent; color: var(--color-text); }
+.btn:hover, .button:hover { border-color: var(--color-accent); }
+.button:disabled, .btn:disabled { opacity: 0.5; cursor: default; }
+.btn .material-symbols-outlined { font-size: var(--font-size-md); }
 
-.eoschool-curriculum__subject-num {
-  margin-inline-end: 0.25rem;
-}
+/* Vista general (curriculum) */
 
-.eoschool-curriculum__objective-block {
-  display: flex;
-  flex-direction: column;
-  gap: var(--rail-gap);
-  min-width: 0;
-  margin-block-start: var(--rail-gap);
-}
-
-.eoschool-curriculum__subject-title + .eoschool-curriculum__objective-block {
-  margin-block-start: var(--space-padding);
-}
-
-.eoschool-curriculum__objective-block + .eoschool-curriculum__objective-block {
-  margin-block-start: var(--rail-gap);
-  padding-block-start: var(--rail-gap);
-  border-block-start: var(--border-width) dashed var(--color-border);
-}
-
-.eoschool-curriculum__objective {
-  margin: 0;
-  font-size: var(--font-size-sm);
-  font-weight: 650;
-  overflow-wrap: anywhere;
-}
-
-.eoschool-curriculum__objective-label {
-  display: block;
-  font-size: var(--font-size-xs);
-  font-weight: 650;
-  color: var(--color-muted);
-  margin-block-end: 0.25rem;
-}
-
-.eoschool-curriculum__learning-label {
-  margin: 0;
-  font-size: var(--font-size-xs);
-  font-weight: 650;
-  color: var(--color-muted);
-}
-
-.eoschool-curriculum__specific-learning {
-  display: flex;
-  flex-direction: column;
-  gap: var(--rail-gap);
-}
-
-.eoschool-curriculum__learnings--card {
-  margin: 0;
-  padding-inline-start: 0;
-  list-style: none;
-  font-size: var(--font-size-xs);
-  gap: 0.25rem;
-}
-
-.eoschool-curriculum__empty {
-  margin: 0;
-  font-size: var(--font-size-sm);
-  color: var(--color-muted);
-}
-
-.eoschool-curriculum__expo-hint {
-  margin: 0 0 var(--rail-gap) 0;
-  font-size: var(--font-size-xs);
-  color: var(--color-muted);
-}
-
-.eoschool-curriculum__learnings {
-  margin: var(--rail-gap) 0 0 0;
-  padding-inline-start: 1rem;
-  display: flex;
-  flex-direction: column;
-  gap: var(--rail-gap);
-  font-size: var(--font-size-sm);
-  min-width: 0;
-  list-style: decimal;
-}
-
-.eoschool-curriculum__learnings.eoschool-curriculum__learnings--card {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: var(--font-size-xs);
-  gap: 0.25rem;
-}
-
-.eoschool-curriculum__learnings.eoschool-curriculum__learnings--portions {
-  flex-direction: row;
-  flex-wrap: wrap;
-  gap: var(--rail-gap);
-}
-
-.eoschool-curriculum__learnings--portions li {
-  flex: 0 0 auto;
-  white-space: nowrap;
-}
-
-.eoschool-curriculum__learnings li {
-  line-height: 1.45;
-  overflow-wrap: anywhere;
-}
-
-@media (max-width: 63.999rem) {
-  .eoschool-curriculum__weeks {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 48rem) and (max-width: 63.999rem) {
-  .eoschool-curriculum__week-days {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    overflow-x: visible;
-  }
-}
-
-@media (max-width: 47.999rem) {
-  .eoschool-curriculum__weeks {
-    grid-template-columns: minmax(0, 1fr);
+  .eoschool-curriculum__view-input {
+    position: absolute;
+    width: 0.0625rem;
+    height: 0.0625rem;
+    padding: 0;
+    margin: -0.0625rem;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
   }
 
-  .eoschool-curriculum__week-days {
-    grid-template-columns: minmax(0, 1fr);
-    overflow-x: visible;
-    gap: calc(var(--space-padding) + 1rem);
+  .eoschool-curriculum {
+    padding-top: var(--space-padding);
   }
 
-  .eoschool-curriculum .lede {
+  html[data-page="eoschool-requirements-curriculum"] main {
+    padding-left: var(--space-padding);
+  }
+
+  html[data-page="eoschool-requirements-curriculum"] .standards-compare {
+    padding-left: 0;
+  }
+
+  .eoschool-curriculum__plan {
+    display: contents;
+  }
+
+  .eoschool-curriculum__standards,
+  .eoschool-curriculum__gaps {
+    display: none;
+  }
+
+  #curriculum-view-standards:checked ~ .eoschool-curriculum__plan,
+  #curriculum-view-gaps:checked ~ .eoschool-curriculum__plan {
+    display: none;
+  }
+
+  #curriculum-view-standards:checked ~ .eoschool-curriculum__standards,
+  #curriculum-view-gaps:checked ~ .eoschool-curriculum__gaps {
+    display: block;
+  }
+
+
+  .eoschool-curriculum {
+    min-width: 0;
+    max-width: 100%;
+    font-size: calc(var(--font-size-sm) * 0.9);
+  }
+
+  .eoschool-curriculum__holidays {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-padding);
+    margin-block: var(--space-padding) 0;
+    min-width: 0;
+    width: 100%;
+    background: color-mix(in srgb, var(--color-text) 16%, var(--color-surface));
+    border-color: color-mix(in srgb, var(--color-text) 28%, var(--color-border));
+  }
+
+  .eoschool-curriculum__holidays-title {
+    margin: 0;
+    font-size: var(--font-size-md);
+    font-weight: 650;
+    line-height: 1.3;
+  }
+
+  .eoschool-curriculum__holidays-subtitle {
+    margin: 0;
     font-size: var(--font-size-sm);
+    font-weight: 650;
+    color: var(--color-muted);
+  }
+
+  .eoschool-curriculum__holidays-cards {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: var(--rail-gap);
+    min-width: 0;
+  }
+
+  .eoschool-curriculum__holidays-plan {
+    display: flex;
+    flex-direction: column;
+    gap: var(--rail-gap);
+    min-width: 0;
+  }
+
+  .eoschool-curriculum__holiday-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 8rem;
+    max-width: 14rem;
+    flex: 1 1 8rem;
+    padding: var(--rail-gap) var(--space-padding);
+    border: var(--border-width) solid color-mix(in srgb, var(--color-text) 22%, var(--color-border));
+    border-radius: var(--border-radius);
+    background: color-mix(in srgb, var(--color-text) 10%, var(--color-bg));
+    color: var(--color-text);
+    line-height: 1.3;
+    text-decoration: none;
+  }
+
+  .eoschool-curriculum__holiday-card--plan {
+    color: inherit;
+  }
+
+  .eoschool-curriculum__holiday-card--plan:hover,
+  .eoschool-curriculum__holiday-card--plan:focus-visible {
+    border-color: var(--color-accent);
+    outline: none;
+  }
+
+  .eoschool-curriculum__holiday-card-kind {
+    font-size: var(--font-size-xs);
+    font-weight: 650;
+    color: var(--color-muted);
+    text-transform: uppercase;
+  }
+
+  .eoschool-curriculum__holidays-name {
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  .eoschool-curriculum__holidays-when {
+    color: var(--color-muted);
+    font-size: var(--font-size-xs);
+  }
+
+  .eoschool-curriculum__meta {
+    display: none;
+  }
+
+  .eoschool-curriculum__student {
+    margin: 0;
+    font-size: var(--font-size-sm);
+    font-weight: 650;
+    color: var(--color-text);
+  }
+
+  .eoschool-curriculum__bible-report {
+    color: var(--color-muted);
   }
 
   .eoschool-curriculum__index {
-    overflow-x: auto;
+    margin-block-start: var(--space-padding);
+    --idx-sem: 2.25rem;
+    --idx-bib: 1fr;
+    --idx-ide: 1fr;
+    --idx-len: 1fr;
+    --idx-mat: 1fr;
+    --idx-cie: 1fr;
+    --idx-grid: var(--idx-sem) var(--idx-bib) var(--idx-ide) var(--idx-len) var(--idx-mat) var(--idx-cie);
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    font-size: var(--font-size-xs);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    margin-block-end: var(--space-padding);
+    width: 100%;
+    min-width: 0;
   }
 
   .eoschool-curriculum__index-head,
   .eoschool-curriculum__index-row {
-    min-width: min(100%, 28rem);
+    display: grid;
+    grid-template-columns: var(--idx-grid);
+    column-gap: 0;
+    align-items: start;
+    padding-block: var(--rail-gap);
+    padding-inline: var(--space-padding);
+    min-width: 0;
+    width: 100%;
+  }
+
+  .eoschool-curriculum__index-cell {
+    min-width: 0;
+    padding-inline: var(--rail-gap);
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  .eoschool-curriculum__index-cell--sem {
+    padding-inline-start: 0;
+    flex-shrink: 0;
+  }
+
+  .eoschool-curriculum__index-cell--bordered {
+    border-inline-end: var(--border-width) solid var(--color-border);
+  }
+
+  .eoschool-curriculum__index-head .eoschool-curriculum__index-cell {
+    position: relative;
+  }
+
+  .eoschool-curriculum__index-resizer {
+    position: absolute;
+    inset-block: -0.375rem;
+    inset-inline-end: 0;
+    width: 0.5rem;
+    transform: translateX(50%);
+    padding: 0;
+    border: 0;
+    margin: 0;
+    cursor: col-resize;
+    background: transparent;
+    touch-action: none;
+    z-index: 2;
+  }
+
+  .eoschool-curriculum__index-resizer:hover,
+  .eoschool-curriculum__index-resizer:focus-visible {
+    background: color-mix(in srgb, var(--color-accent) 35%, transparent);
+  }
+
+  .eoschool-curriculum__index-head {
+    font-weight: 650;
+    color: var(--color-muted);
+    background: var(--color-surface);
+    border-block-end: var(--border-width) solid var(--color-border);
+  }
+
+  .eoschool-curriculum__index-row {
+    color: var(--color-link);
+    text-decoration: none;
+    border-block-end: var(--border-width) solid var(--color-border);
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  .eoschool-curriculum__index-row:last-child {
+    border-block-end: 0;
+  }
+
+  .eoschool-curriculum__index-row:hover,
+  .eoschool-curriculum__index-row:focus-visible {
+    background: var(--color-surface);
+  }
+
+  .eoschool-curriculum__index-week {
+    font-weight: 650;
+    color: var(--color-text);
+  }
+
+  .eoschool-curriculum__weeks {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--rail-gap);
+    align-items: start;
+    min-width: 0;
+    width: 100%;
+  }
+
+  .eoschool-curriculum__week:not(.eoschool-curriculum__week--collapsed) {
+    grid-column: 1 / -1;
+    margin-block: var(--space-padding);
+  }
+
+  .eoschool-curriculum__week {
+    min-width: 0;
+    width: 100%;
+    max-width: none;
+    min-height: 0;
+    align-items: stretch;
+    cursor: default;
+    padding: 0;
+  }
+
+  .eoschool-curriculum__week.product-dash__card {
+    padding: 0;
+    gap: 0;
+    min-height: 0;
+    overflow: visible;
+    border: 0;
+    background: transparent;
+  }
+
+  .eoschool-curriculum__week.product-dash__card::after {
+    display: none;
+  }
+
+  .eoschool-curriculum__week.product-dash__card:hover,
+  .eoschool-curriculum__week.product-dash__card:focus-visible {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    transform: none;
+  }
+
+  .eoschool-curriculum__week.product-dash__card--done:hover,
+  .eoschool-curriculum__week.product-dash__card--done:focus-visible {
+    background: transparent;
+  }
+
+  .eoschool-curriculum__week-progress {
+    align-self: stretch;
+    position: relative;
+    height: 0.1rem;
+    overflow: hidden;
+    background: color-mix(in srgb, var(--color-ok) 22%, var(--color-border));
+    border-start-start-radius: var(--border-radius);
+    border-start-end-radius: var(--border-radius);
+  }
+
+  .eoschool-curriculum__week-progress__fill {
+    position: absolute;
+    inset: 0;
+    background: var(--color-ok);
+    transform: scaleX(0);
+    transform-origin: left center;
+  }
+
+  .eoschool-curriculum__week:not(.eoschool-curriculum__week--collapsed) > .eoschool-curriculum__week-progress {
+    display: none;
+  }
+
+  .eoschool-curriculum__week-layout {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .eoschool-curriculum__week-rail {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--rail-gap);
+    padding: var(--space-padding) var(--rail-gap);
+    min-width: 2rem;
+  }
+
+  .eoschool-curriculum__week-print.icon-btn {
+    flex-shrink: 0;
+    width: calc(var(--button-size) * 0.87);
+    height: calc(var(--button-size) * 0.87);
+    color: var(--color-text);
+    background: transparent;
+    border: 0;
+  }
+
+  .eoschool-curriculum__week-print.icon-btn:hover,
+  .eoschool-curriculum__week-print.icon-btn:focus-visible {
+    background: transparent;
+    color: var(--color-accent);
+  }
+
+  .eoschool-curriculum__week-print.icon-btn .material-symbols-outlined {
+    font-size: calc(var(--icon-size) * 0.87);
+    color: currentColor;
+  }
+
+  .eoschool-curriculum__week-current {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: calc(var(--button-size) * 0.87);
+    height: calc(var(--button-size) * 0.87);
+    margin: 0;
+    cursor: pointer;
+  }
+
+  .eoschool-curriculum__week-radio {
+    width: 1rem;
+    height: 1rem;
+    margin: 0;
+    accent-color: var(--color-text);
+    cursor: pointer;
+  }
+
+  .eoschool-curriculum__week.product-dash__card.eoschool-curriculum__week--collapsed {
+    min-height: 0;
+    height: auto;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--border-radius);
+    background: var(--color-surface);
+  }
+
+  .eoschool-curriculum__week.product-dash__card.eoschool-curriculum__week--done.eoschool-curriculum__week--collapsed {
+    border-color: var(--color-border);
+    background: color-mix(in srgb, var(--color-ok) 8%, var(--color-surface));
+  }
+
+  .eoschool-curriculum__week--collapsed .eoschool-curriculum__week-layout {
+    align-items: center;
+    min-height: 0;
+  }
+
+  .eoschool-curriculum__week--collapsed .eoschool-curriculum__week-rail {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    padding: var(--rail-gap);
+  }
+
+  .eoschool-curriculum__week--collapsed .eoschool-curriculum__week-current {
+    order: 0;
+  }
+
+  .eoschool-curriculum__week--collapsed .eoschool-curriculum__week-print {
+    display: none;
+  }
+
+  .eoschool-curriculum__week--collapsed .eoschool-curriculum__week-days {
+    display: none;
+  }
+
+  .eoschool-curriculum__week--collapsed .eoschool-curriculum__week-title {
+    order: 1;
+    flex: 1 1 auto;
+    min-width: 0;
+    justify-content: flex-start;
+    gap: var(--rail-gap);
+    writing-mode: horizontal-tb;
+    text-orientation: mixed;
+    transform: none;
+    white-space: nowrap;
+    overflow: visible;
+  }
+
+  .eoschool-curriculum__week--collapsed .eoschool-curriculum__week-name {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .eoschool-curriculum__week--collapsed .eoschool-curriculum__week-date {
+    flex-shrink: 0;
+    padding: 0.125rem 0.375rem;
+    border-radius: var(--border-radius);
+    background: color-mix(in srgb, var(--color-text) 12%, var(--color-surface));
+    line-height: 1.2;
+  }
+
+  .eoschool-curriculum__week-title {
+    margin: 0;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-padding);
+    font-size: var(--font-size-sm);
+    font-weight: 650;
+    line-height: 1;
+    writing-mode: vertical-lr;
+    text-orientation: mixed;
+    transform: rotate(180deg);
+  }
+
+  .eoschool-curriculum__week--done .eoschool-curriculum__week-title {
+    color: var(--color-ok);
+  }
+
+  .eoschool-curriculum__week-days {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-padding);
+    flex: 1;
+    min-width: 0;
+    align-items: start;
+    overflow: visible;
+    padding-block: calc(var(--button-size) * 0.421875) 0;
+    padding-inline: calc(var(--button-size) * 0.421875);
+  }
+
+  .eoschool-curriculum__day-card {
+    cursor: default;
+    position: relative;
+    align-self: start;
+    align-items: stretch;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    gap: 0;
+    min-width: 0;
+    padding: var(--rail-gap);
+    padding-top: calc(var(--rail-gap) + var(--space-padding));
+    display: flex;
+    flex-direction: column;
+    overflow: visible;
+  }
+
+  .eoschool-curriculum__day-tools {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    z-index: 2;
+    transform: translate(-50%, -50%);
+    display: grid;
+    grid-template-columns: repeat(3, calc(var(--icon-size) * 1.25));
+    align-items: center;
+    justify-items: center;
+    box-sizing: border-box;
+    height: auto;
+    gap: var(--rail-gap);
+    padding: 0.25rem;
+    margin: 0;
+    border: 0;
+    border-radius: var(--border-radius);
+    background: var(--color-bg);
+    overflow: hidden;
+  }
+
+  .eoschool-curriculum__day-tools-progress {
+    display: none;
+  }
+
+  .eoschool-curriculum__day-bubble {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 100%;
+    height: calc(var(--button-size) * 0.84375 - (var(--border-width) * 2) - 0.25rem);
+    margin: 0;
+    padding: 0;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--border-radius);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-size: calc(var(--font-size-xs) * 1.125);
+    font-weight: 650;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .eoschool-curriculum__day-bubble__num {
+    position: relative;
+    z-index: 1;
+  }
+
+  .eoschool-curriculum__day-open {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 100%;
+    height: calc(var(--button-size) * 0.84375 - (var(--border-width) * 2) - 0.25rem);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--border-radius);
+    background: var(--color-button-bg);
+    color: var(--color-button-fg);
+    cursor: pointer;
+  }
+
+  .eoschool-curriculum__day-open:hover,
+  .eoschool-curriculum__day-open:focus-visible {
+    background: var(--color-accent);
+    color: var(--color-bg);
+  }
+
+  .eoschool-curriculum__day-open .material-symbols-outlined {
+    width: var(--font-size-md);
+    height: var(--font-size-md);
+    font-size: var(--font-size-md);
+    line-height: 1;
+    color: inherit;
+    background: transparent;
+    border-radius: 0;
+  }
+
+  .eoschool-curriculum__day-collapse {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 100%;
+    height: calc(var(--button-size) * 0.84375 - (var(--border-width) * 2) - 0.25rem);
+    margin: 0;
+    padding: 0;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--border-radius);
+    background: var(--color-surface);
+    color: var(--color-text);
+    cursor: pointer;
+  }
+
+  .eoschool-curriculum__day-collapse .material-symbols-outlined {
+    width: var(--font-size-md);
+    height: var(--font-size-md);
+    font-size: var(--font-size-md);
+    line-height: 1;
+    color: var(--color-text);
+    background: transparent;
+    border-radius: 0;
+  }
+
+  .eoschool-curriculum__day-card--collapsed {
+    align-self: start;
+  }
+
+  .eoschool-curriculum__day-card--collapsed .eoschool-curriculum__day-body {
+    display: none;
+  }
+
+  .eoschool-curriculum__day-card.product-dash__card {
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    overflow: visible;
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .eoschool-curriculum__day-card.product-dash__card:hover,
+  .eoschool-curriculum__day-card.product-dash__card:focus-visible {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .eoschool-curriculum__day-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--rail-gap);
+    min-width: 0;
+    min-height: 0;
+    flex: 0 0 auto;
+    overflow: visible;
+    max-height: none;
+  }
+
+  .eoschool-curriculum__day-card--slot5 {
+    overflow: visible;
+  }
+
+  .eoschool-curriculum__day-card--slot5 .eoschool-curriculum__day-body {
+    overflow: visible;
+    min-height: 0;
+  }
+
+  .eoschool-curriculum__day-card--expo .eoschool-curriculum__day-body {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+  }
+
+  .eoschool-curriculum__day-card:hover,
+  .eoschool-curriculum__day-card:focus-visible {
+    transform: none;
+  }
+
+  .eoschool-curriculum__day-card.product-dash__card::after,
+  .eoschool-curriculum__day-card.product-dash__card:hover::after,
+  .eoschool-curriculum__day-card.product-dash__card:focus-visible::after {
+    display: none;
+  }
+
+  .eoschool-curriculum__day-card--done,
+  .eoschool-curriculum__day-card.product-dash__card--done,
+  .eoschool-curriculum__day-card--done:hover,
+  .eoschool-curriculum__day-card--done:focus-visible,
+  .eoschool-curriculum__day-card.product-dash__card--done:hover,
+  .eoschool-curriculum__day-card.product-dash__card--done:focus-visible {
+    border-color: transparent;
+    box-shadow: none;
+    background: transparent;
+  }
+
+  .eoschool-curriculum__week.product-dash__card--done {
+    border-color: transparent;
+    background: transparent;
+  }
+
+  .eoschool-curriculum__subject-head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 0.35rem;
+    min-width: 0;
+    width: 100%;
+    margin: 0;
+    margin-bottom: 0.25rem;
+  }
+
+  .eoschool-curriculum__subject-head-start {
+    display: flex;
+    align-items: center;
+    gap: var(--rail-gap);
+    min-width: 0;
+  }
+
+  .eoschool-curriculum__subject-head .eoschool-curriculum__subject-title {
+    margin: 0;
+    align-self: center;
+    width: 100%;
+  }
+
+  .eoschool-curriculum__day-card--expo .eoschool-curriculum__subject-title {
+    min-height: 0;
+  }
+
+  .eoschool-curriculum__subject-toggle {
+    display: flex;
+    align-items: center;
+    gap: var(--rail-gap);
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    padding-block: 0.25rem;
+    padding-inline: var(--rail-gap);
+    height: auto;
+    min-height: 0;
+    border: 0;
+    border-radius: var(--border-radius);
+    background: transparent;
+    color: var(--color-text);
+    cursor: pointer;
+    text-align: start;
+    font: inherit;
+  }
+
+  .eoschool-curriculum__subject-toggle:focus-visible {
+    outline: var(--border-width) solid var(--color-accent);
+    outline-offset: 0.125rem;
+  }
+
+  .eoschool-curriculum__subject-toggle--icon {
+    flex: 0 0 auto;
+    width: var(--icon-size);
+    height: var(--icon-size);
+    padding: 0;
+    justify-content: center;
+  }
+
+  .eoschool-curriculum__day-card .eoschool-curriculum__subject-chevron.material-symbols-outlined {
+    flex-shrink: 0;
+    font-size: var(--icon-size);
+    width: var(--icon-size);
+    height: var(--icon-size);
+    line-height: 1;
+    color: var(--color-muted);
+    background: transparent;
+    border-radius: 0;
+  }
+
+  .eoschool-curriculum__subject--open .eoschool-curriculum__subject-chevron {
+    color: var(--color-accent);
+  }
+
+  .eoschool-curriculum__subject--done .eoschool-curriculum__subject-title {
+    color: inherit;
+  }
+
+  .eoschool-curriculum__subject-body[hidden] {
+    display: none;
+  }
+
+  .eoschool-curriculum__subject {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    gap: var(--rail-gap);
+    box-sizing: border-box;
+    width: 100%;
+    height: 6.875rem;
+    min-height: 6.875rem;
+    max-height: 6.875rem;
+    min-width: 0;
+    position: relative;
+    padding: var(--rail-gap);
+    overflow: hidden;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--border-radius);
+  }
+
+  .eoschool-curriculum__subject[data-curriculum-section="bib"] {
+    height: 4.0625rem;
+    min-height: 4.0625rem;
+    max-height: 4.0625rem;
+  }
+
+  .eoschool-curriculum__subject-main {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    align-self: stretch;
+    min-width: 0;
+    min-height: 0;
+    height: auto;
+    overflow: hidden;
+    gap: 0;
+  }
+
+  .eoschool-curriculum__subject-progress {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 0.125rem;
+    overflow: hidden;
+    background: color-mix(in srgb, #ca8a04 28%, transparent);
+    border-start-start-radius: var(--border-radius);
+    border-start-end-radius: var(--border-radius);
+    pointer-events: none;
+  }
+
+  .eoschool-curriculum__subject-progress__fill {
+    position: absolute;
+    inset: 0;
+    background: #eab308;
+    transform: scaleX(0.1);
+    transform-origin: left center;
+  }
+
+  .eoschool-curriculum__subject--done .eoschool-curriculum__subject-progress {
+    background: color-mix(in srgb, var(--color-ok) 22%, transparent);
+  }
+
+  .eoschool-curriculum__subject--done .eoschool-curriculum__subject-progress__fill {
+    background: var(--color-ok);
+    transform: scaleX(1);
+  }
+
+  .eoschool-curriculum__subject-rail {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+    align-self: stretch;
+    flex-shrink: 0;
+    gap: var(--rail-gap);
+  }
+
+  .eoschool-curriculum__subject-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-text);
+    line-height: 1;
+  }
+
+  .eoschool-curriculum__day-card .eoschool-curriculum__subject-icon .material-symbols-outlined {
+    font-size: var(--icon-size);
+    width: var(--icon-size);
+    height: var(--icon-size);
+    line-height: 1;
+    color: var(--color-text);
+    background: transparent;
+    border-radius: 0;
+  }
+
+  .eoschool-curriculum__subject-copy {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    align-self: stretch;
+    min-width: 0;
+    min-height: 0;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .eoschool-curriculum__subject-body,
+  .eoschool-curriculum__learnings--card {
+    align-self: stretch;
+    min-width: 0;
+  }
+
+  .eoschool-curriculum__subject-photos {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--rail-gap);
+    min-width: 0;
+  }
+
+  .eoschool-curriculum__subject-photos[aria-hidden="true"] {
+    display: none;
+  }
+
+  .eoschool-curriculum__subject-body {
+    margin: 0;
+    padding: 0;
+  }
+
+  html[data-theme="light"] .eoschool-curriculum__subject[data-curriculum-section="bib"] {
+    background: #f4eef8;
+  }
+
+  html[data-theme="light"] .eoschool-curriculum__subject[data-curriculum-section="ide"] {
+    background: #f8f1ea;
+  }
+
+  html[data-theme="light"] .eoschool-curriculum__subject[data-curriculum-section="len"] {
+    background: #eef6f1;
+  }
+
+  html[data-theme="light"] .eoschool-curriculum__subject[data-curriculum-section="mat"] {
+    background: #f7f4ea;
+  }
+
+  html[data-theme="light"] .eoschool-curriculum__subject[data-curriculum-section="cie"] {
+    background: #eef4f8;
+  }
+
+  html[data-theme="light"] .eoschool-curriculum__subject[data-curriculum-section="eng"] {
+    background: #f8eef2;
+  }
+
+  html[data-theme="light"] .eoschool-curriculum__subject[data-curriculum-section="ia"] {
+    background: #e7f4f2;
+  }
+
+  html:not([data-theme="light"]) .eoschool-curriculum__subject[data-curriculum-section="bib"] {
+    background: #221e28;
+  }
+
+  html:not([data-theme="light"]) .eoschool-curriculum__subject[data-curriculum-section="ide"] {
+    background: #28221e;
+  }
+
+  html:not([data-theme="light"]) .eoschool-curriculum__subject[data-curriculum-section="len"] {
+    background: #1c2620;
+  }
+
+  html:not([data-theme="light"]) .eoschool-curriculum__subject[data-curriculum-section="mat"] {
+    background: #28241c;
+  }
+
+  html:not([data-theme="light"]) .eoschool-curriculum__subject[data-curriculum-section="cie"] {
+    background: #1c2428;
+  }
+
+  html:not([data-theme="light"]) .eoschool-curriculum__subject[data-curriculum-section="eng"] {
+    background: #281e24;
+  }
+
+  html:not([data-theme="light"]) .eoschool-curriculum__subject[data-curriculum-section="ia"] {
+    background: #1c2826;
+  }
+
+  .eoschool-curriculum__day-body > .eoschool-curriculum__subject:first-child {
+    margin-block-start: 0;
+  }
+
+  .eoschool-curriculum__subject-title {
+    display: flex;
+    align-items: center;
+    gap: var(--rail-gap);
+    margin: 0;
+    min-height: 1.25rem;
+    font-size: var(--font-size-sm);
+    font-weight: 400;
+    line-height: 1.25;
+    color: var(--color-text);
+    overflow-wrap: anywhere;
+  }
+
+  .eoschool-curriculum__subject-score {
+    margin-inline-start: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    flex: 0 0 auto;
+    width: calc(var(--font-size-xs) * 3.2);
+    min-width: calc(var(--font-size-xs) * 3.2);
+    padding: 0.125rem 0.25rem;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--border-radius);
+    font-size: var(--font-size-xs);
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+    color: var(--color-text);
+    cursor: default;
+  }
+
+  .eoschool-curriculum__subject-score[role="button"] {
+    cursor: pointer;
+  }
+
+  .eoschool-curriculum__subject-num {
+    margin-inline-end: 0.25rem;
+  }
+
+  .eoschool-curriculum__objective-block {
+    display: flex;
+    flex-direction: column;
+    gap: var(--rail-gap);
+    min-width: 0;
+    margin-block-start: var(--rail-gap);
+  }
+
+  .eoschool-curriculum__subject-title + .eoschool-curriculum__objective-block {
+    margin-block-start: var(--space-padding);
+  }
+
+  .eoschool-curriculum__objective-block + .eoschool-curriculum__objective-block {
+    margin-block-start: var(--rail-gap);
+    padding-block-start: var(--rail-gap);
+    border-block-start: var(--border-width) dashed var(--color-border);
+  }
+
+  .eoschool-curriculum__objective {
+    margin: 0;
+    font-size: var(--font-size-sm);
+    font-weight: 650;
+    overflow-wrap: anywhere;
+  }
+
+  .eoschool-curriculum__objective-label {
+    display: block;
+    font-size: var(--font-size-xs);
+    font-weight: 650;
+    color: var(--color-muted);
+    margin-block-end: 0.25rem;
+  }
+
+  .eoschool-curriculum__learning-label {
+    margin: 0;
+    font-size: var(--font-size-xs);
+    font-weight: 650;
+    color: var(--color-muted);
+  }
+
+  .eoschool-curriculum__specific-learning {
+    display: flex;
+    flex-direction: column;
+    gap: var(--rail-gap);
+  }
+
+  .eoschool-curriculum__learnings--card {
+    margin: 0;
+    padding-inline-start: 0;
+    list-style: none;
+    font-size: var(--font-size-xs);
+    gap: 0.25rem;
+  }
+
+  .eoschool-curriculum__empty {
+    margin: 0;
+    font-size: var(--font-size-sm);
+    color: var(--color-muted);
+  }
+
+  .eoschool-curriculum__expo-hint {
+    margin: 0 0 var(--rail-gap) 0;
+    font-size: var(--font-size-xs);
+    color: var(--color-muted);
   }
 
   .eoschool-curriculum__learnings {
-    padding-inline-start: 0.875rem;
+    margin: var(--rail-gap) 0 0 0;
+    padding-inline-start: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: var(--rail-gap);
+    font-size: var(--font-size-sm);
+    min-width: 0;
+    list-style: decimal;
   }
+
+  .eoschool-curriculum__learnings.eoschool-curriculum__learnings--card {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--font-size-xs);
+    gap: 0.25rem;
+  }
+
+  .eoschool-curriculum__learnings.eoschool-curriculum__learnings--portions {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: var(--rail-gap);
+  }
+
+  .eoschool-curriculum__learnings--portions li {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  .eoschool-curriculum__learnings li {
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 63.999rem) {
+    .eoschool-curriculum__weeks {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 48rem) and (max-width: 63.999rem) {
+    .eoschool-curriculum__week-days {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      overflow-x: visible;
+    }
+  }
+
+  @media (max-width: 47.999rem) {
+    .eoschool-curriculum__weeks {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .eoschool-curriculum__week-days {
+      grid-template-columns: minmax(0, 1fr);
+      overflow-x: visible;
+      gap: calc(var(--space-padding) + 1rem);
+    }
+
+    .eoschool-curriculum .lede {
+      font-size: var(--font-size-sm);
+    }
+
+    .eoschool-curriculum__index {
+      overflow-x: auto;
+    }
+
+    .eoschool-curriculum__index-head,
+    .eoschool-curriculum__index-row {
+      min-width: min(100%, 28rem);
+    }
+
+    .eoschool-curriculum__learnings {
+      padding-inline-start: 0.875rem;
+    }
+  }
+
+  .eoschool-curriculum-modal {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-modal);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding-top: calc(var(--mobile-header-height) / 2);
+    padding-inline: var(--main-inline);
+    padding-bottom: var(--space-padding);
+    background: color-mix(in srgb, var(--color-bg) 35%, transparent);
+    backdrop-filter: blur(0.125rem);
+  }
+
+  .eoschool-curriculum-modal[hidden] {
+    display: none;
+  }
+
+  html:has(body.eoschool-curriculum-modal-open),
+  body.eoschool-curriculum-modal-open {
+    overflow: hidden;
+  }
+
+  .eoschool-curriculum-modal__frame {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: min(100%, 36rem);
+    max-height: 100%;
+    min-height: 0;
+  }
+
+  .eoschool-curriculum-modal__day {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 2;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--button-size);
+    height: var(--button-size);
+    margin: 0;
+    padding-inline: var(--rail-gap);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--border-radius);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-size: var(--font-size-md);
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .eoschool-curriculum-modal__close.icon-btn {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    z-index: 2;
+    transform: translate(-50%, -50%);
+    width: var(--button-size);
+    height: var(--button-size);
+    border: 0;
+    border-radius: 50%;
+    background: #dc2626;
+    color: #ffffff;
+  }
+
+  .eoschool-curriculum-modal__close.icon-btn:hover,
+  .eoschool-curriculum-modal__close.icon-btn:focus-visible {
+    background: #b91c1c;
+    color: #ffffff;
+  }
+
+  .eoschool-curriculum-modal__close .material-symbols-outlined {
+    font-size: var(--icon-size);
+    width: var(--icon-size);
+    height: var(--icon-size);
+    color: #ffffff;
+  }
+
+  .eoschool-curriculum-photos {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-modal);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-padding);
+    background: color-mix(in srgb, var(--color-bg) 35%, transparent);
+  }
+
+  .eoschool-curriculum-photos[hidden] {
+    display: none;
+  }
+
+  .eoschool-curriculum-photos__dialog {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--rail-gap);
+    max-width: 40rem;
+    padding-top: calc((var(--button-size) / 2) + var(--space-padding));
+    padding-inline: var(--space-padding);
+    padding-bottom: var(--space-padding);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--border-radius);
+    background: var(--color-surface);
+  }
+
+  .eoschool-curriculum-photos__close.icon-btn {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    z-index: 2;
+    transform: translate(-50%, -50%);
+    width: var(--button-size);
+    height: var(--button-size);
+    border: 0;
+    border-radius: 50%;
+    background: #dc2626;
+    color: #ffffff;
+  }
+
+  .eoschool-curriculum-photos__close .material-symbols-outlined {
+    font-size: var(--icon-size);
+    width: var(--icon-size);
+    height: var(--icon-size);
+    color: #ffffff;
+    background: transparent;
+  }
+
+  .eoschool-curriculum-photos__full {
+    position: absolute;
+    top: var(--rail-gap);
+    inset-inline-end: var(--rail-gap);
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--button-size);
+    height: var(--button-size);
+    padding: 0;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--border-radius);
+    background: var(--color-bg);
+    color: var(--color-text);
+    cursor: pointer;
+  }
+
+  .eoschool-curriculum-photos__full .material-symbols-outlined {
+    font-size: var(--icon-size);
+    width: var(--icon-size);
+    height: var(--icon-size);
+    color: var(--color-text);
+    background: transparent;
+  }
+
+  .eoschool-curriculum-photos__dialog:fullscreen {
+    box-sizing: border-box;
+    max-width: none;
+    border: 0;
+    border-radius: 0;
+    background: var(--color-bg);
+    align-items: flex-start;
+    justify-content: center;
+    overflow: auto;
+  }
+
+  .eoschool-curriculum-photos__dialog:fullscreen .eoschool-curriculum-photos__close.icon-btn {
+    position: fixed;
+    top: var(--rail-gap);
+    transform: translate(-50%, 0);
+  }
+
+  .eoschool-curriculum-photos__dialog:fullscreen .eoschool-curriculum-photos__full {
+    position: fixed;
+  }
+
+  .eoschool-curriculum-photos__dialog:fullscreen .eoschool-curriculum-photos__nav {
+    position: sticky;
+    top: var(--space-padding);
+    z-index: 2;
+  }
+
+  .eoschool-curriculum-photos__dialog:fullscreen .eoschool-curriculum-photos__img {
+    flex: 0 0 auto;
+    align-self: center;
+    min-width: 0;
+    min-height: auto;
+    width: auto;
+    height: auto;
+    max-width: none;
+    max-height: none;
+    object-fit: contain;
+  }
+
+  .eoschool-curriculum-photos__nav {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: var(--button-size);
+    height: var(--button-size);
+    padding: 0;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--border-radius);
+    background: var(--color-bg);
+    color: var(--color-text);
+    cursor: pointer;
+  }
+
+  .eoschool-curriculum-photos__nav:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+
+  .eoschool-curriculum-photos__nav .material-symbols-outlined {
+    font-size: var(--icon-size);
+    width: var(--icon-size);
+    height: var(--icon-size);
+    color: var(--color-text);
+    background: transparent;
+  }
+
+  .eoschool-curriculum-photos__img {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 32rem;
+    max-height: 24rem;
+    object-fit: contain;
+    background: var(--color-bg);
+  }
+
+  .eoschool-curriculum-modal__dialog {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    width: min(100%, 36rem);
+    max-height: 100%;
+    min-height: 0;
+    padding-top: calc((var(--button-size) / 2) + var(--rail-gap));
+    padding-inline: var(--space-padding);
+    padding-bottom: var(--space-padding);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--border-radius);
+    background: var(--color-surface);
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+
+  .eoschool-curriculum-modal__rows {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-padding);
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .eoschool-curriculum-modal__row {
+    display: flex;
+    flex-direction: column;
+    gap: var(--rail-gap);
+    flex-shrink: 0;
+    min-width: 0;
+    padding: var(--space-padding);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--border-radius);
+    background: var(--color-bg);
+  }
+
+  .eoschool-curriculum-modal__row--plain {
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  .eoschool-curriculum-modal__row--evidence,
+  .eoschool-curriculum-modal__row--score {
+    align-items: center;
+  }
+
+  .eoschool-curriculum-modal__row-title {
+    margin: 0;
+    font-size: var(--font-size-md);
+    font-weight: 650;
+  }
+
+  .eoschool-curriculum-modal__copy {
+    margin: 0;
+    font-size: var(--font-size-sm);
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+
+  .eoschool-curriculum-modal__list {
+    margin: 0;
+    padding-inline-start: 1rem;
+    font-size: var(--font-size-sm);
+    line-height: 1.45;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    overflow-wrap: anywhere;
+  }
+
+  .eoschool-curriculum-modal__tabs {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: var(--rail-gap);
+    margin-top: var(--space-padding);
+  }
+
+  .eoschool-curriculum-modal__tab {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 var(--button-size);
+    width: var(--button-size);
+    height: var(--button-size);
+    padding: 0;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--border-radius);
+    background: var(--color-surface);
+    color: var(--color-text);
+    cursor: pointer;
+  }
+
+  .eoschool-curriculum-modal__tab .material-symbols-outlined {
+    font-size: var(--icon-size);
+    width: var(--icon-size);
+    height: var(--icon-size);
+  }
+
+  .eoschool-curriculum-modal__tab--active {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+
+  .eoschool-curriculum-modal__tab--no-class:not(.eoschool-curriculum-modal__tab--active) {
+    opacity: 0.75;
+  }
+
+  .eoschool-curriculum-activity {
+    --activity-thumb: 9.375rem;
+  }
+
+  @media (max-width: 47.999rem) {
+    .eoschool-curriculum-activity {
+      --activity-thumb: calc(var(--button-size) * 1.25);
+    }
+  }
+
+  .eoschool-curriculum-activity__score {
+    margin: 0;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    align-self: center;
+    gap: var(--rail-gap);
+    font-size: var(--font-size-md);
+  }
+
+  .eoschool-curriculum-activity input[type="number"] {
+    flex: 0 0 auto;
+    width: calc(var(--button-size) * 3);
+    height: var(--control-height);
+    min-height: var(--control-height);
+    max-height: var(--control-height);
+    padding: var(--control-padding-block) var(--control-padding-inline);
+    font-size: var(--font-size-md);
+    line-height: 1;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--border-radius);
+    background: var(--color-surface);
+    color: var(--color-text);
+  }
+
+  .eoschool-curriculum-activity__grade,
+  .eoschool-curriculum-activity__why-open {
+    flex-shrink: 0;
+    height: var(--control-height);
+    padding: var(--control-padding-block) var(--control-padding-inline);
+    font-size: var(--font-size-md);
+    font-family: inherit;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--border-radius);
+    background: var(--color-button-bg);
+    color: var(--color-button-fg);
+    cursor: pointer;
+  }
+
+  .eoschool-curriculum-modal__panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--rail-gap);
+    flex-wrap: wrap;
+  }
+
+  .eoschool-curriculum-modal__panel-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--rail-gap);
+  }
+
+  .eoschool-curriculum-modal__download {
+    height: var(--control-height);
+    padding: var(--control-padding-block) var(--control-padding-inline);
+    font-size: var(--font-size-md);
+    font-family: inherit;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--border-radius);
+    background: var(--color-button-bg);
+    color: var(--color-button-fg);
+    cursor: pointer;
+  }
+
+  .eoschool-curriculum-modal__print-frame {
+    position: fixed;
+    width: 0;
+    height: 0;
+    border: 0;
+    opacity: 0;
+  }
+
+  .eoschool-curriculum-modal__download:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .eoschool-curriculum-modal__section-content {
+    overflow: visible;
+    font-size: var(--font-size-sm);
+    min-height: 0;
+    flex: 0 0 auto;
+  }
+
+  .mppe-day-sheet {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-padding);
+    min-width: 0;
+  }
+
+  .mppe-day-sheet__area {
+    margin: 0;
+    font-size: var(--font-size-md);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .mppe-day-sheet__block {
+    display: flex;
+    flex-direction: column;
+    gap: var(--rail-gap);
+    min-width: 0;
+  }
+
+  .mppe-day-sheet__label {
+    margin: 0;
+    font-size: var(--font-size-sm);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .mppe-day-sheet__text {
+    margin: 0;
+    font-size: var(--font-size-sm);
+    font-weight: 400;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+
+  .mppe-day-sheet__list {
+    margin: 0;
+    padding-inline-start: 1rem;
+    font-size: var(--font-size-sm);
+    font-weight: 400;
+    line-height: 1.45;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    list-style: disc;
+    overflow-wrap: anywhere;
+  }
+
+  .eoschool-curriculum-modal__pdf-empty {
+    margin: 0;
+    font-size: var(--font-size-sm);
+    color: var(--color-muted);
+  }
+
+  .eoschool-curriculum-modal__pdf-loading {
+    display: flex;
+    align-items: center;
+    gap: var(--rail-gap);
+    margin: 0;
+    font-size: var(--font-size-sm);
+    color: var(--color-muted);
+  }
+
+  .eoschool-curriculum-modal__pdf-spinner {
+    width: var(--icon-size);
+    height: var(--icon-size);
+    border: var(--border-width) solid var(--color-border);
+    border-block-start-color: var(--color-accent);
+    border-radius: 50%;
+    animation: eoschool-curriculum-pdf-spin 0.9s linear infinite;
+    flex-shrink: 0;
+  }
+
+  @keyframes eoschool-curriculum-pdf-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .eoschool-curriculum-modal__pdf {
+    position: absolute;
+    width: 0.0625rem;
+    height: 0.0625rem;
+    padding: 0;
+    margin: -0.0625rem;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    border: 0;
+  }
+
+  .eoschool-curriculum-materials {
+    display: flex;
+    flex-direction: column;
+    gap: var(--rail-gap);
+    margin-block-start: var(--space-padding);
+    padding-block-start: var(--space-padding);
+    border-block-start: var(--border-width) solid var(--color-border);
+  }
+
+  .eoschool-curriculum-materials__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-padding);
+  }
+
+  .eoschool-curriculum-materials__status {
+    margin: 0;
+    font-size: var(--font-size-sm);
+    color: var(--color-muted);
+  }
+
+  .eoschool-curriculum-materials__group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--rail-gap);
+  }
+
+  .eoschool-curriculum-materials__group-title {
+    margin: 0;
+    font-size: var(--font-size-sm);
+    font-weight: 650;
+  }
+
+  .eoschool-curriculum-materials__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--rail-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .eoschool-curriculum-materials__item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--rail-gap);
+    padding: var(--rail-gap);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--border-radius);
+    background: var(--color-bg);
+  }
+
+  .eoschool-curriculum-materials__thumb {
+    width: calc(var(--button-size) * 2);
+    height: calc(var(--button-size) * 2);
+    object-fit: cover;
+    border-radius: var(--border-radius);
+    flex-shrink: 0;
+  }
+
+  .eoschool-curriculum-materials__meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .eoschool-curriculum-materials__name {
+    margin: 0;
+    font-size: var(--font-size-sm);
+    font-weight: 650;
+  }
+
+  .eoschool-curriculum-materials__desc {
+    margin: 0;
+    font-size: var(--font-size-sm);
+    color: var(--color-muted);
+    overflow-wrap: anywhere;
+  }
+
+  .eoschool-curriculum-materials__link {
+    font-size: var(--font-size-sm);
+    color: var(--color-link);
+    overflow-wrap: anywhere;
+  }
+
+  .eoschool-curriculum-materials__kind {
+    font-size: var(--font-size-xs);
+    color: var(--color-muted);
+  }
+
+  .eoschool-curriculum-materials__empty {
+    font-size: var(--font-size-sm);
+    color: var(--color-muted);
+  }
+
+  .eoschool-curriculum-materials__item-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--rail-gap);
+    flex-shrink: 0;
+  }
+
+  .eoschool-curriculum-materials__edit,
+  .eoschool-curriculum-materials__delete,
+  .eoschool-curriculum-materials__save,
+  .eoschool-curriculum-materials__cancel {
+    height: var(--control-height);
+    padding: var(--control-padding-block) var(--control-padding-inline);
+    font-size: var(--font-size-sm);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--border-radius);
+    background: transparent;
+    color: var(--color-text);
+    cursor: pointer;
+  }
+
+  .eoschool-curriculum-materials__edit-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--rail-gap);
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .eoschool-curriculum-materials__edit-form[hidden] {
+    display: none;
+  }
+
+  .eoschool-curriculum-materials__title,
+  .eoschool-curriculum-materials__description {
+    width: auto;
+    min-width: 0;
+    padding: var(--control-padding-block) var(--control-padding-inline);
+    font-size: var(--font-size-md);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--border-radius);
+    background: var(--color-bg);
+    color: var(--color-text);
+  }
+
+  .eoschool-curriculum-materials__title {
+    height: var(--control-height);
+  }
+
+  .eoschool-curriculum-materials__description {
+    min-height: var(--textarea-min-height);
+    resize: vertical;
+  }
+
+  .eoschool-curriculum-materials__actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--rail-gap);
+  }
+
+  .eoschool-curriculum-materials__file-label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-size: var(--font-size-sm);
+  }
+
+  .eoschool-curriculum-materials__file {
+    font-size: var(--font-size-sm);
+  }
+
+  .eoschool-curriculum-materials__url-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--rail-gap);
+    align-items: center;
+  }
+
+  .eoschool-curriculum-materials__url {
+    flex: 1;
+    min-width: 0;
+    height: var(--control-height);
+    padding: var(--control-padding-block) var(--control-padding-inline);
+    font-size: var(--font-size-md);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--border-radius);
+    background: var(--color-bg);
+    color: var(--color-text);
+  }
+
+  .eoschool-curriculum-materials__url-add {
+    height: var(--control-height);
+    padding: var(--control-padding-block) var(--control-padding-inline);
+    font-size: var(--font-size-sm);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--border-radius);
+    background: var(--color-button-bg);
+    color: var(--color-button-fg);
+    cursor: pointer;
+  }
+
+  .eoschool-curriculum-materials__extract {
+    flex-shrink: 0;
+  }
+
+  .eoschool-curriculum-materials__extract[data-extract-ready="true"] {
+    color: var(--color-ok);
+  }
+
+  .eoschool-curriculum-materials__extract[data-extract-failed="true"] {
+    color: var(--color-err);
+  }
+
+  .eoschool-material-extract-modal {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-modal);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-padding);
+    background: color-mix(in srgb, var(--color-bg) 55%, transparent);
+  }
+
+  .eoschool-material-extract-modal[hidden] {
+    display: none;
+  }
+
+  .eoschool-material-extract-modal__dialog {
+    display: flex;
+    flex-direction: column;
+    gap: var(--rail-gap);
+    width: min(var(--modal-width, 28rem), calc(100% - 2rem));
+    max-height: calc(100% - 2rem);
+    padding: var(--space-padding);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--border-radius);
+    background: var(--color-surface);
+    color: var(--color-text);
+  }
+
+  .eoschool-material-extract-modal__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--rail-gap);
+  }
+
+  .eoschool-material-extract-modal__title {
+    margin: 0;
+    font-size: var(--font-size-md);
+    font-weight: 650;
+  }
+
+  .eoschool-material-extract-modal__close {
+    border-radius: 50%;
+  }
+
+  .eoschool-material-extract-modal__body {
+    overflow-y: auto;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: var(--rail-gap);
+    min-height: 0;
+  }
+
+  .eoschool-material-extract-modal__text,
+  .eoschool-material-extract-modal__json {
+    margin: 0;
+    padding: var(--rail-gap);
+    font-size: var(--font-size-sm);
+    font-family: var(--font-family);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--border-radius);
+    background: var(--color-bg);
+  }
+
+  .eoschool-material-extract-modal__json[hidden] {
+    display: none;
+  }
+
+  .eoschool-material-extract-modal__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--rail-gap);
+  }
+
+  .eoschool-material-extract-modal__toggle-json,
+  .eoschool-material-extract-modal__reextract {
+    height: var(--control-height);
+    padding: var(--control-padding-block) var(--control-padding-inline);
+    font-size: var(--font-size-sm);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--border-radius);
+    background: transparent;
+    color: var(--color-text);
+    cursor: pointer;
+  }
+
+
+  .eoschool-curriculum-treat {
+    position: fixed;
+    inset: 0;
+    z-index: calc(var(--z-modal) + 1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-padding);
+    background: color-mix(in srgb, var(--color-bg) 45%, transparent);
+    backdrop-filter: blur(0.125rem);
+  }
+
+  .eoschool-curriculum-treat[hidden] {
+    display: none;
+  }
+
+  html:has(body.eoschool-curriculum-treat-open),
+  body.eoschool-curriculum-treat-open {
+    overflow: hidden;
+  }
+
+  .eoschool-curriculum-treat__confetti {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .eoschool-curriculum-treat__dialog {
+    position: relative;
+    z-index: 1;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-padding);
+    width: min(100%, calc(var(--content-basis, 30rem) * 0.9));
+    max-height: calc(100% - 2rem);
+    padding: var(--space-padding);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--border-radius);
+    background: var(--color-surface);
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .eoschool-curriculum-treat__toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--rail-gap);
+  }
+
+  .eoschool-curriculum-treat__title {
+    margin: 0;
+    font-size: var(--font-size-lg);
+    font-weight: 700;
+    color: var(--color-text);
+  }
+
+  .eoschool-curriculum-treat__close {
+    flex-shrink: 0;
+  }
+
+  .eoschool-curriculum-treat__kind {
+    margin: 0;
+    font-size: var(--font-size-sm);
+    font-weight: 650;
+    color: var(--color-accent);
+    letter-spacing: 0.04rem;
+    text-transform: uppercase;
+  }
+
+  .eoschool-curriculum-treat__setup {
+    margin: 0;
+    font-size: var(--font-size-md);
+    line-height: 1.45;
+    color: var(--color-text);
+  }
+
+  .eoschool-curriculum-treat__setup[hidden] {
+    display: none;
+  }
+
+  .eoschool-curriculum-treat__punchline {
+    margin: 0;
+    padding: var(--rail-gap);
+    font-size: var(--font-size-md);
+    font-weight: 650;
+    line-height: 1.4;
+    color: var(--color-text);
+    background: color-mix(in srgb, var(--color-accent) 12%, var(--color-surface));
+    border-radius: var(--border-radius);
+  }
+
+  .eoschool-curriculum-treat__punchline[hidden] {
+    display: none;
+  }
+
+  .eoschool-curriculum-treat__reveal,
+  .eoschool-curriculum-treat__ok {
+    align-self: flex-start;
+    height: var(--control-height);
+    padding: var(--control-padding-block) var(--control-padding-inline);
+    font-size: var(--font-size-md);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--border-radius);
+    background: var(--color-button-bg);
+    color: var(--color-button-fg);
+    cursor: pointer;
+  }
+
+  .eoschool-curriculum-treat__reveal[hidden] {
+    display: none;
+  }
+
+  .eoschool-curriculum-treat__ok {
+    margin-top: var(--rail-gap);
+  }
+
+
+  .eoschool-curriculum-activity__file {
+    position: relative;
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    align-self: center;
+    gap: var(--rail-gap);
+    height: var(--control-height);
+    min-height: var(--control-height);
+    padding: var(--control-padding-block) var(--control-padding-inline);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--border-radius);
+    background: var(--color-button-bg);
+    color: var(--color-button-fg);
+    font-size: var(--font-size-md);
+    font-family: inherit;
+    cursor: pointer;
+  }
+
+  .eoschool-curriculum-activity__file:has(.eoschool-curriculum-activity__progress:not([hidden])) {
+    height: auto;
+  }
+
+  @media (max-width: 47.999rem) {
+    .eoschool-curriculum-activity__file {
+      align-self: stretch;
+    }
+  }
+
+  .eoschool-curriculum-activity__score {
+    margin: 0;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: var(--rail-gap);
+  }
+
+  .eoschool-curriculum-activity__score input[type="number"],
+  .eoschool-curriculum-activity__grade {
+    box-sizing: border-box;
+    height: var(--control-height);
+    min-height: var(--control-height);
+    max-height: var(--control-height);
+    padding: var(--control-padding-block) var(--control-padding-inline);
+    font-size: var(--font-size-md);
+    font-family: inherit;
+    line-height: 1;
+  }
+
+  .eoschool-curriculum-activity__score input[type="number"] {
+    flex: 0 0 auto;
+    width: calc(var(--button-size) * 3);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--border-radius);
+    background: var(--color-surface);
+    color: var(--color-text);
+  }
+
+  .eoschool-curriculum-activity__grade {
+    flex-shrink: 0;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--border-radius);
+    background: var(--color-button-bg);
+    color: var(--color-button-fg);
+    cursor: pointer;
+  }
+
+  .eoschool-curriculum-activity__file .material-symbols-outlined {
+    font-size: var(--icon-size);
+    width: var(--icon-size);
+    height: var(--icon-size);
+  }
+
+  .eoschool-curriculum-activity__file-input {
+    position: absolute;
+    width: 0.0625rem;
+    height: 0.0625rem;
+    padding: 0;
+    margin: -0.0625rem;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    border: 0;
+  }
+
+  .eoschool-curriculum-activity__progress {
+    display: block;
+    flex-basis: 100%;
+    height: 0.5rem;
+    margin: 0;
+    accent-color: var(--color-accent);
+  }
+
+  .eoschool-curriculum-activity__progress[hidden] {
+    display: none;
+  }
+
+  .eoschool-curriculum-activity__progress-label {
+    margin: 0;
+    flex-basis: 100%;
+    font-size: var(--font-size-xs);
+    color: inherit;
+  }
+
+  .eoschool-curriculum-activity__progress-label[hidden] {
+    display: none;
+  }
+
+  .eoschool-curriculum-activity__photos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--rail-gap);
+  }
+
+  .eoschool-curriculum__subject-photo {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: var(--font-size-xs);
+    height: var(--font-size-xs);
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--color-muted);
+    cursor: pointer;
+  }
+
+  .eoschool-curriculum__day-card .eoschool-curriculum__subject-photo .material-symbols-outlined {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--font-size-xs);
+    height: var(--font-size-xs);
+    font-size: var(--font-size-xs);
+    line-height: 1;
+    color: var(--color-muted);
+    background: transparent;
+    border-radius: 0;
+  }
+
+  .eoschool-curriculum__photo-tip {
+    position: fixed;
+    z-index: calc(var(--z-modal) + 1);
+    margin: 0;
+    padding: var(--rail-gap);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--border-radius);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-size: var(--font-size-xs);
+    font-family: inherit;
+    line-height: 1.2;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .eoschool-curriculum__photo-tip[hidden] {
+    display: none;
+  }
+
+  .eoschool-curriculum-activity__thumb {
+    position: relative;
+    width: var(--activity-thumb, calc(var(--button-size) * 1.25));
+    height: var(--activity-thumb, calc(var(--button-size) * 1.25));
+    flex: 0 0 var(--activity-thumb, calc(var(--button-size) * 1.25));
+  }
+
+  .eoschool-curriculum-activity__preview {
+    width: var(--activity-thumb, calc(var(--button-size) * 1.25));
+    height: var(--activity-thumb, calc(var(--button-size) * 1.25));
+    max-width: var(--activity-thumb, calc(var(--button-size) * 1.25));
+    max-height: var(--activity-thumb, calc(var(--button-size) * 1.25));
+    object-fit: cover;
+    display: block;
+    border-radius: var(--border-radius);
+  }
+
+  .eoschool-curriculum-activity__remove {
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: 1;
+    width: 1.25rem;
+    height: 1.25rem;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 50%;
+    background: var(--color-bg);
+    color: var(--color-text);
+    cursor: pointer;
+  }
+
+  .eoschool-curriculum-activity__remove .material-symbols-outlined {
+    font-size: 1rem;
+    width: 1rem;
+    height: 1rem;
+    line-height: 1;
+  }
+
+  .eoschool-curriculum-activity__score {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    align-self: center;
+    gap: var(--rail-gap);
+    margin: 0;
+    font-size: var(--font-size-md);
+  }
+
+  .eoschool-curriculum-activity__key {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-padding);
+    background: color-mix(in srgb, var(--color-bg) 72%, transparent);
+  }
+
+  .eoschool-curriculum-activity__key-box,
+  .eoschool-curriculum-activity__key-label,
+  .eoschool-curriculum-activity__key-actions {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .eoschool-curriculum-activity__key-box,
+  .eoschool-curriculum-activity__key-label {
+    flex-direction: column;
+  }
+
+  .eoschool-curriculum-activity__key-box {
+    width: 16rem;
+    max-width: 100%;
+    padding: var(--space-padding);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--border-radius);
+    background: var(--color-bg);
+  }
+
+  .eoschool-curriculum-activity__key-label {
+    margin: 0;
+    font-size: var(--font-size-sm);
+  }
+
+  .eoschool-curriculum-activity__key-input {
+    height: var(--control-height);
+    padding: var(--control-padding-block) var(--control-padding-inline);
+    font-size: var(--font-size-md);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--border-radius);
+    background: var(--color-bg);
+    color: var(--color-text);
+  }
+
+  .eoschool-curriculum-activity__key-actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .eoschool-curriculum-activity__why-open {
+    height: var(--control-height);
+    padding: var(--control-padding-block) var(--control-padding-inline);
+    font-size: var(--font-size-md);
+    font-family: inherit;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--border-radius);
+    background: var(--color-button-bg);
+    color: var(--color-button-fg);
+    cursor: pointer;
+  }
+
+  .eoschool-curriculum-activity__reason {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-padding);
+    background: color-mix(in srgb, var(--color-bg) 72%, transparent);
+  }
+
+  .eoschool-curriculum-activity__reason-box {
+    display: flex;
+    flex-direction: column;
+    gap: var(--rail-gap);
+    width: min(36rem, 100%);
+    max-height: calc(100% - 2rem);
+    min-height: 0;
+    padding: var(--space-padding);
+    overflow: hidden;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--border-radius);
+    background: var(--color-bg);
+    color: var(--color-text);
+  }
+
+  .eoschool-curriculum-activity__reason-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--rail-gap);
+  }
+
+  .eoschool-curriculum-activity__reason-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--rail-gap);
+  }
+
+  .eoschool-curriculum-activity__reason--viewport {
+    position: fixed;
+    z-index: calc(var(--z-modal) + 1);
+  }
+
+  .eoschool-curriculum-activity__reason-title {
+    margin: 0;
+    font-size: var(--font-size-md);
+    font-weight: 650;
+  }
+
+  .eoschool-curriculum-activity__reason-close {
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .eoschool-curriculum-activity__reason-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--rail-gap);
+    margin: 0;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    font-size: var(--font-size-sm);
+    line-height: 1.45;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .eoschool-curriculum-activity__reason-body p {
+    margin: 0;
+  }
+
+  .eoschool-curriculum-activity__cells {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--rail-gap);
+  }
+
+  .eoschool-curriculum-activity__cell,
+  .eoschool-curriculum-activity__answer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--rail-gap);
+    padding: var(--space-padding);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--border-radius);
+    background: var(--color-surface);
+  }
+
+  .eoschool-curriculum-activity__answer {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+
+  .eoschool-curriculum-activity__answer-copy {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: var(--rail-gap);
+    min-width: 0;
+  }
+
+  .eoschool-curriculum-activity__mark {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: var(--icon-size);
+    height: var(--icon-size);
+    color: var(--color-text);
+  }
+
+  .eoschool-curriculum-activity__mark .material-symbols-outlined {
+    width: var(--icon-size);
+    height: var(--icon-size);
+    font-size: var(--icon-size);
+    line-height: 1;
+  }
+
+  .eoschool-curriculum-activity__mark[data-curriculum-score-mark="ok"] {
+    color: var(--color-ok);
+  }
+
+  .eoschool-curriculum-activity__mark[data-curriculum-score-mark="bad"] {
+    color: var(--color-err);
+  }
+
+  .eoschool-curriculum-activity__answer[data-curriculum-score-mark="ok"] {
+    border-color: var(--color-ok);
+  }
+
+  .eoschool-curriculum-activity__answer[data-curriculum-score-mark="bad"] {
+    border-color: var(--color-err);
+  }
+
+  .eoschool-curriculum-activity__cell-factors {
+    font-size: var(--font-size-md);
+  }
+
+  .eoschool-curriculum-activity__cell--miss {
+    border-color: var(--color-err);
+  }
+
+  @media (max-width: 47.999rem) {
+    .mppe-day-sheet {
+      gap: var(--rail-gap);
+    }
+
+    .mppe-day-sheet__block {
+      gap: 0.25rem;
+    }
+
+    .mppe-day-sheet__area,
+    .mppe-day-sheet__label,
+    .mppe-day-sheet__text,
+    .mppe-day-sheet__list {
+      line-height: 1.3;
+    }
+  }
+
+/* Grade3StandardsCompare.astro */
+
+  .standards-compare {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding-left: 0;
+  }
+
+  .standards-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .standards-rail__input {
+    position: absolute;
+    width: 0.0625rem;
+    height: 0.0625rem;
+    padding: 0;
+    margin: -0.0625rem;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .standards-rail {
+    position: sticky;
+    top: var(--space-padding);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--rail-gap);
+    width: calc(var(--button-size) * 1.25);
+    flex: 0 0 calc(var(--button-size) * 1.25);
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .standards-rail__btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--button-size);
+    height: var(--button-size);
+    margin: 0;
+    padding: 0;
+    color: var(--color-text);
+    background: transparent;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--border-radius);
+    cursor: pointer;
+  }
+
+  .standards-rail__btn .material-symbols-outlined {
+    font-size: var(--icon-size);
+  }
+
+  .standards-rail__input[data-area="len"]:checked ~ .standards-rail label[data-area="len"],
+  .standards-rail__input[data-area="mat"]:checked ~ .standards-rail label[data-area="mat"],
+  .standards-rail__input[data-area="cie"]:checked ~ .standards-rail label[data-area="cie"],
+  .standards-rail__input[data-area="ide"]:checked ~ .standards-rail label[data-area="ide"],
+  .standards-rail__input[data-area="len"]:focus-visible ~ .standards-rail label[data-area="len"],
+  .standards-rail__input[data-area="mat"]:focus-visible ~ .standards-rail label[data-area="mat"],
+  .standards-rail__input[data-area="cie"]:focus-visible ~ .standards-rail label[data-area="cie"],
+  .standards-rail__input[data-area="ide"]:focus-visible ~ .standards-rail label[data-area="ide"] {
+    color: var(--color-bg);
+    background: var(--color-text);
+    border-color: var(--color-text);
+  }
+
+  .standards-main {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  .standards-panel {
+    display: none;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .standards-rail__input[data-area="len"]:checked ~ .standards-body .standards-panel[data-area="len"],
+  .standards-rail__input[data-area="mat"]:checked ~ .standards-body .standards-panel[data-area="mat"],
+  .standards-rail__input[data-area="cie"]:checked ~ .standards-body .standards-panel[data-area="cie"],
+  .standards-rail__input[data-area="ide"]:checked ~ .standards-body .standards-panel[data-area="ide"] {
+    display: flex;
+  }
+
+  .standards-unit {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .standards-unit__title {
+    margin: 0;
+    padding: 0;
+    font-size: var(--font-size-sm);
+    font-weight: 650;
+  }
+
+  .standards-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    border-bottom: var(--border-width) solid color-mix(in srgb, var(--color-text) 22%, var(--color-border));
+  }
+
+  .standards-row--a {
+    background: color-mix(in srgb, #d7e6f8 78%, var(--color-bg));
+  }
+
+  .standards-row--b {
+    background: color-mix(in srgb, #d9f3e6 78%, var(--color-bg));
+  }
+
+  .standards-row--c {
+    background: color-mix(in srgb, #f8ebc8 78%, var(--color-bg));
+  }
+
+  .standards-row--d {
+    background: color-mix(in srgb, #f7d9e6 78%, var(--color-bg));
+  }
+
+  .standards-row__cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  .standards-row__mark {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--button-size);
+    margin: 0;
+    color: var(--color-text);
+  }
+
+  .standards-row__mark .material-symbols-outlined {
+    font-size: var(--icon-size);
+    font-variation-settings: "FILL" 1;
+  }
+
+  .standards-card.product-dash__card {
+    height: auto;
+    min-height: 0;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    background: var(--color-bg);
+    border-color: var(--color-border);
+    cursor: default;
+  }
+
+  .standards-card.product-dash__card::after {
+    content: none;
+  }
+
+  .standards-card.product-dash__card:hover {
+    border-color: var(--color-border);
+    box-shadow: none;
+    transform: none;
+  }
+
+  .standards-card--best.product-dash__card,
+  .standards-card--best.product-dash__card:hover {
+    background: color-mix(in srgb, var(--color-bg) 45%, transparent);
+    border-color: var(--color-text);
+  }
+
+  .standards-card__place,
+  .standards-card__code,
+  .standards-card__text,
+  .standards-stars {
+    margin: 0;
+  }
+
+  .standards-card__place {
+    position: absolute;
+    width: 0.0625rem;
+    height: 0.0625rem;
+    padding: 0;
+    margin: -0.0625rem;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .standards-card__place,
+  .standards-card__code {
+    font-size: var(--font-size-xs);
+  }
+
+  .standards-card__place {
+    color: var(--color-muted);
+  }
+
+  .standards-card__code {
+    color: var(--color-link);
+  }
+
+  .standards-card__text {
+    font-size: var(--font-size-sm);
+  }
+
+  .standards-stars {
+    display: flex;
+    gap: 0.125rem;
+    margin-top: 0;
+    background: transparent;
+  }
+
+  .standards-card.product-dash__card .standards-star {
+    width: auto;
+    height: auto;
+    background: transparent;
+    border-radius: 0;
+    font-size: var(--font-size-sm);
+    color: color-mix(in srgb, var(--color-text) 28%, var(--color-bg));
+  }
+
+  .standards-card.product-dash__card .standards-star--on,
+  .standards-card--best.product-dash__card .standards-star--on {
+    font-variation-settings: "FILL" 1;
+    color: #eab308;
+  }
+
+  .standards-fit {
+    font-size: var(--font-size-xs);
+    font-weight: 650;
+  }
+
+  .standards-sources {
+    display: flex;
+    flex-direction: column;
+    gap: var(--rail-gap);
+  }
+
+  .standards-sources ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--rail-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--font-size-sm);
+  }
+
+  .standards-sources li {
+    display: flex;
+    flex-direction: column;
+    gap: var(--rail-gap);
+  }
+
+  .standards-sources span {
+    color: var(--color-muted);
+  }
+
+
+/* Grade3EvalCriteria.astro */
+
+  .grade3-criteria {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-padding);
+    min-width: 0;
+  }
+
+  .grade3-criteria__card {
+    cursor: default;
+    min-height: 0;
+    align-self: stretch;
+  }
+
+  .grade3-criteria__card:hover {
+    transform: none;
+    box-shadow: none;
+  }
+
+  .grade3-criteria__lede,
+  .grade3-criteria__list,
+  .grade3-criteria__source {
+    margin: 0;
+  }
+
+  .grade3-criteria__lede,
+  .grade3-criteria__source,
+  .grade3-criteria__list p {
+    font-size: var(--font-size-sm);
+    line-height: 1.45;
+  }
+
+  .grade3-criteria__lede {
+    color: var(--color-muted);
+  }
+
+  .grade3-criteria__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--rail-gap);
+    padding-left: 1.25rem;
+  }
+
+  .grade3-criteria__list li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 0;
+  }
+
+  .grade3-criteria__source {
+    color: var(--color-muted);
+  }
+
+/* page hub */
+html[data-page="eoschool-hub"], html[data-page="eoschool-hub"] body {
+    height: 100%;
+  }
+html[data-page="eoschool-hub"] body {
+    display: flex;
+    flex-direction: column;
+  }
+html[data-page="eoschool-hub"] .shell {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+  }
+html[data-page="eoschool-hub"] main {
+    flex: 1;
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+    padding-top: var(--space-padding);
+    overflow: hidden;
+  }
+body[data-page="hub"] .product-dash {
+    min-height: 0;
+    overflow: hidden;
+  }
+body[data-page="hub"] .eoschool-hub__rows {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-padding);
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+  }
+body[data-page="hub"] .eoschool-hub__main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-padding);
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    overflow-y: auto;
+  }
+body[data-page="hub"] .eoschool-hub__side {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    overflow-y: auto;
+    padding-right: var(--rail-gap);
+  }
+body[data-page="hub"] .eoschool-hub__side label {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--rail-gap);
+    font-size: var(--font-size-sm);
+  }
+body[data-page="hub"] .eoschool-hub__side select {
+    align-self: stretch;
+    min-width: 0;
+    height: var(--control-height);
+    padding: var(--control-padding-block) var(--control-padding-inline);
+    font-size: var(--font-size-md);
+    color: var(--color-text);
+    background: var(--color-bg);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--border-radius);
+  }
+@media (min-width: 48rem) {
+body[data-page="hub"] .eoschool-hub__rows {
+      flex-direction: row;
+      align-items: stretch;
+    }
+body[data-page="hub"] .eoschool-hub__side {
+      flex: 0 0 22rem;
+      width: 22rem;
+      order: -1;
+      overflow-y: auto;
+    }
+
+  
+}
+body[data-page="hub"] a.product-dash__card {
+    text-decoration: none;
+    color: inherit;
+  }
+body[data-page="hub"] a.product-dash__card--study {
+    background: #d8f3dc;
+    color: #14281a;
+    border-color: #b7e4c7;
+  }
+body[data-page="hub"] a.product-dash__card--study .material-symbols-outlined {
+    color: #1b4332;
+  }
+body[data-page="hub"] a.product-dash__card--study .product-dash__card-desc {
+    color: #2d4a38;
+  }
+body[data-page="hub"] a.product-dash__card--study:hover, body[data-page="hub"] a.product-dash__card--study:focus-visible {
+    border-color: #1b4332;
+  }
+body[data-page="hub"] .eoschool-instructivo {
+    gap: var(--space-padding);
+  }
+body[data-page="hub"] .eoschool-instructivo h2, body[data-page="hub"] .eoschool-instructivo h3, body[data-page="hub"] .eoschool-instructivo p {
+    margin: 0;
+  }
+body[data-page="hub"] .eoschool-instructivo h3 {
+    font-size: var(--font-size-sm);
+    font-weight: 650;
+  }
+body[data-page="hub"] .eoschool-instructivo u, body[data-page="hub"] .eoschool-pending {
+    text-decoration: underline;
+    text-underline-offset: 0.12rem;
+    font-weight: 650;
+  }
+body[data-page="hub"] .eoschool-instructivo p, body[data-page="hub"] .eoschool-instructivo li {
+    font-size: var(--font-size-sm);
+    color: var(--color-text);
+  }
+body[data-page="hub"] .eoschool-instructivo section, body[data-page="hub"] .eoschool-instructivo ol, body[data-page="hub"] .eoschool-instructivo ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--rail-gap);
+    min-width: 0;
+  }
+body[data-page="hub"] .eoschool-instructivo ol, body[data-page="hub"] .eoschool-instructivo ul {
+    margin: 0;
+    padding-left: 1.25rem;
+  }
+
+
+
+/* page progreso */
+body[data-page="progreso"] .eoschool-progress__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-padding);
+    min-width: 0;
+  }
+body[data-page="progreso"] .eoschool-progress__toolbar {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--rail-gap);
+    max-width: 24rem;
+  }
+body[data-page="progreso"] .eoschool-progress__student {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.25rem;
+    font-size: var(--font-size-sm);
+  }
+body[data-page="progreso"] .eoschool-progress__label {
+    color: var(--color-muted);
+  }
+body[data-page="progreso"] .eoschool-progress__student select {
+    min-height: var(--control-height);
+    padding: var(--control-padding-block) var(--control-padding-inline);
+    font-size: var(--font-size-md);
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--border-radius);
+  }
+body[data-page="progreso"] .eoschool-progress__meta, body[data-page="progreso"] .eoschool-progress__summary {
+    margin: 0;
+    font-size: var(--font-size-sm);
+    color: var(--color-muted);
+  }
+body[data-page="progreso"] .eoschool-progress__summary {
+    color: var(--color-text);
+    font-weight: 650;
+  }
+body[data-page="progreso"] .eoschool-progress-table-wrap {
+    overflow-x: auto;
+    min-width: 0;
+  }
+body[data-page="progreso"] .eoschool-progress-table {
+    border-collapse: collapse;
+    font-size: var(--font-size-sm);
+  }
+body[data-page="progreso"] .eoschool-progress-table th, body[data-page="progreso"] .eoschool-progress-table td {
+    padding: 0.25rem 0.5rem;
+    border-bottom: var(--border-width) solid var(--color-border);
+    text-align: center;
+  }
+body[data-page="progreso"] .eoschool-progress-table th {
+    background: var(--color-surface);
+  }
+body[data-page="progreso"] /* Sem + Día: same discrete surface as the header row */
+  .eoschool-progress-table td:nth-child(1), body[data-page="progreso"] .eoschool-progress-table td:nth-child(2) {
+    background: var(--color-surface);
+    color: var(--color-muted);
+  }
+body[data-page="progreso"] .eoschool-dot {
+    display: inline-block;
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 50%;
+    background: var(--color-muted);
+  }
+body[data-page="progreso"] /* Brand --color-ok is grey; traffic-light green is intentional here. */
+  .eoschool-dot--green {
+    background: #22c55e;
+  }
+body[data-page="progreso"] .eoschool-dot--yellow {
+    background: #facc15;
+  }
+body[data-page="progreso"] .eoschool-dot--red {
+    background: var(--color-err);
+  }
+body[data-page="progreso"] .eoschool-score {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.75rem;
+    min-height: 1.25rem;
+    padding: 0 0.25rem;
+    border-radius: var(--border-radius);
+    font-size: var(--font-size-xs);
+    font-weight: 650;
+    color: #14281a;
+  }
+body[data-page="progreso"] .eoschool-score--green {
+    background: #86efac;
+  }
+body[data-page="progreso"] .eoschool-score--yellow {
+    background: #fde68a;
+  }
+body[data-page="progreso"] .eoschool-score--red {
+    background: #fecaca;
+    color: #450a0a;
+  }
+body[data-page="progreso"] .eoschool-progress__na {
+    color: var(--color-muted);
+    font-size: var(--font-size-sm);
+  }
+body[data-page="progreso"] .eoschool-progress__layout {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-padding);
+    min-width: 0;
+  }
+body[data-page="progreso"] .eoschool-progress__main {
+    min-width: 0;
+    flex: 1;
+  }
+body[data-page="progreso"] .eoschool-progress__profile {
+    align-items: stretch;
+    align-self: stretch;
+    order: -1;
+    cursor: default;
+    gap: var(--rail-gap);
+  }
+body[data-page="progreso"] .eoschool-progress__profile:hover {
+    border-color: var(--color-border);
+  }
+body[data-page="progreso"] .eoschool-progress__profile h2, body[data-page="progreso"] .eoschool-profile__reading h3, body[data-page="progreso"] .eoschool-profile__calendar, body[data-page="progreso"] .eoschool-profile__pace, body[data-page="progreso"] .eoschool-profile__numbers, body[data-page="progreso"] .eoschool-profile__reading p {
+    margin: 0;
+  }
+body[data-page="progreso"] .eoschool-profile__calendar, body[data-page="progreso"] .eoschool-profile__numbers, body[data-page="progreso"] .eoschool-profile__reading p {
+    font-size: var(--font-size-sm);
+    line-height: 1.45;
+  }
+body[data-page="progreso"] .eoschool-profile__pace {
+    font-size: var(--font-size-sm);
+    font-weight: 650;
+  }
+body[data-page="progreso"] .eoschool-profile__reading {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+body[data-page="progreso"] .eoschool-profile__reading h3 {
+    font-size: var(--font-size-sm);
+    font-weight: 650;
+  }
+body[data-page="progreso"] .eoschool-profile__subjects {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+body[data-page="progreso"] .eoschool-profile__subject {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--rail-gap);
+    font-size: var(--font-size-sm);
+  }
+body[data-page="progreso"] .eoschool-profile__trail {
+    color: var(--color-muted);
+    font-size: var(--font-size-xs);
+  }
+@media (min-width: 48rem) {
+body[data-page="progreso"] .eoschool-progress__layout {
+      flex-direction: row;
+      align-items: flex-start;
+    }
+body[data-page="progreso"] .eoschool-progress__profile {
+      order: 0;
+      flex: 0 0 22rem;
+      width: 22rem;
+      position: sticky;
+      top: var(--mobile-header-height);
+    }
+
+  
 }
 
-.eoschool-curriculum-modal {
+
+/* page trabajosemestral */
+body[data-page="trabajosemestral"] [data-proyecto-semestral] .product-dash__card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--rail-gap);
+    min-width: 0;
+  }
+
+
+/* page salidas */
+body[data-page="salidas"] .eoschool-salidas__row, body[data-page="salidas"] .eoschool-salidas__actions, body[data-page="salidas"] [data-salidas] .product-dash__card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--rail-gap);
+    min-width: 0;
+  }
+body[data-page="salidas"] .eoschool-salidas__row {
+    padding: var(--space-padding);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--border-radius);
+  }
+body[data-page="salidas"] .eoschool-salidas__images, body[data-page="salidas"] .eoschool-salidas__strip {
+    display: flex;
+    flex-direction: column;
+    gap: var(--rail-gap);
+    min-width: 0;
+  }
+body[data-page="salidas"] .eoschool-salidas__strip {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+body[data-page="salidas"] .eoschool-salidas__thumb {
+    display: flex;
+    flex-direction: column;
+    gap: var(--rail-gap);
+    width: 4rem;
+  }
+body[data-page="salidas"] .eoschool-salidas__thumb img {
+    width: 4rem;
+    height: 4rem;
+    object-fit: cover;
+    border-radius: var(--border-radius);
+  }
+body[data-page="salidas"] .eoschool-salidas__actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+
+/* page registrarestudiante */
+body[data-page="registrarestudiante"] .eoschool-register__photo {
+    display: flex;
+    flex-direction: column;
+    gap: var(--rail-gap);
+    grid-column: 1 / -1;
+  }
+body[data-page="registrarestudiante"] .eoschool-register__photo-label {
+    font-size: var(--font-size-sm);
+    color: var(--color-muted);
+  }
+body[data-page="registrarestudiante"] .eoschool-register__photo-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--rail-gap);
+  }
+body[data-page="registrarestudiante"] .eoschool-register__avatar {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 4.5rem;
+    height: 4.5rem;
+    padding: 0;
+    overflow: hidden;
+    color: var(--color-text);
+    background: var(--color-bg);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: 50%;
+    cursor: pointer;
+  }
+body[data-page="registrarestudiante"] .eoschool-register__avatar:hover, body[data-page="registrarestudiante"] .eoschool-register__avatar:focus-visible {
+    border-color: var(--color-accent);
+  }
+body[data-page="registrarestudiante"] .eoschool-register__photo-img {
+    width: 4.5rem;
+    height: 4.5rem;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+body[data-page="registrarestudiante"] .eoschool-register__photo-icon {
+    font-size: calc(var(--font-size-lg) * 1.6);
+    color: var(--color-muted);
+  }
+body[data-page="registrarestudiante"] .eoschool-register__photo-badge {
+    position: absolute;
+    right: 0.15rem;
+    bottom: 0.15rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    font-size: var(--font-size-sm);
+    color: var(--color-bg);
+    background: var(--color-text);
+    border-radius: 50%;
+  }
+body[data-page="registrarestudiante"] .eoschool-register__photo-pick {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--control-height);
+    padding: var(--control-padding-block) var(--control-padding-inline);
+    font-size: var(--font-size-sm);
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--border-radius);
+    cursor: pointer;
+  }
+body[data-page="registrarestudiante"] .eoschool-register__photo-pick input {
+    position: absolute;
+    width: 0;
+    height: 0;
+    opacity: 0;
+    overflow: hidden;
+  }
+
+
+/* page gestionarestudiantes */
+body[data-page="gestionarestudiantes"] /* Cards are built in JS — scoped selectors never match; use :global. */
+  .eoschool-students__card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-padding);
+    cursor: default;
+  }
+body[data-page="gestionarestudiantes"] .eoschool-students__profile {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-padding);
+    min-width: 0;
+  }
+body[data-page="gestionarestudiantes"] .eoschool-students__identity {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 0;
+  }
+body[data-page="gestionarestudiantes"] .eoschool-students__avatar {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 4.5rem;
+    height: 4.5rem;
+    padding: 0;
+    overflow: hidden;
+    color: var(--color-text);
+    background: var(--color-bg);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: 50%;
+    cursor: pointer;
+  }
+body[data-page="gestionarestudiantes"] .eoschool-students__avatar:hover, body[data-page="gestionarestudiantes"] .eoschool-students__avatar:focus-visible {
+    border-color: var(--color-accent);
+  }
+body[data-page="gestionarestudiantes"] .eoschool-students__photo {
+    width: 4.5rem;
+    height: 4.5rem;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+body[data-page="gestionarestudiantes"] .eoschool-students__photo--preview {
+    width: 3.5rem;
+    height: 3.5rem;
+  }
+body[data-page="gestionarestudiantes"] .eoschool-students__avatar .material-symbols-outlined, body[data-page="gestionarestudiantes"] .eoschool-students__photo-row .material-symbols-outlined {
+    width: auto;
+    height: auto;
+    background: transparent;
+  }
+body[data-page="gestionarestudiantes"] .eoschool-students__avatar-icon {
+    font-size: calc(var(--font-size-lg) * 1.6);
+    color: var(--color-muted);
+  }
+body[data-page="gestionarestudiantes"] .eoschool-students__avatar-badge {
+    position: absolute;
+    right: 0.15rem;
+    bottom: 0.15rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    font-size: var(--font-size-sm);
+    color: var(--color-bg);
+    background: var(--color-text);
+    border-radius: 50%;
+  }
+body[data-page="gestionarestudiantes"] .eoschool-students__photo-input {
+    position: absolute;
+    width: 0;
+    height: 0;
+    opacity: 0;
+    overflow: hidden;
+  }
+body[data-page="gestionarestudiantes"] .eoschool-students__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--rail-gap);
+  }
+body[data-page="gestionarestudiantes"] .eoschool-students__action.icon-btn {
+    color: var(--color-text);
+    background: transparent;
+    border: var(--border-width) solid var(--color-border);
+  }
+body[data-page="gestionarestudiantes"] .eoschool-students__action.icon-btn:hover, body[data-page="gestionarestudiantes"] .eoschool-students__action.icon-btn:focus-visible {
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+body[data-page="gestionarestudiantes"] .eoschool-students__action .material-symbols-outlined {
+    display: inline-flex;
+    width: auto;
+    height: auto;
+    font-size: var(--icon-size);
+    color: inherit;
+    background: transparent;
+  }
+body[data-page="gestionarestudiantes"] .eoschool-students__action--danger.icon-btn {
+    color: var(--color-err);
+    border-color: var(--color-err);
+  }
+body[data-page="gestionarestudiantes"] .eoschool-students__action--danger.icon-btn:hover, body[data-page="gestionarestudiantes"] .eoschool-students__action--danger.icon-btn:focus-visible {
+    color: var(--color-err);
+    border-color: var(--color-err);
+  }
+body[data-page="gestionarestudiantes"] .eoschool-students__edit {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--rail-gap);
+    max-width: 24rem;
+  }
+body[data-page="gestionarestudiantes"] .eoschool-students__edit label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-size: var(--font-size-sm);
+  }
+body[data-page="gestionarestudiantes"] .eoschool-students__edit input:not([type="file"]):not([type="checkbox"]), body[data-page="gestionarestudiantes"] .eoschool-students__edit .button {
+    min-height: var(--control-height);
+    padding: var(--control-padding-block) var(--control-padding-inline);
+    font-size: var(--font-size-md);
+    color: var(--color-text);
+    background: var(--color-bg);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--border-radius);
+  }
+body[data-page="gestionarestudiantes"] .eoschool-students__photo-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--rail-gap);
+  }
+body[data-page="gestionarestudiantes"] .eoschool-students__photo-label {
+    font-size: var(--font-size-sm);
+    color: var(--color-muted);
+  }
+body[data-page="gestionarestudiantes"] .eoschool-students__photo-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--rail-gap);
+  }
+body[data-page="gestionarestudiantes"] .eoschool-students__photo-pick {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--control-height);
+    padding: var(--control-padding-block) var(--control-padding-inline);
+    font-size: var(--font-size-sm);
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--border-radius);
+    cursor: pointer;
+  }
+body[data-page="gestionarestudiantes"] .eoschool-students__photo-pick input {
+    position: absolute;
+    width: 0;
+    height: 0;
+    opacity: 0;
+    overflow: hidden;
+  }
+body[data-page="gestionarestudiantes"] .eoschool-students__clear-photo {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--rail-gap);
+    font-size: var(--font-size-sm);
+    color: var(--color-muted);
+  }
+body[data-page="gestionarestudiantes"] .eoschool-students__edit-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--rail-gap);
+  }
+
+
+/* page gestionartutores */
+body[data-page="gestionartutores"] .eoschool-tutors__form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--rail-gap);
+    margin-top: var(--space-padding);
+  }
+body[data-page="gestionartutores"] .eoschool-tutors__check {
+    display: flex;
+    align-items: center;
+    gap: var(--rail-gap);
+    font-size: var(--font-size-sm);
+  }
+
+
+/* page actividades */
+body[data-page="actividades"] .arithpack-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--rail-gap);
+  }
+body[data-page="actividades"] .arithpack-form label {
+    display: flex;
+    flex-direction: column;
+    gap: var(--rail-gap);
+    font-size: var(--font-size-sm);
+  }
+body[data-page="actividades"] .arithpack-form input, body[data-page="actividades"] .arithpack-form textarea, body[data-page="actividades"] .arithpack-form button, body[data-page="actividades"] .arithpack-days button {
+    font: inherit;
+    font-size: var(--font-size-md);
+    color: var(--color-text);
+    background: var(--color-bg);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--border-radius);
+  }
+body[data-page="actividades"] .arithpack-form input, body[data-page="actividades"] .arithpack-form button, body[data-page="actividades"] .arithpack-days button {
+    min-height: var(--control-height);
+    padding: var(--control-padding-block) var(--control-padding-inline);
+  }
+body[data-page="actividades"] .arithpack-form textarea {
+    min-height: var(--textarea-min-height);
+    padding: var(--control-padding-block) var(--control-padding-inline);
+  }
+body[data-page="actividades"] .arithpack-days, body[data-page="actividades"] .arithpack-facts {
+    display: flex;
+    flex-direction: column;
+    gap: var(--rail-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+body[data-page="actividades"] .arithpack-days button {
+    text-align: start;
+  }
+body[data-page="actividades"] .arithpack-sub {
+    font-size: var(--font-size-md);
+    margin: var(--space-padding) 0 0;
+  }
+body[data-page="actividades"] .arithpack-photos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--rail-gap);
+  }
+body[data-page="actividades"] .arithpack-photos img {
+    width: 16rem;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--border-radius);
+  }
+
+
+/* homework task */
+body[data-page="actividades-editor"] main {
+  padding: 0;
+}
+
+.homework-task {
   position: fixed;
-  inset: 0;
-  z-index: var(--z-modal);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  padding-top: calc(var(--mobile-header-height) / 2);
-  padding-inline: var(--main-inline);
-  padding-bottom: var(--space-padding);
-  background: color-mix(in srgb, var(--color-bg) 35%, transparent);
-  backdrop-filter: blur(0.125rem);
-}
-
-.eoschool-curriculum-modal[hidden] {
-  display: none;
-}
-
-html:has(body.eoschool-curriculum-modal-open),
-body.eoschool-curriculum-modal-open {
-  overflow: hidden;
-}
-
-.eoschool-curriculum-modal__frame {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  width: min(100%, 36rem);
-  max-height: 100%;
-  min-height: 0;
-}
-
-.eoschool-curriculum-modal__day {
-  position: absolute;
-  top: 0;
+  z-index: 1;
+  top: var(--mobile-header-height);
+  right: 0;
+  bottom: 0;
   left: 0;
-  z-index: 2;
-  transform: translateY(-50%);
   display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: var(--button-size);
-  height: var(--button-size);
-  margin: 0;
-  padding-inline: var(--rail-gap);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--border-radius);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font-size: var(--font-size-md);
-  font-weight: 700;
-  line-height: 1;
-  white-space: nowrap;
-}
-
-.eoschool-curriculum-modal__close.icon-btn {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  z-index: 2;
-  transform: translate(-50%, -50%);
-  width: var(--button-size);
-  height: var(--button-size);
-  border: 0;
-  border-radius: 50%;
-  background: #dc2626;
-  color: #ffffff;
-}
-
-.eoschool-curriculum-modal__close.icon-btn:hover,
-.eoschool-curriculum-modal__close.icon-btn:focus-visible {
-  background: #b91c1c;
-  color: #ffffff;
-}
-
-.eoschool-curriculum-modal__close .material-symbols-outlined {
-  font-size: var(--icon-size);
-  width: var(--icon-size);
-  height: var(--icon-size);
-  color: #ffffff;
-}
-
-.eoschool-curriculum-photos {
-  position: fixed;
-  inset: 0;
-  z-index: var(--z-modal);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--space-padding);
-  background: color-mix(in srgb, var(--color-bg) 35%, transparent);
-}
-
-.eoschool-curriculum-photos[hidden] {
-  display: none;
-}
-
-.eoschool-curriculum-photos__dialog {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--rail-gap);
-  max-width: 40rem;
-  padding-top: calc((var(--button-size) / 2) + var(--space-padding));
-  padding-inline: var(--space-padding);
-  padding-bottom: var(--space-padding);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--border-radius);
-  background: var(--color-surface);
-}
-
-.eoschool-curriculum-photos__close.icon-btn {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  z-index: 2;
-  transform: translate(-50%, -50%);
-  width: var(--button-size);
-  height: var(--button-size);
-  border: 0;
-  border-radius: 50%;
-  background: #dc2626;
-  color: #ffffff;
-}
-
-.eoschool-curriculum-photos__close .material-symbols-outlined {
-  font-size: var(--icon-size);
-  width: var(--icon-size);
-  height: var(--icon-size);
-  color: #ffffff;
-  background: transparent;
-}
-
-.eoschool-curriculum-photos__full {
-  position: absolute;
-  top: var(--rail-gap);
-  inset-inline-end: var(--rail-gap);
-  z-index: 2;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--button-size);
-  height: var(--button-size);
-  padding: 0;
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--border-radius);
+  flex-direction: row;
   background: var(--color-bg);
   color: var(--color-text);
-  cursor: pointer;
 }
 
-.eoschool-curriculum-photos__full .material-symbols-outlined {
-  font-size: var(--icon-size);
-  width: var(--icon-size);
-  height: var(--icon-size);
-  color: var(--color-text);
-  background: transparent;
-}
-
-.eoschool-curriculum-photos__dialog:fullscreen {
-  box-sizing: border-box;
-  max-width: none;
-  border: 0;
-  border-radius: 0;
-  background: var(--color-bg);
-  align-items: flex-start;
-  justify-content: center;
-  overflow: auto;
-}
-
-.eoschool-curriculum-photos__dialog:fullscreen .eoschool-curriculum-photos__close.icon-btn {
-  position: fixed;
-  top: var(--rail-gap);
-  transform: translate(-50%, 0);
-}
-
-.eoschool-curriculum-photos__dialog:fullscreen .eoschool-curriculum-photos__full {
-  position: fixed;
-}
-
-.eoschool-curriculum-photos__dialog:fullscreen .eoschool-curriculum-photos__nav {
-  position: sticky;
-  top: var(--space-padding);
-  z-index: 2;
-}
-
-.eoschool-curriculum-photos__dialog:fullscreen .eoschool-curriculum-photos__img {
-  flex: 0 0 auto;
-  align-self: center;
+.homework-task__stage {
+  flex: 1;
   min-width: 0;
-  min-height: auto;
-  width: auto;
-  height: auto;
-  max-width: none;
-  max-height: none;
-  object-fit: contain;
-}
-
-.eoschool-curriculum-photos__nav {
-  display: inline-flex;
+  overflow: hidden;
+  display: flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
-  width: var(--button-size);
-  height: var(--button-size);
-  padding: 0;
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--border-radius);
+}
+
+.homework-task__fit {
+  transform-origin: center center;
+}
+
+.homework-task__sheet {
+  position: relative;
+  width: 66rem;
+  height: 51rem;
+  background: var(--color-surface);
+  touch-action: none;
+}
+
+.homework-task__bg,
+.homework-task__ink {
+  position: absolute;
+  inset: 0;
+  width: 66rem;
+  height: 51rem;
+}
+
+.homework-task__bg {
+  pointer-events: none;
+}
+
+.homework-task__ink {
+  touch-action: none;
+}
+
+.homework-task__rail {
+  flex: 0 0 calc(var(--button-size) * 1.25);
+  width: calc(var(--button-size) * 1.25);
+  display: flex;
+  flex-direction: column;
+  gap: var(--rail-gap);
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: var(--rail-gap) 0;
+  border-left: var(--border-width) solid var(--color-border);
   background: var(--color-bg);
+}
+
+.homework-task__rail button {
+  flex: 0 0 auto;
+  width: calc(var(--button-size) * 1.25);
+  height: calc(var(--button-size) * 0.7);
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: var(--color-text);
+  font-size: var(--font-size-xs);
   cursor: pointer;
 }
 
-.eoschool-curriculum-photos__nav:disabled {
+.homework-task__rail button[aria-pressed="true"] {
+  background: var(--color-text);
+  color: var(--color-bg);
+}
+
+.homework-task__rail button:disabled {
   opacity: 0.4;
   cursor: default;
 }
 
-.eoschool-curriculum-photos__nav .material-symbols-outlined {
-  font-size: var(--icon-size);
-  width: var(--icon-size);
-  height: var(--icon-size);
-  color: var(--color-text);
-  background: transparent;
-}
-
-.eoschool-curriculum-photos__img {
-  display: block;
-  width: auto;
-  height: auto;
-  max-width: 32rem;
-  max-height: 24rem;
-  object-fit: contain;
-  background: var(--color-bg);
-}
-
-.eoschool-curriculum-modal__dialog {
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  width: min(100%, 36rem);
-  max-height: 100%;
-  min-height: 0;
-  padding-top: calc((var(--button-size) / 2) + var(--rail-gap));
-  padding-inline: var(--space-padding);
-  padding-bottom: var(--space-padding);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--border-radius);
-  background: var(--color-surface);
-  overflow: hidden;
-  overscroll-behavior: contain;
-}
-
-.eoschool-curriculum-modal__rows {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-padding);
-  min-height: 0;
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-
-.eoschool-curriculum-modal__row {
-  display: flex;
-  flex-direction: column;
-  gap: var(--rail-gap);
-  flex-shrink: 0;
-  min-width: 0;
-  padding: var(--space-padding);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--border-radius);
-  background: var(--color-bg);
-}
-
-.eoschool-curriculum-modal__row--plain {
-  padding: 0;
-  border: 0;
-  background: transparent;
-}
-
-.eoschool-curriculum-modal__row--evidence,
-.eoschool-curriculum-modal__row--score {
-  align-items: center;
-}
-
-.eoschool-curriculum-modal__row-title {
-  margin: 0;
-  font-size: var(--font-size-md);
-  font-weight: 650;
-}
-
-.eoschool-curriculum-modal__copy {
-  margin: 0;
-  font-size: var(--font-size-sm);
-  line-height: 1.45;
-  overflow-wrap: anywhere;
-}
-
-.eoschool-curriculum-modal__list {
-  margin: 0;
-  padding-inline-start: 1rem;
-  font-size: var(--font-size-sm);
-  line-height: 1.45;
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  overflow-wrap: anywhere;
-}
-
-.eoschool-curriculum-modal__tabs {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: var(--rail-gap);
-  margin-top: var(--space-padding);
-}
-
-.eoschool-curriculum-modal__tab {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 var(--button-size);
-  width: var(--button-size);
-  height: var(--button-size);
-  padding: 0;
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--border-radius);
-  background: var(--color-surface);
-  color: var(--color-text);
-  cursor: pointer;
-}
-
-.eoschool-curriculum-modal__tab .material-symbols-outlined {
-  font-size: var(--icon-size);
-  width: var(--icon-size);
-  height: var(--icon-size);
-}
-
-.eoschool-curriculum-modal__tab--active {
-  border-color: var(--color-accent);
-  color: var(--color-accent);
-}
-
-.eoschool-curriculum-modal__tab--no-class:not(.eoschool-curriculum-modal__tab--active) {
-  opacity: 0.75;
-}
-
-.eoschool-curriculum-activity {
-  --activity-thumb: 9.375rem;
-}
-
-@media (max-width: 47.999rem) {
-  .eoschool-curriculum-activity {
-    --activity-thumb: 3.125rem;
-  }
-}
-
-.eoschool-curriculum-activity__score {
-  margin: 0;
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: center;
-  align-self: center;
-  gap: var(--rail-gap);
-  font-size: var(--font-size-md);
-}
-
-.eoschool-curriculum-activity input[type="number"] {
-  flex: 0 0 auto;
-  width: calc(var(--button-size) * 3);
-  height: var(--control-height);
-  min-height: var(--control-height);
-  max-height: var(--control-height);
-  padding: var(--control-padding-block) var(--control-padding-inline);
-  font-size: var(--font-size-md);
-  line-height: 1;
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--border-radius);
-  background: var(--color-surface);
-  color: var(--color-text);
-}
-
-.eoschool-curriculum-activity__grade,
-.eoschool-curriculum-activity__why-open {
-  flex-shrink: 0;
-  height: var(--control-height);
-  padding: var(--control-padding-block) var(--control-padding-inline);
-  font-size: var(--font-size-md);
-  font-family: inherit;
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--border-radius);
-  background: var(--color-button-bg);
-  color: var(--color-button-fg);
-  cursor: pointer;
-}
-
-.eoschool-curriculum-modal__panel-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--rail-gap);
-  flex-wrap: wrap;
-}
-
-.eoschool-curriculum-modal__panel-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: var(--rail-gap);
-}
-
-.eoschool-curriculum-modal__download {
-  height: var(--control-height);
-  padding: var(--control-padding-block) var(--control-padding-inline);
-  font-size: var(--font-size-md);
-  font-family: inherit;
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--border-radius);
-  background: var(--color-button-bg);
-  color: var(--color-button-fg);
-  cursor: pointer;
-}
-
-.eoschool-curriculum-modal__print-frame {
+.homework-task__modal {
   position: fixed;
-  width: 0;
-  height: 0;
-  border: 0;
-  opacity: 0;
-}
-
-.eoschool-curriculum-modal__download:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.eoschool-curriculum-modal__section-content {
-  overflow: visible;
-  font-size: var(--font-size-sm);
-  min-height: 0;
-  flex: 0 0 auto;
-}
-
-.mppe-day-sheet {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-padding);
-  min-width: 0;
-}
-
-.mppe-day-sheet__area {
-  margin: 0;
-  font-size: var(--font-size-md);
-  font-weight: 700;
-  line-height: 1.2;
-}
-
-.mppe-day-sheet__block {
-  display: flex;
-  flex-direction: column;
-  gap: var(--rail-gap);
-  min-width: 0;
-}
-
-.mppe-day-sheet__label {
-  margin: 0;
-  font-size: var(--font-size-sm);
-  font-weight: 700;
-  line-height: 1.2;
-}
-
-.mppe-day-sheet__text {
-  margin: 0;
-  font-size: var(--font-size-sm);
-  font-weight: 400;
-  line-height: 1.45;
-  overflow-wrap: anywhere;
-}
-
-.mppe-day-sheet__list {
-  margin: 0;
-  padding-inline-start: 1rem;
-  font-size: var(--font-size-sm);
-  font-weight: 400;
-  line-height: 1.45;
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  list-style: disc;
-  overflow-wrap: anywhere;
-}
-
-.eoschool-curriculum-modal__pdf-empty {
-  margin: 0;
-  font-size: var(--font-size-sm);
-  color: var(--color-muted);
-}
-
-.eoschool-curriculum-modal__pdf-loading {
-  display: flex;
-  align-items: center;
-  gap: var(--rail-gap);
-  margin: 0;
-  font-size: var(--font-size-sm);
-  color: var(--color-muted);
-}
-
-.eoschool-curriculum-modal__pdf-spinner {
-  width: var(--icon-size);
-  height: var(--icon-size);
-  border: var(--border-width) solid var(--color-border);
-  border-block-start-color: var(--color-accent);
-  border-radius: 50%;
-  animation: eoschool-curriculum-pdf-spin 0.9s linear infinite;
-  flex-shrink: 0;
-}
-
-@keyframes eoschool-curriculum-pdf-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.eoschool-curriculum-modal__pdf {
-  position: absolute;
-  width: 0.0625rem;
-  height: 0.0625rem;
-  padding: 0;
-  margin: -0.0625rem;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  border: 0;
-}
-
-.eoschool-curriculum-materials {
-  display: flex;
-  flex-direction: column;
-  gap: var(--rail-gap);
-  margin-block-start: var(--space-padding);
-  padding-block-start: var(--space-padding);
-  border-block-start: var(--border-width) solid var(--color-border);
-}
-
-.eoschool-curriculum-materials__body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-padding);
-}
-
-.eoschool-curriculum-materials__status {
-  margin: 0;
-  font-size: var(--font-size-sm);
-  color: var(--color-muted);
-}
-
-.eoschool-curriculum-materials__group {
-  display: flex;
-  flex-direction: column;
-  gap: var(--rail-gap);
-}
-
-.eoschool-curriculum-materials__group-title {
-  margin: 0;
-  font-size: var(--font-size-sm);
-  font-weight: 650;
-}
-
-.eoschool-curriculum-materials__list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--rail-gap);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.eoschool-curriculum-materials__item {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: var(--rail-gap);
-  padding: var(--rail-gap);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--border-radius);
-  background: var(--color-bg);
-}
-
-.eoschool-curriculum-materials__thumb {
-  width: calc(var(--button-size) * 2);
-  height: calc(var(--button-size) * 2);
-  object-fit: cover;
-  border-radius: var(--border-radius);
-  flex-shrink: 0;
-}
-
-.eoschool-curriculum-materials__meta {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  flex: 1;
-  min-width: 0;
-}
-
-.eoschool-curriculum-materials__name {
-  margin: 0;
-  font-size: var(--font-size-sm);
-  font-weight: 650;
-}
-
-.eoschool-curriculum-materials__desc {
-  margin: 0;
-  font-size: var(--font-size-sm);
-  color: var(--color-muted);
-  overflow-wrap: anywhere;
-}
-
-.eoschool-curriculum-materials__link {
-  font-size: var(--font-size-sm);
-  color: var(--color-link);
-  overflow-wrap: anywhere;
-}
-
-.eoschool-curriculum-materials__kind {
-  font-size: var(--font-size-xs);
-  color: var(--color-muted);
-}
-
-.eoschool-curriculum-materials__empty {
-  font-size: var(--font-size-sm);
-  color: var(--color-muted);
-}
-
-.eoschool-curriculum-materials__item-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--rail-gap);
-  flex-shrink: 0;
-}
-
-.eoschool-curriculum-materials__edit,
-.eoschool-curriculum-materials__delete,
-.eoschool-curriculum-materials__save,
-.eoschool-curriculum-materials__cancel {
-  height: var(--control-height);
-  padding: var(--control-padding-block) var(--control-padding-inline);
-  font-size: var(--font-size-sm);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--border-radius);
-  background: transparent;
-  color: var(--color-text);
-  cursor: pointer;
-}
-
-.eoschool-curriculum-materials__edit-form {
-  display: flex;
-  flex-direction: column;
-  gap: var(--rail-gap);
-  flex: 1 1 100%;
-  min-width: 0;
-}
-
-.eoschool-curriculum-materials__edit-form[hidden] {
-  display: none;
-}
-
-.eoschool-curriculum-materials__title,
-.eoschool-curriculum-materials__description {
-  width: auto;
-  min-width: 0;
-  padding: var(--control-padding-block) var(--control-padding-inline);
-  font-size: var(--font-size-md);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--border-radius);
-  background: var(--color-bg);
-  color: var(--color-text);
-}
-
-.eoschool-curriculum-materials__title {
-  height: var(--control-height);
-}
-
-.eoschool-curriculum-materials__description {
-  min-height: var(--textarea-min-height);
-  resize: vertical;
-}
-
-.eoschool-curriculum-materials__actions {
-  display: flex;
-  flex-direction: column;
-  gap: var(--rail-gap);
-}
-
-.eoschool-curriculum-materials__file-label {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  font-size: var(--font-size-sm);
-}
-
-.eoschool-curriculum-materials__file {
-  font-size: var(--font-size-sm);
-}
-
-.eoschool-curriculum-materials__url-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--rail-gap);
-  align-items: center;
-}
-
-.eoschool-curriculum-materials__url {
-  flex: 1;
-  min-width: 0;
-  height: var(--control-height);
-  padding: var(--control-padding-block) var(--control-padding-inline);
-  font-size: var(--font-size-md);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--border-radius);
-  background: var(--color-bg);
-  color: var(--color-text);
-}
-
-.eoschool-curriculum-materials__url-add {
-  height: var(--control-height);
-  padding: var(--control-padding-block) var(--control-padding-inline);
-  font-size: var(--font-size-sm);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--border-radius);
-  background: var(--color-button-bg);
-  color: var(--color-button-fg);
-  cursor: pointer;
-}
-
-.eoschool-curriculum-materials__extract {
-  flex-shrink: 0;
-}
-
-.eoschool-curriculum-materials__extract[data-extract-ready="true"] {
-  color: var(--color-ok);
-}
-
-.eoschool-curriculum-materials__extract[data-extract-failed="true"] {
-  color: var(--color-err);
-}
-
-.eoschool-material-extract-modal {
-  position: fixed;
-  inset: 0;
   z-index: var(--z-modal);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--space-padding);
-  background: color-mix(in srgb, var(--color-bg) 55%, transparent);
-}
-
-.eoschool-material-extract-modal[hidden] {
-  display: none;
-}
-
-.eoschool-material-extract-modal__dialog {
-  display: flex;
-  flex-direction: column;
-  gap: var(--rail-gap);
-  width: min(var(--modal-width, 28rem), calc(100% - 2rem));
-  max-height: calc(100% - 2rem);
-  padding: var(--space-padding);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--border-radius);
-  background: var(--color-surface);
-  color: var(--color-text);
-}
-
-.eoschool-material-extract-modal__top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--rail-gap);
-}
-
-.eoschool-material-extract-modal__title {
-  margin: 0;
-  font-size: var(--font-size-md);
-  font-weight: 650;
-}
-
-.eoschool-material-extract-modal__close {
-  border-radius: 50%;
-}
-
-.eoschool-material-extract-modal__body {
-  overflow-y: auto;
-  overflow-x: hidden;
-  display: flex;
-  flex-direction: column;
-  gap: var(--rail-gap);
-  min-height: 0;
-}
-
-.eoschool-material-extract-modal__text,
-.eoschool-material-extract-modal__json {
-  margin: 0;
-  padding: var(--rail-gap);
-  font-size: var(--font-size-sm);
-  font-family: var(--font-family);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--border-radius);
-  background: var(--color-bg);
-}
-
-.eoschool-material-extract-modal__json[hidden] {
-  display: none;
-}
-
-.eoschool-material-extract-modal__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--rail-gap);
-}
-
-.eoschool-material-extract-modal__toggle-json,
-.eoschool-material-extract-modal__reextract {
-  height: var(--control-height);
-  padding: var(--control-padding-block) var(--control-padding-inline);
-  font-size: var(--font-size-sm);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--border-radius);
-  background: transparent;
-  color: var(--color-text);
-  cursor: pointer;
-}
-
-
-.eoschool-curriculum-treat {
-  position: fixed;
   inset: 0;
-  z-index: calc(var(--z-modal) + 1);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: var(--space-padding);
-  background: color-mix(in srgb, var(--color-bg) 45%, transparent);
-  backdrop-filter: blur(0.125rem);
-}
-
-.eoschool-curriculum-treat[hidden] {
-  display: none;
-}
-
-html:has(body.eoschool-curriculum-treat-open),
-body.eoschool-curriculum-treat-open {
-  overflow: hidden;
-}
-
-.eoschool-curriculum-treat__confetti {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 0;
-}
-
-.eoschool-curriculum-treat__dialog {
-  position: relative;
-  z-index: 1;
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-padding);
-  width: min(100%, calc(var(--content-basis, 30rem) * 0.9));
-  max-height: calc(100% - 2rem);
-  padding: var(--space-padding);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--border-radius);
-  background: var(--color-surface);
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-
-.eoschool-curriculum-treat__toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--rail-gap);
-}
-
-.eoschool-curriculum-treat__title {
-  margin: 0;
-  font-size: var(--font-size-lg);
-  font-weight: 700;
-  color: var(--color-text);
-}
-
-.eoschool-curriculum-treat__close {
-  flex-shrink: 0;
-}
-
-.eoschool-curriculum-treat__kind {
-  margin: 0;
-  font-size: var(--font-size-sm);
-  font-weight: 650;
-  color: var(--color-accent);
-  letter-spacing: 0.04rem;
-  text-transform: uppercase;
-}
-
-.eoschool-curriculum-treat__setup {
-  margin: 0;
-  font-size: var(--font-size-md);
-  line-height: 1.45;
-  color: var(--color-text);
-}
-
-.eoschool-curriculum-treat__setup[hidden] {
-  display: none;
-}
-
-.eoschool-curriculum-treat__punchline {
-  margin: 0;
-  padding: var(--rail-gap);
-  font-size: var(--font-size-md);
-  font-weight: 650;
-  line-height: 1.4;
-  color: var(--color-text);
-  background: color-mix(in srgb, var(--color-accent) 12%, var(--color-surface));
-  border-radius: var(--border-radius);
-}
-
-.eoschool-curriculum-treat__punchline[hidden] {
-  display: none;
-}
-
-.eoschool-curriculum-treat__reveal,
-.eoschool-curriculum-treat__ok {
-  align-self: flex-start;
-  height: var(--control-height);
-  padding: var(--control-padding-block) var(--control-padding-inline);
-  font-size: var(--font-size-md);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--border-radius);
-  background: var(--color-button-bg);
-  color: var(--color-button-fg);
-  cursor: pointer;
-}
-
-.eoschool-curriculum-treat__reveal[hidden] {
-  display: none;
-}
-
-.eoschool-curriculum-treat__ok {
-  margin-top: var(--rail-gap);
-}
-
-.eoschool-curriculum-activity__file {
-  position: relative;
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  align-self: center;
-  gap: var(--rail-gap);
-  height: var(--control-height);
-  min-height: var(--control-height);
-  padding: var(--control-padding-block) var(--control-padding-inline);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--border-radius);
-  background: var(--color-button-bg);
-  color: var(--color-button-fg);
-  font-size: var(--font-size-md);
-  font-family: inherit;
-  cursor: pointer;
-}
-
-.eoschool-curriculum-activity__file:has(.eoschool-curriculum-activity__progress:not([hidden])) {
-  height: auto;
-}
-
-@media (max-width: 47.999rem) {
-  .eoschool-curriculum-activity__file {
-    align-self: stretch;
-  }
-}
-
-.eoschool-curriculum-activity__score {
-  margin: 0;
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: center;
-  gap: var(--rail-gap);
-}
-
-.eoschool-curriculum-activity__score input[type="number"],
-.eoschool-curriculum-activity__grade {
-  box-sizing: border-box;
-  height: var(--control-height);
-  min-height: var(--control-height);
-  max-height: var(--control-height);
-  padding: var(--control-padding-block) var(--control-padding-inline);
-  font-size: var(--font-size-md);
-  font-family: inherit;
-  line-height: 1;
-}
-
-.eoschool-curriculum-activity__score input[type="number"] {
-  flex: 0 0 auto;
-  width: calc(var(--button-size) * 3);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--border-radius);
-  background: var(--color-surface);
-  color: var(--color-text);
-}
-
-.eoschool-curriculum-activity__grade {
-  flex-shrink: 0;
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--border-radius);
-  background: var(--color-button-bg);
-  color: var(--color-button-fg);
-  cursor: pointer;
-}
-
-.eoschool-curriculum-activity__file .material-symbols-outlined {
-  font-size: var(--icon-size);
-  width: var(--icon-size);
-  height: var(--icon-size);
-}
-
-.eoschool-curriculum-activity__file-input {
-  position: absolute;
-  width: 0.0625rem;
-  height: 0.0625rem;
-  padding: 0;
-  margin: -0.0625rem;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  border: 0;
-}
-
-.eoschool-curriculum-activity__progress {
-  display: block;
-  flex-basis: 100%;
-  height: 0.5rem;
-  margin: 0;
-  accent-color: var(--color-accent);
-}
-
-.eoschool-curriculum-activity__progress[hidden] {
-  display: none;
-}
-
-.eoschool-curriculum-activity__progress-label {
-  margin: 0;
-  flex-basis: 100%;
-  font-size: var(--font-size-xs);
-  color: inherit;
-}
-
-.eoschool-curriculum-activity__progress-label[hidden] {
-  display: none;
-}
-
-.eoschool-curriculum-activity__photos {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--rail-gap);
-}
-
-.eoschool-curriculum__subject-photo {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: var(--font-size-xs);
-  height: var(--font-size-xs);
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--color-muted);
-  cursor: pointer;
-}
-
-.eoschool-curriculum__day-card .eoschool-curriculum__subject-photo .material-symbols-outlined {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--font-size-xs);
-  height: var(--font-size-xs);
-  font-size: var(--font-size-xs);
-  line-height: 1;
-  color: var(--color-muted);
-  background: transparent;
-  border-radius: 0;
-}
-
-.eoschool-curriculum__photo-tip {
-  position: fixed;
-  z-index: calc(var(--z-modal) + 1);
-  margin: 0;
-  padding: var(--rail-gap);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--border-radius);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font-size: var(--font-size-xs);
-  font-family: inherit;
-  line-height: 1.2;
-  white-space: nowrap;
-  pointer-events: none;
-}
-
-.eoschool-curriculum__photo-tip[hidden] {
-  display: none;
-}
-
-.eoschool-curriculum-activity__thumb {
-  position: relative;
-  width: var(--activity-thumb, 3.125rem);
-  height: var(--activity-thumb, 3.125rem);
-  flex: 0 0 var(--activity-thumb, 3.125rem);
-}
-
-.eoschool-curriculum-activity__preview {
-  width: var(--activity-thumb, 3.125rem);
-  height: var(--activity-thumb, 3.125rem);
-  max-width: var(--activity-thumb, 3.125rem);
-  max-height: var(--activity-thumb, 3.125rem);
-  object-fit: cover;
-  display: block;
-  border-radius: var(--border-radius);
-}
-
-.eoschool-curriculum-activity__remove {
-  position: absolute;
-  top: 0;
-  right: 0;
-  z-index: 1;
-  width: 1.25rem;
-  height: 1.25rem;
-  padding: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 0;
-  border-radius: 50%;
-  background: var(--color-bg);
-  color: var(--color-text);
-  cursor: pointer;
-}
-
-.eoschool-curriculum-activity__remove .material-symbols-outlined {
-  font-size: 1rem;
-  width: 1rem;
-  height: 1rem;
-  line-height: 1;
-}
-
-.eoschool-curriculum-activity__score {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  align-self: center;
-  gap: var(--rail-gap);
-  margin: 0;
-  font-size: var(--font-size-md);
-}
-
-.eoschool-curriculum-activity__key {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--space-padding);
   background: color-mix(in srgb, var(--color-bg) 72%, transparent);
 }
 
-.eoschool-curriculum-activity__key-box,
-.eoschool-curriculum-activity__key-label,
-.eoschool-curriculum-activity__key-actions {
-  display: flex;
-  gap: 0.5rem;
-}
-
-.eoschool-curriculum-activity__key-box,
-.eoschool-curriculum-activity__key-label {
-  flex-direction: column;
-}
-
-.eoschool-curriculum-activity__key-box {
-  width: 16rem;
-  max-width: 100%;
-  padding: var(--space-padding);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--border-radius);
-  background: var(--color-bg);
-}
-
-.eoschool-curriculum-activity__key-label {
-  margin: 0;
-  font-size: var(--font-size-sm);
-}
-
-.eoschool-curriculum-activity__key-input {
-  height: var(--control-height);
-  padding: var(--control-padding-block) var(--control-padding-inline);
-  font-size: var(--font-size-md);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--border-radius);
-  background: var(--color-bg);
-  color: var(--color-text);
-}
-
-.eoschool-curriculum-activity__key-actions {
-  flex-direction: row;
-  flex-wrap: wrap;
-}
-
-.eoschool-curriculum-activity__why-open {
-  height: var(--control-height);
-  padding: var(--control-padding-block) var(--control-padding-inline);
-  font-size: var(--font-size-md);
-  font-family: inherit;
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--border-radius);
-  background: var(--color-button-bg);
-  color: var(--color-button-fg);
-  cursor: pointer;
-}
-
-.eoschool-curriculum-activity__reason {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--space-padding);
-  background: color-mix(in srgb, var(--color-bg) 72%, transparent);
-}
-
-.eoschool-curriculum-activity__reason-box {
+.homework-task__dialog {
   display: flex;
   flex-direction: column;
   gap: var(--rail-gap);
-  width: min(36rem, 100%);
+  width: var(--modal-width);
   max-height: calc(100% - 2rem);
-  min-height: 0;
-  padding: var(--space-padding);
-  overflow: hidden;
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--border-radius);
-  background: var(--color-bg);
-  color: var(--color-text);
-}
-
-.eoschool-curriculum-activity__reason-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--rail-gap);
-}
-
-.eoschool-curriculum-activity__reason-actions {
-  display: flex;
-  align-items: center;
-  gap: var(--rail-gap);
-}
-
-.eoschool-curriculum-activity__reason--viewport {
-  position: fixed;
-  z-index: calc(var(--z-modal) + 1);
-}
-
-.eoschool-curriculum-activity__reason-title {
-  margin: 0;
-  font-size: var(--font-size-md);
-  font-weight: 650;
-}
-
-.eoschool-curriculum-activity__reason-close {
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-
-.eoschool-curriculum-activity__reason-body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--rail-gap);
-  margin: 0;
-  min-height: 0;
-  overflow-x: hidden;
-  overflow-y: auto;
-  font-size: var(--font-size-sm);
-  line-height: 1.45;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.eoschool-curriculum-activity__reason-body p {
-  margin: 0;
-}
-
-.eoschool-curriculum-activity__cells {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--rail-gap);
-}
-
-.eoschool-curriculum-activity__cell,
-.eoschool-curriculum-activity__answer {
-  display: flex;
-  flex-direction: column;
-  gap: var(--rail-gap);
+  overflow: auto;
   padding: var(--space-padding);
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--border-radius);
   background: var(--color-surface);
 }
 
-.eoschool-curriculum-activity__answer {
-  flex-direction: row;
-  align-items: flex-start;
-}
-
-.eoschool-curriculum-activity__answer-copy {
+.homework-task__choices {
   display: flex;
   flex-direction: column;
-  flex: 1;
   gap: var(--rail-gap);
-  min-width: 0;
 }
 
-.eoschool-curriculum-activity__mark {
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: center;
-  width: var(--icon-size);
-  height: var(--icon-size);
-  color: var(--color-text);
-}
-
-.eoschool-curriculum-activity__mark .material-symbols-outlined {
-  width: var(--icon-size);
-  height: var(--icon-size);
-  font-size: var(--icon-size);
-  line-height: 1;
-}
-
-.eoschool-curriculum-activity__mark[data-curriculum-score-mark="ok"] {
-  color: var(--color-ok);
-}
-
-.eoschool-curriculum-activity__mark[data-curriculum-score-mark="bad"] {
-  color: var(--color-err);
-}
-
-.eoschool-curriculum-activity__answer[data-curriculum-score-mark="ok"] {
-  border-color: var(--color-ok);
-}
-
-.eoschool-curriculum-activity__answer[data-curriculum-score-mark="bad"] {
-  border-color: var(--color-err);
-}
-
-.eoschool-curriculum-activity__cell-factors {
+.homework-task__choices button,
+.homework-task__dialog > button {
+  height: var(--control-height);
+  padding: var(--control-padding-block) var(--control-padding-inline);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--border-radius);
+  background: var(--color-button-bg);
+  color: var(--color-button-fg);
   font-size: var(--font-size-md);
+  text-align: left;
+  cursor: pointer;
 }
 
-.eoschool-curriculum-activity__cell--miss {
-  border-color: var(--color-err);
+.homework-task__status {
+  margin: 0;
+  padding: var(--space-padding);
+  font-size: var(--font-size-sm);
 }
 
-@media (max-width: 47.999rem) {
-  .mppe-day-sheet {
-    gap: var(--rail-gap);
-  }
-
-  .mppe-day-sheet__block {
-    gap: 0.25rem;
-  }
-
-  .mppe-day-sheet__area,
-  .mppe-day-sheet__label,
-  .mppe-day-sheet__text,
-  .mppe-day-sheet__list {
-    line-height: 1.3;
+@media print {
+  .homework-task__rail,
+  .homework-task__modal {
+    display: none;
   }
 }

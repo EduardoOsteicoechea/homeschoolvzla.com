@@ -1,0 +1,32 @@
+{
+  "format": "mppe-curriculum-day",
+  "version": 3,
+  "planDay": 91,
+  "week": 19,
+  "grade": "3er grado",
+  "title": "Día 91 · Feriado — Lunes de Carnaval",
+  "dayKind": "holiday",
+  "calendarDate": "2027-02-08",
+  "holidayName": "Lunes de Carnaval",
+  "holidayDate": "2027-02-08",
+  "scheduledSections": [
+    "bib"
+  ],
+  "sections": [
+    {
+      "id": "bib",
+      "label": "Biblia · Feriado",
+      "objective": "Feriado nacional — Lunes de Carnaval",
+      "learning": "Lectura bíblica del día (feriado). Gén–Ester: Josué 10, 11 · Job–Mal: Proverbios 31; Eclesiastés 1 · NT: Romanos 1",
+      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "mode": "holiday",
+      "activityKind": "bible",
+      "minutesEstimate": 10,
+      "topicShort": "el tema del día",
+      "activities": [
+        "Lee en silencio y marca un versículo clave (8–12 versículos si es largo).",
+        "Responde: ¿qué pasó? — 2 frases."
+      ]
+    }
+  ]
+}

@@ -55,7 +55,7 @@ func (a *App) ensureAdmin(ctx context.Context) error {
 		return err
 	}
 	_, err = a.users().InsertOne(ctx, userDoc{
-		ID:           randomID(),
+		ID:           randomID(16),
 		Email:        email,
 		PasswordHash: hashPassword(password),
 		Role:         "admin",
@@ -88,8 +88,8 @@ func checkPassword(password, stored string) bool {
 	return subtle.ConstantTimeCompare(got, want) == 1
 }
 
-func randomID() string {
-	buf := make([]byte, 16)
+func randomID(n int) string {
+	buf := make([]byte, n)
 	_, _ = rand.Read(buf)
 	return hex.EncodeToString(buf)
 }
@@ -120,12 +120,16 @@ func (a *App) csrfHandler(w http.ResponseWriter, r *http.Request) {
 	if c, err := r.Cookie(cookieCSRF); err == nil {
 		id = c.Value
 	}
-	if id == "" || a.csrf[id] == "" {
-		id = randomID()
-		a.csrf[id] = randomID()
+	a.csrfMu.Lock()
+	token := a.csrf[id]
+	if id == "" || token == "" {
+		id = randomID(16)
+		token = randomID(16)
+		a.csrf[id] = token
 		a.setCookie(w, cookieCSRF, id, 12*time.Hour)
 	}
-	writeJSON(w, r, http.StatusOK, map[string]string{"csrf": a.csrf[id]})
+	a.csrfMu.Unlock()
+	writeJSON(w, http.StatusOK, map[string]string{"csrf": token})
 }
 
 func (a *App) csrfOK(r *http.Request) bool {
@@ -133,17 +137,19 @@ func (a *App) csrfOK(r *http.Request) bool {
 	if err != nil {
 		return false
 	}
+	a.csrfMu.Lock()
 	want := a.csrf[c.Value]
+	a.csrfMu.Unlock()
 	got := r.Header.Get("X-CSRF-Token")
 	return want != "" && subtle.ConstantTimeCompare([]byte(want), []byte(got)) == 1
 }
 
 func (a *App) issue(w http.ResponseWriter, ctx context.Context, user userDoc, family string) error {
 	if family == "" {
-		family = randomID()
+		family = randomID(16)
 	}
-	refresh := randomID() + randomID()
-	sid := randomID()
+	refresh := randomID(16) + randomID(16)
+	sid := randomID(16)
 	_, err := a.sessions().InsertOne(ctx, sessionDoc{
 		ID:        sid,
 		UserID:    user.ID,
@@ -196,7 +202,7 @@ func (a *App) currentUser(r *http.Request) (userDoc, bool) {
 
 func (a *App) login(w http.ResponseWriter, r *http.Request) {
 	if !a.csrfOK(r) {
-		writeErr(w, r, http.StatusForbidden, "forbidden", "Refresh the page and try again.")
+		writeErr(w, r, http.StatusForbidden, "forbidden", "Recarga la página e intenta de nuevo.")
 		return
 	}
 	var body struct {
@@ -204,25 +210,25 @@ func (a *App) login(w http.ResponseWriter, r *http.Request) {
 		Password string `json:"password"`
 	}
 	if readJSON(r, &body) != nil {
-		writeErr(w, r, http.StatusBadRequest, "invalid_request", "Check the form and try again.")
+		writeErr(w, r, http.StatusBadRequest, "invalid_request", "Revisa el formulario e intenta de nuevo.")
 		return
 	}
 	var user userDoc
 	err := a.users().FindOne(r.Context(), bson.M{"email": strings.ToLower(strings.TrimSpace(body.Email))}).Decode(&user)
 	if err != nil || !checkPassword(body.Password, user.PasswordHash) {
-		writeErr(w, r, http.StatusUnauthorized, "invalid_credentials", "Check the form and try again.")
+		writeErr(w, r, http.StatusUnauthorized, "invalid_credentials", "Revisa el formulario e intenta de nuevo.")
 		return
 	}
 	if err = a.issue(w, r.Context(), user, ""); err != nil {
-		writeErr(w, r, http.StatusInternalServerError, "internal_error", "The service is unavailable.")
+		writeErr(w, r, http.StatusInternalServerError, "internal_error", "El servicio no está disponible.")
 		return
 	}
-	writeJSON(w, r, http.StatusOK, map[string]string{"email": user.Email, "role": user.Role})
+	writeJSON(w, http.StatusOK, map[string]string{"email": user.Email, "role": user.Role})
 }
 
 func (a *App) logout(w http.ResponseWriter, r *http.Request) {
 	if !a.csrfOK(r) {
-		writeErr(w, r, http.StatusForbidden, "forbidden", "Refresh the page and try again.")
+		writeErr(w, r, http.StatusForbidden, "forbidden", "Recarga la página e intenta de nuevo.")
 		return
 	}
 	if c, err := r.Cookie(cookieRefresh); err == nil {
@@ -230,61 +236,61 @@ func (a *App) logout(w http.ResponseWriter, r *http.Request) {
 	}
 	a.clearCookie(w, cookieAccess)
 	a.clearCookie(w, cookieRefresh)
-	writeJSON(w, r, http.StatusOK, map[string]bool{"ok": true})
+	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
 }
 
 func (a *App) refresh(w http.ResponseWriter, r *http.Request) {
 	if !a.csrfOK(r) {
-		writeErr(w, r, http.StatusForbidden, "forbidden", "Refresh the page and try again.")
+		writeErr(w, r, http.StatusForbidden, "forbidden", "Recarga la página e intenta de nuevo.")
 		return
 	}
 	c, err := r.Cookie(cookieRefresh)
 	if err != nil {
-		writeErr(w, r, http.StatusUnauthorized, "unauthorized", "Sign in again.")
+		writeErr(w, r, http.StatusUnauthorized, "unauthorized", "Inicia sesión de nuevo.")
 		return
 	}
 	var session sessionDoc
 	err = a.sessions().FindOne(r.Context(), bson.M{"tokenHash": tokenHash(c.Value)}).Decode(&session)
 	if err != nil || session.Revoked || session.Expires.Before(time.Now()) {
-		writeErr(w, r, http.StatusUnauthorized, "unauthorized", "Sign in again.")
+		writeErr(w, r, http.StatusUnauthorized, "unauthorized", "Inicia sesión de nuevo.")
 		return
 	}
 	if session.ReplacedBy != "" {
 		_, _ = a.sessions().UpdateMany(r.Context(), bson.M{"familyId": session.FamilyID}, bson.M{"$set": bson.M{"revoked": true}})
-		writeErr(w, r, http.StatusUnauthorized, "unauthorized", "Sign in again.")
+		writeErr(w, r, http.StatusUnauthorized, "unauthorized", "Inicia sesión de nuevo.")
 		return
 	}
 	var user userDoc
 	if a.users().FindOne(r.Context(), bson.M{"_id": session.UserID}).Decode(&user) != nil {
-		writeErr(w, r, http.StatusUnauthorized, "unauthorized", "Sign in again.")
+		writeErr(w, r, http.StatusUnauthorized, "unauthorized", "Inicia sesión de nuevo.")
 		return
 	}
-	next := randomID()
+	next := randomID(16)
 	_, _ = a.sessions().UpdateOne(r.Context(), bson.M{"_id": session.ID}, bson.M{"$set": bson.M{"replacedBy": next}})
 	if err = a.issue(w, r.Context(), user, session.FamilyID); err != nil {
-		writeErr(w, r, http.StatusInternalServerError, "internal_error", "The service is unavailable.")
+		writeErr(w, r, http.StatusInternalServerError, "internal_error", "El servicio no está disponible.")
 		return
 	}
-	writeJSON(w, r, http.StatusOK, map[string]bool{"ok": true})
+	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
 }
 
 func (a *App) me(w http.ResponseWriter, r *http.Request) {
 	user, ok := a.currentUser(r)
 	if !ok {
-		writeErr(w, r, http.StatusUnauthorized, "unauthorized", "Sign in again.")
+		writeErr(w, r, http.StatusUnauthorized, "unauthorized", "Inicia sesión de nuevo.")
 		return
 	}
-	writeJSON(w, r, http.StatusOK, map[string]string{"id": user.ID, "email": user.Email, "role": user.Role})
+	writeJSON(w, http.StatusOK, map[string]string{"id": user.ID, "email": user.Email, "role": user.Role})
 }
 
 func (a *App) register(w http.ResponseWriter, r *http.Request) {
 	if !a.csrfOK(r) {
-		writeErr(w, r, http.StatusForbidden, "forbidden", "Refresh the page and try again.")
+		writeErr(w, r, http.StatusForbidden, "forbidden", "Recarga la página e intenta de nuevo.")
 		return
 	}
 	user, ok := a.currentUser(r)
 	if !ok || user.Role != "admin" {
-		writeErr(w, r, http.StatusForbidden, "forbidden", "Only an admin can register a user.")
+		writeErr(w, r, http.StatusForbidden, "forbidden", "Solo el administrador puede crear cuentas.")
 		return
 	}
 	var body struct {
@@ -292,18 +298,18 @@ func (a *App) register(w http.ResponseWriter, r *http.Request) {
 		Password string `json:"password"`
 	}
 	if readJSON(r, &body) != nil || len(body.Password) < 8 || len(body.Password) > 128 || !strings.Contains(body.Email, "@") {
-		writeErr(w, r, http.StatusBadRequest, "invalid_request", "Check the form and try again.")
+		writeErr(w, r, http.StatusBadRequest, "invalid_request", "Revisa el formulario e intenta de nuevo.")
 		return
 	}
 	email := strings.ToLower(strings.TrimSpace(body.Email))
-	_, err := a.users().InsertOne(r.Context(), userDoc{ID: randomID(), Email: email, PasswordHash: hashPassword(body.Password), Role: "tutor"})
+	_, err := a.users().InsertOne(r.Context(), userDoc{ID: randomID(16), Email: email, PasswordHash: hashPassword(body.Password), Role: "tutor"})
 	if mongo.IsDuplicateKeyError(err) {
-		writeErr(w, r, http.StatusConflict, "conflict", "Check the form and try again.")
+		writeErr(w, r, http.StatusConflict, "conflict", "Revisa el formulario e intenta de nuevo.")
 		return
 	}
 	if err != nil {
-		writeErr(w, r, http.StatusInternalServerError, "internal_error", "The service is unavailable.")
+		writeErr(w, r, http.StatusInternalServerError, "internal_error", "El servicio no está disponible.")
 		return
 	}
-	writeJSON(w, r, http.StatusCreated, map[string]string{"email": email, "role": "tutor"})
+	writeJSON(w, http.StatusCreated, map[string]string{"email": email, "role": "tutor"})
 }

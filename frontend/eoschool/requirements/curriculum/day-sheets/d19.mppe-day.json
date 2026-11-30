@@ -1,0 +1,80 @@
+{
+  "format": "mppe-curriculum-day",
+  "version": 3,
+  "planDay": 19,
+  "week": 4,
+  "grade": "3er grado",
+  "title": "Día 19",
+  "dayKind": "teach",
+  "calendarDate": "2026-10-15",
+  "holidayName": null,
+  "holidayDate": null,
+  "scheduledSections": [
+    "bib",
+    "len",
+    "ide",
+    "mat"
+  ],
+  "sections": [
+    {
+      "id": "bib",
+      "label": "Biblia",
+      "objective": "Lectura bíblica diaria (tres pistas)",
+      "learning": "Gén–Ester: Génesis 40, 41 · Job–Mal: Salmos 3, 4, 5 · NT: Mateo 24, 25",
+      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "mode": "directo",
+      "activityKind": "bible",
+      "minutesEstimate": 10,
+      "topicShort": "el tema del día",
+      "activities": [
+        "Lee en silencio y marca un versículo clave (8–12 versículos si es largo).",
+        "Responde: ¿qué pasó? — 2 frases."
+      ]
+    },
+    {
+      "id": "len",
+      "label": "Lenguaje",
+      "objective": "Conocer funciones y usos de los signos de interrogación y exclamación.",
+      "learning": "Diferencia oraciones interrogativas y exclamativas, y comienza a utilizar los signos convencionales en la escritura de esas clases de oraciones.",
+      "canDo": "Al terminar puedes leer y escribir con oraciones completas sobre el tema.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 18,
+      "topicShort": "diferencia oraciones interrogativas y exclamativas, y comienza a utilizar los…",
+      "activities": [
+        "Lee un texto corto con un adulto; anota 3 ideas y escribe 4 oraciones con ellas.",
+        "Lista 5 palabras clave del texto y úsalas en 2 frases nuevas."
+      ]
+    },
+    {
+      "id": "ide",
+      "label": "Identidad",
+      "objective": "Pueblos Indígenas",
+      "learning": "Comprende el significado y la importancia de la resistencia indígena y conoce cómo es el cacicazgo y quiénes fueron las principales lideresas y líderes que enfrentaron a la invasión europea.",
+      "canDo": "Al terminar puedes explicar 4 hechos concretos del tema con tus palabras.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 18,
+      "topicShort": "el significado y la importancia de la resistencia indígena y…",
+      "activities": [
+        "Investiga con un adulto 4 hechos de Pueblos Indígenas; escríbelos en oraciones.",
+        "Conecta 1 hecho con tu vida: «Esto me importa porque…»."
+      ]
+    },
+    {
+      "id": "mat",
+      "label": "Matemáticas",
+      "objective": "Geometría",
+      "learning": "Se orienta temporalmente.",
+      "canDo": "Al terminar puedes leer un croquis y seguir 4 instrucciones con palabras de posición.",
+      "mode": "directo",
+      "activityKind": "spatialOrientation",
+      "minutesEstimate": 18,
+      "topicShort": "se orienta temporalmente",
+      "activities": [
+        "Dibuja un croquis de tu cuarto y marca norte, puerta y ventana; escribe 4 instrucciones para ir de la puerta a la…",
+        "Intercambia con un adulto: sigue sus instrucciones en el croquis y corrige si algo no cuadra."
+      ]
+    }
+  ]
+}

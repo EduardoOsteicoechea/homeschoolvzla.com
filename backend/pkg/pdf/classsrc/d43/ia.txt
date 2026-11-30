@@ -1,0 +1,62 @@
+@@TITULO Inteligencia artificial — Día 43
+@@SUB Un criterio y sus puntos
+
+## La idea
+Revisar es mirar con una regla.
+Un criterio es esa regla.
+Tú dices el criterio y cuántos puntos vale.
+El agente no inventa la nota.
+
+## Ejemplo
+Criterio: el color coincide con la foto. Vale 2 puntos.
+Criterio: se ve una sola pieza. Vale 1 punto.
+«Está bonito» no es un criterio. No se puede marcar sí o no.
+
+## Orden
+Primero la regla, en una frase.
+Después el número de puntos.
+@@COL
+## Preguntas
+1. ¿Qué es un criterio?
+________________________________
+
+2. ¿Quién pone los puntos?
+________________________________
+
+3. Escribe un criterio sobre el color y sus puntos.
+________________________________
+
+4. Escribe un criterio sobre la cantidad y sus puntos.
+________________________________
+
+5. ¿Por qué «está bonito» no sirve?
+________________________________
+
+6. Si la foto es roja y la ficha dice azul, ¿el criterio del color se cumple?
+________________________________
+@@HOJA
+@@TITULO Inteligencia artificial — Día 43 · Hoja 2
+@@SUB Revisa una ficha
+
+## Ficha
+La foto muestra un ladrillo rojo.
+La ficha dice: azul, dos piezas.
+Tus criterios:
+el color coincide, 2 puntos;
+la cantidad está dicha, 1 punto.
+
+## Marca
+Cumple o no cumple. Luego suma solo lo que sí cumple.
+@@COL
+## Escribe
+1. ¿El color cumple? ¿Cuántos puntos?
+________________________________
+
+2. ¿La cantidad está dicha? ¿Cuántos puntos?
+________________________________
+
+3. ¿Cuánto suma?
+________________________________
+
+4. Escribe qué debe corregir la ficha.
+________________________________

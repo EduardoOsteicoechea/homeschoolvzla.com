@@ -1,0 +1,111 @@
+{
+  "format": "mppe-curriculum-day",
+  "version": 3,
+  "planDay": 155,
+  "week": 31,
+  "grade": "3er grado",
+  "title": "Día 155 · Exposiciones",
+  "dayKind": "exposition",
+  "calendarDate": "2027-05-07",
+  "holidayName": null,
+  "holidayDate": null,
+  "scheduledSections": [
+    "bib",
+    "ide",
+    "len",
+    "mat",
+    "cie",
+    "ia"
+  ],
+  "sections": [
+    {
+      "id": "bib",
+      "label": "Biblia · Exposición",
+      "objective": "Exposición bíblica (repaso de la semana)",
+      "learning": "Prepara una exposición breve sobre la lectura de la semana. Gén–Ester: 2 Reyes 24, 25 · Job–Mal: Ezequiel 15, 16 · NT: Tito 1, 2",
+      "canDo": "Al terminar puedes contar en 1 minuto la idea del pasaje y una aplicación en casa.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 12,
+      "topicShort": "el tema del día",
+      "activities": [
+        "Lee en voz alta el pasaje de la semana sobre el tema del día; subraya 3 palabras clave.",
+        "Ensayo oral: explica qué pasó, qué enseña y una frase que puedes aplicar hoy en casa."
+      ]
+    },
+    {
+      "id": "ide",
+      "label": "Identidad · Exposición",
+      "objective": "Exposición · El mundo",
+      "learning": "Prepara una exposición sobre el foco de Identidad de la semana: En los grados 3–5 se usan mapas para localizar lugares y explicar cómo la geografía marca la vida de la gente. En los grados 3–5 se compara cómo vivía la gente en otro tiempo y en otro lugar.",
+      "canDo": "Al terminar puedes explicar el tema de Identidad de la semana con un ejemplo personal.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 18,
+      "topicShort": "en los grados 3–5 se usan mapas para localizar lugares…",
+      "activities": [
+        "Prepara una exposición de 1 minuto sobre en los grados 3–5 se usan mapas para localizar lugares…: 3 hechos y por…",
+        "Dibuja o etiqueta un apoyo visual (mapa, línea o cartel) y ensaya la exposición con un adulto."
+      ]
+    },
+    {
+      "id": "len",
+      "label": "Lenguaje · Exposición",
+      "objective": "Exposición · Escribir sus nombres y apellidos, y los de otras personas de su entorno cercano. · Participar en la escritura de normas de convivencia y deberes.",
+      "learning": "Prepara una exposición sobre lo visto esta semana: Conoce y usa la mayúscula inicial en la escritura de nombres propios de personas y lugares. · Usa la tilde en la escritura de sus nombres y apellidos, y en un repertorio de palabras familiares. · Participa en la revisión permanente y rescritura de las normas de convivencia en la escuela, los deberes con respecto a las demás personas, el cuido del ambiente y el respeto a la patria.",
+      "canDo": "Al terminar puedes exponer el aprendizaje de Lenguaje con un ejemplo oral o escrito corto.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 18,
+      "topicShort": "normas de convivencia y trabajo en equipo",
+      "activities": [
+        "Escribe 4 oraciones o un párrafo corto que resuma normas de convivencia y trabajo en equipo para tu exposición.",
+        "Lee en voz alta tu texto; corrige mayúsculas y explica por qué importa lo que escribiste."
+      ]
+    },
+    {
+      "id": "mat",
+      "label": "Matemáticas · Exposición",
+      "objective": "Exposición · Fracciones · Magnitudes y medidas · Números y operaciones",
+      "learning": "Prepara una exposición sobre lo visto esta semana: Grade 3 entiende una fracción como partes iguales de un entero y la ubica en la recta. · Realiza cálculos con cambios de la moneda nacional. · Utilizan el cartel de valores para ubicar números o cantidades, hasta el diez mil.",
+      "canDo": "Al terminar puedes mostrar un ejemplo resuelto y explicar los pasos en voz alta.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 18,
+      "topicShort": "grade 3 entiende una fracción como partes iguales de un…",
+      "activities": [
+        "Resuelve en el cuaderno 1 problema o croquis sobre grade 3 entiende una fracción como partes iguales de un… y…",
+        "Exposición: explica el procedimiento, compara con un adulto y corrige si hace falta."
+      ]
+    },
+    {
+      "id": "cie",
+      "label": "Ciencias Naturales · Exposición",
+      "objective": "Exposición · Fuerzas e imanes · Energía – materia — La energía en las comunidades",
+      "learning": "Prepara una exposición sobre lo visto esta semana: Grade 3 pregunta cómo un imán atrae o repele a otro sin tocarlo. · Comprende la presencia de la energía en el ambiente, sus diferentes formas y fuentes.",
+      "canDo": "Al terminar puedes explicar la idea científica de la semana con una evidencia u observación.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 18,
+      "topicShort": "grade 3 pregunta cómo un imán atrae o repele a…",
+      "activities": [
+        "Prepara una exposición sobre grade 3 pregunta cómo un imán atrae o repele a…: observa o recuerda una evidencia y…",
+        "Explica en voz alta tu conclusión y por qué crees que es así; dibuja un esquema de apoyo."
+      ]
+    },
+    {
+      "id": "ia",
+      "label": "Inteligencia Artificial",
+      "objective": "Página",
+      "learning": "Decide un dato del inventario que la página muestra.",
+      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
+      "mode": "directo",
+      "activityKind": "ai",
+      "minutesEstimate": 15,
+      "topicShort": "Página",
+      "activities": [
+        "Decide un dato del inventario que la página muestra."
+      ]
+    }
+  ]
+}

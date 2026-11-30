@@ -1,0 +1,64 @@
+{
+  "format": "mppe-curriculum-day",
+  "version": 3,
+  "planDay": 3,
+  "week": 1,
+  "grade": "3er grado",
+  "title": "Día 3",
+  "dayKind": "teach",
+  "calendarDate": "2026-09-23",
+  "holidayName": null,
+  "holidayDate": null,
+  "scheduledSections": [
+    "bib",
+    "len",
+    "cie"
+  ],
+  "sections": [
+    {
+      "id": "bib",
+      "label": "Biblia",
+      "objective": "Lectura bíblica diaria (tres pistas)",
+      "learning": "Gén–Ester: Génesis 5, 6, 7 · Job–Mal: Job 6, 7 · NT: Mateo 4",
+      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "mode": "directo",
+      "activityKind": "bible",
+      "minutesEstimate": 10,
+      "topicShort": "el tema del día",
+      "activities": [
+        "Lee en silencio y marca un versículo clave (8–12 versículos si es largo).",
+        "Responde: ¿qué pasó? — 2 frases."
+      ]
+    },
+    {
+      "id": "len",
+      "label": "Lenguaje",
+      "objective": "Leer para hacer… (Interpretar textos instruccionales).",
+      "learning": "Ejecuta secuencias de acciones interpretando textos instruccionales.",
+      "canDo": "Al terminar puedes leer y escribir con oraciones completas sobre el tema.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 18,
+      "topicShort": "seguir paso a paso las instrucciones de un texto",
+      "activities": [
+        "Lee un texto corto con un adulto; anota 3 ideas y escribe 4 oraciones con ellas.",
+        "Lista 5 palabras clave del texto y úsalas en 2 frases nuevas."
+      ]
+    },
+    {
+      "id": "cie",
+      "label": "Ciencias Naturales",
+      "objective": "Salud integral — La alimentación en Venezuela",
+      "learning": "Comprende qué es una alimentación saludable e identifica los diferentes grupos de alimentos.",
+      "canDo": "Al terminar puedes clasificar alimentos en grupos y elegir una comida equilibrada.",
+      "mode": "directo",
+      "activityKind": "nutrition",
+      "minutesEstimate": 18,
+      "topicShort": "alimentación saludable y grupos de alimentos",
+      "activities": [
+        "Dibuja o lista 8 alimentos de tu cocina; clasifica en 3 grupos (energía, construcción, protección).",
+        "Marca con ✓ una merienda saludable y explica en 2 frases."
+      ]
+    }
+  ]
+}

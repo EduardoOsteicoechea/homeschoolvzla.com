@@ -1,0 +1,96 @@
+{
+  "format": "mppe-curriculum-day",
+  "version": 3,
+  "planDay": 15,
+  "week": 3,
+  "grade": "3er grado",
+  "title": "Día 15 · Exposiciones",
+  "dayKind": "exposition",
+  "calendarDate": "2026-10-09",
+  "holidayName": null,
+  "holidayDate": null,
+  "scheduledSections": [
+    "bib",
+    "ide",
+    "len",
+    "mat",
+    "cie"
+  ],
+  "sections": [
+    {
+      "id": "bib",
+      "label": "Biblia · Exposición",
+      "objective": "Exposición bíblica (repaso de la semana)",
+      "learning": "Prepara una exposición breve sobre la lectura de la semana. Gén–Ester: Génesis 32, 33 · Job–Mal: Job 36, 37 · NT: Mateo 19, 20",
+      "canDo": "Al terminar puedes contar en 1 minuto la idea del pasaje y una aplicación en casa.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 12,
+      "topicShort": "el tema del día",
+      "activities": [
+        "Lee en voz alta el pasaje de la semana sobre el tema del día; subraya 3 palabras clave.",
+        "Ensayo oral: explica qué pasó, qué enseña y una frase que puedes aplicar hoy en casa."
+      ]
+    },
+    {
+      "id": "ide",
+      "label": "Identidad · Exposición",
+      "objective": "Exposición · Venezuela en el Mundo",
+      "learning": "Prepara una exposición sobre el foco de Identidad de la semana: Conoce superficie, estados y capitales; y la ciudad capital, Caracas.",
+      "canDo": "Al terminar puedes explicar el tema de Identidad de la semana con un ejemplo personal.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 18,
+      "topicShort": "superficie, estados y capitales",
+      "activities": [
+        "Prepara una exposición de 1 minuto sobre superficie, estados y capitales: 3 hechos y por qué importa en tu comunidad.",
+        "Dibuja o etiqueta un apoyo visual (mapa, línea o cartel) y ensaya la exposición con un adulto."
+      ]
+    },
+    {
+      "id": "len",
+      "label": "Lenguaje · Exposición",
+      "objective": "Exposición · Leer para informarse y aprender sobre diversas áreas del conocimiento. (Textos informativos: científicos, noticias). · Escribir convencionalmente palabras que contienen sílabas indirectas (VC) y del grupo silábico CVC.",
+      "learning": "Prepara una exposición sobre lo visto esta semana: Acude a distintas fuentes para buscar información sobre diversos temas: petróleo, agua, salud, conservación del ambiente… · Escribe palabras que contienen el grupo silábico CVC: mango, pasta, colmo, carta, manzana, salto, percha, santo, pasto…",
+      "canDo": "Al terminar puedes exponer el aprendizaje de Lenguaje con un ejemplo oral o escrito corto.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 18,
+      "topicShort": "hitos de la historia reciente de Venezuela",
+      "activities": [
+        "Escribe 4 oraciones o un párrafo corto que resuma hitos de la historia reciente de Venezuela para tu exposición.",
+        "Lee en voz alta tu texto; corrige mayúsculas y explica por qué importa lo que escribiste."
+      ]
+    },
+    {
+      "id": "mat",
+      "label": "Matemáticas · Exposición",
+      "objective": "Exposición · Geometría",
+      "learning": "Prepara una exposición sobre lo visto esta semana: Se orienta espacialmente.",
+      "canDo": "Al terminar puedes mostrar un ejemplo resuelto y explicar los pasos en voz alta.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 18,
+      "topicShort": "orientarte en el espacio",
+      "activities": [
+        "Resuelve en el cuaderno 1 problema o croquis sobre orientarte en el espacio y etiqueta los pasos.",
+        "Exposición: explica el procedimiento, compara con un adulto y corrige si hace falta."
+      ]
+    },
+    {
+      "id": "cie",
+      "label": "Ciencias Naturales · Exposición",
+      "objective": "Exposición · Salud integral — La alimentación en Venezuela",
+      "learning": "Prepara una exposición sobre lo visto esta semana: Reconoce la importancia de la alimentación saludable, para mantener un estado óptimo de salud.",
+      "canDo": "Al terminar puedes explicar la idea científica de la semana con una evidencia u observación.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 18,
+      "topicShort": "alimentación saludable y grupos de alimentos",
+      "activities": [
+        "Prepara una exposición sobre alimentación saludable y grupos de alimentos: observa o recuerda una evidencia y anota…",
+        "Explica en voz alta tu conclusión y por qué crees que es así; dibuja un esquema de apoyo."
+      ]
+    }
+  ]
+}

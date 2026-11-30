@@ -1,0 +1,80 @@
+{
+  "format": "mppe-curriculum-day",
+  "version": 3,
+  "planDay": 14,
+  "week": 3,
+  "grade": "3er grado",
+  "title": "Día 14",
+  "dayKind": "teach",
+  "calendarDate": "2026-10-08",
+  "holidayName": null,
+  "holidayDate": null,
+  "scheduledSections": [
+    "bib",
+    "len",
+    "ide",
+    "mat"
+  ],
+  "sections": [
+    {
+      "id": "bib",
+      "label": "Biblia",
+      "objective": "Lectura bíblica diaria (tres pistas)",
+      "learning": "Gén–Ester: Génesis 29, 30, 31 · Job–Mal: Job 33, 34, 35 · NT: Mateo 18",
+      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "mode": "directo",
+      "activityKind": "bible",
+      "minutesEstimate": 10,
+      "topicShort": "el tema del día",
+      "activities": [
+        "Lee por turnos una pista cada persona.",
+        "Anota 2 palabras nuevas y su significado. Cierra con 1 frase de aplicación en familia."
+      ]
+    },
+    {
+      "id": "len",
+      "label": "Lenguaje",
+      "objective": "Escribir convencionalmente palabras que contienen sílabas indirectas (VC) y del grupo silábico CVC.",
+      "learning": "Escribe palabras que contienen el grupo silábico CVC: mango, pasta, colmo, carta, manzana, salto, percha, santo, pasto…",
+      "canDo": "Al terminar puedes leer y escribir con oraciones completas sobre el tema.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 18,
+      "topicShort": "escribe palabras que contienen el grupo silábico CVC",
+      "activities": [
+        "Lee un texto corto con un adulto; anota 3 ideas y escribe 4 oraciones con ellas.",
+        "Lista 5 palabras clave del texto y úsalas en 2 frases nuevas."
+      ]
+    },
+    {
+      "id": "ide",
+      "label": "Identidad",
+      "objective": "Venezuela en el Mundo",
+      "learning": "Conoce superficie, estados y capitales; y la ciudad capital, Caracas.",
+      "canDo": "Al terminar puedes ubicar en un mapa 4 lugares del aprendizaje.",
+      "mode": "directo",
+      "activityKind": "mapPlaces",
+      "minutesEstimate": 18,
+      "topicShort": "superficie, estados y capitales",
+      "activities": [
+        "Mapa de Venezuela; etiqueta 4 lugares del tema del día.",
+        "2 frases: «___ está al ___ de ___»."
+      ]
+    },
+    {
+      "id": "mat",
+      "label": "Matemáticas",
+      "objective": "Geometría",
+      "learning": "Se orienta espacialmente.",
+      "canDo": "Al terminar puedes leer un croquis y seguir 4 instrucciones con palabras de posición.",
+      "mode": "directo",
+      "activityKind": "spatialOrientation",
+      "minutesEstimate": 18,
+      "topicShort": "orientarte en el espacio",
+      "activities": [
+        "Dibuja un croquis de tu cuarto y marca norte, puerta y ventana; escribe 4 instrucciones para ir de la puerta a la…",
+        "Intercambia con un adulto: sigue sus instrucciones en el croquis y corrige si algo no cuadra."
+      ]
+    }
+  ]
+}

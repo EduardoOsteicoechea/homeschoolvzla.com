@@ -1,0 +1,95 @@
+{
+  "format": "mppe-curriculum-day",
+  "version": 3,
+  "planDay": 191,
+  "week": 39,
+  "grade": "3er grado",
+  "title": "Día 191",
+  "dayKind": "teach",
+  "calendarDate": "2027-06-28",
+  "holidayName": null,
+  "holidayDate": null,
+  "scheduledSections": [
+    "bib",
+    "len",
+    "cie",
+    "mat",
+    "ia"
+  ],
+  "sections": [
+    {
+      "id": "bib",
+      "label": "Biblia",
+      "objective": "Lectura bíblica diaria (tres pistas)",
+      "learning": "Gén–Ester: Nehemías 2, 3 · Job–Mal: Habacuc 2, 3; Sofonías 1 · NT: Apocalipsis 10",
+      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "mode": "directo",
+      "activityKind": "bible",
+      "minutesEstimate": 10,
+      "topicShort": "el tema del día",
+      "activities": [
+        "Lee en silencio y marca un versículo clave (8–12 versículos si es largo).",
+        "Responde: ¿qué pasó? — 2 frases."
+      ]
+    },
+    {
+      "id": "len",
+      "label": "Lenguaje",
+      "objective": "Conocer y usar en la escritura la diferencia de género femenino/masculino.",
+      "learning": "B) el género se diferencia usando palabras diferentes: hombre/mujer, caballo/yegua, vaca/toro.",
+      "canDo": "Al terminar puedes leer y escribir con oraciones completas sobre el tema.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 18,
+      "topicShort": "b) el género se diferencia usando palabras diferentes",
+      "activities": [
+        "Lee un texto corto con un adulto; anota 3 ideas y escribe 4 oraciones con ellas.",
+        "Lista 5 palabras clave del texto y úsalas en 2 frases nuevas."
+      ]
+    },
+    {
+      "id": "cie",
+      "label": "Ciencias Naturales",
+      "objective": "La Tierra en el universo — La fuerza de gravedad",
+      "learning": "Realiza actividades prácticas para observar los efectos de la fuerza de gravedad en diferentes objetos (caída libre, peso).",
+      "canDo": "Al terminar puedes registrar 3 caídas o empujes y describir la dirección.",
+      "mode": "directo",
+      "activityKind": "forces",
+      "minutesEstimate": 18,
+      "topicShort": "realiza actividades prácticas para observar los efectos de la fuerza…",
+      "activities": [
+        "3 pruebas seguras de caída o rodar; anota altura y qué pasó.",
+        "Frase: «La fuerza de gravedad hace que…»."
+      ]
+    },
+    {
+      "id": "mat",
+      "label": "Matemáticas",
+      "objective": "Números y operaciones",
+      "learning": "Realiza cálculos de multiplicaciones con dos dígitos y por la unidad seguida de cero.",
+      "canDo": "Al terminar puedes resolver 4 ítems y explicar un procedimiento en el cuaderno.",
+      "mode": "directo",
+      "activityKind": "operations",
+      "minutesEstimate": 20,
+      "topicShort": "realiza cálculos de multiplicaciones con dos dígitos y por la…",
+      "activities": [
+        "Resuelve en el cuaderno: 367 + 428 = 10000 − 4567 = 12 × 9 = 72 ÷ 6 =. Muestra el procedimiento en al menos 2.",
+        "Elige 1 resultado y explica con palabras por qué tiene sentido."
+      ]
+    },
+    {
+      "id": "ia",
+      "label": "Inteligencia Artificial",
+      "objective": "Imagen",
+      "learning": "Dicta qué quieres ver en la imagen y qué no debe salir.",
+      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
+      "mode": "directo",
+      "activityKind": "ai",
+      "minutesEstimate": 15,
+      "topicShort": "Imagen",
+      "activities": [
+        "Dicta qué quieres ver en la imagen y qué no debe salir."
+      ]
+    }
+  ]
+}

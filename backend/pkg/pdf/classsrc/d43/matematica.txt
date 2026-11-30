@@ -1,0 +1,64 @@
+@@TITULO Matemática — Día 43
+@@SUB Redondeo
+
+## La idea
+Redondear es dejar el número en la decena o la centena más cercana.
+La decena más cercana termina en 0: 10, 20, 30.
+La centena más cercana termina en dos ceros: 100, 200, 300.
+
+## La regla
+Miras el dígito de la derecha del lugar que piden.
+Si es 0, 1, 2, 3 o 4, te quedas.
+Si es 5, 6, 7, 8 o 9, subes.
+
+## Ejemplos
+47 a la decena: miras el 7. Subes. 50.
+132 a la decena: miras el 2. Te quedas. 130.
+260 a la centena: miras el 6. Subes. 300.
+249 a la centena: miras el 4. Te quedas. 200.
+@@COL
+## Preguntas
+1. ¿Qué es redondear?
+________________________________
+
+2. 64 a la decena.
+________________________________
+
+3. 31 a la decena.
+________________________________
+
+4. 450 a la centena.
+________________________________
+
+5. 381 a la centena.
+________________________________
+
+6. ¿Por qué 64 no se queda en 60?
+________________________________
+@@HOJA
+@@TITULO Matemática — Día 43 · Hoja 2
+@@SUB El mismo número, dos lugares
+
+## Problema
+El número es 275.
+A la decena miras el 5. Cinco sube.
+A la centena miras el 7. Siete sube.
+No son el mismo resultado.
+
+## Otro
+El número es 143.
+A la decena miras el 3.
+A la centena miras el 4.
+@@COL
+## Resuelve
+1. 275 a la decena.
+________________________________
+
+2. 275 a la centena.
+________________________________
+
+3. 143 a la decena.
+________________________________
+
+4. 143 a la centena. Di qué dígito miraste.
+________________________________

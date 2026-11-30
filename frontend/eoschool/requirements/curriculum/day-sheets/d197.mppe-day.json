@@ -1,0 +1,95 @@
+{
+  "format": "mppe-curriculum-day",
+  "version": 3,
+  "planDay": 197,
+  "week": 40,
+  "grade": "3er grado",
+  "title": "Día 197",
+  "dayKind": "teach",
+  "calendarDate": "2027-07-06",
+  "holidayName": null,
+  "holidayDate": null,
+  "scheduledSections": [
+    "bib",
+    "len",
+    "ide",
+    "mat",
+    "ia"
+  ],
+  "sections": [
+    {
+      "id": "bib",
+      "label": "Biblia",
+      "objective": "Lectura bíblica diaria (tres pistas)",
+      "learning": "Gén–Ester: Ester 2, 3 · Job–Mal: Zacarías 9, 10, 11 · NT: Apocalipsis 18",
+      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "mode": "directo",
+      "activityKind": "bible",
+      "minutesEstimate": 10,
+      "topicShort": "el tema del día",
+      "activities": [
+        "Lee la pista más corta en voz alta; subraya 1 verbo importante.",
+        "Escribe 1 pregunta de comprensión y respóndela con el texto. Cierra con 1 frase de aplicación en familia."
+      ]
+    },
+    {
+      "id": "len",
+      "label": "Lenguaje",
+      "objective": "Crear nuevas versiones de cuentos conocidos.",
+      "learning": "Escribe nuevas versiones de cuentos conocidos.",
+      "canDo": "Al terminar puedes escribir un párrafo narrativo de 6 líneas.",
+      "mode": "directo",
+      "activityKind": "narrative",
+      "minutesEstimate": 20,
+      "topicShort": "escribir nuevas versiones de cuentos conocidos",
+      "activities": [
+        "Lee un texto corto del tema; escribe un final alternativo de 6 líneas.",
+        "Subraya verbo y sustantivo en 3 oraciones."
+      ]
+    },
+    {
+      "id": "ide",
+      "label": "Identidad",
+      "objective": "Cultura Venezolana · Territorio Productivo · Sociedad y Ciudadanía",
+      "learning": "Reconoce la importancia de las normas y reglas para la convivencia en la escuela y desarrolla habilidades para el trabajo en equipo, incluyendo la colaboración y la distribución de tareas.",
+      "canDo": "Al terminar puedes listar 5 normas de convivencia y cumplir un rol en equipo.",
+      "mode": "directo",
+      "activityKind": "normsTeam",
+      "minutesEstimate": 18,
+      "topicShort": "normas de convivencia y trabajo en equipo",
+      "activities": [
+        "Con un adulto, lista 5 normas para convivir en casa o salón; escríbelas en cartel.",
+        "Tarea compartida 10 min (ordenar, cocinar, juego): elige tu rol y cuéntalo en 3 frases."
+      ]
+    },
+    {
+      "id": "mat",
+      "label": "Matemáticas",
+      "objective": "Estadística y probabilidad",
+      "learning": "Recopila, organiza, clasifica y representa gráficamente datos.",
+      "canDo": "Al terminar puedes armar un pictograma o barras con 4 datos y leerlo.",
+      "mode": "directo",
+      "activityKind": "data",
+      "minutesEstimate": 18,
+      "topicShort": "organiza, clasifica y representa gráficamente datos",
+      "activities": [
+        "Encuesta a 4 personas: «¿Cuál es tu fruta favorita?»; registra y haz barras o pictograma.",
+        "Escribe 2 preguntas que se respondan mirando tu gráfico."
+      ]
+    },
+    {
+      "id": "ia",
+      "label": "Inteligencia Artificial",
+      "objective": "Modelo",
+      "learning": "Di qué hacer si faltan piezas de un color.",
+      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
+      "mode": "directo",
+      "activityKind": "ai",
+      "minutesEstimate": 15,
+      "topicShort": "Modelo",
+      "activities": [
+        "Di qué hacer si faltan piezas de un color."
+      ]
+    }
+  ]
+}

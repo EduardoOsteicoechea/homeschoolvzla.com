@@ -1,0 +1,163 @@
+{
+  "format": "mppe-curriculum-day",
+  "version": 3,
+  "planDay": 40,
+  "week": 8,
+  "grade": "3er grado",
+  "title": "Día 40 · Exposiciones",
+  "dayKind": "exposition",
+  "calendarDate": "2026-11-27",
+  "holidayName": null,
+  "holidayDate": null,
+  "scheduledSections": ["bib", "ide", "len", "mat", "cie", "eng", "ia"],
+  "sections": [
+    {
+      "id": "bib",
+      "label": "Biblia",
+      "objective": "Una enseñanza",
+      "learning": "Resumen: leí Éxodo, el salmo 56 y Lucas. · Puntos principales: Moisés para las ofrendas; Bezaleel hace el arca de oro, la mesa, el candelero y el altar; David confía en Dios; la semilla es la palabra; Jesús calma el agua, sana a la mujer y levanta a la hija de Jairo. · Aprendizaje clave: Dios recibe la ofrenda y cuida al que tiene miedo o está enfermo. · Conclusión: digo un hecho y qué enseña para mi casa.",
+      "canDo": "Al terminar puedes decir el resumen, los puntos, el aprendizaje clave y la conclusión.",
+      "mode": "exposition",
+      "activityKind": "bible",
+      "minutesEstimate": 15,
+      "topicShort": "Éxodo 36 y 37, Salmo 56, Lucas 8",
+      "activities": [
+        "Di el resumen, los puntos, el aprendizaje clave y la conclusión.",
+        "¿Por qué Moisés manda a parar las ofrendas?",
+        "¿De qué madera y de qué metal es el arca?",
+        "Además del arca, ¿qué tres muebles hace Bezaleel?",
+        "En el salmo 56, ¿qué dice David aunque tiene miedo?",
+        "En Lucas, ¿qué es la semilla?",
+        "¿Qué hace Jesús con el viento y el agua?",
+        "¿Qué le pasa a la mujer que toca el manto?",
+        "¿Qué pide Jesús que le den a la niña?"
+      ]
+    },
+    {
+      "id": "ide",
+      "label": "Identidad",
+      "objective": "Tres hitos",
+      "learning": "Resumen: tres hitos del petróleo, del más antiguo al más nuevo. · Puntos principales: 14 de diciembre de 1922, Cabimas, Barroso II, Gómez; 14 de septiembre de 1960, Bagdad, OPEP, Juan Pablo Pérez Alfonzo; 1 de enero de 1976, PDVSA, Carlos Andrés Pérez. · Aprendizaje clave: «sembrar el petróleo», Uslar Pietri, 1936, es usar el petróleo para el país. · Conclusión: digo día, lugar y nombre, sin inventar barriles.",
+      "canDo": "Al terminar puedes decir el resumen, los tres hitos y la conclusión.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 15,
+      "topicShort": "Barroso II, OPEP y PDVSA",
+      "activities": [
+        "Di los tres hitos en orden, con día, lugar y nombre.",
+        "¿En qué pueblo y en qué fecha reventó el Barroso II?",
+        "¿Quién gobernaba cuando reventó el Barroso II?",
+        "¿Venezuela fundó la OPEP sola o con otros países?",
+        "¿Quién fue el ministro venezolano en esa fundación?",
+        "¿Qué día empieza a operar PDVSA?",
+        "¿Quién era presidente el 1 de enero de 1976?",
+        "¿Quién escribió «sembrar el petróleo», y en qué año?"
+      ]
+    },
+    {
+      "id": "len",
+      "label": "Lenguaje",
+      "objective": "Lo que vas a decir",
+      "learning": "Resumen: en Lucas 6 Jesús enseña cómo tratar a la gente. · Puntos principales: amar al enemigo; hacer el bien a quien odia; tratar a los demás como quieres que te traten; ser misericordioso es parecerse al Padre. · Aprendizaje clave: oír no basta; quien oye y hace pone el cimiento sobre la roca. · Conclusión: digo las cuatro ideas con mis palabras.",
+      "canDo": "Al terminar puedes decir el resumen, los puntos, el aprendizaje clave y la conclusión.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 15,
+      "topicShort": "Lucas 6",
+      "activities": [
+        "Di las cuatro ideas de Lucas 6 con tus palabras.",
+        "¿A quién mira Jesús cuando enseña esto?",
+        "¿Qué pide hacer con el enemigo?",
+        "Completa: traten a los demás como quieren que los traten.",
+        "¿Qué quiere decir misericordioso?",
+        "¿Dónde pone el cimiento quien oye y hace?",
+        "¿Qué le pasa a esa casa cuando llega el río?",
+        "¿Sobre qué construye quien solo oye y no hace?"
+      ]
+    },
+    {
+      "id": "mat",
+      "label": "Matemáticas",
+      "objective": "Explicas un ejemplo",
+      "learning": "Resumen: una división, una fracción y la diferencia entre forma y cuerpo. · Puntos principales: 72 ÷ 6 es 12 porque 6 × 12 es 72; 1/4 es una de cuatro partes iguales y queda antes de 1/2. · Aprendizaje clave: el cuadrado y el círculo dibujado son planos; el cubo es un cuerpo y se sostiene. · Conclusión: explico un ejemplo de cada cosa y digo por qué.",
+      "canDo": "Al terminar puedes explicar la división, la fracción y la diferencia entre forma y cuerpo.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 15,
+      "topicShort": "división, fracción y cuerpo",
+      "activities": [
+        "Explica un ejemplo de división, uno de fracción y uno de cuerpo.",
+        "¿72 ÷ 6 es cuánto? Di la multiplicación que lo prueba.",
+        "¿Qué es 1/4?",
+        "En la recta, ¿1/4 queda antes o después de 1/2?",
+        "¿1/4 es más o menos que 1/2?",
+        "¿El círculo dibujado es forma o cuerpo?",
+        "¿El cubo es plano? ¿Por qué?",
+        "¿A qué forma se parece una cara del cubo?"
+      ]
+    },
+    {
+      "id": "cie",
+      "label": "Ciencias Naturales",
+      "objective": "Arepa e imán",
+      "learning": "Resumen: la arepa andina y los imanes. · Puntos principales: harina de trigo es cereal y da energía; el aceite es grasa; el queso es lácteo y aporta calcio; la sal no es un grupo del trompo. · Aprendizaje clave: el imán atrae o empuja sin tocar; polos iguales se empujan y polos distintos se atraen. · Conclusión: primero la arepa y sus grupos, después la regla de los polos.",
+      "canDo": "Al terminar puedes decir el resumen, los puntos y la regla de los polos.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 15,
+      "topicShort": "arepa andina e imanes",
+      "activities": [
+        "Di primero la arepa y sus grupos, después la regla de los polos.",
+        "¿Qué tres ingredientes lleva la arepa andina de esta semana?",
+        "¿La harina de trigo es cereal, grasa o lácteo?",
+        "¿Qué parte de la arepa aporta más calcio?",
+        "¿La sal es un grupo del trompo? ¿Para qué sirve?",
+        "¿El imán tiene que tocar al otro para empujarlo?",
+        "¿Qué hacen dos polos iguales?",
+        "¿Qué hacen dos polos distintos?"
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "Pasado, futuro y lugar",
+      "learning": "Resumen: la misma idea en hoy, ayer y mañana, y dónde va la preposición. · Puntos principales: walks, walked, will walk. Will no cambia el verbo. · Aprendizaje clave: primero quién, después qué hace, después el lugar. Bien: The boy walked to school. · Conclusión: digo una oración en pasado y otra en futuro.",
+      "canDo": "Al terminar puedes decir una oración en pasado y otra en futuro.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 15,
+      "topicShort": "pasado y futuro",
+      "activities": [
+        "Di una oración en pasado y otra en futuro, en voz alta.",
+        "Escribe The boy walks to school en pasado.",
+        "Escribe esa misma oración en futuro.",
+        "¿Por qué no decimos will walked?",
+        "She plays in the park. Escríbela en pasado.",
+        "Corrige: He to school will walk.",
+        "En The boy walks to school, ¿cuál es la preposición?",
+        "¿Qué quiere decir to? ¿Qué quiere decir under?"
+      ]
+    },
+    {
+      "id": "ia",
+      "label": "Inteligencia Artificial",
+      "objective": "Fotos y planos",
+      "learning": "Resumen: fotografié piezas sueltas y pedí sus planos. · Puntos principales: cada foto es una pieza, con color, forma y tacos. Elegí dos. Pedí un dibujo cada vez. · Aprendizaje clave: un plano muestra la pieza desde un solo lado, igual que la foto. Planta es desde arriba. Fachada es un lado. · Conclusión: nombro la planta y las cuatro fachadas, en orden.",
+      "canDo": "Al terminar puedes decir qué es un plano y nombrar los cinco lados.",
+      "mode": "directo",
+      "activityKind": "ai",
+      "minutesEstimate": 15,
+      "topicShort": "fotos y planos de una pieza",
+      "activities": [
+        "Di qué es un plano y nombra la planta y las cuatro fachadas.",
+        "¿La foto es de una pieza sola o de un lego armado?",
+        "¿Qué es un plano?",
+        "¿Qué es un taco en la pieza?",
+        "¿Cómo se llama la vista desde arriba?",
+        "¿Qué quiere decir fachada?",
+        "¿Pides los cinco dibujos juntos o uno por uno?",
+        "Si un dibujo no se parece a la foto, ¿qué pides?"
+      ]
+    }
+  ]
+}

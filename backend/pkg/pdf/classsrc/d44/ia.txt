@@ -1,0 +1,62 @@
+@@TITULO Inteligencia artificial — Día 44
+@@SUB Inventario de una pieza
+
+## La idea
+Inventariar es anotar lo que hay.
+Tú dices la pieza. El agente solo la escribe.
+No le pidas que adivine el color.
+
+## Tres datos
+Tipo: ladrillo, placa u otra forma que sí ves.
+Color: el que tiene, no el que querías.
+Cantidad: cuántas iguales hay.
+Ejemplo: «dos ladrillos rojos».
+Si no sabes el nombre, di la forma: «una pieza plana, azul, una».
+
+## Orden
+Tipo, color, cantidad.
+Una pieza cada vez.
+@@COL
+## Preguntas
+1. ¿Quién dice los datos?
+________________________________
+
+2. ¿Qué hace el agente?
+________________________________
+
+3. ¿Cuáles son los tres datos?
+________________________________
+
+4. Escribe el inventario de tres placas amarillas.
+________________________________
+
+5. Si no sabes el tipo, ¿qué dices?
+________________________________
+
+6. ¿Por qué no pides que el agente adivine el color?
+________________________________
+@@HOJA
+@@TITULO Inteligencia artificial — Día 44 · Hoja 2
+@@SUB Dos piezas
+
+## Caso
+En la mesa hay un ladrillo verde y cuatro placas blancas.
+Son dos líneas del inventario.
+No las juntes en una sola si el tipo o el color cambian.
+
+## Falta
+No hay piezas azules.
+Eso no se inventa. Se dice que la cantidad azul es cero.
+@@COL
+## Escribe
+1. Primera línea: el ladrillo.
+________________________________
+
+2. Segunda línea: las placas.
+________________________________
+
+3. Línea de las azules.
+________________________________
+
+4. ¿Cuál dato cambiaría si hubiera cinco placas blancas?
+________________________________

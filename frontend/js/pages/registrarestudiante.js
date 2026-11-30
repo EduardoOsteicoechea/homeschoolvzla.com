@@ -1,0 +1,64 @@
+import { shellReady, firstStudentKey } from "/js/app.js";
+import { routeStudentKey, routeSemester, syncStudentSelect } from "/js/lib/routes.js";
+if (!(await shellReady)) await new Promise(() => {});
+import { createCurriculumStudent } from "/js/lib/eoschool-curriculum-api.js";
+import { apiFail, onAstroPageLoad, requireService, setHidden } from "/js/lib/productGate.js";
+onAstroPageLoad("eoschool-student-register", async () => {
+  const root = document.querySelector("[data-register-student]");
+  const banner = root?.querySelector("[data-banner]");
+  const gate = root?.querySelector("[data-gate]");
+  const form = root?.querySelector("[data-form]");
+  const resultEl = root?.querySelector("[data-result]");
+  if (banner instanceof HTMLElement) {
+    banner.hidden = false;
+    banner.textContent = "Cargando\u2026";
+  }
+  const access = await requireService("homescool", { requireSubscription: true });
+  if (!access.sessionOk || !access.access.allowed) {
+    if (banner instanceof HTMLElement) {
+      banner.textContent = access.sessionOk ? "Necesitas suscripci\xF3n Homescool." : "Inicia sesi\xF3n para continuar.";
+    }
+    setHidden(gate, false);
+    setHidden(form, true);
+    return;
+  }
+  setHidden(gate, true);
+  setHidden(form, false);
+  if (banner instanceof HTMLElement) banner.hidden = true;
+  const photoInput = form?.querySelector("[data-photo-input]");
+  const photoTrigger = form?.querySelector("[data-photo-trigger]");
+  const photoPreview = form?.querySelector("[data-photo-preview]");
+  const photoPlaceholder = form?.querySelector("[data-photo-placeholder]");
+  let previewUrl = "";
+  photoTrigger?.addEventListener("click", () => photoInput?.click());
+  photoInput?.addEventListener("change", () => {
+    const file = photoInput.files?.[0];
+    if (!(file instanceof File) || !photoPreview) return;
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = URL.createObjectURL(file);
+    photoPreview.src = previewUrl;
+    photoPreview.hidden = false;
+    if (photoPlaceholder) photoPlaceholder.hidden = true;
+  });
+  form?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const fd = new FormData(event.target);
+    const photo = fd.get("photo");
+    const res = await createCurriculumStudent({
+      firstName: String(fd.get("firstName") || "").trim(),
+      lastName: String(fd.get("lastName") || "").trim(),
+      age: Number(fd.get("age") || 0),
+      grade: String(fd.get("grade") || "").trim(),
+      photo: photo instanceof File && photo.size > 0 ? photo : null
+    });
+    if (!res.ok) {
+      apiFail(res.error, { requestId: res.requestId });
+      return;
+    }
+    if (resultEl instanceof HTMLElement) {
+      resultEl.hidden = false;
+      resultEl.textContent = `Registrado: ${res.student.displayName} (${res.student.studentKey}).`;
+    }
+    window.location.href = `/homeschoolvzla/app/gestionarestudiantes?studentKey=${encodeURIComponent(res.student.studentKey)}`;
+  });
+});

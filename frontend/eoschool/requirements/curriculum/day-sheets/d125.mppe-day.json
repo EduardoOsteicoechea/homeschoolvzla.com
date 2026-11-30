@@ -1,0 +1,32 @@
+{
+  "format": "mppe-curriculum-day",
+  "version": 3,
+  "planDay": 125,
+  "week": 25,
+  "grade": "3er grado",
+  "title": "Día 125 · Feriado — Viernes Santo",
+  "dayKind": "holiday",
+  "calendarDate": "2027-03-26",
+  "holidayName": "Viernes Santo",
+  "holidayDate": "2027-03-26",
+  "scheduledSections": [
+    "bib"
+  ],
+  "sections": [
+    {
+      "id": "bib",
+      "label": "Biblia · Feriado",
+      "objective": "Feriado nacional — Viernes Santo",
+      "learning": "Lectura bíblica del día (feriado). Gén–Ester: 2 Samuel 4, 5, 6 · Job–Mal: Isaías 64, 65 · NT: 2 Corintios 13; Gálatas 1",
+      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "mode": "holiday",
+      "activityKind": "bible",
+      "minutesEstimate": 10,
+      "topicShort": "el tema del día",
+      "activities": [
+        "Lee la pista más corta en voz alta; subraya 1 verbo importante.",
+        "Escribe 1 pregunta de comprensión y respóndela con el texto. Cierra con 1 frase de aplicación en familia."
+      ]
+    }
+  ]
+}

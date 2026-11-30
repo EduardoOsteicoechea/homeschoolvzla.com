@@ -1,0 +1,80 @@
+{
+  "format": "mppe-curriculum-day",
+  "version": 3,
+  "planDay": 37,
+  "week": 8,
+  "grade": "3er grado",
+  "title": "Día 37",
+  "dayKind": "teach",
+  "calendarDate": "2026-11-10",
+  "holidayName": null,
+  "holidayDate": null,
+  "scheduledSections": [
+    "bib",
+    "len",
+    "ide",
+    "mat"
+  ],
+  "sections": [
+    {
+      "id": "bib",
+      "label": "Biblia",
+      "objective": "Lectura bíblica diaria (tres pistas)",
+      "learning": "Gén–Ester: Éxodo 29, 30, 31 · Job–Mal: Salmos 48, 49 · NT: Lucas 4",
+      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "mode": "directo",
+      "activityKind": "bible",
+      "minutesEstimate": 10,
+      "topicShort": "el tema del día",
+      "activities": [
+        "Lee la pista más corta en voz alta; subraya 1 verbo importante.",
+        "Escribe 1 pregunta de comprensión y respóndela con el texto. Cierra con 1 frase de aplicación en familia."
+      ]
+    },
+    {
+      "id": "len",
+      "label": "Lenguaje",
+      "objective": "Actuar en intercambios grupales para confrontar interpretaciones y puntos de vista acerca de textos leídos por la/el docente (Cuentos, biografías, noticias, historietas, textos informativos sobre diversos temas).",
+      "learning": "Manifiesta sus interpretaciones y puntos de vista sobre textos leídos por la/el docente.",
+      "canDo": "Al terminar puedes leer y escribir con oraciones completas sobre el tema.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 18,
+      "topicShort": "manifiesta sus interpretaciones y puntos de vista sobre textos leídos…",
+      "activities": [
+        "Lee un texto corto con un adulto; anota 3 ideas y escribe 4 oraciones con ellas.",
+        "Lista 5 palabras clave del texto y úsalas en 2 frases nuevas."
+      ]
+    },
+    {
+      "id": "ide",
+      "label": "Identidad",
+      "objective": "Nación Petrolera",
+      "learning": "Reconoce los diferentes presidentes de Venezuela y momentos de la Historia del siglo XX y XXI.",
+      "canDo": "Al terminar puedes quedarte con 3 hitos del tema de hoy.",
+      "mode": "fragmentado",
+      "activityKind": "historyMilestones",
+      "minutesEstimate": 15,
+      "topicShort": "hitos de la historia reciente de Venezuela",
+      "activities": [
+        "Solo 3 hitos (no toda la lista del plan); viñetas con año o lugar.",
+        "Mapa o dibujo con 3 etiquetas."
+      ]
+    },
+    {
+      "id": "mat",
+      "label": "Matemáticas",
+      "objective": "Geometría",
+      "learning": "Identifica las semejanzas y diferencias entre formas y cuerpos geométricos.",
+      "canDo": "Al terminar puedes practicar el contenido de hoy con procedimiento escrito.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 18,
+      "topicShort": "las semejanzas y diferencias entre formas y cuerpos geométricos",
+      "activities": [
+        "Resuelve: 234 + 156 = 8000 − 325 = 47 × 6 = 84 ÷ 4 =. Si no aplica, haz 4 ítems cortos del cuaderno del día.",
+        "Explica en 2 oraciones qué estrategia usaste."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+@@TITULO Matemática — Día 41
+@@SUB Perímetro
+
+## La idea
+El perímetro es la vuelta completa de una figura.
+Sumas la longitud de todos los lados.
+No cuentas el área de adentro. Cuentas el borde.
+
+## Ejemplo
+Un rectángulo mide 6 cm de largo y 4 cm de ancho.
+Los lados son 6, 4, 6 y 4.
+6 + 4 + 6 + 4 = 20.
+El perímetro es 20 cm.
+
+Un triángulo con lados 3 cm, 4 cm y 5 cm:
+3 + 4 + 5 = 12.
+El perímetro es 12 cm.
+
+## Cuidado
+Si un lado no trae número, no lo inventes.
+Si la figura es un cuadrado, los cuatro lados miden igual.
+@@COL
+## Preguntas
+1. ¿Qué es el perímetro?
+________________________________
+
+2. Un cuadrado tiene lados de 5 cm. ¿Cuál es su perímetro?
+________________________________
+
+3. Un rectángulo mide 8 cm por 3 cm. ¿Cuál es su perímetro?
+________________________________
+
+4. Un triángulo mide 2 cm, 2 cm y 3 cm. ¿Cuál es su perímetro?
+________________________________
+
+5. ¿El perímetro cuenta el borde o el espacio de adentro?
+________________________________
+
+6. Dibuja un rectángulo y escribe la medida de cada lado.
+________________________________
+@@HOJA
+@@TITULO Matemática — Día 41 · Hoja 2
+@@SUB Problemas de perímetro
+
+## Problema
+Una huerta rectangular mide 10 m de largo y 6 m de ancho.
+Quieres poner una cerca en toda la orilla.
+La cerca sigue el perímetro, no el suelo de adentro.
+
+## Otro
+Un marco de foto es un cuadrado. Cada lado mide 20 cm.
+La cinta va por el borde del marco.
+
+Suma con cuidado. Escribe la unidad: cm o m.
+@@COL
+## Resuelve
+1. ¿Cuántos metros de cerca necesita la huerta?
+________________________________
+
+2. ¿Qué lados sumaste?
+________________________________
+
+3. ¿Cuánta cinta necesita el marco?
+________________________________
+
+4. Si el marco midiera 20 cm, 20 cm, 15 cm y 15 cm, ¿seguiría siendo un cuadrado? ¿Cuál sería el perímetro?
+________________________________

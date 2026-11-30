@@ -1,0 +1,95 @@
+{
+  "format": "mppe-curriculum-day",
+  "version": 3,
+  "planDay": 173,
+  "week": 35,
+  "grade": "3er grado",
+  "title": "Día 173",
+  "dayKind": "teach",
+  "calendarDate": "2027-06-02",
+  "holidayName": null,
+  "holidayDate": null,
+  "scheduledSections": [
+    "bib",
+    "len",
+    "cie",
+    "mat",
+    "ia"
+  ],
+  "sections": [
+    {
+      "id": "bib",
+      "label": "Biblia",
+      "objective": "Lectura bíblica diaria (tres pistas)",
+      "learning": "Gén–Ester: 2 Crónicas 9, 10 · Job–Mal: Daniel 11, 12 · NT: 1 Pedro 3",
+      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "mode": "directo",
+      "activityKind": "bible",
+      "minutesEstimate": 10,
+      "topicShort": "el tema del día",
+      "activities": [
+        "Lee la pista más corta en voz alta; subraya 1 verbo importante.",
+        "Escribe 1 pregunta de comprensión y respóndela con el texto. Cierra con 1 frase de aplicación en familia."
+      ]
+    },
+    {
+      "id": "len",
+      "label": "Lenguaje",
+      "objective": "Escribir de manera relativamente legible de acuerdo con las convenciones básicas del sistema de escritura.",
+      "learning": "Escribe por sí mismo diferentes tipos de textos de extensiones variables (En una o varias sesiones), de acuerdo con su nivel de escritura: listas de nombres propios, de animales, lugares, etc., cuentos, carteles, entre otros.",
+      "canDo": "Al terminar puedes escribir 5 oraciones de un relato del tema.",
+      "mode": "fragmentado",
+      "activityKind": "narrative",
+      "minutesEstimate": 18,
+      "topicShort": "escribe por sí mismo diferentes tipos de textos de extensiones…",
+      "activities": [
+        "5 oraciones solamente; personaje y problema claros sobre escribe por sí mismo diferentes tipos de textos de…",
+        "Título creativo en una línea."
+      ]
+    },
+    {
+      "id": "cie",
+      "label": "Ciencias Naturales",
+      "objective": "Energía – materia — La energía en las comunidades",
+      "learning": "Valorar la importancia de hacer buen uso de la energía en la comunidad para un uso sostenible de la misma.",
+      "canDo": "Al terminar puedes observar, registrar y comparar con una tabla.",
+      "mode": "directo",
+      "activityKind": "observation",
+      "minutesEstimate": 18,
+      "topicShort": "valorar la importancia de hacer buen uso de la energía…",
+      "activities": [
+        "Observa 15 min algo de valorar la importancia de hacer buen uso de la energía…; tabla con 3 filas de datos.",
+        "Compara 2 filas: similitud y diferencia."
+      ]
+    },
+    {
+      "id": "mat",
+      "label": "Matemáticas",
+      "objective": "Números y operaciones",
+      "learning": "Cuenta y lee cantidades hasta el diez mil.",
+      "canDo": "Al terminar puedes practicar el contenido de hoy con procedimiento escrito.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 18,
+      "topicShort": "cuenta y lee cantidades hasta el diez mil",
+      "activities": [
+        "Resuelve: 234 + 156 = 8000 − 325 = 47 × 6 = 84 ÷ 4 =. Si no aplica, haz 4 ítems cortos del cuaderno del día.",
+        "Explica en 2 oraciones qué estrategia usaste."
+      ]
+    },
+    {
+      "id": "ia",
+      "label": "Inteligencia Artificial",
+      "objective": "Revisión",
+      "learning": "Di un criterio y cuántos puntos vale.",
+      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
+      "mode": "directo",
+      "activityKind": "ai",
+      "minutesEstimate": 15,
+      "topicShort": "Revisión",
+      "activities": [
+        "Di un criterio y cuántos puntos vale."
+      ]
+    }
+  ]
+}

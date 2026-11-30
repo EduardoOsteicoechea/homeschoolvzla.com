@@ -1,0 +1,80 @@
+{
+  "format": "mppe-curriculum-day",
+  "version": 3,
+  "planDay": 12,
+  "week": 3,
+  "grade": "3er grado",
+  "title": "Día 12",
+  "dayKind": "teach",
+  "calendarDate": "2026-10-06",
+  "holidayName": null,
+  "holidayDate": null,
+  "scheduledSections": [
+    "bib",
+    "len",
+    "ide",
+    "mat"
+  ],
+  "sections": [
+    {
+      "id": "bib",
+      "label": "Biblia",
+      "objective": "Lectura bíblica diaria (tres pistas)",
+      "learning": "Gén–Ester: Génesis 25, 26 · Job–Mal: Job 28, 29, 30 · NT: Mateo 15, 16",
+      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "mode": "directo",
+      "activityKind": "bible",
+      "minutesEstimate": 10,
+      "topicShort": "el tema del día",
+      "activities": [
+        "Elige solo NT o AT si el día es muy largo; lee una sección.",
+        "Dibuja un símbolo del pasaje. Cierra con 1 frase de aplicación en familia."
+      ]
+    },
+    {
+      "id": "len",
+      "label": "Lenguaje",
+      "objective": "Leer para informarse y aprender sobre diversas áreas del conocimiento. (Textos informativos: científicos, noticias).",
+      "learning": "Acude a distintas fuentes para buscar información sobre diversos temas: petróleo, agua, salud, conservación del ambiente…",
+      "canDo": "Al terminar puedes leer y escribir con oraciones completas sobre el tema.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 18,
+      "topicShort": "hitos de la historia reciente de Venezuela",
+      "activities": [
+        "Lee un texto corto con un adulto; anota 3 ideas y escribe 4 oraciones con ellas.",
+        "Lista 5 palabras clave del texto y úsalas en 2 frases nuevas."
+      ]
+    },
+    {
+      "id": "ide",
+      "label": "Identidad",
+      "objective": "Venezuela en el Mundo",
+      "learning": "Conoce superficie, estados y capitales; y la ciudad capital, Caracas.",
+      "canDo": "Al terminar puedes ubicar en un mapa 4 lugares del aprendizaje.",
+      "mode": "directo",
+      "activityKind": "mapPlaces",
+      "minutesEstimate": 18,
+      "topicShort": "superficie, estados y capitales",
+      "activities": [
+        "Mapa de Venezuela; etiqueta 4 lugares del tema del día.",
+        "2 frases: «___ está al ___ de ___»."
+      ]
+    },
+    {
+      "id": "mat",
+      "label": "Matemáticas",
+      "objective": "Geometría",
+      "learning": "Se orienta espacialmente.",
+      "canDo": "Al terminar puedes leer un croquis y seguir 4 instrucciones con palabras de posición.",
+      "mode": "directo",
+      "activityKind": "spatialOrientation",
+      "minutesEstimate": 18,
+      "topicShort": "orientarte en el espacio",
+      "activities": [
+        "Dibuja un croquis de tu cuarto y marca norte, puerta y ventana; escribe 4 instrucciones para ir de la puerta a la…",
+        "Intercambia con un adulto: sigue sus instrucciones en el croquis y corrige si algo no cuadra."
+      ]
+    }
+  ]
+}

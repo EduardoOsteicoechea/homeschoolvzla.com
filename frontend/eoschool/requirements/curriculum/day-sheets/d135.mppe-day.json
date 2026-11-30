@@ -1,0 +1,111 @@
+{
+  "format": "mppe-curriculum-day",
+  "version": 3,
+  "planDay": 135,
+  "week": 27,
+  "grade": "3er grado",
+  "title": "Día 135 · Exposiciones",
+  "dayKind": "exposition",
+  "calendarDate": "2027-04-09",
+  "holidayName": null,
+  "holidayDate": null,
+  "scheduledSections": [
+    "bib",
+    "ide",
+    "len",
+    "mat",
+    "cie",
+    "ia"
+  ],
+  "sections": [
+    {
+      "id": "bib",
+      "label": "Biblia · Exposición",
+      "objective": "Exposición bíblica (repaso de la semana)",
+      "learning": "Prepara una exposición breve sobre la lectura de la semana. Gén–Ester: 1 Reyes 2, 3 · Job–Mal: Jeremías 22, 23, 24 · NT: Filipenses 1, 2",
+      "canDo": "Al terminar puedes contar en 1 minuto la idea del pasaje y una aplicación en casa.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 12,
+      "topicShort": "el tema del día",
+      "activities": [
+        "Lee en voz alta el pasaje de la semana sobre el tema del día; subraya 3 palabras clave.",
+        "Ensayo oral: explica qué pasó, qué enseña y una frase que puedes aplicar hoy en casa."
+      ]
+    },
+    {
+      "id": "ide",
+      "label": "Identidad · Exposición",
+      "objective": "Exposición · El mundo",
+      "learning": "Prepara una exposición sobre el foco de Identidad de la semana: En los grados 3–5 se usan mapas para localizar lugares y explicar cómo la geografía marca la vida de la gente. En los grados 3–5 se compara cómo vivía la gente en otro tiempo y en otro lugar.",
+      "canDo": "Al terminar puedes explicar el tema de Identidad de la semana con un ejemplo personal.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 18,
+      "topicShort": "en los grados 3–5 se usan mapas para localizar lugares…",
+      "activities": [
+        "Prepara una exposición de 1 minuto sobre en los grados 3–5 se usan mapas para localizar lugares…: 3 hechos y por…",
+        "Dibuja o etiqueta un apoyo visual (mapa, línea o cartel) y ensaya la exposición con un adulto."
+      ]
+    },
+    {
+      "id": "len",
+      "label": "Lenguaje · Exposición",
+      "objective": "Exposición · Conocer sobre la existencia de la Lengua de Señas Venezolana. · Conocer derechos fundamentales establecidos en la Constitución de la República Bolivariana de Venezuela. · Comentar con docentes y compañeros noticias de actualidad (Locales, nacionales e internacionales).",
+      "learning": "Prepara una exposición sobre lo visto esta semana: Comprende el significado e imita algunos gestos básicos de la Lengua de Señas Venezolana. · Conoce algunos derechos fundamentales establecidos en la Constitución de la República Bolivariana de Venezuela. · Participa en comentarios de grupo sobre noticias de especial interés.",
+      "canDo": "Al terminar puedes exponer el aprendizaje de Lenguaje con un ejemplo oral o escrito corto.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 18,
+      "topicShort": "el significado e imita algunos gestos básicos de la Lengua…",
+      "activities": [
+        "Escribe 4 oraciones o un párrafo corto que resuma el significado e imita algunos gestos básicos de la Lengua… para…",
+        "Lee en voz alta tu texto; corrige mayúsculas y explica por qué importa lo que escribiste."
+      ]
+    },
+    {
+      "id": "mat",
+      "label": "Matemáticas · Exposición",
+      "objective": "Exposición · Magnitudes y medidas · Redondeo",
+      "learning": "Prepara una exposición sobre lo visto esta semana: Utiliza las medidas de longitud, masa, capacidad y tiempo para medir diferentes objetos. · Grade 3 redondea un número de hasta tres cifras a la decena o a la centena más cercana.",
+      "canDo": "Al terminar puedes mostrar un ejemplo resuelto y explicar los pasos en voz alta.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 18,
+      "topicShort": "utiliza las medidas de longitud, masa, capacidad y tiempo para…",
+      "activities": [
+        "Resuelve en el cuaderno 1 problema o croquis sobre utiliza las medidas de longitud, masa, capacidad y tiempo para…",
+        "Exposición: explica el procedimiento, compara con un adulto y corrige si hace falta."
+      ]
+    },
+    {
+      "id": "cie",
+      "label": "Ciencias Naturales · Exposición",
+      "objective": "Exposición · Seres vivos — Las plantas",
+      "learning": "Prepara una exposición sobre lo visto esta semana: Reconoce las etapas del crecimiento y desarrollo de una planta. · Comprende la importancia de la fotosíntesis para las plantas y otros seres vivos.",
+      "canDo": "Al terminar puedes explicar la idea científica de la semana con una evidencia u observación.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 18,
+      "topicShort": "las etapas del crecimiento y desarrollo de una planta. ·…",
+      "activities": [
+        "Prepara una exposición sobre las etapas del crecimiento y desarrollo de una planta. ·…: observa o recuerda una…",
+        "Explica en voz alta tu conclusión y por qué crees que es así; dibuja un esquema de apoyo."
+      ]
+    },
+    {
+      "id": "ia",
+      "label": "Inteligencia Artificial",
+      "objective": "Página",
+      "learning": "Decide un dato del inventario que la página muestra.",
+      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
+      "mode": "directo",
+      "activityKind": "ai",
+      "minutesEstimate": 15,
+      "topicShort": "Página",
+      "activities": [
+        "Decide un dato del inventario que la página muestra."
+      ]
+    }
+  ]
+}

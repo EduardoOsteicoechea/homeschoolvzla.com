@@ -3,30 +3,44 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Editor de actividad</title>
-  <meta name="description" content="Foto y nota de una materia.">
+  <title>Tarea</title>
+  <meta name="description" content="Hoja de tarea apaisada del día.">
   <meta name="robots" content="noindex,nofollow">
   <link rel="canonical" href="https://homeschoolvzla.com/homeschoolvzla/app/actividades/editor">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;650&amp;family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0">
   <link rel="stylesheet" href="/css/site.css">
 </head>
-<body data-page="app" data-require-session="true">
+<body data-page="actividades-editor" data-require-session="true">
 <header class="site-header">
   <a href="/homeschoolvzla">Homeschool</a>
   <a href="/homeschoolvzla/app" data-app-link hidden>App</a>
   <button type="button" data-logout hidden>Salir</button>
 </header>
 <main>
-<form class="form-stack" data-activity><input name="dayId" required aria-label="Día, por ejemplo d1"><input name="sectionId" required aria-label="Materia: bib, len, mat, cie, eng, ia, ide"><input name="note" aria-label="Nota"><input name="photo" type="file" accept="image/jpeg,image/png" aria-label="Foto"><button type="submit">Guardar</button></form>
+<h1 class="page-title-sr">Tarea</h1>
+<section class="homework-task" data-homework-task><p class="homework-task__status">Cargando…</p></section>
 </main>
-<div class="error-modal" data-error-modal hidden>
-  <div class="error-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="error-title">
-    <h2 id="error-title">Error</h2>
-    <p data-error-message></p>
-    <button type="button" data-error-close>Cerrar</button>
+<div id="error-modal" class="error-modal" hidden>
+  <div class="error-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="error-modal-title">
+    <header class="error-modal-top">
+      <h2 id="error-modal-title">Error</h2>
+      <button class="error-modal-close" type="button" data-error-close aria-label="Cerrar">
+        <span class="material-symbols-outlined" aria-hidden="true">close</span>
+      </button>
+    </header>
+    <div class="error-modal-body">
+      <p class="error-modal-box" data-error-message></p>
+      <pre class="error-modal-box" data-error-details hidden></pre>
+      <pre class="error-modal-box" data-error-debug hidden></pre>
+    </div>
+    <footer class="error-modal-actions">
+      <button type="button" data-error-copy-message>Copiar mensaje</button>
+      <button type="button" data-error-copy-details>Copiar detalles</button>
+      <button type="button" data-error-copy-debug hidden>Copiar debug</button>
+    </footer>
   </div>
 </div>
-<script src="/js/app.js"></script>
-<script src="/js/records.js"></script>
+<script type="module" src="/js/app.js"></script>
+<script type="module" src="/js/pages/actividades-editor.js"></script>
 </body>
 </html>

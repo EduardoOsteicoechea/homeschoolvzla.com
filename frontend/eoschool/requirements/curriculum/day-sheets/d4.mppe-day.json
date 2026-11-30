@@ -1,0 +1,80 @@
+{
+  "format": "mppe-curriculum-day",
+  "version": 3,
+  "planDay": 4,
+  "week": 1,
+  "grade": "3er grado",
+  "title": "Día 4",
+  "dayKind": "teach",
+  "calendarDate": "2026-09-24",
+  "holidayName": null,
+  "holidayDate": null,
+  "scheduledSections": [
+    "bib",
+    "len",
+    "ide",
+    "mat"
+  ],
+  "sections": [
+    {
+      "id": "bib",
+      "label": "Biblia",
+      "objective": "Lectura bíblica diaria (tres pistas)",
+      "learning": "Gén–Ester: Génesis 8, 9 · Job–Mal: Job 8, 9, 10 · NT: Mateo 5",
+      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "mode": "directo",
+      "activityKind": "bible",
+      "minutesEstimate": 10,
+      "topicShort": "el tema del día",
+      "activities": [
+        "Elige solo NT o AT si el día es muy largo; lee una sección.",
+        "Dibuja un símbolo del pasaje. Cierra con 1 frase de aplicación en familia."
+      ]
+    },
+    {
+      "id": "len",
+      "label": "Lenguaje",
+      "objective": "Escribir ideas relevantes sobre temas leídos.",
+      "learning": "Registra por escrito contenidos fundamentales sobre diversos temas, a partir de la lectura de textos.",
+      "canDo": "Al terminar puedes leer un párrafo y anotar ideas clave en oraciones propias.",
+      "mode": "directo",
+      "activityKind": "readingNotes",
+      "minutesEstimate": 18,
+      "topicShort": "ideas de un texto leído",
+      "activities": [
+        "Lee un párrafo corto con un adulto; anota 3 ideas clave en lista.",
+        "Escribe 4 oraciones completas usando esas ideas (no copies el texto)."
+      ]
+    },
+    {
+      "id": "ide",
+      "label": "Identidad",
+      "objective": "La Humanidad",
+      "learning": "Conoce los períodos de la Historia de Venezuela: indígena, colonial, republicano agrícola y republicano petrolero.",
+      "canDo": "Al terminar puedes anotar 3 hitos históricos con fecha o lugar.",
+      "mode": "directo",
+      "activityKind": "historyMilestones",
+      "minutesEstimate": 18,
+      "topicShort": "los períodos de la Historia de Venezuela",
+      "activities": [
+        "Lee con un adulto sobre los períodos de la Historia de Venezuela; 3 hitos en línea de tiempo (fecha o siglo + hecho).",
+        "Dibuja un símbolo por hito (petróleo, independencia, etc. si aplica)."
+      ]
+    },
+    {
+      "id": "mat",
+      "label": "Matemáticas",
+      "objective": "Geometría",
+      "learning": "Se orienta espacialmente.",
+      "canDo": "Al terminar puedes leer un croquis y seguir 4 instrucciones con palabras de posición.",
+      "mode": "directo",
+      "activityKind": "spatialOrientation",
+      "minutesEstimate": 18,
+      "topicShort": "orientarte en el espacio",
+      "activities": [
+        "Dibuja un croquis de tu cuarto y marca norte, puerta y ventana; escribe 4 instrucciones para ir de la puerta a la…",
+        "Intercambia con un adulto: sigue sus instrucciones en el croquis y corrige si algo no cuadra."
+      ]
+    }
+  ]
+}

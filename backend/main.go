@@ -2,12 +2,11 @@ package main
 
 import (
 	"context"
-	"embed"
-	"encoding/json"
 	"log"
 	"net/http"
 	"os"
 	"strings"
+	"sync"
 	"time"
 
 	"go.mongodb.org/mongo-driver/bson"
@@ -15,19 +14,25 @@ import (
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
-//go:embed data/curriculum.json
-var curriculumFS embed.FS
-
 var mustLog = os.Getenv("MUST_LOG") == "true"
 
 type App struct {
 	db         *mongo.Database
+	store      *mongoStore
 	mediaRoot  string
 	jwtSecret  []byte
 	issuer     string
 	adminEmail string
+	csrfMu     sync.Mutex
 	csrf       map[string]string
-	curriculum curriculumDoc
+
+	eoschoolCurriculum    EoschoolCurriculumProgressStore
+	homeworkInk           EoschoolHomeworkInkStore
+	homeworkLock          EoschoolHomeworkLockStore
+	curriculumMaterials   EoschoolCurriculumMaterialsStore
+	curriculumMaterialsFS *eoschoolCurriculumMaterialsFS
+	eoschoolStudentsFS    *eoschoolCurriculumStudentsFS
+	curriculumTutors      EoschoolCurriculumTutorStore
 }
 
 func main() {
@@ -42,27 +47,42 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	db := client.Database(getenv("MONGODB_DB", "homeschoolvzla"))
+	store := &mongoStore{db: db}
+	mediaRoot := getenv("MEDIA_ROOT", "/var/www/homeschoolvzla.com/media")
 	app := &App{
-		db:         client.Database(getenv("MONGODB_DB", "homeschoolvzla")),
-		mediaRoot:  getenv("MEDIA_ROOT", "/var/www/homeschoolvzla.com/media"),
+		db:         db,
+		store:      store,
+		mediaRoot:  mediaRoot,
 		jwtSecret:  []byte(os.Getenv("JWT_SECRET")),
 		issuer:     getenv("JWT_ISSUER", "https://homeschoolvzla.com"),
 		adminEmail: strings.ToLower(strings.TrimSpace(os.Getenv("ADMIN_EMAIL"))),
 		csrf:       map[string]string{},
+
+		eoschoolCurriculum:    newEoschoolCurriculumProgressStore(store),
+		homeworkInk:           newEoschoolHomeworkInkStore(store),
+		homeworkLock:          newEoschoolHomeworkLockStore(store),
+		curriculumMaterials:   newEoschoolCurriculumMaterialsStore(store),
+		curriculumMaterialsFS: newEoschoolCurriculumMaterialsFS(mediaRoot),
+		eoschoolStudentsFS:    newEoschoolCurriculumStudentsFS(mediaRoot),
+		curriculumTutors:      newEoschoolCurriculumTutorStore(store),
 	}
 	if len(app.jwtSecret) < 16 {
 		log.Fatal("JWT_SECRET is required")
 	}
-	raw, err := curriculumFS.ReadFile("data/curriculum.json")
-	if err != nil {
+	boot, bootCancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer bootCancel()
+	if _, err = app.users().Indexes().CreateOne(boot, mongo.IndexModel{Keys: bson.D{{Key: "email", Value: 1}}, Options: options.Index().SetUnique(true)}); err != nil {
 		log.Fatal(err)
 	}
-	if err = json.Unmarshal(raw, &app.curriculum); err != nil {
+	if err = app.ensureAdmin(boot); err != nil {
 		log.Fatal(err)
 	}
-	if err = app.ensureAdmin(context.Background()); err != nil {
+	if err = app.adoptMigratedOwner(boot); err != nil {
 		log.Fatal(err)
 	}
+	app.logMigratedCounts(boot)
+
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /health", app.health)
 	mux.HandleFunc("GET /api/auth/csrf", app.csrfHandler)
@@ -71,20 +91,42 @@ func main() {
 	mux.HandleFunc("POST /api/auth/refresh", app.refresh)
 	mux.HandleFunc("GET /api/auth/me", app.me)
 	mux.HandleFunc("POST /api/auth/register", app.register)
-	mux.HandleFunc("GET /api/eoschool/curriculum/students", app.listStudents)
-	mux.HandleFunc("POST /api/eoschool/curriculum/students", app.createStudent)
-	mux.HandleFunc("DELETE /api/eoschool/curriculum/students/{studentKey}", app.deleteStudent)
-	mux.HandleFunc("GET /api/eoschool/curriculum/progress", app.getProgress)
-	mux.HandleFunc("PATCH /api/eoschool/curriculum/progress/sections", app.patchSection)
-	mux.HandleFunc("PUT /api/eoschool/curriculum/semester-works", app.putSemester)
-	mux.HandleFunc("PUT /api/eoschool/curriculum/outings", app.putOutings)
-	mux.HandleFunc("POST /api/eoschool/curriculum/activities/photo", app.postActivityPhoto)
-	mux.HandleFunc("GET /api/eoschool/curriculum/tutors", app.listTutors)
-	mux.HandleFunc("PUT /api/eoschool/curriculum/tutors/{userId}/students", app.assignTutor)
-	mux.HandleFunc("POST /api/eoschool/curriculum/week-preview", app.weekPDF)
+
+	mux.HandleFunc("GET /api/eoschool/curriculum/students", app.listEoschoolCurriculumStudentsHandler)
+	mux.HandleFunc("POST /api/eoschool/curriculum/students", app.createEoschoolCurriculumStudentHandler)
+	mux.HandleFunc("PATCH /api/eoschool/curriculum/students/{studentKey}", app.patchEoschoolCurriculumStudentHandler)
+	mux.HandleFunc("DELETE /api/eoschool/curriculum/students/{studentKey}", app.deleteEoschoolCurriculumStudentHandler)
+	mux.HandleFunc("GET /api/eoschool/curriculum/students/{studentKey}/photo", app.getEoschoolCurriculumStudentPhotoHandler)
+	mux.HandleFunc("GET /api/eoschool/curriculum/tutors", app.listEoschoolCurriculumTutorsHandler)
+	mux.HandleFunc("PUT /api/eoschool/curriculum/tutors/{userId}/students", app.putEoschoolCurriculumTutorStudentsHandler)
+	mux.HandleFunc("GET /api/eoschool/curriculum/progress", app.getEoschoolCurriculumProgressHandler)
+	mux.HandleFunc("PATCH /api/eoschool/curriculum/progress/sections", app.patchEoschoolCurriculumSectionHandler)
+	mux.HandleFunc("PUT /api/eoschool/curriculum/semester-works", app.putEoschoolSemesterWorksHandler)
+	mux.HandleFunc("PUT /api/eoschool/curriculum/outings", app.putEoschoolOutingsHandler)
+	mux.HandleFunc("POST /api/eoschool/curriculum/outings/image", app.postEoschoolOutingImageHandler)
+	mux.HandleFunc("DELETE /api/eoschool/curriculum/outings/image", app.deleteEoschoolOutingImageHandler)
+	mux.HandleFunc("GET /api/eoschool/curriculum/outings/image", app.getEoschoolOutingImageHandler)
+	mux.HandleFunc("POST /api/eoschool/curriculum/activities/photo", app.postEoschoolCurriculumActivityPhotoHandler)
+	mux.HandleFunc("DELETE /api/eoschool/curriculum/activities/photo", app.deleteEoschoolCurriculumActivityPhotoHandler)
+	mux.HandleFunc("GET /api/eoschool/curriculum/activities/photo", app.getEoschoolCurriculumActivityPhotoHandler)
+	mux.HandleFunc("PATCH /api/eoschool/curriculum/activities/score", app.patchEoschoolCurriculumActivityScoreHandler)
+	mux.HandleFunc("PUT /api/eoschool/curriculum/activities/record", app.putEoschoolCurriculumActivityRecordHandler)
+	mux.HandleFunc("GET /api/eoschool/curriculum/homework", app.getEoschoolHomeworkHandler)
+	mux.HandleFunc("PUT /api/eoschool/curriculum/homework", app.putEoschoolHomeworkHandler)
+	mux.HandleFunc("POST /api/eoschool/curriculum/homework/lock", app.postEoschoolHomeworkLockHandler)
+	mux.HandleFunc("POST /api/eoschool/curriculum/day-preview", app.postEoschoolMPPECurriculumDayPreviewHandler)
+	mux.HandleFunc("POST /api/eoschool/curriculum/class-retry", app.postEoschoolClassRetryPDFHandler)
+	mux.HandleFunc("POST /api/eoschool/curriculum/week-preview", app.postEoschoolMPPECurriculumWeekPreviewHandler)
+	mux.HandleFunc("POST /api/eoschool/curriculum/portfolio-preview", app.postEoschoolMPPECurriculumPortfolioPreviewHandler)
+	mux.HandleFunc("GET /api/eoschool/arithpack/days", app.listArithpackDaysHandler)
+	mux.HandleFunc("POST /api/eoschool/arithpack/days", app.postArithpackDayHandler)
+	mux.HandleFunc("GET /api/eoschool/arithpack/backup", app.getArithpackBackupHandler)
+	mux.HandleFunc("GET /api/eoschool/arithpack/days/{day}/photos/{name}", app.getArithpackPhotoHandler)
+
 	addr := "127.0.0.1:" + port
 	log.Printf("listening %s", addr)
-	if err = http.ListenAndServe(addr, app.withID(mux)); err != nil {
+	srv := &http.Server{Addr: addr, Handler: app.withID(mux), ReadHeaderTimeout: 10 * time.Second}
+	if err = srv.ListenAndServe(); err != nil {
 		log.Fatal(err)
 	}
 }
@@ -93,10 +135,10 @@ func (a *App) health(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
 	defer cancel()
 	if err := a.db.Client().Ping(ctx, nil); err != nil {
-		writeErr(w, r, http.StatusInternalServerError, "internal_error", "The service is unavailable.")
+		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
 		return
 	}
-	writeJSON(w, r, http.StatusOK, bson.M{"ok": true})
+	writeJSON(w, http.StatusOK, bson.M{"ok": true})
 }
 
 func getenv(key, fallback string) string {

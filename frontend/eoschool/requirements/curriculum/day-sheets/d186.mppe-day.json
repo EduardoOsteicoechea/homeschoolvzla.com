@@ -1,0 +1,95 @@
+{
+  "format": "mppe-curriculum-day",
+  "version": 3,
+  "planDay": 186,
+  "week": 38,
+  "grade": "3er grado",
+  "title": "Día 186",
+  "dayKind": "teach",
+  "calendarDate": "2027-06-21",
+  "holidayName": null,
+  "holidayDate": null,
+  "scheduledSections": [
+    "bib",
+    "len",
+    "cie",
+    "mat",
+    "ia"
+  ],
+  "sections": [
+    {
+      "id": "bib",
+      "label": "Biblia",
+      "objective": "Lectura bíblica diaria (tres pistas)",
+      "learning": "Gén–Ester: Esdras 1, 2 · Job–Mal: Jonás 4; Miqueas 1 · NT: Apocalipsis 4",
+      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "mode": "directo",
+      "activityKind": "bible",
+      "minutesEstimate": 10,
+      "topicShort": "el tema del día",
+      "activities": [
+        "Lee por turnos una pista cada persona.",
+        "Anota 2 palabras nuevas y su significado. Cierra con 1 frase de aplicación en familia."
+      ]
+    },
+    {
+      "id": "len",
+      "label": "Lenguaje",
+      "objective": "Conocer y usar en la escritura la diferencia de género femenino/masculino.",
+      "learning": "Comprende y usa en la escritura la diferencia femenino/masculino, al menos en tres casos:",
+      "canDo": "Al terminar puedes leer y escribir con oraciones completas sobre el tema.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 18,
+      "topicShort": "y usa en la escritura la diferencia femenino/masculino, al menos…",
+      "activities": [
+        "Lee un texto corto con un adulto; anota 3 ideas y escribe 4 oraciones con ellas.",
+        "Lista 5 palabras clave del texto y úsalas en 2 frases nuevas."
+      ]
+    },
+    {
+      "id": "cie",
+      "label": "Ciencias Naturales",
+      "objective": "La Tierra en el universo — La fuerza de gravedad",
+      "learning": "Comprende el origen y la importancia de la fuerza de gravedad para mantener a los objetos en su lugar tanto en la Tierra como en el espacio.",
+      "canDo": "Al terminar puedes registrar 3 caídas o empujes y describir la dirección.",
+      "mode": "directo",
+      "activityKind": "forces",
+      "minutesEstimate": 18,
+      "topicShort": "el origen y la importancia de la fuerza de gravedad…",
+      "activities": [
+        "3 pruebas seguras de caída o rodar; anota altura y qué pasó.",
+        "Frase: «La fuerza de gravedad hace que…»."
+      ]
+    },
+    {
+      "id": "mat",
+      "label": "Matemáticas",
+      "objective": "Números y operaciones",
+      "learning": "Realiza cálculos de multiplicaciones con dos dígitos y por la unidad seguida de cero.",
+      "canDo": "Al terminar puedes resolver 4 ítems y explicar un procedimiento en el cuaderno.",
+      "mode": "directo",
+      "activityKind": "operations",
+      "minutesEstimate": 20,
+      "topicShort": "realiza cálculos de multiplicaciones con dos dígitos y por la…",
+      "activities": [
+        "Resuelve en el cuaderno: 1250 + 340 = 5000 − 1278 = 8 × 125 = 96 ÷ 8 =. Muestra el procedimiento en al menos 2.",
+        "Elige 1 resultado y explica con palabras por qué tiene sentido."
+      ]
+    },
+    {
+      "id": "ia",
+      "label": "Inteligencia Artificial",
+      "objective": "Imagen",
+      "learning": "Dicta qué quieres ver en la imagen y qué no debe salir.",
+      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
+      "mode": "directo",
+      "activityKind": "ai",
+      "minutesEstimate": 15,
+      "topicShort": "Imagen",
+      "activities": [
+        "Dicta qué quieres ver en la imagen y qué no debe salir."
+      ]
+    }
+  ]
+}

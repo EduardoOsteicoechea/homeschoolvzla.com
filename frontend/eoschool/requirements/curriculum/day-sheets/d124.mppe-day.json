@@ -1,0 +1,32 @@
+{
+  "format": "mppe-curriculum-day",
+  "version": 3,
+  "planDay": 124,
+  "week": 25,
+  "grade": "3er grado",
+  "title": "Día 124 · Feriado — Jueves Santo",
+  "dayKind": "holiday",
+  "calendarDate": "2027-03-25",
+  "holidayName": "Jueves Santo",
+  "holidayDate": "2027-03-25",
+  "scheduledSections": [
+    "bib"
+  ],
+  "sections": [
+    {
+      "id": "bib",
+      "label": "Biblia · Feriado",
+      "objective": "Feriado nacional — Jueves Santo",
+      "learning": "Lectura bíblica del día (feriado). Gén–Ester: 2 Samuel 2, 3 · Job–Mal: Isaías 61, 62, 63 · NT: 2 Corintios 12",
+      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "mode": "holiday",
+      "activityKind": "bible",
+      "minutesEstimate": 10,
+      "topicShort": "el tema del día",
+      "activities": [
+        "Elige solo NT o AT si el día es muy largo; lee una sección.",
+        "Dibuja un símbolo del pasaje. Cierra con 1 frase de aplicación en familia."
+      ]
+    }
+  ]
+}

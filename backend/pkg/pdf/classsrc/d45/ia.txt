@@ -1,0 +1,60 @@
+@@TITULO Inteligencia artificial — Exposición
+@@SUB Día 45 · Un dato en la página
+
+## Resumen
+Esta semana pedí con reglas claras.
+Una imagen dice qué sí y qué no.
+Si falta un color, yo lo digo y el agente no inventa piezas.
+Un criterio lleva puntos. El inventario lo digo yo: tipo, color y cantidad.
+
+## Puntos principales
+La página muestra un solo dato del inventario.
+Yo elijo cuál: el color, la cantidad o el tipo.
+Ejemplo: la página muestra el color, y el color es rojo.
+No le pido que muestre todo junto si hoy el dato es uno.
+
+## Aprendizaje clave
+Yo decido el dato. El agente lo anota. No lo adivina.
+
+## Conclusión
+Digo el dato, la frase y qué no debe inventar.
+@@COL
+## Preguntas
+1. ¿Qué dos partes lleva un pedido de imagen?
+________________________________
+
+2. Si faltan las azules, ¿puede el agente inventarlas?
+________________________________
+
+3. Escribe un criterio y cuántos puntos vale.
+________________________________
+
+4. Escribe una línea de inventario: tipo, color y cantidad.
+________________________________
+
+5. ¿Qué dato eliges para la página?
+________________________________
+
+6. Escribe la frase que la página debe mostrar.
+________________________________
+@@HOJA
+@@TITULO Inteligencia artificial — Día 45 · Hoja 2
+@@SUB La frase de la página
+
+## Pedido
+Elige un dato: color, cantidad o tipo.
+Escribe la frase corta que la página muestra.
+Luego escribe qué no debe añadir.
+@@COL
+## Escribe
+1. El dato elegido.
+________________________________
+
+2. La frase de la página.
+________________________________
+
+3. Qué no debe añadir.
+________________________________
+
+4. ¿Quién decidió el dato?
+________________________________

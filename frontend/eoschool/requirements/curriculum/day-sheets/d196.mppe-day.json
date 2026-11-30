@@ -1,0 +1,32 @@
+{
+  "format": "mppe-curriculum-day",
+  "version": 3,
+  "planDay": 196,
+  "week": 40,
+  "grade": "3er grado",
+  "title": "Día 196 · Feriado — Día de la Independencia",
+  "dayKind": "holiday",
+  "calendarDate": "2027-07-05",
+  "holidayName": "Día de la Independencia",
+  "holidayDate": "2027-07-05",
+  "scheduledSections": [
+    "bib"
+  ],
+  "sections": [
+    {
+      "id": "bib",
+      "label": "Biblia · Feriado",
+      "objective": "Feriado nacional — Día de la Independencia",
+      "learning": "Lectura bíblica del día (feriado). Gén–Ester: Nehemías 13; Ester 1 · Job–Mal: Zacarías 7, 8 · NT: Apocalipsis 17",
+      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "mode": "holiday",
+      "activityKind": "bible",
+      "minutesEstimate": 10,
+      "topicShort": "el tema del día",
+      "activities": [
+        "Elige solo NT o AT si el día es muy largo; lee una sección.",
+        "Dibuja un símbolo del pasaje. Cierra con 1 frase de aplicación en familia."
+      ]
+    }
+  ]
+}

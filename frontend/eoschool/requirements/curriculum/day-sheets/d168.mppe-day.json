@@ -1,0 +1,95 @@
+{
+  "format": "mppe-curriculum-day",
+  "version": 3,
+  "planDay": 168,
+  "week": 34,
+  "grade": "3er grado",
+  "title": "Día 168",
+  "dayKind": "teach",
+  "calendarDate": "2027-05-26",
+  "holidayName": null,
+  "holidayDate": null,
+  "scheduledSections": [
+    "bib",
+    "len",
+    "cie",
+    "mat",
+    "ia"
+  ],
+  "sections": [
+    {
+      "id": "bib",
+      "label": "Biblia",
+      "objective": "Lectura bíblica diaria (tres pistas)",
+      "learning": "Gén–Ester: 1 Crónicas 27, 28 · Job–Mal: Ezequiel 47, 48 · NT: Santiago 1",
+      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "mode": "directo",
+      "activityKind": "bible",
+      "minutesEstimate": 10,
+      "topicShort": "el tema del día",
+      "activities": [
+        "Elige solo NT o AT si el día es muy largo; lee una sección.",
+        "Dibuja un símbolo del pasaje. Cierra con 1 frase de aplicación en familia."
+      ]
+    },
+    {
+      "id": "len",
+      "label": "Lenguaje",
+      "objective": "Planificar la escritura de cuentos y otros textos.",
+      "learning": "Dicta textos intentando ajustar la voz y el ritmo a los requerimientos del destinatario.",
+      "canDo": "Al terminar puedes leer y escribir con oraciones completas sobre el tema.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 18,
+      "topicShort": "dicta textos intentando ajustar la voz y el ritmo a…",
+      "activities": [
+        "Lee un texto corto con un adulto; anota 3 ideas y escribe 4 oraciones con ellas.",
+        "Lista 5 palabras clave del texto y úsalas en 2 frases nuevas."
+      ]
+    },
+    {
+      "id": "cie",
+      "label": "Ciencias Naturales",
+      "objective": "Energía – materia — La energía en las comunidades",
+      "learning": "Demuestra una actitud responsable hacia el consumo de energía.",
+      "canDo": "Al terminar puedes observar, registrar y comparar con una tabla.",
+      "mode": "directo",
+      "activityKind": "observation",
+      "minutesEstimate": 18,
+      "topicShort": "demuestra una actitud responsable hacia el consumo de energía",
+      "activities": [
+        "Observa 15 min algo de demuestra una actitud responsable hacia el consumo de energía; tabla con 3 filas de datos.",
+        "Compara 2 filas: similitud y diferencia."
+      ]
+    },
+    {
+      "id": "mat",
+      "label": "Matemáticas",
+      "objective": "Números y operaciones",
+      "learning": "Realiza adiciones, sus propiedades y sustracciones con números hasta diez mil.",
+      "canDo": "Al terminar puedes resolver 4 ítems y explicar un procedimiento en el cuaderno.",
+      "mode": "directo",
+      "activityKind": "operations",
+      "minutesEstimate": 20,
+      "topicShort": "realiza adiciones, sus propiedades y sustracciones con números hasta diez…",
+      "activities": [
+        "Resuelve en el cuaderno: 589 + 211 = 4500 − 1893 = 25 × 4 = 63 ÷ 7 =. Muestra el procedimiento en al menos 2.",
+        "Elige 1 resultado y explica con palabras por qué tiene sentido."
+      ]
+    },
+    {
+      "id": "ia",
+      "label": "Inteligencia Artificial",
+      "objective": "Revisión",
+      "learning": "Di un criterio y cuántos puntos vale.",
+      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
+      "mode": "directo",
+      "activityKind": "ai",
+      "minutesEstimate": 15,
+      "topicShort": "Revisión",
+      "activities": [
+        "Di un criterio y cuántos puntos vale."
+      ]
+    }
+  ]
+}

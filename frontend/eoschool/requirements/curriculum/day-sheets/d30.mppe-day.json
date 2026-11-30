@@ -1,0 +1,96 @@
+{
+  "format": "mppe-curriculum-day",
+  "version": 3,
+  "planDay": 30,
+  "week": 6,
+  "grade": "3er grado",
+  "title": "Día 30 · Exposiciones",
+  "dayKind": "exposition",
+  "calendarDate": "2026-10-30",
+  "holidayName": null,
+  "holidayDate": null,
+  "scheduledSections": [
+    "bib",
+    "ide",
+    "len",
+    "mat",
+    "cie"
+  ],
+  "sections": [
+    {
+      "id": "bib",
+      "label": "Biblia · Exposición",
+      "objective": "Exposición bíblica (repaso de la semana)",
+      "learning": "Prepara una exposición breve sobre la lectura de la semana. Gén–Ester: Éxodo 14, 15 · Job–Mal: Salmos 30, 31, 32 · NT: Marcos 11",
+      "canDo": "Al terminar puedes contar en 1 minuto la idea del pasaje y una aplicación en casa.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 12,
+      "topicShort": "el tema del día",
+      "activities": [
+        "Lee en voz alta el pasaje de la semana sobre el tema del día; subraya 3 palabras clave.",
+        "Ensayo oral: explica qué pasó, qué enseña y una frase que puedes aplicar hoy en casa."
+      ]
+    },
+    {
+      "id": "ide",
+      "label": "Identidad · Exposición",
+      "objective": "Exposición · Libertador Simón Bolívar",
+      "learning": "Prepara una exposición sobre el foco de Identidad de la semana: Reconoce cómo es la juventud de Bolívar, sus viajes a Europa, matrimonio y viudez.",
+      "canDo": "Al terminar puedes explicar el tema de Identidad de la semana con un ejemplo personal.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 18,
+      "topicShort": "cómo es la juventud de Bolívar, sus viajes a Europa,…",
+      "activities": [
+        "Prepara una exposición de 1 minuto sobre cómo es la juventud de Bolívar, sus viajes a Europa,…: 3 hechos y por qué…",
+        "Dibuja o etiqueta un apoyo visual (mapa, línea o cartel) y ensaya la exposición con un adulto."
+      ]
+    },
+    {
+      "id": "len",
+      "label": "Lenguaje · Exposición",
+      "objective": "Exposición · Utilizar el índice de libros para ubicar el contenido que se necesita o desea leer. · Utilizar ciertas expresiones de la lengua formal en diferentes contextos de comunicación. · Utilizar la modalidad de lectura adecuada al propósito.",
+      "learning": "Prepara una exposición sobre lo visto esta semana: Explora índices de libros para ubicar temas que desea o necesita leer. · Usa diversas fórmulas sociales para interactuar con otros en situaciones de la vida cotidiana: gracias, de nada, por favor, con permiso, buenos días, etc. · Lee aplicando la modalidad exploratoria del texto para localizar determinados datos.",
+      "canDo": "Al terminar puedes exponer el aprendizaje de Lenguaje con un ejemplo oral o escrito corto.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 18,
+      "topicShort": "explora índices de libros para ubicar temas que desea o…",
+      "activities": [
+        "Escribe 4 oraciones o un párrafo corto que resuma explora índices de libros para ubicar temas que desea o… para tu…",
+        "Lee en voz alta tu texto; corrige mayúsculas y explica por qué importa lo que escribiste."
+      ]
+    },
+    {
+      "id": "mat",
+      "label": "Matemáticas · Exposición",
+      "objective": "Exposición · Geometría",
+      "learning": "Prepara una exposición sobre lo visto esta semana: Identifica las semejanzas y diferencias entre formas y cuerpos geométricos.",
+      "canDo": "Al terminar puedes mostrar un ejemplo resuelto y explicar los pasos en voz alta.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 18,
+      "topicShort": "las semejanzas y diferencias entre formas y cuerpos geométricos",
+      "activities": [
+        "Resuelve en el cuaderno 1 problema o croquis sobre las semejanzas y diferencias entre formas y cuerpos geométricos…",
+        "Exposición: explica el procedimiento, compara con un adulto y corrige si hace falta."
+      ]
+    },
+    {
+      "id": "cie",
+      "label": "Ciencias Naturales · Exposición",
+      "objective": "Exposición · Salud integral — La alimentación en Venezuela",
+      "learning": "Prepara una exposición sobre lo visto esta semana: Reconoce los platos típicos de Venezuela y sus ingredientes principales. · Demuestra gusto por las tradiciones culinarias venezolanas y la diversidad alimentaria.",
+      "canDo": "Al terminar puedes explicar la idea científica de la semana con una evidencia u observación.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 18,
+      "topicShort": "los platos típicos de Venezuela y sus ingredientes principales. ·…",
+      "activities": [
+        "Prepara una exposición sobre los platos típicos de Venezuela y sus ingredientes principales. ·…: observa o recuerda…",
+        "Explica en voz alta tu conclusión y por qué crees que es así; dibuja un esquema de apoyo."
+      ]
+    }
+  ]
+}

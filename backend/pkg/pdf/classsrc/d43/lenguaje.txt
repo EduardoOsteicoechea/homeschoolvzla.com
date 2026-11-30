@@ -1,0 +1,62 @@
+@@TITULO Lenguaje — Día 43
+@@SUB Ordenar palabras
+
+## La idea
+Una oración tiene un orden.
+Si las palabras llegan sueltas, tú las pones en su sitio.
+El resultado tiene que ser la oración que te pidieron.
+No inventas otra historia.
+
+## Ejemplo
+Palabras: nació / Bolívar / Caracas / en / Simón
+Oración: Simón Bolívar nació en Caracas.
+Empieza con mayúscula. Termina con punto.
+
+## Otra
+Palabras: es / Caracas / de / la / Venezuela / capital
+Oración: Caracas es la capital de Venezuela.
+@@COL
+## Preguntas
+Ordena y escribe la oración.
+
+1. maestro / fue / Rodríguez / un / Simón / gran
+________________________________
+
+2. escuela / todos / quería / para / los / niños
+________________________________
+
+3. enero / es / 15 / el / de / Maestro / Día / del
+________________________________
+
+4. ¿Cuál de las tres empieza con un nombre de persona?
+________________________________
+
+5. ¿Qué signo cierra la oración?
+________________________________
+@@HOJA
+@@TITULO Lenguaje — Día 43 · Hoja 2
+@@SUB Tres oraciones del tema
+
+## Pedido
+Forma tres oraciones.
+Una dice quién fue maestro de Bolívar.
+Otra dice qué es el Estado docente.
+Otra dice la fecha del Día del Maestro.
+Usa solo datos de la clase de Identidad.
+Si un dato no salió, no lo pongas.
+
+## Orden
+Quién o qué. Luego el verbo. Luego el resto.
+@@COL
+## Escribe
+1. Oración del maestro de Bolívar.
+________________________________
+
+2. Oración del Estado docente.
+________________________________
+
+3. Oración del Día del Maestro.
+________________________________
+
+4. Subraya el verbo de la primera. Escríbelo aquí.
+________________________________

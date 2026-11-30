@@ -1,0 +1,32 @@
+{
+  "format": "mppe-curriculum-day",
+  "version": 3,
+  "planDay": 64,
+  "week": 13,
+  "grade": "3er grado",
+  "title": "Día 64 · Feriado — Fin de Año",
+  "dayKind": "holiday",
+  "calendarDate": "2026-12-31",
+  "holidayName": "Fin de Año",
+  "holidayDate": "2026-12-31",
+  "scheduledSections": [
+    "bib"
+  ],
+  "sections": [
+    {
+      "id": "bib",
+      "label": "Biblia · Feriado",
+      "objective": "Feriado nacional — Fin de Año",
+      "learning": "Lectura bíblica del día (feriado). Gén–Ester: Números 21, 22, 23 · Job–Mal: Salmos 114, 115, 116 · NT: Juan 15",
+      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "mode": "holiday",
+      "activityKind": "bible",
+      "minutesEstimate": 10,
+      "topicShort": "el tema del día",
+      "activities": [
+        "Elige solo NT o AT si el día es muy largo; lee una sección.",
+        "Dibuja un símbolo del pasaje. Cierra con 1 frase de aplicación en familia."
+      ]
+    }
+  ]
+}

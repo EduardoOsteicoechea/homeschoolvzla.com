@@ -1,0 +1,95 @@
+{
+  "format": "mppe-curriculum-day",
+  "version": 3,
+  "planDay": 103,
+  "week": 21,
+  "grade": "3er grado",
+  "title": "Día 103",
+  "dayKind": "teach",
+  "calendarDate": "2027-02-24",
+  "holidayName": null,
+  "holidayDate": null,
+  "scheduledSections": [
+    "bib",
+    "len",
+    "cie",
+    "mat",
+    "ia"
+  ],
+  "sections": [
+    {
+      "id": "bib",
+      "label": "Biblia",
+      "objective": "Lectura bíblica diaria (tres pistas)",
+      "learning": "Gén–Ester: Jueces 12, 13, 14 · Job–Mal: Isaías 9, 10, 11 · NT: 1 Corintios 1",
+      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "mode": "directo",
+      "activityKind": "bible",
+      "minutesEstimate": 10,
+      "topicShort": "el tema del día",
+      "activities": [
+        "Lee en silencio y marca un versículo clave (8–12 versículos si es largo).",
+        "Responde: ¿qué pasó? — 2 frases."
+      ]
+    },
+    {
+      "id": "len",
+      "label": "Lenguaje",
+      "objective": "Localizar datos en mapas y gráficos.",
+      "learning": "Ubica y lee en el mapa de Venezuela los nombres de un amplio repertorio de estados, ríos, lagos principales y el mar Caribe.",
+      "canDo": "Al terminar puedes localizar y etiquetar información en un mapa o esquema.",
+      "mode": "directo",
+      "activityKind": "map",
+      "minutesEstimate": 18,
+      "topicShort": "ubica y lee en el mapa de Venezuela los nombres…",
+      "activities": [
+        "Dibuja o usa un mapa del tema; etiqueta 5 lugares y escribe 2 frases de ubicación.",
+        "Haz 3 preguntas «¿dónde está…?» y respóndelas con el mapa."
+      ]
+    },
+    {
+      "id": "cie",
+      "label": "Ciencias Naturales",
+      "objective": "El ambiente y sus interacciones — Biodiversidad",
+      "learning": "Reconoce los efectos del cambio climático y sus consecuencias sobre la biodiversidad.",
+      "canDo": "Al terminar puedes nombrar 2 efectos del clima local y 1 acción de cuidado.",
+      "mode": "directo",
+      "activityKind": "climate",
+      "minutesEstimate": 18,
+      "topicShort": "el clima y su cuidado",
+      "activities": [
+        "Observa el clima de hoy y de ayer; anota 2 efectos (lluvia, calor, viento) en tu cuaderno.",
+        "1 acción concreta para cuidar el ambiente (basura, agua, plantas) y 1 frase «porque»."
+      ]
+    },
+    {
+      "id": "mat",
+      "label": "Matemáticas",
+      "objective": "Geometría",
+      "learning": "Diferencia rectas paralelas y perpendiculares.",
+      "canDo": "Al terminar puedes trazar rectas y puntos o clasificar figuras con vocabulario de geometría.",
+      "mode": "directo",
+      "activityKind": "geometry",
+      "minutesEstimate": 18,
+      "topicShort": "diferencia rectas paralelas y perpendiculares",
+      "activities": [
+        "En cuadrícula, traza 3 rectas y marca 5 puntos; etiqueta rectas paralelas o perpendiculares si las hay.",
+        "Escribe 2 oraciones: «Una recta es…» y «Un punto es…» con tus palabras del cuaderno."
+      ]
+    },
+    {
+      "id": "ia",
+      "label": "Inteligencia Artificial",
+      "objective": "Revisión",
+      "learning": "Di un criterio y cuántos puntos vale.",
+      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
+      "mode": "directo",
+      "activityKind": "ai",
+      "minutesEstimate": 15,
+      "topicShort": "Revisión",
+      "activities": [
+        "Di un criterio y cuántos puntos vale."
+      ]
+    }
+  ]
+}
