@@ -302,7 +302,7 @@ main {
 
 body[data-page="comparaciondeprogramas"] main,
 body[data-page="carenciasdeprogramavzla"] main {
-  padding-right: 0;
+  padding: 0;
 }
 
 body[data-page="landing"] .landing {
@@ -3171,7 +3171,7 @@ body[data-page="entrar"] .form-stack button:disabled {
     gap: var(--rail-gap);
     flex: 1;
     min-width: 0;
-    padding-left: 1rem;
+    padding: 0;
     font-size: 1rem;
   }
 
@@ -3266,6 +3266,7 @@ body[data-page="entrar"] .form-stack button:disabled {
     flex-direction: column;
     gap: var(--rail-gap);
     min-width: 0;
+    padding: 0;
   }
 
   .standards-panel {
@@ -3450,12 +3451,20 @@ body[data-page="entrar"] .form-stack button:disabled {
   .standards-dots {
     position: sticky;
     top: 0;
+    right: 0;
     z-index: 25;
+    order: 1;
     flex: 0 0 30px;
     width: 30px;
     height: 100vh;
-    overflow-x: hidden;
-    overflow-y: auto;
+    margin-left: auto;
+    overflow: hidden;
+    scrollbar-width: none;
+  }
+
+  .standards-dots::-webkit-scrollbar {
+    display: none;
+    width: 0;
   }
 
   .standards-dots__track {
@@ -3482,7 +3491,7 @@ body[data-page="entrar"] .form-stack button:disabled {
   .standards-dots__dot--current {
     background: #1f9d55;
     border-color: #1f9d55;
-    transform: scale(1.15);
+    transform: scale(1.5);
   }
 
   @media (max-width: 63.999rem) {
@@ -3494,6 +3503,13 @@ body[data-page="entrar"] .form-stack button:disabled {
   @media (max-width: 47.999rem) {
     .standards-compare {
       flex-direction: column;
+    }
+
+    .standards-dots {
+      position: fixed;
+      top: 0;
+      right: 0;
+      left: auto;
     }
 
     .standards-tree {

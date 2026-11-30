@@ -1,6 +1,6 @@
 import { shellReady, firstStudentKey } from "/js/app.js";
 import { routeStudentKey, routeSemester, syncStudentSelect } from "/js/lib/routes.js";
-import { initStandardsDots } from "/js/lib/standards-dots.js";
+import { initStandardsDots } from "/js/lib/standards-dots.js?v=4";
 initStandardsDots();
 if (!(await shellReady)) await new Promise(() => {});
 import { initCurriculumDayCollapse } from "/js/lib/eoschool-curriculum-day-collapse.js";

@@ -60,6 +60,13 @@ function setup(compare) {
     for (let index = 0; index < dots.length; index += 1) {
       dots[index].classList.toggle("standards-dots__dot--current", index === current);
     }
+    const currentDot = dots[current];
+    track.style.transform = "none";
+    const railHeight = rail.clientHeight;
+    const maxShift = Math.max(0, track.offsetHeight - railHeight);
+    const dotCenter = currentDot.offsetTop + currentDot.offsetHeight / 2;
+    const shift = Math.min(Math.max(0, dotCenter - railHeight / 2), maxShift);
+    track.style.transform = `translateY(-${shift}px)`;
   }
 
   document.addEventListener("change", () => requestAnimationFrame(paint));
