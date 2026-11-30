@@ -4511,11 +4511,10 @@ body[data-page="actividades-editor"] main {
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: var(--rail-gap);
   align-items: start;
-  padding-top: var(--space-padding);
 }
 
 .homework-task__dialog .eoschool-curriculum__day-card {
-  padding-top: var(--space-padding);
+  padding-top: var(--rail-gap);
 }
 
 .homework-task__day-head {
