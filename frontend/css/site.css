@@ -41,6 +41,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
+html { font-size: 16px; }
 html, body { height: 100%; margin: 0; }
 
 body {
@@ -272,6 +273,8 @@ main {
   border-radius: var(--border-radius);
   background: var(--color-surface);
 }
+.auth-links { display: flex; flex-direction: column; gap: var(--rail-gap); }
+.auth-links a { font-size: var(--font-size-sm); }
 .form-stack button, .icon-btn {
   background: var(--color-button-bg);
   color: var(--color-button-fg);

@@ -4,6 +4,7 @@ import { showErrorModal, startErrorModal } from "./lib/error-modal.js";
 import { isStudentRoute, routeStudentKey, studentPath } from "./lib/routes.js";
 
 const LANDING = "/";
+const LOGIN = "/entrar";
 
 export async function firstStudentKey() {
   const res = await apiSend("/eoschool/curriculum/students");
@@ -16,11 +17,12 @@ async function redirectToStudent() {
   location.replace(first ? studentPath(first, semester ? [semester] : undefined) : "/app/gestionarestudiantes");
 }
 
-const FONT_KEY = "hs-font-rem";
+const FONT_KEY = "hs-font-px";
 const THEME_KEY = "hs-theme";
-const FONT_MIN = 0.75;
-const FONT_MAX = 1.5;
-const FONT_STEP = 0.125;
+const FONT_BASE = 16;
+const FONT_MIN = 12;
+const FONT_MAX = 24;
+const FONT_STEP = 2;
 const LIGHT = {
   "--color-bg": "#f4f4f5",
   "--color-surface": "#ffffff",
@@ -37,13 +39,13 @@ const LIGHT = {
 
 function savedFont() {
   const size = Number(localStorage.getItem(FONT_KEY));
-  if (!Number.isFinite(size)) return 1;
+  if (!Number.isFinite(size)) return FONT_BASE;
   return Math.min(FONT_MAX, Math.max(FONT_MIN, size));
 }
 
 function applyFont(size) {
-  const next = Math.round(Math.min(FONT_MAX, Math.max(FONT_MIN, size)) * 1000) / 1000;
-  document.documentElement.style.fontSize = `${next}rem`;
+  const next = Math.round(Math.min(FONT_MAX, Math.max(FONT_MIN, size)));
+  document.documentElement.style.fontSize = `${next}px`;
   localStorage.setItem(FONT_KEY, String(next));
   return next;
 }
@@ -154,6 +156,24 @@ function mountSiteChrome() {
   head.append(menuTools, close);
   const list = document.createElement("div");
   list.className = "site-menu__list";
+  const enter = document.createElement("a");
+  enter.href = LOGIN;
+  enter.dataset.guestOnly = "";
+  const enterIcon = document.createElement("span");
+  enterIcon.className = "material-symbols-outlined";
+  enterIcon.setAttribute("aria-hidden", "true");
+  enterIcon.textContent = "login";
+  enter.append(enterIcon, document.createTextNode("Entrar"));
+  const logout = document.createElement("button");
+  logout.type = "button";
+  logout.dataset.logout = "";
+  logout.hidden = true;
+  const outIcon = document.createElement("span");
+  outIcon.className = "material-symbols-outlined";
+  outIcon.setAttribute("aria-hidden", "true");
+  outIcon.textContent = "logout";
+  logout.append(outIcon, document.createTextNode("Salir"));
+  list.append(enter, logout);
   for (const [href, mark, label, needsAuth] of MENU) {
     const link = document.createElement("a");
     link.href = href;
@@ -168,16 +188,6 @@ function mountSiteChrome() {
     link.append(markIcon, document.createTextNode(label));
     list.append(link);
   }
-  const logout = document.createElement("button");
-  logout.type = "button";
-  logout.dataset.logout = "";
-  logout.hidden = true;
-  const outIcon = document.createElement("span");
-  outIcon.className = "material-symbols-outlined";
-  outIcon.setAttribute("aria-hidden", "true");
-  outIcon.textContent = "logout";
-  logout.append(outIcon, document.createTextNode("Salir"));
-  list.append(logout);
   dialog.append(head, list);
   modal.append(dialog);
 
@@ -236,12 +246,12 @@ export async function bootShell() {
   document.querySelectorAll("[data-app-link], [data-logout]").forEach((el) => {
     el.hidden = !authed;
   });
+  document.querySelectorAll("[data-guest-only]").forEach((el) => {
+    el.hidden = authed;
+  });
   if (document.body.dataset.requireSession === "true" && !authed) {
-    location.replace(LANDING);
+    location.replace(LOGIN);
     return false;
-  }
-  if (authed && document.body.dataset.page === "landing") {
-    document.querySelector("[data-login]")?.setAttribute("hidden", "");
   }
   if (authed && isStudentRoute() && !routeStudentKey()) {
     await redirectToStudent();
