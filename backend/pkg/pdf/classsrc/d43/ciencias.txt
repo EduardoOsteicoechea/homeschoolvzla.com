@@ -1,61 +1,57 @@
-@@TITULO Ciencias — Día 43
-@@SUB Mezclas
+@@TITULO Ciencias — Mezclas
+@@SUB Día 43 · 2 de diciembre de 2026 · Izquierda: la dices. Derecha: la respondes.
 
-## Qué es
-Una mezcla junta dos o más materiales.
-No siempre se ven iguales.
-Homogénea quiere decir que se ve una sola cosa.
-Heterogénea quiere decir que se ven las partes.
+## Resumen
+Un resumen dice de qué trata, en pocas frases.
+Hoy junté dos cosas y miré si todavía se distinguen.
+Eso es una mezcla.
+Hay mezclas que se ven iguales por todos lados, y otras en las que se ven las partes.
 
-## En la mesa
-Sal y agua: la sal se disuelve. Se ve un solo líquido. Es homogénea.
-Aceite y agua: el aceite queda arriba. Se ven dos partes. Es heterogénea.
-Arena y agua: la arena se ve en el fondo. También es heterogénea.
+## Puntos principales
+Los puntos principales son los hechos, en orden.
+Una mezcla son dos o más cosas juntas.
+Sal en agua: revuelves y ya no ves la sal.
+Se ve igual en todo el vaso. Eso es homogénea.
+Homogénea quiere decir de un solo aspecto.
+Arena en agua: la arena se ve. Eso es heterogénea.
+Heterogénea quiere decir que las partes se notan.
+La arena se puede separar con un filtro. El filtro deja pasar el agua y detiene la arena.
+La sal vuelve a verse si el agua se seca.
+No es que la sal desapareció. Estaba disuelta.
 
-## Cómo registrar
-Anotas los materiales.
-Anotas qué ves.
-Luego clasificas. No adivinas el nombre raro: dices si se ven o no las partes.
+## Aprendizaje clave
+El aprendizaje clave es la idea que no se te olvida.
+Si no distingo las partes, la mezcla es homogénea.
+Si las distingo, es heterogénea. Y a veces las puedo separar.
+
+## Conclusión
+La conclusión es cómo cierras lo que dijiste.
+Primero la sal en agua. Después la arena en agua.
+Digo el nombre de cada mezcla y cómo se separa.
 @@COL
 ## Preguntas
+Responde con una frase. Si no la sabes, déjala y la repasamos.
+
 1. ¿Qué es una mezcla?
-________________________________
+____________________________________
 
-2. ¿Qué quiere decir homogénea?
-________________________________
+2. Sal en agua, ¿se sigue viendo la sal?
+____________________________________
 
-3. ¿Qué quiere decir heterogénea?
-________________________________
+3. ¿Esa mezcla es homogénea o heterogénea?
+____________________________________
 
-4. Sal y agua, ¿de qué tipo es? ¿Por qué?
-________________________________
+4. ¿Qué quiere decir homogénea?
+____________________________________
 
-5. Aceite y agua, ¿de qué tipo es? ¿Por qué?
-________________________________
+5. Arena en agua, ¿se ven las partes?
+____________________________________
 
-6. Arena y agua, ¿se ven las partes?
-________________________________
-@@HOJA
-@@TITULO Ciencias — Día 43 · Hoja 2
-@@SUB Tres pruebas
+6. ¿Con qué separas la arena del agua?
+____________________________________
 
-## Con un adulto
-Prueba tres mezclas seguras: agua con sal, agua con azúcar, agua con aceite.
-No las pruebes con la boca si el adulto no lo dice.
-Mira. No revuelvas el resultado con la mano sucia.
+7. ¿Qué le pasa a la sal si el agua se seca?
+____________________________________
 
-## Tabla
-Cada fila: materiales, qué vi, homogénea o heterogénea.
-@@COL
-## Escribe
-1. Agua y sal: ¿qué viste?
-________________________________
-
-2. ¿Homogénea o heterogénea?
-________________________________
-
-3. Agua y azúcar: ¿qué viste?
-________________________________
-
-4. Agua y aceite: ¿qué viste y cómo la clasificas?
-________________________________
+8. ¿La sal desapareció mientras estaba en el agua?
+____________________________________

@@ -1,54 +1,57 @@
-@@TITULO Lenguaje — Día 44
-@@SUB Ordenar otra vez
+@@TITULO Lenguaje — Ordenar la oración
+@@SUB Día 44 · 3 de diciembre de 2026 · Izquierda: la dices. Derecha: la respondes.
 
-## La idea
-Hoy las palabras forman oraciones de esta semana.
-El orden cambia el sentido.
-«Rodríguez fue maestro de Bolívar» no es lo mismo que
-«Bolívar fue maestro de Rodríguez».
-La segunda oración es falsa. El orden importa.
+## Resumen
+Un resumen dice de qué trata, en pocas frases.
+Ayer armé tres oraciones. Hoy las vuelvo a armar y agrego la del Día del Maestro.
+Sigo el mismo orden: quién, qué hace, y el dato que falta.
+Mayúscula al inicio. Punto al final.
 
-## Modelo
-Palabras: docente / el / deber / tiene / de / dar / escuela / Estado / El
-Oración: El Estado docente tiene el deber de dar escuela.
+## Puntos principales
+Los puntos principales son los hechos, en orden.
+Simón Bolívar nació en Caracas.
+Caracas es la capital de Venezuela.
+Simón Rodríguez fue un gran maestro.
+El 15 de enero es el Día del Maestro.
+Las sueltas de esta última son: Maestro, del, Día, el, es, enero, de, 15, El.
+Ordenadas quedan: El 15 de enero es el Día del Maestro.
+El va con mayúscula porque abre la oración.
+Si escribo «enero de es 15 El Maestro Día», la oración no se puede leer.
+Quién o la fecha van primero. El verbo es queda en el medio.
+
+## Aprendizaje clave
+El aprendizaje clave es la idea que no se te olvida.
+Una oración se lee de una vez. Si hay que saltar palabras, todavía no está ordenada.
+Las cuatro de esta semana ya tienen su orden fijo.
+
+## Conclusión
+La conclusión es cómo cierras lo que dijiste.
+Leo las cuatro, en este orden: Bolívar, Caracas, Rodríguez, el 15 de enero.
+Una oración por idea, sin volver a revolverlas.
 @@COL
 ## Preguntas
-Ordena. Si el orden que armas es falso, no lo dejes así: usa el orden verdadero.
+Escribe la oración completa. Si no la sabes, déjala.
 
-1. de / maestro / fue / Bolívar / Rodríguez
-________________________________
+1. ¿Dónde nació Simón Bolívar? Escríbelo en oración.
+____________________________________
 
-2. enero / Maestro / 15 / del / Día / el / es / de / El
-________________________________
+2. ¿Qué es Caracas?
+____________________________________
 
-3. partes / se / ven / las / heterogénea / mezcla / una / En
-________________________________
+3. ¿Quién fue un gran maestro?
+____________________________________
 
-4. ¿Cuál de esas oraciones habla de una fecha?
-________________________________
-@@HOJA
-@@TITULO Lenguaje — Día 44 · Hoja 2
-@@SUB Tú armas el montón
+4. Ordena: Maestro, del, Día, el, es, enero, de, 15, El.
+____________________________________
 
-## Pedido
-Escribe primero la oración correcta.
-Luego desordena sus palabras en una línea.
-Un compañero debe poder volver a armarla.
+5. ¿Por qué «El» lleva mayúscula?
+____________________________________
 
-## Temas
-Una oración de fracciones.
-Una de mezclas.
-Una del Día del Maestro.
-@@COL
-## Escribe
-1. Oración de fracciones, en orden.
-________________________________
+6. ¿Dónde queda el verbo es en esa oración: al inicio, en el medio o al final?
+____________________________________
 
-2. Sus palabras sueltas.
-________________________________
+7. ¿Cuántas oraciones fijas lleva esta semana?
+____________________________________
 
-3. Oración de mezclas, en orden.
-________________________________
-
-4. Oración del Día del Maestro, en orden.
-________________________________
+8. ¿En qué orden las lees al cerrar?
+____________________________________

@@ -1,64 +1,57 @@
-@@TITULO Matemática — Día 43
-@@SUB Redondeo
+@@TITULO Matemática — Redondeo
+@@SUB Día 43 · 2 de diciembre de 2026 · Izquierda: la dices. Derecha: la respondes.
 
-## La idea
-Redondear es dejar el número en la decena o la centena más cercana.
-La decena más cercana termina en 0: 10, 20, 30.
-La centena más cercana termina en dos ceros: 100, 200, 300.
+## Resumen
+Un resumen dice de qué trata, en pocas frases.
+Hoy acerqué un número a la decena o a la centena.
+No cambié el número porque sí. Miré el dígito de al lado.
+De 0 a 4 me quedo. De 5 a 9 subo.
 
-## La regla
-Miras el dígito de la derecha del lugar que piden.
-Si es 0, 1, 2, 3 o 4, te quedas.
-Si es 5, 6, 7, 8 o 9, subes.
+## Puntos principales
+Los puntos principales son los hechos, en orden.
+Redondear a la decena es dejar el número en una decena cercana.
+Miro las unidades. Unidades son el último dígito.
+32 tiene 2. El 2 es menos que 5, así que 32 se queda en 30.
+47 tiene 7. El 7 es 5 o más, así que 47 sube a 50.
+65 tiene 5. El 5 sube. 65 queda en 70.
+Redondear a la centena es mirar las decenas, el dígito del medio en un número de tres cifras.
+240: el 4 es menos que 5, así que queda en 200.
+260: el 6 es 5 o más, así que sube a 300.
+350: el 5 sube, así que queda en 400.
 
-## Ejemplos
-47 a la decena: miras el 7. Subes. 50.
-132 a la decena: miras el 2. Te quedas. 130.
-260 a la centena: miras el 6. Subes. 300.
-249 a la centena: miras el 4. Te quedas. 200.
+## Aprendizaje clave
+El aprendizaje clave es la idea que no se te olvida.
+No miro el dígito que voy a dejar. Miro el que está a su derecha.
+0, 1, 2, 3 y 4 se quedan. 5, 6, 7, 8 y 9 suben.
+
+## Conclusión
+La conclusión es cómo cierras lo que dijiste.
+Doy un ejemplo a la decena y uno a la centena.
+Digo el dígito que miré y por qué subí o me quedé.
 @@COL
 ## Preguntas
-1. ¿Qué es redondear?
-________________________________
+Responde con el número. Si no la sabes, déjala.
 
-2. 64 a la decena.
-________________________________
+1. Para redondear a la decena, ¿qué dígito miras?
+____________________________________
 
-3. 31 a la decena.
-________________________________
+2. ¿32 a la decena queda en cuánto, y por qué?
+____________________________________
 
-4. 450 a la centena.
-________________________________
+3. ¿47 a la decena queda en cuánto?
+____________________________________
 
-5. 381 a la centena.
-________________________________
+4. ¿65 a la decena queda en cuánto? ¿El 5 sube o se queda?
+____________________________________
 
-6. ¿Por qué 64 no se queda en 60?
-________________________________
-@@HOJA
-@@TITULO Matemática — Día 43 · Hoja 2
-@@SUB El mismo número, dos lugares
+5. Para redondear a la centena, ¿qué dígito miras?
+____________________________________
 
-## Problema
-El número es 275.
-A la decena miras el 5. Cinco sube.
-A la centena miras el 7. Siete sube.
-No son el mismo resultado.
+6. ¿240 a la centena queda en cuánto?
+____________________________________
 
-## Otro
-El número es 143.
-A la decena miras el 3.
-A la centena miras el 4.
-@@COL
-## Resuelve
-1. 275 a la decena.
-________________________________
+7. ¿260 a la centena queda en cuánto?
+____________________________________
 
-2. 275 a la centena.
-________________________________
-
-3. 143 a la decena.
-________________________________
-
-4. 143 a la centena. Di qué dígito miraste.
-________________________________
+8. ¿350 a la centena queda en cuánto?
+____________________________________

@@ -1,64 +1,56 @@
-@@TITULO Inteligencia artificial — Día 41
-@@SUB Pedir una imagen
+@@TITULO Inteligencia artificial — Imagen
+@@SUB Día 41 · 30 de noviembre de 2026 · Izquierda: la dices. Derecha: la respondes.
 
-## La idea
-Para pedir una imagen dices qué quieres ver.
-También dices qué no debe salir.
-Las dos partes importan.
-Si solo dices «un animal», la imagen puede ser cualquier animal.
+## Resumen
+Un resumen dice de qué trata, en pocas frases.
+Hoy pedí una imagen con dos partes: lo que sí y lo que no.
+Una pieza suelta no es un lego armado. Es una sola.
+Si el pedido es flojo, la imagen puede ser cualquier cosa.
 
-## Ejemplo
-Quiero ver: un fósil de concha sobre una mesa, con una regla al lado.
-No debe salir: personas, texto inventado, ni otro animal.
+## Puntos principales
+Los puntos principales son los hechos, en orden.
+Primero digo lo que quiero ver. Después digo lo que no debe salir.
+Quiero ver: una pieza sola, azul, con cuatro tacos, sobre una mesa blanca.
+Taco es el botoncito de arriba de la pieza.
+No debe salir: manos, otras piezas, ni letras.
+«Un animal» es un pedido flojo. No dice cuál, ni dónde, ni qué sobra.
+Un compañero tiene que poder dibujarlo sin adivinar.
+Si la imagen trae una mano o una letra, el pedido no se cumplió.
+Pido otra vez el mismo, no uno distinto.
 
-El pedido es concreto. Nombra el objeto, el lugar y lo que sobra.
+## Aprendizaje clave
+El aprendizaje clave es la idea que no se te olvida.
+La imagen no inventa el pedido. Muestra lo que yo dije, y nada de lo que prohibí.
+Primero el sí. Después el no.
 
-## Orden
-Primero lo que sí. Después lo que no.
-Usa palabras que un compañero pueda dibujar sin adivinar.
+## Conclusión
+La conclusión es cómo cierras lo que dijiste.
+Leo el sí y el no de esta pieza azul.
+Señalo un error posible: una mano, otra pieza o una letra.
 @@COL
 ## Preguntas
-1. ¿Qué dos cosas debe llevar un pedido de imagen?
-________________________________
+Responde con una frase. Si no la sabes, déjala y la repasamos.
 
-2. ¿Por qué «un animal» es un pedido flojo?
-________________________________
+1. ¿Qué dos partes lleva el pedido?
+____________________________________
 
-3. En el ejemplo, ¿qué sí debe verse?
-________________________________
+2. ¿Qué va primero: lo que sí o lo que no?
+____________________________________
 
-4. ¿Qué no debe salir?
-________________________________
+3. En el ejemplo, ¿de qué color es la pieza y cuántos tacos tiene?
+____________________________________
 
-5. Escribe un pedido para una imagen del perímetro de un rectángulo.
-________________________________
+4. ¿Qué es un taco?
+____________________________________
 
-6. Escribe qué no debe salir en esa imagen.
-________________________________
-@@HOJA
-@@TITULO Inteligencia artificial — Día 41 · Hoja 2
-@@SUB Corrige un pedido
+5. Nombra las tres cosas que no deben salir.
+____________________________________
 
-## Pedido flojo
-«Haz un dibujo bonito de la Biblia.»
-No dice qué escena. No dice qué sobra.
-Puede salir cualquier cosa.
+6. ¿Por qué «un animal» es un pedido flojo?
+____________________________________
 
-## Pedido mejor
-Quiero ver: el altar del Éxodo, visto de lado, sin personas.
-No debe salir: letras, caras, ni objetos de hoy.
+7. Si sale una mano, ¿el pedido se cumplió?
+____________________________________
 
-Compara los dos. El segundo se puede dibujar.
-@@COL
-## Escribe
-1. ¿Qué le falta al pedido flojo?
-________________________________
-
-2. Reescribe el pedido flojo con una escena concreta.
-________________________________
-
-3. Añade qué no debe salir.
-________________________________
-
-4. Léelo en voz alta. ¿Un compañero podría dibujarlo?
-________________________________
+8. Si el dibujo no sirve, ¿pides otro tema o el mismo otra vez?
+____________________________________

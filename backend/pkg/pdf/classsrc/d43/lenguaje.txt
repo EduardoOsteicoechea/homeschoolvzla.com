@@ -1,62 +1,57 @@
-@@TITULO Lenguaje — Día 43
-@@SUB Ordenar palabras
+@@TITULO Lenguaje — Ordenar la oración
+@@SUB Día 43 · 2 de diciembre de 2026 · Izquierda: la dices. Derecha: la respondes.
 
-## La idea
-Una oración tiene un orden.
-Si las palabras llegan sueltas, tú las pones en su sitio.
-El resultado tiene que ser la oración que te pidieron.
-No inventas otra historia.
+## Resumen
+Un resumen dice de qué trata, en pocas frases.
+Hoy armé oraciones con palabras que llegaron sueltas.
+Una oración dice quién, qué hizo y dónde, y cierra con punto.
+No dejo las palabras en el orden en que me las dieron.
 
-## Ejemplo
-Palabras: nació / Bolívar / Caracas / en / Simón
-Oración: Simón Bolívar nació en Caracas.
-Empieza con mayúscula. Termina con punto.
+## Puntos principales
+Los puntos principales son los hechos, en orden.
+Las sueltas de la primera son: Caracas, en, nació, Bolívar, Simón.
+Ordenadas dicen: Simón Bolívar nació en Caracas.
+Empieza con mayúscula y termina con punto.
+Las sueltas de la segunda son: Venezuela, de, capital, la, es, Caracas.
+Ordenadas dicen: Caracas es la capital de Venezuela.
+Las sueltas de la tercera son: maestro, gran, un, fue, Rodríguez, Simón.
+Ordenadas dicen: Simón Rodríguez fue un gran maestro.
+Quién va primero. Después lo que hizo. Después el lugar, si lo hay.
+Si el lugar se adelanta y el verbo queda al final, la oración no está ordenada.
 
-## Otra
-Palabras: es / Caracas / de / la / Venezuela / capital
-Oración: Caracas es la capital de Venezuela.
+## Aprendizaje clave
+El aprendizaje clave es la idea que no se te olvida.
+Ordenar no es decorar. Es dejar la frase como se dice.
+Mayúscula al inicio, punto al final, y el verbo en su lugar.
+
+## Conclusión
+La conclusión es cómo cierras lo que dijiste.
+Leo las tres oraciones ya ordenadas, en el orden en que las armé.
+Bolívar, Caracas, Rodríguez.
 @@COL
 ## Preguntas
-Ordena y escribe la oración.
+Escribe la oración completa. Si no la sabes, déjala.
 
-1. maestro / fue / Rodríguez / un / Simón / gran
-________________________________
+1. Ordena: Caracas, en, nació, Bolívar, Simón.
+____________________________________
 
-2. escuela / todos / quería / para / los / niños
-________________________________
+2. ¿Con qué letra empieza esa oración, y con qué signo termina?
+____________________________________
 
-3. enero / es / 15 / el / de / Maestro / Día / del
-________________________________
+3. Ordena: Venezuela, de, capital, la, es, Caracas.
+____________________________________
 
-4. ¿Cuál de las tres empieza con un nombre de persona?
-________________________________
+4. ¿Qué es Caracas en esa oración?
+____________________________________
 
-5. ¿Qué signo cierra la oración?
-________________________________
-@@HOJA
-@@TITULO Lenguaje — Día 43 · Hoja 2
-@@SUB Tres oraciones del tema
+5. Ordena: maestro, gran, un, fue, Rodríguez, Simón.
+____________________________________
 
-## Pedido
-Forma tres oraciones.
-Una dice quién fue maestro de Bolívar.
-Otra dice qué es el Estado docente.
-Otra dice la fecha del Día del Maestro.
-Usa solo datos de la clase de Identidad.
-Si un dato no salió, no lo pongas.
+6. ¿Quién fue un gran maestro?
+____________________________________
 
-## Orden
-Quién o qué. Luego el verbo. Luego el resto.
-@@COL
-## Escribe
-1. Oración del maestro de Bolívar.
-________________________________
+7. En una oración, ¿qué va primero: quién o el lugar?
+____________________________________
 
-2. Oración del Estado docente.
-________________________________
-
-3. Oración del Día del Maestro.
-________________________________
-
-4. Subraya el verbo de la primera. Escríbelo aquí.
-________________________________
+8. ¿En qué orden las lees al cerrar: Rodríguez, Bolívar y Caracas, o Bolívar, Caracas y Rodríguez?
+____________________________________

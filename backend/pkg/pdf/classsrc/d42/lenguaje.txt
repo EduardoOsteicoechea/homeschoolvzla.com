@@ -1,61 +1,57 @@
-@@TITULO Lenguaje — Día 42
-@@SUB Otra lectura, otra razón
+@@TITULO Lenguaje — Escuchar y defender
+@@SUB Día 42 · 1 de diciembre de 2026 · Izquierda: la dices. Derecha: la respondes.
 
-## La idea
-Ayer escuchaste una idea y diste la tuya.
-Hoy el texto es este:
-«Simón Rodríguez fue maestro de Bolívar.
-Quería escuela para todos los niños.»
-Ana dice que el texto trata de Bolívar.
-Luis dice que trata del maestro y de la escuela.
-Los dos leyeron las mismas dos frases.
+## Resumen
+Un resumen dice de qué trata, en pocas frases.
+Hoy leí otra biografía. Esta es de Luis Beltrán Prieto Figueroa.
+Sigo la misma regla de ayer: oigo la frase del otro y defiendo la mía.
 
-## Cómo defender
-Ana puede señalar el nombre Bolívar.
-Luis puede señalar «maestro» y «todos los niños».
-Defender es mostrar la frase. No es gritar más fuerte.
+## Puntos principales
+Los puntos principales son los hechos, en orden.
+Prieto Figueroa fue un maestro de Venezuela.
+El Día del Maestro es el 15 de enero.
+Ese día lo recordamos a él.
+Una lectura dice que el texto trata de un maestro.
+Otra dice que trata de una fecha del calendario.
+Las dos son justas si cada una señala una frase.
+La frase del maestro es: Prieto Figueroa fue un maestro de Venezuela.
+La frase de la fecha es: el Día del Maestro es el 15 de enero.
+Primero repito la del otro, sin burla. Después leo la mía.
+Una razón es esa frase. Un grito no es una razón.
+
+## Aprendizaje clave
+El aprendizaje clave es la idea que no se te olvida.
+Dos lecturas del mismo texto pueden ser justas.
+Cada una necesita su frase, no un insulto.
+
+## Conclusión
+La conclusión es cómo cierras lo que dijiste.
+Digo la frase del otro y luego la mía.
+Nombro al maestro y nombro el 15 de enero.
 @@COL
 ## Preguntas
-1. ¿De qué habla Ana?
-________________________________
+Responde con una frase del texto. Si no la sabes, déjala y la repasamos.
 
-2. ¿Qué palabra del texto usa Ana?
-________________________________
+1. ¿De quién es la biografía de hoy?
+____________________________________
 
-3. ¿De qué habla Luis?
-________________________________
+2. ¿Qué fue Prieto Figueroa?
+____________________________________
 
-4. ¿Qué palabras del texto usa Luis?
-________________________________
+3. ¿Qué día es el Día del Maestro?
+____________________________________
 
-5. ¿Las dos lecturas pueden ser justas?
-________________________________
+4. ¿A quién recordamos ese día?
+____________________________________
 
-6. Escribe tu lectura del texto y una razón.
-________________________________
-@@HOJA
-@@TITULO Lenguaje — Día 42 · Hoja 2
-@@SUB Escucha y responde sin burla
+5. ¿Qué frase sostiene la lectura «trata de un maestro»?
+____________________________________
 
-## Texto
-«El 15 de enero es el Día del Maestro en Venezuela.»
-Una lectura dice que el tema es una fecha.
-Otra dice que el tema es el oficio de enseñar.
-Las dos caben si señalan palabras del texto.
+6. ¿Qué frase sostiene la lectura «trata de una fecha»?
+____________________________________
 
-## Tu turno
-Elige una. Defiéndela.
-Luego escribe la otra, con respeto.
-@@COL
-## Escribe
-1. ¿Cuál lectura eliges?
-________________________________
+7. ¿Las dos lecturas pueden ser justas?
+____________________________________
 
-2. ¿Qué palabra la sostiene?
-________________________________
-
-3. Escribe la lectura que no elegiste.
-________________________________
-
-4. ¿Qué pregunta le harías a quien piensa lo contrario?
-________________________________
+8. ¿Un grito cuenta como razón?
+____________________________________

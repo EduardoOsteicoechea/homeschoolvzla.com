@@ -1,60 +1,57 @@
 @@TITULO Inteligencia artificial — Exposición
-@@SUB Día 45 · Un dato en la página
+@@SUB Día 45 · 4 de diciembre de 2026 · Izquierda: la dices. Derecha: la respondes.
 
 ## Resumen
-Esta semana pedí con reglas claras.
-Una imagen dice qué sí y qué no.
-Si falta un color, yo lo digo y el agente no inventa piezas.
-Un criterio lleva puntos. El inventario lo digo yo: tipo, color y cantidad.
+Un resumen dice de qué trata, en pocas frases.
+Esta semana pedí una imagen, dije un color que faltaba, revisé con puntos y anoté el inventario.
+La página muestra un dato de esa lista. No inventa una pieza.
 
 ## Puntos principales
-La página muestra un solo dato del inventario.
-Yo elijo cuál: el color, la cantidad o el tipo.
-Ejemplo: la página muestra el color, y el color es rojo.
-No le pido que muestre todo junto si hoy el dato es uno.
+Los puntos principales son los hechos, en orden.
+El pedido de imagen tiene dos partes: lo que sí y lo que no.
+Sí: una pieza sola, azul, con cuatro tacos, en una mesa blanca.
+No: manos, otras piezas, ni letras. Taco es el botoncito de arriba.
+Si faltan 2 azules, lo digo. No digo que el modelo ya terminó.
+O espero, o cambio el plan y digo el cambio.
+Un criterio vale sus puntos. El color igual a la foto vale 2. Los tacos iguales valen 2.
+Si el color falla, esos 2 quedan en 0. El acierto de los tacos no los tapa.
+El inventario lo digo yo: tipo, color y cantidad.
+La frase es: dos ladrillos azules de 2 por 4. El agente solo anota.
+La página muestra un dato de esa lista. No agrega una pieza que no está.
 
 ## Aprendizaje clave
-Yo decido el dato. El agente lo anota. No lo adivina.
+El aprendizaje clave es la idea que no se te olvida.
+Yo digo el pedido, la falta, el criterio y la lista.
+El agente anota. No decide y no inventa.
 
 ## Conclusión
-Digo el dato, la frase y qué no debe inventar.
+La conclusión es cómo cierras lo que dijiste.
+Leo el sí y el no, el color que falta, los dos criterios y la frase del inventario.
+En ese orden.
 @@COL
 ## Preguntas
-1. ¿Qué dos partes lleva un pedido de imagen?
-________________________________
+Responde con una frase. Si no la sabes, déjala y la repasamos.
 
-2. Si faltan las azules, ¿puede el agente inventarlas?
-________________________________
+1. ¿Qué dos partes tiene el pedido de imagen?
+____________________________________
 
-3. Escribe un criterio y cuántos puntos vale.
-________________________________
+2. En el ejemplo, ¿cuántos tacos tiene la pieza azul?
+____________________________________
 
-4. Escribe una línea de inventario: tipo, color y cantidad.
-________________________________
+3. Nombra lo que no debe salir.
+____________________________________
 
-5. ¿Qué dato eliges para la página?
-________________________________
+4. Si faltan 2 azules, ¿puedes decir que el modelo terminó?
+____________________________________
 
-6. Escribe la frase que la página debe mostrar.
-________________________________
-@@HOJA
-@@TITULO Inteligencia artificial — Día 45 · Hoja 2
-@@SUB La frase de la página
+5. ¿Cuántos puntos vale el color igual a la foto?
+____________________________________
 
-## Pedido
-Elige un dato: color, cantidad o tipo.
-Escribe la frase corta que la página muestra.
-Luego escribe qué no debe añadir.
-@@COL
-## Escribe
-1. El dato elegido.
-________________________________
+6. Si el color falla y los tacos no, ¿los puntos del color se dan?
+____________________________________
 
-2. La frase de la página.
-________________________________
+7. Escribe la frase del inventario.
+____________________________________
 
-3. Qué no debe añadir.
-________________________________
-
-4. ¿Quién decidió el dato?
-________________________________
+8. ¿La página puede mostrar una pieza que no está en la lista?
+____________________________________

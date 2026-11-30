@@ -1,65 +1,57 @@
-@@TITULO Matemática — Día 42
-@@SUB Área
+@@TITULO Matemática — Área
+@@SUB Día 42 · 1 de diciembre de 2026 · Izquierda: la dices. Derecha: la respondes.
 
-## La idea
-El área es el espacio de adentro de una figura.
-Se cuenta en unidades cuadradas.
-Una unidad cuadrada es un cuadrado de 1 cm de lado.
-Las unidades cubren la figura sin huecos y sin montarse.
+## Resumen
+Un resumen dice de qué trata, en pocas frases.
+Ayer sumé el borde. Hoy cuento los cuadrados de adentro.
+Eso se llama área.
+El número del borde y el número de adentro no tienen que coincidir.
 
-## Ejemplo
-Un rectángulo mide 4 cm de largo y 3 cm de ancho.
-Lo cubres con cuadrados de 1 cm.
-Hay 4 en cada fila y 3 filas.
-4 × 3 = 12.
-El área es 12 cm².
+## Puntos principales
+Los puntos principales son los hechos, en orden.
+El área es cuántas unidades cuadradas cubren la figura.
+Sin huecos y sin montarse una encima de otra.
+El mismo rectángulo de ayer mide 6 cm por 4 cm.
+Su perímetro era 6 + 4 + 6 + 4 = 20 cm.
+Su área es 6 × 4 = 24 cuadrados.
+20 y 24 no son el mismo número. Borde y adentro no son la misma medida.
+Un cuadrado de lado 3 cm cubre 3 × 3 = 9 cuadrados.
+Si dejo un hueco, esos cuadrados no cuentan como área cubierta.
+Si monto uno sobre otro, conté de más.
 
-## No es el perímetro
-El perímetro es la vuelta del borde.
-El área es lo que queda adentro.
-Un mismo rectángulo tiene las dos medidas.
+## Aprendizaje clave
+El aprendizaje clave es la idea que no se te olvida.
+Perímetro es la vuelta. Área es el cubrimiento, sin huecos ni montones.
+Hay que decir cuál de las dos estoy midiendo.
+
+## Conclusión
+La conclusión es cómo cierras lo que dijiste.
+Del rectángulo de 6 por 4 digo las dos medidas: 20 cm y 24 cuadrados.
+Digo cuál es el borde y cuál es el adentro.
 @@COL
 ## Preguntas
-1. ¿Qué cuenta el área?
-________________________________
+Responde con el número y qué mide. Si no la sabes, déjala.
 
-2. ¿Qué es una unidad cuadrada?
-________________________________
+1. ¿Qué es el área?
+____________________________________
 
-3. Un rectángulo mide 5 cm por 2 cm. ¿Cuál es su área?
-________________________________
+2. ¿Qué no puede haber al cubrir: huecos, montones, o los dos?
+____________________________________
 
-4. Un cuadrado mide 3 cm de lado. ¿Cuál es su área?
-________________________________
+3. El rectángulo de 6 cm por 4 cm, ¿qué perímetro tenía ayer?
+____________________________________
 
-5. ¿El área cuenta el borde o el espacio de adentro?
-________________________________
+4. ¿Cuál es el área de ese mismo rectángulo?
+____________________________________
 
-6. Dibuja un rectángulo de 4 por 2 y marca las unidades.
-________________________________
-@@HOJA
-@@TITULO Matemática — Día 42 · Hoja 2
-@@SUB Área y perímetro
+5. ¿20 y 24 son la misma medida?
+____________________________________
 
-## Problema
-Una mesa rectangular mide 6 unidades de largo y 4 de ancho.
-Quieres saber cuántas losetas cuadradas la cubren.
-Eso es el área.
-La cinta del borde sería el perímetro. Hoy no piden la cinta.
+6. Un cuadrado de lado 3 cm, ¿cuántos cuadrados cubre?
+____________________________________
 
-## Cuidado
-No dejes huecos entre losetas.
-No pongas una loseta encima de otra.
-@@COL
-## Resuelve
-1. ¿Cuántas losetas cubren la mesa?
-________________________________
+7. Si dejas un hueco, ¿ese espacio cuenta como área cubierta?
+____________________________________
 
-2. ¿Qué multiplicaste?
-________________________________
-
-3. Si la mesa midiera 6 por 3, ¿cuál sería el área?
-________________________________
-
-4. De ese rectángulo de 6 por 3, ¿cuál sería el perímetro?
-________________________________
+8. ¿Perímetro es la vuelta o el cubrimiento?
+____________________________________

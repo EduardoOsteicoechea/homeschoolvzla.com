@@ -1,62 +1,58 @@
 @@TITULO Matemática — Exposición
-@@SUB Día 45 · Perímetro, área, redondeo y fracciones
+@@SUB Día 45 · 4 de diciembre de 2026 · Izquierda: la dices. Derecha: la respondes.
 
 ## Resumen
-Esta semana medí de cuatro maneras.
-El perímetro es el borde. El área es el espacio de adentro.
-Redondear deja el número en la decena o la centena más cercana.
-Una fracción son partes iguales de un entero.
+Un resumen dice de qué trata, en pocas frases.
+Esta semana medí un borde, conté cuadrados, acerqué un número y ubiqué una fracción.
+No recito los cuatro nombres. Doy un ejemplo de cada uno.
 
 ## Puntos principales
-Un rectángulo de 6 cm por 4 cm tiene perímetro 6+4+6+4 = 20 cm.
-El mismo rectángulo, en unidades de 1 cm, tiene área 6×4 = 24.
-47 a la decena es 50, porque el 7 sube.
-132 a la decena es 130, porque el 2 se queda.
-1/2 es una de dos partes iguales y queda en el medio de 0 a 1.
-1/4 es una de cuatro y queda antes de 1/2. Es menor.
+Los puntos principales son los hechos, en orden.
+El perímetro es la suma de los lados. Es el borde.
+Un rectángulo de 6 cm por 4 cm tiene perímetro 6 + 4 + 6 + 4 = 20 cm.
+El área es el cubrimiento, sin huecos ni montones.
+Ese mismo rectángulo tiene área 6 × 4 = 24 cuadrados.
+20 y 24 no son la misma medida.
+Redondear: de 0 a 4 me quedo, de 5 a 9 subo.
+47 a la decena sube a 50, porque el 7 es 5 o más.
+350 a la centena sube a 400, porque el 5 sube.
+1/4 es una de cuatro partes iguales.
+En la recta, 1/4 queda antes de 1/2, más cerca del cero. Es menos que 1/2.
+2/4 cubre lo mismo que 1/2.
 
 ## Aprendizaje clave
-Borde, adentro, número cercano y partes iguales no son la misma pregunta.
+El aprendizaje clave es la idea que no se te olvida.
+Cada medida pregunta una cosa distinta.
+Borde, cubrimiento, cercanía y partes iguales no se mezclan.
 
 ## Conclusión
-Doy un ejemplo de cada uno. Digo la cuenta y la unidad.
+La conclusión es cómo cierras lo que dijiste.
+Un ejemplo de perímetro, uno de área, uno de redondeo y uno de fracción.
+Digo el número y qué estoy midiendo.
 @@COL
 ## Preguntas
-1. Un cuadrado de lado 5 cm: ¿perímetro?
-________________________________
+Responde con el número o la frase. Si no la sabes, déjala.
 
-2. Un rectángulo de 5 por 2: ¿área?
-________________________________
+1. ¿6 cm por 4 cm, qué perímetro da?
+____________________________________
 
-3. 64 a la decena.
-________________________________
+2. ¿Ese mismo rectángulo, qué área da?
+____________________________________
 
-4. 249 a la centena.
-________________________________
+3. ¿20 y 24 son la misma medida?
+____________________________________
 
-5. En la recta de 0 a 1, ¿1/4 queda antes o después de 1/2?
-________________________________
+4. ¿47 a la decena queda en cuánto?
+____________________________________
 
-6. Si las partes no son iguales, ¿siguen siendo 1/4?
-________________________________
-@@HOJA
-@@TITULO Matemática — Día 45 · Hoja 2
-@@SUB El ejemplo que vas a mostrar
+5. ¿Por qué 47 sube y no se queda en 40?
+____________________________________
 
-## Elige uno
-Perímetro, área, redondeo o fracción.
-Escribe el ejemplo, el procedimiento y el resultado.
-En voz alta di qué pregunta responde: borde, adentro, cercano o partes.
-@@COL
-## Escribe
-1. ¿Cuál ejemplo elegiste?
-________________________________
+6. ¿350 a la centena queda en cuánto?
+____________________________________
 
-2. Los datos.
-________________________________
+7. En la recta, ¿1/4 queda antes o después de 1/2?
+____________________________________
 
-3. El procedimiento.
-________________________________
-
-4. El resultado, con la unidad o el nombre.
-________________________________
+8. ¿2/4 cubre lo mismo que qué fracción?
+____________________________________

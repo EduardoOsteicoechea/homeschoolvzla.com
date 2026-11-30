@@ -1,62 +1,57 @@
 @@TITULO Ciencias — Exposición
-@@SUB Día 45 · Fósiles y mezclas
+@@SUB Día 45 · 4 de diciembre de 2026 · Izquierda: la dices. Derecha: la respondes.
 
 ## Resumen
-Un fósil es un resto o una marca de un ser de hace mucho tiempo.
-Una mezcla junta materiales.
-Homogénea: se ve una sola cosa. Heterogénea: se ven las partes.
+Un resumen dice de qué trata, en pocas frases.
+Esta semana junté dos ideas: qué cuenta un fósil y cómo se ve una mezcla.
+Primero hablo de la piedra. Después hablo del vaso.
 
 ## Puntos principales
-Una concha en la montaña cuenta que allí hubo mar.
-Una hoja ancha cuenta que el lugar no era un desierto.
-Si solo ves una huella, no inventas el animal entero.
-Sal y agua: la sal se disuelve. Homogénea.
-Aceite y agua: se ven dos partes. Heterogénea.
-Arena y agua: la arena se ve. Heterogénea.
+Los puntos principales son los hechos, en orden.
+Un fósil es un resto o una huella de un ser vivo de hace mucho tiempo.
+La piedra guarda esa forma.
+Una concha marina en la montaña cuenta que allí hubo mar.
+Una hoja ancha cuenta que hubo plantas.
+Un hueso largo cuenta un animal con esqueleto. No es el mismo ser que la concha.
+Si solo veo una huella, no nombro al animal completo.
+Una mezcla son dos o más cosas juntas.
+Sal en agua se ve igual en todo el vaso. Es homogénea. La sal no desapareció: está disuelta.
+Arena en agua se ve. Es heterogénea. Se separa con un filtro.
+Homogénea quiere decir de un solo aspecto. Heterogénea quiere decir que las partes se notan.
 
 ## Aprendizaje clave
-El fósil dice lo que la marca muestra. La mezcla se clasifica por lo que ves.
+El aprendizaje clave es la idea que no se te olvida.
+La marca vieja dice el lugar. La mezcla dice si las partes se distinguen.
+No invento lo que la marca o el vaso no muestran.
 
 ## Conclusión
-Muestro un fósil, con lo que sí se ve.
-Luego una mezcla y su tipo.
+La conclusión es cómo cierras lo que dijiste.
+Primero la concha y el hueso. Después la sal y la arena.
+Una frase por caso, en ese orden.
 @@COL
 ## Preguntas
+Responde con una frase. Si no la sabes, déjala y la repasamos.
+
 1. ¿Qué es un fósil?
-________________________________
+____________________________________
 
-2. ¿Qué puede contar una concha en la montaña?
-________________________________
+2. ¿Qué cuenta una concha marina en la montaña?
+____________________________________
 
-3. ¿Qué quiere decir homogénea?
-________________________________
+3. ¿El hueso y la concha son el mismo ser?
+____________________________________
 
-4. Aceite y agua, ¿de qué tipo es?
-________________________________
+4. Si solo hay una huella, ¿nombras al animal completo?
+____________________________________
 
-5. Sal y agua, ¿por qué es del otro tipo?
-________________________________
+5. Sal en agua, ¿es homogénea o heterogénea?
+____________________________________
 
-6. Si solo hay una huella, ¿puedes nombrar el animal completo?
-________________________________
-@@HOJA
-@@TITULO Ciencias — Día 45 · Hoja 2
-@@SUB Lo que vas a explicar
+6. ¿La sal desapareció?
+____________________________________
 
-## Dos frases
-Una frase del fósil, con la evidencia.
-Una frase de la mezcla, con lo que viste.
-Evidencia es la marca o lo que tus ojos vieron.
-@@COL
-## Escribe
-1. Frase del fósil.
-________________________________
+7. Arena en agua, ¿se ven las partes?
+____________________________________
 
-2. ¿Qué marca la sostiene?
-________________________________
-
-3. Frase de la mezcla.
-________________________________
-
-4. ¿Homogénea o heterogénea, y por qué?
-________________________________
+8. ¿Con qué separas la arena?
+____________________________________

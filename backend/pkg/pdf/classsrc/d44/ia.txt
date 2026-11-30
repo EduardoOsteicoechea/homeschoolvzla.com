@@ -1,62 +1,57 @@
-@@TITULO Inteligencia artificial — Día 44
-@@SUB Inventario de una pieza
+@@TITULO Inteligencia artificial — Inventario
+@@SUB Día 44 · 3 de diciembre de 2026 · Izquierda: la dices. Derecha: la respondes.
 
-## La idea
-Inventariar es anotar lo que hay.
-Tú dices la pieza. El agente solo la escribe.
-No le pidas que adivine el color.
+## Resumen
+Un resumen dice de qué trata, en pocas frases.
+Hoy describí una pieza para el inventario.
+Dije tres datos: tipo, color y cantidad.
+Yo los dije. El agente solo los anotó.
 
-## Tres datos
-Tipo: ladrillo, placa u otra forma que sí ves.
-Color: el que tiene, no el que querías.
-Cantidad: cuántas iguales hay.
-Ejemplo: «dos ladrillos rojos».
-Si no sabes el nombre, di la forma: «una pieza plana, azul, una».
+## Puntos principales
+Los puntos principales son los hechos, en orden.
+El inventario es la lista de las piezas, no el dibujo.
+Tipo es qué pieza es. Por ejemplo: ladrillo de 2 por 4.
+Color es el color que yo veo. Por ejemplo: azul.
+Cantidad es cuántas. Por ejemplo: 2.
+La frase completa es: dos ladrillos azules de 2 por 4.
+El agente escribe lo que oyó. No agrega una pieza.
+Si escribe «tres rojos», eso no es lo que dije.
+Lo corrijo. La lista queda con mis tres datos.
+Un dato que yo no dije no entra en el inventario.
 
-## Orden
-Tipo, color, cantidad.
-Una pieza cada vez.
+## Aprendizaje clave
+El aprendizaje clave es la idea que no se te olvida.
+El inventario no adivina. Anota tipo, color y cantidad, dichos por mí.
+Si la nota no coincide, mando yo la corrección.
+
+## Conclusión
+La conclusión es cómo cierras lo que dijiste.
+Digo la frase de las dos piezas azules.
+Digo qué haría si la nota dijera «tres rojos».
 @@COL
 ## Preguntas
-1. ¿Quién dice los datos?
-________________________________
+Responde con una frase. Si no la sabes, déjala y la repasamos.
 
-2. ¿Qué hace el agente?
-________________________________
+1. ¿El inventario es el dibujo o la lista?
+____________________________________
 
-3. ¿Cuáles son los tres datos?
-________________________________
+2. ¿Cuáles son los tres datos?
+____________________________________
 
-4. Escribe el inventario de tres placas amarillas.
-________________________________
+3. En el ejemplo, ¿qué tipo de pieza es?
+____________________________________
 
-5. Si no sabes el tipo, ¿qué dices?
-________________________________
+4. ¿De qué color, y cuántas?
+____________________________________
 
-6. ¿Por qué no pides que el agente adivine el color?
-________________________________
-@@HOJA
-@@TITULO Inteligencia artificial — Día 44 · Hoja 2
-@@SUB Dos piezas
+5. Escribe la frase completa del ejemplo.
+____________________________________
 
-## Caso
-En la mesa hay un ladrillo verde y cuatro placas blancas.
-Son dos líneas del inventario.
-No las juntes en una sola si el tipo o el color cambian.
+6. ¿El agente puede agregar una pieza que tú no dijiste?
+____________________________________
 
-## Falta
-No hay piezas azules.
-Eso no se inventa. Se dice que la cantidad azul es cero.
-@@COL
-## Escribe
-1. Primera línea: el ladrillo.
-________________________________
+7. Si anota «tres rojos», ¿está bien?
+____________________________________
 
-2. Segunda línea: las placas.
-________________________________
-
-3. Línea de las azules.
-________________________________
-
-4. ¿Cuál dato cambiaría si hubiera cinco placas blancas?
-________________________________
+8. ¿Quién corrige la nota?
+____________________________________

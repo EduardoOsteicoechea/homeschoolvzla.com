@@ -1,62 +1,57 @@
-@@TITULO Inteligencia artificial — Día 43
-@@SUB Un criterio y sus puntos
+@@TITULO Inteligencia artificial — Revisión
+@@SUB Día 43 · 2 de diciembre de 2026 · Izquierda: la dices. Derecha: la respondes.
 
-## La idea
-Revisar es mirar con una regla.
-Un criterio es esa regla.
-Tú dices el criterio y cuántos puntos vale.
-El agente no inventa la nota.
+## Resumen
+Un resumen dice de qué trata, en pocas frases.
+Hoy revisé un dibujo con reglas que tienen puntos.
+Una regla de esas se llama criterio.
+Si el dibujo no cumple, esos puntos quedan en cero.
 
-## Ejemplo
-Criterio: el color coincide con la foto. Vale 2 puntos.
-Criterio: se ve una sola pieza. Vale 1 punto.
-«Está bonito» no es un criterio. No se puede marcar sí o no.
+## Puntos principales
+Los puntos principales son los hechos, en orden.
+Un criterio es una sola cosa que reviso. No son todas juntas.
+Cada criterio vale unos puntos.
+El color igual a la foto vale 2 puntos.
+El número de tacos igual a la foto vale 2 puntos.
+Taco es el botoncito de arriba.
+Si el color no coincide, los 2 puntos del color son 0.
+Si los tacos sí coinciden, esos 2 puntos sí se dan.
+No regalo el punto del color porque los tacos estaban bien.
+Digo el criterio y cuánto vale, antes de mirar el dibujo.
 
-## Orden
-Primero la regla, en una frase.
-Después el número de puntos.
+## Aprendizaje clave
+El aprendizaje clave es la idea que no se te olvida.
+Revisar es aplicar una regla con su puntaje.
+Un acierto no tapa el criterio que falló.
+
+## Conclusión
+La conclusión es cómo cierras lo que dijiste.
+Nombro los dos criterios y sus 2 puntos.
+Digo cuál se cumplió y cuál quedó en cero.
 @@COL
 ## Preguntas
+Responde con una frase o con el número. Si no la sabes, déjala.
+
 1. ¿Qué es un criterio?
-________________________________
+____________________________________
 
-2. ¿Quién pone los puntos?
-________________________________
+2. ¿Cuántos puntos vale el color igual a la foto?
+____________________________________
 
-3. Escribe un criterio sobre el color y sus puntos.
-________________________________
+3. ¿Cuántos puntos vale el número de tacos?
+____________________________________
 
-4. Escribe un criterio sobre la cantidad y sus puntos.
-________________________________
+4. ¿Qué es un taco?
+____________________________________
 
-5. ¿Por qué «está bonito» no sirve?
-________________________________
+5. Si el color no coincide, ¿cuántos puntos de color se dan?
+____________________________________
 
-6. Si la foto es roja y la ficha dice azul, ¿el criterio del color se cumple?
-________________________________
-@@HOJA
-@@TITULO Inteligencia artificial — Día 43 · Hoja 2
-@@SUB Revisa una ficha
+6. Si los tacos sí coinciden, ¿se dan esos puntos?
+____________________________________
 
-## Ficha
-La foto muestra un ladrillo rojo.
-La ficha dice: azul, dos piezas.
-Tus criterios:
-el color coincide, 2 puntos;
-la cantidad está dicha, 1 punto.
+7. ¿El acierto de los tacos tapa el color fallado?
+____________________________________
 
-## Marca
-Cumple o no cumple. Luego suma solo lo que sí cumple.
-@@COL
-## Escribe
-1. ¿El color cumple? ¿Cuántos puntos?
-________________________________
-
-2. ¿La cantidad está dicha? ¿Cuántos puntos?
-________________________________
-
-3. ¿Cuánto suma?
-________________________________
-
-4. Escribe qué debe corregir la ficha.
-________________________________
+8. ¿Cuándo dices el criterio y su puntaje: antes o después de mirar?
+____________________________________
