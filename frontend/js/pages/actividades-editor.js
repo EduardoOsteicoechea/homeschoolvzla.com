@@ -37,6 +37,8 @@ const planDay = Number(rawDay);
 const state = {
   payload: null,
   days: [],
+  themes: new Map(),
+  scores: null,
   modalWeek: 0,
   sheetIndex: 1,
   layers: emptyHomeworkLayers(),
@@ -435,14 +437,54 @@ function openWeeks() {
   marked?.focus();
 }
 
-function showWeek(week) {
+function themeLines(day, id) {
+  const text = state.themes.get(day)?.get(id) || "";
+  if (!text) return [];
+  if (id === "bib" && text.includes("·")) {
+    return text.split("·").map((part) => {
+      const cut = part.split(":");
+      return (cut.length > 1 ? cut.slice(1).join(":") : part).trim();
+    }).filter(Boolean);
+  }
+  return [text.trim()];
+}
+
+async function loadThemes(days) {
+  await Promise.all(days.map(async (day) => {
+    if (state.themes.has(day)) return;
+    const map = new Map();
+    try {
+      const res = await fetch(`/eoschool/requirements/curriculum/day-sheets/d${day}.mppe-day.json`);
+      if (res.ok) {
+        const data = await res.json();
+        for (const section of data.sections || []) {
+          if (section?.id && section.learning) map.set(section.id, String(section.learning));
+        }
+      }
+    } catch {
+      /* the card still opens without the theme line */
+    }
+    state.themes.set(day, map);
+  }));
+}
+
+async function loadScores() {
+  if (state.scores) return;
+  const { status, data } = await apiSend(`/eoschool/curriculum/progress?${new URLSearchParams({ studentKey })}`);
+  state.scores = status >= 200 && status < 300 ? data.activityScores || {} : {};
+}
+
+async function showWeek(week) {
   rememberWeek(week);
   state.modalWeek = week;
   modalTitle.textContent = `S${week}`;
   modalBack.hidden = false;
   modalBody.className = "homework-task__days";
   const first = (week - 1) * 5 + 1;
-  modalBody.replaceChildren(...Array.from({ length: 5 }, (_, index) => dayCard(first + index)));
+  const days = [0, 1, 2, 3, 4].map((index) => first + index);
+  await Promise.all([loadThemes(days), loadScores()]);
+  if (state.modalWeek !== week) return;
+  modalBody.replaceChildren(...days.map((day) => dayCard(day)));
 }
 
 function dayCard(day) {
@@ -455,22 +497,35 @@ function dayCard(day) {
   body.append(el("p", { class: "homework-task__day-date" }, dayDate(day)));
   const sections = dayRow(day)?.sections || [];
   const known = new Map(sections.map((item) => [item.id, item]));
-  const rows = SUBJECTS.filter(([id]) => known.has(id));
+  const themeMap = state.themes.get(day) || new Map();
+  const rows = SUBJECTS.filter(([id]) => known.has(id) || themeMap.has(id));
   if (!rows.length) body.append(el("p", { class: "homework-task__empty" }, "Sin hoja"));
   for (const [id, label, icon] of rows) {
     const info = known.get(id);
-    const saved = new Set(info.ink || []);
-    const count = Number(info.sheets) || 0;
-    const row = el("div", { class: "eoschool-curriculum__subject", "data-curriculum-section": id });
-    const side = el("div", { class: "eoschool-curriculum__subject-rail" });
+    const saved = new Set(info?.ink || []);
+    const count = Number(info?.sheets) || 0;
+    const done = count > 0 && saved.size >= count;
+    const row = el("div", {
+      class: `eoschool-curriculum__subject${done ? " eoschool-curriculum__subject--done" : ""}`,
+      "data-curriculum-section": id,
+    });
+    const progress = el("div", {
+      class: "eoschool-curriculum__subject-progress",
+      role: "progressbar",
+      "aria-valuemin": "0",
+      "aria-valuemax": "100",
+      "aria-valuenow": done ? "100" : "10",
+      "aria-label": `Progreso de ${label}`,
+    });
+    progress.append(el("span", { class: "eoschool-curriculum__subject-progress__fill" }));
+    const main = el("div", { class: "eoschool-curriculum__subject-main" });
+    const head = el("div", { class: "eoschool-curriculum__subject-head" });
+    const start = el("div", { class: "eoschool-curriculum__subject-head-start" });
     const mark = el("span", { class: "eoschool-curriculum__subject-icon", title: label });
     mark.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, icon));
-    side.append(mark);
-    const main = el("div", { class: "eoschool-curriculum__subject-main" });
-    const open = el("button", { type: "button", class: "homework-task__subject-open", "aria-label": `${label}, día ${day}` });
-    open.append(el("p", { class: "eoschool-curriculum__subject-title" }, label));
-    open.addEventListener("click", () => openSheet(day, id, 1));
+    start.append(mark);
     const photos = el("div", { class: "eoschool-curriculum__subject-photos" });
+    if (!count) photos.setAttribute("aria-hidden", "true");
     for (let sheetNo = 1; sheetNo <= count; sheetNo += 1) {
       const dot = el("button", {
         type: "button",
@@ -481,18 +536,36 @@ function dayCard(day) {
         "data-saved": saved.has(sheetNo) ? "true" : "false",
       });
       dot.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "fiber_manual_record"));
-      dot.addEventListener("click", () => openSheet(day, id, sheetNo));
+      dot.addEventListener("click", (event) => {
+        event.stopPropagation();
+        openSheet(day, id, sheetNo);
+      });
       photos.append(dot);
     }
-    main.append(open, photos);
-    row.append(side, main);
+    const title = el("h4", { class: "eoschool-curriculum__subject-title" });
+    title.append(el("span", { class: "page-title-sr" }, label));
+    const score = state.scores?.[`d${day}:${id}`];
+    title.append(el("span", {
+      class: "eoschool-curriculum__subject-score",
+      "data-curriculum-subject-score": "",
+    }, typeof score === "number" ? String(score) : ""));
+    head.append(start, photos, title);
+    const copy = el("div", { class: "eoschool-curriculum__subject-copy" });
+    const theme = el("p", { class: "homework-task__theme" });
+    for (const line of themeLines(day, id)) theme.append(el("span", {}, line));
+    copy.append(theme);
+    main.append(head, copy);
+    row.append(progress, main);
+    if (info) {
+      row.addEventListener("click", () => openSheet(day, id, 1));
+    }
     body.append(row);
   }
-  const first = rows[0];
+  const openable = rows.find(([id]) => known.has(id));
   bubble.addEventListener("click", () => {
-    if (first) openSheet(day, first[0], 1);
+    if (openable) openSheet(day, openable[0], 1);
   });
-  bubble.disabled = !first;
+  bubble.disabled = !openable;
   card.append(tools, body);
   return card;
 }

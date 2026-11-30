@@ -4089,6 +4089,33 @@ body[data-page="actividades-editor"] main {
   color: var(--color-text);
 }
 
+.homework-task__dialog .eoschool-curriculum__subject,
+.homework-task__dialog .eoschool-curriculum__subject[data-curriculum-section="bib"] {
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  cursor: pointer;
+}
+
+.homework-task__dialog .eoschool-curriculum__subject-progress {
+  height: 0.1rem;
+}
+
+.homework-task__theme {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  width: 100%;
+  margin: 0;
+  font-size: var(--font-size-xs);
+  line-height: 1.35;
+  color: var(--color-text);
+}
+
+.homework-task__theme span {
+  overflow-wrap: anywhere;
+}
+
 .homework-task__choices {
   display: flex;
   flex-direction: column;
