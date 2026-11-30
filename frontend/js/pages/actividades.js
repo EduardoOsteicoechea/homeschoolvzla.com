@@ -1,120 +1,143 @@
-import { shellReady, firstStudentKey } from "/js/app.js";
-import { routeStudentKey, routeSemester, syncStudentSelect } from "/js/lib/routes.js";
-if (!(await shellReady)) await new Promise(() => {});
-import { apiGet, apiSend } from "/js/lib/api.js";
+import { shellReady } from "/js/app.js";
+import { apiSend } from "/js/lib/api.js";
 import { showErrorModal } from "/js/lib/error-modal.js";
-import { onAstroPageLoad, requireService, setHidden } from "/js/lib/productGate.js";
-onAstroPageLoad("eoschool-arithpack", async () => {
-  const root = document.querySelector("[data-arithpack]");
-  if (!(root instanceof HTMLElement)) return;
-  const banner = root.querySelector("[data-banner]");
-  const gate = root.querySelector("[data-gate]");
-  const authed = root.querySelector("[data-authed]");
-  const form = root.querySelector("[data-form]");
-  const result = await requireService("homescool", { requireSubscription: true });
-  if (!result.sessionOk || !result.access.allowed) {
-    if (banner instanceof HTMLElement) banner.textContent = "Inicia sesi\xF3n con Homescool para continuar.";
-    setHidden(gate, false);
-    setHidden(authed, true);
+
+if (!(await shellReady)) await new Promise(() => {});
+
+const SUBJECTS = {
+  bib: "Biblia",
+  len: "Lenguaje",
+  ide: "Identidad",
+  cie: "Ciencias",
+  mat: "Matemáticas",
+  eng: "Inglés",
+  ia: "IA",
+};
+const ORDER = ["bib", "len", "ide", "cie", "mat", "eng", "ia"];
+
+const root = document.querySelector("[data-actividad-pick]");
+const step = root?.querySelector("[data-step]");
+const banner = root?.querySelector("[data-banner]");
+const studentSelect = root?.querySelector("[data-student]");
+
+const state = { days: [], week: 0 };
+
+function weekOf(day) {
+  return Math.ceil(day / 5);
+}
+
+function choice(label, onClick) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = label;
+  button.addEventListener("click", onClick);
+  return button;
+}
+
+function heading(text) {
+  const node = document.createElement("h2");
+  node.className = "actividad-pick__title";
+  node.textContent = text;
+  return node;
+}
+
+function choicesBox(nodes) {
+  const box = document.createElement("div");
+  box.className = "actividad-pick__choices";
+  box.append(...nodes);
+  return box;
+}
+
+function studentKey() {
+  return studentSelect instanceof HTMLSelectElement ? studentSelect.value : "";
+}
+
+function weeksOf(days) {
+  const weeks = [];
+  for (const day of days) {
+    const week = weekOf(day.planDay);
+    if (!weeks.includes(week)) weeks.push(week);
+  }
+  return weeks;
+}
+
+function materiasOf(week) {
+  const inWeek = state.days.filter((day) => weekOf(day.planDay) === week);
+  const out = [];
+  for (const id of ORDER) {
+    const first = inWeek.find((day) => (day.sections || []).some((section) => section.id === id));
+    if (first) out.push({ id, planDay: first.planDay });
+  }
+  return out;
+}
+
+function paintWeeks() {
+  state.week = 0;
+  const weeks = weeksOf(state.days);
+  if (!weeks.length) {
+    step.replaceChildren(heading("Semana"), document.createTextNode("Todavía no hay hojas para escribir."));
     return;
   }
-  if (banner instanceof HTMLElement) banner.hidden = true;
-  setHidden(gate, true);
-  setHidden(authed, false);
-  const studentInput = form?.querySelector('input[name="studentKey"]');
-  const load = async () => {
-    const student = studentInput instanceof HTMLInputElement ? studentInput.value.trim() || "nino" : "nino";
-    const data = await apiGet(
-      `/api/eoschool/arithpack/days?studentKey=${encodeURIComponent(student)}`
-    );
-    paint(root, data.days || [], data.analytics);
-  };
-  form?.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    if (!(form instanceof HTMLFormElement)) return;
-    const body = new FormData(form);
-    const sent = await apiSend("/api/eoschool/arithpack/days", {
-      method: "POST",
-      body
-    });
-    if (sent.status < 200 || sent.status >= 300) {
-      showErrorModal({
-        message: sent.data.message || "No se pudo guardar el d\xEDa.",
-        requestId: sent.requestId
-      });
-      return;
-    }
-    const file = form.querySelector('input[name="photos"]');
-    if (file instanceof HTMLInputElement) file.value = "";
-    await load();
-  });
-  studentInput?.addEventListener("change", () => {
-    load().catch((err) => {
-      showErrorModal({ message: err instanceof Error ? err.message : "No se pudo cargar el progreso." });
-    });
-  });
-  try {
-    await load();
-  } catch (err) {
-    showErrorModal({ message: err instanceof Error ? err.message : "No se pudo cargar el progreso." });
-  }
-});
-function paint(root, days, analytics) {
-  const count = root.querySelector("[data-day-count]");
-  const list = root.querySelector("[data-days]");
-  const avg = root.querySelector("[data-avg]");
-  const emphasize = root.querySelector("[data-emphasize]");
-  const figures = root.querySelector("[data-figures]");
-  const photos = root.querySelector("[data-photos]");
-  if (count) count.textContent = days.length ? `${days.length} d\xEDa(s)` : "Ning\xFAn d\xEDa todav\xEDa.";
-  if (avg) {
-    avg.textContent = analytics?.cells ? `${analytics.days} d\xEDas \xB7 ${analytics.cells} celdas \xB7 promedio ${analytics.avg.toFixed(1)} / 2` : "Sin calificaciones.";
-  }
-  if (list) {
-    list.replaceChildren(
-      ...[...days].reverse().map((day) => {
-        const item = document.createElement("li");
-        const button = document.createElement("button");
-        button.type = "button";
-        button.textContent = `${day.day} \xB7 ${day.cells?.length || 0} celdas \xB7 ${day.photos?.length || 0} fotos`;
-        button.addEventListener("click", () => showPhotos(photos, day));
-        item.append(button);
-        return item;
-      })
-    );
-  }
-  fillFacts(emphasize, analytics?.emphasize, (fact) => {
-    const mark = fact.kind === "div" ? "\xF7" : "\xD7";
-    return `${fact.a} ${mark} ${fact.b} \xB7 ${fact.misses} fallo(s)`;
-  });
-  fillFacts(figures, analytics?.figures, (fact) => `${fact.kind} ${fact.shape || fact.key} \xB7 ${fact.misses} fallo(s)`);
-  if (photos) photos.replaceChildren();
+  step.replaceChildren(
+    heading("Semana"),
+    choicesBox(
+      weeks.map((week) => {
+        const days = state.days.filter((day) => weekOf(day.planDay) === week).map((day) => day.planDay);
+        const from = Math.min(...days);
+        const to = Math.max(...days);
+        return choice(`Semana ${week} · días ${from} a ${to}`, () => paintMaterias(week));
+      }),
+    ),
+  );
 }
-function fillFacts(node, facts, label) {
-  if (!node) return;
-  const rows = facts || [];
+
+function paintMaterias(week) {
+  state.week = week;
+  const materias = materiasOf(week);
+  const back = choice("Volver", paintWeeks);
+  step.replaceChildren(
+    heading(`Materias de la semana ${week}`),
+    choicesBox(
+      materias.map((materia) =>
+        choice(SUBJECTS[materia.id] || materia.id, () => {
+          const student = studentKey();
+          if (!student) {
+            showErrorModal({ message: "Elige un estudiante." });
+            return;
+          }
+          location.assign(
+            `/homeschoolvzla/app/actividades/editor/${encodeURIComponent(student)}/${materia.planDay}/${materia.id}`,
+          );
+        }),
+      ),
+    ),
+    back,
+  );
+}
+
+if (root instanceof HTMLElement && step && studentSelect instanceof HTMLSelectElement) {
+  const students = await apiSend("/eoschool/curriculum/students");
+  const rows = students.status === 200 ? students.data.students || [] : [];
   if (!rows.length) {
-    const item = document.createElement("li");
-    item.textContent = "Nada por enfatizar.";
-    node.replaceChildren(item);
-    return;
+    if (banner instanceof HTMLElement) banner.hidden = true;
+    step.replaceChildren(heading("Estudiante"), document.createTextNode("Registra un estudiante para abrir las hojas."));
+  } else {
+    const wanted = new URLSearchParams(location.search).get("estudiante");
+    studentSelect.replaceChildren();
+    for (const student of rows) {
+      const option = document.createElement("option");
+      option.value = student.studentKey;
+      option.textContent = student.displayName || student.studentKey;
+      studentSelect.append(option);
+    }
+    if (wanted && [...studentSelect.options].some((option) => option.value === wanted)) studentSelect.value = wanted;
+    const catalog = await apiSend(`/eoschool/curriculum/homework?studentKey=${encodeURIComponent(studentKey())}`);
+    if (banner instanceof HTMLElement) banner.hidden = true;
+    if (catalog.status < 200 || catalog.status >= 300) {
+      showErrorModal({ message: catalog.data.message || "No se pudieron leer las semanas.", requestId: catalog.requestId });
+    } else {
+      state.days = catalog.data.days || [];
+      paintWeeks();
+    }
   }
-  node.replaceChildren(
-    ...rows.map((fact) => {
-      const item = document.createElement("li");
-      item.textContent = label(fact);
-      return item;
-    })
-  );
-}
-function showPhotos(host, day) {
-  if (!host) return;
-  host.replaceChildren(
-    ...(day.photos || []).map((photo) => {
-      const img = document.createElement("img");
-      img.src = photo.url;
-      img.alt = `${day.day} ${photo.name}`;
-      return img;
-    })
-  );
 }

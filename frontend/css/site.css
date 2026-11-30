@@ -6,7 +6,7 @@
   --color-border: #2a2a2e;
   --color-accent: #ffffff;
   --color-link: #f4f4f5;
-  --color-ok: var(--color-ok);
+  --color-ok: #a1a1aa;
   --color-err: #f87171;
   --color-button-bg: #f4f4f5;
   --color-button-fg: #0b0b0c;
@@ -55,6 +55,19 @@ a { color: var(--color-link); }
 button, input, select, textarea {
   font-family: inherit;
   color: inherit;
+}
+
+[hidden] { display: none !important; }
+
+.site-header button {
+  height: var(--control-height);
+  padding: var(--control-padding-block) var(--control-padding-inline);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--border-radius);
+  background: transparent;
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
 }
 
 .site-header {
@@ -3799,6 +3812,37 @@ body[data-page="actividades"] .arithpack-photos img {
     border-radius: var(--border-radius);
   }
 
+
+body[data-page="actividades"] .actividad-pick__student {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rail-gap);
+  font-size: var(--font-size-sm);
+}
+
+body[data-page="actividades"] .actividad-pick__title {
+  margin: 0;
+  font-size: var(--font-size-md);
+}
+
+body[data-page="actividades"] .actividad-pick__choices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rail-gap);
+}
+
+body[data-page="actividades"] .actividad-pick__choices button,
+body[data-page="actividades"] [data-step] > button {
+  height: var(--control-height);
+  padding: var(--control-padding-block) var(--control-padding-inline);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--border-radius);
+  background: var(--color-button-bg);
+  color: var(--color-button-fg);
+  font-size: var(--font-size-md);
+  text-align: left;
+  cursor: pointer;
+}
 
 /* homework task */
 body[data-page="actividades-editor"] main {

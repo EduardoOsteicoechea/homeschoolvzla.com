@@ -1,4 +1,4 @@
-import { shellReady, firstStudentKey } from "/js/app.js";
+import { shellReady } from "/js/app.js";
 import { routeStudentKey, routeSemester, syncStudentSelect } from "/js/lib/routes.js";
 if (!(await shellReady)) await new Promise(() => {});
 import { isPlatformAdmin, refreshAuthSession } from "/js/lib/auth.js";
@@ -46,11 +46,6 @@ onAstroPageLoad("eoschool-hub", async () => {
     setHidden(gate, true);
     setHidden(authed, false);
     setHidden(tutorsCard, !isPlatformAdmin());
-    const taskCard = root?.querySelector("[data-task-card]");
-    const email = await firstStudentKey();
-    if (taskCard && email) {
-      taskCard.href = `/homeschoolvzla/app/actividades/editor/${encodeURIComponent(email)}/41/mat`;
-    }
     if (pendingList && pendingStudent) {
       const students = await fetchCurriculumStudents();
       const rows = students.ok ? students.data.students : [];

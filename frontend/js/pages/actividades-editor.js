@@ -14,7 +14,6 @@ import {
   pathFromPoints,
 } from "/js/lib/eoschool-homework-sheet.js";
 
-const SUBJECTS = { bib: "Biblia", len: "Lenguaje", ide: "Identidad", cie: "Ciencias", mat: "Matemáticas", ia: "IA" };
 const STROKE_WIDTHS = [0.3, 0.45, 0.7, 1.1];
 const ERASER_RADIUS = 2.5;
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -26,6 +25,7 @@ const planDay = Number(rawDay);
 
 const state = {
   payload: null,
+  weekDays: [],
   sheetIndex: 1,
   layers: emptyHomeworkLayers(),
   undo: [],
@@ -149,7 +149,14 @@ function railButton(label, title, onClick, opts = {}) {
 function paintRail() {
   const off = locked();
   const buttons = [
-    railButton("Día", "Elegir día y materia", () => void openPicker()),
+    railButton("Semana", "Elegir semana y materia", () => {
+      location.assign(`/homeschoolvzla/app/actividades?estudiante=${encodeURIComponent(studentKey)}`);
+    }),
+    ...state.weekDays.map((day) =>
+      railButton(String(day), `Día ${day}`, () => {
+        if (day !== planDay) location.assign(studentPath(studentKey, [String(day), section]));
+      }, { pressed: day === planDay }),
+    ),
     railButton("Zoom", "Zoom", () => setTool("zoom"), { pressed: state.tool === "zoom" }),
     railButton("Lápiz", "Lápiz", () => setTool("draw"), { pressed: state.tool === "draw", disabled: off }),
     railButton("+", "Más grueso", () => {
@@ -306,62 +313,22 @@ async function loadSheet() {
     return;
   }
   state.payload = data;
+  const catalog = await apiSend(`/eoschool/curriculum/homework?${new URLSearchParams({ studentKey })}`);
+  const week = Math.ceil(planDay / 5);
+  state.weekDays = catalog.status === 200
+    ? (catalog.data.days || [])
+        .filter((day) => Math.ceil(day.planDay / 5) === week && (day.sections || []).some((item) => item.id === section))
+        .map((day) => day.planDay)
+    : [planDay];
   showSheet(data.sheets?.[0]?.index ?? 1);
   applyScale();
-}
-
-function closePicker(modal) {
-  modal.remove();
-}
-
-function renderPicker(modal, days, pickedDay) {
-  const dialog = modal.firstElementChild;
-  const picked = days.find((day) => day.planDay === pickedDay);
-  const choices = el("div", { class: "homework-task__choices" });
-  if (!picked) {
-    for (const day of days) {
-      const button = el("button", { type: "button" }, `Día ${day.planDay}`);
-      button.addEventListener("click", () => renderPicker(modal, days, day.planDay));
-      choices.append(button);
-    }
-  } else {
-    for (const item of picked.sections || []) {
-      const label = `${SUBJECTS[item.id] || item.id} · ${item.sheets} hojas`;
-      const button = el("button", { type: "button" }, label);
-      button.addEventListener("click", () => location.assign(studentPath(studentKey, [String(picked.planDay), item.id])));
-      choices.append(button);
-    }
-  }
-  const back = el("button", { type: "button" }, picked ? "Volver" : "Cerrar");
-  back.addEventListener("click", () => (picked ? renderPicker(modal, days, 0) : closePicker(modal)));
-  dialog.setAttribute("aria-label", picked ? "Materia" : "Día");
-  dialog.replaceChildren(el("h2", {}, picked ? `Día ${picked.planDay}` : "Día"), choices, back);
-}
-
-async function openPicker() {
-  const q = new URLSearchParams({ studentKey });
-  const { status, data, requestId } = await apiSend(`/eoschool/curriculum/homework?${q}`);
-  if (status < 200 || status >= 300) {
-    showErrorModal({ message: data.message || "No se pudieron leer los días.", requestId });
-    return;
-  }
-  const modal = el("div", { class: "homework-task__modal", role: "presentation" });
-  const dialog = el("div", { class: "homework-task__dialog", role: "dialog", "aria-modal": "true" });
-  modal.append(dialog);
-  modal.addEventListener("click", (event) => {
-    if (event.target === modal) closePicker(modal);
-  });
-  modal.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") closePicker(modal);
-  });
-  root.append(modal);
-  renderPicker(modal, data.days || [], 0);
-  dialog.querySelector("button")?.focus();
 }
 
 if (root instanceof HTMLElement && (await shellReady)) {
   if (!studentKey) {
     setStatus("Elige un estudiante.");
+  } else if (!Number.isFinite(planDay) || planDay < 1 || !section) {
+    location.replace(`/homeschoolvzla/app/actividades?estudiante=${encodeURIComponent(studentKey)}`);
   } else {
     build();
     paintRail();
