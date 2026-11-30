@@ -9,9 +9,9 @@ const HOMEWORK_GUTTER = 20;
 const INK_WIDTH = 0.45;
 const INK_FALLBACK = "#111111";
 const ERASER_RADIUS = 2.5;
-const HOMEWORK_LAYER_IDS = ["original", "translation1", "translation2"];
+const HOMEWORK_LAYER_IDS = ["original"];
 function emptyHomeworkLayers() {
-  return { original: [], translation1: [], translation2: [] };
+  return { original: [] };
 }
 function homeworkColumns() {
   const colW = (HOMEWORK_PAGE_W - 2 * HOMEWORK_MARGIN - HOMEWORK_GUTTER) / 2;
@@ -250,12 +250,11 @@ function layersFromInk(svg) {
     layers.original = pathsFromInk(svg);
     return layers;
   }
-  const re = /<g\b[^>]*\bdata-layer="(original|translation1|translation2)"[^>]*>([\s\S]*?)<\/g>/gi;
+  const re = /<g\b[^>]*\bdata-layer="[^"]*"[^>]*>([\s\S]*?)<\/g>/gi;
+  const all = [];
   let match;
-  while (match = re.exec(svg)) {
-    const id = match[1];
-    layers[id] = pathsFromInk(`<svg>${match[2] ?? ""}</svg>`);
-  }
+  while ((match = re.exec(svg))) all.push(...pathsFromInk(`<svg>${match[1] ?? ""}</svg>`));
+  layers.original = all;
   return layers;
 }
 function spineFromAttr(raw) {

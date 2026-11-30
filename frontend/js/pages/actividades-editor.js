@@ -20,10 +20,7 @@ const STROKE_WIDTHS = [0.1125, 0.225, 0.45, 0.7, 1.1];
 const INK_COLOR = "#444";
 const INK_COLOR_KEY = "hs-ink-color";
 const STROKE_KEY = "hs-stroke-at";
-const TOOL_KEY = "hs-tool";
-const LAYER_KEY = "hs-layer";
 const BRUSH_KEY = "hs-brush";
-const TOOLS = ["draw", "pan", "erase"];
 const BRUSHES = [
   ["grafito", "Grafito", "edit"],
   ["aspersor", "Aspersor", "blur_on"],
@@ -137,14 +134,6 @@ function rememberChoice(key, value) {
   }
 }
 
-function storedTool() {
-  return storedChoice(TOOL_KEY, TOOLS, "draw");
-}
-
-function storedLayer() {
-  return storedChoice(LAYER_KEY, HOMEWORK_LAYER_IDS, HOMEWORK_LAYER_IDS[0]);
-}
-
 function storedBrush() {
   return storedChoice(BRUSH_KEY, BRUSHES.map((item) => item[0]), BRUSHES[0][0]);
 }
@@ -225,8 +214,8 @@ const state = {
   sheetIndex: 1,
   layers: emptyHomeworkLayers(),
   undo: [],
-  tool: storedTool(),
-  layerId: storedLayer(),
+  tool: "pan",
+  layerId: "original",
   strokeAt: storedStrokeAt(),
   inkColor: openingInk,
   inkH: openingHsv.h,
@@ -785,7 +774,6 @@ function setInkFromHsv(arm) {
   syncSwatch();
   if (!arm) return;
   state.tool = "draw";
-  rememberChoice(TOOL_KEY, state.tool);
   paintRail();
 }
 
@@ -850,7 +838,6 @@ function pickSwatch(color) {
   state.inkColor = color;
   rememberInkColor();
   state.tool = "draw";
-  rememberChoice(TOOL_KEY, state.tool);
   paintColorUi();
   syncSwatch();
   paintRail();
@@ -891,7 +878,6 @@ function pickBrush(id) {
   state.inkOpacity = 1;
   state.tool = "draw";
   rememberChoice(BRUSH_KEY, state.brush);
-  rememberChoice(TOOL_KEY, state.tool);
   closeBrushModal();
 }
 
@@ -1258,13 +1244,6 @@ function paintRail() {
       setTool("draw");
     }, { icon: "remove", disabled: off || state.strokeAt <= 0 }),
     railButton("Goma", () => setTool("erase"), { icon: "ink_eraser", pressed: state.tool === "erase", disabled: off }),
-    ...HOMEWORK_LAYER_IDS.map((id, index) =>
-      railButton(`Capa L${index + 1}`, () => {
-        state.layerId = id;
-        rememberChoice(LAYER_KEY, state.layerId);
-        paintRail();
-      }, { mark: `L${index + 1}`, pressed: state.layerId === id, disabled: off }),
-    ),
     railButton("Deshacer", undoLast, { icon: "undo", disabled: off || state.undo.length === 0 }),
     railButton("Imprimir", printSheet, { icon: "print" }),
   ];
@@ -1297,7 +1276,6 @@ function toggleFullscreen() {
 
 function setTool(tool) {
   state.tool = tool;
-  rememberChoice(TOOL_KEY, state.tool);
   state.draft = null;
   state.drawPointer = null;
   state.drawKind = "";
