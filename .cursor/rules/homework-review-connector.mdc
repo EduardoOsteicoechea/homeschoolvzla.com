@@ -1,0 +1,14 @@
+---
+description: Revisar tareas hechas bajando las fotos por API y subiendo la lectura
+alwaysApply: true
+---
+
+# Revisión de tareas por API
+
+Cuando haya que revisar la tarea de un niño, usa el conector `.homework/homework_client.py`. No inventes otra ruta ni pegues la clave en el chat, en git ni en el frontend.
+
+1. La clave vive solo en `.homework/.env` (`HOMESCHOOL_BASE_URL`, `HOMESCHOOL_API_KEY`). El mismo `HOMESCHOOL_API_KEY` está en el entorno del API, no en el repo.
+2. `python .homework/homework_client.py pull` baja las fotos a `.homework/inbox/` (gitignored) y deja un `review.json` con las preguntas de la hoja.
+3. Lee las fotos. En cada item escribe `answer` con lo que el niño escribió. `correct` true solo si se sostiene con la clase. Si falló, `correct` false, `answer` conserva lo que escribió, y `narration` es una frase corta en español que dice qué falló, sin dictar la respuesta completa.
+4. `python .homework/homework_client.py push --file <review.json>` sube esa lectura. El API reimprime la hoja: lo correcto queda en la raya, lo incorrecto queda en blanco con la narración arriba. El texto y el PDF quedan en la misma carpeta ignorada.
+5. No hagas commit de `.homework/.env`, `.homework/inbox/`, fotos, transcripciones ni PDF de alumnos.

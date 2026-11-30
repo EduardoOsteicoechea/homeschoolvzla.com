@@ -80,11 +80,15 @@ func (a *App) postHomeworkReviewHandler(w http.ResponseWriter, r *http.Request) 
 		writeErr(w, r, http.StatusBadGateway, "internal_error", "No se pudo leer la escritura. Intenta de nuevo.")
 		return
 	}
+	a.writeHomeworkReview(w, r, user, ownerID, studentKey, planDay, section, read)
+}
+
+func (a *App) writeHomeworkReview(w http.ResponseWriter, r *http.Request, user *User, ownerID, studentKey string, planDay int, section string, read reviewRead) {
 	fills := reviewFills(read)
 	transcript := reviewTranscript(planDay, section, read.Summary, fills)
-	record, normErr := normalizeEoschoolActivityRecord(reviewRecord(read.Summary, transcript, fills), studentKey, fmt.Sprintf("d%d", planDay), section)
-	if normErr != nil {
-		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+	record, err := normalizeEoschoolActivityRecord(reviewRecord(read.Summary, transcript, fills), studentKey, fmt.Sprintf("d%d", planDay), section)
+	if err != nil {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
 		return
 	}
 	dayID := fmt.Sprintf("d%d", planDay)
@@ -115,7 +119,7 @@ func (a *App) postHomeworkReviewHandler(w http.ResponseWriter, r *http.Request) 
 		sheets = append(sheets, map[string]any{"index": i + 1, "backgroundSvg": svg})
 	}
 	a.auditEvent(r, "homework_review", "ok", user.ID)
-	a.mustLogf(r, "homework.review.ok", "day", planDay, "section", section, "items", len(fills), "images", len(images))
+	a.mustLogf(r, "homework.review.ok", "day", planDay, "section", section, "items", len(fills))
 	writeJSON(w, http.StatusOK, map[string]any{
 		"transcript": transcript,
 		"filename":   fmt.Sprintf("dia-%d-%s-repaso.pdf", planDay, section),

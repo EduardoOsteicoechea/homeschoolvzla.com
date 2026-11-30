@@ -1,0 +1,152 @@
+#!/usr/bin/env python3
+"""Admin connector for finished homework photos.
+
+Reads HOMESCHOOL_BASE_URL and HOMESCHOOL_API_KEY from .homework/.env.
+pull saves photos and a review.json under .homework/inbox/ (gitignored).
+The agent fills answer, correct, and narration, then push uploads that reading.
+The API reprints the sheet: right answers stay written, wrong ones stay blank
+with the narration above the line.
+"""
+
+from __future__ import annotations
+
+import argparse
+import base64
+import json
+import os
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+INBOX = ROOT / "inbox"
+
+
+def load_env() -> None:
+    path = ROOT / ".env"
+    if not path.is_file():
+        return
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        key, value = key.strip(), value.strip().strip('"').strip("'")
+        if key and key not in os.environ:
+            os.environ[key] = value
+
+
+def cfg() -> tuple[str, str]:
+    load_env()
+    base = os.environ.get("HOMESCHOOL_BASE_URL", "https://homeschoolvzla.com").rstrip("/")
+    key = os.environ.get("HOMESCHOOL_API_KEY", "").strip()
+    if not key:
+        print("Falta HOMESCHOOL_API_KEY en .homework/.env", file=sys.stderr)
+        sys.exit(2)
+    return base, key
+
+
+def request(method: str, path: str, body: dict | None = None) -> tuple[bytes, str]:
+    base, key = cfg()
+    data = None if body is None else json.dumps(body).encode("utf-8")
+    req = urllib.request.Request(base + path, data=data, method=method)
+    req.add_header("Authorization", f"Bearer {key}")
+    req.add_header("Accept", "application/json")
+    if body is not None:
+        req.add_header("Content-Type", "application/json")
+    try:
+        with urllib.request.urlopen(req, timeout=120) as resp:
+            content_type = resp.headers.get("Content-Type", "")
+            return resp.read(), content_type
+    except urllib.error.HTTPError as err:
+        detail = err.read().decode("utf-8", errors="replace")
+        print(f"HTTP {err.code}: {detail}", file=sys.stderr)
+        sys.exit(1)
+
+
+def cmd_pull(args: argparse.Namespace) -> None:
+    query = {}
+    if args.student:
+        query["studentKey"] = args.student
+    if args.day:
+        query["dayId"] = args.day if str(args.day).startswith("d") else f"d{args.day}"
+    if args.section:
+        query["sectionId"] = args.section
+    path = "/api/v1/homework/tasks"
+    if query:
+        path += "?" + urllib.parse.urlencode(query)
+    raw, _ = request("GET", path)
+    catalog = json.loads(raw.decode("utf-8"))
+    tasks = catalog.get("tasks") or []
+    if not tasks:
+        print("No hay fotos de tareas para esos filtros.")
+        return
+    for task in tasks:
+        folder = INBOX / task["studentKey"] / task["dayId"] / task["sectionId"]
+        folder.mkdir(parents=True, exist_ok=True)
+        saved = []
+        for photo in task.get("photos") or []:
+            blob, _ = request("GET", photo["path"])
+            dest = folder / photo["name"]
+            dest.write_bytes(blob)
+            saved.append(dest.name)
+        review_path = folder / "review.json"
+        if not review_path.exists():
+            review_path.write_text(
+                json.dumps(
+                    {
+                        "studentKey": task["studentKey"],
+                        "planDay": task["planDay"],
+                        "section": task["sectionId"],
+                        "summary": "",
+                        "items": [
+                            {"prompt": question, "answer": "", "correct": False, "narration": ""}
+                            for question in (task.get("questions") or [])
+                        ],
+                    },
+                    indent=2,
+                    ensure_ascii=False,
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+        print(f"{folder}")
+        print(f"  fotos: {', '.join(saved)}")
+        print(f"  revision: {review_path}")
+
+
+def cmd_push(args: argparse.Namespace) -> None:
+    path = Path(args.file)
+    body = json.loads(path.read_text(encoding="utf-8"))
+    raw, _ = request("PUT", "/api/v1/homework/review", body)
+    out = json.loads(raw.decode("utf-8"))
+    folder = path.parent
+    transcript = out.get("transcript") or ""
+    (folder / "transcript.txt").write_text(transcript + "\n", encoding="utf-8")
+    pdf_name = out.get("filename") or "repaso.pdf"
+    pdf = base64.b64decode(out.get("pdf_base64") or "")
+    (folder / pdf_name).write_bytes(pdf)
+    print(transcript)
+    print(f"Texto: {folder / 'transcript.txt'}")
+    print(f"Hoja: {folder / pdf_name}")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Baja fotos de tareas y sube la revisión.")
+    sub = parser.add_subparsers(dest="cmd", required=True)
+    pull = sub.add_parser("pull", help="Descarga las fotos a .homework/inbox/")
+    pull.add_argument("--student", default="")
+    pull.add_argument("--day", default="")
+    pull.add_argument("--section", default="")
+    pull.set_defaults(func=cmd_pull)
+    push = sub.add_parser("push", help="Sube un review.json y guarda el texto y el PDF")
+    push.add_argument("--file", required=True)
+    push.set_defaults(func=cmd_push)
+    args = parser.parse_args()
+    args.func(args)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,4 +1,6 @@
 .env
+.homework/.env
+.homework/inbox/
 backend/api
 backend/api.exe
 *.exe
