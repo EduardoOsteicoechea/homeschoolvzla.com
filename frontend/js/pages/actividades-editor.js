@@ -455,8 +455,15 @@ function stepZoom(factor) {
   applyScale();
 }
 
+function drawingPhoto(index) {
+  if (state.savedView?.kind !== "drawing") return "";
+  const saved = (state.savedView.inks || []).find((item) => item.index === index);
+  const svg = String(saved?.svg || "");
+  return svg.includes("<image") ? svg : "";
+}
+
 function paintBackground() {
-  bg.innerHTML = sheet()?.backgroundSvg || "";
+  bg.innerHTML = drawingPhoto(state.sheetIndex) || sheet()?.backgroundSvg || "";
   const svg = bg.querySelector("svg");
   if (svg) {
     svg.setAttribute("width", "100%");
@@ -506,6 +513,12 @@ function paintSavedDrawing(svg) {
 function paintInk() {
   clearLive();
   if (state.savedView?.kind === "drawing") {
+    if (drawingPhoto(state.sheetIndex)) {
+      ink.replaceChildren();
+      inkCommitted = null;
+      inkLive = null;
+      return;
+    }
     const saved = (state.savedView.inks || []).find((item) => item.index === state.sheetIndex);
     paintSavedDrawing(saved?.svg || "");
     return;

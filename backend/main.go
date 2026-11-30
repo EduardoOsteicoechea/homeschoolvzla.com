@@ -130,6 +130,7 @@ func main() {
 	mux.HandleFunc("GET /api/v1/homework/sheets", app.getHomeworkSheetsHandler)
 	mux.HandleFunc("GET /api/v1/homework/photo", app.getHomeworkPhotoHandler)
 	mux.HandleFunc("PUT /api/v1/homework/review", app.putHomeworkReviewHandler)
+	mux.HandleFunc("PUT /api/v1/homework/attempt-drawing", app.putHomeworkAttemptDrawingHandler)
 	mux.HandleFunc("POST /api/eoschool/curriculum/day-preview", app.postEoschoolMPPECurriculumDayPreviewHandler)
 	mux.HandleFunc("POST /api/eoschool/curriculum/class-retry", app.postEoschoolClassRetryPDFHandler)
 	mux.HandleFunc("POST /api/eoschool/curriculum/week-preview", app.postEoschoolMPPECurriculumWeekPreviewHandler)

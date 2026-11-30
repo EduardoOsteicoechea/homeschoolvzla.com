@@ -2,6 +2,8 @@ package main
 
 import (
 	"encoding/json"
+	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"net/url"
@@ -12,6 +14,9 @@ import (
 	"github.com/EduardoOsteicoechea/homeschoolvzla.com/backend/pkg/pdf"
 	"go.mongodb.org/mongo-driver/bson"
 )
+
+var errHomeworkDrawingKept = errors.New("drawing_kept")
+var errHomeworkDrawingMissing = errors.New("drawing_missing")
 
 func (a *App) homeworkAPIUser(w http.ResponseWriter, r *http.Request) *User {
 	got := bearerToken(r)
@@ -270,6 +275,104 @@ func (a *App) putHomeworkReviewHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	a.writeHomeworkReview(w, r, user, ownerID, studentKey, body.PlanDay, section, read)
+}
+
+func validAttemptDrawingSVG(raw string) bool {
+	if validHomeworkInkSVG(raw) && strings.Contains(strings.ToLower(raw), "<path") {
+		return true
+	}
+	svg := strings.TrimSpace(raw)
+	if svg == "" || len(svg) > homeworkInkMaxBytes {
+		return false
+	}
+	lower := strings.ToLower(svg)
+	if !strings.HasPrefix(lower, "<svg") || !strings.Contains(lower, "</svg>") {
+		return false
+	}
+	head := lower
+	if cut := strings.Index(lower, "base64,"); cut >= 0 {
+		head = lower[:cut]
+	}
+	for _, bad := range []string{"<script", "javascript:", "onload=", "onerror=", "<foreignobject", "<iframe", "<use", "http:", "https:"} {
+		if strings.Contains(head, bad) {
+			return false
+		}
+	}
+	return strings.Contains(head, "<image") && strings.Contains(head, "data:image/png;")
+}
+
+func (a *App) putHomeworkAttemptDrawingHandler(w http.ResponseWriter, r *http.Request) {
+	user := a.homeworkAPIUser(w, r)
+	if user == nil {
+		return
+	}
+	raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 8<<20))
+	if err != nil {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	var body struct {
+		StudentKey string                    `json:"studentKey"`
+		PlanDay    int                       `json:"planDay"`
+		Section    string                    `json:"section"`
+		Inks       []EoschoolHomeworkInkSnap `json:"inks"`
+	}
+	if err = json.Unmarshal(raw, &body); err != nil {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	section := strings.TrimSpace(body.Section)
+	if body.PlanDay < 1 || body.PlanDay > 200 || !eoschoolCurriculumSectionIDs[section] || len(body.Inks) == 0 {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	seen := map[int]bool{}
+	snaps := make([]EoschoolHomeworkInkSnap, 0, len(body.Inks))
+	for _, ink := range body.Inks {
+		if ink.Index < 1 || ink.Index > homeworkSheetCount(body.PlanDay, section) || seen[ink.Index] || !validAttemptDrawingSVG(ink.SVG) {
+			a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+			return
+		}
+		seen[ink.Index] = true
+		snaps = append(snaps, EoschoolHomeworkInkSnap{Index: ink.Index, SVG: strings.TrimSpace(ink.SVG)})
+	}
+	studentKey := normalizeEoschoolCurriculumStudentKey(body.StudentKey)
+	ownerID, found, err := a.resolveEoschoolCurriculumOwner(r.Context(), user, studentKey)
+	if err != nil || !found {
+		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
+		return
+	}
+	key := eoschoolCurriculumSectionKey(fmt.Sprintf("d%d", body.PlanDay), section)
+	savedN := 0
+	if _, err = a.eoschoolCurriculum.UpdateStudent(r.Context(), ownerID, studentKey, func(row *EoschoolCurriculumProgressDoc) error {
+		list := row.HomeworkAttempts[key]
+		for i := range list {
+			if list[i].N != 1 {
+				continue
+			}
+			if len(list[i].Inks) > 0 {
+				return errHomeworkDrawingKept
+			}
+			list[i].Inks = snaps
+			row.HomeworkAttempts[key] = list
+			savedN = len(snaps)
+			return nil
+		}
+		return errHomeworkDrawingMissing
+	}); err != nil {
+		if errors.Is(err, errHomeworkDrawingKept) {
+			writeErr(w, r, http.StatusConflict, "conflict", "El intento 1 ya tiene el dibujo.")
+			return
+		}
+		if errors.Is(err, errHomeworkDrawingMissing) {
+			writeErr(w, r, http.StatusNotFound, "not_found", "Primero hay que corregir el intento 1.")
+			return
+		}
+		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+		return
+	}
+	a.auditEvent(r, "homework_attempt_drawing", "ok", user.ID)
+	writeJSON(w, http.StatusOK, map[string]any{"saved": savedN})
 }
 
 func mustReviewJSON(summary string, items []reviewItem) []byte {
