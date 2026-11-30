@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"io"
 	"net/http"
@@ -262,6 +263,57 @@ func (a *App) homeworkView(r *http.Request, user *User, ownerID, studentKey stri
 	}
 }
 
+func (a *App) drawingInks(ctx context.Context, ownerID, studentKey string, planDay int, section string) []EoschoolHomeworkInkSnap {
+	if a.homeworkInk == nil {
+		return nil
+	}
+	rows, err := a.homeworkInk.List(ctx, ownerID, studentKey, planDay, section)
+	if err != nil {
+		return nil
+	}
+	out := make([]EoschoolHomeworkInkSnap, 0, len(rows))
+	for _, row := range rows {
+		if !validHomeworkInkSVG(row.SVG) || !strings.Contains(row.SVG, "<path") {
+			continue
+		}
+		out = append(out, EoschoolHomeworkInkSnap{Index: row.SheetIndex, SVG: row.SVG})
+	}
+	return out
+}
+
+func (a *App) keepAttemptDrawing(ctx context.Context, ownerID, studentKey string, planDay int, section string) []EoschoolHomeworkInkSnap {
+	snaps := a.drawingInks(ctx, ownerID, studentKey, planDay, section)
+	if len(snaps) == 0 || a.eoschoolCurriculum == nil {
+		return snaps
+	}
+	key := eoschoolCurriculumSectionKey("d"+strconv.Itoa(planDay), section)
+	doc, found, err := a.eoschoolCurriculum.Get(ctx, ownerID, studentKey)
+	if err != nil || !found || len(inksForAttempt(doc.HomeworkAttempts[key], 1)) > 0 {
+		return snaps
+	}
+	needs := false
+	for _, item := range doc.HomeworkAttempts[key] {
+		if item.N == 1 {
+			needs = true
+		}
+	}
+	if !needs {
+		return snaps
+	}
+	_, _ = a.eoschoolCurriculum.UpdateStudent(ctx, ownerID, studentKey, func(row *EoschoolCurriculumProgressDoc) error {
+		list := row.HomeworkAttempts[key]
+		for i := range list {
+			if list[i].N == 1 && len(list[i].Inks) == 0 {
+				list[i].Inks = snaps
+				row.HomeworkAttempts[key] = list
+				break
+			}
+		}
+		return nil
+	})
+	return snaps
+}
+
 func (a *App) homeworkSheetPages(r *http.Request, ownerID, studentKey string, planDay int, section string) []string {
 	pages, _ := pdf.HomeworkSectionSVGs(planDay, section)
 	if a.eoschoolCurriculum == nil {
@@ -278,6 +330,9 @@ func (a *App) homeworkSheetPages(r *http.Request, ownerID, studentKey string, pl
 		return pages
 	}
 	fills := fillsFromAttempt(doc.HomeworkAttempts[key], retry-1)
+	if len(fills) == 0 {
+		fills = fillsFromAttempt(doc.HomeworkAttempts[key], 1)
+	}
 	if len(fills) == 0 {
 		return pages
 	}
@@ -315,25 +370,52 @@ func (a *App) getHomeworkAttemptsHandler(w http.ResponseWriter, r *http.Request)
 		if doc.HomeworkRetry != nil {
 			retry = doc.HomeworkRetry[key]
 		}
+		if len(inksForAttempt(attempts, 1)) == 0 && len(attempts) > 0 {
+			if saved := a.keepAttemptDrawing(r.Context(), ownerID, studentKey, planDay, section); len(saved) > 0 {
+				for i := range attempts {
+					if attempts[i].N == 1 {
+						attempts[i].Inks = saved
+					}
+				}
+			}
+		}
 	}
 	next := 0
-	if len(attempts) > 0 && retry != attempts[len(attempts)-1].N+1 {
-		next = attempts[len(attempts)-1].N + 1
+	if len(attempts) > 0 {
+		candidate := attempts[len(attempts)-1].N + 1
+		if candidate == 2 {
+			candidate = 3
+		}
+		if retry != candidate {
+			next = candidate
+		}
 	}
 	out := map[string]any{
-		"attempts": attempts,
+		"attempts": homeworkAttemptList(attempts),
 		"retry":    retry,
 		"next":     next,
 	}
 	if rawN := strings.TrimSpace(r.URL.Query().Get("n")); rawN != "" {
 		n, nErr := strconv.Atoi(rawN)
-		fills := fillsFromAttempt(attempts, n)
+		sourceN := n
+		kind := "drawing"
+		if n == 2 {
+			sourceN = 1
+			kind = "reprint"
+		}
+		fills := fillsFromAttempt(attempts, sourceN)
 		if nErr != nil || n < 1 || len(fills) == 0 {
 			writeErr(w, r, http.StatusNotFound, "not_found", "Ese intento no está.")
 			return
 		}
-		pages, ok := pdf.HomeworkReviewSVGs(planDay, section, fills)
-		if !ok {
+		var pages []string
+		var ok bool
+		if kind == "drawing" {
+			pages, ok = pdf.HomeworkSectionSVGs(planDay, section)
+		} else {
+			pages, ok = pdf.HomeworkReviewSVGs(planDay, section, fills)
+		}
+		if !ok || len(pages) == 0 {
 			a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
 			return
 		}
@@ -341,9 +423,35 @@ func (a *App) getHomeworkAttemptsHandler(w http.ResponseWriter, r *http.Request)
 		for i, svg := range pages {
 			sheets = append(sheets, map[string]any{"index": i + 1, "backgroundSvg": svg})
 		}
+		out["kind"] = kind
 		out["sheets"] = sheets
+		if kind == "drawing" {
+			saved := inksForAttempt(attempts, 1)
+			if len(saved) == 0 {
+				saved = a.keepAttemptDrawing(r.Context(), ownerID, studentKey, planDay, section)
+			}
+			out["inks"] = saved
+		}
 	}
 	writeJSON(w, http.StatusOK, out)
+}
+
+func homeworkAttemptList(list []EoschoolHomeworkAttempt) []EoschoolHomeworkAttempt {
+	out := make([]EoschoolHomeworkAttempt, len(list))
+	for i, item := range list {
+		item.Inks = nil
+		out[i] = item
+	}
+	return out
+}
+
+func inksForAttempt(list []EoschoolHomeworkAttempt, n int) []EoschoolHomeworkInkSnap {
+	for _, item := range list {
+		if item.N == n && len(item.Inks) > 0 {
+			return item.Inks
+		}
+	}
+	return nil
 }
 
 func (a *App) postHomeworkAttemptHandler(w http.ResponseWriter, r *http.Request) {
@@ -391,6 +499,9 @@ func (a *App) postHomeworkAttemptHandler(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	next := list[len(list)-1].N + 1
+	if next == 2 {
+		next = 3
+	}
 	if doc.HomeworkRetry != nil && doc.HomeworkRetry[key] == next {
 		writeErr(w, r, http.StatusConflict, "conflict", "Ese intento ya está abierto.")
 		return
@@ -406,6 +517,7 @@ func (a *App) postHomeworkAttemptHandler(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	if a.homeworkInk != nil {
+		a.keepAttemptDrawing(r.Context(), ownerID, studentKey, body.PlanDay, section)
 		if err = a.homeworkInk.Clear(r.Context(), ownerID, studentKey, body.PlanDay, section); err != nil {
 			a.mustLogf(r, "curriculum.homework.attempt.clear", "err", err.Error())
 			a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")

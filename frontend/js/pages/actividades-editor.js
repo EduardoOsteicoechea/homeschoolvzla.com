@@ -244,6 +244,7 @@ const state = {
   inkReady: false,
   reviewing: false,
   reviewOn: false,
+  savedView: null,
   reviewSheets: null,
 };
 
@@ -270,7 +271,8 @@ const locked = () => Boolean(state.payload?.locked);
 const canLock = () => Boolean(state.payload?.canLock);
 
 function sheet() {
-  const sheets = state.reviewOn && state.reviewSheets?.length ? state.reviewSheets : state.payload?.sheets || [];
+  const saved = state.savedView?.sheets || [];
+  const sheets = saved.length ? saved : (state.reviewOn && state.reviewSheets?.length ? state.reviewSheets : state.payload?.sheets || []);
   return sheets.find((item) => item.index === state.sheetIndex) || sheets[0];
 }
 
@@ -494,11 +496,23 @@ function shapeNode(shape) {
   return node;
 }
 
+function paintSavedDrawing(svg) {
+  const inner = String(svg || "").replace(/^[\s\S]*?<svg\b[^>]*>/i, "").replace(/<\/svg>\s*$/i, "");
+  ink.innerHTML = inner;
+  inkCommitted = null;
+  inkLive = null;
+}
+
 function paintInk() {
-  ensureInkGroups();
   clearLive();
+  if (state.savedView?.kind === "drawing") {
+    const saved = (state.savedView.inks || []).find((item) => item.index === state.sheetIndex);
+    paintSavedDrawing(saved?.svg || "");
+    return;
+  }
+  ensureInkGroups();
   if (!inkCommitted) return;
-  if (state.reviewOn) {
+  if (state.reviewOn || state.savedView?.kind === "reprint") {
     for (const id of HOMEWORK_LAYER_IDS) layerGroup(id)?.replaceChildren();
     return;
   }
@@ -1095,12 +1109,18 @@ async function openAttempts() {
   }
   dialog.append(head, body);
   for (const attempt of attempts) {
+    if (attempt.n === 2) continue;
     const view = el("button", { type: "button" }, `Ver intento ${attempt.n}`);
     view.addEventListener("click", () => { void showSavedAttempt(attempt.n, closeHost); });
     dialog.append(view);
   }
+  if (attempts.length) {
+    const reprint = el("button", { type: "button" }, "Ver intento 2");
+    reprint.addEventListener("click", () => { void showSavedAttempt(2, closeHost); });
+    dialog.append(reprint);
+  }
   if (canLock() && Number.isInteger(res.data.next) && res.data.next >= 2) {
-    const start = el("button", { type: "button" }, `Hacer intento ${res.data.next}`);
+    const start = el("button", { type: "button" }, res.data.next === 3 ? "Escribir las que faltan" : `Hacer intento ${res.data.next}`);
     start.addEventListener("click", () => { void startAttempt(res.data.next, closeHost); });
     dialog.append(start);
   }
@@ -1123,8 +1143,13 @@ async function showSavedAttempt(n, closeHost) {
     showErrorModal({ message: res.data?.message || "No se pudo abrir ese intento.", requestId: res.requestId });
     return;
   }
-  state.reviewSheets = sheets;
-  state.reviewOn = true;
+  state.savedView = {
+    kind: res.data.kind === "drawing" ? "drawing" : "reprint",
+    sheets,
+    inks: res.data.inks || [],
+  };
+  state.reviewOn = false;
+  state.reviewSheets = null;
   state.sheetIndex = sheets[0].index;
   closeHost();
   paintBackground();
@@ -1150,6 +1175,7 @@ async function startAttempt(n, closeHost) {
   sheetCache.delete(sheetKey(planDay, section));
   state.reviewOn = false;
   state.reviewSheets = null;
+  state.savedView = null;
   state.undo = [];
   closeHost();
   await showSection(section, 1);
@@ -1199,17 +1225,18 @@ function paintRail() {
   if (canLock() && !off) nodes.push(railButton("Corregir", () => void setLocked(true), { icon: "lock" }));
   if (canLock() && off) nodes.push(railButton("Habilitar", () => void setLocked(false), { icon: "lock_open" }));
   if (canLock() && state.payload?.sheets?.length) {
-    nodes.push(railButton(state.reviewOn ? "Tarea del niño" : "Revisar", () => {
-      if (state.reviewOn) {
+    nodes.push(railButton(state.reviewOn || state.savedView ? "Tarea del niño" : "Revisar", () => {
+      if (state.reviewOn || state.savedView) {
         state.reviewOn = false;
         state.reviewSheets = null;
+        state.savedView = null;
         paintBackground();
         paintInk();
         paintRail();
         return;
       }
       void reviewTask();
-    }, { icon: state.reviewOn ? "draw" : "grading", disabled: state.reviewing }));
+    }, { icon: state.reviewOn || state.savedView ? "draw" : "grading", disabled: state.reviewing }));
   }
   rail.replaceChildren(...nodes);
 }
@@ -1482,6 +1509,15 @@ function commitDraft() {
 }
 
 function showSheet(index) {
+  if (state.savedView) {
+    state.sheetIndex = index;
+    rememberSheet(planDay, section, index);
+    paintBackground();
+    paintInk();
+    paintRail();
+    applyScale();
+    return;
+  }
   if (index !== state.sheetIndex) commitDraft();
   state.inkReady = false;
   state.sheetIndex = index;
@@ -1920,6 +1956,7 @@ function prefetchDay(day, except) {
 async function showSection(sectionId, sheetIndex) {
   state.reviewOn = false;
   state.reviewSheets = null;
+  state.savedView = null;
   state.inkReady = false;
   const ticket = ++viewTicket;
   const result = await fetchHomework(planDay, sectionId);

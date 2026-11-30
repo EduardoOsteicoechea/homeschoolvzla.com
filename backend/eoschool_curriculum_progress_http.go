@@ -71,10 +71,7 @@ func curriculumProgressJSON(doc EoschoolCurriculumProgressDoc) eoschoolCurriculu
 	if outings == nil {
 		outings = []EoschoolOuting{}
 	}
-	attempts := doc.HomeworkAttempts
-	if attempts == nil {
-		attempts = map[string][]EoschoolHomeworkAttempt{}
-	}
+	attempts := homeworkAttemptsPublic(doc.HomeworkAttempts)
 	return eoschoolCurriculumProgressResponse{
 		Student:            doc.studentView(),
 		SectionsDone:       doc.SectionsDone,

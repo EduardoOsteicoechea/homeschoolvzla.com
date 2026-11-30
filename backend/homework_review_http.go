@@ -104,16 +104,21 @@ func (a *App) writeHomeworkReview(w http.ResponseWriter, r *http.Request, user *
 	score := reviewPercent(fills)
 	attemptN := 1
 	key := eoschoolCurriculumSectionKey(dayID, section)
+	drawing := a.drawingInks(r.Context(), ownerID, studentKey, planDay, section)
 	if _, err = a.eoschoolCurriculum.UpdateStudent(r.Context(), ownerID, studentKey, func(row *EoschoolCurriculumProgressDoc) error {
 		attemptN = openAttemptNumber(row, key)
 		applyEoschoolActivityRecord(row, key, record, &score)
-		upsertHomeworkAttempt(row, key, EoschoolHomeworkAttempt{
+		saved := EoschoolHomeworkAttempt{
 			N:       attemptN,
 			Summary: record.Summary,
 			Score:   score,
 			Items:   record.Items,
 			At:      time.Now().UTC(),
-		})
+		}
+		if attemptN == 1 {
+			saved.Inks = drawing
+		}
+		upsertHomeworkAttempt(row, key, saved)
 		return nil
 	}); err != nil {
 		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")

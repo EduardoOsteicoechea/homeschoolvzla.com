@@ -68,6 +68,7 @@ func (a *App) getHomeworkSheetsHandler(w http.ResponseWriter, r *http.Request) {
 		if sectionFilter != "" && id != sectionFilter {
 			continue
 		}
+		a.keepAttemptDrawing(r.Context(), ownerID, studentKey, planDay, id)
 		pages := a.homeworkSheetPages(r, ownerID, studentKey, planDay, id)
 		inks := map[int]string{}
 		if a.homeworkInk != nil {

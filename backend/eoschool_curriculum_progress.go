@@ -99,15 +99,22 @@ type EoschoolActivityRecord struct {
 	PhotoPaths []string               `json:"photoPaths,omitempty" bson:"-"`
 }
 
+// EoschoolHomeworkInkSnap is the child's drawing on one sheet of an attempt.
+type EoschoolHomeworkInkSnap struct {
+	Index int    `json:"index" bson:"index"`
+	SVG   string `json:"svg,omitempty" bson:"svg,omitempty"`
+}
+
 // EoschoolHomeworkAttempt is one graded reading of a subject's sheet.
-// The next attempt is written on the reprint: right answers stay in the
-// sheet font and wrong answers stay on a blank line.
+// Attempt 1 keeps the child's drawing. The reprint, with right answers in
+// the sheet font and wrong ones blank, is shown as attempt 2.
 type EoschoolHomeworkAttempt struct {
-	N       int                    `json:"n" bson:"n"`
-	Summary string                 `json:"summary" bson:"summary"`
-	Score   int                    `json:"score" bson:"score"`
-	Items   []EoschoolActivityItem `json:"items" bson:"items"`
-	At      time.Time              `json:"at" bson:"at"`
+	N       int                       `json:"n" bson:"n"`
+	Summary string                    `json:"summary" bson:"summary"`
+	Score   int                       `json:"score" bson:"score"`
+	Items   []EoschoolActivityItem    `json:"items" bson:"items"`
+	Inks    []EoschoolHomeworkInkSnap `json:"inks,omitempty" bson:"inks,omitempty"`
+	At      time.Time                 `json:"at" bson:"at"`
 }
 
 // EoschoolActivityFact rolls multiplication and division items across days.

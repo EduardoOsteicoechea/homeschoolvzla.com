@@ -126,6 +126,9 @@ func upsertHomeworkAttempt(row *EoschoolCurriculumProgressDoc, key string, attem
 	replaced := false
 	for i := range list {
 		if list[i].N == attempt.N {
+			if len(attempt.Inks) == 0 {
+				attempt.Inks = list[i].Inks
+			}
 			list[i] = attempt
 			replaced = true
 			break
@@ -138,6 +141,22 @@ func upsertHomeworkAttempt(row *EoschoolCurriculumProgressDoc, key string, attem
 		list = list[len(list)-6:]
 	}
 	row.HomeworkAttempts[key] = list
+}
+
+func homeworkAttemptsPublic(in map[string][]EoschoolHomeworkAttempt) map[string][]EoschoolHomeworkAttempt {
+	if len(in) == 0 {
+		return map[string][]EoschoolHomeworkAttempt{}
+	}
+	out := make(map[string][]EoschoolHomeworkAttempt, len(in))
+	for key, list := range in {
+		cleaned := make([]EoschoolHomeworkAttempt, len(list))
+		for i, item := range list {
+			item.Inks = nil
+			cleaned[i] = item
+		}
+		out[key] = cleaned
+	}
+	return out
 }
 
 func fillsFromAttempt(list []EoschoolHomeworkAttempt, n int) []pdf.ClassRetryAnswer {
