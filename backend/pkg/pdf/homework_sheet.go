@@ -10,8 +10,9 @@ import (
 )
 
 // Homework sheet: US Letter landscape. The printed task sits on both halves.
-// Ink is allowed only inside the two columns: 1 cm outer margin, 2 cm center gap.
-// This geometry is independent of the day-40 class PDF margins.
+// The printed task sits in two columns. Ink may cover the whole page, including
+// the outer margin, the center gap, and the header. This geometry is independent
+// of the day-40 class PDF margins.
 
 const (
 	HomeworkPageWidthMm  = 279.4
@@ -148,14 +149,9 @@ func homeworkFrames() (headY, headH, bodyY, bodyH float64) {
 	return headY, headH, bodyY, bodyH
 }
 
-// HomeworkInkAllowed reports whether a point in page millimetres may receive ink.
+// HomeworkInkAllowed reports whether a point in page millimetres is on the sheet.
 func HomeworkInkAllowed(x, y float64) bool {
-	for _, col := range HomeworkColumns() {
-		if x >= col.X && x <= col.X+col.W && y >= col.Y && y <= col.Y+col.H {
-			return true
-		}
-	}
-	return false
+	return x >= 0 && y >= 0 && x <= HomeworkPageWidthMm && y <= HomeworkPageHeightMm
 }
 
 func homeworkGeom() (colW, maxY, leftX, rightX float64) {

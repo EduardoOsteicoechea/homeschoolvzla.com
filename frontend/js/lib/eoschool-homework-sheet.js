@@ -23,24 +23,12 @@ function homeworkColumns() {
     { x: rightX, y: bodyY, w: colW, h }
   ];
 }
-function homeworkInkAllowed(x, y, columns = homeworkColumns()) {
-  return columns.some((col) => x >= col.x && x <= col.x + col.w && y >= col.y && y <= col.y + col.h);
+function homeworkInkAllowed(x, y) {
+  return Number.isFinite(x) && Number.isFinite(y) && x >= 0 && y >= 0 && x <= HOMEWORK_PAGE_W && y <= HOMEWORK_PAGE_H;
 }
-function clipStroke(points, columns = homeworkColumns()) {
-  const runs = [];
-  let cur = [];
-  for (const point of points) {
-    if (homeworkInkAllowed(point.x, point.y, columns)) {
-      cur.push(point);
-      continue;
-    }
-    if (cur.length) {
-      runs.push(cur);
-      cur = [];
-    }
-  }
-  if (cur.length) runs.push(cur);
-  return runs.filter((run) => run.length >= 2);
+function clipStroke(points) {
+  if (!points || points.length < 2) return [];
+  return [points];
 }
 function pathFromPoints(points) {
   return points.map((point, index) => `${index === 0 ? "M" : "L"} ${point.x.toFixed(2)} ${point.y.toFixed(2)}`).join(" ");
