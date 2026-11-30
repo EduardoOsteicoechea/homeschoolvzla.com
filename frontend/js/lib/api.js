@@ -59,12 +59,20 @@ export async function apiSend(path, init = {}, opts = {}) {
     await getCsrf();
     if (csrfToken) headers.set("X-CSRF-Token", csrfToken);
   }
-  const controller = new AbortController();
+  const keepalive = Boolean(opts.keepalive);
+  const controller = keepalive ? null : new AbortController();
   const outer = opts.signal || init.signal;
-  if (outer) outer.addEventListener("abort", () => controller.abort(), { once: true });
-  const timer = window.setTimeout(() => controller.abort(), opts.timeoutMs ?? DEFAULT_TIMEOUT_MS);
+  if (controller && outer) outer.addEventListener("abort", () => controller.abort(), { once: true });
+  const timer = controller ? window.setTimeout(() => controller.abort(), opts.timeoutMs ?? DEFAULT_TIMEOUT_MS) : 0;
   try {
-    const response = await fetch(apiUrl(path), { ...init, method, headers, credentials: "include", signal: controller.signal });
+    const response = await fetch(apiUrl(path), {
+      ...init,
+      method,
+      headers,
+      credentials: "include",
+      keepalive,
+      signal: controller ? controller.signal : undefined,
+    });
     const data = await parseJSON(response);
     const requestId = response.headers.get("X-Request-ID") || data.request_id || "";
     if (!data.request_id && requestId) data.request_id = requestId;
@@ -82,6 +90,21 @@ export async function apiSend(path, init = {}, opts = {}) {
   } finally {
     window.clearTimeout(timer);
   }
+}
+
+export function sendKeepalive(path, body) {
+  if (!csrfToken) return;
+  void fetch(apiUrl(path), {
+    method: "PUT",
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+      "X-CSRF-Token": csrfToken,
+    },
+    body,
+    credentials: "include",
+    keepalive: true,
+  });
 }
 
 export const apiRequest = apiSend;

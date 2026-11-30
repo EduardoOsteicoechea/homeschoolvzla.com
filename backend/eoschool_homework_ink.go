@@ -13,7 +13,7 @@ import (
 
 const (
 	colEoschoolHomeworkInk = "eoschool_homework_ink"
-	homeworkInkMaxBytes    = 200_000
+	homeworkInkMaxBytes    = 2_000_000
 )
 
 // EoschoolHomeworkInk is the drawing SVG for one landscape sheet.

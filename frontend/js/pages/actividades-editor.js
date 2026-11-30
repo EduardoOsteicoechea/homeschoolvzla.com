@@ -1,5 +1,5 @@
 import { shellReady } from "/js/app.js";
-import { apiSend } from "/js/lib/api.js";
+import { apiSend, sendKeepalive } from "/js/lib/api.js";
 import { showErrorModal } from "/js/lib/error-modal.js";
 import { clasesPath, routeStudentKey, routeTail } from "/js/lib/routes.js";
 import {
@@ -160,6 +160,7 @@ const state = {
   pinch: null,
   draft: null,
   saveTimer: 0,
+  inkReady: false,
 };
 
 function cloneLayers(layers) {
@@ -692,6 +693,33 @@ function undoLast() {
 }
 
 const saveTails = new Map();
+const saveBodies = new Map();
+
+function inkStoreKey(day, sectionId, index) {
+  return `hs-ink:${studentKey}:${day}:${sectionId}:${index}`;
+}
+
+function pathCount(svg) {
+  return (String(svg || "").match(/<path\b/gi) || []).length;
+}
+
+function readLocalInk(day, sectionId, index) {
+  try {
+    const raw = localStorage.getItem(inkStoreKey(day, sectionId, index)) || "";
+    if (raw.includes("<svg") && raw.includes("</svg>")) return raw;
+  } catch {
+    /* a blocked store still uses the server copy */
+  }
+  return "";
+}
+
+function writeLocalInk(day, sectionId, index, svg) {
+  try {
+    localStorage.setItem(inkStoreKey(day, sectionId, index), svg);
+  } catch {
+    /* the upload still carries the drawing */
+  }
+}
 
 function rememberSheetInk(day, sectionId, index, layers) {
   const svg = inkSvgFromLayers(layers);
@@ -716,12 +744,26 @@ function rememberSheetInk(day, sectionId, index, layers) {
 
 function enqueuePut(day, sectionId, index, svg) {
   const key = `${studentKey}|${day}|${sectionId}|${index}`;
+  const body = JSON.stringify({ studentKey, planDay: day, section: sectionId, sheet: index, svg });
+  saveBodies.set(key, body);
   const run = async () => {
-    const { status, data, requestId } = await apiSend("/eoschool/curriculum/homework", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ studentKey, planDay: day, section: sectionId, sheet: index, svg }),
-    });
+    let status = 0;
+    let data = {};
+    let requestId = "";
+    try {
+      ({ status, data, requestId } = await apiSend("/eoschool/curriculum/homework", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body,
+      }, { keepalive: true }));
+    } catch {
+      ({ status, data, requestId } = await apiSend("/eoschool/curriculum/homework", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body,
+      }));
+    }
+    if (status >= 200 && status < 300 && saveBodies.get(key) === body) saveBodies.delete(key);
     if (status === 409) {
       if (day === planDay && sectionId === section && state.payload) state.payload.locked = true;
       paintRail();
@@ -738,10 +780,16 @@ function enqueuePut(day, sectionId, index, svg) {
 }
 
 function scheduleSave(next, index) {
-  if (locked() || !planDay || !section) return;
+  if (!state.inkReady || locked() || !planDay || !section) return;
+  const svg = inkSvgFromLayers(next);
+  writeLocalInk(planDay, section, index, svg);
   rememberSheetInk(planDay, section, index, next);
-  enqueuePut(planDay, section, index, inkSvgFromLayers(next));
+  enqueuePut(planDay, section, index, svg);
 }
+
+window.addEventListener("pagehide", () => {
+  for (const body of saveBodies.values()) sendKeepalive("/eoschool/curriculum/homework", body);
+});
 
 function remember(next) {
   state.undo = [...state.undo.slice(-30), cloneLayers(state.layers)];
@@ -773,7 +821,7 @@ function stopSpray() {
 }
 
 function onPointerDown(event) {
-  if (locked() || !writingTool()) return;
+  if (!state.inkReady || locked() || !writingTool()) return;
   if (state.tool === "draw") {
     if (event.pointerType === "pen") state.penSeen = true;
     if (restingFinger(event) || state.drawPointer != null) return;
@@ -870,9 +918,19 @@ function commitDraft() {
 
 function showSheet(index) {
   if (index !== state.sheetIndex) commitDraft();
+  state.inkReady = false;
   state.sheetIndex = index;
   const saved = state.payload?.inks.find((item) => item.index === index);
-  state.layers = saved ? layersFromInk(saved.svg) : emptyHomeworkLayers();
+  const serverSvg = saved?.svg || "";
+  const localSvg = readLocalInk(planDay, section, index);
+  const svg = pathCount(localSvg) > pathCount(serverSvg) ? localSvg : serverSvg;
+  state.layers = svg ? layersFromInk(svg) : emptyHomeworkLayers();
+  if (svg && svg !== serverSvg) {
+    rememberSheetInk(planDay, section, index, state.layers);
+    enqueuePut(planDay, section, index, svg);
+  }
+  if (svg) writeLocalInk(planDay, section, index, svg);
+  state.inkReady = true;
   state.undo = [];
   state.draft = null;
   paintBackground();
@@ -1244,11 +1302,7 @@ async function fetchHomework(day, sectionId) {
     const q = new URLSearchParams({ studentKey, planDay: String(day), section: sectionId });
     const result = await apiSend(`/eoschool/curriculum/homework?${q}`, { cache: "no-store" });
     sheetLoads.delete(key);
-    if (result.status >= 200 && result.status < 300) {
-      const kept = sheetCache.get(key);
-      if (kept?.inks) result.data.inks = kept.inks;
-      sheetCache.set(key, result.data);
-    }
+    if (result.status >= 200 && result.status < 300 && !sheetCache.has(key)) sheetCache.set(key, result.data);
     return result;
   })();
   sheetLoads.set(key, job);
@@ -1261,6 +1315,7 @@ function prefetchDay(day, except) {
 }
 
 async function showSection(sectionId, sheetIndex) {
+  state.inkReady = false;
   const ticket = ++viewTicket;
   const result = await fetchHomework(planDay, sectionId);
   if (ticket !== viewTicket) return;
