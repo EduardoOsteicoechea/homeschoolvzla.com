@@ -222,6 +222,7 @@ html[data-rail="off"] .homework-task__modal {
   display: flex;
   align-items: center;
   gap: var(--rail-gap);
+  margin-bottom: 0.5rem;
 }
 
 .site-menu__tools {
@@ -263,7 +264,7 @@ html[data-rail="off"] .homework-task__modal {
   display: flex;
   align-items: center;
   gap: var(--rail-gap);
-  height: 2rem;
+  height: calc(2rem * 1.5);
   padding: 0 var(--control-padding-inline);
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--border-radius);
@@ -280,8 +281,8 @@ html[data-rail="off"] .homework-task__modal {
 }
 
 .site-menu__list a.button {
-  height: 2rem;
-  min-height: 2rem;
+  height: calc(2rem * 1.5);
+  min-height: calc(2rem * 1.5);
   justify-content: flex-start;
   font-size: var(--font-size-md);
   font-weight: 400;
