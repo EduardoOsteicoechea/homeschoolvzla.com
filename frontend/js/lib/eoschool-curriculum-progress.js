@@ -5,6 +5,7 @@ import {
 } from "./eoschool-curriculum-api.js";
 import { daySectionsComplete, sectionProgressKey } from "./eoschool-curriculum-progress-status.js";
 import { openCurriculumTreatModal } from "./eoschool-curriculum-treat-modal.js";
+import { paintKeptTreats, rememberedTreats } from "./eoschool-curriculum-treats.js";
 import { mustLog } from "./dev-log.js";
 import { paintCurriculumSubjectScores, setActivityMarks } from "./eoschool-curriculum-activity.js";
 function daysInWeek(weekEl) {
@@ -45,6 +46,7 @@ function applyProgress(root, done) {
     paintDayProgress(card, finished, scheduled.length);
   });
   paintCurriculumSubjectScores(root);
+  void paintKeptTreats(root, done);
   root.querySelectorAll("[data-curriculum-week]").forEach((week) => {
     const dayCards = daysInWeek(week);
     const doneCount = dayCards.filter((c) => {
@@ -193,6 +195,7 @@ async function initCurriculumProgress(root) {
       console.log("[curriculum.progress] load_error", err);
     }
   }
+  rememberedTreats(studentKey).forEach((key) => done.add(key));
   applyProgress(root, done);
   if (root.dataset.progressBound === "true") return;
   root.dataset.progressBound = "true";
@@ -200,11 +203,13 @@ async function initCurriculumProgress(root) {
     const detail = ev.detail;
     if (!detail || !Array.isArray(detail.sectionsDone)) return;
     const before = new Set(done);
+    const incoming = new Set(detail.sectionsDone);
     done.clear();
     detail.sectionsDone.forEach((key) => done.add(key));
+    rememberedTreats(root.dataset.curriculumStudentKey).forEach((key) => done.add(key));
     if (detail.student) setStudentBanner(root, detail.student, "remote");
     applyProgress(root, done);
-    for (const key of done) {
+    for (const key of incoming) {
       if (before.has(key)) continue;
       const sep = key.indexOf(":");
       if (sep < 1) continue;

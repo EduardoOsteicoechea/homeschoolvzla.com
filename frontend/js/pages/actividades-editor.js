@@ -15,6 +15,7 @@ import {
   printSvgDocument,
   pathFromPoints,
 } from "/js/lib/eoschool-homework-sheet.js";
+import { getCurriculumTreat, rememberTreats, rememberedTreats, treatText } from "/js/lib/eoschool-curriculum-treats.js";
 
 const STROKE_WIDTHS = [0.1125, 0.225, 0.45, 0.7, 1.1];
 const INK_COLOR = "#444";
@@ -210,6 +211,7 @@ const state = {
   scores: null,
   records: null,
   attempts: null,
+  sectionsDone: null,
   modalWeek: 0,
   sheetIndex: 1,
   layers: emptyHomeworkLayers(),
@@ -291,6 +293,7 @@ let colorValue;
 let brushModal;
 let gradeHost;
 let clock;
+let classTreat;
 let clockMark;
 let timeSeconds = 0;
 let timeAnchor = 0;
@@ -311,6 +314,8 @@ function build() {
   sheetBox.append(bg, ink);
   fit.append(sheetBox);
   stage.append(fit);
+  classTreat = el("p", { class: "eoschool-curriculum-treat__kept", hidden: "" });
+  stage.prepend(classTreat);
   rail = document.querySelector("[data-site-rail-tools]");
   if (!inkRail) {
     inkRail = el("aside", { class: "homework-ink-rail", "aria-label": "Dibujo" });
@@ -2183,12 +2188,34 @@ function forgetScores() {
   state.attempts = null;
 }
 
+async function paintClassTreat() {
+  if (!classTreat || planDay <= 0 || !section) return;
+  const key = `d${planDay}:${section}`;
+  try {
+    await loadScores();
+  } catch {
+    /* a saved joke still shows from this device */
+  }
+  const earned = (state.sectionsDone || []).includes(key) || rememberedTreats(studentKey).includes(key);
+  if (!earned) {
+    classTreat.hidden = true;
+    classTreat.textContent = "";
+    return;
+  }
+  const treat = await getCurriculumTreat(`d${planDay}`, section);
+  classTreat.textContent = treatText(treat);
+  classTreat.hidden = false;
+  rememberTreats(studentKey, [key]);
+}
+
 async function loadScores() {
-  if (state.scores && state.records) return;
+  if (state.scores && state.records && state.sectionsDone) return;
   const { status, data } = await apiSend(`/eoschool/curriculum/progress?${new URLSearchParams({ studentKey })}`);
-  state.scores = status >= 200 && status < 300 ? data.activityScores || {} : {};
-  state.records = status >= 200 && status < 300 ? data.activityRecords || {} : {};
-  state.attempts = status >= 200 && status < 300 ? data.homeworkAttempts || {} : {};
+  const ok = status >= 200 && status < 300;
+  state.scores = ok ? data.activityScores || {} : {};
+  state.records = ok ? data.activityRecords || {} : {};
+  state.attempts = ok ? data.homeworkAttempts || {} : {};
+  state.sectionsDone = ok ? data.sectionsDone || [] : state.sectionsDone || [];
 }
 
 async function showWeek(week) {
@@ -2373,6 +2400,7 @@ async function showSection(sectionId, sheetIndex) {
   if (ticket !== viewTicket) return;
   if (result.status < 200 || result.status >= 300) {
     useStoredSheet(planDay, sectionId, sheetIndex);
+    void paintClassTreat();
     return;
   }
   section = sectionId;
@@ -2385,6 +2413,7 @@ async function showSection(sectionId, sheetIndex) {
   const pick = (result.data.sheets || []).some((item) => item.index === sheetIndex) ? sheetIndex : first;
   showSheet(pick);
   prefetchDay(planDay, sectionId);
+  void paintClassTreat();
 }
 
 function buildModal() {

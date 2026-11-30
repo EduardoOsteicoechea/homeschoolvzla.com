@@ -2593,6 +2593,12 @@ body[data-page="entrar"] .form-stack button:disabled {
     display: none;
   }
 
+  .eoschool-curriculum-treat__kept {
+    margin: 0;
+    font-size: var(--font-size-sm);
+    color: var(--color-text);
+  }
+
   html:has(body.eoschool-curriculum-treat-open),
   body.eoschool-curriculum-treat-open {
     overflow: hidden;

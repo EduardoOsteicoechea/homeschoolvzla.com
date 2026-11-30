@@ -6,6 +6,7 @@ import {
 } from "./mppe-curriculum-day-sheet.js";
 import { fetchClassRetryPdf, fetchMppeDayPdfPreview } from "./mppe-curriculum-pdf-preview.js";
 import { DEFAULT_CURRICULUM_STUDENT_KEY } from "./eoschool-curriculum-api.js";
+import { getCurriculumTreat, rememberedTreats, treatText } from "./eoschool-curriculum-treats.js";
 import { dayPacketHref, dayPacketName } from "./eoschool-day38-packet.js";
 import { mustLog } from "./dev-log.js";
 import { dayHasActivityPhotos, printCardEvaluations, renderCurriculumActivity } from "./eoschool-curriculum-activity.js";
@@ -155,6 +156,7 @@ function setModalSectionContent(modal, card, sectionId, sheet) {
   if (fromSheet) {
     paintTema(tema, fromSheet);
     paintAprendizajes(learn, fromSheet);
+    void appendClassTreat(learn, card, sectionId);
     return;
   }
   const source = card.querySelector(`[data-curriculum-section="${sectionId}"]`);
@@ -164,9 +166,31 @@ function setModalSectionContent(modal, card, sectionId, sheet) {
   paintCopy(tema, objectiveText, "Sin tema para esta \xE1rea.");
   if (learnings) {
     learn.replaceChildren(learnings.cloneNode(true));
-    return;
+  } else {
+    paintAprendizajes(learn, void 0);
   }
-  paintAprendizajes(learn, void 0);
+  void appendClassTreat(learn, card, sectionId);
+}
+async function appendClassTreat(learn, card, sectionId) {
+  const dayId = card?.dataset.curriculumDay;
+  if (!dayId || !sectionId || !learn) return;
+  const key = `${dayId}:${sectionId}`;
+  const studentKey = document.querySelector("[data-curriculum-progress]")?.dataset.curriculumStudentKey || DEFAULT_CURRICULUM_STUDENT_KEY;
+  const marked = card.querySelector(`[data-curriculum-section="${sectionId}"]`)?.classList.contains("eoschool-curriculum__subject--done");
+  if (!marked && !rememberedTreats(studentKey).includes(key)) return;
+  learn.dataset.curriculumTreatFor = key;
+  const treat = await getCurriculumTreat(dayId, sectionId);
+  if (learn.dataset.curriculumTreatFor !== key) return;
+  const text = treatText(treat);
+  if (!text) return;
+  let line = learn.querySelector("[data-curriculum-treat-kept]");
+  if (!line) {
+    line = document.createElement("p");
+    line.className = "eoschool-curriculum-treat__kept";
+    line.dataset.curriculumTreatKept = "true";
+    learn.append(line);
+  }
+  line.textContent = text;
 }
 async function showDayPdf(modal, sheet) {
   const host = modal.querySelector("[data-curriculum-modal-pdf]");

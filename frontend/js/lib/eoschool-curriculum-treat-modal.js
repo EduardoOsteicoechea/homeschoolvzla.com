@@ -1,4 +1,4 @@
-import { getCurriculumTreat } from "./eoschool-curriculum-treats.js";
+import { getCurriculumTreat, mountKeptTreat, rememberTreats, treatText } from "./eoschool-curriculum-treats.js";
 import { mustLog } from "./dev-log.js";
 const CONFETTI_COLORS = ["#e11d48", "#f59e0b", "#22c55e", "#3b82f6", "#a855f7", "#ec4899", "#14b8a6"];
 let confettiRaf = 0;
@@ -137,6 +137,11 @@ async function openCurriculumTreatModal(dayId, sectionId) {
   const modal = document.querySelector("[data-curriculum-treat-modal]");
   if (!modal) return;
   const treat = await getCurriculumTreat(dayId, sectionId);
+  rememberTreats(void 0, [`${dayId}:${sectionId}`]);
+  const card = document.querySelector(
+    `[data-curriculum-progress] [data-curriculum-day="${dayId}"] [data-curriculum-section="${sectionId}"] .eoschool-curriculum__subject-copy`
+  );
+  mountKeptTreat(card, treatText(treat));
   fillTreat(modal, treat);
   modal.hidden = false;
   document.body.classList.add("eoschool-curriculum-treat-open");
