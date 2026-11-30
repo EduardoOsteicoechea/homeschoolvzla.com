@@ -1,7 +1,17 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" style="color-scheme: light; background-color: #f4f4f5">
 <head>
   <meta charset="utf-8">
+  <script>
+    (function () {
+      var dark = false;
+      try { dark = localStorage.getItem("hs-theme") === "dark"; } catch (e) {}
+      var root = document.documentElement;
+      if (dark) root.dataset.theme = "dark";
+      root.style.colorScheme = dark ? "dark" : "light";
+      root.style.backgroundColor = dark ? "#0b0b0c" : "#f4f4f5";
+    })();
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tarea</title>
   <meta name="description" content="Hoja de tarea apaisada del día.">
