@@ -17,6 +17,8 @@ import (
 
 var errHomeworkDrawingKept = errors.New("drawing_kept")
 var errHomeworkDrawingMissing = errors.New("drawing_missing")
+var errHomeworkFrozen = errors.New("homework_frozen")
+var errHomeworkAttemptMissing = errors.New("attempt_missing")
 
 func (a *App) homeworkAPIUser(w http.ResponseWriter, r *http.Request) *User {
 	got := bearerToken(r)
@@ -67,20 +69,96 @@ func (a *App) getHomeworkSheetsHandler(w http.ResponseWriter, r *http.Request) {
 		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
 		return
 	}
+	var doc EoschoolCurriculumProgressDoc
+	foundDoc := false
+	if a.eoschoolCurriculum != nil {
+		loaded, found, err := a.eoschoolCurriculum.Get(r.Context(), ownerID, studentKey)
+		if err != nil {
+			a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+			return
+		}
+		doc, foundDoc = loaded, found
+	}
+	catalogOnly := r.URL.Query().Get("catalog") == "1"
+	attemptN := 0
+	if rawN := strings.TrimSpace(r.URL.Query().Get("attempt")); rawN != "" {
+		n, nErr := strconv.Atoi(rawN)
+		if nErr != nil || n < 1 {
+			a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+			return
+		}
+		attemptN = n
+	}
 	ids := pdf.HomeworkSectionIDs(planDay)
 	sections := make([]map[string]any, 0, len(ids))
 	for _, id := range ids {
 		if sectionFilter != "" && id != sectionFilter {
 			continue
 		}
-		a.keepAttemptDrawing(r.Context(), ownerID, studentKey, planDay, id)
-		pages := a.homeworkSheetPages(r, ownerID, studentKey, planDay, id)
-		inks := map[int]string{}
-		if a.homeworkInk != nil {
-			rows, listErr := a.homeworkInk.List(r.Context(), ownerID, studentKey, planDay, id)
-			if listErr != nil {
-				a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+		key := eoschoolCurriculumSectionKey(fmt.Sprintf("d%d", planDay), id)
+		var progress *EoschoolCurriculumProgressDoc
+		if foundDoc {
+			progress = &doc
+		}
+		attempts, attemptCount, openAttempt := homeworkAttemptCatalog(progress, key, homeworkSheetCount(planDay, id))
+		section := map[string]any{
+			"id":           id,
+			"attemptCount": attemptCount,
+			"openAttempt":  openAttempt,
+			"attempts":     attempts,
+		}
+		if !catalogOnly {
+			sheets, ok := a.sheetsForAttempt(r, ownerID, studentKey, planDay, id, attemptN, progress)
+			if !ok {
+				writeErr(w, r, http.StatusNotFound, "not_found", "Ese intento no está.")
 				return
+			}
+			section["sheets"] = sheets
+		}
+		sections = append(sections, section)
+	}
+	writeJSON(w, http.StatusOK, map[string]any{
+		"studentKey": studentKey,
+		"planDay":    planDay,
+		"sections":   sections,
+	})
+}
+
+func (a *App) sheetsForAttempt(r *http.Request, ownerID, studentKey string, planDay int, section string, n int, doc *EoschoolCurriculumProgressDoc) ([]map[string]any, bool) {
+	key := eoschoolCurriculumSectionKey(fmt.Sprintf("d%d", planDay), section)
+	list := []EoschoolHomeworkAttempt{}
+	retry := 0
+	if doc != nil {
+		if doc.HomeworkAttempts != nil {
+			list = doc.HomeworkAttempts[key]
+		}
+		if doc.HomeworkRetry != nil {
+			retry = doc.HomeworkRetry[key]
+		}
+	}
+	latest := latestAttemptNumber(list)
+	open := retry > latest && n == retry
+	stored := false
+	for _, item := range list {
+		if item.N == n {
+			stored = true
+		}
+	}
+	if n != 0 && !open && !stored {
+		return nil, false
+	}
+	pages, _ := pdf.HomeworkSectionSVGs(planDay, section)
+	inks := map[int]string{}
+	switch {
+	case n == 0 || open:
+		if n == 0 {
+			a.keepAttemptDrawing(r.Context(), ownerID, studentKey, planDay, section)
+		}
+		pages = a.homeworkSheetPages(r, ownerID, studentKey, planDay, section)
+		if a.homeworkInk != nil {
+			rows, err := a.homeworkInk.List(r.Context(), ownerID, studentKey, planDay, section)
+			if err != nil {
+				return nil, false
 			}
 			for _, row := range rows {
 				if validHomeworkInkSVG(row.SVG) {
@@ -88,22 +166,42 @@ func (a *App) getHomeworkSheetsHandler(w http.ResponseWriter, r *http.Request) {
 				}
 			}
 		}
-		sheets := make([]map[string]any, 0, len(pages))
-		for i, background := range pages {
-			index := i + 1
-			sheets = append(sheets, map[string]any{
-				"index":         index,
-				"backgroundSvg": background,
-				"svg":           inks[index],
-			})
+	case n == 1:
+		for _, snap := range inksForAttempt(list, 1) {
+			inks[snap.Index] = snap.SVG
 		}
-		sections = append(sections, map[string]any{"id": id, "sheets": sheets})
+	default:
+		fills := fillsBeforeAttempt(list, n)
+		if reviewed, ok := pdf.HomeworkReviewSVGs(planDay, section, fills); ok && len(fills) > 0 {
+			pages = reviewed
+		}
+		for _, snap := range inksForAttempt(list, n) {
+			inks[snap.Index] = snap.SVG
+		}
 	}
-	writeJSON(w, http.StatusOK, map[string]any{
-		"studentKey": studentKey,
-		"planDay":    planDay,
-		"sections":   sections,
-	})
+	sheets := make([]map[string]any, 0, len(pages))
+	for i, background := range pages {
+		index := i + 1
+		sheets = append(sheets, map[string]any{
+			"index":         index,
+			"backgroundSvg": background,
+			"svg":           inks[index],
+		})
+	}
+	return sheets, true
+}
+
+func fillsBeforeAttempt(list []EoschoolHomeworkAttempt, n int) []pdf.ClassRetryAnswer {
+	best := 0
+	for _, item := range list {
+		if item.N < n && item.N > best && len(item.Items) > 0 {
+			best = item.N
+		}
+	}
+	if best == 0 {
+		return nil
+	}
+	return fillsFromAttempt(list, best)
 }
 
 func (a *App) getHomeworkTasksHandler(w http.ResponseWriter, r *http.Request) {

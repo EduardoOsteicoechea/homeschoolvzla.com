@@ -267,7 +267,8 @@ function setStatus(text) {
   root.replaceChildren(el("p", { class: "homework-task__status" }, text));
 }
 
-const locked = () => Boolean(state.payload?.locked);
+const readOnly = () => Boolean(state.payload?.readOnly) || Boolean(state.savedView);
+const locked = () => Boolean(state.payload?.locked) || readOnly();
 const canLock = () => Boolean(state.payload?.canLock);
 
 function sheet() {
@@ -1236,7 +1237,7 @@ function paintRail() {
     railButton("Imprimir", printSheet, { icon: "print" }),
   ];
   if (canLock() && !off) nodes.push(railButton("Corregir", () => void setLocked(true), { icon: "lock" }));
-  if (canLock() && off) nodes.push(railButton("Habilitar", () => void setLocked(false), { icon: "lock_open" }));
+  if (canLock() && off && !state.payload?.readOnly && !state.savedView) nodes.push(railButton("Habilitar", () => void setLocked(false), { icon: "lock_open" }));
   if (canLock() && state.payload?.sheets?.length) {
     nodes.push(railButton(state.reviewOn || state.savedView ? "Tarea del niño" : "Revisar", () => {
       if (state.reviewOn || state.savedView) {
@@ -1539,9 +1540,9 @@ function showSheet(index) {
   const saved = state.payload?.inks.find((item) => item.index === index);
   const serverSvg = saved?.svg || "";
   const localSvg = readLocalInk(planDay, section, index);
-  const svg = pathCount(localSvg) > pathCount(serverSvg) ? localSvg : serverSvg;
+  const svg = !locked() && pathCount(localSvg) > pathCount(serverSvg) ? localSvg : serverSvg;
   state.layers = svg ? layersFromInk(svg) : emptyHomeworkLayers();
-  if (svg && svg !== serverSvg) {
+  if (!locked() && svg && svg !== serverSvg) {
     rememberSheetInk(planDay, section, index, svg);
     enqueuePut(planDay, section, index, svg);
   }

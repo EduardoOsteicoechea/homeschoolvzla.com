@@ -92,8 +92,8 @@ func (a *App) putEoschoolHomeworkHandler(w http.ResponseWriter, r *http.Request)
 	if !ok {
 		return
 	}
-	if a.homeworkLocked(r, ownerID, studentKey, body.PlanDay, section) {
-		a.writeSafeError(w, r, http.StatusConflict, "conflict")
+	if a.homeworkLocked(r, ownerID, studentKey, body.PlanDay, section) || a.homeworkFrozen(r.Context(), ownerID, studentKey, body.PlanDay, section) {
+		writeErr(w, r, http.StatusConflict, "conflict", "El intento ya está corregido.")
 		return
 	}
 	saved, err := a.homeworkInk.Upsert(r.Context(), EoschoolHomeworkInk{
@@ -213,6 +213,10 @@ func (a *App) postEoschoolHomeworkLockHandler(w http.ResponseWriter, r *http.Req
 		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
 		return
 	}
+	if !body.Locked && a.homeworkFrozen(r.Context(), ownerID, studentKey, body.PlanDay, section) {
+		writeErr(w, r, http.StatusConflict, "conflict", "El intento ya está corregido.")
+		return
+	}
 	if err := a.homeworkLock.Set(r.Context(), ownerID, studentKey, body.PlanDay, section, body.Locked); err != nil {
 		a.mustLogf(r, "curriculum.homework.lock.write", "err", err.Error())
 		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
@@ -248,6 +252,7 @@ func (a *App) homeworkView(r *http.Request, user *User, ownerID, studentKey stri
 	for _, col := range cols {
 		columns = append(columns, map[string]any{"x": col.X, "y": col.Y, "w": col.W, "h": col.H})
 	}
+	frozen := a.homeworkFrozen(r.Context(), ownerID, studentKey, planDay, section)
 	return map[string]any{
 		"planDay":      planDay,
 		"section":      section,
@@ -258,9 +263,21 @@ func (a *App) homeworkView(r *http.Request, user *User, ownerID, studentKey stri
 		"columns":      columns,
 		"sheets":       sheets,
 		"inks":         inks,
-		"locked":       a.homeworkLocked(r, ownerID, studentKey, planDay, section),
+		"locked":       a.homeworkLocked(r, ownerID, studentKey, planDay, section) || frozen,
+		"readOnly":     frozen,
 		"canLock":      user != nil && user.Role == roleAdmin,
 	}
+}
+
+func (a *App) homeworkFrozen(ctx context.Context, ownerID, studentKey string, planDay int, section string) bool {
+	if a.eoschoolCurriculum == nil {
+		return false
+	}
+	doc, found, err := a.eoschoolCurriculum.Get(ctx, ownerID, studentKey)
+	if err != nil || !found {
+		return false
+	}
+	return homeworkAttemptFrozen(&doc, eoschoolCurriculumSectionKey("d"+strconv.Itoa(planDay), section))
 }
 
 func (a *App) drawingInks(ctx context.Context, ownerID, studentKey string, planDay int, section string) []EoschoolHomeworkInkSnap {
@@ -282,14 +299,24 @@ func (a *App) drawingInks(ctx context.Context, ownerID, studentKey string, planD
 }
 
 func (a *App) keepAttemptDrawing(ctx context.Context, ownerID, studentKey string, planDay int, section string) []EoschoolHomeworkInkSnap {
-	snaps := a.drawingInks(ctx, ownerID, studentKey, planDay, section)
-	if len(snaps) == 0 || a.eoschoolCurriculum == nil {
-		return snaps
+	if a.eoschoolCurriculum == nil {
+		return a.drawingInks(ctx, ownerID, studentKey, planDay, section)
 	}
 	key := eoschoolCurriculumSectionKey("d"+strconv.Itoa(planDay), section)
 	doc, found, err := a.eoschoolCurriculum.Get(ctx, ownerID, studentKey)
-	if err != nil || !found || len(inksForAttempt(doc.HomeworkAttempts[key], 1)) > 0 {
-		return snaps
+	if err != nil || !found {
+		return a.drawingInks(ctx, ownerID, studentKey, planDay, section)
+	}
+	if saved := inksForAttempt(doc.HomeworkAttempts[key], 1); len(saved) > 0 {
+		return saved
+	}
+	// A later attempt is open. The live ink belongs to that attempt, not to the graded one.
+	if openAttemptNumber(&doc, key) != 1 {
+		return nil
+	}
+	snaps := a.drawingInks(ctx, ownerID, studentKey, planDay, section)
+	if len(snaps) == 0 {
+		return nil
 	}
 	needs := false
 	for _, item := range doc.HomeworkAttempts[key] {
@@ -390,16 +417,19 @@ func (a *App) getHomeworkAttemptsHandler(w http.ResponseWriter, r *http.Request)
 			next = candidate
 		}
 	}
+	_, attemptCount, openAttempt := homeworkAttemptCatalog(&doc, key, homeworkSheetCount(planDay, section))
 	out := map[string]any{
-		"attempts": homeworkAttemptList(attempts),
-		"retry":    retry,
-		"next":     next,
+		"attempts":     homeworkAttemptList(attempts),
+		"attemptCount": attemptCount,
+		"openAttempt":  openAttempt,
+		"retry":        retry,
+		"next":         next,
 	}
 	if rawN := strings.TrimSpace(r.URL.Query().Get("n")); rawN != "" {
 		n, nErr := strconv.Atoi(rawN)
 		sourceN := n
 		kind := "drawing"
-		if n == 2 {
+		if n == 2 && len(fillsFromAttempt(attempts, 2)) == 0 {
 			sourceN = 1
 			kind = "reprint"
 		}
@@ -410,10 +440,15 @@ func (a *App) getHomeworkAttemptsHandler(w http.ResponseWriter, r *http.Request)
 		}
 		var pages []string
 		var ok bool
-		if kind == "drawing" {
-			pages, ok = pdf.HomeworkSectionSVGs(planDay, section)
-		} else {
+		if kind == "reprint" {
 			pages, ok = pdf.HomeworkReviewSVGs(planDay, section, fills)
+		} else if n > 1 {
+			pages, ok = pdf.HomeworkReviewSVGs(planDay, section, fillsBeforeAttempt(attempts, n))
+			if !ok {
+				pages, ok = pdf.HomeworkSectionSVGs(planDay, section)
+			}
+		} else {
+			pages, ok = pdf.HomeworkSectionSVGs(planDay, section)
 		}
 		if !ok || len(pages) == 0 {
 			a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
@@ -426,8 +461,8 @@ func (a *App) getHomeworkAttemptsHandler(w http.ResponseWriter, r *http.Request)
 		out["kind"] = kind
 		out["sheets"] = sheets
 		if kind == "drawing" {
-			saved := inksForAttempt(attempts, 1)
-			if len(saved) == 0 {
+			saved := inksForAttempt(attempts, n)
+			if n == 1 && len(saved) == 0 {
 				saved = a.keepAttemptDrawing(r.Context(), ownerID, studentKey, planDay, section)
 			}
 			out["inks"] = saved
@@ -506,6 +541,9 @@ func (a *App) postHomeworkAttemptHandler(w http.ResponseWriter, r *http.Request)
 		writeErr(w, r, http.StatusConflict, "conflict", "Ese intento ya está abierto.")
 		return
 	}
+	if a.homeworkInk != nil {
+		a.keepAttemptDrawing(r.Context(), ownerID, studentKey, body.PlanDay, section)
+	}
 	if _, err = a.eoschoolCurriculum.UpdateStudent(r.Context(), ownerID, studentKey, func(row *EoschoolCurriculumProgressDoc) error {
 		if row.HomeworkRetry == nil {
 			row.HomeworkRetry = map[string]int{}
@@ -517,7 +555,6 @@ func (a *App) postHomeworkAttemptHandler(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	if a.homeworkInk != nil {
-		a.keepAttemptDrawing(r.Context(), ownerID, studentKey, body.PlanDay, section)
 		if err = a.homeworkInk.Clear(r.Context(), ownerID, studentKey, body.PlanDay, section); err != nil {
 			a.mustLogf(r, "curriculum.homework.attempt.clear", "err", err.Error())
 			a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")

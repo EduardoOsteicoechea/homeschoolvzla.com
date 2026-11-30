@@ -117,9 +117,53 @@ def cmd_pull(args: argparse.Namespace) -> None:
         print(f"  revision: {review_path}")
 
 
+def compose_sheet(background: str, ink: str) -> str:
+    inner = ink
+    start = inner.lower().find("<svg")
+    if start >= 0:
+        end = inner.find(">", start)
+        inner = inner[end + 1 :] if end >= 0 else ""
+    if inner.lower().rstrip().endswith("</svg>"):
+        inner = inner[: inner.lower().rfind("</svg>")]
+    composed = background
+    close = composed.lower().rfind("</svg>")
+    if close >= 0:
+        composed = composed[:close] + inner + composed[close:]
+    return composed
+
+
+def sheet_files_ready(folder: Path, count: int) -> bool:
+    if count < 1:
+        return False
+    return all((folder / f"hoja-{index}.svg").is_file() for index in range(1, count + 1))
+
+
+def attempt_already_local(section_folder: Path, attempt: dict) -> bool:
+    number = int(attempt.get("n") or 0)
+    count = int(attempt.get("sheets") or 0)
+    if number == 1 and sheet_files_ready(section_folder, count):
+        return True
+    return sheet_files_ready(section_folder / f"intento-{number}", count)
+
+
+def write_attempt(folder: Path, section: dict) -> int:
+    folder.mkdir(parents=True, exist_ok=True)
+    written = 0
+    for sheet in section.get("sheets") or []:
+        index = sheet.get("index")
+        background = sheet.get("backgroundSvg") or ""
+        ink = sheet.get("svg") or ""
+        (folder / f"hoja-{index}-fondo.svg").write_text(background, encoding="utf-8")
+        (folder / f"hoja-{index}-tinta.svg").write_text(ink, encoding="utf-8")
+        (folder / f"hoja-{index}.svg").write_text(compose_sheet(background, ink), encoding="utf-8")
+        if "<path" in ink or "<image" in ink:
+            written += 1
+    return written
+
+
 def cmd_sheets(args: argparse.Namespace) -> None:
     day = str(args.day).removeprefix("d")
-    query = {"planDay": day}
+    query = {"planDay": day, "catalog": "1"}
     if args.student:
         query["studentKey"] = args.student
     if args.section:
@@ -132,28 +176,38 @@ def cmd_sheets(args: argparse.Namespace) -> None:
     for section in catalog.get("sections") or []:
         folder = root / section["id"]
         folder.mkdir(parents=True, exist_ok=True)
-        written = 0
-        for sheet in section.get("sheets") or []:
-            index = sheet.get("index")
-            background = sheet.get("backgroundSvg") or ""
-            ink = sheet.get("svg") or ""
-            (folder / f"hoja-{index}-fondo.svg").write_text(background, encoding="utf-8")
-            (folder / f"hoja-{index}-tinta.svg").write_text(ink, encoding="utf-8")
-            inner = ink
-            start = inner.lower().find("<svg")
-            if start >= 0:
-                end = inner.find(">", start)
-                inner = inner[end + 1:] if end >= 0 else ""
-            if inner.lower().rstrip().endswith("</svg>"):
-                inner = inner[: inner.lower().rfind("</svg>")]
-            composed = background
-            close = composed.lower().rfind("</svg>")
-            if close >= 0:
-                composed = composed[:close] + inner + composed[close:]
-            (folder / f"hoja-{index}.svg").write_text(composed, encoding="utf-8")
-            if "<path" in ink:
-                written += 1
-        print(f"{folder}  con letra: {written}")
+        attempts = section.get("attempts") or []
+        print(
+            f"{folder}  intentos: {section.get('attemptCount', len(attempts))}"
+            f"  abierto: {section.get('openAttempt') or 0}"
+        )
+        for attempt in attempts:
+            number = int(attempt.get("n") or 0)
+            state = "solo lectura" if attempt.get("readOnly") else "abierto"
+            if attempt_already_local(folder, attempt):
+                print(f"  intento {number}: ya estaba ({state})")
+                continue
+            one = dict(query)
+            one.pop("catalog", None)
+            one["section"] = section["id"]
+            one["attempt"] = str(number)
+            body, _ = request("GET", "/api/v1/homework/sheets?" + urllib.parse.urlencode(one))
+            got = json.loads(body.decode("utf-8"))
+            match = next((item for item in got.get("sections") or [] if item.get("id") == section["id"]), None)
+            if not match:
+                print(f"  intento {number}: no llegó")
+                continue
+            dest = folder if number == 1 else folder / f"intento-{number}"
+            written = write_attempt(dest, match)
+            meta = {
+                "n": number,
+                "kind": attempt.get("kind") or "",
+                "graded": bool(attempt.get("graded")),
+                "readOnly": bool(attempt.get("readOnly")),
+                "score": attempt.get("score") or 0,
+            }
+            (dest / "attempt.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            print(f"  intento {number}: bajado ({state})  con letra: {written}")
 
 
 def cmd_push(args: argparse.Namespace) -> None:

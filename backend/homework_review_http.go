@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -106,21 +107,31 @@ func (a *App) writeHomeworkReview(w http.ResponseWriter, r *http.Request, user *
 	key := eoschoolCurriculumSectionKey(dayID, section)
 	drawing := a.drawingInks(r.Context(), ownerID, studentKey, planDay, section)
 	if _, err = a.eoschoolCurriculum.UpdateStudent(r.Context(), ownerID, studentKey, func(row *EoschoolCurriculumProgressDoc) error {
-		attemptN = openAttemptNumber(row, key)
+		attemptN = reviewTargetNumber(row, key)
+		if attemptN < 1 {
+			return errHomeworkFrozen
+		}
+		for _, item := range row.HomeworkAttempts[key] {
+			if item.N == attemptN && len(item.Items) > 0 {
+				return errHomeworkFrozen
+			}
+		}
 		applyEoschoolActivityRecord(row, key, record, &score)
 		saved := EoschoolHomeworkAttempt{
 			N:       attemptN,
 			Summary: record.Summary,
 			Score:   score,
 			Items:   record.Items,
+			Inks:    drawing,
 			At:      time.Now().UTC(),
-		}
-		if attemptN == 1 {
-			saved.Inks = drawing
 		}
 		upsertHomeworkAttempt(row, key, saved)
 		return nil
 	}); err != nil {
+		if errors.Is(err, errHomeworkFrozen) {
+			writeErr(w, r, http.StatusConflict, "conflict", "El intento ya está corregido.")
+			return
+		}
 		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
 		return
 	}

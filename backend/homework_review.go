@@ -118,6 +118,89 @@ func openAttemptNumber(row *EoschoolCurriculumProgressDoc, key string) int {
 	return 1
 }
 
+func latestAttemptNumber(list []EoschoolHomeworkAttempt) int {
+	latest := 0
+	for _, item := range list {
+		if item.N > latest {
+			latest = item.N
+		}
+	}
+	return latest
+}
+
+func homeworkAttemptFrozen(doc *EoschoolCurriculumProgressDoc, key string) bool {
+	if doc == nil || len(doc.HomeworkAttempts[key]) == 0 {
+		return false
+	}
+	latest := latestAttemptNumber(doc.HomeworkAttempts[key])
+	retry := 0
+	if doc.HomeworkRetry != nil {
+		retry = doc.HomeworkRetry[key]
+	}
+	return retry <= latest
+}
+
+// reviewTargetNumber is the attempt a new reading may create.
+// A number that already has a grade is never a target: that reading stays as it was.
+func reviewTargetNumber(row *EoschoolCurriculumProgressDoc, key string) int {
+	if row == nil {
+		return 1
+	}
+	latest := latestAttemptNumber(row.HomeworkAttempts[key])
+	if latest == 0 {
+		return 1
+	}
+	open := openAttemptNumber(row, key)
+	if open > latest {
+		return open
+	}
+	return -1
+}
+
+func homeworkAttemptCatalog(doc *EoschoolCurriculumProgressDoc, key string, sheets int) ([]map[string]any, int, int) {
+	stored := []EoschoolHomeworkAttempt{}
+	retry := 0
+	if doc != nil {
+		if doc.HomeworkAttempts != nil {
+			stored = doc.HomeworkAttempts[key]
+		}
+		if doc.HomeworkRetry != nil {
+			retry = doc.HomeworkRetry[key]
+		}
+	}
+	latest := latestAttemptNumber(stored)
+	list := make([]map[string]any, 0, len(stored)+1)
+	for _, item := range stored {
+		kind := "writing"
+		if item.N == 1 {
+			kind = "drawing"
+		}
+		list = append(list, map[string]any{
+			"n":        item.N,
+			"kind":     kind,
+			"score":    item.Score,
+			"graded":   true,
+			"readOnly": true,
+			"open":     false,
+			"sheets":   sheets,
+		})
+	}
+	open := 0
+	if retry > latest {
+		open = retry
+		list = append(list, map[string]any{
+			"n":        retry,
+			"kind":     "writing",
+			"score":    0,
+			"graded":   false,
+			"readOnly": false,
+			"open":     true,
+			"sheets":   sheets,
+		})
+	}
+	return list, len(list), open
+}
+
 func upsertHomeworkAttempt(row *EoschoolCurriculumProgressDoc, key string, attempt EoschoolHomeworkAttempt) {
 	if row.HomeworkAttempts == nil {
 		row.HomeworkAttempts = map[string][]EoschoolHomeworkAttempt{}
