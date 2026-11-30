@@ -4220,6 +4220,11 @@ body[data-page="actividades-editor"] main {
   top: 0;
   left: 0;
   transform-origin: 0 0;
+  visibility: hidden;
+}
+
+.homework-task__fit[data-scaled] {
+  visibility: visible;
 }
 
 .homework-task__sheet {

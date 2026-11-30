@@ -374,6 +374,7 @@ function applyScale() {
   const y = (height - naturalH * zoom) / 2 + state.panY;
   fit.style.transformOrigin = "0 0";
   fit.style.transform = `translate(${x}px, ${y}px) scale(${zoom})`;
+  fit.dataset.scaled = "";
 }
 
 function stepZoom(factor) {

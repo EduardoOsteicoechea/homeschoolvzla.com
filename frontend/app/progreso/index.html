@@ -5,11 +5,17 @@
   <script>
     (function () {
       var dark = false;
-      try { dark = localStorage.getItem("hs-theme") === "dark"; } catch (e) {}
       var root = document.documentElement;
+      try { dark = localStorage.getItem("hs-theme") === "dark"; } catch (e) {}
       if (dark) root.dataset.theme = "dark";
       root.style.colorScheme = dark ? "dark" : "light";
       root.style.backgroundColor = dark ? "#0b0b0c" : "#f4f4f5";
+      var size = 16;
+      try {
+        var saved = Number(localStorage.getItem("hs-font-px"));
+        if (saved >= 12 && saved <= 24) size = Math.round(saved);
+      } catch (e) {}
+      root.style.fontSize = size + "px";
     })();
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
