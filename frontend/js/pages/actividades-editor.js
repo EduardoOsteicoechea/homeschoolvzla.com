@@ -510,6 +510,12 @@ function rememberWeek(week) {
   localStorage.setItem(weekStorageKey(), String(week));
 }
 
+function levelTitle() {
+  const slug = nivel || LEVELS[0][0];
+  const found = LEVELS.find(([id]) => id === slug);
+  return found ? found[1] : slug;
+}
+
 function sheetUrl(day, sectionId, sheetIndex) {
   const grade = nivel || LEVELS[0][0];
   const url = clasesPath(studentKey, [grade, String(Math.ceil(day / 5)), String(day), sectionId]);
@@ -609,12 +615,12 @@ async function showWeek(week) {
   rememberWeek(week);
   state.modalWeek = week;
   modal.hidden = false;
-  modalTitle.textContent = `S${week}`;
+  modalTitle.textContent = `L${levelTitle()} - S${week}`;
   setBack("Semanas", false);
   modalBody.className = "homework-task__days";
   const first = (week - 1) * 5 + 1;
   const days = [0, 1, 2, 3, 4].map((index) => first + index);
-  await Promise.all([loadThemes(days), loadScores()]);
+  await Promise.all([loadThemes(days), loadScores(), loadCatalog()]);
   if (state.modalWeek !== week) return;
   modalBody.replaceChildren(...days.map((day) => dayCard(day)));
 }
@@ -688,9 +694,7 @@ function dayCard(day) {
     copy.append(theme);
     main.append(head, copy);
     row.append(progress, main);
-    if (info) {
-      row.addEventListener("click", () => openSheet(day, id, 1));
-    }
+    row.addEventListener("click", () => openSheet(day, id, 1));
     body.append(row);
   }
   const openable = rows.find(([id]) => known.has(id));
@@ -704,16 +708,21 @@ function dayCard(day) {
 
 function openSheet(day, sectionId, sheetIndex) {
   closeModal();
-  if (day === planDay && sectionId === section) {
-    history.replaceState(null, "", sheetUrl(day, sectionId, sheetIndex));
+  if (!nivel) nivel = LEVELS[0][0];
+  const same = day === planDay && sectionId === section && state.payload;
+  planDay = day;
+  history.replaceState(null, "", sheetUrl(day, sectionId, sheetIndex));
+  if (same) {
     showSheet(sheetIndex);
     return;
   }
-  if (day === planDay) {
-    void showSection(sectionId, sheetIndex);
-    return;
-  }
-  location.assign(sheetUrl(day, sectionId, sheetIndex));
+  void showSection(sectionId, sheetIndex);
+}
+
+async function loadCatalog() {
+  if (state.days.length) return;
+  const catalog = await apiSend(`/eoschool/curriculum/homework?${new URLSearchParams({ studentKey })}`, { cache: "no-store" });
+  if (catalog.status >= 200 && catalog.status < 300) state.days = catalog.data.days || [];
 }
 
 function sheetKey(day, sectionId) {

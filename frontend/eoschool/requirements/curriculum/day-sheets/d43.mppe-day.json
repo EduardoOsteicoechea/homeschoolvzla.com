@@ -14,6 +14,7 @@
     "len",
     "cie",
     "mat",
+    "eng",
     "ia"
   ],
   "sections": [
@@ -75,6 +76,20 @@
       "activities": [
         "Resuelve en el cuaderno: 367 + 428 = 10000 − 4567 = 12 × 9 = 72 ÷ 6 =. Muestra el procedimiento en al menos 2.",
         "Elige 1 resultado y explica con palabras por qué tiene sentido."
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "Dos oraciones",
+      "learning": "Dos hechos son dos oraciones. Cada una cierra con punto. And junta palabras dentro de una sola oración.",
+      "canDo": "Al terminar puedes separar dos hechos y escribir una oración con and.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 15,
+      "topicShort": "dos oraciones",
+      "activities": [
+        "Escribe dos oraciones en pasado y una oración que junte dos quién con and."
       ]
     },
     {

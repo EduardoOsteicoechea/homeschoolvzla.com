@@ -14,6 +14,7 @@
     "len",
     "ide",
     "mat",
+    "eng",
     "ia"
   ],
   "sections": [
@@ -75,6 +76,20 @@
       "activities": [
         "En cuadrícula, traza 3 rectas y marca 5 puntos; etiqueta rectas paralelas o perpendiculares si las hay.",
         "Escribe 2 oraciones: «Una recta es…» y «Un punto es…» con tus palabras del cuaderno."
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "Párrafo de tres",
+      "learning": "Un párrafo son tres oraciones de una sola idea: la idea, un detalle y el cierre.",
+      "canDo": "Al terminar puedes escribir un párrafo de tres oraciones sobre una escena.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 15,
+      "topicShort": "párrafo de tres",
+      "activities": [
+        "Escribe un párrafo de tres oraciones sobre el cat under the table."
       ]
     },
     {

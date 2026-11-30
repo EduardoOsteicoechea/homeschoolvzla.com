@@ -15,6 +15,7 @@
     "len",
     "mat",
     "cie",
+    "eng",
     "ia"
   ],
   "sections": [
@@ -91,6 +92,20 @@
       "activities": [
         "Prepara una exposición sobre grade 3 usa fósiles para describir organismos y ambientes de…: observa o recuerda una…",
         "Explica en voz alta tu conclusión y por qué crees que es así; dibuja un esquema de apoyo."
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "Párrafo de cuatro",
+      "learning": "Armas un párrafo de cuatro oraciones: quién, qué hizo ayer, dónde, y qué hará mañana.",
+      "canDo": "Al terminar puedes escribir un párrafo de cuatro oraciones sobre un solo niño.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 15,
+      "topicShort": "párrafo de cuatro",
+      "activities": [
+        "Escribe cuatro oraciones en orden: quién, ayer, lugar y mañana."
       ]
     },
     {

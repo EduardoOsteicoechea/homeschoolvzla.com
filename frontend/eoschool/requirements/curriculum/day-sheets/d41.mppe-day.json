@@ -14,6 +14,7 @@
     "len",
     "cie",
     "mat",
+    "eng",
     "ia"
   ],
   "sections": [
@@ -75,6 +76,20 @@
       "activities": [
         "Recorta o dibuja 6 figuras; ordena en tabla: nombre, número de lados, número de vértices.",
         "Elige 2 figuras y explica en una oración qué las hace diferentes."
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "La oración completa",
+      "learning": "Una oración dice quién y qué hace. Abre con mayúscula y cierra con punto. Un trozo suelto no es oración.",
+      "canDo": "Al terminar puedes escribir una oración completa en inglés.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 15,
+      "topicShort": "oración completa",
+      "activities": [
+        "Escribe cuatro oraciones. Cada una dice quién y qué hace, con mayúscula y punto."
       ]
     },
     {

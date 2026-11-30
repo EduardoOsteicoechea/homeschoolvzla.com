@@ -14,6 +14,7 @@
     "len",
     "ide",
     "mat",
+    "eng",
     "ia"
   ],
   "sections": [
@@ -75,6 +76,20 @@
       "activities": [
         "Recorta o dibuja 6 figuras; ordena en tabla: nombre, número de lados, número de vértices.",
         "Elige 2 figuras y explica en una oración qué las hace diferentes."
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "Tres tiempos, tres oraciones",
+      "learning": "El mismo hecho se escribe en tres oraciones: hoy, ayer y mañana. Will deja el verbo quieto.",
+      "canDo": "Al terminar puedes escribir el mismo hecho en presente, pasado y futuro.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 15,
+      "topicShort": "tres oraciones",
+      "activities": [
+        "Escribe tres oraciones del mismo hecho: hoy, ayer y mañana."
       ]
     },
     {

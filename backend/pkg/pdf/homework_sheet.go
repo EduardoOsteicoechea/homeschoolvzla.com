@@ -37,6 +37,9 @@ var homeworkD41Ciencias string
 //go:embed classsrc/d41/matematica.txt
 var homeworkD41Matematica string
 
+//go:embed classsrc/d41/ingles.txt
+var homeworkD41Ingles string
+
 //go:embed classsrc/d41/ia.txt
 var homeworkD41IA string
 
@@ -51,6 +54,9 @@ var homeworkD42Identidad string
 
 //go:embed classsrc/d42/matematica.txt
 var homeworkD42Matematica string
+
+//go:embed classsrc/d42/ingles.txt
+var homeworkD42Ingles string
 
 //go:embed classsrc/d42/ia.txt
 var homeworkD42IA string
@@ -67,6 +73,9 @@ var homeworkD43Ciencias string
 //go:embed classsrc/d43/matematica.txt
 var homeworkD43Matematica string
 
+//go:embed classsrc/d43/ingles.txt
+var homeworkD43Ingles string
+
 //go:embed classsrc/d43/ia.txt
 var homeworkD43IA string
 
@@ -81,6 +90,9 @@ var homeworkD44Identidad string
 
 //go:embed classsrc/d44/matematica.txt
 var homeworkD44Matematica string
+
+//go:embed classsrc/d44/ingles.txt
+var homeworkD44Ingles string
 
 //go:embed classsrc/d44/ia.txt
 var homeworkD44IA string
@@ -99,6 +111,9 @@ var homeworkD45Matematica string
 
 //go:embed classsrc/d45/ciencias.txt
 var homeworkD45Ciencias string
+
+//go:embed classsrc/d45/ingles.txt
+var homeworkD45Ingles string
 
 //go:embed classsrc/d45/ia.txt
 var homeworkD45IA string
@@ -156,6 +171,7 @@ func homeworkSources(planDay int) map[string]string {
 			"len": homeworkD41Lenguaje,
 			"cie": homeworkD41Ciencias,
 			"mat": homeworkD41Matematica,
+			"eng": homeworkD41Ingles,
 			"ia":  homeworkD41IA,
 		}
 	case 42:
@@ -164,6 +180,7 @@ func homeworkSources(planDay int) map[string]string {
 			"len": homeworkD42Lenguaje,
 			"ide": homeworkD42Identidad,
 			"mat": homeworkD42Matematica,
+			"eng": homeworkD42Ingles,
 			"ia":  homeworkD42IA,
 		}
 	case 43:
@@ -172,6 +189,7 @@ func homeworkSources(planDay int) map[string]string {
 			"len": homeworkD43Lenguaje,
 			"cie": homeworkD43Ciencias,
 			"mat": homeworkD43Matematica,
+			"eng": homeworkD43Ingles,
 			"ia":  homeworkD43IA,
 		}
 	case 44:
@@ -180,6 +198,7 @@ func homeworkSources(planDay int) map[string]string {
 			"len": homeworkD44Lenguaje,
 			"ide": homeworkD44Identidad,
 			"mat": homeworkD44Matematica,
+			"eng": homeworkD44Ingles,
 			"ia":  homeworkD44IA,
 		}
 	case 45:
@@ -189,6 +208,7 @@ func homeworkSources(planDay int) map[string]string {
 			"len": homeworkD45Lenguaje,
 			"mat": homeworkD45Matematica,
 			"cie": homeworkD45Ciencias,
+			"eng": homeworkD45Ingles,
 			"ia":  homeworkD45IA,
 		}
 	default:
@@ -202,7 +222,7 @@ func HomeworkSectionIDs(planDay int) []string {
 	if len(src) == 0 {
 		return nil
 	}
-	order := []string{"bib", "len", "ide", "cie", "mat", "ia"}
+	order := []string{"bib", "len", "ide", "cie", "mat", "eng", "ia"}
 	out := make([]string, 0, len(order))
 	for _, id := range order {
 		if strings.TrimSpace(src[id]) != "" {
@@ -240,6 +260,7 @@ func homeworkHeadFor(planDay int, section string) homeworkHead {
 		"ide": "Identidad",
 		"cie": "Ciencias",
 		"mat": "Matemática",
+		"eng": "Inglés",
 		"ia":  "IA",
 	}
 	day := time.Date(2026, 11, 30, 0, 0, 0, 0, time.UTC).AddDate(0, 0, planDay-41)
