@@ -28,7 +28,10 @@ type User struct {
 
 func userFromDoc(doc userDoc) *User {
 	email := strings.ToLower(strings.TrimSpace(doc.Email))
-	name, _, _ := strings.Cut(email, "@")
+	name := strings.TrimSpace(doc.Username)
+	if name == "" {
+		name, _, _ = strings.Cut(email, "@")
+	}
 	return &User{
 		ID:              doc.ID,
 		Email:           doc.Email,

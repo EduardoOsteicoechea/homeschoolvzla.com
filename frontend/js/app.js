@@ -174,6 +174,16 @@ function mountSiteChrome() {
   outIcon.textContent = "logout";
   logout.append(outIcon, document.createTextNode("Salir"));
   list.append(enter, logout);
+  const users = document.createElement("a");
+  users.href = "/app/gestionartutores";
+  users.dataset.adminOnly = "";
+  users.hidden = true;
+  const usersIcon = document.createElement("span");
+  usersIcon.className = "material-symbols-outlined";
+  usersIcon.setAttribute("aria-hidden", "true");
+  usersIcon.textContent = "person_add";
+  users.append(usersIcon, document.createTextNode("Usuarios"));
+  list.append(users);
   for (const [href, mark, label, needsAuth] of MENU) {
     const link = document.createElement("a");
     link.href = href;
@@ -248,6 +258,9 @@ export async function bootShell() {
   });
   document.querySelectorAll("[data-guest-only]").forEach((el) => {
     el.hidden = authed;
+  });
+  document.querySelectorAll("[data-admin-only]").forEach((el) => {
+    el.hidden = currentSession()?.role !== "admin";
   });
   if (document.body.dataset.requireSession === "true" && !authed) {
     location.replace(LOGIN);

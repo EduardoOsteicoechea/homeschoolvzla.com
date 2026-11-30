@@ -20,9 +20,10 @@
  <header class="page-title"> <h1 id="page-title" data-page-title data-title>Gestionar tutores</h1> </header>   <section class="product-dash page-span-all" data-tutors> <a class="btn product-dash__back" href="/app" title="Volver al dashboard" aria-label="Volver al dashboard"> <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
 Dashboard
 </a> <p class="status" data-banner>Cargando…</p> <div data-gate hidden class="product-gate"> <p class="hint">Solo el administrador puede gestionar tutores.</p> <a class="button" href="/app">Volver</a> </div> <form class="product-dash__card eoschool-tutors__register" data-register hidden>
-      <h2 class="product-dash__card-title">Crear cuenta de acceso</h2>
-      <p class="product-dash__card-desc">Solo el administrador crea cuentas. Después asigna los estudiantes en la tarjeta del tutor.</p>
+      <h2 class="product-dash__card-title">Registrar usuario</h2>
+      <p class="product-dash__card-desc">Correo, usuario y contraseña. Después márcalo como tutor de un niño.</p>
       <label>Correo <input name="email" type="email" required autocomplete="off"></label>
+      <label>Usuario <input name="username" type="text" required minlength="3" maxlength="32" autocomplete="off" spellcheck="false"></label>
       <label>Contraseña <input name="password" type="password" minlength="8" maxlength="128" required autocomplete="new-password"></label>
       <button class="button" type="submit">Crear cuenta</button>
     </form> <div class="product-dash__grid" data-list hidden></div> </section>  

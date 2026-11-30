@@ -27,6 +27,7 @@ const (
 type userDoc struct {
 	ID           string `bson:"_id"`
 	Email        string `bson:"email"`
+	Username     string `bson:"username,omitempty"`
 	PasswordHash string `bson:"passwordHash"`
 	Role         string `bson:"role"`
 }
@@ -280,7 +281,21 @@ func (a *App) me(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, r, http.StatusUnauthorized, "unauthorized", "Inicia sesión de nuevo.")
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]string{"id": user.ID, "email": user.Email, "role": user.Role})
+	writeJSON(w, http.StatusOK, map[string]string{"id": user.ID, "email": user.Email, "username": user.Username, "role": user.Role})
+}
+
+func validUsername(raw string) string {
+	name := strings.ToLower(strings.TrimSpace(raw))
+	if len(name) < 3 || len(name) > 32 {
+		return ""
+	}
+	for i, r := range name {
+		ok := r >= 'a' && r <= 'z' || r >= '0' && r <= '9' || r == '_' || r == '-'
+		if !ok || (i == 0 && (r == '_' || r == '-')) {
+			return ""
+		}
+	}
+	return name
 }
 
 func (a *App) register(w http.ResponseWriter, r *http.Request) {
@@ -295,14 +310,26 @@ func (a *App) register(w http.ResponseWriter, r *http.Request) {
 	}
 	var body struct {
 		Email    string `json:"email"`
+		Username string `json:"username"`
 		Password string `json:"password"`
 	}
-	if readJSON(r, &body) != nil || len(body.Password) < 8 || len(body.Password) > 128 || !strings.Contains(body.Email, "@") {
+	if readJSON(r, &body) != nil {
 		writeErr(w, r, http.StatusBadRequest, "invalid_request", "Revisa el formulario e intenta de nuevo.")
 		return
 	}
 	email := strings.ToLower(strings.TrimSpace(body.Email))
-	_, err := a.users().InsertOne(r.Context(), userDoc{ID: randomID(16), Email: email, PasswordHash: hashPassword(body.Password), Role: "tutor"})
+	username := validUsername(body.Username)
+	if username == "" || len(body.Password) < 8 || len(body.Password) > 128 || !strings.Contains(email, "@") || strings.ContainsAny(email, " \t") {
+		writeErr(w, r, http.StatusBadRequest, "invalid_request", "Revisa el formulario e intenta de nuevo.")
+		return
+	}
+	_, err := a.users().InsertOne(r.Context(), userDoc{
+		ID:           randomID(16),
+		Email:        email,
+		Username:     username,
+		PasswordHash: hashPassword(body.Password),
+		Role:         "tutor",
+	})
 	if mongo.IsDuplicateKeyError(err) {
 		writeErr(w, r, http.StatusConflict, "conflict", "Revisa el formulario e intenta de nuevo.")
 		return
@@ -311,5 +338,5 @@ func (a *App) register(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, r, http.StatusInternalServerError, "internal_error", "El servicio no está disponible.")
 		return
 	}
-	writeJSON(w, http.StatusCreated, map[string]string{"email": email, "role": "tutor"})
+	writeJSON(w, http.StatusCreated, map[string]string{"email": email, "username": username, "role": "tutor"})
 }

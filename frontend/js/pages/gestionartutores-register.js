@@ -13,10 +13,14 @@ if ((await shellReady) && form instanceof HTMLFormElement && isPlatformAdmin()) 
     const res = await apiSend("/auth/register", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: fd.get("email"), password: fd.get("password") }),
+      body: JSON.stringify({
+        email: fd.get("email"),
+        username: fd.get("username"),
+        password: fd.get("password"),
+      }),
     });
     if (res.status !== 201) {
-      const message = res.status === 409 ? "Ese correo ya tiene cuenta." : res.data.message || "No se pudo crear la cuenta.";
+      const message = res.status === 409 ? "Ese correo o usuario ya tiene cuenta." : res.data.message || "No se pudo crear la cuenta.";
       showErrorModal({ message, requestId: res.requestId });
       return;
     }

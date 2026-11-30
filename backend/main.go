@@ -76,6 +76,9 @@ func main() {
 	if _, err = app.users().Indexes().CreateOne(boot, mongo.IndexModel{Keys: bson.D{{Key: "email", Value: 1}}, Options: options.Index().SetUnique(true)}); err != nil {
 		log.Fatal(err)
 	}
+	if _, err = app.users().Indexes().CreateOne(boot, mongo.IndexModel{Keys: bson.D{{Key: "username", Value: 1}}, Options: options.Index().SetUnique(true).SetSparse(true)}); err != nil {
+		log.Fatal(err)
+	}
 	if err = app.ensureAdmin(boot); err != nil {
 		log.Fatal(err)
 	}
