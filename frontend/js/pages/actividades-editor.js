@@ -15,7 +15,7 @@ import {
   pathFromPoints,
 } from "/js/lib/eoschool-homework-sheet.js";
 
-const STROKE_WIDTHS = [0.3, 0.45, 0.7, 1.1];
+const STROKE_WIDTHS = [0.225, 0.45, 0.7, 1.1];
 const ERASER_RADIUS = 2.5;
 const SVG_NS = "http://www.w3.org/2000/svg";
 const WEEK_COUNT = 40;
@@ -66,7 +66,7 @@ const state = {
   undo: [],
   tool: "draw",
   layerId: "original",
-  strokeAt: 1,
+  strokeAt: 0,
   userZoom: 1,
   panX: 0,
   panY: 0,
@@ -420,7 +420,7 @@ function onPointerDown(event) {
   const point = mmFromEvent(event);
   if (!point || !homeworkInkAllowed(point.x, point.y)) return;
   ink.setPointerCapture(event.pointerId);
-  state.draft = { d: "", width: STROKE_WIDTHS[state.strokeAt] ?? 0.45, points: [point] };
+  state.draft = { d: "", width: STROKE_WIDTHS[state.strokeAt] ?? STROKE_WIDTHS[0], points: [point] };
   paintInk();
 }
 
