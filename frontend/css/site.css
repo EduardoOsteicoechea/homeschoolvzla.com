@@ -379,10 +379,67 @@ body[data-page="entrar"] .auth-modal {
   border-radius: var(--border-radius);
 }
 
+body[data-page="entrar"] .form-stack .antibot {
+  margin-top: calc(2rem - var(--rail-gap));
+}
+
 body[data-page="entrar"] .form-stack button {
   height: var(--control-height);
-  margin-top: 2rem;
   margin-bottom: calc(2rem - 0.5rem);
+}
+
+body[data-page="entrar"] .form-stack button:disabled {
+  opacity: 0.5;
+}
+
+.antibot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rail-gap);
+  min-width: 0;
+}
+
+.antibot-bar {
+  display: flex;
+  height: 0.5rem;
+  background: var(--color-border);
+  border-radius: var(--border-radius);
+  overflow: hidden;
+}
+
+.antibot-bar-fill {
+  flex: 1;
+  min-width: 0;
+  height: 0.5rem;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background: var(--color-accent);
+  border-radius: var(--border-radius);
+}
+
+.antibot-status {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--font-size-xs);
+}
+
+.antibot-check {
+  display: flex;
+  align-items: center;
+  gap: var(--rail-gap);
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.form-stack .antibot-check input {
+  width: var(--icon-size);
+  height: var(--icon-size);
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--color-accent);
 }
 
 @media (max-width: 47.999rem) {

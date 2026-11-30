@@ -1,3 +1,4 @@
+import { attachAntibot, consumeAntibot } from "./lib/antibot.js";
 import { apiSend } from "./lib/api.js";
 import { currentSession, refreshAuthSession } from "./lib/auth.js";
 import { showErrorModal, startErrorModal } from "./lib/error-modal.js";
@@ -280,8 +281,12 @@ function bindLogout() {
 function bindLogin() {
   const form = document.querySelector("[data-login]");
   if (!(form instanceof HTMLFormElement)) return;
+  const button = form.querySelector("button[type='submit']");
+  if (button instanceof HTMLButtonElement) attachAntibot(button);
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
+    if (!(button instanceof HTMLButtonElement) || button.disabled) return;
+    consumeAntibot(button);
     const fd = new FormData(form);
     const res = await apiSend("/auth/login", {
       method: "POST",
