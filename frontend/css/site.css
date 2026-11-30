@@ -3421,14 +3421,15 @@ body[data-page="hub"] .eoschool-hub__rows {
       flex-direction: row;
       align-items: stretch;
     }
+body[data-page="hub"] .eoschool-hub__main {
+      order: 0;
+    }
 body[data-page="hub"] .eoschool-hub__side {
       flex: 0 0 22rem;
       width: 22rem;
-      order: -1;
+      order: 1;
       overflow-y: auto;
     }
-
-  
 }
 body[data-page="hub"] a.product-dash__card {
     text-decoration: none;
