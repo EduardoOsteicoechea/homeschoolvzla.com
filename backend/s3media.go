@@ -338,15 +338,12 @@ func (a *App) deleteProfilePhoto(ctx context.Context, objectKey string) error {
 
 func (a *App) putClassPhoto(ctx context.Context, ownerID, studentKey, dayID, section, name string, doc EoschoolCurriculumProgressDoc, body []byte) (string, error) {
 	planDay := planDayOf(dayID)
-	if planDay < s3MediaFromPlanDay {
+	if planDay < s3MediaFromPlanDay || a.s3media == nil {
 		return "", a.curriculumMaterialsFS.put(ownerID, studentKey, dayID, section, name, body)
-	}
-	if a.s3media == nil {
-		return "", errS3Required
 	}
 	owner, err := a.store.UserByID(ctx, ownerID)
 	if err != nil {
-		return "", err
+		return "", a.curriculumMaterialsFS.put(ownerID, studentKey, dayID, section, name, body)
 	}
 	sectionKey := eoschoolCurriculumSectionKey(dayID, section)
 	attempt := openAttemptNumber(&doc, sectionKey)
@@ -357,10 +354,10 @@ func (a *App) putClassPhoto(ctx context.Context, ownerID, studentKey, dayID, sec
 	page := nextClassPhotoPage(doc, owner.ID, studentKey, doc.Grade, section, year, planDay, attempt)
 	key, err := classObjectKey(owner.ID, studentKey, doc.Grade, section, year, planDay, attempt, page)
 	if err != nil {
-		return "", err
+		return "", a.curriculumMaterialsFS.put(ownerID, studentKey, dayID, section, name, body)
 	}
 	if err = a.s3media.put(ctx, key, body, "image/webp"); err != nil {
-		return "", err
+		return "", a.curriculumMaterialsFS.put(ownerID, studentKey, dayID, section, name, body)
 	}
 	return key, nil
 }

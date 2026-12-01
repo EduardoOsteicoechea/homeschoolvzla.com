@@ -435,50 +435,33 @@ func (s *memoryEoschoolCurriculumProgressStore) AppendActivityPhoto(_ context.Co
 
 func (s *mongoEoschoolCurriculumProgressStore) ActivityPhotoHead(ctx context.Context, ownerUserID, studentKey, sectionKey string) (EoschoolCurriculumProgressDoc, []string, bool, error) {
 	studentKey = normalizeEoschoolCurriculumStudentKey(studentKey)
-	cur, err := s.col.Aggregate(ctx, mongo.Pipeline{
-		bson.D{{Key: "$match", Value: bson.M{"owner_user_id": ownerUserID, "student_key": studentKey}}},
-		bson.D{{Key: "$project", Value: bson.M{
-			"grade":   1,
-			"retry":   sectionFieldExpr("homework_retry", sectionKey, 0),
-			"listed":  sectionFieldExpr("activity_photo_list", sectionKey, bson.A{}),
-			"single":  sectionFieldExpr("activity_photos", sectionKey, ""),
-			"objects": bson.M{"$ifNull": bson.A{"$activity_photo_objects", bson.M{}}},
-		}}},
+	opts := options.FindOne().SetProjection(bson.M{
+		"grade":                  1,
+		"homework_retry":         1,
+		"activity_photo_list":    1,
+		"activity_photos":        1,
+		"activity_photo_objects": 1,
 	})
+	var row EoschoolCurriculumProgressDoc
+	err := s.col.FindOne(ctx, bson.M{"owner_user_id": ownerUserID, "student_key": studentKey}, opts).Decode(&row)
+	if err == mongo.ErrNoDocuments {
+		return EoschoolCurriculumProgressDoc{}, nil, false, nil
+	}
 	if err != nil {
 		return EoschoolCurriculumProgressDoc{}, nil, false, err
 	}
-	defer cur.Close(ctx)
-	if !cur.Next(ctx) {
-		if err = cur.Err(); err != nil {
-			return EoschoolCurriculumProgressDoc{}, nil, false, err
+	names := eoschoolActivityPhotoNames(row, sectionKey)
+	objects := map[string]string{}
+	for key, value := range row.ActivityPhotoObjects {
+		if validS3ObjectKey(value) {
+			objects[key] = value
 		}
-		return EoschoolCurriculumProgressDoc{}, nil, false, nil
-	}
-	var row struct {
-		Grade   string            `bson:"grade"`
-		Retry   int               `bson:"retry"`
-		Listed  []string          `bson:"listed"`
-		Single  string            `bson:"single"`
-		Objects map[string]string `bson:"objects"`
-	}
-	if err = cur.Decode(&row); err != nil {
-		return EoschoolCurriculumProgressDoc{}, nil, false, err
-	}
-	names := make([]string, 0, len(row.Listed))
-	for _, item := range row.Listed {
-		if validEoschoolActivityPhotoName(item) {
-			names = append(names, item)
-		}
-	}
-	if len(names) == 0 && validEoschoolActivityPhotoName(row.Single) {
-		names = []string{row.Single}
 	}
 	head := EoschoolCurriculumProgressDoc{
 		Grade:                row.Grade,
 		StudentKey:           studentKey,
-		HomeworkRetry:        map[string]int{sectionKey: row.Retry},
-		ActivityPhotoObjects: row.Objects,
+		HomeworkRetry:        map[string]int{sectionKey: row.HomeworkRetry[sectionKey]},
+		ActivityPhotoObjects: objects,
 	}
 	return head, names, true, nil
 }
@@ -495,10 +478,11 @@ func (s *mongoEoschoolCurriculumProgressStore) AppendActivityPhoto(ctx context.C
 		return errEoschoolActivityPhotoLimit
 	}
 	studentKey = normalizeEoschoolCurriculumStudentKey(studentKey)
+	next := append(append([]string{}, names...), name)
 	set := bson.M{
 		"updated_at":          time.Now().UTC(),
 		"activity_photos":     mergeField("activity_photos", sectionKey, name),
-		"activity_photo_list": mergeField("activity_photo_list", sectionKey, photoListAppendExpr(sectionKey, name)),
+		"activity_photo_list": mergeField("activity_photo_list", sectionKey, next),
 	}
 	if objectKey != "" {
 		set["activity_photo_objects"] = mergeField("activity_photo_objects", name, objectKey)
@@ -511,28 +495,6 @@ func (s *mongoEoschoolCurriculumProgressStore) AppendActivityPhoto(ctx context.C
 		return errEoschoolCurriculumStudentNotFound
 	}
 	return nil
-}
-
-func sectionFieldExpr(field, key string, empty any) bson.M {
-	return bson.M{"$ifNull": bson.A{bson.M{"$getField": bson.M{
-		"field": key,
-		"input": bson.M{"$ifNull": bson.A{"$" + field, bson.M{}}},
-	}}, empty}}
-}
-
-func photoListAppendExpr(sectionKey, name string) bson.M {
-	listed := sectionFieldExpr("activity_photo_list", sectionKey, bson.A{})
-	single := sectionFieldExpr("activity_photos", sectionKey, "")
-	base := bson.M{"$cond": bson.A{
-		bson.M{"$gt": bson.A{bson.M{"$size": listed}, 0}},
-		listed,
-		bson.M{"$cond": bson.A{
-			bson.M{"$eq": bson.A{single, ""}},
-			bson.A{},
-			bson.A{single},
-		}},
-	}}
-	return bson.M{"$concatArrays": bson.A{base, bson.A{name}}}
 }
 
 func mergeField(field, key string, value any) bson.M {
