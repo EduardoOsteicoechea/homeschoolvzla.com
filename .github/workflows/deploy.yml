@@ -129,7 +129,7 @@ jobs:
             -o UserKnownHostsFile="$SSH_KNOWN_HOSTS_PATH" -o StrictHostKeyChecking=yes
             -o ControlMaster=auto -o ControlPath="$SSH_CONTROL_PATH")
           RELEASE="/opt/apps/${APP}/releases/${GITHUB_SHA}"
-          "${SSH[@]}" "${VPS_USER}@${VPS_HOST}" "mkdir -p '${RELEASE}' && cat > '${RELEASE}/api' && chmod +x '${RELEASE}/api' && ln -sfn '${RELEASE}' '/opt/apps/${APP}/current.tmp' && mv -Tf '/opt/apps/${APP}/current.tmp' '/opt/apps/${APP}/current' && sudo systemctl restart '${SERVICE}' && curl --fail --silent --retry 10 --retry-delay 1 --retry-connrefused http://127.0.0.1:${API_PORT}/health" < backend/api
+          "${SSH[@]}" "${VPS_USER}@${VPS_HOST}" "mkdir -p '${RELEASE}' && cat > '${RELEASE}/api' && chmod +x '${RELEASE}/api' && ln -sfn '${RELEASE}' '/opt/apps/${APP}/current.tmp' && mv -Tf '/opt/apps/${APP}/current.tmp' '/opt/apps/${APP}/current' && sudo systemctl restart '${SERVICE}' && curl --fail --silent --retry 30 --retry-delay 2 --retry-connrefused http://127.0.0.1:${API_PORT}/health" < backend/api
 
       - name: Wait for frontend upload
         if: steps.resolve.outputs.frontend == 'true'
