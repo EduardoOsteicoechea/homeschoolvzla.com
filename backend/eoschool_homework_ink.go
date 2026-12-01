@@ -202,23 +202,38 @@ func (s *mongoEoschoolHomeworkInkStore) Saved(ctx context.Context, minDay int) (
 
 func (s *mongoEoschoolHomeworkInkStore) Marks(ctx context.Context, ownerUserID, studentKey string) ([]homeworkInkMark, error) {
 	studentKey = normalizeEoschoolCurriculumStudentKey(studentKey)
-	cur, err := s.col.Find(ctx, bson.M{
-		"owner_user_id": ownerUserID,
-		"student_key":   studentKey,
-	})
+	// The drawing stays in the database. The week list only needs which sheets have a stroke.
+	pipeline := mongo.Pipeline{
+		bson.D{{Key: "$match", Value: bson.M{
+			"owner_user_id": ownerUserID,
+			"student_key":   studentKey,
+		}}},
+		bson.D{{Key: "$project", Value: bson.M{
+			"plan_day":    1,
+			"section_id":  1,
+			"sheet_index": 1,
+			"inked": bson.M{"$gte": bson.A{
+				bson.M{"$indexOfCP": bson.A{bson.M{"$ifNull": bson.A{"$svg", ""}}, "<path"}},
+				0,
+			}},
+		}}},
+		bson.D{{Key: "$match", Value: bson.M{"inked": true}}},
+	}
+	cur, err := s.col.Aggregate(ctx, pipeline)
 	if err != nil {
 		return nil, err
 	}
 	defer cur.Close(ctx)
-	var rows []EoschoolHomeworkInk
+	var rows []struct {
+		PlanDay    int    `bson:"plan_day"`
+		SectionID  string `bson:"section_id"`
+		SheetIndex int    `bson:"sheet_index"`
+	}
 	if err := cur.All(ctx, &rows); err != nil {
 		return nil, err
 	}
 	out := make([]homeworkInkMark, 0, len(rows))
 	for _, row := range rows {
-		if !strings.Contains(row.SVG, "<path") {
-			continue
-		}
 		out = append(out, homeworkInkMark{PlanDay: row.PlanDay, SectionID: row.SectionID, SheetIndex: row.SheetIndex})
 	}
 	return out, nil

@@ -17,6 +17,8 @@ var errEoschoolCurriculumStudentNotFound = errors.New("student_not_found")
 type EoschoolCurriculumProgressStore interface {
 	GetOrCreate(ctx context.Context, ownerUserID, studentKey string) (EoschoolCurriculumProgressDoc, error)
 	Get(ctx context.Context, ownerUserID, studentKey string) (EoschoolCurriculumProgressDoc, bool, error)
+	// GetWithoutInks is the same record without the drawing SVG stored on each attempt.
+	GetWithoutInks(ctx context.Context, ownerUserID, studentKey string) (EoschoolCurriculumProgressDoc, bool, error)
 	ListStudents(ctx context.Context, ownerUserID string) ([]EoschoolCurriculumStudent, error)
 	CreateStudent(ctx context.Context, doc EoschoolCurriculumProgressDoc) (EoschoolCurriculumProgressDoc, error)
 	UpdateStudent(ctx context.Context, ownerUserID, studentKey string, mutate func(*EoschoolCurriculumProgressDoc) error) (EoschoolCurriculumProgressDoc, error)
@@ -68,6 +70,20 @@ func (s *memoryEoschoolCurriculumProgressStore) Get(_ context.Context, ownerUser
 	defer s.mu.RUnlock()
 	row, ok := s.rows[key]
 	return row, ok, nil
+}
+
+func (s *memoryEoschoolCurriculumProgressStore) GetWithoutInks(ctx context.Context, ownerUserID, studentKey string) (EoschoolCurriculumProgressDoc, bool, error) {
+	row, found, err := s.Get(ctx, ownerUserID, studentKey)
+	if err != nil || !found {
+		return row, found, err
+	}
+	for key, list := range row.HomeworkAttempts {
+		for i := range list {
+			list[i].Inks = nil
+		}
+		row.HomeworkAttempts[key] = list
+	}
+	return row, true, nil
 }
 
 func (s *memoryEoschoolCurriculumProgressStore) ListStudents(_ context.Context, ownerUserID string) ([]EoschoolCurriculumStudent, error) {
@@ -211,6 +227,52 @@ func (s *mongoEoschoolCurriculumProgressStore) GetOrCreate(ctx context.Context, 
 		return row, err
 	}
 	return row, nil
+}
+
+func attemptsWithoutInksExpr() bson.M {
+	return bson.M{"$arrayToObject": bson.M{"$map": bson.M{
+		"input": bson.M{"$objectToArray": bson.M{"$ifNull": bson.A{"$homework_attempts", bson.M{}}}},
+		"as":    "pair",
+		"in": bson.M{
+			"k": "$$pair.k",
+			"v": bson.M{"$map": bson.M{
+				"input": bson.M{"$ifNull": bson.A{"$$pair.v", bson.A{}}},
+				"as":    "a",
+				"in": bson.M{
+					"n":       "$$a.n",
+					"summary": "$$a.summary",
+					"score":   "$$a.score",
+					"items":   bson.M{"$ifNull": bson.A{"$$a.items", bson.A{}}},
+					"at":      "$$a.at",
+				},
+			}},
+		},
+	}}}
+}
+
+func (s *mongoEoschoolCurriculumProgressStore) GetWithoutInks(ctx context.Context, ownerUserID, studentKey string) (EoschoolCurriculumProgressDoc, bool, error) {
+	studentKey = normalizeEoschoolCurriculumStudentKey(studentKey)
+	filter := bson.M{"owner_user_id": ownerUserID, "student_key": studentKey}
+	pipeline := mongo.Pipeline{
+		bson.D{{Key: "$match", Value: filter}},
+		bson.D{{Key: "$set", Value: bson.M{"homework_attempts": attemptsWithoutInksExpr()}}},
+	}
+	cur, err := s.col.Aggregate(ctx, pipeline)
+	if err != nil {
+		return EoschoolCurriculumProgressDoc{}, false, err
+	}
+	defer cur.Close(ctx)
+	if !cur.Next(ctx) {
+		if err = cur.Err(); err != nil {
+			return EoschoolCurriculumProgressDoc{}, false, err
+		}
+		return EoschoolCurriculumProgressDoc{}, false, nil
+	}
+	var row EoschoolCurriculumProgressDoc
+	if err = cur.Decode(&row); err != nil {
+		return EoschoolCurriculumProgressDoc{}, false, err
+	}
+	return row, true, nil
 }
 
 func (s *mongoEoschoolCurriculumProgressStore) Get(ctx context.Context, ownerUserID, studentKey string) (EoschoolCurriculumProgressDoc, bool, error) {

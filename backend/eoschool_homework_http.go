@@ -10,6 +10,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 
 	"github.com/EduardoOsteicoechea/homeschoolvzla.com/backend/pkg/pdf"
 )
@@ -22,12 +23,20 @@ type homeworkInkPut struct {
 	SVG        string `json:"svg"`
 }
 
+var homeworkSheetCounts sync.Map
+
 func homeworkSheetCount(planDay int, section string) int {
-	pages, ok := pdf.HomeworkSectionSVGs(planDay, section)
-	if !ok {
-		return 0
+	key := strconv.Itoa(planDay) + "/" + section
+	if cached, ok := homeworkSheetCounts.Load(key); ok {
+		return cached.(int)
 	}
-	return len(pages)
+	pages, ok := pdf.HomeworkSectionSVGs(planDay, section)
+	count := 0
+	if ok {
+		count = len(pages)
+	}
+	homeworkSheetCounts.Store(key, count)
+	return count
 }
 
 func (a *App) getEoschoolHomeworkHandler(w http.ResponseWriter, r *http.Request) {
@@ -300,7 +309,7 @@ func (a *App) homeworkElapsed(ctx context.Context, ownerID, studentKey string, p
 	if a.eoschoolCurriculum == nil {
 		return 0
 	}
-	doc, found, err := a.eoschoolCurriculum.Get(ctx, ownerID, studentKey)
+	doc, found, err := a.eoschoolCurriculum.GetWithoutInks(ctx, ownerID, studentKey)
 	if err != nil || !found || doc.HomeworkElapsed == nil {
 		return 0
 	}
@@ -368,7 +377,7 @@ func (a *App) homeworkFrozen(ctx context.Context, ownerID, studentKey string, pl
 	if a.eoschoolCurriculum == nil {
 		return false
 	}
-	doc, found, err := a.eoschoolCurriculum.Get(ctx, ownerID, studentKey)
+	doc, found, err := a.eoschoolCurriculum.GetWithoutInks(ctx, ownerID, studentKey)
 	if err != nil || !found {
 		return false
 	}
@@ -449,7 +458,7 @@ func (a *App) homeworkSheetPages(r *http.Request, ownerID, studentKey string, pl
 	if a.eoschoolCurriculum == nil {
 		return pages
 	}
-	doc, found, err := a.eoschoolCurriculum.Get(r.Context(), ownerID, studentKey)
+	doc, found, err := a.eoschoolCurriculum.GetWithoutInks(r.Context(), ownerID, studentKey)
 	if err != nil || !found {
 		return pages
 	}
@@ -482,7 +491,7 @@ func (a *App) getHomeworkAttemptsHandler(w http.ResponseWriter, r *http.Request)
 	if !ok {
 		return
 	}
-	doc, found, err := a.eoschoolCurriculum.Get(r.Context(), ownerID, studentKey)
+	doc, found, err := a.eoschoolCurriculum.GetWithoutInks(r.Context(), ownerID, studentKey)
 	if err != nil {
 		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
 		return
@@ -622,7 +631,7 @@ func (a *App) postHomeworkAttemptHandler(w http.ResponseWriter, r *http.Request)
 		a.writeSafeError(w, r, http.StatusForbidden, "forbidden")
 		return
 	}
-	doc, found, err := a.eoschoolCurriculum.Get(r.Context(), ownerID, studentKey)
+	doc, found, err := a.eoschoolCurriculum.GetWithoutInks(r.Context(), ownerID, studentKey)
 	if err != nil || !found {
 		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
 		return

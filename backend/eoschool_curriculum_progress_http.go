@@ -116,10 +116,17 @@ func (a *App) getEoschoolCurriculumProgressHandler(w http.ResponseWriter, r *htt
 	if !ok {
 		return
 	}
-	doc, err := a.eoschoolCurriculum.GetOrCreate(r.Context(), ownerID, studentKey)
+	doc, found, err := a.eoschoolCurriculum.GetWithoutInks(r.Context(), ownerID, studentKey)
 	if err != nil {
 		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
 		return
+	}
+	if !found {
+		doc, err = a.eoschoolCurriculum.GetOrCreate(r.Context(), ownerID, studentKey)
+		if err != nil {
+			a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+			return
+		}
 	}
 	writeJSON(w, http.StatusOK, curriculumProgressJSON(doc))
 }

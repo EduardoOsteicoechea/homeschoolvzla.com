@@ -2365,8 +2365,18 @@ async function showWeek(week) {
   modalBody.className = "homework-task__days";
   const first = (week - 1) * 5 + 1;
   const days = [0, 1, 2, 3, 4].map((index) => first + index);
-  await Promise.all([loadThemes(days), loadScores(), loadCatalog()]);
+  await loadThemes(days);
   if (state.modalWeek !== week) return;
+  paintWeek(days);
+  await Promise.all([
+    loadScores().catch(() => {}),
+    loadCatalog().catch(() => {}),
+  ]);
+  if (state.modalWeek !== week) return;
+  paintWeek(days);
+}
+
+function paintWeek(days) {
   modalBody.replaceChildren(...days.map((day) => dayCard(day)));
 }
 
