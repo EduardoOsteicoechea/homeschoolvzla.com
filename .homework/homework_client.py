@@ -270,6 +270,40 @@ def post_file(path: str, fields: dict[str, str], filename: str, data: bytes, mim
         sys.exit(1)
 
 
+SANDBOX = ROOT.parent / "ai_signature" / "todays_homework" / "modelo"
+SANDBOX_IMAGES = {".png", ".jpg", ".jpeg", ".webp"}
+
+
+def cmd_sandbox(args: argparse.Namespace) -> None:
+    """Sube las imágenes del sandbox como evidencia. No pone nota."""
+    if not SANDBOX.is_dir():
+        print(f"No está la carpeta {SANDBOX}", file=sys.stderr)
+        sys.exit(2)
+    images = sorted(
+        path for path in SANDBOX.iterdir() if path.is_file() and path.suffix.lower() in SANDBOX_IMAGES
+    )
+    if not images:
+        print("El sandbox no tiene una imagen para subir.", file=sys.stderr)
+        sys.exit(2)
+    day = str(args.day).removeprefix("d")
+    fields = {"planDay": day, "section": args.section}
+    if args.student:
+        fields["studentKey"] = args.student
+    print("Se sube la evidencia. La nota no sale de este comando.")
+    for path in images:
+        mime = mimetypes.guess_type(path.name)[0] or "application/octet-stream"
+        filename = path.name.replace('"', "").replace("\r", "").replace("\n", "")
+        out = json.loads(post_file("/api/v1/homework/evidence", fields, filename, path.read_bytes(), mime))
+        print(f"{path.name}  {out.get('name', '')}  {out.get('path', '')}")
+    skipped = sorted(
+        path.name
+        for path in SANDBOX.iterdir()
+        if path.is_file() and path.suffix.lower() not in SANDBOX_IMAGES
+    )
+    if skipped:
+        print("Sin subir, no son imagen: " + ", ".join(skipped))
+
+
 def cmd_evidence(args: argparse.Namespace) -> None:
     day = str(args.day).removeprefix("d")
     fields = {"planDay": day, "section": args.section}
@@ -326,6 +360,11 @@ def main() -> None:
     evidence.add_argument("--section", required=True)
     evidence.add_argument("--file", action="append", required=True)
     evidence.set_defaults(func=cmd_evidence)
+    sandbox = sub.add_parser("sandbox", help="Sube las imágenes del sandbox de IA como evidencia, sin nota")
+    sandbox.add_argument("--student", default="")
+    sandbox.add_argument("--day", required=True)
+    sandbox.add_argument("--section", default="ia")
+    sandbox.set_defaults(func=cmd_sandbox)
     args = parser.parse_args()
     args.func(args)
 

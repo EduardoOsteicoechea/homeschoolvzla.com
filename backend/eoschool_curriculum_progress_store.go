@@ -25,6 +25,11 @@ type EoschoolCurriculumProgressStore interface {
 	// SaveHomeworkReview writes one graded attempt without loading or rewriting
 	// the ink stored on older attempts. A full document replace exceeds the gateway.
 	SaveHomeworkReview(ctx context.Context, ownerUserID, studentKey, sectionKey string, attempt EoschoolHomeworkAttempt, record EoschoolActivityRecord, score int) (int, error)
+	// ActivityPhotoHead reads the grade, the open attempt and the evidence names
+	// of one subject. It does not load the drawings.
+	ActivityPhotoHead(ctx context.Context, ownerUserID, studentKey, sectionKey string) (EoschoolCurriculumProgressDoc, []string, bool, error)
+	// AppendActivityPhoto records one evidence image without rewriting the progress document.
+	AppendActivityPhoto(ctx context.Context, ownerUserID, studentKey, sectionKey, name, objectKey string) error
 	DeleteStudent(ctx context.Context, ownerUserID, studentKey string) (EoschoolCurriculumProgressDoc, error)
 	SetSectionDone(ctx context.Context, ownerUserID, studentKey, dayID, sectionID string, done bool) (EoschoolCurriculumProgressDoc, error)
 }
@@ -290,7 +295,17 @@ func (s *mongoEoschoolCurriculumProgressStore) Get(ctx context.Context, ownerUse
 }
 
 func (s *mongoEoschoolCurriculumProgressStore) ListStudents(ctx context.Context, ownerUserID string) ([]EoschoolCurriculumStudent, error) {
-	cur, err := s.col.Find(ctx, bson.M{"owner_user_id": ownerUserID}, options.Find().SetSort(bson.D{{Key: "display_name", Value: 1}}))
+	cur, err := s.col.Find(ctx, bson.M{"owner_user_id": ownerUserID}, options.Find().SetSort(bson.D{{Key: "display_name", Value: 1}}).SetProjection(bson.M{
+		"owner_user_id":      1,
+		"student_key":        1,
+		"first_name":         1,
+		"last_name":          1,
+		"display_name":       1,
+		"age":                1,
+		"grade":              1,
+		"photo_storage_name": 1,
+		"photo_object_key":   1,
+	}))
 	if err != nil {
 		return []EoschoolCurriculumStudent{}, err
 	}
@@ -371,6 +386,153 @@ func (s *mongoEoschoolCurriculumProgressStore) SaveHomeworkReview(ctx context.Co
 		return 0, errEoschoolCurriculumStudentNotFound
 	}
 	return n, nil
+}
+
+func (s *memoryEoschoolCurriculumProgressStore) ActivityPhotoHead(_ context.Context, ownerUserID, studentKey, sectionKey string) (EoschoolCurriculumProgressDoc, []string, bool, error) {
+	studentKey = normalizeEoschoolCurriculumStudentKey(studentKey)
+	key := eoschoolCurriculumProgressStoreKey(ownerUserID, studentKey)
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	row, ok := s.rows[key]
+	if !ok {
+		return EoschoolCurriculumProgressDoc{}, nil, false, nil
+	}
+	head := EoschoolCurriculumProgressDoc{
+		Grade:                row.Grade,
+		StudentKey:           row.StudentKey,
+		HomeworkRetry:        map[string]int{sectionKey: row.HomeworkRetry[sectionKey]},
+		ActivityPhotoObjects: row.ActivityPhotoObjects,
+	}
+	return head, append([]string{}, eoschoolActivityPhotoNames(row, sectionKey)...), true, nil
+}
+
+func (s *memoryEoschoolCurriculumProgressStore) AppendActivityPhoto(_ context.Context, ownerUserID, studentKey, sectionKey, name, objectKey string) error {
+	studentKey = normalizeEoschoolCurriculumStudentKey(studentKey)
+	key := eoschoolCurriculumProgressStoreKey(ownerUserID, studentKey)
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	row, ok := s.rows[key]
+	if !ok {
+		return errEoschoolCurriculumStudentNotFound
+	}
+	names := eoschoolActivityPhotoNames(row, sectionKey)
+	if len(names) >= eoschoolActivityPhotoMax {
+		return errEoschoolActivityPhotoLimit
+	}
+	if row.ActivityPhotoList == nil {
+		row.ActivityPhotoList = map[string][]string{}
+	}
+	if row.ActivityPhotos == nil {
+		row.ActivityPhotos = map[string]string{}
+	}
+	row.ActivityPhotoList[sectionKey] = append(append([]string{}, names...), name)
+	row.ActivityPhotos[sectionKey] = name
+	rememberClassObject(&row, name, objectKey)
+	row.UpdatedAt = time.Now().UTC()
+	s.rows[key] = row
+	return nil
+}
+
+func (s *mongoEoschoolCurriculumProgressStore) ActivityPhotoHead(ctx context.Context, ownerUserID, studentKey, sectionKey string) (EoschoolCurriculumProgressDoc, []string, bool, error) {
+	studentKey = normalizeEoschoolCurriculumStudentKey(studentKey)
+	cur, err := s.col.Aggregate(ctx, mongo.Pipeline{
+		bson.D{{Key: "$match", Value: bson.M{"owner_user_id": ownerUserID, "student_key": studentKey}}},
+		bson.D{{Key: "$project", Value: bson.M{
+			"grade":   1,
+			"retry":   sectionFieldExpr("homework_retry", sectionKey, 0),
+			"listed":  sectionFieldExpr("activity_photo_list", sectionKey, bson.A{}),
+			"single":  sectionFieldExpr("activity_photos", sectionKey, ""),
+			"objects": bson.M{"$ifNull": bson.A{"$activity_photo_objects", bson.M{}}},
+		}}},
+	})
+	if err != nil {
+		return EoschoolCurriculumProgressDoc{}, nil, false, err
+	}
+	defer cur.Close(ctx)
+	if !cur.Next(ctx) {
+		if err = cur.Err(); err != nil {
+			return EoschoolCurriculumProgressDoc{}, nil, false, err
+		}
+		return EoschoolCurriculumProgressDoc{}, nil, false, nil
+	}
+	var row struct {
+		Grade   string            `bson:"grade"`
+		Retry   int               `bson:"retry"`
+		Listed  []string          `bson:"listed"`
+		Single  string            `bson:"single"`
+		Objects map[string]string `bson:"objects"`
+	}
+	if err = cur.Decode(&row); err != nil {
+		return EoschoolCurriculumProgressDoc{}, nil, false, err
+	}
+	names := make([]string, 0, len(row.Listed))
+	for _, item := range row.Listed {
+		if validEoschoolActivityPhotoName(item) {
+			names = append(names, item)
+		}
+	}
+	if len(names) == 0 && validEoschoolActivityPhotoName(row.Single) {
+		names = []string{row.Single}
+	}
+	head := EoschoolCurriculumProgressDoc{
+		Grade:                row.Grade,
+		StudentKey:           studentKey,
+		HomeworkRetry:        map[string]int{sectionKey: row.Retry},
+		ActivityPhotoObjects: row.Objects,
+	}
+	return head, names, true, nil
+}
+
+func (s *mongoEoschoolCurriculumProgressStore) AppendActivityPhoto(ctx context.Context, ownerUserID, studentKey, sectionKey, name, objectKey string) error {
+	_, names, found, err := s.ActivityPhotoHead(ctx, ownerUserID, studentKey, sectionKey)
+	if err != nil {
+		return err
+	}
+	if !found {
+		return errEoschoolCurriculumStudentNotFound
+	}
+	if len(names) >= eoschoolActivityPhotoMax {
+		return errEoschoolActivityPhotoLimit
+	}
+	studentKey = normalizeEoschoolCurriculumStudentKey(studentKey)
+	set := bson.M{
+		"updated_at":          time.Now().UTC(),
+		"activity_photos":     mergeField("activity_photos", sectionKey, name),
+		"activity_photo_list": mergeField("activity_photo_list", sectionKey, photoListAppendExpr(sectionKey, name)),
+	}
+	if objectKey != "" {
+		set["activity_photo_objects"] = mergeField("activity_photo_objects", name, objectKey)
+	}
+	res, err := s.col.UpdateOne(ctx, bson.M{"owner_user_id": ownerUserID, "student_key": studentKey}, mongo.Pipeline{bson.D{{Key: "$set", Value: set}}})
+	if err != nil {
+		return err
+	}
+	if res.MatchedCount == 0 {
+		return errEoschoolCurriculumStudentNotFound
+	}
+	return nil
+}
+
+func sectionFieldExpr(field, key string, empty any) bson.M {
+	return bson.M{"$ifNull": bson.A{bson.M{"$getField": bson.M{
+		"field": key,
+		"input": bson.M{"$ifNull": bson.A{"$" + field, bson.M{}}},
+	}}, empty}}
+}
+
+func photoListAppendExpr(sectionKey, name string) bson.M {
+	listed := sectionFieldExpr("activity_photo_list", sectionKey, bson.A{})
+	single := sectionFieldExpr("activity_photos", sectionKey, "")
+	base := bson.M{"$cond": bson.A{
+		bson.M{"$gt": bson.A{bson.M{"$size": listed}, 0}},
+		listed,
+		bson.M{"$cond": bson.A{
+			bson.M{"$eq": bson.A{single, ""}},
+			bson.A{},
+			bson.A{single},
+		}},
+	}}
+	return bson.M{"$concatArrays": bson.A{base, bson.A{name}}}
 }
 
 func mergeField(field, key string, value any) bson.M {

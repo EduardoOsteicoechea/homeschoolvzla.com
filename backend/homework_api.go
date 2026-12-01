@@ -74,6 +74,7 @@ func (a *App) getHomeworkDocsHandler(w http.ResponseWriter, r *http.Request) {
 				{"name": "sheets", "run": "python .homework/homework_client.py sheets --day 41 --section bib", "does": "Pide el catálogo de intentos y baja solo el que no está en disco. El intento 1 queda en la carpeta de la materia; los siguientes en intento-<n>/."},
 				{"name": "push", "run": "python .homework/homework_client.py push --file .homework/inbox/sheets/<alumno>/d41/bib/intento-2/review.json", "does": "Sube la lectura. Lo correcto queda en la raya. Lo incorrecto queda en blanco, con la narración arriba."},
 				{"name": "evidence", "run": "python .homework/homework_client.py evidence --day 41 --section ia --file render.png", "does": "Sube uno o más renders como evidencia. --file se puede repetir. No entra en git."},
+				{"name": "sandbox", "run": "python .homework/homework_client.py sandbox --day 42 --section ia", "does": "Sube las imágenes de ai_signature/todays_homework/modelo como evidencia de IA. No pone nota. La nota la escribe quien revisa, después de mirar el sandbox."},
 			},
 		},
 		"routes": []map[string]any{
@@ -285,7 +286,7 @@ func (a *App) getHomeworkTasksHandler(w http.ResponseWriter, r *http.Request) {
 		if err != nil || !found {
 			continue
 		}
-		doc, found, err := a.eoschoolCurriculum.Get(r.Context(), ownerID, student.StudentKey)
+		doc, found, err := a.eoschoolCurriculum.GetWithoutInks(r.Context(), ownerID, student.StudentKey)
 		if err != nil || !found {
 			continue
 		}
@@ -501,41 +502,26 @@ func (a *App) postHomeworkEvidenceHandler(w http.ResponseWriter, r *http.Request
 	}
 	name := "p" + randomID(8) + ".webp"
 	key := eoschoolCurriculumSectionKey(dayID, section)
-	if _, err = a.eoschoolCurriculum.GetOrCreate(r.Context(), ownerID, studentKey); err != nil {
-		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
-		return
-	}
-	current, _, err := a.eoschoolCurriculum.Get(r.Context(), ownerID, studentKey)
+	head, names, found, err := a.eoschoolCurriculum.ActivityPhotoHead(r.Context(), ownerID, studentKey, key)
 	if err != nil {
 		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
 		return
 	}
-	if len(eoschoolActivityPhotoNames(current, key)) >= eoschoolActivityPhotoMax {
+	if !found {
+		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
+		return
+	}
+	if len(names) >= eoschoolActivityPhotoMax {
 		writeErr(w, r, http.StatusConflict, "conflict", "Esa materia ya tiene todas las evidencias que caben.")
 		return
 	}
-	objectKey, err := a.putClassPhoto(r.Context(), ownerID, studentKey, dayID, section, name, current, prepared)
+	objectKey, err := a.putClassPhoto(r.Context(), ownerID, studentKey, dayID, section, name, head, prepared)
 	if err != nil {
 		a.mustLogf(r, "homework.evidence.put", "err", "write_failed")
 		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
 		return
 	}
-	if _, err = a.eoschoolCurriculum.UpdateStudent(r.Context(), ownerID, studentKey, func(row *EoschoolCurriculumProgressDoc) error {
-		if row.ActivityPhotos == nil {
-			row.ActivityPhotos = map[string]string{}
-		}
-		if row.ActivityPhotoList == nil {
-			row.ActivityPhotoList = map[string][]string{}
-		}
-		names := append([]string{}, eoschoolActivityPhotoNames(*row, key)...)
-		if len(names) >= eoschoolActivityPhotoMax {
-			return errEoschoolActivityPhotoLimit
-		}
-		row.ActivityPhotoList[key] = append(names, name)
-		row.ActivityPhotos[key] = name
-		rememberClassObject(row, name, objectKey)
-		return nil
-	}); err != nil {
+	if err = a.eoschoolCurriculum.AppendActivityPhoto(r.Context(), ownerID, studentKey, key, name, objectKey); err != nil {
 		_ = a.deleteClassPhoto(r.Context(), ownerID, studentKey, dayID, section, name, objectKey)
 		if errors.Is(err, errEoschoolActivityPhotoLimit) {
 			writeErr(w, r, http.StatusConflict, "conflict", "Esa materia ya tiene todas las evidencias que caben.")
