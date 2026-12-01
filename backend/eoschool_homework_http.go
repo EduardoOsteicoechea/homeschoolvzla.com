@@ -60,7 +60,13 @@ func (a *App) getEoschoolHomeworkHandler(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	a.mustLogf(r, "curriculum.homework.get", "day", planDay, "section", section)
-	writeJSON(w, http.StatusOK, a.homeworkView(r, user, ownerID, studentKey, planDay, section))
+	view, err := a.homeworkView(r, user, ownerID, studentKey, planDay, section)
+	if err != nil {
+		a.mustLogf(r, "curriculum.homework.get.error", "err", err.Error())
+		a.writeSafeError(w, r, http.StatusServiceUnavailable, "internal_error")
+		return
+	}
+	writeJSON(w, http.StatusOK, view)
 }
 
 func (a *App) putEoschoolHomeworkHandler(w http.ResponseWriter, r *http.Request) {
@@ -227,7 +233,7 @@ func (a *App) postEoschoolHomeworkLockHandler(w http.ResponseWriter, r *http.Req
 	writeJSON(w, http.StatusOK, map[string]any{"locked": body.Locked})
 }
 
-func (a *App) homeworkView(r *http.Request, user *User, ownerID, studentKey string, planDay int, section string) map[string]any {
+func (a *App) homeworkView(r *http.Request, user *User, ownerID, studentKey string, planDay int, section string) (map[string]any, error) {
 	pages := a.homeworkSheetPages(r, ownerID, studentKey, planDay, section)
 	sheets := make([]map[string]any, 0, len(pages))
 	for i, svg := range pages {
@@ -238,13 +244,13 @@ func (a *App) homeworkView(r *http.Request, user *User, ownerID, studentKey stri
 		rows, err := a.homeworkInk.List(r.Context(), ownerID, studentKey, planDay, section)
 		if err != nil {
 			a.mustLogf(r, "curriculum.homework.list.error", "err", err.Error())
-		} else {
-			for _, row := range rows {
-				if !validHomeworkInkSVG(row.SVG) {
-					continue
-				}
-				inks = append(inks, map[string]any{"index": row.SheetIndex, "svg": row.SVG})
+			return nil, err
+		}
+		for _, row := range rows {
+			if !validHomeworkInkSVG(row.SVG) {
+				continue
 			}
+			inks = append(inks, map[string]any{"index": row.SheetIndex, "svg": row.SVG})
 		}
 	}
 	cols := pdf.HomeworkColumns()
@@ -268,7 +274,7 @@ func (a *App) homeworkView(r *http.Request, user *User, ownerID, studentKey stri
 		"elapsedSeconds": a.homeworkElapsed(r.Context(), ownerID, studentKey, planDay, section),
 		"canLock":        user != nil && user.Role == roleAdmin,
 		"canGrade":       user != nil && (user.Role == roleAdmin || user.Role == roleTutor),
-	}
+	}, nil
 }
 
 func (a *App) homeworkElapsed(ctx context.Context, ownerID, studentKey string, planDay int, section string) int {

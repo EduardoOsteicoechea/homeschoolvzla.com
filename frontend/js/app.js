@@ -1,6 +1,7 @@
 import { attachAntibot, consumeAntibot } from "./lib/antibot.js";
 import { apiSend } from "./lib/api.js";
-import { currentSession, refreshAuthSession } from "./lib/auth.js";
+import { authFailedOffline, currentSession, refreshAuthSession } from "./lib/auth.js";
+import { absorbLegacyInk, hasHomework } from "./lib/homework-store.js";
 import { startErrorModal } from "./lib/error-modal.js";
 import { isStudentRoute, routeStudentKey, studentPath } from "./lib/routes.js";
 
@@ -72,6 +73,7 @@ const MENU = [
   ["/", "home", "Inicio", false],
   ["/app", "dashboard", "App", true],
   ["/app/clases", "school", "Clases", true],
+  ["/app/comparaciondeprogramas", "compare", "Comparación de programas", true],
   ["/app/progreso", "monitoring", "Progreso", true],
   ["/app/portafolio", "folder_special", "Portafolio", true],
   ["/app/salidas", "hiking", "Salidas", true],
@@ -336,7 +338,36 @@ function bindLogin() {
   });
 }
 
+function registerShellWorker() {
+  if (!("serviceWorker" in navigator)) return;
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").catch(() => {});
+  });
+}
+
+async function offlineHomeworkReady() {
+  if (!authFailedOffline()) return false;
+  const page = document.body.dataset.page;
+  if (page !== "clases" && page !== "actividades-editor") return false;
+  const parts = location.pathname.split("/").filter(Boolean).map((part) => {
+    try { return decodeURIComponent(part); } catch { return part; }
+  });
+  const at = parts.indexOf("clases");
+  if (at < 0) return false;
+  const student = parts[at + 1] || "";
+  const day = Number(parts[at + 4]);
+  const section = parts[at + 5] || "";
+  if (!student || !(day > 0) || !section) return false;
+  try {
+    await absorbLegacyInk();
+    return await hasHomework(student, day, section);
+  } catch {
+    return false;
+  }
+}
+
 export async function bootShell() {
+  registerShellWorker();
   startErrorModal();
   mountSiteChrome();
   bindLogout();
@@ -351,15 +382,19 @@ export async function bootShell() {
   document.querySelectorAll("[data-admin-only]").forEach((el) => {
     el.hidden = currentSession()?.role !== "admin";
   });
+  let offlineSheet = false;
   if (document.body.dataset.requireSession === "true" && !authed) {
-    location.replace(LOGIN);
-    return false;
+    offlineSheet = await offlineHomeworkReady();
+    if (!offlineSheet) {
+      location.replace(LOGIN);
+      return false;
+    }
   }
   if (authed && isStudentRoute() && !routeStudentKey()) {
     await redirectToStudent();
     return false;
   }
-  return Boolean(currentSession());
+  return Boolean(currentSession()) || offlineSheet;
 }
 
 export const shellReady = bootShell();
