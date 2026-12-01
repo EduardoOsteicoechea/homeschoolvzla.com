@@ -211,6 +211,7 @@ function renderArea(panel, data) {
     }
     panel.append(unit);
   }
+  equalizeBoards(panel);
   panel.dataset.comparisonLoaded = "1";
   delete panel.dataset.comparisonLoading;
   panel.classList.add("is-open");
@@ -442,6 +443,24 @@ function ensureActive() {
   });
 }
 
+function equalizeBoards(root) {
+  const px = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  for (const places of root.querySelectorAll(".standards-row__places")) {
+    const cards = [...places.querySelectorAll(":scope > .standards-card")];
+    if (cards.length < 2 || places.clientHeight < 1) continue;
+    const previous = cards.map((card) => card.style.minHeight);
+    for (const card of cards) card.style.minHeight = "0";
+    const gap = parseFloat(getComputedStyle(places).rowGap) || 0;
+    let tallest = 0;
+    for (const card of cards) tallest = Math.max(tallest, card.getBoundingClientRect().height);
+    const half = Math.max(0, (places.clientHeight - gap) / 2);
+    const rem = Math.max(tallest, half) / px;
+    const prevRem = parseFloat(previous[0]);
+    const next = Number.isFinite(prevRem) && Math.abs(prevRem - rem) < 0.05 ? previous[0] : `${rem}rem`;
+    for (let i = 0; i < cards.length; i += 1) cards[i].style.minHeight = next || previous[i];
+  }
+}
+
 export function initComparisonLoad() {
   const root = document.querySelector(".eoschool-curriculum__standards");
   if (!root) return;
@@ -449,6 +468,10 @@ export function initComparisonLoad() {
     root.dataset.comparisonBound = "true";
     document.addEventListener("change", () => ensureActive());
     root.addEventListener("click", () => queueMicrotask(() => ensureActive()));
+    if (typeof ResizeObserver === "function") {
+      const observer = new ResizeObserver(() => equalizeBoards(root));
+      observer.observe(root);
+    }
   }
   ensureActive();
 }

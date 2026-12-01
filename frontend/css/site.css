@@ -3358,7 +3358,8 @@ body[data-page="entrar"] .form-stack button:disabled {
   }
 
   .standards-row__board {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
     align-items: stretch;
     gap: var(--rail-gap);
     min-width: 0;
@@ -3368,15 +3369,14 @@ body[data-page="entrar"] .form-stack button:disabled {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-content: start;
+    align-items: start;
     gap: var(--rail-gap);
-    flex: 2 1 auto;
     min-width: 0;
   }
 
   .standards-row__ours,
   .standards-row__class {
     display: flex;
-    flex: 1 1 auto;
     min-width: 0;
   }
 
@@ -3639,6 +3639,15 @@ body[data-page="entrar"] .form-stack button:disabled {
     border-color: var(--color-text);
   }
 
+  body[data-page="comparaciondeprogramas"] .eoschool-curriculum {
+    padding-top: 0;
+  }
+
+  body[data-page="comparaciondeprogramas"] .standards-tree,
+  body[data-page="comparaciondeprogramas"] .standards-body {
+    padding-top: var(--rail-gap);
+  }
+
   body[data-page="comparaciondeprogramas"] .compare-rail {
     position: sticky;
     top: 0;
@@ -3787,7 +3796,7 @@ body[data-page="entrar"] .form-stack button:disabled {
     }
 
     .standards-row__board {
-      flex-direction: column;
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 
