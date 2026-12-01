@@ -3347,7 +3347,7 @@ body[data-page="entrar"] .form-stack button:disabled {
 
   .standards-row__cards {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     align-items: start;
     gap: var(--rail-gap);
     min-width: 0;
@@ -3385,6 +3385,11 @@ body[data-page="entrar"] .form-stack button:disabled {
     border-color: var(--color-border);
     box-shadow: none;
     transform: none;
+  }
+
+  .standards-card--empty.product-dash__card,
+  .standards-card--empty.product-dash__card:hover {
+    background: transparent;
   }
 
   .standards-card--best.product-dash__card,
