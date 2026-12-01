@@ -3221,12 +3221,12 @@ body[data-page="entrar"] .form-stack button:disabled {
     display: flex;
     flex-direction: column;
     gap: var(--rail-gap);
-    width: 16rem;
-    flex: 0 0 16rem;
+    width: 15rem;
+    flex: 0 0 15rem;
     height: 100vh;
     max-height: 100vh;
     overflow-y: auto;
-    padding-right: var(--rail-gap);
+    padding-right: 1rem;
   }
 
   .standards-tree__branch {
@@ -3479,6 +3479,10 @@ body[data-page="entrar"] .form-stack button:disabled {
   .standards-sources span {
     color: var(--color-muted);
     font-size: 0.85rem;
+  }
+
+  body[data-page="comparaciondeprogramas"] .standards-dots {
+    display: none;
   }
 
   .standards-dots {
@@ -3927,13 +3931,93 @@ body[data-page="progreso"] .eoschool-progress__profile {
 }
 
 
-/* page trabajosemestral */
-body[data-page="trabajosemestral"] [data-proyecto-semestral] .product-dash__card {
-    display: flex;
-    flex-direction: column;
-    gap: var(--rail-gap);
-    min-width: 0;
-  }
+/* page portafolio and trabajo semestral */
+body[data-page="portafolio"],
+body[data-page="trabajosemestral"] {
+  display: flex;
+  flex-direction: column;
+}
+
+body[data-page="portafolio"] main,
+body[data-page="trabajosemestral"] main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0;
+}
+
+.sheet-view {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.sheet-view [data-banner],
+.sheet-view [data-gate] {
+  margin: var(--space-padding) var(--main-inline);
+}
+
+.sheet-view [data-pdf-frame] {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  border: 0;
+  background: var(--color-bg);
+}
+
+.sheet-pick {
+  position: fixed;
+  z-index: var(--z-modal);
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--color-bg) 72%, transparent);
+}
+
+.sheet-pick__dialog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rail-gap);
+  width: var(--modal-width);
+  max-height: calc(100% - 2rem);
+  overflow: auto;
+  padding: var(--space-padding);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--border-radius);
+  background: var(--color-surface);
+}
+
+.sheet-pick__title {
+  margin: 0;
+  font-size: var(--font-size-md);
+}
+
+.sheet-pick__options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rail-gap);
+}
+
+.sheet-pick__options button {
+  height: var(--control-height);
+  padding: var(--control-padding-block) var(--control-padding-inline);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--border-radius);
+  background: var(--color-button-bg);
+  color: var(--color-button-fg);
+  font-size: var(--font-size-md);
+  text-align: left;
+  cursor: pointer;
+}
+
+.sheet-pick__options button[aria-pressed="true"] {
+  background: var(--color-bg);
+  color: var(--color-text);
+  border-color: var(--color-accent);
+}
 
 
 /* page salidas */

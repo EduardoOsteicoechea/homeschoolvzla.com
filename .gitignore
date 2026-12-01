@@ -4,6 +4,9 @@
 
 # Curso local del niño. Se abre como ventana propia. No va al sitio ni al deploy.
 ai_signature/
+
+# Documentos locales de Olive Trees. No van al repo.
+data/olive_tree_requirements/
 __pycache__/
 backend/api
 backend/api.exe

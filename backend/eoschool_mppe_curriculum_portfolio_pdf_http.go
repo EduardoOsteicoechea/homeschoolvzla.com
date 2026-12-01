@@ -5,19 +5,55 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"image"
-	_ "image/jpeg"
-	_ "image/png"
+	"image/jpeg"
 	"io"
 	"net/http"
+	"sort"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/EduardoOsteicoechea/homeschoolvzla.com/backend/pkg/pdf"
 	"github.com/gen2brain/webp"
-	"image/jpeg"
+	_ "image/png"
 )
 
+const (
+	evidenceKindPortfolio    = "portfolio"
+	evidenceKindSemesterWork = "semester-work"
+	semesterWorkMaxImages    = 29
+	semesterWorkPerSection   = 5
+)
+
+var evidenceSectionOrder = []string{"bib", "ide", "len", "mat", "cie", "eng", "ia"}
+
+var evidenceSectionLabels = map[string]string{
+	"bib": "Biblia",
+	"ide": "Identidad",
+	"len": "Lenguaje",
+	"mat": "Matemáticas",
+	"cie": "Ciencias",
+	"eng": "Inglés",
+	"ia":  "Informática",
+}
+
+var semesterWorkSections = map[string]bool{
+	"bib": true,
+	"len": true,
+	"mat": true,
+	"cie": true,
+	"ide": true,
+}
+
 func (a *App) postEoschoolMPPECurriculumPortfolioPreviewHandler(w http.ResponseWriter, r *http.Request) {
+	a.postEvidencePDF(w, r, evidenceKindPortfolio)
+}
+
+func (a *App) postEoschoolSemesterWorkPreviewHandler(w http.ResponseWriter, r *http.Request) {
+	a.postEvidencePDF(w, r, evidenceKindSemesterWork)
+}
+
+func (a *App) postEvidencePDF(w http.ResponseWriter, r *http.Request, kind string) {
 	if !a.validOrigin(r) || !a.validCSRF(r) {
 		a.writeSafeError(w, r, http.StatusForbidden, "forbidden")
 		return
@@ -29,8 +65,9 @@ func (a *App) postEoschoolMPPECurriculumPortfolioPreviewHandler(w http.ResponseW
 	}
 	var body struct {
 		StudentKey string `json:"studentKey"`
+		Semester   int    `json:"semester"`
 	}
-	if err := json.Unmarshal(raw, &body); err != nil {
+	if err := json.Unmarshal(raw, &body); err != nil || !validEoschoolSemester(body.Semester) {
 		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
 		return
 	}
@@ -48,119 +85,330 @@ func (a *App) postEoschoolMPPECurriculumPortfolioPreviewHandler(w http.ResponseW
 		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
 		return
 	}
-
-	done := map[string]bool{}
-	for _, k := range progress.SectionsDone {
-		done[k] = true
-	}
-
-	proofs, err := a.curriculumMaterials.ListByStudentRole(r.Context(), ownerID, studentKey, eoschoolCurriculumMaterialRoleProof)
+	blocks := a.evidenceBlocks(ownerID, progress, body.Semester, kind, user.Email)
+	pdfBytes, err := pdf.BuildMPPEEvidencePDF(blocks)
 	if err != nil {
 		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
 		return
 	}
-	proofJPEGs := map[string][]byte{}
-	for _, m := range proofs {
-		if m.Kind != eoschoolCurriculumMaterialKindImage || m.StorageName == "" {
-			continue
-		}
-		f, _, err := a.curriculumMaterialsFS.open(ownerID, m.StudentKey, m.DayID, m.SectionID, m.StorageName)
-		if err != nil {
-			continue
-		}
-		data, err := io.ReadAll(f)
-		_ = f.Close()
-		if err != nil || len(data) == 0 {
-			continue
-		}
-		jpegBytes, err := eoschoolMaterialBytesToJPEG(data, m.ContentType)
-		if err != nil || len(jpegBytes) == 0 {
-			continue
-		}
-		key := m.DayID + ":" + m.SectionID
-		if _, exists := proofJPEGs[key]; !exists {
-			proofJPEGs[key] = jpegBytes
-		}
+	audit := "mppe_curriculum_portfolio_preview"
+	if kind == evidenceKindSemesterWork {
+		audit = "mppe_curriculum_semester_work_preview"
 	}
-
-	sectionIDs := []string{"bib", "ide", "len", "mat", "cie"}
-	sectionLabels := map[string]string{
-		"bib": "Biblia", "ide": "Identidad", "len": "Lenguaje", "mat": "Matematicas", "cie": "Ciencias",
-	}
-
-	totalSections := 0
-	doneSections := 0
-	days := make([]pdf.MPPEPortfolioDay, 0, mppeCurriculumProgramDayCount)
-	for day := 1; day <= mppeCurriculumProgramDayCount; day++ {
-		sheetRaw, err := loadMPPEDaySheetBytes(day)
-		if err != nil {
-			break
-		}
-		sheet, err := parseMPPECurriculumDaySheet(sheetRaw)
-		if err != nil {
-			continue
-		}
-		dayID := "d" + strconv.Itoa(day)
-		learnByID := map[string]string{}
-		for _, s := range sheet.Sections {
-			learnByID[s.ID] = s.Learning
-		}
-		secs := make([]pdf.MPPEPortfolioSection, 0, 5)
-		doneCount := 0
-		for _, sid := range sectionIDs {
-			totalSections++
-			isDone := done[dayID+":"+sid]
-			if isDone {
-				doneCount++
-				doneSections++
-			}
-			secs = append(secs, pdf.MPPEPortfolioSection{
-				ID:       sid,
-				Label:    sectionLabels[sid],
-				Learning: learnByID[sid],
-				Done:     isDone,
-			})
-		}
-		status := "red"
-		if doneCount == 5 {
-			status = "green"
-		} else if doneCount > 0 {
-			status = "yellow"
-		}
-		days = append(days, pdf.MPPEPortfolioDay{
-			PlanDay:   sheet.PlanDay,
-			Week:      sheet.Week,
-			Title:     sheet.Title,
-			DayStatus: status,
-			Sections:  secs,
-		})
-	}
-
-	percent := 0.0
-	if totalSections > 0 {
-		percent = 100 * float64(doneSections) / float64(totalSections)
-	}
-	student := progress.studentView()
-	portfolio := pdf.MPPEPortfolioDoc{
-		StudentName: student.DisplayName,
-		Age:         student.Age,
-		Grade:       student.Grade,
-		PercentDone: percent,
-		Days:        days,
-		ProofJPEGs:  proofJPEGs,
-	}
-	pdfBytes, err := pdf.BuildMPPECurriculumPortfolioPDF(portfolio)
-	if err != nil {
-		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
-		return
-	}
-	a.auditEvent(r, "mppe_curriculum_portfolio_preview", "ok", user.ID)
+	a.auditEvent(r, audit, "ok", user.ID)
 	writeJSON(w, http.StatusOK, map[string]any{
 		"pdf_base64":     base64.StdEncoding.EncodeToString(pdfBytes),
 		"page_width_mm":  pdf.EoschoolPageWidthMm,
 		"page_height_mm": pdf.EoschoolPageHeightMm,
 		"studentKey":     studentKey,
+		"semester":       body.Semester,
 	})
+}
+
+type evidencePhoto struct {
+	day     int
+	section string
+	name    string
+	dayID   string
+	folder  string
+	caption string
+}
+
+func (a *App) evidenceBlocks(ownerID string, progress EoschoolCurriculumProgressDoc, semester int, kind, email string) []pdf.MPPEEvidenceBlock {
+	student := progress.studentView()
+	limit := 0
+	if kind == evidenceKindSemesterWork {
+		limit = semesterWorkPerSection
+	}
+	photos := a.collectActivityPhotos(progress, semester, kind, limit)
+	if kind == evidenceKindSemesterWork && len(photos) > semesterWorkMaxImages {
+		photos = photos[:semesterWorkMaxImages]
+	}
+	images := make([]pdf.MPPEEvidenceImage, 0, len(photos))
+	for _, photo := range photos {
+		jpegBytes := a.readMaterialJPEG(ownerID, progress.StudentKey, photo.dayID, photo.folder, photo.name)
+		if len(jpegBytes) == 0 {
+			continue
+		}
+		images = append(images, pdf.MPPEEvidenceImage{Caption: photo.caption, JPEG: jpegBytes})
+	}
+	if kind == evidenceKindSemesterWork {
+		return []pdf.MPPEEvidenceBlock{{
+			Title:  "Trabajo semestral",
+			Lines:  semesterWorkCover(student, progress.StudentKey, email, semester, len(images)),
+			Images: images,
+		}}
+	}
+	blocks := []pdf.MPPEEvidenceBlock{{
+		Title:  "Portafolio del estudiante",
+		Lines:  portfolioCover(student, semester, len(images), outingsInSemester(progress, semester)),
+		Images: images,
+	}}
+	outingLines, outingImages := a.outingBlock(ownerID, progress, semester)
+	if len(outingLines) > 0 || len(outingImages) > 0 {
+		blocks = append(blocks, pdf.MPPEEvidenceBlock{
+			Title:  "Salidas",
+			Lines:  outingLines,
+			Images: outingImages,
+		})
+	}
+	return blocks
+}
+
+func (a *App) collectActivityPhotos(doc EoschoolCurriculumProgressDoc, semester int, kind string, perSection int) []evidencePhoto {
+	from, to := semesterDayRange(semester)
+	keys := map[string]struct{}{}
+	for key := range doc.ActivityPhotoList {
+		keys[key] = struct{}{}
+	}
+	for key := range doc.ActivityPhotos {
+		keys[key] = struct{}{}
+	}
+	learnings := map[int]map[string]string{}
+	var photos []evidencePhoto
+	for key := range keys {
+		dayID, section, ok := strings.Cut(key, ":")
+		if !ok || !eoschoolCurriculumSectionIDs[section] {
+			continue
+		}
+		if kind == evidenceKindSemesterWork && !semesterWorkSections[section] {
+			continue
+		}
+		day := planDayOf(dayID)
+		if day < from || day > to {
+			continue
+		}
+		for _, name := range eoschoolActivityPhotoNames(doc, key) {
+			photos = append(photos, evidencePhoto{
+				day: day, section: section, name: name, dayID: dayID, folder: section,
+				caption: activityCaption(day, section, learningLine(learnings, day, section)),
+			})
+		}
+	}
+	sort.SliceStable(photos, func(i, j int) bool {
+		if photos[i].day != photos[j].day {
+			return photos[i].day < photos[j].day
+		}
+		if evidenceSectionRank(photos[i].section) != evidenceSectionRank(photos[j].section) {
+			return evidenceSectionRank(photos[i].section) < evidenceSectionRank(photos[j].section)
+		}
+		return photos[i].name < photos[j].name
+	})
+	if perSection <= 0 {
+		return photos
+	}
+	counts := map[string]int{}
+	kept := make([]evidencePhoto, 0, len(photos))
+	for _, photo := range photos {
+		if counts[photo.section] >= perSection {
+			continue
+		}
+		counts[photo.section]++
+		kept = append(kept, photo)
+	}
+	return kept
+}
+
+func (a *App) outingBlock(ownerID string, doc EoschoolCurriculumProgressDoc, semester int) ([]string, []pdf.MPPEEvidenceImage) {
+	var lines []string
+	var images []pdf.MPPEEvidenceImage
+	for _, row := range doc.Outings {
+		if row.Semester != semester {
+			continue
+		}
+		lines = append(lines,
+			outingDate(row.Date)+" · "+strings.TrimSpace(row.Place)+" · "+strings.TrimSpace(row.Subject),
+			strings.TrimSpace(row.Objective),
+			strings.TrimSpace(row.Notes),
+			"",
+		)
+		for _, shot := range []struct {
+			kind  string
+			names []string
+		}{
+			{"Dibujo", row.Drawings},
+			{"Foto", row.Photos},
+		} {
+			for _, name := range shot.names {
+				if !validEoschoolActivityPhotoName(name) {
+					continue
+				}
+				jpegBytes := a.readMaterialJPEG(ownerID, doc.StudentKey, "outings", row.ID, name)
+				if len(jpegBytes) == 0 {
+					continue
+				}
+				images = append(images, pdf.MPPEEvidenceImage{
+					Caption: "Salida · " + outingDate(row.Date) + " · " + strings.TrimSpace(row.Place) + " · " + shot.kind + " · " + strings.TrimSpace(row.Objective),
+					JPEG:    jpegBytes,
+				})
+			}
+		}
+	}
+	return lines, images
+}
+
+func (a *App) readMaterialJPEG(ownerID, studentKey, dayID, sectionID, name string) []byte {
+	f, _, err := a.curriculumMaterialsFS.open(ownerID, studentKey, dayID, sectionID, name)
+	if err != nil {
+		return nil
+	}
+	defer f.Close()
+	data, err := io.ReadAll(io.LimitReader(f, eoschoolCurriculumStudentMaxPhoto+1))
+	if err != nil || len(data) == 0 || int64(len(data)) > eoschoolCurriculumStudentMaxPhoto {
+		return nil
+	}
+	jpegBytes, err := eoschoolMaterialBytesToJPEG(data, "image/webp")
+	if err != nil {
+		return nil
+	}
+	return jpegBytes
+}
+
+func portfolioCover(student EoschoolCurriculumStudent, semester, photos int, outings []EoschoolOuting) []string {
+	lines := []string{
+		student.DisplayName,
+		studentMeta(student),
+		semesterName(semester),
+		countLine(photos, "foto de clase", "fotos de clase"),
+		countLine(len(outings), "salida", "salidas"),
+	}
+	if photos == 0 {
+		lines = append(lines, "Todavía no hay fotos cargadas para este semestre.")
+	}
+	return compactLines(lines)
+}
+
+func semesterWorkCover(student EoschoolCurriculumStudent, studentKey, email string, semester, photos int) []string {
+	lines := []string{
+		student.DisplayName,
+		semesterName(semester) + " · " + strings.TrimSpace(student.Grade),
+		"Id: " + studentKey,
+	}
+	if email = strings.TrimSpace(email); email != "" {
+		lines = append(lines, "Correo: "+email)
+	}
+	lines = append(lines,
+		"Fecha: "+time.Now().Format("02/01/2006"),
+		countLine(photos, "foto", "fotos"),
+	)
+	if photos == 0 {
+		lines = append(lines, "Todavía no hay fotos cargadas para este semestre.")
+	}
+	return compactLines(lines)
+}
+
+func studentMeta(student EoschoolCurriculumStudent) string {
+	grade := strings.TrimSpace(student.Grade)
+	if student.Age > 0 && grade != "" {
+		return strconv.Itoa(student.Age) + " años · " + grade
+	}
+	if student.Age > 0 {
+		return strconv.Itoa(student.Age) + " años"
+	}
+	return grade
+}
+
+func semesterName(semester int) string {
+	if semester == 2 {
+		return "2.º semestre"
+	}
+	return "1.er semestre"
+}
+
+func countLine(n int, one, many string) string {
+	if n == 1 {
+		return "1 " + one
+	}
+	return strconv.Itoa(n) + " " + many
+}
+
+func compactLines(lines []string) []string {
+	out := make([]string, 0, len(lines))
+	for _, line := range lines {
+		line = strings.TrimSpace(line)
+		if line != "" {
+			out = append(out, line)
+		}
+	}
+	return out
+}
+
+func outingsInSemester(doc EoschoolCurriculumProgressDoc, semester int) []EoschoolOuting {
+	out := make([]EoschoolOuting, 0)
+	for _, row := range doc.Outings {
+		if row.Semester == semester {
+			out = append(out, row)
+		}
+	}
+	return out
+}
+
+func semesterDayRange(semester int) (int, int) {
+	if semester == 2 {
+		return 101, mppeCurriculumProgramDayCount
+	}
+	return 1, 100
+}
+
+func planDayOf(dayID string) int {
+	if len(dayID) < 2 || dayID[0] != 'd' {
+		return 0
+	}
+	n, err := strconv.Atoi(dayID[1:])
+	if err != nil || n < 1 || n > mppeCurriculumProgramDayCount {
+		return 0
+	}
+	return n
+}
+
+func evidenceSectionRank(id string) int {
+	for i, section := range evidenceSectionOrder {
+		if section == id {
+			return i
+		}
+	}
+	return len(evidenceSectionOrder)
+}
+
+func activityCaption(day int, section, learning string) string {
+	label := evidenceSectionLabels[section]
+	if label == "" {
+		label = section
+	}
+	caption := "Día " + strconv.Itoa(day) + " · " + label
+	if learning = strings.TrimSpace(learning); learning != "" {
+		caption += " · " + learning
+	}
+	return caption
+}
+
+func learningLine(cache map[int]map[string]string, day int, section string) string {
+	loaded, ok := cache[day]
+	if !ok {
+		loaded = dayLearnings(day)
+		cache[day] = loaded
+	}
+	return loaded[section]
+}
+
+func dayLearnings(day int) map[string]string {
+	out := map[string]string{}
+	raw, err := loadMPPEDaySheetBytes(day)
+	if err != nil {
+		return out
+	}
+	sheet, err := parseMPPECurriculumDaySheet(raw)
+	if err != nil {
+		return out
+	}
+	for _, section := range sheet.Sections {
+		text := strings.TrimSpace(section.Learning)
+		if text == "" {
+			text = strings.TrimSpace(section.Objective)
+		}
+		out[section.ID] = strings.Join(strings.Fields(text), " ")
+	}
+	return out
 }
 
 func eoschoolMaterialBytesToJPEG(data []byte, contentType string) ([]byte, error) {
@@ -183,4 +431,11 @@ func eoschoolMaterialBytesToJPEG(data []byte, contentType string) ([]byte, error
 		return nil, err
 	}
 	return buf.Bytes(), nil
+}
+
+func outingDate(raw string) string {
+	if len(raw) == 10 && raw[4] == '-' && raw[7] == '-' {
+		return raw[8:10] + "/" + raw[5:7] + "/" + raw[0:4]
+	}
+	return strings.TrimSpace(raw)
 }

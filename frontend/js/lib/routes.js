@@ -3,6 +3,7 @@ const APP = "/app";
 const STUDENT_ROUTES = [
   { prefix: ["progreso"], tail: [] },
   { prefix: ["salidas"], tail: [] },
+  { prefix: ["portafolio"], tail: ["1"] },
   { prefix: ["trabajosemestral"], tail: ["1"] },
   { prefix: ["clases"], tail: [] },
   { prefix: ["actividades", "editor"], tail: [] },

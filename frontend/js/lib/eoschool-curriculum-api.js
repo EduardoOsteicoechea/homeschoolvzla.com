@@ -4,6 +4,7 @@ const PROGRESS_PATH = "/eoschool/curriculum/progress";
 const SECTIONS_PATH = "/eoschool/curriculum/progress/sections";
 const STUDENTS_PATH = "/eoschool/curriculum/students";
 const PORTFOLIO_PATH = "/eoschool/curriculum/portfolio-preview";
+const SEMESTER_WORK_PATH = "/eoschool/curriculum/semester-work-preview";
 const PROGRAM_PATH = "/eoschool/curriculum/program-preview";
 async function fetchCurriculumProgress(studentKey = DEFAULT_CURRICULUM_STUDENT_KEY) {
   const q = new URLSearchParams({ studentKey });
@@ -254,22 +255,25 @@ function base64ToBytes(b64) {
   for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
   return bytes;
 }
-async function fetchCurriculumPortfolioPreview(studentKey) {
-  const { status, data, requestId } = await apiRequest(
-    PORTFOLIO_PATH,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ studentKey })
-    }
-  );
+async function fetchSheetPdf(path, studentKey, semester, fallback) {
+  const { status, data, requestId } = await apiRequest(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ studentKey, semester })
+  });
   if (status < 200 || status >= 300) {
-    return { ok: false, error: data.message || "No se pudo generar el portafolio.", requestId };
+    return { ok: false, error: data.message || fallback, requestId };
   }
   if (!data.pdf_base64) {
     return { ok: false, error: "Respuesta sin PDF.", requestId };
   }
   return { ok: true, pdfBytes: base64ToBytes(data.pdf_base64), requestId };
+}
+async function fetchCurriculumPortfolioPreview(studentKey, semester) {
+  return fetchSheetPdf(PORTFOLIO_PATH, studentKey, semester, "No se pudo generar el portafolio.");
+}
+async function fetchCurriculumSemesterWorkPreview(studentKey, semester) {
+  return fetchSheetPdf(SEMESTER_WORK_PATH, studentKey, semester, "No se pudo generar el trabajo semestral.");
 }
 async function fetchCurriculumProgramPreview() {
   const { getCsrf } = await import("./api.js");
@@ -315,6 +319,7 @@ export {
   deleteCurriculumStudent,
   deleteOutingImage,
   fetchCurriculumPortfolioPreview,
+  fetchCurriculumSemesterWorkPreview,
   fetchCurriculumProgramPreview,
   fetchCurriculumProgress,
   fetchCurriculumStudents,

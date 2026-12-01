@@ -144,7 +144,7 @@ function renderCard(s) {
   const portfolio = iconAction("a", {
     icon: "folder_special",
     label: "Portafolio",
-    href: `/app/portafolio?studentKey=${encodeURIComponent(s.studentKey)}`
+    href: `/app/portafolio/${encodeURIComponent(s.studentKey)}/1`
   });
   const edit = iconAction("button", { icon: "edit", label: "Editar" });
   const del = iconAction("button", { icon: "delete", label: "Eliminar", danger: true });
