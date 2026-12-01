@@ -288,6 +288,7 @@ let pendingMoves = [];
 let inkRect = null;
 let saveQueued = false;
 let saveJob = null;
+let savingLocal = false;
 let rail;
 let inkRail;
 let modal;
@@ -1400,11 +1401,28 @@ function paintInkRail() {
   );
 }
 
+async function saveLocalNow() {
+  if (savingLocal) return;
+  savingLocal = true;
+  paintRail();
+  try {
+    commitDraft();
+    await flushSave();
+    await flushOutbox();
+  } finally {
+    savingLocal = false;
+    paintTime();
+    paintRail();
+  }
+}
+
 function paintRail() {
   paintInkRail();
   if (!rail) return;
   const off = locked();
+  const unsaved = Boolean(planDay && section && sectionDirty(planDay, section));
   const nodes = [
+    railButton("Guardar", () => { void saveLocalNow(); }, { icon: "save", pressed: unsaved, disabled: savingLocal }),
     railButton("Clases", () => openLastPlace(), { icon: "calendar_view_week", pressed: modal ? !modal.hidden : false }),
     railButton("Comparar", () => { void openCompare(); }, { icon: "compare", pressed: compareModal ? !compareModal.hidden : false }),
     railButton("Intentos", () => { void openAttempts(); }, { icon: "history" }),
