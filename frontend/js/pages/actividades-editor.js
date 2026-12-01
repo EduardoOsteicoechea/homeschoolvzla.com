@@ -16,7 +16,7 @@ import {
   pathFromPoints,
 } from "/js/lib/eoschool-homework-sheet.js";
 import { getCurriculumTreat, rememberTreats, rememberedTreats, treatText } from "/js/lib/eoschool-curriculum-treats.js";
-import { fitLabel, grade3Crosswalk, matchLearning, placesOf } from "/js/lib/eoschool-grade3-compare.js";
+import { loadComparisonClass } from "/js/lib/eoschool-grade3-compare.js?v=3";
 import {
   absorbLegacyInk,
   ackOutbox,
@@ -2566,16 +2566,16 @@ function compareCard(place) {
     class: `product-dash__card standards-card${place.best ? " standards-card--best" : ""}`,
   });
   card.append(el("p", { class: "standards-card__place" }, place.title));
-  if (place.cell?.code) {
+  if (place.code) {
     card.append(el("a", {
       class: "standards-card__code",
-      href: place.cell.href,
+      href: place.href || "#",
       rel: "noopener noreferrer",
-    }, place.cell.code));
+    }, place.code));
   }
   card.append(el("p", { class: "standards-card__text" }, place.text));
-  if (place.cell?.fit) {
-    card.append(el("span", { class: `standards-fit standards-fit--${place.cell.fit}` }, fitLabel(place.cell.fit)));
+  if (place.fitLabel) {
+    card.append(el("span", { class: `standards-fit standards-fit--${place.fit || ""}` }, place.fitLabel));
   }
   card.append(compareStars(place.stars, place.best));
   return card;
@@ -2601,26 +2601,21 @@ async function openCompare() {
     return;
   }
   try {
-    const [sheetRes, index] = await Promise.all([
-      fetch(`/eoschool/requirements/curriculum/day-sheets/d${day}.mppe-day.json`),
-      grade3Crosswalk(),
-    ]);
+    const row = await loadComparisonClass(day, id);
     if (ticket !== compareTicket) return;
-    if (!sheetRes.ok) throw new Error("sin hoja");
-    const sheet = await sheetRes.json();
-    if (ticket !== compareTicket) return;
-    const block = (sheet.sections || []).find((item) => item.id === id);
-    const temaText = String(block?.topicShort || block?.objective || "").trim();
-    const learning = String(block?.learning || "");
-    const row = matchLearning(index, learning);
-    if (tema) tema.replaceChildren(el("p", { class: "eoschool-curriculum-modal__copy" }, temaText || "Sin tema para esta clase."));
-    if (!learn) return;
     if (!row) {
-      learn.replaceChildren(el("p", { class: "eoschool-curriculum-modal__copy" }, learning || "Sin comparación para esta clase."));
+      if (tema) tema.replaceChildren(el("p", { class: "eoschool-curriculum-modal__copy" }, "Sin comparación para esta clase."));
+      return;
+    }
+    if (tema) tema.replaceChildren(el("p", { class: "eoschool-curriculum-modal__copy" }, row.tema || "Sin tema para esta clase."));
+    if (!learn) return;
+    const places = Array.isArray(row.places) ? row.places : [];
+    if (!places.length) {
+      learn.replaceChildren(el("p", { class: "eoschool-curriculum-modal__copy" }, row.learning || "Sin comparación para esta clase."));
       return;
     }
     const cards = el("div", { class: "standards-row__cards" });
-    for (const place of placesOf(row)) cards.append(compareCard(place));
+    for (const place of places) cards.append(compareCard(place));
     learn.replaceChildren(cards);
   } catch {
     if (ticket !== compareTicket || !tema) return;
