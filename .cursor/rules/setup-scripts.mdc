@@ -20,10 +20,11 @@ Desde `backend/`:
 
 ```text
 go run ./cmd/s3media check
-go run ./cmd/s3media folders -user USUARIO -student ESTUDIANTE
-go run ./cmd/s3media put -kind user -user USUARIO -file FOTO
-go run ./cmd/s3media put -kind profile -user USUARIO -student ESTUDIANTE -file FOTO
-go run ./cmd/s3media put -kind class -user USUARIO -student ESTUDIANTE -day 42 -section mat -file FOTO
+go run ./cmd/s3media folders
+go run ./cmd/s3media put -kind user -user USERID -file FOTO
+go run ./cmd/s3media put -kind profile -user USERID -student ESTUDIANTE -file FOTO
+go run ./cmd/s3media put -kind class -user USERID -student ESTUDIANTE -day 42 -section mat -grade "3er grado" -attempt 1 -page 1 -file FOTO
+go run ./cmd/s3media prune -user USUARIO -student ESTUDIANTE
 ```
 
-Claves del bucket: `users/profile/<usuario>.webp` para la cuenta, `users/profile/<usuario>/<estudiante>.webp` para el alumno, y `app/<usuario>/<estudiante>/<semana>/<día>/<clase>/` para las fotos de clase desde el día 42.
+`USERID` es el id de la cuenta, 24 o 32 hex. Todas las fotos nuevas van en `app/`. El nombre es la clave: `app/<userId>_perfil.webp` para la cuenta, `app/<userId>_<alumno>_perfil.webp` para el perfil del alumno, y `app/<userId>_<alumno>_<año>_s1_<grado>_<semana>_<día>_<materia>_<intento>_<página>.webp` para la clase desde el día 42. `s1` cubre los días 1–100 y `s2` los días 101–200. `prune` borra solo el árbol viejo `app/<usuario>/<alumno>/`.

@@ -3,8 +3,6 @@ package main
 import (
 	"bytes"
 	"context"
-	"crypto/rand"
-	"encoding/hex"
 	"flag"
 	"fmt"
 	"image"
@@ -31,7 +29,13 @@ import (
 
 const s3MediaFromPlanDay = 42
 
-var s3ObjectKeyRe = regexp.MustCompile(`^(users/profile/[a-z0-9-]{1,64}(?:/[a-z0-9-]{1,64})?\.webp|app/[a-z0-9-]{1,64}/[a-z0-9-]{1,64}/[1-9][0-9]*/[1-9][0-9]*/[a-z]{2,8}/p[0-9a-f]{16}\.webp)$`)
+var s3ObjectKeyRe = regexp.MustCompile(`^(?:` +
+	`users/profile/[a-z0-9-]{1,64}(?:/[a-z0-9-]{1,64})?\.webp|` +
+	`app/[a-z0-9-]{1,64}/[a-z0-9-]{1,64}/[1-9][0-9]*/[1-9][0-9]*/[a-z]{2,8}/p[0-9a-f]{16}\.webp|` +
+	`app/[0-9a-f]{24}(?:[0-9a-f]{8})?_perfil\.webp|` +
+	`app/[0-9a-f]{24}(?:[0-9a-f]{8})?_[a-z0-9]{1,64}_perfil\.webp|` +
+	`app/[0-9a-f]{24}(?:[0-9a-f]{8})?_[a-z0-9]{1,64}_[12][0-9]{3}_s[12]_[a-z0-9]{1,24}_[1-9][0-9]*_[1-9][0-9]*_[a-z]{2,8}_[1-9][0-9]*_[1-9][0-9]*\.webp` +
+	`)$`)
 
 var classSections = map[string]bool{
 	"bib": true, "ide": true, "len": true, "mat": true, "cie": true, "eng": true, "ia": true,
@@ -54,6 +58,8 @@ func main() {
 		err = cmdPut(os.Args[2:])
 	case "folders":
 		err = cmdFolders(os.Args[2:])
+	case "prune":
+		err = cmdPrune(os.Args[2:])
 	default:
 		usage()
 		os.Exit(2)
@@ -68,13 +74,15 @@ func usage() {
 	fmt.Fprint(os.Stderr, `Uso (desde backend/):
 
   go run ./cmd/s3media check
-  go run ./cmd/s3media folders -user USUARIO -student ESTUDIANTE
-  go run ./cmd/s3media put -kind user -user USUARIO -file FOTO
-  go run ./cmd/s3media put -kind profile -user USUARIO -student ESTUDIANTE -file FOTO
-  go run ./cmd/s3media put -kind class -user USUARIO -student ESTUDIANTE -day 42 -section mat -file FOTO
+  go run ./cmd/s3media folders
+  go run ./cmd/s3media put -kind user -user USERID -file FOTO
+  go run ./cmd/s3media put -kind profile -user USERID -student ESTUDIANTE -file FOTO
+  go run ./cmd/s3media put -kind class -user USERID -student ESTUDIANTE -day 42 -section mat -grade "3er grado" -attempt 1 -page 1 -file FOTO
+  go run ./cmd/s3media prune -user USUARIO -student ESTUDIANTE
 
 check sube una imagen de prueba, la baja y la borra.
-put deja la foto en el bucket con la misma clave que usa la API.
+put deja la foto en app/ con el mismo nombre que usa la API.
+USERID es el id de la cuenta, 24 o 32 hex. prune borra solo el árbol viejo app/<usuario>/<alumno>/.
 Lee AWS_REGION, AWS_S3_BUCKET, AWS_ACCESS_KEY_ID y AWS_SECRET_ACCESS_KEY
 desde el entorno o desde .env en la raíz del repo. No imprime las claves.
 `)
@@ -90,11 +98,7 @@ func cmdCheck(args []string) error {
 	if err != nil {
 		return err
 	}
-	name, err := photoName()
-	if err != nil {
-		return err
-	}
-	key := "app/s3-check/probe/9/42/mat/" + name
+	key := "app/00000000000000000000000000000000_s3check_2026_s1_grado_9_42_mat_1_1.webp"
 	if !s3ObjectKeyRe.MatchString(key) {
 		return fmt.Errorf("clave de prueba inválida")
 	}
@@ -128,16 +132,20 @@ func cmdCheck(args []string) error {
 func cmdPut(args []string) error {
 	fs := flag.NewFlagSet("put", flag.ContinueOnError)
 	fs.SetOutput(io.Discard)
-	kind := fs.String("kind", "", "profile o class")
-	user := fs.String("user", "", "username")
+	kind := fs.String("kind", "", "user, profile o class")
+	user := fs.String("user", "", "id de la cuenta, 24 o 32 hex")
 	student := fs.String("student", "", "student key")
 	day := fs.Int("day", 0, "día del plan, desde 42")
 	section := fs.String("section", "", "bib, ide, len, mat, cie, eng o ia")
+	grade := fs.String("grade", "3er grado", "grado del alumno")
+	attempt := fs.Int("attempt", 1, "intento")
+	page := fs.Int("page", 1, "número de foto")
+	year := fs.Int("year", time.Now().UTC().Year(), "año de la foto")
 	file := fs.String("file", "", "jpeg, png o webp")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
-	key, err := objectKey(*kind, *user, *student, *day, *section)
+	key, err := objectKey(*kind, *user, *student, *grade, *section, *year, *day, *attempt, *page)
 	if err != nil {
 		return err
 	}
@@ -175,39 +183,46 @@ func cmdPut(args []string) error {
 	return nil
 }
 
-func objectKey(kind, user, student string, day int, section string) (string, error) {
-	user = slug(user)
-	student = slug(student)
-	if user == "" || (kind != "user" && student == "") {
-		return "", fmt.Errorf("hacen falta -user y, salvo -kind user, -student")
+func objectKey(kind, userID, student, grade, section string, year, day, attempt, page int) (string, error) {
+	userID = userToken(userID)
+	student = fileToken(student)
+	if userID == "" || (kind != "user" && student == "") {
+		return "", fmt.Errorf("hacen falta -user (24 o 32 hex) y, salvo -kind user, -student")
 	}
 	switch kind {
 	case "user":
-		key := "users/profile/" + user + ".webp"
+		key := "app/" + userID + "_perfil.webp"
 		if !s3ObjectKeyRe.MatchString(key) {
 			return "", fmt.Errorf("clave de perfil inválida")
 		}
 		return key, nil
 	case "profile":
-		key := "users/profile/" + user + "/" + student + ".webp"
+		key := "app/" + userID + "_" + student + "_perfil.webp"
 		if !s3ObjectKeyRe.MatchString(key) {
 			return "", fmt.Errorf("clave de perfil inválida")
 		}
 		return key, nil
 	case "class":
 		section = slug(section)
+		level := fileToken(grade)
+		if level == "" {
+			level = "grado"
+		}
+		if len(level) > 24 {
+			level = level[:24]
+		}
 		if !classSections[section] {
 			return "", fmt.Errorf("sección inválida")
 		}
-		if day < s3MediaFromPlanDay || day > 200 {
-			return "", fmt.Errorf("el día tiene que ser de 42 a 200")
+		if day < s3MediaFromPlanDay || day > 200 || attempt < 1 || page < 1 || year < 1000 {
+			return "", fmt.Errorf("revisa -year, -day, -attempt y -page")
 		}
-		name, err := photoName()
-		if err != nil {
-			return "", err
+		period := "s1"
+		if day > 100 {
+			period = "s2"
 		}
 		week := (day-1)/5 + 1
-		key := fmt.Sprintf("app/%s/%s/%d/%d/%s/%s", user, student, week, day, section, name)
+		key := fmt.Sprintf("app/%s_%s_%d_%s_%s_%d_%d_%s_%d_%d.webp", userID, student, year, period, level, week, day, section, attempt, page)
 		if !s3ObjectKeyRe.MatchString(key) {
 			return "", fmt.Errorf("clave de clase inválida")
 		}
@@ -267,14 +282,6 @@ func deleteObject(ctx context.Context, client *s3.Client, bucket, key string) er
 	return err
 }
 
-func photoName() (string, error) {
-	buf := make([]byte, 8)
-	if _, err := rand.Read(buf); err != nil {
-		return "", err
-	}
-	return "p" + hex.EncodeToString(buf) + ".webp", nil
-}
-
 func probeWebP() ([]byte, error) {
 	img := image.NewRGBA(image.Rect(0, 0, 32, 32))
 	draw.Draw(img, img.Bounds(), &image.Uniform{color.RGBA{R: 32, G: 96, B: 64, A: 255}}, image.Point{}, draw.Src)
@@ -322,6 +329,23 @@ func downscale(src image.Image, maxEdge int) image.Image {
 
 func isWebP(raw []byte) bool {
 	return len(raw) > 12 && string(raw[0:4]) == "RIFF" && string(raw[8:12]) == "WEBP"
+}
+
+func userToken(raw string) string {
+	raw = strings.ToLower(strings.TrimSpace(raw))
+	if len(raw) != 24 && len(raw) != 32 {
+		return ""
+	}
+	for _, r := range raw {
+		if (r < '0' || r > '9') && (r < 'a' || r > 'f') {
+			return ""
+		}
+	}
+	return raw
+}
+
+func fileToken(raw string) string {
+	return strings.ReplaceAll(slug(raw), "-", "")
 }
 
 func slug(raw string) string {

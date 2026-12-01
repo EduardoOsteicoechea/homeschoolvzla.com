@@ -490,7 +490,7 @@ func (a *App) postEoschoolCurriculumActivityPhotoHandler(w http.ResponseWriter, 
 		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
 		return
 	}
-	objectKey, err := a.putClassPhoto(r.Context(), ownerID, studentKey, dayID, sectionID, name, prepared)
+	objectKey, err := a.putClassPhoto(r.Context(), ownerID, studentKey, dayID, sectionID, name, current, prepared)
 	if err != nil {
 		a.mustLogf(r, "eoschool.activity.photo.put_err", "err", "write_failed")
 		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")

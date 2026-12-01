@@ -24,7 +24,13 @@ const s3MediaFromPlanDay = 42
 var errS3Required = errors.New("s3 required")
 var errProfilePresent = errors.New("profile present")
 
-var s3ObjectKeyRe = regexp.MustCompile(`^(users/profile/[a-z0-9-]{1,64}(?:/[a-z0-9-]{1,64})?\.webp|app/[a-z0-9-]{1,64}/[a-z0-9-]{1,64}/[1-9][0-9]*/[1-9][0-9]*/[a-z]{2,8}/p[0-9a-f]{16}\.webp)$`)
+var s3ObjectKeyRe = regexp.MustCompile(`^(?:` +
+	`users/profile/[a-z0-9-]{1,64}(?:/[a-z0-9-]{1,64})?\.webp|` +
+	`app/[a-z0-9-]{1,64}/[a-z0-9-]{1,64}/[1-9][0-9]*/[1-9][0-9]*/[a-z]{2,8}/p[0-9a-f]{16}\.webp|` +
+	`app/[0-9a-f]{24}(?:[0-9a-f]{8})?_perfil\.webp|` +
+	`app/[0-9a-f]{24}(?:[0-9a-f]{8})?_[a-z0-9]{1,64}_perfil\.webp|` +
+	`app/[0-9a-f]{24}(?:[0-9a-f]{8})?_[a-z0-9]{1,64}_[12][0-9]{3}_s[12]_[a-z0-9]{1,24}_[1-9][0-9]*_[1-9][0-9]*_[a-z]{2,8}_[1-9][0-9]*_[1-9][0-9]*\.webp` +
+	`)$`)
 
 type s3Media struct {
 	client *s3.Client
@@ -79,57 +85,100 @@ func s3Slug(raw string) string {
 	return out
 }
 
-func s3Username(user *User) string {
-	if user == nil {
-		return "user"
+func s3UserToken(id string) string {
+	id = strings.ToLower(strings.TrimSpace(id))
+	if len(id) != 24 && len(id) != 32 {
+		return ""
 	}
-	if s := s3Slug(user.Username); s != "" {
-		return s
+	for _, r := range id {
+		if (r < '0' || r > '9') && (r < 'a' || r > 'f') {
+			return ""
+		}
 	}
-	if s := s3Slug(user.ID); s != "" {
-		return s
-	}
-	return "user"
+	return id
 }
 
-func userProfileObjectKey(username string) (string, error) {
-	user := s3Slug(username)
+func studentFileToken(studentKey string) string {
+	return strings.ReplaceAll(s3Slug(studentKey), "-", "")
+}
+
+func gradeFileToken(grade string) string {
+	token := strings.ReplaceAll(s3Slug(grade), "-", "")
+	if token == "" {
+		token = "grado"
+	}
+	if len(token) > 24 {
+		token = token[:24]
+	}
+	return token
+}
+
+func studyPeriod(planDay int) string {
+	if planDay > 100 {
+		return "s2"
+	}
+	return "s1"
+}
+
+func userProfileObjectKey(userID string) (string, error) {
+	user := s3UserToken(userID)
 	if user == "" {
 		return "", fmt.Errorf("invalid profile key")
 	}
-	key := "users/profile/" + user + ".webp"
+	key := "app/" + user + "_perfil.webp"
 	if !validS3ObjectKey(key) {
 		return "", fmt.Errorf("invalid profile key")
 	}
 	return key, nil
 }
 
-func profileObjectKey(username, studentKey string) (string, error) {
-	user := s3Slug(username)
-	student := s3Slug(studentKey)
+func profileObjectKey(userID, studentKey string) (string, error) {
+	user := s3UserToken(userID)
+	student := studentFileToken(studentKey)
 	if user == "" || student == "" {
 		return "", fmt.Errorf("invalid profile key")
 	}
-	key := "users/profile/" + user + "/" + student + ".webp"
+	key := "app/" + user + "_" + student + "_perfil.webp"
 	if !validS3ObjectKey(key) {
 		return "", fmt.Errorf("invalid profile key")
 	}
 	return key, nil
 }
 
-func classObjectKey(username, studentKey, section, name string, planDay int) (string, error) {
-	user := s3Slug(username)
-	student := s3Slug(studentKey)
+func classObjectKey(userID, studentKey, grade, section string, year, planDay, attempt, page int) (string, error) {
+	user := s3UserToken(userID)
+	student := studentFileToken(studentKey)
+	level := gradeFileToken(grade)
 	sec := s3Slug(section)
-	if user == "" || student == "" || !eoschoolCurriculumSectionIDs[sec] || !validEoschoolActivityPhotoName(name) || planDay < 1 {
+	if user == "" || student == "" || !eoschoolCurriculumSectionIDs[sec] || year < 1000 || planDay < 1 || planDay > 200 || attempt < 1 || page < 1 {
 		return "", fmt.Errorf("invalid class key")
 	}
 	week := (planDay-1)/5 + 1
-	key := fmt.Sprintf("app/%s/%s/%d/%d/%s/%s", user, student, week, planDay, sec, name)
+	key := fmt.Sprintf("app/%s_%s_%d_%s_%s_%d_%d_%s_%d_%d.webp", user, student, year, studyPeriod(planDay), level, week, planDay, sec, attempt, page)
 	if !validS3ObjectKey(key) {
 		return "", fmt.Errorf("invalid class key")
 	}
 	return key, nil
+}
+
+func nextClassPhotoPage(doc EoschoolCurriculumProgressDoc, userID, studentKey, grade, section string, year, planDay, attempt int) int {
+	for page := 1; page <= eoschoolActivityPhotoMax; page++ {
+		key, err := classObjectKey(userID, studentKey, grade, section, year, planDay, attempt, page)
+		if err != nil {
+			return page
+		}
+		used := false
+		for _, stored := range doc.ActivityPhotoObjects {
+			if stored == key {
+				used = true
+				break
+			}
+		}
+		if !used {
+			return page
+		}
+	}
+	return eoschoolActivityPhotoMax + 1
 }
 
 func (m *s3Media) put(ctx context.Context, key string, body []byte, contentType string) error {
@@ -223,7 +272,7 @@ func (a *App) adoptStudentProfilePhoto(ctx context.Context, owner *User, student
 		return false
 	}
 	studentKey = normalizeEoschoolCurriculumStudentKey(studentKey)
-	key, err := profileObjectKey(s3Username(owner), studentKey)
+	key, err := profileObjectKey(owner.ID, studentKey)
 	if err != nil {
 		return false
 	}
@@ -246,7 +295,7 @@ func (a *App) putUserProfilePhoto(ctx context.Context, user *User, body []byte) 
 	if a.s3media == nil {
 		return "", errS3Required
 	}
-	key, err := userProfileObjectKey(s3Username(user))
+	key, err := userProfileObjectKey(user.ID)
 	if err != nil {
 		return "", err
 	}
@@ -260,11 +309,7 @@ func (a *App) putProfilePhoto(ctx context.Context, ownerID, studentKey string, b
 	if a.s3media == nil {
 		return "", errS3Required
 	}
-	owner, err := a.store.UserByID(ctx, ownerID)
-	if err != nil {
-		return "", err
-	}
-	key, err := profileObjectKey(s3Username(owner), studentKey)
+	key, err := profileObjectKey(ownerID, studentKey)
 	if err != nil {
 		return "", err
 	}
@@ -291,7 +336,7 @@ func (a *App) deleteProfilePhoto(ctx context.Context, objectKey string) error {
 	return a.s3media.delete(ctx, objectKey)
 }
 
-func (a *App) putClassPhoto(ctx context.Context, ownerID, studentKey, dayID, section, name string, body []byte) (string, error) {
+func (a *App) putClassPhoto(ctx context.Context, ownerID, studentKey, dayID, section, name string, doc EoschoolCurriculumProgressDoc, body []byte) (string, error) {
 	planDay := planDayOf(dayID)
 	if planDay < s3MediaFromPlanDay {
 		return "", a.curriculumMaterialsFS.put(ownerID, studentKey, dayID, section, name, body)
@@ -303,7 +348,14 @@ func (a *App) putClassPhoto(ctx context.Context, ownerID, studentKey, dayID, sec
 	if err != nil {
 		return "", err
 	}
-	key, err := classObjectKey(s3Username(owner), studentKey, section, name, planDay)
+	sectionKey := eoschoolCurriculumSectionKey(dayID, section)
+	attempt := openAttemptNumber(&doc, sectionKey)
+	if attempt < 1 {
+		attempt = 1
+	}
+	year := time.Now().UTC().Year()
+	page := nextClassPhotoPage(doc, owner.ID, studentKey, doc.Grade, section, year, planDay, attempt)
+	key, err := classObjectKey(owner.ID, studentKey, doc.Grade, section, year, planDay, attempt, page)
 	if err != nil {
 		return "", err
 	}

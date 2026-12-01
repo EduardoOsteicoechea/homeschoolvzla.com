@@ -510,7 +510,7 @@ func (a *App) postHomeworkEvidenceHandler(w http.ResponseWriter, r *http.Request
 		writeErr(w, r, http.StatusConflict, "conflict", "Esa materia ya tiene todas las evidencias que caben.")
 		return
 	}
-	objectKey, err := a.putClassPhoto(r.Context(), ownerID, studentKey, dayID, section, name, prepared)
+	objectKey, err := a.putClassPhoto(r.Context(), ownerID, studentKey, dayID, section, name, current, prepared)
 	if err != nil {
 		a.mustLogf(r, "homework.evidence.put", "err", "write_failed")
 		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")

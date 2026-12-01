@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"strings"
 	"sync"
 	"time"
 
@@ -14,93 +15,137 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/s3"
 )
 
-const folderDays = 200
-const folderWorkers = 8
-
 func cmdFolders(args []string) error {
 	fs := flag.NewFlagSet("folders", flag.ContinueOnError)
 	fs.SetOutput(io.Discard)
-	user := fs.String("user", "", "username")
-	student := fs.String("student", "", "student key")
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	client, bucket, err := s3client()
+	if err != nil {
+		return err
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
+	defer cancel()
+	fmt.Printf("bucket %s\nregion %s\n", bucket, os.Getenv("AWS_REGION"))
+	_, err = client.PutObject(ctx, &s3.PutObjectInput{
+		Bucket:        aws.String(bucket),
+		Key:           aws.String("app/"),
+		Body:          bytes.NewReader(nil),
+		ContentLength: aws.Int64(0),
+	})
+	if err != nil {
+		return fmt.Errorf("put app/: %w", err)
+	}
+	fmt.Println("app/")
+	fmt.Println("ok")
+	return nil
+}
+
+func cmdPrune(args []string) error {
+	fs := flag.NewFlagSet("prune", flag.ContinueOnError)
+	fs.SetOutput(io.Discard)
+	user := fs.String("user", "", "username viejo")
+	student := fs.String("student", "", "student key viejo")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
 	owner := slug(*user)
 	child := slug(*student)
 	if owner == "" || child == "" {
-		return fmt.Errorf("hacen falta -user y -student")
+		return fmt.Errorf("hacen falta -user y -student del árbol viejo")
 	}
 	client, bucket, err := s3client()
 	if err != nil {
 		return err
 	}
-	keys := folderKeys(owner, child)
-	fmt.Printf("bucket %s\nregion %s\nprefixes %d\n", bucket, os.Getenv("AWS_REGION"), len(keys))
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
 	defer cancel()
-	if err = putPrefixes(ctx, client, bucket, keys); err != nil {
+	fmt.Printf("bucket %s\nregion %s\n", bucket, os.Getenv("AWS_REGION"))
+	prefixes := []string{
+		"app/" + owner + "/" + child + "/",
+		"users/profile/" + owner + "/",
+	}
+	var keys []string
+	for _, prefix := range prefixes {
+		found, listErr := listKeys(ctx, client, bucket, prefix)
+		if listErr != nil {
+			return listErr
+		}
+		for _, key := range found {
+			if strings.HasPrefix(key, prefix) {
+				keys = append(keys, key)
+			}
+		}
+	}
+	n, err := deleteKeys(ctx, client, bucket, keys)
+	if err != nil {
 		return err
 	}
-	fmt.Printf("users/profile/%s/\n", owner)
-	fmt.Printf("app/%s/%s/\n", owner, child)
+	fmt.Printf("deleted %d\n", n)
 	fmt.Println("ok")
 	return nil
 }
 
-func folderKeys(owner, student string) []string {
-	keys := []string{"users/profile/" + owner + "/"}
-	sections := []string{"bib", "ide", "len", "mat", "cie", "eng", "ia"}
-	for day := 1; day <= folderDays; day++ {
-		week := (day-1)/5 + 1
-		for _, section := range sections {
-			keys = append(keys, fmt.Sprintf("app/%s/%s/%d/%d/%s/", owner, student, week, day, section))
-		}
-	}
-	return keys
-}
-
-func putPrefixes(ctx context.Context, client *s3.Client, bucket string, keys []string) error {
+func deleteKeys(ctx context.Context, client *s3.Client, bucket string, keys []string) (int, error) {
 	jobs := make(chan string)
 	var wg sync.WaitGroup
 	var mu sync.Mutex
 	var failed error
-	for range folderWorkers {
+	n := 0
+	for range 8 {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
 			for key := range jobs {
-				_, err := client.PutObject(ctx, &s3.PutObjectInput{
-					Bucket:        aws.String(bucket),
-					Key:           aws.String(key),
-					Body:          bytes.NewReader(nil),
-					ContentLength: aws.Int64(0),
-				})
-				if err != nil {
+				if err := deleteObject(ctx, client, bucket, key); err != nil {
 					mu.Lock()
 					if failed == nil {
-						failed = fmt.Errorf("put %s: %w", key, err)
+						failed = fmt.Errorf("delete %s: %w", key, err)
 					}
 					mu.Unlock()
+					continue
 				}
+				mu.Lock()
+				n++
+				mu.Unlock()
 			}
 		}()
 	}
 	for _, key := range keys {
-		mu.Lock()
-		done := failed != nil
-		mu.Unlock()
-		if done {
-			break
-		}
 		select {
 		case <-ctx.Done():
 			close(jobs)
 			wg.Wait()
-			return ctx.Err()
+			return n, ctx.Err()
 		case jobs <- key:
 		}
 	}
 	close(jobs)
 	wg.Wait()
-	return failed
+	return n, failed
+}
+
+func listKeys(ctx context.Context, client *s3.Client, bucket, prefix string) ([]string, error) {
+	var out []string
+	var token *string
+	for {
+		page, err := client.ListObjectsV2(ctx, &s3.ListObjectsV2Input{
+			Bucket:            aws.String(bucket),
+			Prefix:            aws.String(prefix),
+			ContinuationToken: token,
+		})
+		if err != nil {
+			return nil, fmt.Errorf("list %s: %w", prefix, err)
+		}
+		for _, item := range page.Contents {
+			if item.Key != nil && *item.Key != "" {
+				out = append(out, *item.Key)
+			}
+		}
+		if page.IsTruncated == nil || !*page.IsTruncated || page.NextContinuationToken == nil {
+			return out, nil
+		}
+		token = page.NextContinuationToken
+	}
 }
