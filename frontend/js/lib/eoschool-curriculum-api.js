@@ -260,7 +260,11 @@ async function fetchSheetPdf(path, studentKey, semester, fallback) {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ studentKey, semester })
-  });
+  }, { timeoutMs: 180000 });
+  if (status === 0) {
+    const slow = data.error === "timeout";
+    return { ok: false, error: slow ? "La solicitud tardó demasiado. Intenta de nuevo." : fallback, requestId };
+  }
   if (status < 200 || status >= 300) {
     return { ok: false, error: data.message || fallback, requestId };
   }

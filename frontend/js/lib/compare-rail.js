@@ -1,4 +1,6 @@
-const LEVELS = [{ id: "3", mark: "3", title: "3.er grado" }];
+import { initComparisonLoad } from "/js/lib/eoschool-comparison-load.js";
+
+const LEVELS = [{ id: "3", mark: "3.er grado", title: "3.er grado" }];
 const ICONS = { len: "menu_book", mat: "calculate", cie: "science", ide: "public" };
 const LEVEL_KEY = "hsv-compare-level";
 const SUBJECT_KEY = "hsv-compare-subject";
@@ -7,7 +9,7 @@ function store(key, value) {
   try {
     sessionStorage.setItem(key, value);
   } catch {
-    /* la barra sigue funcionando si el navegador bloquea el almacenamiento */
+    /* la elección sigue en esta visita si el navegador bloquea el almacenamiento */
   }
 }
 
@@ -17,19 +19,6 @@ function load(key) {
   } catch {
     return "";
   }
-}
-
-function iconButton(label, iconName) {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.title = label;
-  button.setAttribute("aria-label", label);
-  const icon = document.createElement("span");
-  icon.className = "material-symbols-outlined";
-  icon.setAttribute("aria-hidden", "true");
-  icon.textContent = iconName;
-  button.append(icon);
-  return button;
 }
 
 function subjects() {
@@ -60,21 +49,33 @@ function showSubject(id) {
   }
 }
 
+function icon(name) {
+  const mark = document.createElement("span");
+  mark.className = "material-symbols-outlined";
+  mark.setAttribute("aria-hidden", "true");
+  mark.textContent = name;
+  return mark;
+}
+
 export function initCompareRail() {
   if (document.body.dataset.page !== "comparaciondeprogramas") return;
-  const tools = document.querySelector("[data-site-rail-tools]");
+  const tree = document.querySelector(".eoschool-curriculum__standards .standards-tree");
   const list = subjects();
-  if (!tools || !list.length || tools.querySelector("[data-compare-level]")) return;
+  if (!tree || !list.length || tree.querySelector("[data-compare-nav]")) return;
 
   const savedLevel = load(LEVEL_KEY);
   const level = LEVELS.find((item) => item.id === savedLevel) || LEVELS[0];
   document.body.dataset.compareLevel = level.id;
 
+  const nav = document.createElement("div");
+  nav.className = "compare-nav";
+  nav.dataset.compareNav = "";
+
   const levelButton = document.createElement("button");
   levelButton.type = "button";
   levelButton.dataset.compareLevel = "";
-  levelButton.textContent = level.mark;
-  levelButton.title = `Nivel, ${level.title}`;
+  levelButton.append(icon("school"), document.createTextNode(level.mark));
+  levelButton.title = "Nivel";
   levelButton.setAttribute("aria-label", `Nivel, ${level.title}`);
   levelButton.setAttribute("aria-haspopup", "dialog");
   levelButton.setAttribute("aria-expanded", "false");
@@ -97,11 +98,7 @@ export function initCompareRail() {
   close.type = "button";
   close.title = "Cerrar";
   close.setAttribute("aria-label", "Cerrar");
-  const closeIcon = document.createElement("span");
-  closeIcon.className = "material-symbols-outlined";
-  closeIcon.setAttribute("aria-hidden", "true");
-  closeIcon.textContent = "close";
-  close.append(closeIcon);
+  close.append(icon("close"));
   head.append(title, close);
   const choices = document.createElement("div");
   choices.className = "site-menu__list";
@@ -126,8 +123,7 @@ export function initCompareRail() {
   const applyLevel = (id) => {
     const next = LEVELS.find((item) => item.id === id) || LEVELS[0];
     document.body.dataset.compareLevel = next.id;
-    levelButton.textContent = next.mark;
-    levelButton.title = `Nivel, ${next.title}`;
+    levelButton.replaceChildren(icon("school"), document.createTextNode(next.mark));
     levelButton.setAttribute("aria-label", `Nivel, ${next.title}`);
     for (const button of choiceButtons) {
       button.setAttribute("aria-pressed", String(button.dataset.level === next.id));
@@ -153,8 +149,12 @@ export function initCompareRail() {
   const savedSubject = load(SUBJECT_KEY);
   const subject = list.some((item) => item.id === savedSubject) ? savedSubject : list[0].id;
   const subjectButtons = list.map((item) => {
-    const button = iconButton(item.title, ICONS[item.id] || "book");
+    const button = document.createElement("button");
+    button.type = "button";
     button.dataset.subject = item.id;
+    button.title = item.title;
+    button.setAttribute("aria-label", item.title);
+    button.append(icon(ICONS[item.id] || "book"), document.createTextNode(item.title));
     button.addEventListener("click", () => {
       showSubject(item.id);
       for (const other of subjectButtons) {
@@ -166,9 +166,12 @@ export function initCompareRail() {
     return button;
   });
 
-  tools.append(levelButton, ...subjectButtons);
+  nav.append(levelButton, ...subjectButtons);
+  tree.prepend(nav);
   showSubject(subject);
   for (const button of subjectButtons) {
     button.setAttribute("aria-pressed", String(button.dataset.subject === subject));
   }
+  initComparisonLoad();
+  document.getElementById(`standards-area-${subject}`)?.dispatchEvent(new Event("change", { bubbles: true }));
 }

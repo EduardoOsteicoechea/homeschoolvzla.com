@@ -1,4 +1,4 @@
-const CACHE = "hs-shell-v1";
+const CACHE = "hs-shell-v2";
 const SHELL = [
   "/css/site.css",
   "/js/app.js",
@@ -18,9 +18,24 @@ const SHELL = [
   "/app/actividades/editor/index.html",
 ];
 
+function sheetIndex(url) {
+  const rules = [
+    ["/app/portafolio/", "/app/portafolio/index.html"],
+    ["/app/trabajosemestral/", "/app/trabajosemestral/index.html"],
+  ];
+  for (const [prefix, index] of rules) {
+    if (!url.pathname.startsWith(prefix)) continue;
+    const rest = url.pathname.slice(prefix.length);
+    if (rest === "" || rest === "index.html") return "";
+    return index;
+  }
+  return "";
+}
+
 function shellPath(url) {
   const path = url.pathname;
   if (path.startsWith("/api/")) return false;
+  if (sheetIndex(url)) return true;
   if (path.startsWith("/js/") || path.startsWith("/css/")) return true;
   if (path === "/app/clases" || path.startsWith("/app/clases/")) return true;
   if (path.startsWith("/app/actividades/editor")) return true;
@@ -52,6 +67,8 @@ async function fromCache(request, url) {
   const cached = await caches.match(request);
   if (cached) return cached;
   if (request.mode !== "navigate") return null;
+  const index = sheetIndex(url);
+  if (index) return caches.match(index);
   if (url.pathname.startsWith("/app/clases")) return caches.match("/app/clases/index.html");
   if (url.pathname.startsWith("/app/actividades/editor")) return caches.match("/app/actividades/editor/index.html");
   return null;
@@ -60,16 +77,20 @@ async function fromCache(request, url) {
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin || event.request.method !== "GET" || !shellPath(url)) return;
+  const index = sheetIndex(url);
+  const target = index
+    ? new Request(new URL(index, self.location.origin).href, { credentials: "same-origin" })
+    : event.request;
   event.respondWith((async () => {
     try {
-      const fresh = await fetch(event.request);
+      const fresh = await fetch(target);
       if (fresh.ok) {
         const cache = await caches.open(CACHE);
-        cache.put(event.request, fresh.clone());
+        cache.put(target, fresh.clone());
       }
       return fresh;
     } catch {
-      const cached = await fromCache(event.request, url);
+      const cached = await fromCache(target, url);
       if (cached) return cached;
       return new Response("", { status: 503, statusText: "offline" });
     }

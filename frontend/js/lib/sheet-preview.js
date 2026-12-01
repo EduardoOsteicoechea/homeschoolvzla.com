@@ -97,7 +97,8 @@ function downloadPdf(bytes, name) {
 function fail(message, requestId) {
   showErrorModal({
     message: message || "No se pudo armar el PDF.",
-    requestId: requestId || ""
+    requestId: requestId || "",
+    local: true
   });
 }
 
@@ -120,9 +121,14 @@ export async function mountSheetPreview(root) {
   const semester = routeSemester();
   const fileName = `${kind === "work" ? "trabajo-semestral" : "portafolio"}-${studentKey}-semestre-${semester}.pdf`;
   const fetchPdf = kind === "work" ? fetchCurriculumSemesterWorkPreview : fetchCurriculumPortfolioPreview;
-  const studentsRes = await fetchCurriculumStudents();
-  const students = studentsRes.ok ? studentsRes.data.students || [] : [];
-  if (!studentsRes.ok) fail("No se pudo cargar estudiantes.", studentsRes.requestId);
+  let students = [];
+  try {
+    const studentsRes = await fetchCurriculumStudents();
+    students = studentsRes.ok ? studentsRes.data.students || [] : [];
+    if (!studentsRes.ok) fail("No se pudo cargar estudiantes.", studentsRes.requestId);
+  } catch (err) {
+    fail(err instanceof Error ? err.message : "No se pudo cargar estudiantes.");
+  }
 
   let shownURL = "";
   let ready = null;
@@ -132,8 +138,8 @@ export async function mountSheetPreview(root) {
     if (shownURL) URL.revokeObjectURL(shownURL);
     shownURL = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
     if (frame) {
-      frame.src = shownURL;
       frame.hidden = false;
+      frame.src = shownURL;
     }
     if (banner instanceof HTMLElement) banner.hidden = true;
   }
@@ -210,5 +216,9 @@ export async function mountSheetPreview(root) {
     void printPdf();
   });
   document.querySelector("[data-site-rail-tools]")?.replaceChildren(semesterButton, kidButton, printButton);
-  if (studentKey) loadPreview();
+  if (!studentKey) {
+    if (banner instanceof HTMLElement) banner.textContent = "Elige un estudiante.";
+    return;
+  }
+  loadPreview();
 }

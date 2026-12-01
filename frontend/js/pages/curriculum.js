@@ -1,19 +1,21 @@
 import { shellReady, firstStudentKey } from "/js/app.js";
 import { routeStudentKey, routeSemester, syncStudentSelect } from "/js/lib/routes.js";
 import { initStandardsDots } from "/js/lib/standards-dots.js?v=5";
-initStandardsDots();
-if (!(await shellReady)) await new Promise(() => {});
 import { initCurriculumDayCollapse } from "/js/lib/eoschool-curriculum-day-collapse.js";
 import { initCurriculumDayHeights } from "/js/lib/eoschool-curriculum-day-heights.js";
 import { initCurriculumCompareModal } from "/js/lib/eoschool-curriculum-compare-modal.js?v=3";
 import { initComparisonLoad } from "/js/lib/eoschool-comparison-load.js";
-import { initCompareRail } from "/js/lib/compare-rail.js?v=1";
+import { initCompareRail } from "/js/lib/compare-rail.js?v=2";
 import { initCurriculumDayModal } from "/js/lib/eoschool-curriculum-day-modal.js";
 import { initCurriculumProgress } from "/js/lib/eoschool-curriculum-progress.js";
 import { initCurriculumSubjectCollapse } from "/js/lib/eoschool-curriculum-subject-collapse.js";
 import { bindCurriculumTreatModal } from "/js/lib/eoschool-curriculum-treat-modal.js";
 import { initCurriculumWeekPrint } from "/js/lib/eoschool-curriculum-week-print.js";
 import { initCurriculumWeekCollapse } from "/js/lib/eoschool-curriculum-week-collapse.js";
+initStandardsDots();
+initCompareRail();
+initComparisonLoad();
+if (!(await shellReady)) await new Promise(() => {});
 function bootCurriculumChrome() {
   const params = new URLSearchParams(location.search);
   const view = params.get("view");
