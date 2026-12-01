@@ -442,7 +442,7 @@ func (s *mongoEoschoolCurriculumProgressStore) ActivityPhotoHead(ctx context.Con
 		"activity_photos":        1,
 		"activity_photo_objects": 1,
 	})
-	var row EoschoolCurriculumProgressDoc
+	var row bson.M
 	err := s.col.FindOne(ctx, bson.M{"owner_user_id": ownerUserID, "student_key": studentKey}, opts).Decode(&row)
 	if err == mongo.ErrNoDocuments {
 		return EoschoolCurriculumProgressDoc{}, nil, false, nil
@@ -450,20 +450,69 @@ func (s *mongoEoschoolCurriculumProgressStore) ActivityPhotoHead(ctx context.Con
 	if err != nil {
 		return EoschoolCurriculumProgressDoc{}, nil, false, err
 	}
-	names := eoschoolActivityPhotoNames(row, sectionKey)
+	names := photoNamesFromRaw(row["activity_photo_list"], row["activity_photos"], sectionKey)
 	objects := map[string]string{}
-	for key, value := range row.ActivityPhotoObjects {
-		if validS3ObjectKey(value) {
-			objects[key] = value
+	if listed, ok := row["activity_photo_objects"].(bson.M); ok {
+		for key, value := range listed {
+			text, ok := value.(string)
+			if ok && validS3ObjectKey(text) {
+				objects[key] = text
+			}
 		}
 	}
+	retry := 0
+	if listed, ok := row["homework_retry"].(bson.M); ok {
+		retry = bsonInt(listed[sectionKey])
+	}
 	head := EoschoolCurriculumProgressDoc{
-		Grade:                row.Grade,
+		Grade:                bsonString(row["grade"]),
 		StudentKey:           studentKey,
-		HomeworkRetry:        map[string]int{sectionKey: row.HomeworkRetry[sectionKey]},
+		HomeworkRetry:        map[string]int{sectionKey: retry},
 		ActivityPhotoObjects: objects,
 	}
 	return head, names, true, nil
+}
+
+func bsonString(value any) string {
+	text, _ := value.(string)
+	return text
+}
+
+func bsonInt(value any) int {
+	switch n := value.(type) {
+	case int:
+		return n
+	case int32:
+		return int(n)
+	case int64:
+		return int(n)
+	default:
+		return 0
+	}
+}
+
+func photoNamesFromRaw(listRaw, singleRaw any, sectionKey string) []string {
+	if listed, ok := listRaw.(bson.M); ok {
+		names := make([]string, 0)
+		switch items := listed[sectionKey].(type) {
+		case bson.A:
+			for _, item := range items {
+				text, ok := item.(string)
+				if ok && validEoschoolActivityPhotoName(text) {
+					names = append(names, text)
+				}
+			}
+		}
+		if len(names) > 0 {
+			return names
+		}
+	}
+	if singles, ok := singleRaw.(bson.M); ok {
+		if text, ok := singles[sectionKey].(string); ok && validEoschoolActivityPhotoName(text) {
+			return []string{text}
+		}
+	}
+	return nil
 }
 
 func (s *mongoEoschoolCurriculumProgressStore) AppendActivityPhoto(ctx context.Context, ownerUserID, studentKey, sectionKey, name, objectKey string) error {
@@ -481,11 +530,11 @@ func (s *mongoEoschoolCurriculumProgressStore) AppendActivityPhoto(ctx context.C
 	next := append(append([]string{}, names...), name)
 	set := bson.M{
 		"updated_at":          time.Now().UTC(),
-		"activity_photos":     mergeField("activity_photos", sectionKey, name),
-		"activity_photo_list": mergeField("activity_photo_list", sectionKey, next),
+		"activity_photos":     setMapKey("activity_photos", sectionKey, name),
+		"activity_photo_list": setMapKey("activity_photo_list", sectionKey, next),
 	}
 	if objectKey != "" {
-		set["activity_photo_objects"] = mergeField("activity_photo_objects", name, objectKey)
+		set["activity_photo_objects"] = setMapKey("activity_photo_objects", name, objectKey)
 	}
 	res, err := s.col.UpdateOne(ctx, bson.M{"owner_user_id": ownerUserID, "student_key": studentKey}, mongo.Pipeline{bson.D{{Key: "$set", Value: set}}})
 	if err != nil {
@@ -501,6 +550,21 @@ func mergeField(field, key string, value any) bson.M {
 	return bson.M{"$mergeObjects": bson.A{
 		bson.M{"$ifNull": bson.A{"$" + field, bson.M{}}},
 		bson.M{key: value},
+	}}
+}
+
+// setMapKey writes one map entry whose name may contain a dot, such as pxxxx.webp.
+func setMapKey(field, key string, value any) bson.M {
+	current := bson.M{"$ifNull": bson.A{"$" + field, bson.M{}}}
+	usable := bson.M{"$cond": bson.A{
+		bson.M{"$eq": bson.A{bson.M{"$type": current}, "object"}},
+		current,
+		bson.M{},
+	}}
+	return bson.M{"$setField": bson.M{
+		"field": key,
+		"input": usable,
+		"value": value,
 	}}
 }
 
