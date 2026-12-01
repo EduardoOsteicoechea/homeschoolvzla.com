@@ -65,7 +65,7 @@ func parseReviewRead(raw string) (reviewRead, error) {
 			item.Narration = ""
 		}
 		clean = append(clean, item)
-		if len(clean) == 40 {
+		if len(clean) == 80 {
 			break
 		}
 	}
