@@ -165,12 +165,13 @@ jobs:
             -o ControlMaster=auto -o ControlPath="$SSH_CONTROL_PATH")
           "${SSH[@]}" "${VPS_USER}@${VPS_HOST}" bash -s <<'REMOTE'
           set -euo pipefail
-          mapfile -d '' files < <(sudo -n grep -lZ "location /app/trabajosemestral/" /etc/nginx/sites-enabled/* /etc/nginx/sites-available/* /etc/nginx/conf.d/* 2>/dev/null || true)
-          if [ "${#files[@]}" -eq 0 ]; then
+          list="$(sudo -n sh -c 'grep -l "location /app/trabajosemestral/" /etc/nginx/sites-enabled/* /etc/nginx/sites-available/* /etc/nginx/conf.d/* 2>/dev/null || true')"
+          if [ -z "$list" ]; then
             echo "nginx site file not found" >&2
+            sudo -n sh -c 'ls -la /etc/nginx/sites-enabled /etc/nginx/sites-available /etc/nginx/conf.d' >&2 || true
             exit 1
           fi
-          list="$(printf '%s\n' "${files[@]}")"
+          mapfile -t files <<< "$list"
           sudo -n python3 - "$list" <<'PY'
           import sys
           from pathlib import Path
