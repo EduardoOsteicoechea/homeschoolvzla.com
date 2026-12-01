@@ -1,90 +1,86 @@
-@@TITULO IA — Modelar las dos figuras en Blender
+@@TITULO IA — Una pieza en Blender
 @@SUB Día 42 · 1 de diciembre de 2026
 
 
 ## El pedido
-Hoy le pides al agente que modele en Blender las dos figuras de los planos. El plano y la foto mandan.
+Hoy eliges una sola pieza. Es una de las dos fotos a las que ya les hiciste el plano. El plano es el dibujo de la pieza desde un solo lado.
 
-Tú escribes el pedido. El agente abre Blender y construye cada figura hasta que se parezca al plano y a la foto.
-
-Una figura primero. Cuando esa coincida, pides la segunda. Él no inventa otra forma.
+Con esa foto le pides a un agente que abra Blender, use la computadora y modele esa pieza. La foto y el plano mandan. No pides las dos.
 
 ## Modelar
-Modelar es armar la figura dentro de Blender, con su forma y su color. No es un dibujo de otro programa.
+Modelar es armar la pieza dentro de Blender, con su forma y su color. Blender es el programa donde la pieza se arma con volumen, no plana.
 
-Cada parte del plano tiene que existir en el modelo. Si el plano muestra cuatro puntas, el modelo muestra cuatro puntas.
+Cada parte del plano tiene que existir en el modelo. Si el plano muestra cuatro puntas, el modelo muestra cuatro puntas. Si falta una o sobra una, se lo dices y vuelve a modelar.
 
-Si una punta falta o una pieza sobra, se lo dices y vuelve a modelar. No se acepta el primer intento si no coincide.
-@@COL
 ## Renderizar
 Renderizar es pedirle a Blender la imagen final del modelo. Esa imagen se llama render.
 
 El render se pone al lado del plano y de la foto. Si no se parecen, el pedido sigue abierto. No se guarda todavía.
 
 El agente renderiza con Blender. Una imagen hecha en otro programa no cumple la tarea de hoy.
-
+@@COL
 ## Comparar con el plano
-Miras el plano, la foto y el render en este orden. Primero la cantidad de piezas. ¿Hay las mismas?
+Miras el plano, la foto y el render en este orden. Primero la cantidad de partes. ¿Hay las mismas?
 
 Segundo la forma. ¿Se ven las mismas puntas y los mismos lados? Tercero el color. ¿Es el de la foto?
 
-Casi no es un dato. Sí y no lo son. Si fallan dos cosas, escribes las dos. Si sobra una pieza, lo marcas.
+Casi no es un dato. Sí y no lo son. Si fallan dos cosas, escribes las dos. Si sobra una parte, lo marcas.
 
 ## El pedido en dos frases
-Frase uno: modela en Blender la primera figura de los planos, hasta que quede igual.
+Frase uno: abre Blender, usa la computadora y modela esta sola pieza de la foto, hasta que quede igual al plano.
 
-Frase dos: renderiza con Blender y compara el render con el plano y la foto. Luego repites el pedido con la segunda.
+Frase dos: renderiza con Blender y compara el render con el plano y la foto. Léelo en voz alta antes de pedirlo.
 
-Léelo en voz alta antes de pedirlo. Si tú no puedes repetirlo, el agente tampoco va a acertar.
+Si tú no puedes repetirlo, el agente tampoco va a acertar. Hoy no se pide la segunda pieza.
 
 @@HOJA
 @@TITULO Actividades
 @@SUB Día 42 · 1 de diciembre de 2026 · La respuesta está en la clase.
 
 ## Actividades
-1. ¿Quién modela las dos figuras, tú o el agente?
+1. ¿Cuántas piezas modelas hoy, una o dos?
 ____________________________________
 
-2. ¿En qué programa se modelan?
+2. ¿De dónde sale esa pieza?
 ____________________________________
 
-3. ¿Qué manda, el plano y la foto o lo que el agente invente?
+3. ¿Quién modela, tú o el agente?
 ____________________________________
 
-4. ¿Pides las dos figuras juntas o una por una?
+4. ¿Qué programa tiene que abrir el agente?
 ____________________________________
 
-5. Si una punta falta, ¿qué se hace?
+5. ¿Qué usa el agente para modelar?
 ____________________________________
 
-6. ¿Qué es modelar?
+6. ¿Qué manda, el plano y la foto o lo que el agente invente?
 ____________________________________
 
-7. ¿Qué es renderizar?
+7. ¿Qué es modelar?
 ____________________________________
 
-8. ¿Con qué programa se hace el render?
+8. ¿Qué es Blender?
 ____________________________________
 
-9. ¿Qué comparas primero, la cantidad o el color?
+9. ¿Qué es renderizar?
 ____________________________________
 
-10. ¿Qué comparas segundo?
+10. ¿Con qué programa se hace el render?
 ____________________________________
 
-11. ¿Qué comparas tercero?
+11. ¿Qué comparas primero, la cantidad o el color?
 ____________________________________
 
-12. ¿Casi cuenta como dato?
+12. ¿Qué comparas segundo?
 ____________________________________
 
-13. Si sobra una pieza, ¿lo escribes?
+13. ¿Qué comparas tercero?
 ____________________________________
 
-14. Si el render no se parece, ¿se guarda?
+14. ¿Casi cuenta como dato?
 ____________________________________
 
-15. ¿Qué imagen se sube como evidencia?
+15. Si el render no se parece, ¿se guarda?
 ____________________________________
 
 16. Escribe las dos frases del pedido.

@@ -95,16 +95,17 @@
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Modelar en Blender",
-      "learning": "Hoy le pides al agente que modele en Blender las dos figuras de los planos. El plano y la foto mandan. Una figura primero, y la segunda cuando esa coincida.",
-      "canDo": "Al terminar puedes pedir el modelo y comparar el render con el plano y la foto.",
+      "objective": "Modelar una pieza en Blender",
+      "learning": "Hoy eliges una de las dos fotos que ya tienen plano. Con esa foto le pides al agente que abra Blender, use la computadora y modele esa sola pieza. El plano y la foto mandan.",
+      "canDo": "Al terminar puedes pedir el modelo de una pieza y comparar el render con el plano y la foto.",
       "mode": "directo",
       "activityKind": "ai",
       "minutesEstimate": 15,
-      "topicShort": "las dos figuras en Blender",
+      "topicShort": "una pieza en Blender",
       "activities": [
-        "Pide al agente que modele en Blender las dos figuras de los planos, una por una.",
-        "Compara cada render con el plano y la foto."
+        "Elige una de las dos fotos que ya tienen plano.",
+        "Pide al agente que abra Blender, use la computadora y modele esa sola pieza.",
+        "Compara el render con el plano y la foto."
       ]
     }
   ]
