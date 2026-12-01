@@ -1,4 +1,4 @@
-import { initComparisonLoad } from "/js/lib/eoschool-comparison-load.js";
+import { initComparisonLoad } from "/js/lib/eoschool-comparison-load.js?v=4";
 
 const LEVELS = [{ id: "3", mark: "3.er grado", title: "3.er grado" }];
 const ICONS = { len: "menu_book", mat: "calculate", cie: "science", ide: "public" };

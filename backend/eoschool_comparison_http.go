@@ -388,8 +388,13 @@ func readPlanDaySheet(planDay int) (map[string]struct {
 }
 
 func (a *App) getEoschoolComparisonHandler(w http.ResponseWriter, r *http.Request) {
-	if _, _, ok := a.requireHomescoolMaterialsAccess(w, r); !ok {
-		return
+	query := r.URL.Query()
+	planDay, _ := strconv.Atoi(strings.TrimSpace(query.Get("planDay")))
+	section := strings.TrimSpace(query.Get("section"))
+	if planDay > 0 || section != "" {
+		if _, _, ok := a.requireHomescoolMaterialsAccess(w, r); !ok {
+			return
+		}
 	}
 	doc, err := loadComparison()
 	if err != nil {
@@ -397,9 +402,6 @@ func (a *App) getEoschoolComparisonHandler(w http.ResponseWriter, r *http.Reques
 		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
 		return
 	}
-	query := r.URL.Query()
-	planDay, _ := strconv.Atoi(strings.TrimSpace(query.Get("planDay")))
-	section := strings.TrimSpace(query.Get("section"))
 	if planDay > 0 || section != "" {
 		a.writeComparisonClass(w, r, doc, planDay, section)
 		return

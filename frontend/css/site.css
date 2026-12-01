@@ -3303,6 +3303,10 @@ body[data-page="entrar"] .form-stack button:disabled {
     gap: var(--rail-gap);
   }
 
+  .eoschool-curriculum__standards .standards-panel.is-open {
+    display: flex;
+  }
+
   .standards-unit {
     display: flex;
     flex-direction: column;

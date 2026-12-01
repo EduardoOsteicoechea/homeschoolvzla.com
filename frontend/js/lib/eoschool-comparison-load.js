@@ -1,5 +1,5 @@
 import { showErrorModal } from "./error-modal.js";
-import { loadComparisonArea } from "./eoschool-grade3-compare.js?v=3";
+import { loadComparisonArea } from "./eoschool-grade3-compare.js?v=4";
 
 const AREAS = new Set(["len", "mat", "cie", "ide"]);
 
@@ -79,6 +79,7 @@ function renderArea(panel, data) {
   }
   panel.dataset.comparisonLoaded = "1";
   delete panel.dataset.comparisonLoading;
+  panel.classList.add("is-open");
 }
 
 function paintLoading(panel) {
@@ -91,21 +92,25 @@ function paintLoading(panel) {
 
 function ensureActive() {
   const view = document.querySelector("#curriculum-view-standards");
-  if (!view?.checked) return;
+  if (view && !view.checked) return;
   const compare = document.querySelector(".eoschool-curriculum__standards .standards-compare");
   if (!compare) return;
   const area = activeArea(compare);
   if (!area) return;
   const panel = compare.querySelector(`.standards-panel[data-area="${area}"]`);
   if (!panel || panel.dataset.comparisonLoaded === "1" || panel.dataset.comparisonLoading === "1") return;
+  for (const other of compare.querySelectorAll(".standards-panel.is-open")) {
+    if (other !== panel) other.classList.remove("is-open");
+  }
   panel.dataset.comparisonLoading = "1";
   paintLoading(panel);
+  panel.classList.add("is-open");
   loadComparisonArea(area).then((data) => {
-    if (panel.dataset.comparisonLoading !== "1" && panel.dataset.comparisonLoaded === "1") return;
+    if (panel.dataset.comparisonLoaded === "1") return;
     renderArea(panel, data);
-    document.dispatchEvent(new Event("change"));
   }).catch((error) => {
     delete panel.dataset.comparisonLoading;
+    panel.classList.remove("is-open");
     panel.replaceChildren();
     showErrorModal({ message: error instanceof Error ? error.message : "No se pudo cargar la comparación.", requestId: error?.requestId });
   });
@@ -113,8 +118,11 @@ function ensureActive() {
 
 export function initComparisonLoad() {
   const root = document.querySelector(".eoschool-curriculum__standards");
-  if (!root || root.dataset.comparisonBound === "true") return;
-  root.dataset.comparisonBound = "true";
-  document.addEventListener("change", () => ensureActive());
+  if (!root) return;
+  if (root.dataset.comparisonBound !== "true") {
+    root.dataset.comparisonBound = "true";
+    document.addEventListener("change", () => ensureActive());
+    root.addEventListener("click", () => queueMicrotask(() => ensureActive()));
+  }
   ensureActive();
 }
