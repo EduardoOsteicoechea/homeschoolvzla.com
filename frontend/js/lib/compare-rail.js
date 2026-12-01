@@ -31,6 +31,40 @@ function subjects(tree) {
     .filter((item) => item.id && item.title);
 }
 
+function areaBranch(tree) {
+  return tree.querySelector(":scope > .standards-tree__branch.is-current");
+}
+
+function topicBranches(tree) {
+  const area = areaBranch(tree);
+  if (!area) return [];
+  return [...area.querySelectorAll(":scope > .standards-tree__branch")];
+}
+
+function topicRadio(branch) {
+  const label = branch.querySelector(":scope > .standards-tree__summary label");
+  const id = label?.htmlFor || "";
+  return id ? document.getElementById(id) : null;
+}
+
+function markTopic(tree, current) {
+  for (const branch of topicBranches(tree)) {
+    const on = branch === current;
+    branch.classList.toggle("is-current", on);
+    const label = branch.querySelector(":scope > .standards-tree__summary label");
+    if (label) label.setAttribute("aria-current", on ? "true" : "false");
+  }
+}
+
+function showCurrentTopic(tree) {
+  const topics = topicBranches(tree);
+  if (!topics.length) return;
+  const current = topics.find((branch) => topicRadio(branch)?.checked) || topics[0];
+  const radio = topicRadio(current);
+  if (radio && !radio.checked) radio.checked = true;
+  markTopic(tree, current);
+}
+
 function showSubject(id) {
   for (const viewId of ["standards", "gaps"]) {
     const radio = document.getElementById(`${viewId}-area-${id}`);
@@ -44,6 +78,7 @@ function showSubject(id) {
       branch.classList.toggle("is-current", current);
       if (current) branch.open = true;
     }
+    showCurrentTopic(tree);
   }
 }
 
@@ -117,6 +152,14 @@ export function initCompareRail() {
 
   compare.insertBefore(subjectRail, tree);
   compare.insertBefore(levelRail, subjectRail);
+  tree.addEventListener("click", (event) => {
+    const area = areaBranch(tree);
+    const branch = event.target.closest(".standards-tree__branch");
+    if (!area || !branch || branch.parentElement !== area) return;
+    const radio = topicRadio(branch);
+    if (radio) radio.checked = true;
+    markTopic(tree, branch);
+  });
   showSubject(subject);
   for (const button of subjectButtons) {
     button.setAttribute("aria-pressed", String(button.dataset.subject === subject));

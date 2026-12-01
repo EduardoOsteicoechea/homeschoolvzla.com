@@ -5,7 +5,7 @@ import { initCurriculumDayCollapse } from "/js/lib/eoschool-curriculum-day-colla
 import { initCurriculumDayHeights } from "/js/lib/eoschool-curriculum-day-heights.js";
 import { initCurriculumCompareModal } from "/js/lib/eoschool-curriculum-compare-modal.js?v=5";
 import { initComparisonLoad } from "/js/lib/eoschool-comparison-load.js?v=6";
-import { initCompareRail } from "/js/lib/compare-rail.js?v=7";
+import { initCompareRail } from "/js/lib/compare-rail.js?v=8";
 import { initCurriculumDayModal } from "/js/lib/eoschool-curriculum-day-modal.js";
 import { initCurriculumProgress } from "/js/lib/eoschool-curriculum-progress.js";
 import { initCurriculumSubjectCollapse } from "/js/lib/eoschool-curriculum-subject-collapse.js";
