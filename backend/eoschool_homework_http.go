@@ -1,6 +1,8 @@
 package main
 
 import (
+	"bytes"
+	"compress/gzip"
 	"context"
 	"encoding/json"
 	"io"
@@ -69,12 +71,28 @@ func (a *App) getEoschoolHomeworkHandler(w http.ResponseWriter, r *http.Request)
 	writeJSON(w, http.StatusOK, view)
 }
 
+func readHomeworkPut(w http.ResponseWriter, r *http.Request) ([]byte, error) {
+	raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 1_500_000))
+	if err != nil {
+		return nil, err
+	}
+	if !strings.EqualFold(strings.TrimSpace(r.Header.Get("Content-Encoding")), "gzip") {
+		return raw, nil
+	}
+	zr, err := gzip.NewReader(bytes.NewReader(raw))
+	if err != nil {
+		return nil, err
+	}
+	defer zr.Close()
+	return io.ReadAll(io.LimitReader(zr, 12_000_000))
+}
+
 func (a *App) putEoschoolHomeworkHandler(w http.ResponseWriter, r *http.Request) {
 	if !a.validOrigin(r) || !a.validCSRF(r) {
 		a.writeSafeError(w, r, http.StatusForbidden, "forbidden")
 		return
 	}
-	raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, homeworkInkMaxBytes+4096))
+	raw, err := readHomeworkPut(w, r)
 	if err != nil {
 		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
 		return
@@ -116,6 +134,7 @@ func (a *App) putEoschoolHomeworkHandler(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	a.auditEvent(r, "curriculum_homework_ink", "ok", user.ID)
+	a.publishHomeworkSheet(r, ownerID, studentKey, body.PlanDay, section, body.Sheet, saved.SVG)
 	a.mustLogf(r, "curriculum.homework.put", "day", body.PlanDay, "section", section, "sheet", body.Sheet, "bytes", len(saved.SVG))
 	writeJSON(w, http.StatusOK, map[string]any{
 		"sheet": saved.SheetIndex,

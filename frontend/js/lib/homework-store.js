@@ -279,7 +279,11 @@ export async function pendingOutbox() {
   const tx = base.transaction("outbox", "readonly");
   const rows = await collect(tx.objectStore("outbox"), "");
   await transactionDone(tx);
-  return rows.map((row) => ({ key: row.key, ...(row.value || {}) })).filter((row) => row.body && !row.stop);
+  return rows.map((row) => ({ key: row.key, ...(row.value || {}) })).filter((row) => {
+    if (!row.body || row.stop === "locked" || row.stop === "stuck") return false;
+    if (row.stop === "invalid" && row.body.length < 500000) return false;
+    return true;
+  });
 }
 
 function refillInks(store, prefix, items) {

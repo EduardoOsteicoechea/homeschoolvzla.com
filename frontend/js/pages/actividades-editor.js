@@ -1739,18 +1739,43 @@ function armRetry(key) {
   }, wait);
 }
 
+async function gzipText(text) {
+  if (typeof CompressionStream !== "function") return null;
+  const stream = new Blob([text]).stream().pipeThrough(new CompressionStream("gzip"));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+
 async function sendOutboxRow(row) {
-  const compact = compactOutboxBody(row.body);
-  if (compact !== row.body) {
-    const updated = await replaceOutboxBody(row.key, row.body, compact);
-    if (!updated) return;
-    row.body = compact;
-    keepaliveBodies.set(row.key, compact);
+  let payload = row.body;
+  const headers = { "Content-Type": "application/json" };
+  let packed = false;
+  if (payload.length > 700000) {
+    const gzipped = await gzipText(payload);
+    if (gzipped && gzipped.byteLength < 900000) {
+      payload = gzipped;
+      headers["Content-Encoding"] = "gzip";
+      packed = true;
+    } else {
+      const compact = compactOutboxBody(row.body);
+      if (compact !== row.body) {
+        const updated = await replaceOutboxBody(row.key, row.body, compact);
+        if (!updated) return;
+        row.body = compact;
+        keepaliveBodies.set(row.key, compact);
+        payload = compact;
+        const packedCompact = await gzipText(payload);
+        if (packedCompact && packedCompact.byteLength < 900000) {
+          payload = packedCompact;
+          headers["Content-Encoding"] = "gzip";
+          packed = true;
+        }
+      }
+    }
   }
   const { status, data } = await apiSend("/eoschool/curriculum/homework", {
     method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: row.body,
+    headers,
+    body: payload,
   }, { retries: 0 });
   if (status >= 200 && status < 300) {
     const removed = await ackOutbox(row.key, row.body);
@@ -1772,7 +1797,7 @@ async function sendOutboxRow(row) {
     return;
   }
   if (status === 400 || status === 413) {
-    await stopOutbox(row.key, "invalid");
+    await stopOutbox(row.key, status === 413 && packed ? "stuck" : "invalid");
     keepaliveBodies.delete(row.key);
     noteHard(status === 413
       ? "El dibujo no cabe en el servidor. Sigue en este aparato."
@@ -2478,6 +2503,25 @@ function applySheet(sectionId, data, sheetIndex) {
   void flushOutbox();
 }
 
+async function keepRicherLocal(day, sectionId, serverPayload) {
+  const prefix = `${homeworkSheetKey(studentKey, day, sectionId)}|`;
+  for (const [key, svg] of inkMemory) {
+    if (!key.startsWith(prefix) || !svgHasInk(svg)) continue;
+    const index = Number(key.slice(prefix.length));
+    if (!Number.isFinite(index) || index < 1) continue;
+    const serverSvg = (serverPayload?.inks || []).find((item) => item.index === index)?.svg || "";
+    if (svg.split("<path").length <= String(serverSvg).split("<path").length) continue;
+    dirtySet.add(key);
+    if (keepaliveBodies.has(key)) continue;
+    try {
+      const row = await saveInk(studentKey, day, sectionId, index, svg);
+      if (row?.body) keepaliveBodies.set(key, row.body);
+    } catch {
+      /* this visit still shows the copy on this device */
+    }
+  }
+}
+
 async function resolveHomework(day, sectionId) {
   await prepareLocal(day, sectionId);
   let result;
@@ -2490,6 +2534,7 @@ async function resolveHomework(day, sectionId) {
   const local = payloadMemory.get(localKey) || null;
   const serverOk = result.status >= 200 && result.status < 300 && Array.isArray(result.data?.sheets) && result.data.sheets.length;
   const emptyServer = serverOk && !payloadHasInk(result.data) && (payloadHasInk(local) || memoryHasInk(day, sectionId));
+  if (serverOk) await keepRicherLocal(day, sectionId, result.data);
   if (!serverOk || sectionDirty(day, sectionId) || emptyServer) {
     if (emptyServer || sectionDirty(day, sectionId)) sheetCache.delete(sheetKey(day, sectionId));
     if (local || !serverOk) return local;
