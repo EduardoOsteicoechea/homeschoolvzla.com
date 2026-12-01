@@ -3485,6 +3485,43 @@ body[data-page="entrar"] .form-stack button:disabled {
     display: none;
   }
 
+  body[data-page="comparaciondeprogramas"] .standards-compare .standards-tree > .standards-tree__branch {
+    display: none;
+  }
+
+  body[data-page="comparaciondeprogramas"] .standards-compare .standards-tree > .standards-tree__branch > .standards-tree__summary {
+    display: none;
+  }
+
+  body[data-page="comparaciondeprogramas"] .standards-compare .standards-tree > .standards-tree__branch:first-child {
+    display: flex;
+  }
+
+  body[data-page="comparaciondeprogramas"][data-compare-level] .standards-compare .standards-tree > .standards-tree__branch:first-child {
+    display: none;
+  }
+
+  body[data-page="comparaciondeprogramas"][data-compare-level] .standards-compare .standards-tree > .standards-tree__branch.is-current {
+    display: flex;
+  }
+
+  body[data-page="comparaciondeprogramas"] .standards-compare .standards-tree > .standards-tree__branch:first-child > .standards-tree__branch,
+  body[data-page="comparaciondeprogramas"] .standards-compare .standards-tree > .standards-tree__branch.is-current > .standards-tree__branch {
+    padding-left: 0;
+  }
+
+  .compare-level__title {
+    margin: 0;
+    margin-right: auto;
+    font-size: var(--font-size-md);
+  }
+
+  .compare-level .site-menu__list button[aria-pressed="true"] {
+    background: var(--color-text);
+    color: var(--color-bg);
+    border-color: var(--color-text);
+  }
+
   .standards-dots {
     position: sticky;
     top: 0;
