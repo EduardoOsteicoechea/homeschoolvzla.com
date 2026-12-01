@@ -18,6 +18,8 @@ const SHELL = [
   "/app/actividades/editor/index.html",
 ];
 
+// Nested /app/portafolio/ and /app/trabajosemestral/ paths are not files.
+// Nginx only falls back for /app/trabajosemestral/; this worker serves both indexes.
 function sheetIndex(url) {
   const rules = [
     ["/app/portafolio/", "/app/portafolio/index.html"],
