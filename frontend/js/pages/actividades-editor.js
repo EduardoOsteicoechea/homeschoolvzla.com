@@ -456,6 +456,17 @@ function dayDate(day) {
   return date.toISOString().slice(0, 10);
 }
 
+function todayStamp() {
+  const now = new Date();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const date = String(now.getDate()).padStart(2, "0");
+  return `${now.getFullYear()}-${month}-${date}`;
+}
+
+function dayPassed(day) {
+  return dayDate(day) < todayStamp();
+}
+
 function dayRow(day) {
   return state.days.find((item) => item.planDay === day);
 }
@@ -2342,7 +2353,11 @@ async function showWeek(week) {
 }
 
 function dayCard(day) {
-  const card = el("article", { class: "product-dash__card eoschool-curriculum__day-card", "data-plan-day": String(day) });
+  const past = dayPassed(day);
+  const card = el("article", {
+    class: `product-dash__card eoschool-curriculum__day-card${past ? " eoschool-curriculum__day-card--past" : ""}`,
+    "data-plan-day": String(day),
+  });
   const body = el("div", { class: "eoschool-curriculum__day-body" });
   const head = el("div", { class: "homework-task__day-head" });
   const bubble = el("button", {

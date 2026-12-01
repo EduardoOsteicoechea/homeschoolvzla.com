@@ -5093,6 +5093,11 @@ body[data-page="clases"] main {
   outline-offset: 0.125rem;
 }
 
+.homework-task__days .eoschool-curriculum__day-card--past {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+
 .homework-task__days {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
