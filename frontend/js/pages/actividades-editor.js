@@ -21,12 +21,15 @@ import {
   absorbLegacyInk,
   ackOutbox,
   clearSection,
+  compactOutboxBody,
+  homeworkInkBody,
   homeworkInkKey,
   homeworkSheetKey,
   loadSection,
   pendingOutbox,
   persistHomeworkStore,
   replaceFromServer,
+  replaceOutboxBody,
   saveInk,
   stopOutbox,
   writeOpenSheet,
@@ -246,7 +249,7 @@ const state = {
 function cloneLayers(layers) {
   const copy = {};
   for (const id of HOMEWORK_LAYER_IDS) {
-    copy[id] = layers[id].map((path) => ({ ...path, points: path.points.map((point) => ({ ...point })) }));
+    copy[id] = layers[id].map((path) => ({ ...path, points: (path.points || []).map((point) => ({ ...point })) }));
   }
   return copy;
 }
@@ -1722,7 +1725,7 @@ function noteHard(message) {
   paintTime();
   if (hardWarned) return;
   hardWarned = true;
-  showErrorModal({ message });
+  showErrorModal({ message, local: true });
 }
 
 function armRetry(key) {
@@ -1737,6 +1740,13 @@ function armRetry(key) {
 }
 
 async function sendOutboxRow(row) {
+  const compact = compactOutboxBody(row.body);
+  if (compact !== row.body) {
+    const updated = await replaceOutboxBody(row.key, row.body, compact);
+    if (!updated) return;
+    row.body = compact;
+    keepaliveBodies.set(row.key, compact);
+  }
   const { status, data } = await apiSend("/eoschool/curriculum/homework", {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
@@ -1761,10 +1771,12 @@ async function sendOutboxRow(row) {
     noteHard(data?.message || "La tarea ya está corregida. El dibujo sigue en este aparato.");
     return;
   }
-  if (status === 400) {
+  if (status === 400 || status === 413) {
     await stopOutbox(row.key, "invalid");
     keepaliveBodies.delete(row.key);
-    noteHard(data?.message || "No se pudo guardar en el servidor. El dibujo sigue en este aparato.");
+    noteHard(status === 413
+      ? "El dibujo no cabe en el servidor. Sigue en este aparato."
+      : (data?.message || "No se pudo guardar en el servidor. El dibujo sigue en este aparato."));
     return;
   }
   armRetry(row.key);
@@ -1820,13 +1832,7 @@ async function flushSave() {
   const svg = inkSvgFromLayers(job.layers);
   rememberSheetInk(job.day, job.sectionId, job.index, svg);
   const key = homeworkInkKey(studentKey, job.day, job.sectionId, job.index);
-  const body = JSON.stringify({
-    studentKey,
-    planDay: job.day,
-    section: job.sectionId,
-    sheet: job.index,
-    svg,
-  });
+  const body = homeworkInkBody(studentKey, job.day, job.sectionId, job.index, svg);
   dirtySet.add(key);
   keepaliveBodies.set(key, body);
   try {
@@ -1861,13 +1867,7 @@ window.addEventListener("pagehide", () => {
     const svg = inkSvgFromLayers(job.layers);
     rememberSheetInk(job.day, job.sectionId, job.index, svg);
     const key = homeworkInkKey(studentKey, job.day, job.sectionId, job.index);
-    const body = JSON.stringify({
-      studentKey,
-      planDay: job.day,
-      section: job.sectionId,
-      sheet: job.index,
-      svg,
-    });
+    const body = homeworkInkBody(studentKey, job.day, job.sectionId, job.index, svg);
     keepaliveBodies.set(key, body);
     void saveInk(studentKey, job.day, job.sectionId, job.index, svg);
   }

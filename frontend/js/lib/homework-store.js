@@ -162,8 +162,32 @@ export async function hasHomework(student, day, section) {
   return loaded.inks.some((row) => row.svg.includes("<svg"));
 }
 
-function inkBody(student, day, section, index, svg) {
-  return JSON.stringify({ studentKey: student, planDay: day, section, sheet: index, svg });
+// data-spine is repeated on every shape and pushes a full page over nginx's 1 MB limit.
+export function compactInkSvg(svg) {
+  return String(svg || "").replace(/ data-(?:spine|brush|width|stamp)="[^"]*"/g, "");
+}
+
+export function homeworkInkBody(student, day, section, index, svg) {
+  return JSON.stringify({
+    studentKey: student,
+    planDay: day,
+    section,
+    sheet: index,
+    svg: compactInkSvg(svg),
+  });
+}
+
+export function compactOutboxBody(body) {
+  try {
+    const data = JSON.parse(body);
+    if (!data || typeof data.svg !== "string") return body;
+    const svg = compactInkSvg(data.svg);
+    if (svg === data.svg) return body;
+    data.svg = svg;
+    return JSON.stringify(data);
+  } catch {
+    return body;
+  }
 }
 
 export async function saveInk(student, day, section, index, svg) {
@@ -177,7 +201,7 @@ export async function saveInk(student, day, section, index, svg) {
     req.onsuccess = () => {
       const previous = req.result;
       const next = {
-        body: inkBody(student, day, section, index, svg),
+        body: homeworkInkBody(student, day, section, index, svg),
         stop: previous?.stop === "locked" ? "locked" : "",
         student,
         day,
@@ -212,6 +236,27 @@ export async function ackOutbox(key, body) {
   });
   await transactionDone(tx);
   return removed;
+}
+
+export async function replaceOutboxBody(key, previous, next) {
+  const base = await database();
+  const tx = base.transaction("outbox", "readwrite");
+  const store = tx.objectStore("outbox");
+  const replaced = await new Promise((resolve, reject) => {
+    const req = store.get(key);
+    req.onerror = () => reject(req.error);
+    req.onsuccess = () => {
+      const current = req.result;
+      if (!current || current.body !== previous) {
+        resolve(false);
+        return;
+      }
+      store.put({ ...current, body: next, stop: current.stop === "locked" ? "locked" : "" }, key);
+      resolve(true);
+    };
+  });
+  await transactionDone(tx);
+  return replaced;
 }
 
 export async function stopOutbox(key, stop) {

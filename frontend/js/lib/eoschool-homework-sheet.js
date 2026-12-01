@@ -195,6 +195,16 @@ function penRibbon(points, width, color) {
   return d ? [filled(d, color, 1, false)] : [];
 }
 function brushShapes(path) {
+  if (path.baked && path.d) {
+    return [{
+      d: path.d,
+      fill: path.fill || "none",
+      stroke: path.stroke || "none",
+      width: path.width || 0,
+      opacity: strokeOpacity(path.opacity),
+      stamp: false,
+    }];
+  }
   const points = path.points && path.points.length >= 2 ? path.points : pointsFromPath(path.d || "");
   if (points.length < 2) return [];
   const width = Number(path.width) > 0 ? Number(path.width) : INK_WIDTH;
@@ -274,7 +284,6 @@ function pathsFromInk(svg) {
   let match;
   while (match = re.exec(svg)) {
     const attrs = match[1] ?? "";
-    if (/data-stamp="1"/.test(attrs)) continue;
     const brush = /data-brush="(grafito|aspersor|pincel|pluma)"/.exec(attrs)?.[1] || "";
     const spine = spineFromAttr(/data-spine="([^"]+)"/.exec(attrs)?.[1]);
     const marked = Number(/data-width="([^"]+)"/.exec(attrs)?.[1]);
@@ -283,15 +292,33 @@ function pathsFromInk(svg) {
     const strokeValue = /(?:\sstroke|^stroke)="([^"]+)"/.exec(` ${attrs}`)?.[1];
     const fillValue = /(?:\sfill|^fill)="([^"]+)"/.exec(` ${attrs}`)?.[1];
     const color = strokeColor(strokeValue && strokeValue !== "none" ? strokeValue : fillValue);
-    const opacity = strokeOpacity(/(?:\sstroke-opacity|^stroke-opacity)="([^"]+)"/.exec(` ${attrs}`)?.[1]);
+    const fill = fillValue || "none";
+    const opacity = strokeOpacity((fill !== "none"
+      ? /(?:\sfill-opacity|^fill-opacity)="([^"]+)"/
+      : /(?:\sstroke-opacity|^stroke-opacity)="([^"]+)"/).exec(` ${attrs}`)?.[1]);
+    if (/data-stamp="1"/.test(attrs) && brush && spine.length >= 2) continue;
     if (brush && spine.length >= 2) {
       out.push({ d: pathFromPoints(spine), width, color, opacity, brush, points: spine });
       continue;
     }
     const d = /(?:\sd|^d)="([^"]+)"/.exec(` ${attrs}`)?.[1] ?? "";
-    if (!/^[ML0-9\s.,-]+$/.test(d)) continue;
+    if (!d) continue;
     const points = pointsFromPath(d);
-    if (points.length < 2) continue;
+    const stroke = strokeValue || "none";
+    if (fill !== "none" || /[ZA]/i.test(d)) {
+      out.push({
+        d,
+        width: Number.isFinite(stroked) ? stroked : 0,
+        color,
+        opacity,
+        fill,
+        stroke,
+        points,
+        baked: true,
+      });
+      continue;
+    }
+    if (!/^[ML0-9\s.,-]+$/.test(d) || points.length < 2) continue;
     out.push({ d, width, color, opacity, points });
   }
   return out;
