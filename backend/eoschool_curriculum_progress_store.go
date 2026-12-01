@@ -20,6 +20,9 @@ type EoschoolCurriculumProgressStore interface {
 	ListStudents(ctx context.Context, ownerUserID string) ([]EoschoolCurriculumStudent, error)
 	CreateStudent(ctx context.Context, doc EoschoolCurriculumProgressDoc) (EoschoolCurriculumProgressDoc, error)
 	UpdateStudent(ctx context.Context, ownerUserID, studentKey string, mutate func(*EoschoolCurriculumProgressDoc) error) (EoschoolCurriculumProgressDoc, error)
+	// SaveHomeworkReview writes one graded attempt without loading or rewriting
+	// the ink stored on older attempts. A full document replace exceeds the gateway.
+	SaveHomeworkReview(ctx context.Context, ownerUserID, studentKey, sectionKey string, attempt EoschoolHomeworkAttempt, record EoschoolActivityRecord, score int) (int, error)
 	DeleteStudent(ctx context.Context, ownerUserID, studentKey string) (EoschoolCurriculumProgressDoc, error)
 	SetSectionDone(ctx context.Context, ownerUserID, studentKey, dayID, sectionID string, done bool) (EoschoolCurriculumProgressDoc, error)
 }
@@ -118,6 +121,24 @@ func (s *memoryEoschoolCurriculumProgressStore) UpdateStudent(_ context.Context,
 	row.UpdatedAt = time.Now().UTC()
 	s.rows[key] = row
 	return row, nil
+}
+
+func (s *memoryEoschoolCurriculumProgressStore) SaveHomeworkReview(_ context.Context, ownerUserID, studentKey, sectionKey string, attempt EoschoolHomeworkAttempt, record EoschoolActivityRecord, score int) (int, error) {
+	studentKey = normalizeEoschoolCurriculumStudentKey(studentKey)
+	key := eoschoolCurriculumProgressStoreKey(ownerUserID, studentKey)
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	row, ok := s.rows[key]
+	if !ok {
+		return 0, errEoschoolCurriculumStudentNotFound
+	}
+	n, err := placeHomeworkReview(&row, sectionKey, attempt, record, score)
+	if err != nil {
+		return 0, err
+	}
+	row.UpdatedAt = time.Now().UTC()
+	s.rows[key] = row
+	return n, nil
 }
 
 func (s *memoryEoschoolCurriculumProgressStore) DeleteStudent(_ context.Context, ownerUserID, studentKey string) (EoschoolCurriculumProgressDoc, error) {
@@ -244,6 +265,142 @@ func (s *mongoEoschoolCurriculumProgressStore) CreateStudent(ctx context.Context
 		return EoschoolCurriculumProgressDoc{}, err
 	}
 	return doc, nil
+}
+
+func (s *mongoEoschoolCurriculumProgressStore) SaveHomeworkReview(ctx context.Context, ownerUserID, studentKey, sectionKey string, attempt EoschoolHomeworkAttempt, record EoschoolActivityRecord, score int) (int, error) {
+	studentKey = normalizeEoschoolCurriculumStudentKey(studentKey)
+	heads, retry, found, err := s.homeworkAttemptHeads(ctx, ownerUserID, studentKey, sectionKey)
+	if err != nil {
+		return 0, err
+	}
+	if !found {
+		return 0, errEoschoolCurriculumStudentNotFound
+	}
+	n, err := homeworkReviewTarget(heads, retry)
+	if err != nil {
+		return 0, err
+	}
+	attempt.N = n
+	attempt.Score = score
+	attempt.Summary = record.Summary
+	attempt.Items = record.Items
+	attempt.Inks = nil
+	if attempt.At.IsZero() {
+		attempt.At = time.Now().UTC()
+	}
+	filter := bson.M{"owner_user_id": ownerUserID, "student_key": studentKey}
+	note := record.Summary
+	update := mongo.Pipeline{bson.D{{Key: "$set", Value: bson.M{
+		"updated_at": time.Now().UTC(),
+		"sections_done": bson.M{"$setUnion": bson.A{
+			bson.M{"$ifNull": bson.A{"$sections_done", bson.A{}}},
+			bson.A{sectionKey},
+		}},
+		"activity_scores":      mergeField("activity_scores", sectionKey, score),
+		"activity_score_notes": mergeField("activity_score_notes", sectionKey, note),
+		"activity_records":     mergeField("activity_records", sectionKey, record),
+		"homework_attempts":    mergeField("homework_attempts", sectionKey, attemptListExpr(sectionKey, attempt)),
+	}}}}
+	res, err := s.col.UpdateOne(ctx, filter, update)
+	if err != nil {
+		return 0, err
+	}
+	if res.MatchedCount == 0 {
+		return 0, errEoschoolCurriculumStudentNotFound
+	}
+	return n, nil
+}
+
+func mergeField(field, key string, value any) bson.M {
+	return bson.M{"$mergeObjects": bson.A{
+		bson.M{"$ifNull": bson.A{"$" + field, bson.M{}}},
+		bson.M{key: value},
+	}}
+}
+
+func attemptListExpr(sectionKey string, attempt EoschoolHomeworkAttempt) bson.M {
+	current := bson.M{"$ifNull": bson.A{bson.M{"$getField": bson.M{
+		"field": sectionKey,
+		"input": bson.M{"$ifNull": bson.A{"$homework_attempts", bson.M{}}},
+	}}, bson.A{}}}
+	return bson.M{"$let": bson.M{
+		"vars": bson.M{"list": current},
+		"in": bson.M{"$slice": bson.A{
+			bson.M{"$cond": bson.A{
+				bson.M{"$in": bson.A{attempt.N, bson.M{"$map": bson.M{
+					"input": "$$list",
+					"as":    "a",
+					"in":    "$$a.n",
+				}}}},
+				bson.M{"$map": bson.M{
+					"input": "$$list",
+					"as":    "a",
+					"in": bson.M{"$cond": bson.A{
+						bson.M{"$eq": bson.A{"$$a.n", attempt.N}},
+						bson.M{"$mergeObjects": bson.A{"$$a", attempt}},
+						"$$a",
+					}},
+				}},
+				bson.M{"$concatArrays": bson.A{"$$list", bson.A{attempt}}},
+			}},
+			-6,
+		}},
+	}}
+}
+
+func (s *mongoEoschoolCurriculumProgressStore) homeworkAttemptHeads(ctx context.Context, ownerUserID, studentKey, sectionKey string) ([]EoschoolHomeworkAttempt, int, bool, error) {
+	filter := bson.M{"owner_user_id": ownerUserID, "student_key": studentKey}
+	listExpr := bson.M{"$ifNull": bson.A{bson.M{"$getField": bson.M{
+		"field": sectionKey,
+		"input": bson.M{"$ifNull": bson.A{"$homework_attempts", bson.M{}}},
+	}}, bson.A{}}}
+	pipeline := mongo.Pipeline{
+		bson.D{{Key: "$match", Value: filter}},
+		bson.D{{Key: "$project", Value: bson.M{
+			"retry": bson.M{"$ifNull": bson.A{bson.M{"$getField": bson.M{
+				"field": sectionKey,
+				"input": bson.M{"$ifNull": bson.A{"$homework_retry", bson.M{}}},
+			}}, 0}},
+			"attempts": bson.M{"$map": bson.M{
+				"input": listExpr,
+				"as":    "a",
+				"in": bson.M{
+					"n":          "$$a.n",
+					"item_count": bson.M{"$size": bson.M{"$ifNull": bson.A{"$$a.items", bson.A{}}}},
+				},
+			}},
+		}}},
+	}
+	cur, err := s.col.Aggregate(ctx, pipeline)
+	if err != nil {
+		return nil, 0, false, err
+	}
+	defer cur.Close(ctx)
+	if !cur.Next(ctx) {
+		if err = cur.Err(); err != nil {
+			return nil, 0, false, err
+		}
+		return nil, 0, false, nil
+	}
+	var row struct {
+		Retry    int `bson:"retry"`
+		Attempts []struct {
+			N         int `bson:"n"`
+			ItemCount int `bson:"item_count"`
+		} `bson:"attempts"`
+	}
+	if err = cur.Decode(&row); err != nil {
+		return nil, 0, false, err
+	}
+	out := make([]EoschoolHomeworkAttempt, 0, len(row.Attempts))
+	for _, item := range row.Attempts {
+		head := EoschoolHomeworkAttempt{N: item.N}
+		if item.ItemCount > 0 {
+			head.Items = make([]EoschoolActivityItem, item.ItemCount)
+		}
+		out = append(out, head)
+	}
+	return out, row.Retry, true, nil
 }
 
 func (s *mongoEoschoolCurriculumProgressStore) UpdateStudent(ctx context.Context, ownerUserID, studentKey string, mutate func(*EoschoolCurriculumProgressDoc) error) (EoschoolCurriculumProgressDoc, error) {

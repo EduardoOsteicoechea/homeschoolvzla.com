@@ -98,36 +98,17 @@ func (a *App) writeHomeworkReview(w http.ResponseWriter, r *http.Request, user *
 		return
 	}
 	dayID := fmt.Sprintf("d%d", planDay)
-	if _, err = a.eoschoolCurriculum.GetOrCreate(r.Context(), ownerID, studentKey); err != nil {
-		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
-		return
-	}
 	score := reviewPercent(fills)
-	attemptN := 1
 	key := eoschoolCurriculumSectionKey(dayID, section)
-	drawing := a.drawingInks(r.Context(), ownerID, studentKey, planDay, section)
-	if _, err = a.eoschoolCurriculum.UpdateStudent(r.Context(), ownerID, studentKey, func(row *EoschoolCurriculumProgressDoc) error {
-		attemptN = reviewTargetNumber(row, key)
-		if attemptN < 1 {
-			return errHomeworkFrozen
-		}
-		for _, item := range row.HomeworkAttempts[key] {
-			if item.N == attemptN && len(item.Items) > 0 {
-				return errHomeworkFrozen
-			}
-		}
-		applyEoschoolActivityRecord(row, key, record, &score)
-		saved := EoschoolHomeworkAttempt{
-			N:       attemptN,
-			Summary: record.Summary,
-			Score:   score,
-			Items:   record.Items,
-			Inks:    drawing,
-			At:      time.Now().UTC(),
-		}
-		upsertHomeworkAttempt(row, key, saved)
-		return nil
-	}); err != nil {
+	// The progress document already holds older drawings. Loading it and
+	// writing it back does not finish before the gateway closes the request.
+	attemptN, err := a.eoschoolCurriculum.SaveHomeworkReview(r.Context(), ownerID, studentKey, key, EoschoolHomeworkAttempt{
+		Summary: record.Summary,
+		Score:   score,
+		Items:   record.Items,
+		At:      time.Now().UTC(),
+	}, record, score)
+	if err != nil {
 		if errors.Is(err, errHomeworkFrozen) {
 			writeErr(w, r, http.StatusConflict, "conflict", "El intento ya está corregido.")
 			return

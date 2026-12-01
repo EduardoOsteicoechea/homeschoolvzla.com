@@ -181,6 +181,41 @@ func homeworkAttemptFrozen(doc *EoschoolCurriculumProgressDoc, key string) bool 
 
 // reviewTargetNumber is the attempt a new reading may create.
 // A number that already has a grade is never a target: that reading stays as it was.
+func homeworkReviewTarget(attempts []EoschoolHomeworkAttempt, retry int) (int, error) {
+	row := &EoschoolCurriculumProgressDoc{
+		HomeworkRetry:    map[string]int{"k": retry},
+		HomeworkAttempts: map[string][]EoschoolHomeworkAttempt{"k": attempts},
+	}
+	n := reviewTargetNumber(row, "k")
+	if n < 1 {
+		return 0, errHomeworkFrozen
+	}
+	for _, item := range attempts {
+		if item.N == n && len(item.Items) > 0 {
+			return 0, errHomeworkFrozen
+		}
+	}
+	return n, nil
+}
+
+func placeHomeworkReview(row *EoschoolCurriculumProgressDoc, key string, attempt EoschoolHomeworkAttempt, record EoschoolActivityRecord, score int) (int, error) {
+	retry := 0
+	if row.HomeworkRetry != nil {
+		retry = row.HomeworkRetry[key]
+	}
+	n, err := homeworkReviewTarget(row.HomeworkAttempts[key], retry)
+	if err != nil {
+		return 0, err
+	}
+	attempt.N = n
+	attempt.Score = score
+	attempt.Summary = record.Summary
+	attempt.Items = record.Items
+	applyEoschoolActivityRecord(row, key, record, &score)
+	upsertHomeworkAttempt(row, key, attempt)
+	return n, nil
+}
+
 func reviewTargetNumber(row *EoschoolCurriculumProgressDoc, key string) int {
 	if row == nil {
 		return 1
