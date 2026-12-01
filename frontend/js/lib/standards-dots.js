@@ -76,6 +76,7 @@ function setup(compare) {
 }
 
 export function initStandardsDots() {
+  if (document.body.dataset.page === "comparaciondeprogramas") return;
   document.querySelectorAll(".standards-compare").forEach(setup);
 }
 
