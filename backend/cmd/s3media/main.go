@@ -31,7 +31,7 @@ import (
 
 const s3MediaFromPlanDay = 42
 
-var s3ObjectKeyRe = regexp.MustCompile(`^(users/profile/[a-z0-9-]{1,64}/[a-z0-9-]{1,64}\.webp|app/[a-z0-9-]{1,64}/[a-z0-9-]{1,64}/[1-9][0-9]*/[1-9][0-9]*/[a-z]{2,8}/p[0-9a-f]{16}\.webp)$`)
+var s3ObjectKeyRe = regexp.MustCompile(`^(users/profile/[a-z0-9-]{1,64}(?:/[a-z0-9-]{1,64})?\.webp|app/[a-z0-9-]{1,64}/[a-z0-9-]{1,64}/[1-9][0-9]*/[1-9][0-9]*/[a-z]{2,8}/p[0-9a-f]{16}\.webp)$`)
 
 var classSections = map[string]bool{
 	"bib": true, "ide": true, "len": true, "mat": true, "cie": true, "eng": true, "ia": true,
@@ -52,6 +52,8 @@ func main() {
 		err = cmdCheck(os.Args[2:])
 	case "put":
 		err = cmdPut(os.Args[2:])
+	case "folders":
+		err = cmdFolders(os.Args[2:])
 	default:
 		usage()
 		os.Exit(2)
@@ -66,6 +68,8 @@ func usage() {
 	fmt.Fprint(os.Stderr, `Uso (desde backend/):
 
   go run ./cmd/s3media check
+  go run ./cmd/s3media folders -user USUARIO -student ESTUDIANTE
+  go run ./cmd/s3media put -kind user -user USUARIO -file FOTO
   go run ./cmd/s3media put -kind profile -user USUARIO -student ESTUDIANTE -file FOTO
   go run ./cmd/s3media put -kind class -user USUARIO -student ESTUDIANTE -day 42 -section mat -file FOTO
 
@@ -174,10 +178,16 @@ func cmdPut(args []string) error {
 func objectKey(kind, user, student string, day int, section string) (string, error) {
 	user = slug(user)
 	student = slug(student)
-	if user == "" || student == "" {
-		return "", fmt.Errorf("hacen falta -user y -student")
+	if user == "" || (kind != "user" && student == "") {
+		return "", fmt.Errorf("hacen falta -user y, salvo -kind user, -student")
 	}
 	switch kind {
+	case "user":
+		key := "users/profile/" + user + ".webp"
+		if !s3ObjectKeyRe.MatchString(key) {
+			return "", fmt.Errorf("clave de perfil inválida")
+		}
+		return key, nil
 	case "profile":
 		key := "users/profile/" + user + "/" + student + ".webp"
 		if !s3ObjectKeyRe.MatchString(key) {
@@ -203,7 +213,7 @@ func objectKey(kind, user, student string, day int, section string) (string, err
 		}
 		return key, nil
 	default:
-		return "", fmt.Errorf("-kind es profile o class")
+		return "", fmt.Errorf("-kind es user, profile o class")
 	}
 }
 

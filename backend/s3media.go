@@ -22,8 +22,9 @@ import (
 const s3MediaFromPlanDay = 42
 
 var errS3Required = errors.New("s3 required")
+var errProfilePresent = errors.New("profile present")
 
-var s3ObjectKeyRe = regexp.MustCompile(`^(users/profile/[a-z0-9-]{1,64}/[a-z0-9-]{1,64}\.webp|app/[a-z0-9-]{1,64}/[a-z0-9-]{1,64}/[1-9][0-9]*/[1-9][0-9]*/[a-z]{2,8}/p[0-9a-f]{16}\.webp)$`)
+var s3ObjectKeyRe = regexp.MustCompile(`^(users/profile/[a-z0-9-]{1,64}(?:/[a-z0-9-]{1,64})?\.webp|app/[a-z0-9-]{1,64}/[a-z0-9-]{1,64}/[1-9][0-9]*/[1-9][0-9]*/[a-z]{2,8}/p[0-9a-f]{16}\.webp)$`)
 
 type s3Media struct {
 	client *s3.Client
@@ -89,6 +90,18 @@ func s3Username(user *User) string {
 		return s
 	}
 	return "user"
+}
+
+func userProfileObjectKey(username string) (string, error) {
+	user := s3Slug(username)
+	if user == "" {
+		return "", fmt.Errorf("invalid profile key")
+	}
+	key := "users/profile/" + user + ".webp"
+	if !validS3ObjectKey(key) {
+		return "", fmt.Errorf("invalid profile key")
+	}
+	return key, nil
 }
 
 func profileObjectKey(username, studentKey string) (string, error) {
@@ -203,6 +216,44 @@ func classPhotoObjectKey(doc EoschoolCurriculumProgressDoc, name string) string 
 		return ""
 	}
 	return key
+}
+
+func (a *App) adoptStudentProfilePhoto(ctx context.Context, owner *User, studentKey string) bool {
+	if a == nil || a.s3media == nil || owner == nil {
+		return false
+	}
+	studentKey = normalizeEoschoolCurriculumStudentKey(studentKey)
+	key, err := profileObjectKey(s3Username(owner), studentKey)
+	if err != nil {
+		return false
+	}
+	if _, err = a.readProfilePhoto(ctx, key); err != nil {
+		return false
+	}
+	_, err = a.eoschoolCurriculum.UpdateStudent(ctx, owner.ID, studentKey, func(doc *EoschoolCurriculumProgressDoc) error {
+		if validS3ObjectKey(doc.PhotoObjectKey) {
+			return errProfilePresent
+		}
+		doc.PhotoObjectKey = key
+		doc.PhotoStorageName = "photo.webp"
+		doc.PhotoContentType = "image/webp"
+		return nil
+	})
+	return err == nil
+}
+
+func (a *App) putUserProfilePhoto(ctx context.Context, user *User, body []byte) (string, error) {
+	if a.s3media == nil {
+		return "", errS3Required
+	}
+	key, err := userProfileObjectKey(s3Username(user))
+	if err != nil {
+		return "", err
+	}
+	if err = a.s3media.put(ctx, key, body, "image/webp"); err != nil {
+		return "", err
+	}
+	return key, nil
 }
 
 func (a *App) putProfilePhoto(ctx context.Context, ownerID, studentKey string, body []byte) (string, error) {

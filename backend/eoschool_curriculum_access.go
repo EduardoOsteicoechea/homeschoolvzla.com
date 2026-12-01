@@ -65,6 +65,21 @@ func (a *App) listEoschoolCurriculumStudentsVisible(ctx context.Context, user *U
 	if err != nil {
 		return nil, err
 	}
+	relinked := false
+	for _, s := range own {
+		if s.PhotoObjectKey != "" {
+			continue
+		}
+		if a.adoptStudentProfilePhoto(ctx, user, s.StudentKey) {
+			relinked = true
+		}
+	}
+	if relinked {
+		own, err = a.eoschoolCurriculum.ListStudents(ctx, user.ID)
+		if err != nil {
+			return nil, err
+		}
+	}
 	out := make([]EoschoolCurriculumStudent, 0, len(own)+4)
 	seen := map[string]struct{}{}
 	for _, s := range own {
@@ -85,6 +100,13 @@ func (a *App) listEoschoolCurriculumStudentsVisible(ctx context.Context, user *U
 		}
 		if !found {
 			continue
+		}
+		if doc.PhotoObjectKey == "" {
+			if owner, ok := a.userByID(ctx, asg.OwnerUserID); ok && a.adoptStudentProfilePhoto(ctx, userFromDoc(owner), doc.StudentKey) {
+				if again, againFound, againErr := a.eoschoolCurriculum.Get(ctx, asg.OwnerUserID, asg.StudentKey); againErr == nil && againFound {
+					doc = again
+				}
+			}
 		}
 		seen[asg.StudentKey] = struct{}{}
 		out = append(out, doc.studentView())

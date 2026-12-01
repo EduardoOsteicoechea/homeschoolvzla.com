@@ -1,0 +1,29 @@
+---
+description: Local setup and process-check scripts live in backend/cmd/s3media and are committed; secrets stay in .env
+alwaysApply: true
+---
+
+# Scripts de setup
+
+Los scripts para revisar un proceso o subir datos de preparación desde esta máquina viven en `backend/cmd/s3media`. Se commitean. Las variables no.
+
+## Dónde
+
+- Código: `backend/cmd/s3media`
+- Variables: `.env` en la raíz del repo (`AWS_REGION`, `AWS_S3_BUCKET`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`). Ese archivo está en `.gitignore`.
+
+No crees otro directorio de scripts para esto. No pongas claves en el código, en `.env.example`, en el chat ni en GitHub.
+
+## Cómo se corre
+
+Desde `backend/`:
+
+```text
+go run ./cmd/s3media check
+go run ./cmd/s3media folders -user USUARIO -student ESTUDIANTE
+go run ./cmd/s3media put -kind user -user USUARIO -file FOTO
+go run ./cmd/s3media put -kind profile -user USUARIO -student ESTUDIANTE -file FOTO
+go run ./cmd/s3media put -kind class -user USUARIO -student ESTUDIANTE -day 42 -section mat -file FOTO
+```
+
+Claves del bucket: `users/profile/<usuario>.webp` para la cuenta, `users/profile/<usuario>/<estudiante>.webp` para el alumno, y `app/<usuario>/<estudiante>/<semana>/<día>/<clase>/` para las fotos de clase desde el día 42.

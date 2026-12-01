@@ -25,11 +25,14 @@ const (
 )
 
 type userDoc struct {
-	ID           string `bson:"_id"`
-	Email        string `bson:"email"`
-	Username     string `bson:"username,omitempty"`
-	PasswordHash string `bson:"passwordHash"`
-	Role         string `bson:"role"`
+	ID             string `bson:"_id"`
+	Email          string `bson:"email"`
+	Username       string `bson:"username,omitempty"`
+	PasswordHash   string `bson:"passwordHash"`
+	Role           string `bson:"role"`
+	Phone          string `bson:"phone,omitempty"`
+	WhatsApp       string `bson:"whatsapp,omitempty"`
+	PhotoObjectKey string `bson:"photoObjectKey,omitempty"`
 }
 
 type sessionDoc struct {
@@ -184,6 +187,15 @@ func (a *App) sign(user userDoc, sid string) (string, error) {
 	return jwt.NewWithClaims(jwt.SigningMethodHS256, claims).SignedString(a.jwtSecret)
 }
 
+func (a *App) userByID(ctx context.Context, id string) (userDoc, bool) {
+	var user userDoc
+	if strings.TrimSpace(id) == "" {
+		return user, false
+	}
+	err := a.users().FindOne(ctx, bson.M{"_id": id}).Decode(&user)
+	return user, err == nil
+}
+
 func (a *App) currentUser(r *http.Request) (userDoc, bool) {
 	c, err := r.Cookie(cookieAccess)
 	if err != nil {
@@ -281,7 +293,19 @@ func (a *App) me(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, r, http.StatusUnauthorized, "unauthorized", "Inicia sesión de nuevo.")
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]string{"id": user.ID, "email": user.Email, "username": user.Username, "role": user.Role})
+	body := map[string]any{
+		"id":       user.ID,
+		"email":    user.Email,
+		"username": user.Username,
+		"role":     user.Role,
+		"phone":    user.Phone,
+		"whatsapp": user.WhatsApp,
+	}
+	if validS3ObjectKey(user.PhotoObjectKey) {
+		body["photoUrl"] = "/api/auth/profile/photo"
+		body["photoObjectKey"] = user.PhotoObjectKey
+	}
+	writeJSON(w, http.StatusOK, body)
 }
 
 func validUsername(raw string) string {

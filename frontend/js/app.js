@@ -78,6 +78,7 @@ const MENU = [
   ["/app/portafolio", "folder_special", "Portafolio", true],
   ["/app/salidas", "hiking", "Salidas", true],
   ["/app/trabajosemestral", "assignment", "Trabajo semestral", true],
+  ["/app/perfil", "account_circle", "Perfil", true],
 ];
 
 function mountSiteChrome() {
