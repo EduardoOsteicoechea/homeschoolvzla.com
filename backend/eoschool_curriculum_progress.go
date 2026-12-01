@@ -33,41 +33,44 @@ var eoschoolCurriculumSectionIDs = map[string]bool{
 var eoschoolCurriculumStudentKeyRe = regexp.MustCompile(`^[a-z0-9]+(?:-[a-z0-9]+)*$`)
 
 type EoschoolCurriculumStudent struct {
-	StudentKey  string `json:"studentKey" bson:"student_key"`
-	FirstName   string `json:"firstName" bson:"first_name"`
-	LastName    string `json:"lastName" bson:"last_name"`
-	DisplayName string `json:"displayName" bson:"display_name"`
-	Age         int    `json:"age" bson:"age"`
-	Grade       string `json:"grade" bson:"grade"`
-	PhotoURL    string `json:"photoUrl,omitempty" bson:"-"`
-	HasPhoto    bool   `json:"hasPhoto" bson:"-"`
+	StudentKey     string `json:"studentKey" bson:"student_key"`
+	FirstName      string `json:"firstName" bson:"first_name"`
+	LastName       string `json:"lastName" bson:"last_name"`
+	DisplayName    string `json:"displayName" bson:"display_name"`
+	Age            int    `json:"age" bson:"age"`
+	Grade          string `json:"grade" bson:"grade"`
+	PhotoURL       string `json:"photoUrl,omitempty" bson:"-"`
+	PhotoObjectKey string `json:"photoObjectKey,omitempty" bson:"-"`
+	HasPhoto       bool   `json:"hasPhoto" bson:"-"`
 }
 
 type EoschoolCurriculumProgressDoc struct {
-	ID                 string                               `json:"id" bson:"id"`
-	OwnerUserID        string                               `json:"ownerUserId" bson:"owner_user_id"`
-	StudentKey         string                               `json:"studentKey" bson:"student_key"`
-	FirstName          string                               `json:"firstName" bson:"first_name"`
-	LastName           string                               `json:"lastName" bson:"last_name"`
-	DisplayName        string                               `json:"displayName" bson:"display_name"`
-	Age                int                                  `json:"age" bson:"age"`
-	Grade              string                               `json:"grade" bson:"grade"`
-	PhotoStorageName   string                               `json:"photoStorageName,omitempty" bson:"photo_storage_name,omitempty"`
-	PhotoContentType   string                               `json:"photoContentType,omitempty" bson:"photo_content_type,omitempty"`
-	SectionsDone       []string                             `json:"sectionsDone" bson:"sections_done"`
-	ActivityScores     map[string]int                       `json:"activityScores,omitempty" bson:"activity_scores,omitempty"`
-	ActivityScoreNotes map[string]string                    `json:"activityScoreNotes,omitempty" bson:"activity_score_notes,omitempty"`
-	ActivityRecords    map[string]EoschoolActivityRecord    `json:"activityRecords,omitempty" bson:"activity_records,omitempty"`
-	HomeworkAttempts   map[string][]EoschoolHomeworkAttempt `json:"homeworkAttempts,omitempty" bson:"homework_attempts,omitempty"`
-	HomeworkRetry      map[string]int                       `json:"homeworkRetry,omitempty" bson:"homework_retry,omitempty"`
-	HomeworkElapsed    map[string]int                       `json:"homeworkElapsed,omitempty" bson:"homework_elapsed,omitempty"`
-	ActivityPhotos     map[string]string                    `json:"-" bson:"activity_photos,omitempty"`
-	ActivityPhotoList  map[string][]string                  `json:"-" bson:"activity_photo_list,omitempty"`
-	SemesterWorks      []EoschoolSemesterWork               `json:"semesterWorks,omitempty" bson:"semester_works,omitempty"`
-	OutingYear         string                               `json:"outingYear,omitempty" bson:"outing_year,omitempty"`
-	Outings            []EoschoolOuting                     `json:"outings,omitempty" bson:"outings,omitempty"`
-	CreatedAt          time.Time                            `json:"createdAt" bson:"created_at"`
-	UpdatedAt          time.Time                            `json:"updatedAt" bson:"updated_at"`
+	ID                   string                               `json:"id" bson:"id"`
+	OwnerUserID          string                               `json:"ownerUserId" bson:"owner_user_id"`
+	StudentKey           string                               `json:"studentKey" bson:"student_key"`
+	FirstName            string                               `json:"firstName" bson:"first_name"`
+	LastName             string                               `json:"lastName" bson:"last_name"`
+	DisplayName          string                               `json:"displayName" bson:"display_name"`
+	Age                  int                                  `json:"age" bson:"age"`
+	Grade                string                               `json:"grade" bson:"grade"`
+	PhotoStorageName     string                               `json:"photoStorageName,omitempty" bson:"photo_storage_name,omitempty"`
+	PhotoObjectKey       string                               `json:"-" bson:"photo_object_key,omitempty"`
+	PhotoContentType     string                               `json:"photoContentType,omitempty" bson:"photo_content_type,omitempty"`
+	SectionsDone         []string                             `json:"sectionsDone" bson:"sections_done"`
+	ActivityScores       map[string]int                       `json:"activityScores,omitempty" bson:"activity_scores,omitempty"`
+	ActivityScoreNotes   map[string]string                    `json:"activityScoreNotes,omitempty" bson:"activity_score_notes,omitempty"`
+	ActivityRecords      map[string]EoschoolActivityRecord    `json:"activityRecords,omitempty" bson:"activity_records,omitempty"`
+	HomeworkAttempts     map[string][]EoschoolHomeworkAttempt `json:"homeworkAttempts,omitempty" bson:"homework_attempts,omitempty"`
+	HomeworkRetry        map[string]int                       `json:"homeworkRetry,omitempty" bson:"homework_retry,omitempty"`
+	HomeworkElapsed      map[string]int                       `json:"homeworkElapsed,omitempty" bson:"homework_elapsed,omitempty"`
+	ActivityPhotos       map[string]string                    `json:"-" bson:"activity_photos,omitempty"`
+	ActivityPhotoList    map[string][]string                  `json:"-" bson:"activity_photo_list,omitempty"`
+	ActivityPhotoObjects map[string]string                    `json:"-" bson:"activity_photo_objects,omitempty"`
+	SemesterWorks        []EoschoolSemesterWork               `json:"semesterWorks,omitempty" bson:"semester_works,omitempty"`
+	OutingYear           string                               `json:"outingYear,omitempty" bson:"outing_year,omitempty"`
+	Outings              []EoschoolOuting                     `json:"outings,omitempty" bson:"outings,omitempty"`
+	CreatedAt            time.Time                            `json:"createdAt" bson:"created_at"`
+	UpdatedAt            time.Time                            `json:"updatedAt" bson:"updated_at"`
 }
 
 // EoschoolActivityItem is one normalized answer. Photos stay as evidence;
@@ -188,15 +191,20 @@ func (d EoschoolCurriculumProgressDoc) studentView() EoschoolCurriculumStudent {
 			last = strings.Join(parts[1:], " ")
 		}
 	}
-	hasPhoto := strings.TrimSpace(d.PhotoStorageName) != ""
+	objectKey := ""
+	if validS3ObjectKey(d.PhotoObjectKey) {
+		objectKey = d.PhotoObjectKey
+	}
+	hasPhoto := strings.TrimSpace(d.PhotoStorageName) != "" || objectKey != ""
 	out := EoschoolCurriculumStudent{
-		StudentKey:  d.StudentKey,
-		FirstName:   first,
-		LastName:    last,
-		DisplayName: display,
-		Age:         d.Age,
-		Grade:       d.Grade,
-		HasPhoto:    hasPhoto,
+		StudentKey:     d.StudentKey,
+		FirstName:      first,
+		LastName:       last,
+		DisplayName:    display,
+		Age:            d.Age,
+		Grade:          d.Grade,
+		HasPhoto:       hasPhoto,
+		PhotoObjectKey: objectKey,
 	}
 	if hasPhoto {
 		out.PhotoURL = eoschoolCurriculumStudentPhotoURL(d.StudentKey)

@@ -34,6 +34,7 @@ type App struct {
 	curriculumMaterialsFS *eoschoolCurriculumMaterialsFS
 	eoschoolStudentsFS    *eoschoolCurriculumStudentsFS
 	curriculumTutors      EoschoolCurriculumTutorStore
+	s3media               *s3Media
 }
 
 func main() {
@@ -72,6 +73,16 @@ func main() {
 		log.Fatal("JWT_SECRET is required")
 	}
 	boot, bootCancel := context.WithTimeout(context.Background(), 30*time.Second)
+	media, err := newS3Media(boot)
+	if err != nil {
+		log.Fatal("s3 media: ", err)
+	}
+	app.s3media = media
+	if media == nil {
+		log.Print("s3 media disabled")
+	} else {
+		log.Print("s3 media enabled")
+	}
 	defer bootCancel()
 	if _, err = app.users().Indexes().CreateOne(boot, mongo.IndexModel{Keys: bson.D{{Key: "email", Value: 1}}, Options: options.Index().SetUnique(true)}); err != nil {
 		log.Fatal(err)

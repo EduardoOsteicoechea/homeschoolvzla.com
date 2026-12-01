@@ -200,13 +200,8 @@ func (a *App) reviewImages(r *http.Request, owner, student, dayID, section strin
 		if len(files) == reviewImageMax {
 			break
 		}
-		f, _, err := a.curriculumMaterialsFS.open(owner, student, dayID, section, name)
-		if err != nil {
-			continue
-		}
-		data, err := io.ReadAll(io.LimitReader(f, reviewImageBytes+1))
-		f.Close()
-		if err != nil {
+		data, err := a.readClassPhoto(r.Context(), owner, student, dayID, section, name, classPhotoObjectKey(doc, name))
+		if err != nil || len(data) == 0 || len(data) > reviewImageBytes {
 			continue
 		}
 		img, err := sniffReviewImage(data)

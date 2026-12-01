@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"crypto/subtle"
 	"encoding/json"
 	"errors"
@@ -8,10 +9,12 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"os"
 	"regexp"
 	"sort"
 	"strconv"
 	"strings"
+	"time"
 )
 
 const (
@@ -487,8 +490,9 @@ func (a *App) postEoschoolCurriculumActivityPhotoHandler(w http.ResponseWriter, 
 		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
 		return
 	}
-	if err = a.curriculumMaterialsFS.put(ownerID, studentKey, dayID, sectionID, name, prepared); err != nil {
-		a.mustLogf(r, "eoschool.activity.photo.put_err", "err", err.Error())
+	objectKey, err := a.putClassPhoto(r.Context(), ownerID, studentKey, dayID, sectionID, name, prepared)
+	if err != nil {
+		a.mustLogf(r, "eoschool.activity.photo.put_err", "err", "write_failed")
 		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
 		return
 	}
@@ -505,14 +509,15 @@ func (a *App) postEoschoolCurriculumActivityPhotoHandler(w http.ResponseWriter, 
 		}
 		row.ActivityPhotoList[key] = append(names, name)
 		row.ActivityPhotos[key] = name
+		rememberClassObject(row, name, objectKey)
 		return nil
 	})
-	if errors.Is(err, errEoschoolActivityPhotoLimit) {
-		_ = a.curriculumMaterialsFS.delete(ownerID, studentKey, dayID, sectionID, name)
-		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
-		return
-	}
 	if err != nil {
+		_ = a.deleteClassPhoto(r.Context(), ownerID, studentKey, dayID, sectionID, name, objectKey)
+		if errors.Is(err, errEoschoolActivityPhotoLimit) {
+			a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+			return
+		}
 		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
 		return
 	}
@@ -555,9 +560,14 @@ func (a *App) deleteEoschoolCurriculumActivityPhotoHandler(w http.ResponseWriter
 		return
 	}
 	key := eoschoolCurriculumSectionKey(dayID, sectionID)
+	var objectKey string
 	doc, err := a.eoschoolCurriculum.UpdateStudent(r.Context(), ownerID, studentKey, func(row *EoschoolCurriculumProgressDoc) error {
+		objectKey = classPhotoObjectKey(*row, name)
 		if !dropEoschoolActivityPhoto(row, key, name) {
 			return errEoschoolCurriculumStudentNotFound
+		}
+		if row.ActivityPhotoObjects != nil {
+			delete(row.ActivityPhotoObjects, name)
 		}
 		return nil
 	})
@@ -569,8 +579,8 @@ func (a *App) deleteEoschoolCurriculumActivityPhotoHandler(w http.ResponseWriter
 		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
 		return
 	}
-	if delErr := a.curriculumMaterialsFS.delete(ownerID, studentKey, dayID, sectionID, name); delErr != nil {
-		a.mustLogf(r, "eoschool.activity.photo.delete_err", "err", delErr.Error())
+	if delErr := a.deleteClassPhoto(r.Context(), ownerID, studentKey, dayID, sectionID, name, objectKey); delErr != nil {
+		a.mustLogf(r, "eoschool.activity.photo.delete_err", "err", "delete_failed")
 	}
 	a.auditEvent(r, "eoschool_curriculum_activity_photo_delete", "ok", user.ID)
 	writeJSON(w, http.StatusOK, curriculumProgressJSON(doc))
@@ -614,18 +624,22 @@ func (a *App) getEoschoolCurriculumActivityPhotoHandler(w http.ResponseWriter, r
 		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
 		return
 	}
-	f, info, err := a.curriculumMaterialsFS.open(ownerID, studentKey, dayID, sectionID, name)
+	body, err := a.readClassPhoto(r.Context(), ownerID, studentKey, dayID, sectionID, name, classPhotoObjectKey(doc, name))
 	if err != nil {
-		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
+		if errors.Is(err, os.ErrNotExist) {
+			a.writeSafeError(w, r, http.StatusNotFound, "not_found")
+			return
+		}
+		a.mustLogf(r, "eoschool.activity.photo.get_err", "err", "s3_get_failed")
+		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
 		return
 	}
-	defer f.Close()
 	w.Header().Set("Content-Type", "image/webp")
 	w.Header().Set("Cache-Control", "private, no-store")
 	if r.URL.Query().Get("download") == "1" {
 		w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="%s-%s.webp"`, dayID, sectionID))
 	}
-	http.ServeContent(w, r, info.Name(), info.ModTime(), f)
+	http.ServeContent(w, r, name, time.Time{}, bytes.NewReader(body))
 }
 
 type eoschoolCurriculumActivityScorePatch struct {

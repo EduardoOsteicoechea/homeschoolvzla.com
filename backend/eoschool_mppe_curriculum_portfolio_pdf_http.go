@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"encoding/base64"
 	"encoding/json"
 	"image"
@@ -85,7 +86,7 @@ func (a *App) postEvidencePDF(w http.ResponseWriter, r *http.Request, kind strin
 		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
 		return
 	}
-	blocks := a.evidenceBlocks(ownerID, progress, body.Semester, kind, user.Email)
+	blocks := a.evidenceBlocks(r.Context(), ownerID, progress, body.Semester, kind, user.Email)
 	pdfBytes, err := pdf.BuildMPPEEvidencePDF(blocks)
 	if err != nil {
 		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
@@ -106,15 +107,16 @@ func (a *App) postEvidencePDF(w http.ResponseWriter, r *http.Request, kind strin
 }
 
 type evidencePhoto struct {
-	day     int
-	section string
-	name    string
-	dayID   string
-	folder  string
-	caption string
+	day       int
+	section   string
+	name      string
+	dayID     string
+	folder    string
+	caption   string
+	objectKey string
 }
 
-func (a *App) evidenceBlocks(ownerID string, progress EoschoolCurriculumProgressDoc, semester int, kind, email string) []pdf.MPPEEvidenceBlock {
+func (a *App) evidenceBlocks(ctx context.Context, ownerID string, progress EoschoolCurriculumProgressDoc, semester int, kind, email string) []pdf.MPPEEvidenceBlock {
 	student := progress.studentView()
 	limit := 0
 	if kind == evidenceKindSemesterWork {
@@ -126,7 +128,7 @@ func (a *App) evidenceBlocks(ownerID string, progress EoschoolCurriculumProgress
 	}
 	images := make([]pdf.MPPEEvidenceImage, 0, len(photos))
 	for _, photo := range photos {
-		jpegBytes := a.readMaterialJPEG(ownerID, progress.StudentKey, photo.dayID, photo.folder, photo.name)
+		jpegBytes := a.readMaterialJPEG(ctx, ownerID, progress.StudentKey, photo.dayID, photo.folder, photo.name, photo.objectKey)
 		if len(jpegBytes) == 0 {
 			continue
 		}
@@ -144,7 +146,7 @@ func (a *App) evidenceBlocks(ownerID string, progress EoschoolCurriculumProgress
 		Lines:  portfolioCover(student, semester, len(images), outingsInSemester(progress, semester)),
 		Images: images,
 	}}
-	outingLines, outingImages := a.outingBlock(ownerID, progress, semester)
+	outingLines, outingImages := a.outingBlock(ctx, ownerID, progress, semester)
 	if len(outingLines) > 0 || len(outingImages) > 0 {
 		blocks = append(blocks, pdf.MPPEEvidenceBlock{
 			Title:  "Salidas",
@@ -181,7 +183,8 @@ func (a *App) collectActivityPhotos(doc EoschoolCurriculumProgressDoc, semester 
 		for _, name := range eoschoolActivityPhotoNames(doc, key) {
 			photos = append(photos, evidencePhoto{
 				day: day, section: section, name: name, dayID: dayID, folder: section,
-				caption: activityCaption(day, section, learningLine(learnings, day, section)),
+				caption:   activityCaption(day, section, learningLine(learnings, day, section)),
+				objectKey: classPhotoObjectKey(doc, name),
 			})
 		}
 	}
@@ -209,7 +212,7 @@ func (a *App) collectActivityPhotos(doc EoschoolCurriculumProgressDoc, semester 
 	return kept
 }
 
-func (a *App) outingBlock(ownerID string, doc EoschoolCurriculumProgressDoc, semester int) ([]string, []pdf.MPPEEvidenceImage) {
+func (a *App) outingBlock(ctx context.Context, ownerID string, doc EoschoolCurriculumProgressDoc, semester int) ([]string, []pdf.MPPEEvidenceImage) {
 	var lines []string
 	var images []pdf.MPPEEvidenceImage
 	for _, row := range doc.Outings {
@@ -233,7 +236,7 @@ func (a *App) outingBlock(ownerID string, doc EoschoolCurriculumProgressDoc, sem
 				if !validEoschoolActivityPhotoName(name) {
 					continue
 				}
-				jpegBytes := a.readMaterialJPEG(ownerID, doc.StudentKey, "outings", row.ID, name)
+				jpegBytes := a.readMaterialJPEG(ctx, ownerID, doc.StudentKey, "outings", row.ID, name, "")
 				if len(jpegBytes) == 0 {
 					continue
 				}
@@ -247,13 +250,8 @@ func (a *App) outingBlock(ownerID string, doc EoschoolCurriculumProgressDoc, sem
 	return lines, images
 }
 
-func (a *App) readMaterialJPEG(ownerID, studentKey, dayID, sectionID, name string) []byte {
-	f, _, err := a.curriculumMaterialsFS.open(ownerID, studentKey, dayID, sectionID, name)
-	if err != nil {
-		return nil
-	}
-	defer f.Close()
-	data, err := io.ReadAll(io.LimitReader(f, eoschoolCurriculumStudentMaxPhoto+1))
+func (a *App) readMaterialJPEG(ctx context.Context, ownerID, studentKey, dayID, sectionID, name, objectKey string) []byte {
+	data, err := a.readClassPhoto(ctx, ownerID, studentKey, dayID, sectionID, name, objectKey)
 	if err != nil || len(data) == 0 || int64(len(data)) > eoschoolCurriculumStudentMaxPhoto {
 		return nil
 	}

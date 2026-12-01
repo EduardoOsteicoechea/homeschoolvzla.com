@@ -1,15 +1,18 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
 	"net/http"
 	"net/url"
+	"os"
 	"sort"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/EduardoOsteicoechea/homeschoolvzla.com/backend/pkg/pdf"
 	"go.mongodb.org/mongo-driver/bson"
@@ -318,10 +321,14 @@ func (a *App) getHomeworkTasksHandler(w http.ResponseWriter, r *http.Request) {
 				q.Set("dayId", dayID)
 				q.Set("sectionId", sectionID)
 				q.Set("name", name)
-				photos = append(photos, map[string]string{
+				photo := map[string]string{
 					"name": name,
 					"path": "/api/v1/homework/photo?" + q.Encode(),
-				})
+				}
+				if objectKey := classPhotoObjectKey(doc, name); objectKey != "" {
+					photo["objectKey"] = objectKey
+				}
+				photos = append(photos, photo)
 			}
 			tasks = append(tasks, map[string]any{
 				"studentKey": student.StudentKey,
@@ -371,15 +378,19 @@ func (a *App) getHomeworkPhotoHandler(w http.ResponseWriter, r *http.Request) {
 		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
 		return
 	}
-	f, info, err := a.curriculumMaterialsFS.open(ownerID, studentKey, dayID, sectionID, name)
+	body, err := a.readClassPhoto(r.Context(), ownerID, studentKey, dayID, sectionID, name, classPhotoObjectKey(doc, name))
 	if err != nil {
-		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
+		if errors.Is(err, os.ErrNotExist) {
+			a.writeSafeError(w, r, http.StatusNotFound, "not_found")
+			return
+		}
+		a.mustLogf(r, "homework.photo.get", "err", "s3_get_failed")
+		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
 		return
 	}
-	defer f.Close()
 	w.Header().Set("Content-Type", "image/webp")
 	w.Header().Set("Cache-Control", "private, no-store")
-	http.ServeContent(w, r, info.Name(), info.ModTime(), f)
+	http.ServeContent(w, r, name, time.Time{}, bytes.NewReader(body))
 }
 
 func (a *App) putHomeworkReviewHandler(w http.ResponseWriter, r *http.Request) {
@@ -499,7 +510,8 @@ func (a *App) postHomeworkEvidenceHandler(w http.ResponseWriter, r *http.Request
 		writeErr(w, r, http.StatusConflict, "conflict", "Esa materia ya tiene todas las evidencias que caben.")
 		return
 	}
-	if err = a.curriculumMaterialsFS.put(ownerID, studentKey, dayID, section, name, prepared); err != nil {
+	objectKey, err := a.putClassPhoto(r.Context(), ownerID, studentKey, dayID, section, name, prepared)
+	if err != nil {
 		a.mustLogf(r, "homework.evidence.put", "err", "write_failed")
 		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
 		return
@@ -517,9 +529,10 @@ func (a *App) postHomeworkEvidenceHandler(w http.ResponseWriter, r *http.Request
 		}
 		row.ActivityPhotoList[key] = append(names, name)
 		row.ActivityPhotos[key] = name
+		rememberClassObject(row, name, objectKey)
 		return nil
 	}); err != nil {
-		_ = a.curriculumMaterialsFS.delete(ownerID, studentKey, dayID, section, name)
+		_ = a.deleteClassPhoto(r.Context(), ownerID, studentKey, dayID, section, name, objectKey)
 		if errors.Is(err, errEoschoolActivityPhotoLimit) {
 			writeErr(w, r, http.StatusConflict, "conflict", "Esa materia ya tiene todas las evidencias que caben.")
 			return
@@ -533,10 +546,14 @@ func (a *App) postHomeworkEvidenceHandler(w http.ResponseWriter, r *http.Request
 	q.Set("sectionId", section)
 	q.Set("name", name)
 	a.auditEvent(r, "homework_evidence", "ok", user.ID)
-	writeJSON(w, http.StatusOK, map[string]any{
+	payload := map[string]any{
 		"name": name,
 		"path": "/api/v1/homework/photo?" + q.Encode(),
-	})
+	}
+	if objectKey != "" {
+		payload["objectKey"] = objectKey
+	}
+	writeJSON(w, http.StatusOK, payload)
 }
 
 func validAttemptDrawingSVG(raw string) bool {

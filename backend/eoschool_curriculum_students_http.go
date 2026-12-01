@@ -1,12 +1,15 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"io"
 	"net/http"
+	"os"
 	"strconv"
 	"strings"
+	"time"
 )
 
 func (a *App) createEoschoolCurriculumStudentHandler(w http.ResponseWriter, r *http.Request) {
@@ -115,23 +118,25 @@ func (a *App) createEoschoolCurriculumStudentHandler(w http.ResponseWriter, r *h
 		SectionsDone: []string{},
 	}
 	if len(photo) > 0 {
-		name := "photo" + photoKind.ext
-		if err := a.eoschoolStudentsFS.put(user.ID, studentKey, name, photo); err != nil {
+		objectKey, putErr := a.putProfilePhoto(r.Context(), user.ID, studentKey, photo)
+		if putErr != nil {
+			a.mustLogf(r, "eoschool.student.photo.put_err", "err", "s3_put_failed")
 			a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
 			return
 		}
-		doc.PhotoStorageName = name
+		doc.PhotoObjectKey = objectKey
+		doc.PhotoStorageName = "photo.webp"
 		doc.PhotoContentType = photoKind.mime
 	}
 
 	created, err := a.eoschoolCurriculum.CreateStudent(r.Context(), doc)
 	if err != nil {
+		if doc.PhotoObjectKey != "" {
+			_ = a.deleteProfilePhoto(r.Context(), doc.PhotoObjectKey)
+		}
 		if errors.Is(err, errEoschoolCurriculumStudentExists) {
 			a.writeSafeError(w, r, http.StatusConflict, "conflict")
 			return
-		}
-		if doc.PhotoStorageName != "" {
-			_ = a.eoschoolStudentsFS.delete(user.ID, studentKey, doc.PhotoStorageName)
 		}
 		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
 		return
@@ -231,6 +236,7 @@ func (a *App) patchEoschoolCurriculumStudentHandler(w http.ResponseWriter, r *ht
 	}
 
 	var oldPhoto string
+	var oldObject string
 	var putFSErr error
 	updated, err := a.eoschoolCurriculum.UpdateStudent(r.Context(), user.ID, studentKey, func(doc *EoschoolCurriculumProgressDoc) error {
 		hydrateEoschoolCurriculumStudentNames(doc)
@@ -258,19 +264,23 @@ func (a *App) patchEoschoolCurriculumStudentHandler(w http.ResponseWriter, r *ht
 		doc.Grade = nextGrade
 		doc.Age = nextAge
 		doc.DisplayName = eoschoolCurriculumDisplayName(nextFirst, nextLast)
-		if clearPhoto {
+		if clearPhoto || len(photo) > 0 {
 			oldPhoto = doc.PhotoStorageName
+			oldObject = doc.PhotoObjectKey
+		}
+		if clearPhoto {
 			doc.PhotoStorageName = ""
+			doc.PhotoObjectKey = ""
 			doc.PhotoContentType = ""
 		}
 		if len(photo) > 0 {
-			oldPhoto = doc.PhotoStorageName
-			name := "photo" + photoKind.ext
-			if err := a.eoschoolStudentsFS.put(user.ID, studentKey, name, photo); err != nil {
-				putFSErr = err
-				return err
+			objectKey, putErr := a.putProfilePhoto(r.Context(), user.ID, studentKey, photo)
+			if putErr != nil {
+				putFSErr = putErr
+				return putErr
 			}
-			doc.PhotoStorageName = name
+			doc.PhotoObjectKey = objectKey
+			doc.PhotoStorageName = "photo.webp"
 			doc.PhotoContentType = photoKind.mime
 		}
 		return nil
@@ -288,7 +298,10 @@ func (a *App) patchEoschoolCurriculumStudentHandler(w http.ResponseWriter, r *ht
 		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
 		return
 	}
-	if oldPhoto != "" && oldPhoto != updated.PhotoStorageName {
+	if oldObject != "" && oldObject != updated.PhotoObjectKey {
+		_ = a.deleteProfilePhoto(r.Context(), oldObject)
+	}
+	if oldObject == "" && oldPhoto != "" && (updated.PhotoObjectKey != "" || updated.PhotoStorageName != oldPhoto) {
 		_ = a.eoschoolStudentsFS.delete(user.ID, studentKey, oldPhoto)
 	}
 	a.auditEvent(r, "eoschool_curriculum_student_update", "ok", user.ID)
@@ -318,7 +331,9 @@ func (a *App) deleteEoschoolCurriculumStudentHandler(w http.ResponseWriter, r *h
 		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
 		return
 	}
-	if deleted.PhotoStorageName != "" {
+	if deleted.PhotoObjectKey != "" {
+		_ = a.deleteProfilePhoto(r.Context(), deleted.PhotoObjectKey)
+	} else if deleted.PhotoStorageName != "" {
 		_ = a.eoschoolStudentsFS.delete(user.ID, studentKey, deleted.PhotoStorageName)
 	}
 	a.auditEvent(r, "eoschool_curriculum_student_delete", "ok", user.ID)
@@ -336,8 +351,28 @@ func (a *App) getEoschoolCurriculumStudentPhotoHandler(w http.ResponseWriter, r 
 		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
 		return
 	}
-	if !found || strings.TrimSpace(doc.PhotoStorageName) == "" {
+	if !found || (strings.TrimSpace(doc.PhotoStorageName) == "" && strings.TrimSpace(doc.PhotoObjectKey) == "") {
 		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
+		return
+	}
+	if validS3ObjectKey(doc.PhotoObjectKey) {
+		body, readErr := a.readProfilePhoto(r.Context(), doc.PhotoObjectKey)
+		if readErr != nil {
+			if errors.Is(readErr, os.ErrNotExist) {
+				a.writeSafeError(w, r, http.StatusNotFound, "not_found")
+				return
+			}
+			a.mustLogf(r, "eoschool.student.photo.get_err", "err", "s3_get_failed")
+			a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+			return
+		}
+		ctype := doc.PhotoContentType
+		if ctype == "" {
+			ctype = "image/webp"
+		}
+		w.Header().Set("Content-Type", ctype)
+		w.Header().Set("Cache-Control", "private, max-age=300")
+		http.ServeContent(w, r, "photo.webp", time.Time{}, bytes.NewReader(body))
 		return
 	}
 	f, info, err := a.eoschoolStudentsFS.open(ownerID, studentKey, doc.PhotoStorageName)

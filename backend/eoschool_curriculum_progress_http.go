@@ -9,18 +9,19 @@ import (
 )
 
 type eoschoolCurriculumProgressResponse struct {
-	Student            EoschoolCurriculumStudent            `json:"student"`
-	SectionsDone       []string                             `json:"sectionsDone"`
-	ActivityScores     map[string]int                       `json:"activityScores"`
-	ActivityScoreNotes map[string]string                    `json:"activityScoreNotes"`
-	ActivityRecords    map[string]EoschoolActivityRecord    `json:"activityRecords"`
-	HomeworkAttempts   map[string][]EoschoolHomeworkAttempt `json:"homeworkAttempts"`
-	ActivityFacts      []EoschoolActivityFact               `json:"activityFacts"`
-	ActivityPhotos     []string                             `json:"activityPhotos"`
-	ActivityPhotoFiles map[string][]string                  `json:"activityPhotoFiles"`
-	SemesterWorks      []EoschoolSemesterWork               `json:"semesterWorks"`
-	OutingYear         string                               `json:"outingYear"`
-	Outings            []EoschoolOuting                     `json:"outings"`
+	Student              EoschoolCurriculumStudent            `json:"student"`
+	SectionsDone         []string                             `json:"sectionsDone"`
+	ActivityScores       map[string]int                       `json:"activityScores"`
+	ActivityScoreNotes   map[string]string                    `json:"activityScoreNotes"`
+	ActivityRecords      map[string]EoschoolActivityRecord    `json:"activityRecords"`
+	HomeworkAttempts     map[string][]EoschoolHomeworkAttempt `json:"homeworkAttempts"`
+	ActivityFacts        []EoschoolActivityFact               `json:"activityFacts"`
+	ActivityPhotos       []string                             `json:"activityPhotos"`
+	ActivityPhotoFiles   map[string][]string                  `json:"activityPhotoFiles"`
+	ActivityPhotoObjects map[string]string                    `json:"activityPhotoObjects,omitempty"`
+	SemesterWorks        []EoschoolSemesterWork               `json:"semesterWorks"`
+	OutingYear           string                               `json:"outingYear"`
+	Outings              []EoschoolOuting                     `json:"outings"`
 }
 
 func curriculumProgressJSON(doc EoschoolCurriculumProgressDoc) eoschoolCurriculumProgressResponse {
@@ -65,6 +66,15 @@ func curriculumProgressJSON(doc EoschoolCurriculumProgressDoc) eoschoolCurriculu
 		photos = append(photos, key)
 	}
 	sort.Strings(photos)
+	objects := map[string]string{}
+	for name, objectKey := range doc.ActivityPhotoObjects {
+		if validEoschoolActivityPhotoName(name) && validS3ObjectKey(objectKey) {
+			objects[name] = objectKey
+		}
+	}
+	if len(objects) == 0 {
+		objects = nil
+	}
 	works := doc.SemesterWorks
 	if works == nil {
 		works = []EoschoolSemesterWork{}
@@ -75,18 +85,19 @@ func curriculumProgressJSON(doc EoschoolCurriculumProgressDoc) eoschoolCurriculu
 	}
 	attempts := homeworkAttemptsPublic(doc.HomeworkAttempts)
 	return eoschoolCurriculumProgressResponse{
-		Student:            doc.studentView(),
-		SectionsDone:       doc.SectionsDone,
-		ActivityScores:     scores,
-		ActivityScoreNotes: notes,
-		ActivityRecords:    records,
-		HomeworkAttempts:   attempts,
-		ActivityFacts:      facts,
-		ActivityPhotos:     photos,
-		ActivityPhotoFiles: files,
-		SemesterWorks:      works,
-		OutingYear:         doc.OutingYear,
-		Outings:            outings,
+		Student:              doc.studentView(),
+		SectionsDone:         doc.SectionsDone,
+		ActivityScores:       scores,
+		ActivityScoreNotes:   notes,
+		ActivityRecords:      records,
+		HomeworkAttempts:     attempts,
+		ActivityFacts:        facts,
+		ActivityPhotos:       photos,
+		ActivityPhotoFiles:   files,
+		ActivityPhotoObjects: objects,
+		SemesterWorks:        works,
+		OutingYear:           doc.OutingYear,
+		Outings:              outings,
 	}
 }
 
