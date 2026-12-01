@@ -125,14 +125,6 @@ func (a *App) getHomeworkSheetsHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	var doc EoschoolCurriculumProgressDoc
 	foundDoc := false
-	if a.eoschoolCurriculum != nil {
-		loaded, found, err := a.eoschoolCurriculum.Get(r.Context(), ownerID, studentKey)
-		if err != nil {
-			a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
-			return
-		}
-		doc, foundDoc = loaded, found
-	}
 	catalogOnly := r.URL.Query().Get("catalog") == "1"
 	attemptN := 0
 	if rawN := strings.TrimSpace(r.URL.Query().Get("attempt")); rawN != "" {
@@ -142,6 +134,21 @@ func (a *App) getHomeworkSheetsHandler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		attemptN = n
+	}
+	if a.eoschoolCurriculum != nil {
+		var loaded EoschoolCurriculumProgressDoc
+		var found bool
+		var err error
+		if attemptN == 0 {
+			loaded, found, err = a.eoschoolCurriculum.GetWithoutInks(r.Context(), ownerID, studentKey)
+		} else {
+			loaded, found, err = a.eoschoolCurriculum.Get(r.Context(), ownerID, studentKey)
+		}
+		if err != nil {
+			a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+			return
+		}
+		doc, foundDoc = loaded, found
 	}
 	ids := pdf.HomeworkSectionIDs(planDay)
 	sections := make([]map[string]any, 0, len(ids))
@@ -205,9 +212,6 @@ func (a *App) sheetsForAttempt(r *http.Request, ownerID, studentKey string, plan
 	inks := map[int]string{}
 	switch {
 	case n == 0 || open:
-		if n == 0 {
-			a.keepAttemptDrawing(r.Context(), ownerID, studentKey, planDay, section)
-		}
 		pages = a.homeworkSheetPages(r, ownerID, studentKey, planDay, section)
 		if a.homeworkInk != nil {
 			rows, err := a.homeworkInk.List(r.Context(), ownerID, studentKey, planDay, section)
