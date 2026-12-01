@@ -1,120 +1,93 @@
-@@TITULO IA — El modelo no está listo si falta una pieza
+@@TITULO IA — Modelar las dos figuras en Blender
 @@SUB Día 42 · 1 de diciembre de 2026
 
 
-## Cuatro ladrillos
-Un modelo es un conjunto de piezas que ya tiene lista. Si falta una, no digas que terminaste.
+## El pedido
+Hoy le pides al agente que modele en Blender las dos figuras de los planos. El plano y la foto mandan.
 
-Hoy el modelo pide cuatro ladrillos azules de 2 por 4. Cuatro es la cantidad. Azul es el color. 2 por 4 es la medida.
+Tú escribes el pedido. El agente abre Blender y construye cada figura hasta que se parezca al plano y a la foto.
 
-Las tres cosas tienen que cumplirse juntas. Si hay cuatro ladrillos, pero uno es rojo, no está listo.
+Una figura primero. Cuando esa coincida, pides la segunda. Él no inventa otra forma.
 
-Si los cuatro son azules, pero uno es de 2 por 2, tampoco. Si son azules y de 2 por 4, pero hay tres, falta uno.
+## Modelar
+Modelar es armar la figura dentro de Blender, con su forma y su color. No es un dibujo de otro programa.
 
-La frase de la falta dice color, medida y cantidad que falta. Ejemplo: falta un ladrillo azul de 2 por 4.
+Cada parte del plano tiene que existir en el modelo. Si el plano muestra cuatro puntas, el modelo muestra cuatro puntas.
 
-No digas faltan piezas, sin decir cuáles. El agente no completa la falta por su cuenta.
-
-Tú miras, cuentas y dices. Él solo anota. No cambies el azul por rojo para cerrar el modelo.
-
-El pedido no se negocia después de empezar a contar.
-
-## Falta y sobra
-Tampoco escondas la pieza que sobra. Si hay una verde de más, la anotas como sobra.
-
-Sobra y falta pueden ocurrir al mismo tiempo. Ejemplo: hay tres azules de 2 por 4 y una verde.
-
-Falta un azul de 2 por 4. Sobra una verde. El modelo sigue incompleto.
-
-Cuenta en voz alta, tocando cada pieza con la mirada. Uno, dos, tres, cuatro. Si te saltas una, vuelves a empezar.
-
-Separa las que sí sirven de las que no. A un lado, los azules de 2 por 4.
-
-Al otro, todo lo demás. Luego cuentas solo el lado que sí sirve.
-
-Si ese lado no llega a cuatro, la diferencia es la falta. Cuatro menos tres es uno. Por eso falta uno.
+Si una punta falta o una pieza sobra, se lo dices y vuelve a modelar. No se acepta el primer intento si no coincide.
 @@COL
-## Cómo se cuenta
-No restes las piezas del otro lado como si contaran. La verde no suma para el cuatro.
+## Renderizar
+Renderizar es pedirle a Blender la imagen final del modelo. Esa imagen se llama render.
 
-Cuando la frase esté dicha, el agente la repite. Si él cambia un número, tú lo corriges.
+El render se pone al lado del plano y de la foto. Si no se parecen, el pedido sigue abierto. No se guarda todavía.
 
-La frase tuya es la que queda escrita. Al final lees la lista: lo que hay, lo que falta, lo que sobra.
+El agente renderiza con Blender. Una imagen hecha en otro programa no cumple la tarea de hoy.
 
-Si las tres líneas coinciden con lo que ves, cerraste bien. Si una no coincide, no digas listo.
+## Comparar con el plano
+Miras el plano, la foto y el render en este orden. Primero la cantidad de piezas. ¿Hay las mismas?
 
-Mira un caso completo, despacio. Sobre la mesa hay tres azules de 2 por 4, una verde y un rojo de 2 por 4.
+Segundo la forma. ¿Se ven las mismas puntas y los mismos lados? Tercero el color. ¿Es el de la foto?
 
-Los que sí sirven son los tres azules de 2 por 4. La verde no sirve. El rojo no sirve.
+Casi no es un dato. Sí y no lo son. Si fallan dos cosas, escribes las dos. Si sobra una pieza, lo marcas.
 
-Falta uno para llegar a cuatro. La frase es: falta un ladrillo azul de 2 por 4.
+## El pedido en dos frases
+Frase uno: modela en Blender la primera figura de los planos, hasta que quede igual.
 
-## Tres casos
-Sobra una verde y sobra un rojo de 2 por 4. No juntes las sobras en una sola palabra.
+Frase dos: renderiza con Blender y compara el render con el plano y la foto. Luego repites el pedido con la segunda.
 
-Otro caso: cinco azules de 2 por 4 y nada más. Hay uno de más. No falta ninguno.
-
-La frase es: sobra un ladrillo azul de 2 por 4. El modelo pide cuatro, no cinco.
-
-No tires el quinto sin anotarlo primero. Otro caso: cuatro azules, pero uno mide 2 por 2.
-
-Los que sirven son tres. Falta un azul de 2 por 4. El de 2 por 2 es sobra, aunque sea azul.
-
-El color solo no alcanza. La medida también manda. Cuando las tres líneas estén bien, las lees al agente.
-
-Él escribe. Tú miras que no cambie un número. Si cambia el tres por un cuatro, se lo señalas.
+Léelo en voz alta antes de pedirlo. Si tú no puedes repetirlo, el agente tampoco va a acertar.
 
 @@HOJA
 @@TITULO Actividades
 @@SUB Día 42 · 1 de diciembre de 2026 · La respuesta está en la clase.
 
 ## Actividades
-1. ¿Cuántos ladrillos pide el modelo de hoy?
+1. ¿Quién modela las dos figuras, tú o el agente?
 ____________________________________
 
-2. ¿De qué color y de qué medida son?
+2. ¿En qué programa se modelan?
 ____________________________________
 
-3. Si hay cuatro y uno es rojo, ¿está listo?
+3. ¿Qué manda, el plano y la foto o lo que el agente invente?
 ____________________________________
 
-4. Si hay tres azules de 2 por 4, ¿qué falta?
+4. ¿Pides las dos figuras juntas o una por una?
 ____________________________________
 
-5. Escribe la frase completa de esa falta.
+5. Si una punta falta, ¿qué se hace?
 ____________________________________
 
-6. ¿Puedes decir solo faltan piezas?
+6. ¿Qué es modelar?
 ____________________________________
 
-7. ¿Quién cuenta, tú o el agente?
+7. ¿Qué es renderizar?
 ____________________________________
 
-8. ¿Cambias el azul por rojo para terminar?
+8. ¿Con qué programa se hace el render?
 ____________________________________
 
-9. Hay tres azules y una verde. Escribe la falta y la sobra.
+9. ¿Qué comparas primero, la cantidad o el color?
 ____________________________________
 
-10. ¿La verde suma para llegar a cuatro?
+10. ¿Qué comparas segundo?
 ____________________________________
 
-11. ¿Cómo cuentas para no saltarte una?
+11. ¿Qué comparas tercero?
 ____________________________________
 
-12. ¿Dónde pones las piezas que no sirven?
+12. ¿Casi cuenta como dato?
 ____________________________________
 
-13. Cuatro menos tres, ¿cuánto es, y qué significa hoy?
+13. Si sobra una pieza, ¿lo escribes?
 ____________________________________
 
-14. Si el agente cambia el número, ¿qué haces?
+14. Si el render no se parece, ¿se guarda?
 ____________________________________
 
-15. ¿Cuáles son las tres líneas del cierre?
+15. ¿Qué imagen se sube como evidencia?
 ____________________________________
 
-16. Si una línea no coincide con lo que ves, ¿dices listo?
+16. Escribe las dos frases del pedido.
 ____________________________________
 
 ## Escribe

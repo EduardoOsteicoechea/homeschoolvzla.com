@@ -95,15 +95,16 @@
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Modelo",
-      "learning": "Di qué hacer si faltan piezas de un color.",
-      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
+      "objective": "Modelar en Blender",
+      "learning": "Hoy le pides al agente que modele en Blender las dos figuras de los planos. El plano y la foto mandan. Una figura primero, y la segunda cuando esa coincida.",
+      "canDo": "Al terminar puedes pedir el modelo y comparar el render con el plano y la foto.",
       "mode": "directo",
       "activityKind": "ai",
       "minutesEstimate": 15,
-      "topicShort": "Modelo",
+      "topicShort": "las dos figuras en Blender",
       "activities": [
-        "Di qué hacer si faltan piezas de un color."
+        "Pide al agente que modele en Blender las dos figuras de los planos, una por una.",
+        "Compara cada render con el plano y la foto."
       ]
     }
   ]
