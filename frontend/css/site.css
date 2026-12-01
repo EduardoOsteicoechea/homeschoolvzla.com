@@ -3351,7 +3351,7 @@ body[data-page="entrar"] .form-stack button:disabled {
 
   .standards-row__cards {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     align-items: start;
     gap: var(--rail-gap);
     min-width: 0;
@@ -3425,6 +3425,84 @@ body[data-page="entrar"] .form-stack button:disabled {
 
   .standards-card__text {
     font-size: 1rem;
+  }
+
+  .standards-card--class .standards-card__code {
+    color: var(--color-text);
+  }
+
+  .standards-card__note,
+  .standards-card__list {
+    margin: 0;
+    color: var(--color-text);
+    font-size: var(--font-size-sm);
+  }
+
+  .standards-card__list {
+    padding-left: var(--space-padding);
+  }
+
+  .standards-card__preview {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: var(--control-height);
+    padding: 0 var(--control-padding-inline);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--border-radius);
+    background: var(--color-button-bg);
+    color: var(--color-button-fg);
+    font-size: var(--font-size-sm);
+    cursor: pointer;
+  }
+
+  .standards-sheet.homework-task__modal {
+    left: 0;
+  }
+
+  .standards-sheet__dialog {
+    width: calc(100% - 2rem);
+    height: calc(100% - 2rem);
+    max-height: calc(100% - 2rem);
+    overflow: hidden;
+  }
+
+  .standards-sheet__head {
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+  }
+
+  .standards-sheet__head button[aria-pressed="true"] {
+    background: var(--color-text);
+    color: var(--color-bg);
+  }
+
+  .standards-sheet__page {
+    margin: 0;
+    font-size: var(--font-size-sm);
+  }
+
+  .standards-sheet__stage {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    background: var(--color-bg);
+    cursor: grab;
+  }
+
+  .standards-sheet__stage[data-pan="false"] {
+    cursor: default;
+  }
+
+  .standards-sheet__stage[data-panning="true"] {
+    cursor: grabbing;
+  }
+
+  .standards-sheet__fit {
+    position: absolute;
+    top: 0;
+    left: 0;
   }
 
   .standards-stars {
@@ -5140,6 +5218,15 @@ body[data-page="clases"] main {
   margin: 0;
   padding: var(--space-padding);
   font-size: var(--font-size-sm);
+}
+
+.account-photo {
+  width: calc(var(--button-size) * 3);
+  height: calc(var(--button-size) * 3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--color-surface);
 }
 
 @media print {

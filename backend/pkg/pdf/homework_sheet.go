@@ -231,6 +231,12 @@ func HomeworkSectionIDs(planDay int) []string {
 	return out
 }
 
+// HomeworkHasSheet reports whether this day and subject have a blank sheet to draw on.
+func HomeworkHasSheet(planDay int, section string) bool {
+	src := homeworkSources(planDay)
+	return strings.TrimSpace(src[section]) != ""
+}
+
 // HomeworkSectionSVGs renders one background SVG per physical sheet of a subject.
 func HomeworkSectionSVGs(planDay int, section string) ([]string, bool) {
 	src := homeworkSources(planDay)

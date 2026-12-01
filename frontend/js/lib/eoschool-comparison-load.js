@@ -1,7 +1,9 @@
 import { showErrorModal } from "./error-modal.js";
+import { apiSend } from "./api.js";
 import { loadComparisonArea } from "./eoschool-grade3-compare.js?v=5";
 
 const AREAS = new Set(["len", "mat", "cie", "ide"]);
+const SVG_NS = "http://www.w3.org/2000/svg";
 
 function activeArea(compare) {
   const checked = compare.querySelector('input[name="standards-pick"]:checked');
@@ -53,6 +55,82 @@ function placeCard(place) {
   return card;
 }
 
+function iconButton(name, label) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.title = label;
+  button.setAttribute("aria-label", label);
+  const mark = document.createElement("span");
+  mark.className = "material-symbols-outlined";
+  mark.setAttribute("aria-hidden", "true");
+  mark.textContent = name;
+  button.append(mark);
+  return button;
+}
+
+function lessonCard(lesson) {
+  const card = document.createElement("article");
+  card.className = "product-dash__card standards-card standards-card--class";
+  const title = document.createElement("p");
+  title.className = "standards-card__place";
+  title.textContent = "Clase";
+  card.append(title);
+  if (!lesson) {
+    const empty = document.createElement("p");
+    empty.className = "standards-card__text";
+    empty.textContent = "Este aprendizaje no está en una clase del plan.";
+    card.append(empty);
+    return card;
+  }
+  const where = document.createElement("p");
+  where.className = "standards-card__code";
+  where.textContent = `Día ${lesson.planDay}${lesson.label ? ` · ${lesson.label}` : ""}`;
+  card.append(where);
+  if (lesson.tema) {
+    const tema = document.createElement("p");
+    tema.className = "standards-card__text";
+    tema.textContent = lesson.tema;
+    card.append(tema);
+  }
+  if (lesson.topic) {
+    const topic = document.createElement("p");
+    topic.className = "standards-card__note";
+    topic.textContent = lesson.topic;
+    card.append(topic);
+  }
+  const activities = Array.isArray(lesson.activities) ? lesson.activities.filter(Boolean) : [];
+  if (activities.length) {
+    const list = document.createElement("ul");
+    list.className = "standards-card__list";
+    for (const line of activities) {
+      const item = document.createElement("li");
+      item.textContent = line;
+      list.append(item);
+    }
+    card.append(list);
+  }
+  if (lesson.canDo) {
+    const can = document.createElement("p");
+    can.className = "standards-card__note";
+    can.textContent = lesson.canDo;
+    card.append(can);
+  }
+  if (lesson.hasSheet) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "standards-card__preview";
+    button.textContent = "Ver la hoja";
+    button.addEventListener("click", () => openSheet(lesson));
+    card.append(button);
+  } else {
+    const missing = document.createElement("p");
+    missing.className = "standards-card__note";
+    missing.textContent = "La hoja de esta clase todavía no está.";
+    card.append(missing);
+  }
+  return card;
+}
+
 function renderArea(panel, data) {
   panel.replaceChildren();
   for (const group of data.groups || []) {
@@ -70,6 +148,7 @@ function renderArea(panel, data) {
       const cards = document.createElement("div");
       cards.className = "standards-row__cards";
       for (const place of row.places || []) cards.append(placeCard(place));
+      cards.append(lessonCard(row.lesson));
       const mark = document.createElement("p");
       mark.className = "standards-row__mark";
       line.append(cards, mark);
@@ -88,6 +167,198 @@ function paintLoading(panel) {
   note.className = "eoschool-curriculum-modal__copy";
   note.textContent = "Cargando";
   panel.append(note);
+}
+
+let sheetModal = null;
+let sheetFit = null;
+let sheetStage = null;
+let sheetPages = [];
+let sheetIndex = 0;
+let sheetZoom = 1;
+let sheetPanX = 0;
+let sheetPanY = 0;
+let sheetDrag = null;
+let sheetPageLabel = null;
+
+function clampZoom(value) {
+  return Math.min(6, Math.max(0.25, value));
+}
+
+function applySheet() {
+  if (!sheetFit) return;
+  sheetFit.style.transformOrigin = "0 0";
+  sheetFit.style.transform = `translate(${sheetPanX}px, ${sheetPanY}px) scale(${sheetZoom})`;
+}
+
+function fitSheet() {
+  const page = sheetFit?.firstElementChild;
+  if (!sheetStage || !(page instanceof HTMLElement)) return;
+  const width = sheetStage.clientWidth;
+  const height = sheetStage.clientHeight;
+  const naturalW = page.offsetWidth;
+  const naturalH = page.offsetHeight;
+  if (!width || !height || !naturalW || !naturalH) return;
+  sheetZoom = Math.min(width / naturalW, height / naturalH);
+  sheetPanX = (width - naturalW * sheetZoom) / 2;
+  sheetPanY = (height - naturalH * sheetZoom) / 2;
+  applySheet();
+}
+
+function stepSheetZoom(factor) {
+  if (!sheetStage) return;
+  const next = clampZoom(sheetZoom * factor);
+  const cx = sheetStage.clientWidth / 2;
+  const cy = sheetStage.clientHeight / 2;
+  sheetPanX = cx - ((cx - sheetPanX) * next) / sheetZoom;
+  sheetPanY = cy - ((cy - sheetPanY) * next) / sheetZoom;
+  sheetZoom = next;
+  applySheet();
+}
+
+function svgPage(markup) {
+  const parsed = new DOMParser().parseFromString(String(markup || ""), "image/svg+xml");
+  const node = parsed.documentElement;
+  if (!node || node.namespaceURI !== SVG_NS || node.localName !== "svg") return null;
+  const svg = document.importNode(node, true);
+  svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+  svg.style.width = "48rem";
+  svg.style.height = "37.1rem";
+  return svg;
+}
+
+function showSheetPage() {
+  if (!sheetFit) return;
+  sheetFit.replaceChildren();
+  const svg = svgPage(sheetPages[sheetIndex] || "");
+  if (svg) sheetFit.append(svg);
+  if (sheetPageLabel) {
+    sheetPageLabel.textContent = sheetPages.length > 1 ? `${sheetIndex + 1} / ${sheetPages.length}` : "";
+    sheetPageLabel.hidden = sheetPages.length < 2;
+  }
+  for (const label of ["Hoja anterior", "Hoja siguiente"]) {
+    const button = sheetModal?.querySelector(`[aria-label="${label}"]`);
+    if (button) button.hidden = sheetPages.length < 2;
+  }
+  requestAnimationFrame(() => fitSheet());
+}
+
+function closeSheet() {
+  if (!sheetModal) return;
+  sheetModal.hidden = true;
+  sheetDrag = null;
+  sheetPages = [];
+  if (sheetFit) sheetFit.replaceChildren();
+}
+
+function ensureSheetModal() {
+  if (sheetModal) return;
+  sheetModal = document.createElement("div");
+  sheetModal.className = "homework-task__modal standards-sheet";
+  sheetModal.hidden = true;
+  const dialog = document.createElement("div");
+  dialog.className = "homework-task__dialog standards-sheet__dialog";
+  dialog.setAttribute("role", "dialog");
+  dialog.setAttribute("aria-modal", "true");
+  dialog.setAttribute("aria-labelledby", "standards-sheet-title");
+  const head = document.createElement("div");
+  head.className = "homework-task__dialog-head standards-sheet__head";
+  const title = document.createElement("p");
+  title.className = "homework-task__dialog-title";
+  title.id = "standards-sheet-title";
+  const zoomOut = iconButton("zoom_out", "Alejar");
+  const zoomIn = iconButton("zoom_in", "Acercar");
+  const pan = iconButton("pan_tool", "Mover");
+  pan.setAttribute("aria-pressed", "true");
+  const fit = iconButton("fit_screen", "Ajustar");
+  const prev = iconButton("chevron_left", "Hoja anterior");
+  const next = iconButton("chevron_right", "Hoja siguiente");
+  sheetPageLabel = document.createElement("p");
+  sheetPageLabel.className = "standards-sheet__page";
+  const close = iconButton("close", "Cerrar");
+  head.append(title, zoomOut, zoomIn, pan, fit, prev, sheetPageLabel, next, close);
+  sheetStage = document.createElement("div");
+  sheetStage.className = "standards-sheet__stage";
+  sheetStage.dataset.pan = "true";
+  sheetFit = document.createElement("div");
+  sheetFit.className = "standards-sheet__fit";
+  sheetStage.append(sheetFit);
+  dialog.append(head, sheetStage);
+  sheetModal.append(dialog);
+  document.body.append(sheetModal);
+
+  zoomOut.addEventListener("click", () => stepSheetZoom(1 / 1.25));
+  zoomIn.addEventListener("click", () => stepSheetZoom(1.25));
+  fit.addEventListener("click", () => fitSheet());
+  pan.addEventListener("click", () => {
+    const on = pan.getAttribute("aria-pressed") !== "true";
+    pan.setAttribute("aria-pressed", String(on));
+    sheetStage.dataset.pan = String(on);
+  });
+  prev.addEventListener("click", () => {
+    if (sheetIndex <= 0) return;
+    sheetIndex -= 1;
+    showSheetPage();
+  });
+  next.addEventListener("click", () => {
+    if (sheetIndex >= sheetPages.length - 1) return;
+    sheetIndex += 1;
+    showSheetPage();
+  });
+  close.addEventListener("click", () => closeSheet());
+  sheetModal.addEventListener("click", (event) => {
+    if (event.target === sheetModal) closeSheet();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && sheetModal && !sheetModal.hidden) closeSheet();
+  });
+  sheetStage.addEventListener("pointerdown", (event) => {
+    if (sheetStage.dataset.pan !== "true" || event.button !== 0) return;
+    sheetDrag = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    sheetStage.setPointerCapture(event.pointerId);
+    sheetStage.dataset.panning = "true";
+  });
+  sheetStage.addEventListener("pointermove", (event) => {
+    if (!sheetDrag || sheetDrag.id !== event.pointerId) return;
+    sheetPanX += event.clientX - sheetDrag.x;
+    sheetPanY += event.clientY - sheetDrag.y;
+    sheetDrag.x = event.clientX;
+    sheetDrag.y = event.clientY;
+    applySheet();
+  });
+  const endDrag = (event) => {
+    if (!sheetDrag || sheetDrag.id !== event.pointerId) return;
+    sheetDrag = null;
+    delete sheetStage.dataset.panning;
+  };
+  sheetStage.addEventListener("pointerup", endDrag);
+  sheetStage.addEventListener("pointercancel", endDrag);
+}
+
+async function openSheet(lesson) {
+  ensureSheetModal();
+  const title = sheetModal.querySelector("#standards-sheet-title");
+  if (title) title.textContent = `Día ${lesson.planDay}${lesson.label ? ` · ${lesson.label}` : ""}`;
+  sheetPages = [];
+  sheetIndex = 0;
+  if (sheetFit) sheetFit.replaceChildren();
+  if (sheetPageLabel) sheetPageLabel.textContent = "Cargando";
+  sheetModal.hidden = false;
+  const res = await apiSend(`/eoschool/curriculum/comparison/sheet?${new URLSearchParams({
+    planDay: String(lesson.planDay),
+    section: lesson.section || "",
+  })}`);
+  if (sheetModal.hidden) return;
+  if (res.status < 200 || res.status >= 300 || !Array.isArray(res.data?.pages) || !res.data.pages.length) {
+    closeSheet();
+    showErrorModal({
+      message: res.data?.message || "No se pudo abrir la hoja.",
+      requestId: res.requestId,
+    });
+    return;
+  }
+  sheetPages = res.data.pages;
+  sheetIndex = 0;
+  showSheetPage();
 }
 
 function ensureActive() {

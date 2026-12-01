@@ -74,6 +74,7 @@ type comparisonItem struct {
 	Tone     string            `json:"tone"`
 	Learning string            `json:"learning"`
 	Places   []comparisonPlace `json:"places"`
+	Lesson   *comparisonLesson `json:"lesson,omitempty"`
 }
 
 type comparisonAreaResponse struct {
@@ -257,6 +258,7 @@ func comparisonPlaces(row comparisonRow) []comparisonPlace {
 
 func comparisonGroups(area comparisonArea) []comparisonGroup {
 	tones := []string{"a", "b", "c", "d"}
+	lessons := comparisonLessons()
 	groups := []comparisonGroup{}
 	flat := 0
 	for _, row := range area.Rows {
@@ -267,12 +269,17 @@ func comparisonGroups(area comparisonArea) []comparisonGroup {
 			})
 		}
 		group := &groups[len(groups)-1]
-		group.Rows = append(group.Rows, comparisonItem{
+		item := comparisonItem{
 			ID:       group.ID + "-" + strconv.Itoa(len(group.Rows)),
 			Tone:     tones[flat%len(tones)],
 			Learning: row.Learning,
 			Places:   comparisonPlaces(row),
-		})
+		}
+		if lesson, ok := lessonFor(area.ID, row.Learning, lessons); ok {
+			copy := lesson
+			item.Lesson = &copy
+		}
+		group.Rows = append(group.Rows, item)
 		flat++
 	}
 	return groups
