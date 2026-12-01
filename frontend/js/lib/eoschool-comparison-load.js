@@ -1,5 +1,6 @@
 import { showErrorModal } from "./error-modal.js";
 import { apiSend } from "./api.js";
+import { clasesPath } from "./routes.js";
 import { loadComparisonArea } from "./eoschool-grade3-compare.js?v=5";
 
 const AREAS = new Set(["len", "mat", "cie", "ide"]);
@@ -116,19 +117,62 @@ function lessonCard(lesson) {
     card.append(can);
   }
   if (lesson.hasSheet) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "standards-card__preview";
-    button.textContent = "Ver la hoja";
-    button.addEventListener("click", () => openSheet(lesson));
-    card.append(button);
+    const preview = document.createElement("button");
+    preview.type = "button";
+    preview.className = "standards-card__preview";
+    preview.textContent = "Ver la hoja";
+    preview.addEventListener("click", () => openSheet(lesson));
+    card.append(preview);
   } else {
     const missing = document.createElement("p");
     missing.className = "standards-card__note";
     missing.textContent = "La hoja de esta clase todavía no está.";
     card.append(missing);
   }
+  if (lesson.planDay && lesson.section) card.append(classButton(lesson));
   return card;
+}
+
+let classStudent = "";
+
+function classGrade() {
+  try {
+    const place = JSON.parse(localStorage.getItem("hs-last-place") || "null");
+    if (place && place.nivel) return place.nivel;
+  } catch {
+    /* the class opens in 3er grado */
+  }
+  return "3er-grado";
+}
+
+async function classStudentKey() {
+  if (classStudent) return classStudent;
+  try {
+    const place = JSON.parse(localStorage.getItem("hs-last-place") || "null");
+    if (place && place.student) {
+      classStudent = place.student;
+      return classStudent;
+    }
+  } catch {
+    /* ask the account for a student */
+  }
+  const res = await apiSend("/eoschool/curriculum/students");
+  classStudent = res.status === 200 ? res.data.students?.[0]?.studentKey || "" : "";
+  return classStudent;
+}
+
+function classButton(lesson) {
+  const day = Number(lesson.planDay);
+  const week = String(Math.max(1, Math.ceil(day / 5)));
+  const tail = [classGrade(), week, String(day), lesson.section];
+  const link = document.createElement("a");
+  link.className = "standards-card__preview";
+  link.textContent = "Clase";
+  link.href = "/app/clases";
+  void classStudentKey().then((student) => {
+    if (student) link.href = clasesPath(student, tail);
+  });
+  return link;
 }
 
 function renderArea(panel, data) {
@@ -145,13 +189,24 @@ function renderArea(panel, data) {
       const line = document.createElement("div");
       line.className = `standards-row standards-row--${row.tone || "a"}`;
       line.dataset.row = row.id;
-      const cards = document.createElement("div");
-      cards.className = "standards-row__cards";
-      for (const place of row.places || []) cards.append(placeCard(place));
-      cards.append(lessonCard(row.lesson));
+      const places = row.places || [];
+      const ours = places.find((place) => place.title === "Homeschool Venezuela");
+      const countries = places.filter((place) => place !== ours);
+      const board = document.createElement("div");
+      board.className = "standards-row__board";
+      const grid = document.createElement("div");
+      grid.className = "standards-row__places";
+      for (const place of countries) grid.append(placeCard(place));
+      const oursWrap = document.createElement("div");
+      oursWrap.className = "standards-row__ours";
+      if (ours) oursWrap.append(placeCard(ours));
+      const classWrap = document.createElement("div");
+      classWrap.className = "standards-row__class";
+      classWrap.append(lessonCard(row.lesson));
+      board.append(grid, oursWrap, classWrap);
       const mark = document.createElement("p");
       mark.className = "standards-row__mark";
-      line.append(cards, mark);
+      line.append(board, mark);
       unit.append(line);
     }
     panel.append(unit);

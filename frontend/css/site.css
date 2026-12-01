@@ -3357,6 +3357,35 @@ body[data-page="entrar"] .form-stack button:disabled {
     min-width: 0;
   }
 
+  .standards-row__board {
+    display: flex;
+    align-items: stretch;
+    gap: var(--rail-gap);
+    min-width: 0;
+  }
+
+  .standards-row__places {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-content: start;
+    gap: var(--rail-gap);
+    flex: 2 1 auto;
+    min-width: 0;
+  }
+
+  .standards-row__ours,
+  .standards-row__class {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .standards-row__ours > .standards-card,
+  .standards-row__class > .standards-card {
+    flex: 1 1 auto;
+    align-self: stretch;
+  }
+
   .standards-row__mark {
     display: flex;
     align-items: center;
@@ -3442,6 +3471,15 @@ body[data-page="entrar"] .form-stack button:disabled {
     padding-left: var(--space-padding);
   }
 
+  .standards-card--class.product-dash__card {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .standards-card--class .standards-card__preview:last-child {
+    margin-top: auto;
+  }
+
   .standards-card__preview {
     display: flex;
     align-items: center;
@@ -3453,6 +3491,7 @@ body[data-page="entrar"] .form-stack button:disabled {
     background: var(--color-button-bg);
     color: var(--color-button-fg);
     font-size: var(--font-size-sm);
+    text-decoration: none;
     cursor: pointer;
   }
 
@@ -3745,6 +3784,10 @@ body[data-page="entrar"] .form-stack button:disabled {
 
     .standards-row__cards {
       grid-template-columns: minmax(0, 1fr);
+    }
+
+    .standards-row__board {
+      flex-direction: column;
     }
   }
 
