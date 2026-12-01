@@ -1,6 +1,6 @@
 import { initComparisonLoad } from "/js/lib/eoschool-comparison-load.js?v=5";
 
-const LEVELS = [{ id: "3", mark: "3.er grado", title: "3.er grado" }];
+const LEVELS = [{ id: "3", title: "3.er grado", icon: "school" }];
 const ICONS = { len: "menu_book", mat: "calculate", cie: "science", ide: "public" };
 const LEVEL_KEY = "hsv-compare-level";
 const SUBJECT_KEY = "hsv-compare-subject";
@@ -21,9 +21,7 @@ function load(key) {
   }
 }
 
-function subjects() {
-  const tree = document.querySelector(".eoschool-curriculum__standards .standards-tree");
-  if (!tree) return [];
+function subjects(tree) {
   return [...tree.querySelectorAll(":scope > .standards-tree__branch")]
     .map((branch) => {
       const label = branch.querySelector(":scope > .standards-tree__summary label");
@@ -39,7 +37,7 @@ function showSubject(id) {
     const tree = radio?.closest(".standards-compare")?.querySelector(".standards-tree");
     if (radio) radio.checked = true;
     if (!tree) continue;
-    tree.setAttribute("aria-label", "Temas y subtemas");
+    tree.setAttribute("aria-label", "Temas");
     for (const branch of tree.querySelectorAll(":scope > .standards-tree__branch")) {
       const label = branch.querySelector(":scope > .standards-tree__summary label");
       const current = label?.htmlFor === `${viewId}-area-${id}`;
@@ -57,104 +55,54 @@ function icon(name) {
   return mark;
 }
 
+function rail(name) {
+  const bar = document.createElement("nav");
+  bar.className = "compare-rail";
+  bar.dataset.compareRail = name;
+  bar.setAttribute("aria-label", name === "level" ? "Nivel" : "Materia");
+  return bar;
+}
+
 export function initCompareRail() {
   if (document.body.dataset.page !== "comparaciondeprogramas") return;
   const tree = document.querySelector(".eoschool-curriculum__standards .standards-tree");
-  const list = subjects();
-  if (!tree || !list.length || tree.querySelector("[data-compare-nav]")) return;
+  const compare = tree?.closest(".standards-compare");
+  const list = tree ? subjects(tree) : [];
+  if (!tree || !compare || !list.length || compare.querySelector("[data-compare-rail]")) return;
 
   const savedLevel = load(LEVEL_KEY);
   const level = LEVELS.find((item) => item.id === savedLevel) || LEVELS[0];
   document.body.dataset.compareLevel = level.id;
 
-  const nav = document.createElement("div");
-  nav.className = "compare-nav";
-  nav.dataset.compareNav = "";
-
-  const levelButton = document.createElement("button");
-  levelButton.type = "button";
-  levelButton.dataset.compareLevel = "";
-  levelButton.append(icon("school"), document.createTextNode(level.mark));
-  levelButton.title = "Nivel";
-  levelButton.setAttribute("aria-label", `Nivel, ${level.title}`);
-  levelButton.setAttribute("aria-haspopup", "dialog");
-  levelButton.setAttribute("aria-expanded", "false");
-
-  const modal = document.createElement("div");
-  modal.className = "site-menu compare-level";
-  modal.hidden = true;
-  const dialog = document.createElement("div");
-  dialog.className = "site-menu__dialog";
-  dialog.setAttribute("role", "dialog");
-  dialog.setAttribute("aria-modal", "true");
-  dialog.setAttribute("aria-labelledby", "compare-level-title");
-  const head = document.createElement("div");
-  head.className = "site-menu__head";
-  const title = document.createElement("p");
-  title.className = "compare-level__title";
-  title.id = "compare-level-title";
-  title.textContent = "Nivel";
-  const close = document.createElement("button");
-  close.type = "button";
-  close.title = "Cerrar";
-  close.setAttribute("aria-label", "Cerrar");
-  close.append(icon("close"));
-  head.append(title, close);
-  const choices = document.createElement("div");
-  choices.className = "site-menu__list";
-  const choiceButtons = LEVELS.map((item) => {
+  const levelRail = rail("level");
+  for (const item of LEVELS) {
     const button = document.createElement("button");
     button.type = "button";
     button.dataset.level = item.id;
-    button.textContent = item.title;
+    button.title = item.title;
+    button.setAttribute("aria-label", item.title);
     button.setAttribute("aria-pressed", String(item.id === level.id));
-    choices.append(button);
-    return button;
-  });
-  dialog.append(head, choices);
-  modal.append(dialog);
-  document.body.append(modal);
-
-  const setOpen = (open) => {
-    modal.hidden = !open;
-    levelButton.setAttribute("aria-expanded", String(open));
-    levelButton.setAttribute("aria-pressed", String(open));
-  };
-  const applyLevel = (id) => {
-    const next = LEVELS.find((item) => item.id === id) || LEVELS[0];
-    document.body.dataset.compareLevel = next.id;
-    levelButton.replaceChildren(icon("school"), document.createTextNode(next.mark));
-    levelButton.setAttribute("aria-label", `Nivel, ${next.title}`);
-    for (const button of choiceButtons) {
-      button.setAttribute("aria-pressed", String(button.dataset.level === next.id));
-    }
-    store(LEVEL_KEY, next.id);
-  };
-
-  levelButton.addEventListener("click", () => setOpen(modal.hidden));
-  close.addEventListener("click", () => setOpen(false));
-  modal.addEventListener("click", (event) => {
-    if (event.target === modal) setOpen(false);
-  });
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !modal.hidden) setOpen(false);
-  });
-  for (const button of choiceButtons) {
+    button.append(icon(item.icon));
     button.addEventListener("click", () => {
-      applyLevel(button.dataset.level || "");
-      setOpen(false);
+      document.body.dataset.compareLevel = item.id;
+      for (const other of levelRail.querySelectorAll("button")) {
+        other.setAttribute("aria-pressed", String(other.dataset.level === item.id));
+      }
+      store(LEVEL_KEY, item.id);
     });
+    levelRail.append(button);
   }
 
   const savedSubject = load(SUBJECT_KEY);
   const subject = list.some((item) => item.id === savedSubject) ? savedSubject : list[0].id;
+  const subjectRail = rail("subject");
   const subjectButtons = list.map((item) => {
     const button = document.createElement("button");
     button.type = "button";
     button.dataset.subject = item.id;
     button.title = item.title;
     button.setAttribute("aria-label", item.title);
-    button.append(icon(ICONS[item.id] || "book"), document.createTextNode(item.title));
+    button.append(icon(ICONS[item.id] || "book"));
     button.addEventListener("click", () => {
       showSubject(item.id);
       for (const other of subjectButtons) {
@@ -165,9 +113,10 @@ export function initCompareRail() {
     });
     return button;
   });
+  subjectRail.append(...subjectButtons);
 
-  nav.append(levelButton, ...subjectButtons);
-  tree.prepend(nav);
+  compare.insertBefore(subjectRail, tree);
+  compare.insertBefore(levelRail, subjectRail);
   showSubject(subject);
   for (const button of subjectButtons) {
     button.setAttribute("aria-pressed", String(button.dataset.subject === subject));

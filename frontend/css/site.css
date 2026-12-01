@@ -3514,43 +3514,54 @@ body[data-page="entrar"] .form-stack button:disabled {
     padding-left: 0;
   }
 
-  .compare-nav {
+  body[data-page="comparaciondeprogramas"] .compare-rail {
     position: sticky;
     top: 0;
     z-index: 2;
     display: flex;
+    flex: 0 0 auto;
     flex-direction: column;
-    gap: var(--rail-gap);
-    padding-bottom: var(--rail-gap);
-    background: var(--color-bg);
-  }
-
-  .compare-nav button {
-    display: flex;
     align-items: center;
     gap: var(--rail-gap);
-    min-height: var(--control-height);
-    padding: var(--control-padding-block) var(--control-padding-inline);
-    border: var(--border-width) solid var(--color-border);
+    width: calc(var(--button-size) + (var(--rail-gap) * 2));
+    height: 100vh;
+    max-height: 100vh;
+    padding: var(--rail-gap) 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    background: var(--color-bg);
+    border-right: var(--border-width) solid var(--color-border);
+  }
+
+  body[data-page="comparaciondeprogramas"] .compare-rail button {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: var(--button-size);
+    height: var(--button-size);
+    padding: 0;
+    border: 0;
     border-radius: var(--border-radius);
     background: transparent;
     color: var(--color-text);
-    font-size: var(--font-size-sm);
-    text-align: left;
     cursor: pointer;
   }
 
-  .compare-nav button[aria-pressed="true"] {
+  body[data-page="comparaciondeprogramas"] .compare-rail button[aria-pressed="true"] {
     background: var(--color-text);
     color: var(--color-bg);
-    border-color: var(--color-text);
   }
 
-  .compare-nav .material-symbols-outlined {
-    flex: 0 0 auto;
+  body[data-page="comparaciondeprogramas"] .compare-rail .material-symbols-outlined {
     width: var(--icon-size);
     height: var(--icon-size);
     font-size: var(--icon-size);
+  }
+
+  body[data-page="comparaciondeprogramas"] .standards-tree__twist,
+  body[data-page="comparaciondeprogramas"] .standards-tree__leaves {
+    display: none;
   }
 
   .compare-level__title {
@@ -3635,6 +3646,15 @@ body[data-page="entrar"] .form-stack button:disabled {
       flex-basis: auto;
       height: 100vh;
       max-height: 100vh;
+    }
+
+    body[data-page="comparaciondeprogramas"] .compare-rail {
+      flex-direction: row;
+      width: auto;
+      height: auto;
+      max-height: none;
+      border-right: 0;
+      border-bottom: var(--border-width) solid var(--color-border);
     }
 
     .standards-row__cards {
