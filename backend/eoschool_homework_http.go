@@ -134,7 +134,6 @@ func (a *App) putEoschoolHomeworkHandler(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	a.auditEvent(r, "curriculum_homework_ink", "ok", user.ID)
-	a.publishHomeworkSheet(r, ownerID, studentKey, body.PlanDay, section, body.Sheet, saved.SVG)
 	a.mustLogf(r, "curriculum.homework.put", "day", body.PlanDay, "section", section, "sheet", body.Sheet, "bytes", len(saved.SVG))
 	writeJSON(w, http.StatusOK, map[string]any{
 		"sheet": saved.SheetIndex,

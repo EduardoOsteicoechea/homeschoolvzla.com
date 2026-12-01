@@ -306,6 +306,14 @@ type homeworkHead struct {
 	date    string
 }
 
+// HomeworkCalendar is the calendar day of a plan day. Day 41 is 30 November 2026.
+func HomeworkCalendar(planDay int) time.Time {
+	if planDay < 1 {
+		planDay = 1
+	}
+	return time.Date(2026, 11, 30, 0, 0, 0, 0, time.UTC).AddDate(0, 0, planDay-41)
+}
+
 func homeworkHeadFor(planDay int, section string) homeworkHead {
 	names := map[string]string{
 		"bib": "Biblia",
@@ -316,7 +324,7 @@ func homeworkHeadFor(planDay int, section string) homeworkHead {
 		"eng": "Inglés",
 		"ia":  "IA",
 	}
-	day := time.Date(2026, 11, 30, 0, 0, 0, 0, time.UTC).AddDate(0, 0, planDay-41)
+	day := HomeworkCalendar(planDay)
 	return homeworkHead{
 		subject: names[section],
 		week:    (planDay + 4) / 5,
