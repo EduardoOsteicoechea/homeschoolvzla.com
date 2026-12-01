@@ -1,5 +1,5 @@
 import { showErrorModal } from "./error-modal.js";
-import { loadComparisonArea } from "./eoschool-grade3-compare.js?v=4";
+import { loadComparisonArea } from "./eoschool-grade3-compare.js?v=5";
 
 const AREAS = new Set(["len", "mat", "cie", "ide"]);
 

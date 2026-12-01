@@ -3,9 +3,9 @@ import { routeStudentKey, routeSemester, syncStudentSelect } from "/js/lib/route
 import { initStandardsDots } from "/js/lib/standards-dots.js?v=5";
 import { initCurriculumDayCollapse } from "/js/lib/eoschool-curriculum-day-collapse.js";
 import { initCurriculumDayHeights } from "/js/lib/eoschool-curriculum-day-heights.js";
-import { initCurriculumCompareModal } from "/js/lib/eoschool-curriculum-compare-modal.js?v=3";
-import { initComparisonLoad } from "/js/lib/eoschool-comparison-load.js?v=4";
-import { initCompareRail } from "/js/lib/compare-rail.js?v=4";
+import { initCurriculumCompareModal } from "/js/lib/eoschool-curriculum-compare-modal.js?v=5";
+import { initComparisonLoad } from "/js/lib/eoschool-comparison-load.js?v=5";
+import { initCompareRail } from "/js/lib/compare-rail.js?v=5";
 import { initCurriculumDayModal } from "/js/lib/eoschool-curriculum-day-modal.js";
 import { initCurriculumProgress } from "/js/lib/eoschool-curriculum-progress.js";
 import { initCurriculumSubjectCollapse } from "/js/lib/eoschool-curriculum-subject-collapse.js";

@@ -17,6 +17,95 @@ function venezuelaStars(cells) {
   return 4;
 }
 
+const STOP = new Set(
+  `a al como con de del el en entre esa ese esta este esto la las lo los mas
+   para por que se sin su sus un una sobre desde cuando donde cada todo toda
+   muy pero tambien no ni si hay son esta grade year years key stage marco
+   grados`.split(/\s+/),
+);
+const FRAME = /^(?:en\s+)?(?:grade\s+\d+|years?\s+\d+(?:\s*[–-]\s*\d+)?|key\s+stage\s+\d+|el\s+marco\s+c3,\s+grados\s+[\d\s–-]+,|los\s+grados\s+[\d\s–-]+)\s+/i;
+const ABSENCE = /\bno\s+(?:está|estan|están|es\b|son\b|pide|piden|se\s+nombra|queda|quedan|hay|está\s+nombrad|están\s+nombrad)\b|\bno\s+es\s+un\b|\bno\s+están\b|\bno\s+está\s+en\b/i;
+
+function plain(value) {
+  return value.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/[^a-z0-9\s]/g, " ");
+}
+
+function words(value) {
+  return new Set(plain(value).split(/\s+/).filter((word) => word.length > 3 && !STOP.has(word)));
+}
+
+function signature(value) {
+  return [...words(value)].sort().join(" ");
+}
+
+function requirementOf(text) {
+  const kept = text.replace(/\s+/g, " ").trim().split(/(?<=\.)\s+/)
+    .map((part) => part.trim())
+    .filter((part) => part && !ABSENCE.test(part))
+    .join(" ")
+    .replace(FRAME, "")
+    .trim();
+  if (!kept) return "";
+  return kept.charAt(0).toUpperCase() + kept.slice(1);
+}
+
+function holdsSkill(cell) {
+  return cell?.fit === "directo" && requirementOf(cell.text || "").length > 0;
+}
+
+function novelEnough(base, clause) {
+  const foreign = words(clause);
+  if (foreign.size === 0) return false;
+  const known = words(base);
+  let shared = 0;
+  for (const word of foreign) if (known.has(word)) shared += 1;
+  return foreign.size - shared >= 2 && shared / foreign.size < 0.55;
+}
+
+function uniqueClauses(clauses) {
+  const kept = [];
+  for (const clause of clauses) {
+    const sign = signature(clause);
+    if (!sign) continue;
+    const next = new Set(sign.split(" "));
+    const duplicate = kept.some((previous) => {
+      const prev = new Set(signature(previous).split(" "));
+      let shared = 0;
+      for (const word of next) if (prev.has(word)) shared += 1;
+      const union = new Set([...prev, ...next]).size;
+      return union > 0 && shared / union >= 0.7;
+    });
+    if (!duplicate) kept.push(clause.endsWith(".") ? clause : `${clause}.`);
+  }
+  return kept;
+}
+
+function additionsTo(learning, cells) {
+  const found = [];
+  let acc = learning;
+  for (const cell of cells) {
+    if (!holdsSkill(cell)) continue;
+    const clause = requirementOf(cell.text || "");
+    if (!novelEnough(acc, clause)) continue;
+    found.push(clause);
+    acc = `${acc} ${clause}`;
+  }
+  return uniqueClauses(found);
+}
+
+function homeschoolDecision(learning, cells) {
+  const extras = additionsTo(learning, cells);
+  if (!extras.length) return learning;
+  const base = learning.trim().replace(/[.。…]+$/, "");
+  const tail = extras
+    .map((extra) => {
+      const sentence = extra.replace(/[.。]\s*$/, "");
+      return sentence.charAt(0).toLowerCase() + sentence.slice(1);
+    })
+    .join("; ");
+  return `${base}. Además, ${tail}.`;
+}
+
 function shapeArea(area) {
   const tones = ["a", "b", "c", "d"];
   const groups = [];
@@ -28,14 +117,18 @@ function shapeArea(area) {
     }
     const group = groups[groups.length - 1];
     const foreign = [row.us || {}, row.uk || {}, row.au || {}];
+    const learning = row.learning || "";
+    const vz = venezuelaStars(foreign);
+    const ours = homeschoolDecision(learning, foreign);
     const places = [
-      { title: "Venezuela", text: row.learning || "", stars: venezuelaStars(foreign) },
+      { title: "Venezuela", text: learning, stars: vz },
       { title: "Estados Unidos", text: row.us?.text || "", code: row.us?.code || "", href: row.us?.href || "", fit: row.us?.fit || "", fitLabel: FIT_LABEL[row.us?.fit] || "", stars: foreignStars(row.us) },
       { title: "Inglaterra", text: row.uk?.text || "", code: row.uk?.code || "", href: row.uk?.href || "", fit: row.uk?.fit || "", fitLabel: FIT_LABEL[row.uk?.fit] || "", stars: foreignStars(row.uk) },
       { title: "Australia", text: row.au?.text || "", code: row.au?.code || "", href: row.au?.href || "", fit: row.au?.fit || "", fitLabel: FIT_LABEL[row.au?.fit] || "", stars: foreignStars(row.au) },
+      { title: "Homeschool Venezuela", text: ours, stars: ours && ours !== learning ? 5 : ours ? vz : 0 },
     ];
     const best = Math.max(...places.map((place) => place.stars));
-    for (const place of places) place.best = place.stars === best;
+    for (const place of places) place.best = best > 0 && place.stars === best;
     group.rows.push({
       id: `${group.id}-${group.rows.length}`,
       tone: tones[flat % tones.length],

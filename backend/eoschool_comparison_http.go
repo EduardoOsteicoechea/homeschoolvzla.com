@@ -228,11 +228,20 @@ func comparisonVenezuelaStars(cells ...comparisonCell) int {
 
 func comparisonPlaces(row comparisonRow) []comparisonPlace {
 	foreign := []comparisonCell{row.US, row.UK, row.AU}
+	vz := comparisonVenezuelaStars(foreign...)
+	ours, added := comparisonHomeschool(row.Learning, foreign)
+	oursStars := vz
+	if ours == "" {
+		oursStars = 0
+	} else if added {
+		oursStars = 5
+	}
 	places := []comparisonPlace{
-		{Title: "Venezuela", Text: row.Learning, Stars: comparisonVenezuelaStars(foreign...)},
+		{Title: "Venezuela", Text: row.Learning, Stars: vz},
 		{Title: "Estados Unidos", Text: row.US.Text, Code: row.US.Code, Href: row.US.Href, Fit: row.US.Fit, FitLabel: comparisonFitLabel(row.US.Fit), Stars: comparisonForeignStars(row.US)},
 		{Title: "Inglaterra", Text: row.UK.Text, Code: row.UK.Code, Href: row.UK.Href, Fit: row.UK.Fit, FitLabel: comparisonFitLabel(row.UK.Fit), Stars: comparisonForeignStars(row.UK)},
 		{Title: "Australia", Text: row.AU.Text, Code: row.AU.Code, Href: row.AU.Href, Fit: row.AU.Fit, FitLabel: comparisonFitLabel(row.AU.Fit), Stars: comparisonForeignStars(row.AU)},
+		{Title: "Homeschool Venezuela", Text: ours, Stars: oursStars},
 	}
 	best := 0
 	for _, place := range places {
@@ -241,7 +250,7 @@ func comparisonPlaces(row comparisonRow) []comparisonPlace {
 		}
 	}
 	for i := range places {
-		places[i].Best = places[i].Stars == best
+		places[i].Best = best > 0 && places[i].Stars == best
 	}
 	return places
 }
