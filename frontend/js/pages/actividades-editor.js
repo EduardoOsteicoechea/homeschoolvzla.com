@@ -16,6 +16,22 @@ import {
   pathFromPoints,
 } from "/js/lib/eoschool-homework-sheet.js";
 import { getCurriculumTreat, rememberTreats, rememberedTreats, treatText } from "/js/lib/eoschool-curriculum-treats.js";
+import { fitLabel, grade3Crosswalk, matchLearning, placesOf } from "/js/lib/eoschool-grade3-compare.js";
+import {
+  absorbLegacyInk,
+  ackOutbox,
+  clearSection,
+  homeworkInkKey,
+  homeworkSheetKey,
+  loadSection,
+  pendingOutbox,
+  persistHomeworkStore,
+  replaceFromServer,
+  saveInk,
+  stopOutbox,
+  writeOpenSheet,
+  writePayload,
+} from "/js/lib/homework-store.js";
 
 const STROKE_WIDTHS = [0.1125, 0.225, 0.45, 0.7, 1.1];
 const INK_COLOR = "#444";
@@ -139,28 +155,16 @@ function storedBrush() {
   return storedChoice(BRUSH_KEY, BRUSHES.map((item) => item[0]), BRUSHES[0][0]);
 }
 
-function sheetStoreKey(day, sectionId) {
-  return `hs-sheet:${studentKey}:${day}:${sectionId}`;
-}
+const openMemory = new Map();
 
 function storedSheetIndex(day, sectionId) {
-  try {
-    const raw = localStorage.getItem(sheetStoreKey(day, sectionId));
-    if (raw == null) return 0;
-    const index = Number(raw);
-    if (Number.isInteger(index) && index >= 1) return index;
-  } catch {
-    /* a blocked store opens the first sheet */
-  }
-  return 0;
+  return openMemory.get(homeworkSheetKey(studentKey, day, sectionId)) || 0;
 }
 
 function rememberSheet(day, sectionId, index) {
-  try {
-    localStorage.setItem(sheetStoreKey(day, sectionId), String(index));
-  } catch {
-    /* the open sheet still applies for this visit */
-  }
+  if (!studentKey || !day || !sectionId || !index) return;
+  openMemory.set(homeworkSheetKey(studentKey, day, sectionId), index);
+  void writeOpenSheet(studentKey, day, sectionId, index).catch(() => {});
 }
 
 const openingInk = storedInkColor();
@@ -291,10 +295,12 @@ let colorModal;
 let colorWheel;
 let colorValue;
 let brushModal;
+let compareModal;
 let gradeHost;
 let clock;
 let classTreat;
 let clockMark;
+let clockPending;
 let timeSeconds = 0;
 let timeAnchor = 0;
 let timeDay = 0;
@@ -323,15 +329,20 @@ function build() {
   }
   clock = el("p", { class: "homework-task__time", hidden: "" });
   clockMark = el("span", {});
-  clock.append(clockMark);
+  clockPending = el("span", { "data-unsaved-mark": "", hidden: "" }, "Sin guardar");
+  clock.append(clockMark, clockPending);
   root.append(stage, clock);
   window.setInterval(tickTime, 1000);
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState !== "visible") {
       timeAnchor = 0;
       void flushTime();
+      return;
     }
+    void flushOutbox();
   });
+  window.addEventListener("online", () => { void flushOutbox(); });
+  void persistHomeworkStore();
   window.addEventListener("pagehide", () => {
     timeAnchor = 0;
     const body = timeBody();
@@ -345,6 +356,7 @@ function build() {
   buildModal();
   buildColorModal();
   buildBrushModal();
+  buildCompareModal();
   document.addEventListener("fullscreenchange", () => paintRail());
   new ResizeObserver(applyScale).observe(stage);
 }
@@ -1341,9 +1353,7 @@ async function startAttempt(n, closeHost) {
     showErrorModal({ message: res.data?.message || "No se pudo abrir el intento.", requestId: res.requestId });
     return;
   }
-  const count = state.payload?.sheets?.length || 8;
-  for (let index = 1; index <= count; index += 1) clearPending(planDay, section, index);
-  try { localStorage.removeItem(payloadStoreKey(planDay, section)); } catch { /* the next fetch writes a fresh copy */ }
+  await forgetSection(planDay, section);
   sheetCache.delete(sheetKey(planDay, section));
   state.reviewOn = false;
   state.reviewSheets = null;
@@ -1382,6 +1392,7 @@ function paintRail() {
   const off = locked();
   const nodes = [
     railButton("Clases", () => openLastPlace(), { icon: "calendar_view_week", pressed: modal ? !modal.hidden : false }),
+    railButton("Comparar", () => { void openCompare(); }, { icon: "compare", pressed: compareModal ? !compareModal.hidden : false }),
     railButton("Intentos", () => { void openAttempts(); }, { icon: "history" }),
     ...(state.payload?.sheets || []).map((item) =>
       railButton(`Hoja ${item.index}`, () => showSheet(item.index), { mark: `H${item.index}`, pressed: state.sheetIndex === item.index }),
@@ -1442,104 +1453,117 @@ function undoLast() {
   paintRail();
 }
 
-const saveTails = new Map();
-const saveBodies = new Map();
-let saveWarned = false;
+const payloadMemory = new Map();
+const inkMemory = new Map();
+const dirtySet = new Set();
+const keepaliveBodies = new Map();
+const retryAttempts = new Map();
+const RETRY_MS = [1000, 3000, 8000, 20000, 45000, 60000];
+let retryTimer = 0;
+let flushRun = null;
+let hardWarned = false;
+let legacyAbsorbed = false;
 
-function inkStoreKey(day, sectionId, index) {
-  return `hs-ink:${studentKey}:${day}:${sectionId}:${index}`;
-}
-
-function payloadStoreKey(day, sectionId) {
-  return `hs-sheet:${studentKey}:${day}:${sectionId}`;
-}
-
-function readLocalInk(day, sectionId, index) {
-  try {
-    const raw = localStorage.getItem(inkStoreKey(day, sectionId, index)) || "";
-    if (raw.includes("<svg") && raw.includes("</svg>")) return raw;
-  } catch {
-    /* a blocked store still uses the server copy */
-  }
-  return "";
-}
-
-function writeLocalInk(day, sectionId, index, svg) {
-  const key = inkStoreKey(day, sectionId, index);
-  const write = () => localStorage.setItem(key, svg);
-  try {
-    write();
-    return;
-  } catch {
-    /* a full store drops other sheet copies and keeps this stroke */
-  }
-  try {
-    for (let i = localStorage.length - 1; i >= 0; i -= 1) {
-      const name = localStorage.key(i);
-      if (name && name.startsWith(`hs-sheet:${studentKey}:`)) localStorage.removeItem(name);
-    }
-    write();
-  } catch {
-    saveWarned = true;
-  }
-}
-
-function clearPending(day, sectionId, index) {
-  try { localStorage.removeItem(inkStoreKey(day, sectionId, index)); } catch { /* already gone */ }
-}
-
-function rememberPayload(day, sectionId, payload) {
-  if (!payload || !Array.isArray(payload.sheets) || !payload.sheets.length) return;
-  const key = payloadStoreKey(day, sectionId);
-  const body = JSON.stringify({
+function payloadSnapshot(day, sectionId, payload) {
+  if (!payload || !Array.isArray(payload.sheets) || !payload.sheets.length) return null;
+  return {
     sheets: payload.sheets,
     inks: payload.inks || [],
     locked: Boolean(payload.locked),
     readOnly: Boolean(payload.readOnly),
     columns: payload.columns || [],
+    canLock: Boolean(payload.canLock),
+    canGrade: Boolean(payload.canGrade),
     elapsedSeconds: timeDay === day && timeSection === sectionId ? Math.floor(timeSeconds) : Number(payload.elapsedSeconds) || 0,
-  });
+  };
+}
+
+function rememberPayload(day, sectionId, payload) {
+  const body = payloadSnapshot(day, sectionId, payload);
+  if (!body || !studentKey) return;
+  payloadMemory.set(homeworkSheetKey(studentKey, day, sectionId), body);
+  void writePayload(studentKey, day, sectionId, body).catch(() => {});
+}
+
+function readLocalInk(day, sectionId, index) {
+  return inkMemory.get(homeworkInkKey(studentKey, day, sectionId, index)) || "";
+}
+
+function svgHasInk(svg) {
+  return String(svg || "").includes("<path");
+}
+
+function payloadHasInk(payload) {
+  return (payload?.inks || []).some((item) => svgHasInk(item.svg));
+}
+
+function memoryHasInk(day, sectionId) {
+  const prefix = `${homeworkSheetKey(studentKey, day, sectionId)}|`;
+  for (const [key, svg] of inkMemory) {
+    if (key.startsWith(prefix) && svgHasInk(svg)) return true;
+  }
+  return payloadHasInk(payloadMemory.get(homeworkSheetKey(studentKey, day, sectionId)));
+}
+
+function sectionDirty(day, sectionId) {
+  const prefix = `${homeworkSheetKey(studentKey, day, sectionId)}|`;
+  for (const key of dirtySet) {
+    if (key.startsWith(prefix)) return true;
+  }
+  return false;
+}
+
+function applyInk(payload, index, svg) {
+  if (!payload) return;
+  const inks = Array.isArray(payload.inks) ? payload.inks : [];
+  const found = inks.find((item) => item.index === index);
+  if (found) found.svg = svg;
+  else inks.push({ index, svg });
+  payload.inks = inks;
+}
+
+async function prepareLocal(day, sectionId) {
+  if (!studentKey || !day || !sectionId) return;
   try {
-    localStorage.setItem(key, body);
+    if (!legacyAbsorbed) {
+      await absorbLegacyInk();
+      legacyAbsorbed = true;
+    }
+    const loaded = await loadSection(studentKey, day, sectionId);
+    const key = homeworkSheetKey(studentKey, day, sectionId);
+    if (loaded.openAt) openMemory.set(key, loaded.openAt);
+    for (const row of loaded.outbox) {
+      dirtySet.add(row.key);
+      if (row.body && row.stop !== "locked") keepaliveBodies.set(row.key, row.body);
+    }
+    const payload = loaded.payload ? payloadSnapshot(day, sectionId, loaded.payload) : null;
+    for (const row of loaded.inks) {
+      inkMemory.set(homeworkInkKey(studentKey, day, sectionId, row.index), row.svg);
+      if (payload) applyInk(payload, row.index, row.svg);
+    }
+    if (payload) payloadMemory.set(key, payload);
   } catch {
-    /* the pending stroke keys still hold what has not uploaded */
+    /* this visit still keeps strokes in memory */
   }
 }
 
-function readStoredPayload(day, sectionId) {
+async function forgetSection(day, sectionId) {
+  const prefix = `${homeworkSheetKey(studentKey, day, sectionId)}|`;
+  payloadMemory.delete(homeworkSheetKey(studentKey, day, sectionId));
+  for (const key of [...inkMemory.keys()]) {
+    if (key.startsWith(prefix)) inkMemory.delete(key);
+  }
+  for (const key of [...dirtySet]) {
+    if (!key.startsWith(prefix)) continue;
+    dirtySet.delete(key);
+    keepaliveBodies.delete(key);
+    retryAttempts.delete(key);
+  }
   try {
-    const data = JSON.parse(localStorage.getItem(payloadStoreKey(day, sectionId)) || "null");
-    if (!data || !Array.isArray(data.sheets) || !data.sheets.length) return null;
-    return data;
+    await clearSection(studentKey, day, sectionId);
   } catch {
-    return null;
+    /* the server attempt is already open */
   }
-}
-
-function overlayPending(day, sectionId, payload) {
-  if (!payload || !Array.isArray(payload.sheets)) return;
-  for (const sheet of payload.sheets) {
-    const localSvg = readLocalInk(day, sectionId, sheet.index);
-    if (!localSvg) continue;
-    const inks = Array.isArray(payload.inks) ? payload.inks : [];
-    const found = inks.find((item) => item.index === sheet.index);
-    if (found) found.svg = localSvg;
-    else inks.push({ index: sheet.index, svg: localSvg });
-    payload.inks = inks;
-  }
-}
-
-function useStoredSheet(day, sectionId, sheetIndex) {
-  const data = readStoredPayload(day, sectionId);
-  if (!data) return false;
-  overlayPending(day, sectionId, data);
-  section = sectionId;
-  state.payload = data;
-  adoptTime(day, sectionId, data.elapsedSeconds, Boolean(data.readOnly));
-  const first = data.sheets[0]?.index ?? 1;
-  const pick = data.sheets.some((item) => item.index === sheetIndex) ? sheetIndex : first;
-  showSheet(pick);
-  return true;
 }
 
 function timeStoreKey(day, sectionId) {
@@ -1585,16 +1609,21 @@ function timeLabel(total) {
 
 function paintTime() {
   if (!clock || !clockMark) return;
+  const unsaved = Boolean(planDay && section && sectionDirty(planDay, section));
   if (!timeDay || !timeSection) {
-    clock.hidden = true;
-    return;
+    clock.hidden = !unsaved;
+  } else {
+    clock.hidden = false;
   }
-  clock.hidden = false;
   clock.dataset.stopped = timeStopped ? "true" : "false";
+  if (unsaved) clock.dataset.unsaved = "true";
+  else delete clock.dataset.unsaved;
+  if (clockPending) clockPending.hidden = !unsaved;
   const text = formatTime(timeSeconds);
   if (clockMark.textContent !== text) clockMark.textContent = text;
-  clock.title = timeLabel(timeSeconds);
-  clock.setAttribute("aria-label", timeLabel(timeSeconds));
+  const label = unsaved ? `${timeLabel(timeSeconds)}. Sin guardar` : timeLabel(timeSeconds);
+  clock.title = label;
+  clock.setAttribute("aria-label", label);
 }
 
 function sheetIsEditing() {
@@ -1691,85 +1720,120 @@ function adoptTime(day, sectionId, serverSeconds, stopped) {
   if (!timeStopped && local > server) void flushTime();
 }
 
-function noteSaveFailed() {
-  saveWarned = true;
+function noteHard(message) {
+  paintTime();
+  if (hardWarned) return;
+  hardWarned = true;
+  showErrorModal({ message });
+}
+
+function armRetry(key) {
+  const count = (retryAttempts.get(key) || 0) + 1;
+  retryAttempts.set(key, count);
+  const wait = RETRY_MS[Math.min(count - 1, RETRY_MS.length - 1)];
+  if (retryTimer) return;
+  retryTimer = window.setTimeout(() => {
+    retryTimer = 0;
+    void flushOutbox();
+  }, wait);
+}
+
+async function sendOutboxRow(row) {
+  const { status, data } = await apiSend("/eoschool/curriculum/homework", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: row.body,
+  }, { retries: 0 });
+  if (status >= 200 && status < 300) {
+    const removed = await ackOutbox(row.key, row.body);
+    if (!removed) return;
+    dirtySet.delete(row.key);
+    keepaliveBodies.delete(row.key);
+    retryAttempts.delete(row.key);
+    sheetCache.delete(sheetKey(row.day, row.section));
+    if (row.day === planDay && row.section === section) rememberPayload(row.day, row.section, state.payload);
+    paintTime();
+    return;
+  }
+  if (status === 409) {
+    await stopOutbox(row.key, "locked");
+    keepaliveBodies.delete(row.key);
+    if (row.day === planDay && row.section === section && state.payload) state.payload.locked = true;
+    paintRail();
+    noteHard(data?.message || "La tarea ya está corregida. El dibujo sigue en este aparato.");
+    return;
+  }
+  if (status === 400) {
+    await stopOutbox(row.key, "invalid");
+    keepaliveBodies.delete(row.key);
+    dirtySet.add(row.key);
+    noteHard(data?.message || "No se pudo guardar en el servidor. El dibujo sigue en este aparato.");
+    return;
+  }
+  armRetry(row.key);
+}
+
+function flushOutbox() {
+  if (flushRun) return flushRun;
+  flushRun = (async () => {
+    try {
+      const rows = await pendingOutbox();
+      for (const row of rows) {
+        if (!row.key || !row.body) continue;
+        dirtySet.add(row.key);
+        keepaliveBodies.set(row.key, row.body);
+        await sendOutboxRow(row);
+      }
+    } catch {
+      armRetry("outbox");
+    } finally {
+      flushRun = null;
+      paintTime();
+    }
+  })();
+  return flushRun;
 }
 
 function rememberSheetInk(day, sectionId, index, svg) {
-  const apply = (payload) => {
-    if (!payload) return;
-    const inks = Array.isArray(payload.inks) ? payload.inks : [];
-    const found = inks.find((item) => item.index === index);
-    if (found) found.svg = svg;
-    else inks.push({ index, svg });
-    payload.inks = inks;
-  };
-  if (day === planDay && sectionId === section) apply(state.payload);
+  inkMemory.set(homeworkInkKey(studentKey, day, sectionId, index), svg);
+  if (day === planDay && sectionId === section) applyInk(state.payload, index, svg);
   const key = sheetKey(day, sectionId);
   let cached = sheetCache.get(key);
   if (!cached && state.payload && day === planDay && sectionId === section) {
     sheetCache.set(key, state.payload);
     cached = state.payload;
   }
-  if (cached && cached !== state.payload) apply(cached);
+  if (cached && cached !== state.payload) applyInk(cached, index, svg);
   rememberPayload(day, sectionId, day === planDay && sectionId === section ? state.payload : cached);
   noteInk(day, sectionId, index, svg);
 }
 
-function enqueuePut(day, sectionId, index, svg) {
-  const key = `${studentKey}|${day}|${sectionId}|${index}`;
-  const body = JSON.stringify({ studentKey, planDay: day, section: sectionId, sheet: index, svg });
-  saveBodies.set(key, body);
-  const run = async () => {
-    let status = 0;
-    let data = {};
-    let requestId = "";
-    const send = () => apiSend("/eoschool/curriculum/homework", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body,
-    });
-    try {
-      ({ status, data, requestId } = await send());
-    } catch {
-      try {
-        ({ status, data, requestId } = await send());
-      } catch {
-        status = 0;
-        data = { message: "No hay conexión. El dibujo sigue en este aparato." };
-      }
-    }
-    if (status >= 200 && status < 300 && saveBodies.get(key) === body) {
-      saveBodies.delete(key);
-      clearPending(day, sectionId, index);
-      if (day === planDay && sectionId === section) rememberPayload(day, sectionId, state.payload);
-      saveWarned = false;
-      return;
-    }
-    if (status === 409) {
-      if (day === planDay && sectionId === section && state.payload) state.payload.locked = true;
-      paintRail();
-      noteSaveFailed(data.message || "La tarea ya está corregida. El dibujo sigue en este aparato.");
-      return;
-    }
-    if (status < 200 || status >= 300) {
-      noteSaveFailed(data.message || "No se pudo guardar en el servidor. El dibujo sigue en este aparato.");
-    }
-  };
-  const prev = saveTails.get(key) || Promise.resolve();
-  const next = prev.then(run, run);
-  saveTails.set(key, next);
-}
-
-function flushSave() {
+async function flushSave() {
   saveQueued = false;
   const job = saveJob;
   saveJob = null;
   if (!job) return;
   const svg = inkSvgFromLayers(job.layers);
-  writeLocalInk(job.day, job.sectionId, job.index, svg);
   rememberSheetInk(job.day, job.sectionId, job.index, svg);
-  enqueuePut(job.day, job.sectionId, job.index, svg);
+  const key = homeworkInkKey(studentKey, job.day, job.sectionId, job.index);
+  const body = JSON.stringify({
+    studentKey,
+    planDay: job.day,
+    section: job.sectionId,
+    sheet: job.index,
+    svg,
+  });
+  dirtySet.add(key);
+  keepaliveBodies.set(key, body);
+  try {
+    const row = await saveInk(studentKey, job.day, job.sectionId, job.index, svg);
+    if (row.stop === "locked") keepaliveBodies.delete(key);
+    else keepaliveBodies.set(key, row.body);
+  } catch {
+    noteHard("No se pudo guardar en este aparato. El dibujo sigue en esta visita.");
+  }
+  paintTime();
+  void flushOutbox();
 }
 
 function scheduleSave(next, index) {
@@ -1777,7 +1841,7 @@ function scheduleSave(next, index) {
   saveJob = { layers: next, index, day: planDay, sectionId: section };
   if (saveQueued) return;
   saveQueued = true;
-  window.setTimeout(flushSave, 0);
+  window.setTimeout(() => { void flushSave(); }, 0);
 }
 
 function syncUndoButton() {
@@ -1786,8 +1850,24 @@ function syncUndoButton() {
 }
 
 window.addEventListener("pagehide", () => {
-  flushSave();
-  for (const body of saveBodies.values()) sendKeepalive("/eoschool/curriculum/homework", body);
+  const job = saveJob;
+  if (job) {
+    saveJob = null;
+    saveQueued = false;
+    const svg = inkSvgFromLayers(job.layers);
+    rememberSheetInk(job.day, job.sectionId, job.index, svg);
+    const key = homeworkInkKey(studentKey, job.day, job.sectionId, job.index);
+    const body = JSON.stringify({
+      studentKey,
+      planDay: job.day,
+      section: job.sectionId,
+      sheet: job.index,
+      svg,
+    });
+    keepaliveBodies.set(key, body);
+    void saveInk(studentKey, job.day, job.sectionId, job.index, svg);
+  }
+  for (const body of keepaliveBodies.values()) sendKeepalive("/eoschool/curriculum/homework", body);
 });
 
 function remember(next) {
@@ -1928,12 +2008,11 @@ function showSheet(index) {
   state.sheetIndex = index;
   rememberSheet(planDay, section, index);
   if (planDay > 0 && section) history.replaceState(null, "", sheetUrl(planDay, section, index));
-  const saved = state.payload?.inks.find((item) => item.index === index);
+  const saved = (state.payload?.inks || []).find((item) => item.index === index);
   const serverSvg = saved?.svg || "";
   const localSvg = readLocalInk(planDay, section, index);
   const svg = localSvg || serverSvg;
   state.layers = svg ? layersFromInk(svg) : emptyHomeworkLayers();
-  if (localSvg && !locked()) enqueuePut(planDay, section, index, localSvg);
   state.inkReady = true;
   state.undo = [];
   state.draft = null;
@@ -2385,35 +2464,190 @@ function prefetchDay(day, except) {
   for (const id of ids) void fetchHomework(day, id).catch(() => {});
 }
 
+function applySheet(sectionId, data, sheetIndex) {
+  section = sectionId;
+  state.payload = data;
+  adoptTime(planDay, sectionId, data.elapsedSeconds, Boolean(data.readOnly));
+  const first = data.sheets?.[0]?.index ?? 1;
+  const pick = (data.sheets || []).some((item) => item.index === sheetIndex) ? sheetIndex : first;
+  showSheet(pick);
+  void flushOutbox();
+}
+
+async function resolveHomework(day, sectionId) {
+  await prepareLocal(day, sectionId);
+  let result;
+  try {
+    result = await fetchHomework(day, sectionId);
+  } catch {
+    result = { status: 0, data: {} };
+  }
+  const localKey = homeworkSheetKey(studentKey, day, sectionId);
+  const local = payloadMemory.get(localKey) || null;
+  const serverOk = result.status >= 200 && result.status < 300 && Array.isArray(result.data?.sheets) && result.data.sheets.length;
+  const emptyServer = serverOk && !payloadHasInk(result.data) && (payloadHasInk(local) || memoryHasInk(day, sectionId));
+  if (!serverOk || sectionDirty(day, sectionId) || emptyServer) {
+    if (emptyServer) sheetCache.delete(sheetKey(day, sectionId));
+    return local;
+  }
+  try {
+    await replaceFromServer(studentKey, day, sectionId, result.data);
+  } catch {
+    /* this visit still shows the server copy */
+  }
+  const prefix = `${localKey}|`;
+  for (const key of [...inkMemory.keys()]) {
+    if (key.startsWith(prefix)) inkMemory.delete(key);
+  }
+  for (const item of result.data.inks || []) {
+    if (item?.svg) inkMemory.set(homeworkInkKey(studentKey, day, sectionId, item.index), item.svg);
+  }
+  const snap = payloadSnapshot(day, sectionId, result.data);
+  if (snap) payloadMemory.set(localKey, snap);
+  return result.data;
+}
+
 async function showSection(sectionId, sheetIndex) {
   state.reviewOn = false;
   state.reviewSheets = null;
   state.savedView = null;
   state.inkReady = false;
   const ticket = ++viewTicket;
-  let result;
-  try {
-    result = await fetchHomework(planDay, sectionId);
-  } catch {
-    result = { status: 0, data: {}, requestId: "" };
-  }
+  const data = await resolveHomework(planDay, sectionId);
   if (ticket !== viewTicket) return;
-  if (result.status < 200 || result.status >= 300) {
-    useStoredSheet(planDay, sectionId, sheetIndex);
+  if (!data) {
     void paintClassTreat();
     return;
   }
-  section = sectionId;
-  overlayPending(planDay, sectionId, result.data);
-  state.payload = result.data;
-  adoptTime(planDay, sectionId, result.data.elapsedSeconds, Boolean(result.data.readOnly));
-  rememberPayload(planDay, sectionId, result.data);
   history.replaceState(null, "", sheetUrl(planDay, sectionId, sheetIndex));
-  const first = result.data.sheets?.[0]?.index ?? 1;
-  const pick = (result.data.sheets || []).some((item) => item.index === sheetIndex) ? sheetIndex : first;
-  showSheet(pick);
+  applySheet(sectionId, data, sheetIndex);
   prefetchDay(planDay, sectionId);
   void paintClassTreat();
+}
+
+function subjectLabel(id) {
+  return SUBJECTS.find((row) => row[0] === id)?.[1] || id;
+}
+
+function closeCompare() {
+  if (!compareModal) return;
+  compareModal.hidden = true;
+  paintRail();
+}
+
+function compareStars(count, best) {
+  const line = el("p", {
+    class: "standards-stars",
+    "aria-label": best ? `${count} de 5. La mejor de la fila.` : `${count} de 5.`,
+  });
+  for (let slot = 0; slot < 5; slot += 1) {
+    line.append(el("span", {
+      class: `material-symbols-outlined standards-star${slot < count ? " standards-star--on" : ""}`,
+      "aria-hidden": "true",
+    }, "star"));
+  }
+  return line;
+}
+
+function compareCard(place) {
+  const card = el("article", {
+    class: `product-dash__card standards-card${place.best ? " standards-card--best" : ""}`,
+  });
+  card.append(el("p", { class: "standards-card__place" }, place.title));
+  if (place.cell?.code) {
+    card.append(el("a", {
+      class: "standards-card__code",
+      href: place.cell.href,
+      rel: "noopener noreferrer",
+    }, place.cell.code));
+  }
+  card.append(el("p", { class: "standards-card__text" }, place.text));
+  if (place.cell?.fit) {
+    card.append(el("span", { class: `standards-fit standards-fit--${place.cell.fit}` }, fitLabel(place.cell.fit)));
+  }
+  card.append(compareStars(place.stars, place.best));
+  return card;
+}
+
+let compareTicket = 0;
+
+async function openCompare() {
+  if (!compareModal) return;
+  const ticket = ++compareTicket;
+  const day = planDay;
+  const id = section;
+  const title = compareModal.querySelector("[data-compare-title]");
+  const tema = compareModal.querySelector("[data-compare-tema]");
+  const learn = compareModal.querySelector("[data-compare-learn]");
+  if (title) title.textContent = day > 0 ? `Día ${day} · ${subjectLabel(id)}` : "Comparar";
+  if (tema) tema.replaceChildren(el("p", { class: "eoschool-curriculum-modal__copy" }, "Cargando"));
+  if (learn) learn.replaceChildren();
+  compareModal.hidden = false;
+  paintRail();
+  if (!day || !id) {
+    if (tema) tema.replaceChildren(el("p", { class: "eoschool-curriculum-modal__copy" }, "Abre una clase primero."));
+    return;
+  }
+  try {
+    const [sheetRes, index] = await Promise.all([
+      fetch(`/eoschool/requirements/curriculum/day-sheets/d${day}.mppe-day.json`),
+      grade3Crosswalk(),
+    ]);
+    if (ticket !== compareTicket) return;
+    if (!sheetRes.ok) throw new Error("sin hoja");
+    const sheet = await sheetRes.json();
+    if (ticket !== compareTicket) return;
+    const block = (sheet.sections || []).find((item) => item.id === id);
+    const temaText = String(block?.topicShort || block?.objective || "").trim();
+    const learning = String(block?.learning || "");
+    if (tema) tema.replaceChildren(el("p", { class: "eoschool-curriculum-modal__copy" }, temaText || "Sin tema para esta clase."));
+    const row = matchLearning(index, learning);
+    if (!learn) return;
+    if (!row) {
+      learn.replaceChildren(el("p", { class: "eoschool-curriculum-modal__copy" }, learning || "Sin comparación para esta clase."));
+      return;
+    }
+    const cards = el("div", { class: "standards-row__cards" });
+    for (const place of placesOf(row)) cards.append(compareCard(place));
+    learn.replaceChildren(cards);
+  } catch {
+    if (ticket !== compareTicket || !tema) return;
+    tema.replaceChildren(el("p", { class: "eoschool-curriculum-modal__copy" }, "No se pudo cargar la comparación."));
+  }
+}
+
+function buildCompareModal() {
+  compareModal = el("div", { class: "homework-task__modal", hidden: "" });
+  const dialog = el("div", {
+    class: "homework-task__dialog homework-task__dialog--compare",
+    role: "dialog",
+    "aria-modal": "true",
+    "aria-labelledby": "homework-compare-title",
+  });
+  const head = el("div", { class: "homework-task__dialog-head" });
+  const title = el("p", {
+    class: "homework-task__dialog-title",
+    id: "homework-compare-title",
+    "data-compare-title": "",
+  }, "Comparar");
+  const close = el("button", { type: "button", title: "Cerrar", "aria-label": "Cerrar" });
+  close.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "close"));
+  close.addEventListener("click", closeCompare);
+  head.append(title, close);
+  const body = el("div", { class: "homework-task__compare" });
+  const temaRow = el("section", { class: "homework-task__compare-block" });
+  temaRow.append(el("h3", { class: "eoschool-curriculum-modal__row-title" }, "Tema"));
+  temaRow.append(el("div", { "data-compare-tema": "" }));
+  const learnRow = el("section", { class: "homework-task__compare-block" });
+  learnRow.append(el("h3", { class: "eoschool-curriculum-modal__row-title" }, "Aprendizajes"));
+  learnRow.append(el("div", { "data-compare-learn": "" }));
+  body.append(temaRow, learnRow);
+  dialog.append(head, body);
+  compareModal.append(dialog);
+  compareModal.addEventListener("click", (event) => {
+    if (event.target === compareModal) closeCompare();
+  });
+  root.append(compareModal);
 }
 
 function buildModal() {
@@ -2445,6 +2679,10 @@ function buildModal() {
   });
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape") return;
+    if (compareModal && !compareModal.hidden) {
+      closeCompare();
+      return;
+    }
     if (brushModal && !brushModal.hidden) {
       closeBrushModal();
       return;
@@ -2550,23 +2788,8 @@ async function loadSheet() {
     if (catalog.status === 200) state.days = catalog.data.days || [];
     prefetchDay(planDay, section);
   }).catch(() => {});
-  let status = 0;
-  let data = {};
-  let requestId = "";
-  try {
-    ({ status, data, requestId } = await fetchHomework(planDay, section));
-  } catch {
-    status = 0;
-  }
-  if (ticket !== viewTicket) return;
-  if (status < 200 || status >= 300) {
-    useStoredSheet(planDay, section, storedSheetIndex(planDay, section) || 1);
-    return;
-  }
-  overlayPending(planDay, section, data);
-  state.payload = data;
-  adoptTime(planDay, section, data.elapsedSeconds, Boolean(data.readOnly));
-  rememberPayload(planDay, section, data);
+  const data = await resolveHomework(planDay, section);
+  if (ticket !== viewTicket || !data) return;
   rememberWeek(Math.ceil(planDay / 5));
   const params = new URLSearchParams(location.search);
   const asked = Number(params.get("hoja"));
@@ -2574,7 +2797,7 @@ async function loadSheet() {
   const first = data.sheets?.[0]?.index ?? 1;
   const wanted = params.has("hoja") ? asked : (stored || first);
   const pick = (data.sheets || []).some((item) => item.index === wanted) ? wanted : first;
-  showSheet(pick);
+  applySheet(section, data, pick);
 }
 
 if (root instanceof HTMLElement && (await shellReady)) {

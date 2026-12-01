@@ -4488,6 +4488,10 @@ body[data-page="clases"] main {
   color: var(--color-text);
 }
 
+.homework-task__time[data-unsaved="true"] [data-unsaved-mark] {
+  color: var(--color-err);
+}
+
 .homework-task__fit {
   position: absolute;
   top: 0;
@@ -4701,6 +4705,23 @@ body[data-page="clases"] main {
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--border-radius);
   background: var(--color-surface);
+}
+
+.homework-task__dialog--compare {
+  width: min(100%, 72rem);
+  max-height: calc(100% - 2rem);
+}
+
+.homework-task__dialog--compare .homework-task__dialog-title {
+  flex: 1;
+}
+
+.homework-task__compare,
+.homework-task__compare-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rail-gap);
+  min-width: 0;
 }
 
 .homework-task__dialog--board {
