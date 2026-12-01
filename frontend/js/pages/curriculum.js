@@ -5,6 +5,7 @@ initStandardsDots();
 if (!(await shellReady)) await new Promise(() => {});
 import { initCurriculumDayCollapse } from "/js/lib/eoschool-curriculum-day-collapse.js";
 import { initCurriculumDayHeights } from "/js/lib/eoschool-curriculum-day-heights.js";
+import { initCurriculumCompareModal } from "/js/lib/eoschool-curriculum-compare-modal.js";
 import { initCurriculumDayModal } from "/js/lib/eoschool-curriculum-day-modal.js";
 import { initCurriculumProgress } from "/js/lib/eoschool-curriculum-progress.js";
 import { initCurriculumSubjectCollapse } from "/js/lib/eoschool-curriculum-subject-collapse.js";
@@ -40,6 +41,7 @@ function bootCurriculumChrome() {
   initCurriculumSubjectCollapse(root);
   initCurriculumWeekCollapse(root);
   initCurriculumDayModal(root);
+  initCurriculumCompareModal(root);
   initCurriculumDayCollapse(root);
   initCurriculumWeekPrint(root);
   initCurriculumDayHeights(root);

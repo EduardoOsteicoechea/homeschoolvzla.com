@@ -1177,6 +1177,19 @@ body[data-page="entrar"] .form-stack button:disabled {
     border-radius: 0;
   }
 
+  .eoschool-curriculum__day-compare {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .eoschool-curriculum__day-card:has(.eoschool-curriculum__day-compare) {
+    padding-top: calc(var(--button-size) + var(--space-padding));
+  }
+
+  .eoschool-curriculum__week-days:has(.eoschool-curriculum__day-compare) {
+    padding-top: calc(var(--button-size) + var(--rail-gap));
+  }
+
   .eoschool-curriculum__day-collapse {
     position: relative;
     display: inline-flex;
@@ -1979,6 +1992,21 @@ body[data-page="entrar"] .form-stack button:disabled {
     max-height: 24rem;
     object-fit: contain;
     background: var(--color-bg);
+  }
+
+  .eoschool-compare-modal .eoschool-curriculum-modal__frame,
+  .eoschool-compare-modal .eoschool-curriculum-modal__dialog {
+    width: min(100%, 72rem);
+  }
+
+  .eoschool-compare-modal .standards-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .eoschool-compare-modal [data-curriculum-compare-learn] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--rail-gap);
   }
 
   .eoschool-curriculum-modal__dialog {
