@@ -172,6 +172,7 @@ func main() {
 		defer censusCancel()
 		app.logMigratedCounts(census)
 	}()
+	go app.publishSavedSheets()
 	srv := &http.Server{Addr: addr, Handler: app.withID(mux), ReadHeaderTimeout: 10 * time.Second}
 	if err = srv.Serve(ln); err != nil {
 		log.Fatal(err)

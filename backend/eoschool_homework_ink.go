@@ -37,6 +37,7 @@ type homeworkInkMark struct {
 
 type EoschoolHomeworkInkStore interface {
 	List(ctx context.Context, ownerUserID, studentKey string, planDay int, sectionID string) ([]EoschoolHomeworkInk, error)
+	Saved(ctx context.Context, minDay int) ([]EoschoolHomeworkInk, error)
 	Marks(ctx context.Context, ownerUserID, studentKey string) ([]homeworkInkMark, error)
 	Upsert(ctx context.Context, ink EoschoolHomeworkInk) (EoschoolHomeworkInk, error)
 	Clear(ctx context.Context, ownerUserID, studentKey string, planDay int, sectionID string) error
@@ -90,6 +91,18 @@ func (s *memoryEoschoolHomeworkInkStore) List(_ context.Context, ownerUserID, st
 		}
 	}
 	sortHomeworkInk(out)
+	return out, nil
+}
+
+func (s *memoryEoschoolHomeworkInkStore) Saved(_ context.Context, minDay int) ([]EoschoolHomeworkInk, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	out := make([]EoschoolHomeworkInk, 0)
+	for _, row := range s.rows {
+		if row.PlanDay >= minDay {
+			out = append(out, row)
+		}
+	}
 	return out, nil
 }
 
@@ -157,6 +170,22 @@ func (s *mongoEoschoolHomeworkInkStore) List(ctx context.Context, ownerUserID, s
 		"plan_day":      planDay,
 		"section_id":    sectionID,
 	}, options.Find().SetSort(bson.D{{Key: "sheet_index", Value: 1}}))
+	if err != nil {
+		return nil, err
+	}
+	defer cur.Close(ctx)
+	var out []EoschoolHomeworkInk
+	if err := cur.All(ctx, &out); err != nil {
+		return nil, err
+	}
+	if out == nil {
+		out = []EoschoolHomeworkInk{}
+	}
+	return out, nil
+}
+
+func (s *mongoEoschoolHomeworkInkStore) Saved(ctx context.Context, minDay int) ([]EoschoolHomeworkInk, error) {
+	cur, err := s.col.Find(ctx, bson.M{"plan_day": bson.M{"$gte": minDay}})
 	if err != nil {
 		return nil, err
 	}

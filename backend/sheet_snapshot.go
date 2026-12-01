@@ -2,16 +2,20 @@ package main
 
 import (
 	"bytes"
+	"context"
 	_ "embed"
 	"encoding/xml"
+	"fmt"
 	"image"
 	"image/color"
 	"image/draw"
 	"io"
+	"log"
 	"net/http"
 	"strconv"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/gen2brain/webp"
 	"github.com/srwiley/oksvg"
@@ -41,25 +45,64 @@ const (
 // sheet. The stored edit remains the SVG. A render or S3 failure leaves the
 // ink save in place.
 func (a *App) publishHomeworkSheet(r *http.Request, ownerID, studentKey string, planDay int, section string, sheet int, ink string) {
-	if a == nil || a.s3media == nil || planDay < s3MediaFromPlanDay {
+	key, err := a.writeHomeworkSheet(r.Context(), ownerID, studentKey, planDay, section, sheet, ink)
+	if err != nil {
+		a.mustLogf(r, "curriculum.homework.sheet", "err", err.Error())
 		return
+	}
+	if key != "" {
+		a.mustLogf(r, "curriculum.homework.sheet.put", "key", key)
+	}
+}
+
+// publishSavedSheets writes the sheets whose ink was saved before this process
+// started. Opening a class only reads that SVG, so those images are still missing.
+func (a *App) publishSavedSheets() {
+	if a == nil || a.s3media == nil {
+		return
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
+	defer cancel()
+	rows, err := a.homeworkInk.Saved(ctx, s3MediaFromPlanDay)
+	if err != nil {
+		log.Printf("sheet snapshot list: %s", err.Error())
+		return
+	}
+	n := 0
+	for _, row := range rows {
+		key, err := a.writeHomeworkSheet(ctx, row.OwnerUserID, row.StudentKey, row.PlanDay, row.SectionID, row.SheetIndex, row.SVG)
+		if err != nil {
+			log.Printf("sheet snapshot %s %d %s %d: %s", row.StudentKey, row.PlanDay, row.SectionID, row.SheetIndex, err.Error())
+			continue
+		}
+		if key == "" {
+			continue
+		}
+		n++
+		log.Printf("sheet snapshot %s", key)
+	}
+	log.Printf("sheet snapshots %d", n)
+}
+
+func (a *App) writeHomeworkSheet(ctx context.Context, ownerID, studentKey string, planDay int, section string, sheet int, ink string) (string, error) {
+	if a == nil || a.s3media == nil || planDay < s3MediaFromPlanDay {
+		return "", nil
 	}
 	pages, ok := pdf.HomeworkSectionSVGs(planDay, section)
 	if !ok || sheet < 1 || sheet > len(pages) {
-		a.mustLogf(r, "curriculum.homework.sheet.skip", "day", planDay, "section", section, "sheet", sheet)
-		return
+		return "", fmt.Errorf("sheet %d", sheet)
 	}
 	body, err := rasterHomeworkWebP(composeHomeworkSVG(pages[sheet-1], ink))
 	if err != nil {
-		a.mustLogf(r, "curriculum.homework.sheet.render", "err", err.Error())
-		return
+		return "", err
 	}
-	doc, found, err := a.eoschoolCurriculum.Get(r.Context(), ownerID, studentKey)
+	doc, found, err := a.eoschoolCurriculum.Get(ctx, ownerID, studentKey)
 	grade := ""
 	var row *EoschoolCurriculumProgressDoc
 	if err != nil {
-		a.mustLogf(r, "curriculum.homework.sheet.progress", "err", err.Error())
-	} else if found {
+		return "", err
+	}
+	if found {
 		row = &doc
 		grade = doc.Grade
 	}
@@ -68,14 +111,12 @@ func (a *App) publishHomeworkSheet(r *http.Request, ownerID, studentKey string, 
 	year := pdf.HomeworkCalendar(planDay).Year()
 	key, err := classObjectKey(ownerID, studentKey, grade, section, year, planDay, attempt, homeworkSheetPageBase+sheet)
 	if err != nil {
-		a.mustLogf(r, "curriculum.homework.sheet.key", "err", err.Error())
-		return
+		return "", err
 	}
-	if err = a.s3media.put(r.Context(), key, body, "image/webp"); err != nil {
-		a.mustLogf(r, "curriculum.homework.sheet.put", "err", err.Error())
-		return
+	if err = a.s3media.put(ctx, key, body, "image/webp"); err != nil {
+		return "", err
 	}
-	a.mustLogf(r, "curriculum.homework.sheet.put", "key", key, "bytes", len(body))
+	return key, nil
 }
 
 func composeHomeworkSVG(background, ink string) string {
