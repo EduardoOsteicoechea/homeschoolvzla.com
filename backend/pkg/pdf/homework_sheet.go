@@ -139,9 +139,16 @@ type HomeworkRegion struct {
 	H  float64 `json:"h"`
 }
 
-// HomeworkPage is one physical sheet and the activity rectangles on it.
+const (
+	HomeworkKindClass    = "clase"
+	HomeworkKindActivity = "actividad"
+	HomeworkKindEvidence = "evidencia"
+)
+
+// HomeworkPage is one physical sheet and, on an activity sheet, its zoom rectangles.
 type HomeworkPage struct {
 	SVG     string
+	Kind    string
 	Regions []HomeworkRegion
 }
 
@@ -280,7 +287,7 @@ func HomeworkSectionPages(planDay int, section string) ([]HomeworkPage, bool) {
 	}
 	if section == "mat" {
 		svg, regions := renderMathPractice(planDay, head, len(pages)+1)
-		pages = append(pages, HomeworkPage{SVG: svg, Regions: regions})
+		pages = append(pages, HomeworkPage{SVG: svg, Kind: HomeworkKindActivity, Regions: regions})
 	}
 	return pages, true
 }
@@ -310,7 +317,7 @@ func HomeworkReviewPages(planDay int, section string, fills []ClassRetryAnswer) 
 	}
 	if section == "mat" && strings.TrimSpace(homeworkSources(planDay)[section]) != "" {
 		svg, regions := renderMathPractice(planDay, head, len(pages)+1)
-		pages = append(pages, HomeworkPage{SVG: svg, Regions: regions})
+		pages = append(pages, HomeworkPage{SVG: svg, Kind: HomeworkKindActivity, Regions: regions})
 	}
 	return pages, true
 }
@@ -337,7 +344,7 @@ func renderMathPractice(planDay int, head homeworkHead, page int) (string, []Hom
 			x+homeworkPadMm, y, sizeMm, homeworkXML(label))
 	}
 	const pad = 1.2
-	marks, cells := arithsheet.PracticePage(int64(20260000+planDay), leftX+pad, bodyY+pad, rightX+pad, colW-2*pad, bodyH-2*pad, planDay == 43)
+	marks, cells := arithsheet.PracticePage(int64(20260000+planDay), leftX+pad, bodyY+pad, rightX+pad, colW-2*pad, bodyH-2*pad, planDay == 43, planDay == 43)
 	b.WriteString(marks)
 	b.WriteString(`</svg>`)
 	regions := make([]HomeworkRegion, 0, len(cells))
@@ -389,6 +396,7 @@ func homeworkHeadFor(planDay int, section string) homeworkHead {
 
 type homeworkLayout struct {
 	pages       []string
+	pageKinds   []string
 	pageRegions [][]HomeworkRegion
 	cur         strings.Builder
 	curRegions  []HomeworkRegion
@@ -509,11 +517,15 @@ func renderHomeworkPages(src string, head homeworkHead) ([]HomeworkPage, error) 
 	}
 	out := make([]HomeworkPage, len(lay.pages))
 	for i, svg := range lay.pages {
+		kind := HomeworkKindClass
 		regions := []HomeworkRegion{}
-		if i < len(lay.pageRegions) && lay.pageRegions[i] != nil {
-			regions = lay.pageRegions[i]
+		if i > 0 && i < len(lay.pageKinds) && lay.pageKinds[i] == HomeworkKindActivity {
+			kind = HomeworkKindActivity
+			if i < len(lay.pageRegions) && lay.pageRegions[i] != nil {
+				regions = lay.pageRegions[i]
+			}
 		}
-		out[i] = HomeworkPage{SVG: svg, Regions: regions}
+		out[i] = HomeworkPage{SVG: svg, Kind: kind, Regions: regions}
 	}
 	return out, nil
 }
@@ -533,10 +545,7 @@ func (l *homeworkLayout) face() *ttfFace {
 func (l *homeworkLayout) newSheet() {
 	l.commitFrag()
 	if l.started {
-		l.cur.WriteString(`</svg>`)
-		l.pages = append(l.pages, l.cur.String())
-		l.pageRegions = append(l.pageRegions, l.takeRegions())
-		l.cur.Reset()
+		l.storePage()
 	}
 	l.started = true
 	l.drew = false
@@ -559,11 +568,23 @@ func (l *homeworkLayout) flush() {
 	if !l.started {
 		return
 	}
+	l.storePage()
+	l.started = false
+}
+
+func (l *homeworkLayout) storePage() {
 	l.cur.WriteString(`</svg>`)
 	l.pages = append(l.pages, l.cur.String())
-	l.pageRegions = append(l.pageRegions, l.takeRegions())
+	kind := HomeworkKindClass
+	regions := l.takeRegions()
+	if l.onActivity {
+		kind = HomeworkKindActivity
+	} else {
+		regions = []HomeworkRegion{}
+	}
+	l.pageKinds = append(l.pageKinds, kind)
+	l.pageRegions = append(l.pageRegions, regions)
 	l.cur.Reset()
-	l.started = false
 }
 
 func (l *homeworkLayout) takeRegions() []HomeworkRegion {

@@ -1,0 +1,17 @@
+---
+description: La hoja 1 es clase, el zoom solo vive en la hoja de actividad, y la de fotos es evidencia.
+globs: backend/pkg/pdf/classsrc/**/*.txt,backend/pkg/pdf/homework_sheet.go,backend/pkg/pdf/class_sheet.go,backend/pkg/arithsheet/**,backend/eoschool_homework_http.go,frontend/js/pages/actividades-editor.js
+alwaysApply: false
+---
+
+# Tipos de hoja
+
+Cada hoja que abre el niño es de un solo tipo. El tipo viaja en `kind` junto con el SVG.
+
+- **clase.** La primera hoja. El texto anterior a `@@HOJA`. No lleva recuadros de zoom. El botón de zoom queda apagado.
+- **actividad.** Lo que sigue a `@@HOJA`, y en matemática la planilla que el render agrega después de la clase. Solo aquí se generan los recuadros. El zoom se enciende en esta hoja.
+- **evidencia.** La hoja donde van las fotos. Hoy es la de ciencias y la de IA. Sin recuadros. El zoom queda apagado. No agregues esa hoja a las demás materias.
+
+## Al cambiar una hoja de actividad
+
+Los recuadros salen del mismo paso que dibuja la hoja. Si cambias las preguntas, las rayas o la planilla, los recuadros cambian ahí mismo: las preguntas del texto, o las celdas que devuelve `PracticePage`. No dejes una lista de cajas aparte, ni un recuadro de la hoja anterior.

@@ -298,7 +298,7 @@ func appendPhotoSheets(planDay int, section string, sheets []map[string]any) []m
 	return append(sheets, map[string]any{
 		"index":         start + 1,
 		"backgroundSvg": pdf.HomeworkPhotoSVG(planDay, section, start+1),
-		"kind":          "photos",
+		"kind":          pdf.HomeworkKindEvidence,
 		"regions":       []pdf.HomeworkRegion{},
 	})
 }
@@ -308,13 +308,18 @@ func (a *App) homeworkView(r *http.Request, user *User, ownerID, studentKey stri
 	photos := a.homeworkPhotoNames(r.Context(), ownerID, studentKey, planDay, section)
 	sheets := make([]map[string]any, 0, len(pages)+2)
 	for i, page := range pages {
+		kind := page.Kind
+		if kind != pdf.HomeworkKindActivity {
+			kind = pdf.HomeworkKindClass
+		}
 		regions := page.Regions
-		if regions == nil {
+		if kind != pdf.HomeworkKindActivity || regions == nil {
 			regions = []pdf.HomeworkRegion{}
 		}
 		sheets = append(sheets, map[string]any{
 			"index":         i + 1,
 			"backgroundSvg": page.SVG,
+			"kind":          kind,
 			"regions":       regions,
 		})
 	}

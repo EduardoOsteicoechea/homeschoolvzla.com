@@ -1,6 +1,9 @@
 package arithsheet
 
-import "math/rand"
+import (
+	"math/rand"
+	"strconv"
+)
 
 // PracticeMarks draws the second mathematics sheet inside two column boxes.
 // The left box is the tables, the long products, the one-digit products, and
@@ -8,14 +11,16 @@ import "math/rand"
 // millimetres from the page top. When divideShort is set, that product row
 // becomes a row of exact two-digit divisions.
 func PracticeMarks(seed int64, leftX, top, rightX, w, h float64, divideShort bool) string {
-	marks, _ := PracticePage(seed, leftX, top, rightX, w, h, divideShort)
+	marks, _ := PracticePage(seed, leftX, top, rightX, w, h, divideShort, false)
 	return marks
 }
 
 // PracticePage draws the practice sheet and returns each exercise cell in
 // page millimetres: x, y, width, height. The order is the tables, the long
-// products, the short row, the divisions, then the figure grid.
-func PracticePage(seed int64, leftX, top, rightX, w, h float64, divideShort bool) (string, [][4]float64) {
+// products, the short row, the divisions, then the figure grid. When
+// roundRight is set, the right box is four rows of rounding and then the
+// figure cells, with no object pictures.
+func PracticePage(seed int64, leftX, top, rightX, w, h float64, divideShort, roundRight bool) (string, [][4]float64) {
 	table, mult, short, div := samplePractice(seed)
 	if divideShort {
 		alt := rand.New(rand.NewSource(seed + 91))
@@ -95,6 +100,46 @@ func PracticePage(seed int64, leftX, top, rightX, w, h float64, divideShort bool
 	}
 	drawGrid(c, divGeom, leftX)
 
+	shapes := sheet23ShapeIDs(seed)
+	if roundRight {
+		const roundRows = 4
+		const figRows = 5
+		roundH := h * float64(roundRows) / float64(roundRows+figRows)
+		figH := h - roundH
+		roundGeom := sheetGeom{
+			contentW: w,
+			contentH: roundH,
+			gridTop:  top,
+			cellW:    w / 5,
+			cellH:    roundH / roundRows,
+			cols:     5,
+			rows:     roundRows,
+		}
+		drawRoundGrid(c, roundGeom, rightX)
+		drawGrid(c, roundGeom, rightX)
+		for row := 0; row < roundGeom.rows; row++ {
+			for col := 0; col < roundGeom.cols; col++ {
+				add(roundGeom.cell(rightX, col, row))
+			}
+		}
+		fig := sheetGeom{
+			contentW: w,
+			contentH: figH,
+			gridTop:  top + roundH,
+			cellW:    w / 5,
+			cellH:    figH / figRows,
+			cols:     5,
+			rows:     figRows,
+		}
+		drawMixedFigures(c, fig, rightX, shapes, loadSolidPhotos())
+		drawGrid(c, fig, rightX)
+		for row := 0; row < fig.rows; row++ {
+			for col := 0; col < fig.cols; col++ {
+				add(fig.cell(rightX, col, row))
+			}
+		}
+		return c.b.String(), cells
+	}
 	fig := sheetGeom{
 		contentW: w,
 		contentH: h,
@@ -104,7 +149,6 @@ func PracticePage(seed int64, leftX, top, rightX, w, h float64, divideShort bool
 		cols:     5,
 		rows:     10,
 	}
-	shapes := sheet23ShapeIDs(seed)
 	drawMixedFigures(c, fig, rightX, shapes, loadSolidPhotos())
 	drawSceneCells(c, fig, rightX, sheet23ImageIDs(seed), loadScenePhotos(), len(shapes))
 	drawGrid(c, fig, rightX)
@@ -114,6 +158,36 @@ func PracticePage(seed int64, leftX, top, rightX, w, h float64, divideShort bool
 		}
 	}
 	return c.b.String(), cells
+}
+
+// drawRoundGrid fills five columns. The first four are one kind each.
+// The fifth splits in half: millar up, then millar down.
+func drawRoundGrid(c *canvas, g sheetGeom, originX float64) {
+	labels := []string{"Decena, alza", "Decena, baja", "Centena, alza", "Centena, baja", "Millar, alza"}
+	nums := [][]int{
+		{38, 56, 65, 79},
+		{21, 33, 44, 62},
+		{370, 260, 580, 450},
+		{130, 420, 240, 310},
+		{1600, 2500, 1400, 3200},
+	}
+	for col := 0; col < g.cols; col++ {
+		for row := 0; row < g.rows; row++ {
+			label := labels[col]
+			if col == 4 && row >= 2 {
+				label = "Millar, baja"
+			}
+			drawRoundCell(c, g.cell(originX, col, row), label, nums[col][row])
+		}
+	}
+}
+
+func drawRoundCell(c *canvas, cell rectMm, label string, n int) {
+	c.text(label, cell.X, cell.Top+0.3, cell.W, cell.H*0.28, 6.5, false)
+	c.text(strconv.Itoa(n), cell.X, cell.Top+cell.H*0.28, cell.W, cell.H*0.34, 11, false)
+	y := cell.Top + cell.H*0.78
+	c.sharpStroke(0.25)
+	c.seg(pt{cell.X + 2, y}, pt{cell.X + cell.W - 2, y})
 }
 
 func samplePractice(seed int64) (table, mult, short, div []Factors) {

@@ -1,7 +1,7 @@
 @@TITULO Matemática — Bajar o subir
 @@SUB Día 43 · 2 de diciembre de 2026
 
-Lo que aprendes hoy: redondeas un número de hasta tres cifras a la decena o a la centena más cercana. La cifra del lugar de al lado dice si bajas o si subes.
+Lo que aprendes hoy: redondeas a la decena, a la centena o al millar más cercano. La cifra del lugar de al lado dice si bajas o si subes.
 
 ## Para qué sirve
 Un número exacto a veces dice más de lo que necesitas. Redondear es dejarlo en el grupo de diez o de cien que le queda más cerca. No es adivinar.
@@ -43,78 +43,19 @@ Primero eliges el grupo, decena o centena, y miras una sola cifra. En la decena 
 
 Si esa cifra es 0, 1, 2, 3 o 4, bajas. Si es 5, 6, 7, 8 o 9, subes. Un número de tres cifras usa la misma raya.
 
-## Práctica
-Escribe en la raya el número ya redondeado.
+## El millar
+El millar es el grupo de mil: 1000, 2000, 3000. Para ese grupo no miras las unidades ni las decenas. Miras las centenas.
 
-@@TRES
-A la decena, a la baja.
-21
-____________________________________
-33
-____________________________________
-44
-____________________________________
-62
-____________________________________
-84
-____________________________________
-91
-____________________________________
-14
-____________________________________
-52
-____________________________________
-@@|
-A la decena, a la alza.
-38
-____________________________________
-56
-____________________________________
-65
-____________________________________
-79
-____________________________________
-15
-____________________________________
-97
-____________________________________
-28
-____________________________________
-46
-____________________________________
-@@|
-A la centena, a la baja.
-130
-____________________________________
-420
-____________________________________
-240
-____________________________________
-310
-____________________________________
-149
-____________________________________
-230
-____________________________________
-411
-____________________________________
-340
-____________________________________
-@@|
-A la centena, a la alza.
-370
-____________________________________
-260
-____________________________________
-580
-____________________________________
-450
-____________________________________
-670
-____________________________________
-890
-____________________________________
-360
-____________________________________
-750
-____________________________________
+1600 tiene 6 centenas. El 6 sube. A la alza, 1600 queda en 2000. 2500 tiene 5 centenas, y el 5 también sube a 3000.
+
+1400 tiene 4 centenas. Del 0 al 4 te quedas. A la baja, 1400 queda en 1000. 3200 tiene 2 centenas y se queda en 3000.
+
+Las cifras de la derecha no mandan. En 3490 las centenas son 4, así que baja a 3000. Las decenas y las unidades se miran solo si el grupo es más chico.
+
+Primero eliges el grupo: decena, centena o millar. Después miras una sola cifra. En la decena son las unidades. En la centena son las decenas. En el millar son las centenas.
+
+La raya sigue siendo el 5. Del 0 al 4 bajas al grupo de abajo. Del 5 al 9 subes al grupo de arriba. El número queda en un millar justo.
+
+Esos ejercicios no van en esta hoja. Están en la de al lado, a la derecha, arriba de las figuras. Cada columna es un grupo, y el millar ocupa la última.
+
+La primera columna sube a la decena y la segunda baja. Luego la centena sube y la centena baja. En la última columna, dos celdas suben al millar y dos bajan.

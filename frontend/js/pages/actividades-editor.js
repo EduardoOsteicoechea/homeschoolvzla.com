@@ -285,6 +285,15 @@ function sheet() {
   return sheets.find((item) => item.index === state.sheetIndex) || sheets[0];
 }
 
+function evidenceSheet(item) {
+  const kind = item?.kind;
+  return kind === "evidencia" || kind === "photos";
+}
+
+function activitySheet() {
+  return sheet()?.kind === "actividad";
+}
+
 let stage;
 let fit;
 let bg;
@@ -563,7 +572,7 @@ function photoCount() {
 }
 
 function photosOnSheet(item) {
-  if (!item || item.kind !== "photos") return [];
+  if (!item || !evidenceSheet(item)) return [];
   return photoNames().slice(0, PHOTO_MAX);
 }
 
@@ -628,7 +637,7 @@ async function photoDataURLs(names) {
 function paintPhotoLayer() {
   if (!photosLayer || !ink) return;
   const item = sheet();
-  const on = item?.kind === "photos";
+  const on = evidenceSheet(item);
   ink.style.pointerEvents = on ? "none" : "";
   photosLayer.replaceChildren();
   if (!on) return;
@@ -1473,7 +1482,7 @@ async function reviewTask() {
     fd.append("planDay", String(planDay));
     fd.append("section", section);
     for (const item of state.payload.sheets) {
-      if (item.kind === "photos") continue;
+      if (evidenceSheet(item)) continue;
       const svg = composedSheetSvg(item.backgroundSvg || "", inkForSheet(item.index));
       const blob = await rasterSvg(svg);
       fd.append("images", blob, `hoja-${item.index}.png`);
@@ -1495,7 +1504,7 @@ async function reviewTask() {
       backgroundSvg: item.backgroundSvg,
     }));
     for (const item of state.payload.sheets || []) {
-      if (item.kind === "photos" && !state.reviewSheets.some((row) => row.index === item.index)) {
+      if (evidenceSheet(item) && !state.reviewSheets.some((row) => row.index === item.index)) {
         state.reviewSheets.push(item);
       }
     }
@@ -1514,10 +1523,10 @@ async function reviewTask() {
 
 async function printSheet() {
   let background = sheet()?.backgroundSvg || "";
-  if (sheet()?.kind === "photos") {
+  if (evidenceSheet(sheet())) {
     background = svgWithPhotoData(background, await photoDataURLs(photosOnSheet(sheet())));
   }
-  const inkSvg = state.reviewOn || sheet()?.kind === "photos" ? "" : inkSvgFromLayers(state.layers);
+  const inkSvg = state.reviewOn || evidenceSheet(sheet()) ? "" : inkSvgFromLayers(state.layers);
   const html = printSvgDocument(background, inkSvg);
   const frame = window.open("", "tarea-print");
   if (!frame) {
@@ -1743,7 +1752,7 @@ function sheetRegions() {
 function paintZoomHits() {
   if (!zoomHits) return;
   zoomHits.replaceChildren();
-  if (!state.activityZoom || locked()) return;
+  if (!state.activityZoom || locked() || !activitySheet()) return;
   for (const region of sheetRegions()) {
     const rect = document.createElementNS(SVG_NS, "rect");
     rect.setAttribute("x", String(region.x));
@@ -1760,7 +1769,7 @@ function paintZoomHits() {
 }
 
 function toggleActivityZoom() {
-  if (locked()) return;
+  if (locked() || !activitySheet()) return;
   if (state.activityZoom) {
     closeZoomModal();
     state.activityZoom = false;
@@ -1849,7 +1858,8 @@ function closeZoomModal() {
 function paintInkRail() {
   if (!inkRail) return;
   const off = locked();
-  if (off && state.activityZoom) {
+  const zoomOff = off || !activitySheet();
+  if (zoomOff && state.activityZoom) {
     closeZoomModal();
     state.activityZoom = false;
   }
@@ -1857,7 +1867,7 @@ function paintInkRail() {
     railButton("Zoom de actividad", toggleActivityZoom, {
       icon: "crop_free",
       pressed: state.activityZoom,
-      disabled: off,
+      disabled: zoomOff,
     }),
     railButton("Lápiz", () => setTool("draw"), { icon: "draw", pressed: state.tool === "draw", disabled: off }),
     railButton("Más grueso", () => {
@@ -2437,7 +2447,7 @@ function onPointerDown(event) {
       paintRail();
     }
   }
-  if (!state.inkReady || locked() || !writingTool() || sheet()?.kind === "photos") return;
+  if (!state.inkReady || locked() || !writingTool() || evidenceSheet(sheet())) return;
   if (state.tool === "draw") {
     if (event.pointerType === "pen") state.penSeen = true;
     if (restingFinger(event) || state.drawPointer != null) return;

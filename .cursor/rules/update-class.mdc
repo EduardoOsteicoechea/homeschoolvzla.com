@@ -7,6 +7,8 @@ alwaysApply: true
 
 Cuando pidan actualizar una clase, la clase de una materia o el texto de un día, el destino es la hoja que el niño abre en la interfaz de clase. El texto vive en `backend/pkg/pdf/classsrc/` y entra en la hoja al publicar el API. No dejes el cambio solo en un borrador, en el chat ni en una copia que esa pantalla no lee.
 
+La primera hoja es clase y no lleva zoom. Los recuadros van solo en la hoja de actividad, y cambian en el mismo paso que esa hoja. La de fotos es evidencia y el zoom queda apagado. Síguelo en `sheet-kinds.mdc`.
+
 ## Confirmación
 
 Antes de escribir, confirma estos cuatro datos y no los mezcles con otro día ni con otra materia:
