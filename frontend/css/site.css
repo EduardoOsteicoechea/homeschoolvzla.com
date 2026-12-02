@@ -5123,6 +5123,7 @@ body[data-page="clases"] main {
 .homework-save-progress__parts-title,
 .homework-save-progress__empty,
 .homework-save-progress__meta,
+.homework-save-progress__server,
 .homework-save-progress__part-copy > p {
   margin: 0;
 }
@@ -5211,7 +5212,8 @@ body[data-page="clases"] main {
 }
 
 .homework-save-progress__meta,
-.homework-save-progress__empty {
+.homework-save-progress__empty,
+.homework-save-progress__server {
   font-size: var(--font-size-xs);
   color: var(--color-muted);
 }

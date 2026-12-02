@@ -41,27 +41,71 @@ const (
 	homeworkSheetPageBase = 100
 )
 
+type homeworkSaveProgress struct {
+	Stage   string    `json:"stage"`
+	Message string    `json:"message"`
+	Updated time.Time `json:"-"`
+}
+
+var homeworkSaveProgressStore sync.Map
+
+func homeworkSaveProgressKey(ownerID, studentKey string, planDay int, section string, sheet int) string {
+	return strings.Join([]string{ownerID, studentKey, strconv.Itoa(planDay), section, strconv.Itoa(sheet)}, "|")
+}
+
+func setHomeworkSaveProgress(ownerID, studentKey string, planDay int, section string, sheet int, stage, message string) homeworkSaveProgress {
+	row := homeworkSaveProgress{Stage: stage, Message: message, Updated: time.Now().UTC()}
+	homeworkSaveProgressStore.Store(homeworkSaveProgressKey(ownerID, studentKey, planDay, section, sheet), row)
+	return row
+}
+
+func getHomeworkSaveProgress(ownerID, studentKey string, planDay int, section string, sheet int) (homeworkSaveProgress, bool) {
+	raw, ok := homeworkSaveProgressStore.Load(homeworkSaveProgressKey(ownerID, studentKey, planDay, section, sheet))
+	if !ok {
+		return homeworkSaveProgress{}, false
+	}
+	row, ok := raw.(homeworkSaveProgress)
+	if !ok {
+		return homeworkSaveProgress{}, false
+	}
+	if time.Since(row.Updated) > 15*time.Minute {
+		homeworkSaveProgressStore.Delete(homeworkSaveProgressKey(ownerID, studentKey, planDay, section, sheet))
+		return homeworkSaveProgress{}, false
+	}
+	return row, true
+}
+
+func homeworkSaveProgressJSON(row homeworkSaveProgress) map[string]string {
+	return map[string]string{"stage": row.Stage, "message": row.Message}
+}
+
 // publishHomeworkSheet queues the background-plus-ink image for one sheet.
 // The PUT that saved the SVG must return before this render; the raster and
 // S3 upload are too heavy to keep the browser waiting.
-func (a *App) publishHomeworkSheet(r *http.Request, ownerID, studentKey string, planDay int, section string, sheet int, ink string) {
+func (a *App) publishHomeworkSheet(r *http.Request, ownerID, studentKey string, planDay int, section string, sheet int, ink string) homeworkSaveProgress {
 	if a == nil || a.s3media == nil || planDay < s3MediaFromPlanDay {
-		return
+		return setHomeworkSaveProgress(ownerID, studentKey, planDay, section, sheet, "done", "Dibujo guardado.")
 	}
 	reqID := requestID(r)
 	inkCopy := ink
+	progress := setHomeworkSaveProgress(ownerID, studentKey, planDay, section, sheet, "queued", "Dibujo guardado. La foto de la hoja espera su turno.")
 	go func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
 		defer cancel()
-		key, err := a.writeHomeworkSheet(ctx, ownerID, studentKey, planDay, section, sheet, inkCopy)
+		key, err := a.writeHomeworkSheet(ctx, ownerID, studentKey, planDay, section, sheet, inkCopy, func(stage, message string) {
+			setHomeworkSaveProgress(ownerID, studentKey, planDay, section, sheet, stage, message)
+		})
 		if err != nil {
+			setHomeworkSaveProgress(ownerID, studentKey, planDay, section, sheet, "error", "El dibujo quedó guardado. La foto de la hoja falló.")
 			log.Printf("curriculum.homework.sheet request_id=%s err=%s", reqID, err.Error())
 			return
 		}
+		setHomeworkSaveProgress(ownerID, studentKey, planDay, section, sheet, "done", "Dibujo y foto de la hoja listos.")
 		if key != "" {
 			log.Printf("curriculum.homework.sheet.put request_id=%s key=%s", reqID, key)
 		}
 	}()
+	return progress
 }
 
 // publishSavedSheets writes the sheets whose ink was saved before this process
@@ -79,7 +123,7 @@ func (a *App) publishSavedSheets() {
 	}
 	n := 0
 	for _, row := range rows {
-		key, err := a.writeHomeworkSheet(ctx, row.OwnerUserID, row.StudentKey, row.PlanDay, row.SectionID, row.SheetIndex, row.SVG)
+		key, err := a.writeHomeworkSheet(ctx, row.OwnerUserID, row.StudentKey, row.PlanDay, row.SectionID, row.SheetIndex, row.SVG, nil)
 		if err != nil {
 			log.Printf("sheet snapshot %s %d %s %d: %s", row.StudentKey, row.PlanDay, row.SectionID, row.SheetIndex, err.Error())
 			continue
@@ -93,13 +137,16 @@ func (a *App) publishSavedSheets() {
 	log.Printf("sheet snapshots %d", n)
 }
 
-func (a *App) writeHomeworkSheet(ctx context.Context, ownerID, studentKey string, planDay int, section string, sheet int, ink string) (string, error) {
+func (a *App) writeHomeworkSheet(ctx context.Context, ownerID, studentKey string, planDay int, section string, sheet int, ink string, onStage func(stage, message string)) (string, error) {
 	if a == nil || a.s3media == nil || planDay < s3MediaFromPlanDay {
 		return "", nil
 	}
 	pages, ok := pdf.HomeworkSectionSVGs(planDay, section)
 	if !ok || sheet < 1 || sheet > len(pages) {
 		return "", fmt.Errorf("sheet %d", sheet)
+	}
+	if onStage != nil {
+		onStage("raster", "Dibujando la foto de la hoja…")
 	}
 	body, err := rasterHomeworkWebP(composeHomeworkSVG(pages[sheet-1], ink))
 	if err != nil {
@@ -123,6 +170,9 @@ func (a *App) writeHomeworkSheet(ctx context.Context, ownerID, studentKey string
 	key, err := classObjectKey(ownerID, studentKey, grade, section, year, planDay, attempt, homeworkSheetPageBase+sheet)
 	if err != nil {
 		return "", err
+	}
+	if onStage != nil {
+		onStage("upload", "Subiendo la foto de la hoja…")
 	}
 	if err = a.s3media.put(ctx, key, body, "image/webp"); err != nil {
 		return "", err

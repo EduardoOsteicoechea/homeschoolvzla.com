@@ -171,11 +171,46 @@ func (a *App) putEoschoolHomeworkHandler(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	a.auditEvent(r, "curriculum_homework_ink", "ok", user.ID)
-	a.publishHomeworkSheet(r, ownerID, studentKey, body.PlanDay, section, body.Sheet, saved.SVG)
-	a.mustLogf(r, "curriculum.homework.put", "day", body.PlanDay, "section", section, "sheet", body.Sheet, "bytes", len(saved.SVG))
+	setHomeworkSaveProgress(ownerID, studentKey, body.PlanDay, section, body.Sheet, "ink", "Dibujo guardado en el servidor.")
+	progress := a.publishHomeworkSheet(r, ownerID, studentKey, body.PlanDay, section, body.Sheet, saved.SVG)
+	a.mustLogf(r, "curriculum.homework.put", "day", body.PlanDay, "section", section, "sheet", body.Sheet, "bytes", len(saved.SVG), "stage", progress.Stage)
 	writeJSON(w, http.StatusOK, map[string]any{
-		"sheet": saved.SheetIndex,
-		"svg":   saved.SVG,
+		"sheet":  saved.SheetIndex,
+		"svg":    saved.SVG,
+		"server": homeworkSaveProgressJSON(progress),
+	})
+}
+
+func (a *App) getEoschoolHomeworkSaveHandler(w http.ResponseWriter, r *http.Request) {
+	studentKey := normalizeEoschoolCurriculumStudentKey(r.URL.Query().Get("studentKey"))
+	_, ownerID, ok := a.requireEoschoolCurriculumOwner(w, r, studentKey)
+	if !ok {
+		return
+	}
+	planDay, err := strconv.Atoi(strings.TrimSpace(r.URL.Query().Get("planDay")))
+	section := strings.TrimSpace(r.URL.Query().Get("section"))
+	sheet, sheetErr := strconv.Atoi(strings.TrimSpace(r.URL.Query().Get("sheet")))
+	if err != nil || sheetErr != nil || planDay < 1 || planDay > 200 || sheet < 1 || !eoschoolCurriculumSectionIDs[section] {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	w.Header().Set("Cache-Control", "private, no-store")
+	progress, found := getHomeworkSaveProgress(ownerID, studentKey, planDay, section, sheet)
+	if !found {
+		writeJSON(w, http.StatusOK, map[string]any{
+			"planDay": planDay,
+			"section": section,
+			"sheet":   sheet,
+			"server":  map[string]string{"stage": "idle", "message": "Sin trabajo en curso en el servidor."},
+		})
+		return
+	}
+	a.mustLogf(r, "curriculum.homework.save", "day", planDay, "section", section, "sheet", sheet, "stage", progress.Stage)
+	writeJSON(w, http.StatusOK, map[string]any{
+		"planDay": planDay,
+		"section": section,
+		"sheet":   sheet,
+		"server":  homeworkSaveProgressJSON(progress),
 	})
 }
 

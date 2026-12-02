@@ -2074,10 +2074,13 @@ let legacyAbsorbed = false;
 let saveProgressModal;
 let saveProgressBody;
 let saveProgressTick = 0;
+let serverSavePoll = 0;
 let lastSaveNote = "Sin envíos todavía.";
 let sendBatch = { total: 0, done: 0, current: "", active: false };
 let sendPhase = "";
 let sendPhaseAt = 0;
+/** @type {Map<string, { stage: string, message: string, day: number, section: string, sheet: number }>} */
+const serverSaveByKey = new Map();
 
 function payloadSnapshot(day, sectionId, payload) {
   if (!payload || !Array.isArray(payload.sheets) || !payload.sheets.length) return null;
@@ -2404,6 +2407,10 @@ function closeSaveProgress() {
     window.clearInterval(saveProgressTick);
     saveProgressTick = 0;
   }
+  if (serverSavePoll) {
+    window.clearInterval(serverSavePoll);
+    serverSavePoll = 0;
+  }
   paintRail();
 }
 
@@ -2414,6 +2421,62 @@ function setBarFill(fill, ratio) {
   fill.parentElement?.setAttribute("aria-valuenow", String(Math.round(clamped * 100)));
 }
 
+function rememberServerSave(key, day, sectionId, sheet, server) {
+  if (!key || !server || typeof server !== "object") return;
+  const stage = String(server.stage || "").trim();
+  const message = String(server.message || "").trim();
+  if (!stage && !message) return;
+  serverSaveByKey.set(key, {
+    stage: stage || "idle",
+    message: message || "Sin mensaje del servidor.",
+    day: Number(day) || 0,
+    section: String(sectionId || ""),
+    sheet: Number(sheet) || 0,
+  });
+  if (message) lastSaveNote = message;
+}
+
+function serverSaveLabel(entry) {
+  if (!entry) return "";
+  const stage = String(entry.stage || "");
+  if (stage === "ink") return "dibujo guardado";
+  if (stage === "queued") return "foto en cola";
+  if (stage === "raster") return "dibujando foto";
+  if (stage === "upload") return "subiendo foto";
+  if (stage === "done") return "listo en servidor";
+  if (stage === "error") return "foto falló";
+  if (stage === "idle") return "sin trabajo";
+  return stage || "servidor";
+}
+
+async function refreshServerSaves() {
+  if (!studentKey || !serverSaveByKey.size) return;
+  const open = [...serverSaveByKey.entries()].filter(([, row]) => {
+    const stage = String(row?.stage || "");
+    return stage && stage !== "done" && stage !== "error" && stage !== "idle";
+  });
+  for (const [key, row] of open) {
+    if (!row?.day || !row.section || !row.sheet) continue;
+    const q = new URLSearchParams({
+      studentKey,
+      planDay: String(row.day),
+      section: row.section,
+      sheet: String(row.sheet),
+    });
+    try {
+      const { status, data } = await apiSend(`/eoschool/curriculum/homework/save?${q}`, {
+        cache: "no-store",
+      }, { retries: 0, timeoutMs: 8000 });
+      if (status >= 200 && status < 300 && data?.server) {
+        rememberServerSave(key, row.day, row.section, row.sheet, data.server);
+        paintSaveProgress();
+      }
+    } catch {
+      /* keep the last known stage */
+    }
+  }
+}
+
 function paintSaveProgress() {
   if (!saveProgressBody || saveProgressModal?.hidden) return;
   const pending = dirtySet.size;
@@ -2422,6 +2485,7 @@ function paintSaveProgress() {
   const maxTry = retries.length ? Math.max(...retries) : 0;
   const sending = Boolean(flushRun) || sendBatch.active;
   const note = saveProgressBody.querySelector("[data-save-note]");
+  const serverNote = saveProgressBody.querySelector("[data-save-server]");
   const sendLabel = saveProgressBody.querySelector("[data-save-send-label]");
   const sendFill = saveProgressBody.querySelector("[data-save-send-fill]");
   const retryLabel = saveProgressBody.querySelector("[data-save-retry-label]");
@@ -2435,6 +2499,20 @@ function paintSaveProgress() {
       text = `${lastSaveNote} (${secs} s)`;
     }
     note.textContent = text;
+  }
+  if (serverNote) {
+    const currentServer = sendBatch.current ? serverSaveByKey.get(sendBatch.current) : null;
+    const openServer = [...serverSaveByKey.values()].find((row) => {
+      const stage = String(row?.stage || "");
+      return stage && stage !== "done" && stage !== "error" && stage !== "idle";
+    });
+    const latest = [...serverSaveByKey.values()].at(-1);
+    const shown = currentServer || openServer || latest;
+    if (shown?.message) {
+      serverNote.textContent = `Servidor: ${shown.message}`;
+    } else {
+      serverNote.textContent = "Servidor: aún no reporta etapas de esta hoja.";
+    }
   }
   if (loader) loader.hidden = !sending;
   if (sendLabel) {
@@ -2481,6 +2559,7 @@ function paintSaveProgress() {
         const row = el("div", {
           class: part.current ? "homework-save-progress__part is-current" : "homework-save-progress__part",
         });
+        const server = serverSaveByKey.get(part.key);
         const mark = el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, part.current ? "cloud_upload" : "description");
         const copy = el("div", { class: "homework-save-progress__part-copy" });
         copy.append(
@@ -2489,11 +2568,31 @@ function paintSaveProgress() {
             formatBytes(part.bytes),
             part.tries ? `reintento ${part.tries}` : "sin reintento",
             part.current ? "enviando" : "en cola",
-          ].join(" · ")),
+            server ? serverSaveLabel(server) : null,
+          ].filter(Boolean).join(" · ")),
         );
+        if (server?.message) {
+          copy.append(el("p", { class: "homework-save-progress__meta" }, server.message));
+        }
         row.append(mark, copy);
         list.append(row);
       }
+    }
+    for (const [key, server] of serverSaveByKey) {
+      if (parts.some((part) => part.key === key)) continue;
+      if (!server?.day || !server.section || !server.sheet) continue;
+      const row = el("div", { class: "homework-save-progress__part" });
+      const mark = el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "cloud_done");
+      const copy = el("div", { class: "homework-save-progress__part-copy" });
+      copy.append(
+        el("p", {}, `D${server.day} · ${subjectLabel(server.section)} · hoja ${server.sheet}`),
+        el("p", { class: "homework-save-progress__meta" }, serverSaveLabel(server)),
+      );
+      if (server.message) {
+        copy.append(el("p", { class: "homework-save-progress__meta" }, server.message));
+      }
+      row.append(mark, copy);
+      list.append(row);
     }
   }
   if (maxTry && note && !lastSaveNote.includes("reintent")) {
@@ -2508,6 +2607,9 @@ function openSaveProgress() {
   paintRail();
   if (saveProgressTick) window.clearInterval(saveProgressTick);
   saveProgressTick = window.setInterval(paintSaveProgress, 250);
+  if (serverSavePoll) window.clearInterval(serverSavePoll);
+  serverSavePoll = window.setInterval(() => { void refreshServerSaves(); }, 750);
+  void refreshServerSaves();
   void flushOutbox();
 }
 
@@ -2531,6 +2633,10 @@ function buildSaveProgressModal() {
   head.append(title, close);
   saveProgressBody = el("div", { class: "homework-save-progress" });
   const note = el("p", { "data-save-note": "" }, lastSaveNote);
+  const server = el("p", {
+    "data-save-server": "",
+    class: "homework-save-progress__server",
+  }, "Servidor: aún no reporta etapas de esta hoja.");
   const loader = el("div", {
     class: "homework-save-progress__loading",
     "data-save-loader": "",
@@ -2569,6 +2675,7 @@ function buildSaveProgressModal() {
   const parts = el("div", { class: "homework-save-progress__parts", "data-save-parts": "" });
   saveProgressBody.append(
     note,
+    server,
     loader,
     sendBlock,
     retryBlock,
@@ -2682,9 +2789,21 @@ async function sendOutboxRow(row) {
     if (!retryAttempts.size) nextRetryAt = 0;
     sheetCache.delete(sheetKey(row.day, row.section));
     if (row.day === planDay && row.section === section) rememberPayload(row.day, row.section, state.payload);
-    lastSaveNote = `Guardado en el servidor · hoja ${row.sheet || "?"} · ${new Date().toLocaleTimeString("es-VE", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}.`;
+    rememberServerSave(row.key, row.day, row.section, row.sheet, data?.server);
+    if (!data?.server?.message) {
+      lastSaveNote = `Guardado en el servidor · hoja ${row.sheet || "?"} · ${new Date().toLocaleTimeString("es-VE", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}.`;
+    }
     paintTime();
     paintSaveProgress();
+    void (async () => {
+      for (let i = 0; i < 40; i += 1) {
+        const entry = serverSaveByKey.get(row.key);
+        const stage = String(entry?.stage || "");
+        if (!entry || stage === "done" || stage === "error" || stage === "idle") break;
+        await new Promise((resolve) => window.setTimeout(resolve, 750));
+        await refreshServerSaves();
+      }
+    })();
     return;
   }
   if (status === 409) {
