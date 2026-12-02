@@ -46,10 +46,6 @@ var semesterWorkSections = map[string]bool{
 	"ide": true,
 }
 
-func (a *App) postEoschoolMPPECurriculumPortfolioPreviewHandler(w http.ResponseWriter, r *http.Request) {
-	a.postEvidencePDF(w, r, evidenceKindPortfolio)
-}
-
 func (a *App) postEoschoolSemesterWorkPreviewHandler(w http.ResponseWriter, r *http.Request) {
 	a.postEvidencePDF(w, r, evidenceKindSemesterWork)
 }

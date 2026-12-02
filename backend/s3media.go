@@ -307,9 +307,32 @@ func s3CallContext(ctx context.Context) (context.Context, context.CancelFunc) {
 	return context.WithTimeout(ctx, 30*time.Second)
 }
 
+func (m *s3Media) exists(ctx context.Context, key string) (bool, error) {
+	if m == nil || !validS3ObjectKey(key) {
+		return false, fmt.Errorf("invalid s3 head")
+	}
+	ctx, cancel := s3CallContext(ctx)
+	defer cancel()
+	_, err := m.client.HeadObject(ctx, &s3.HeadObjectInput{
+		Bucket: aws.String(m.bucket),
+		Key:    aws.String(key),
+	})
+	if err == nil {
+		return true, nil
+	}
+	if s3Missing(err) {
+		return false, nil
+	}
+	return false, err
+}
+
 func s3Missing(err error) bool {
 	var nsk *types.NoSuchKey
 	if errors.As(err, &nsk) {
+		return true
+	}
+	var nf *types.NotFound
+	if errors.As(err, &nf) {
 		return true
 	}
 	var re *smithyhttp.ResponseError

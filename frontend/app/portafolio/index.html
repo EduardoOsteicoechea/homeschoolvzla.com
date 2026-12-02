@@ -20,7 +20,7 @@
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Portafolio · Homeschool Venezuela</title>
-  <meta name="description" content="Vista previa PDF del portafolio del estudiante, con las fotos ya cargadas del semestre.">
+  <meta name="description" content="Vista previa del portafolio: las hojas de actividad del semestre, una sobre otra, para elegir las que entran en el PDF.">
   <meta name="robots" content="noindex,nofollow">
   <link rel="canonical" href="https://homeschoolvzla.com/app/portafolio">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;650&amp;family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0">
@@ -40,7 +40,13 @@
       <p class="hint">Necesitas iniciar sesión.</p>
       <a class="button" href="/entrar">Entrar</a>
     </div>
-    <iframe data-pdf-frame title="Portafolio PDF" hidden></iframe>
+    <div class="portfolio-board" data-board hidden>
+      <div class="portfolio-stack" data-stack></div>
+      <aside class="portfolio-side" data-side aria-label="Hojas marcadas">
+        <p class="portfolio-side__count" data-count aria-live="polite">0 de 29</p>
+        <div class="portfolio-side__slides" data-slides></div>
+      </aside>
+    </div>
   </section>
 </main>
 <div id="error-modal" class="error-modal" hidden>

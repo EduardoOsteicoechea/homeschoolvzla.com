@@ -255,11 +255,35 @@ function base64ToBytes(b64) {
   for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
   return bytes;
 }
-async function fetchSheetPdf(path, studentKey, semester, fallback) {
+async function fetchPortfolioSheets(studentKey, semester) {
+  const q = new URLSearchParams({ studentKey, semester: String(semester) });
+  const { status, data, requestId } = await apiSend(`/eoschool/curriculum/portfolio-sheets?${q}`, { method: "GET" });
+  if (status < 200 || status >= 300) {
+    return { ok: false, error: data.message || "No se pudieron cargar las hojas.", requestId };
+  }
+  return {
+    ok: true,
+    limit: Number(data.limit) || 29,
+    sheets: Array.isArray(data.sheets) ? data.sheets : [],
+    requestId
+  };
+}
+function portfolioSheetImageURL(studentKey, day, section, sheet) {
+  const q = new URLSearchParams({
+    studentKey,
+    day: String(day),
+    section,
+    sheet: String(sheet)
+  });
+  return `/api/eoschool/curriculum/portfolio-sheets/image?${q}`;
+}
+async function fetchSheetPdf(path, studentKey, semester, fallback, sheets) {
+  const body = { studentKey, semester };
+  if (Array.isArray(sheets)) body.sheets = sheets;
   const { status, data, requestId } = await apiRequest(path, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ studentKey, semester })
+    body: JSON.stringify(body)
   }, { timeoutMs: 180000 });
   if (status === 0) {
     const slow = data.error === "timeout";
@@ -273,8 +297,8 @@ async function fetchSheetPdf(path, studentKey, semester, fallback) {
   }
   return { ok: true, pdfBytes: base64ToBytes(data.pdf_base64), requestId };
 }
-async function fetchCurriculumPortfolioPreview(studentKey, semester) {
-  return fetchSheetPdf(PORTFOLIO_PATH, studentKey, semester, "No se pudo generar el portafolio.");
+async function fetchCurriculumPortfolioPreview(studentKey, semester, sheets) {
+  return fetchSheetPdf(PORTFOLIO_PATH, studentKey, semester, "No se pudo generar el portafolio.", sheets);
 }
 async function fetchCurriculumSemesterWorkPreview(studentKey, semester) {
   return fetchSheetPdf(SEMESTER_WORK_PATH, studentKey, semester, "No se pudo generar el trabajo semestral.");
@@ -323,6 +347,8 @@ export {
   deleteCurriculumStudent,
   deleteOutingImage,
   fetchCurriculumPortfolioPreview,
+  fetchPortfolioSheets,
+  portfolioSheetImageURL,
   fetchCurriculumSemesterWorkPreview,
   fetchCurriculumProgramPreview,
   fetchCurriculumProgress,
