@@ -87,7 +87,11 @@ func PracticePage(seed int64, leftX, top, rightX, w, h float64, divideShort, rou
 		rows:     1,
 	}
 	if divideShort {
-		drawArithSide(c, shortGeom, leftX, short, "÷", false, true)
+		places := arithCols
+		if wideDiv {
+			places = arithCols / 2
+		}
+		drawArithSide(c, shortGeom, leftX, short, "÷", false, true, places)
 	} else {
 		for i, item := range short {
 			drawShortCell(c, shortGeom.cell(leftX, i, 0), item)
@@ -112,7 +116,11 @@ func PracticePage(seed int64, leftX, top, rightX, w, h float64, divideShort, rou
 		cols:     divCols,
 		rows:     1,
 	}
-	drawArithSide(c, divGeom, leftX, div, "÷", false, true)
+	divPlaces := arithCols
+	if wideDiv {
+		divPlaces = arithCols / 2
+	}
+	drawArithSide(c, divGeom, leftX, div, "÷", false, true, divPlaces)
 	for i := range div {
 		add(divGeom.cell(leftX, i, 0))
 	}

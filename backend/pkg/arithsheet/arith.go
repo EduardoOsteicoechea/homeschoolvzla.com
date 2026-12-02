@@ -14,8 +14,8 @@ const (
 func renderArith(mult, div []Factors) string {
 	c := newCanvas()
 	g := newArithGeom()
-	drawArithSide(c, g, g.leftX, mult, "×", true, false)
-	drawArithSide(c, g, g.rightX, div, "÷", false, true)
+	drawArithSide(c, g, g.leftX, mult, "×", true, false, arithCols)
+	drawArithSide(c, g, g.rightX, div, "÷", false, true, arithCols)
 	drawGrid(c, g, g.leftX)
 	drawGrid(c, g, g.rightX)
 	return c.b.String()
@@ -34,17 +34,17 @@ func drawGrid(c *canvas, g sheetGeom, originX float64) {
 	}
 }
 
-func drawArithSide(c *canvas, g sheetGeom, originX float64, items []Factors, op string, shadeShift, fromLeft bool) {
+func drawArithSide(c *canvas, g sheetGeom, originX float64, items []Factors, op string, shadeShift, fromLeft bool, places int) {
 	for i, item := range items {
 		col := i % g.cols
 		row := i / g.cols
-		drawArithCell(c, g.cell(originX, col, row), item, op, shadeShift, fromLeft)
+		drawArithCell(c, g.cell(originX, col, row), item, op, shadeShift, fromLeft, places)
 	}
 }
 
-func drawArithCell(c *canvas, cell rectMm, item Factors, op string, shadeShift, fromLeft bool) {
+func drawArithCell(c *canvas, cell rectMm, item Factors, op string, shadeShift, fromLeft bool, places int) {
 	inner := inset(cell, cellPadMm)
-	colW := inner.W / arithCols
+	colW := inner.W / float64(places)
 	rowH := inner.H / 6
 	var rule1, rule2 float64
 	if !fromLeft {
@@ -72,11 +72,11 @@ func drawArithCell(c *canvas, cell rectMm, item Factors, op string, shadeShift, 
 	tops[5] = cursor
 
 	if shadeShift {
-		c.fillRect(inner.X+float64(arithCols-1)*colW, tops[4], colW, rowH, 0.86)
+		c.fillRect(inner.X+float64(places-1)*colW, tops[4], colW, rowH, 0.86)
 	}
 
 	c.setStroke(0.1, guideGray)
-	for i := 0; i <= arithCols; i++ {
+	for i := 0; i <= places; i++ {
 		x := inner.X + float64(i)*colW
 		c.seg(pt{x, inner.Top}, pt{x, inner.Top + inner.H})
 	}
@@ -97,7 +97,7 @@ func drawArithCell(c *canvas, cell rectMm, item Factors, op string, shadeShift, 
 	}
 	drawTwoDigit(c, item.A, inner.X, tops[1], rowH, colW, font)
 	drawTwoDigit(c, item.B, inner.X, tops[2], rowH, colW, font)
-	opCol := float64(arithCols - 5)
+	opCol := float64(places - 5)
 	c.text(op, inner.X+opCol*colW, tops[2], colW, rowH, font, true)
 }
 
@@ -110,7 +110,7 @@ func renderWideArith(mult, div []Factors) string {
 	for i, item := range mult {
 		drawTripleCell(c, left.cell(left.leftX, i%left.cols, i/left.cols), item)
 	}
-	drawArithSide(c, right, right.rightX, div, "÷", false, true)
+	drawArithSide(c, right, right.rightX, div, "÷", false, true, arithCols)
 	drawGrid(c, left, left.leftX)
 	drawGrid(c, right, right.rightX)
 	return c.b.String()

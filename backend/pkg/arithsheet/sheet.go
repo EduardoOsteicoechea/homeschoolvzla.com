@@ -146,7 +146,7 @@ func renderTomorrow(seed int64) (pdf []byte, content string) {
 		cols:     arithGridCols,
 		rows:     2,
 	}
-	drawArithSide(c, divGeom, divGeom.leftX, div, "÷", false, true)
+	drawArithSide(c, divGeom, divGeom.leftX, div, "÷", false, true, arithCols)
 	drawGrid(c, divGeom, divGeom.leftX)
 
 	fig := page
@@ -199,7 +199,7 @@ func renderSheet23(seed int64) (pdf []byte, content string) {
 		cols:     arithGridCols,
 		rows:     2,
 	}
-	drawArithSide(c, divGeom, divGeom.leftX, div, "÷", false, true)
+	drawArithSide(c, divGeom, divGeom.leftX, div, "÷", false, true, arithCols)
 	drawGrid(c, divGeom, divGeom.leftX)
 
 	fig := page
