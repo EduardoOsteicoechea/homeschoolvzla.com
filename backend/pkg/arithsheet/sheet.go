@@ -270,11 +270,16 @@ func drawTimesTable(c *canvas, box rectMm, items []Factors, tight bool) []rectMm
 			H:   cellH,
 		}
 		label := strconv.Itoa(item.A) + " × " + strconv.Itoa(item.B) + " ="
-		c.text(label, cell.X, cell.Top, cell.W*0.62, cell.H, 11, false)
+		// text() already insets 1 mm. 2.5 mm is 0.25 cm from the column line.
+		left := 0.0
+		if tight {
+			left = 1.5
+		}
+		c.text(label, cell.X+left, cell.Top, cell.W*0.62, cell.H, 11, false)
 		y := cell.Top + cell.H*0.68
 		c.sharpStroke(0.25)
 		if tight {
-			start := cell.X + 1 + labelWidthMm(label, 11) + 1.2
+			start := cell.X + 2.5 + labelWidthMm(label, 11) + 1.2
 			end := start + 11
 			if end > cell.X+cell.W-1.2 {
 				end = cell.X + cell.W - 1.2
