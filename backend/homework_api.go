@@ -238,11 +238,7 @@ func (a *App) sheetsForAttempt(r *http.Request, ownerID, studentKey string, plan
 			inks[snap.Index] = snap.SVG
 		}
 	}
-	names := []string{}
-	if doc != nil {
-		names = homeworkPhotoNamesFrom(*doc, planDay, section)
-	}
-	sheets := make([]map[string]any, 0, len(pages)+2)
+	sheets := make([]map[string]any, 0, len(pages)+1)
 	for i, background := range pages {
 		index := i + 1
 		sheets = append(sheets, map[string]any{
@@ -251,7 +247,7 @@ func (a *App) sheetsForAttempt(r *http.Request, ownerID, studentKey string, plan
 			"svg":           inks[index],
 		})
 	}
-	sheets = appendPhotoSheets(planDay, section, sheets, names)
+	sheets = appendPhotoSheets(planDay, section, sheets)
 	return sheets, true
 }
 

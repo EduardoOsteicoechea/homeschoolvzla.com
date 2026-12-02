@@ -534,9 +534,8 @@ func (l *homeworkLayout) drawText(x, yTop float64, text string) {
 		x, baseline, sizeMm, weight, homeworkXML(text))
 }
 
-// HomeworkPhotoSVG is a blank evidence sheet: the same header and margins,
-// with three rows. Ciencias and IA use one of these, and a second when the
-// child has more than three photos. Six photos is the sheet maximum.
+// HomeworkPhotoSVG is one evidence sheet: the same header and margins, with
+// three rows on the left page and three on the right. Six photos is the maximum.
 func HomeworkPhotoSVG(planDay int, section string, page int) string {
 	head := homeworkHeadFor(planDay, section)
 	var b strings.Builder
@@ -559,19 +558,19 @@ func HomeworkPhotoSVG(planDay int, section string, page int) string {
 	return b.String()
 }
 
-// homeworkPhotoFrames is three rows inside the sheet margins. The editor
-// places each photo on the same rectangles.
+// homeworkPhotoFrames is three rows on each page of the sheet. The left page
+// takes the first three photos and the right page the next three.
 func homeworkPhotoFrames() [][4]float64 {
-	_, maxY, _, _ := homeworkGeom()
+	colW, maxY, leftX, rightX := homeworkGeom()
 	bodyY := homeworkBodyTopMm - homeworkPadMm
 	const rows = 3
 	const gap = 4.0
 	rowH := (maxY - bodyY - gap*float64(rows-1)) / float64(rows)
-	x := HomeworkMarginMm
-	w := HomeworkPageWidthMm - 2*HomeworkMarginMm
-	frames := make([][4]float64, 0, rows)
-	for i := 0; i < rows; i++ {
-		frames = append(frames, [4]float64{x, bodyY + float64(i)*(rowH+gap), w, rowH})
+	frames := make([][4]float64, 0, rows*2)
+	for _, x := range []float64{leftX, rightX} {
+		for i := 0; i < rows; i++ {
+			frames = append(frames, [4]float64{x, bodyY + float64(i)*(rowH+gap), colW, rowH})
+		}
 	}
 	return frames
 }

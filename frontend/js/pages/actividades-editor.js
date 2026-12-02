@@ -537,35 +537,31 @@ function photoNames() {
   return Array.isArray(list) ? list.slice(0, PHOTO_MAX) : [];
 }
 
-function visibleSheets() {
-  const saved = state.savedView?.sheets || [];
-  if (saved.length) return saved;
-  if (state.reviewOn && state.reviewSheets?.length) return state.reviewSheets;
-  return state.payload?.sheets || [];
-}
-
 function photosOnSheet(item) {
   if (!item || item.kind !== "photos") return [];
-  const first = visibleSheets().find((row) => row.kind === "photos");
-  if (!first) return [];
-  const start = (item.index - first.index) * PHOTO_ROWS;
-  return photoNames().slice(start, start + PHOTO_ROWS);
+  return photoNames().slice(0, PHOTO_MAX);
 }
 
 function photoFramesMm() {
   const margin = 10;
+  const gutter = 20;
+  const colW = (279.4 - 2 * margin - gutter) / 2;
+  const leftX = margin;
+  const rightX = margin + colW + gutter;
   const bodyTop = 20.5 - 2.5;
   const maxY = 215.9 - 10;
   const gap = 4;
   const rowH = (maxY - bodyTop - gap * (PHOTO_ROWS - 1)) / PHOTO_ROWS;
   const frames = [];
-  for (let i = 0; i < PHOTO_ROWS; i += 1) {
-    frames.push({
-      x: margin,
-      y: bodyTop + i * (rowH + gap),
-      w: 279.4 - margin * 2,
-      h: rowH,
-    });
+  for (const x of [leftX, rightX]) {
+    for (let i = 0; i < PHOTO_ROWS; i += 1) {
+      frames.push({
+        x,
+        y: bodyTop + i * (rowH + gap),
+        w: colW,
+        h: rowH,
+      });
+    }
   }
   return frames;
 }

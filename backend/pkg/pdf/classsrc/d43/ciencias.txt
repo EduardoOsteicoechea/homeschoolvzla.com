@@ -8,8 +8,6 @@ Una mezcla junta dos o más materiales. Cada uno sigue siendo él. No nace un ma
 
 Hoy lo compruebas con dos vasos. Uno lleva agua y sal. El otro lleva agua y arena.
 
-Los miras antes de ponerles nombre.
-
 Observar es mirar y anotar lo que hay. Describir es decir cómo se ve. Identificar es nombrar qué mezclaste.
 
 Clasificar es decir si es homogénea o heterogénea.
@@ -23,14 +21,16 @@ Pruebas una gota, con permiso. Sabe salada. La sal se disolvió.
 
 Sigue ahí, aunque no se vea.
 
-Homogénea quiere decir que las partes ya no se distinguen. Agua con sal disuelta es una mezcla homogénea.
+Homo es un prefijo. Prefijo es lo que va al inicio de la palabra y le cambia el sentido. Homo quiere decir igual.
+
+Homogénea junta homo con lo que ves. Las partes se ven iguales. Agua con sal disuelta es homogénea.
 
 ## La arena se queda
 En otro vaso echas arena y revuelves. Los granos se ven. Parte baja al fondo. El agua de arriba no queda igual que el fondo.
 
-Heterogénea quiere decir que las partes todavía se distinguen. Agua con arena es heterogénea. La arena se moja.
+Hetero es el otro prefijo. Hetero quiere decir distinto. Heterogénea junta hetero con lo que ves.
 
-Mojarse no es disolverse.
+Las partes se ven distintas. Agua con arena es heterogénea. La arena se moja, y mojarse no es disolverse.
 
 Dejas el vaso quieto y cuentas hasta diez. La arena sigue ahí. Pones un filtro o un paño limpio y echas despacio.
 
@@ -119,7 +119,7 @@ ____________________________________
 14. El aceite con agua, ¿homogéneo o heterogéneo?
 ____________________________________
 
-15. ¿Qué quiere decir homogénea?
+15. ¿Qué quieren decir homo y hetero?
 ____________________________________
 
 16. Si dicen que la sal se fue, ¿qué prueba usas?

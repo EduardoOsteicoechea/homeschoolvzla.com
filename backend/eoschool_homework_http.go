@@ -290,23 +290,16 @@ func (a *App) homeworkPhotoNames(ctx context.Context, ownerID, studentKey string
 	return homeworkPhotoNamesFrom(doc, planDay, section)
 }
 
-func appendPhotoSheets(planDay int, section string, sheets []map[string]any, names []string) []map[string]any {
+func appendPhotoSheets(planDay int, section string, sheets []map[string]any) []map[string]any {
 	if (section != "cie" && section != "ia") || len(sheets) == 0 {
 		return sheets
 	}
-	extra := 1
-	if len(names) > 3 {
-		extra = 2
-	}
 	start := len(sheets)
-	for i := 0; i < extra; i++ {
-		sheets = append(sheets, map[string]any{
-			"index":         start + i + 1,
-			"backgroundSvg": pdf.HomeworkPhotoSVG(planDay, section, start+i+1),
-			"kind":          "photos",
-		})
-	}
-	return sheets
+	return append(sheets, map[string]any{
+		"index":         start + 1,
+		"backgroundSvg": pdf.HomeworkPhotoSVG(planDay, section, start+1),
+		"kind":          "photos",
+	})
 }
 
 func (a *App) homeworkView(r *http.Request, user *User, ownerID, studentKey string, planDay int, section string) (map[string]any, error) {
@@ -316,7 +309,7 @@ func (a *App) homeworkView(r *http.Request, user *User, ownerID, studentKey stri
 	for i, svg := range pages {
 		sheets = append(sheets, map[string]any{"index": i + 1, "backgroundSvg": svg})
 	}
-	sheets = appendPhotoSheets(planDay, section, sheets, photos)
+	sheets = appendPhotoSheets(planDay, section, sheets)
 	inks := []map[string]any{}
 	if a.homeworkInk != nil {
 		rows, err := a.homeworkInk.List(r.Context(), ownerID, studentKey, planDay, section)
@@ -622,7 +615,7 @@ func (a *App) getHomeworkAttemptsHandler(w http.ResponseWriter, r *http.Request)
 		for i, svg := range pages {
 			sheets = append(sheets, map[string]any{"index": i + 1, "backgroundSvg": svg})
 		}
-		sheets = appendPhotoSheets(planDay, section, sheets, names)
+		sheets = appendPhotoSheets(planDay, section, sheets)
 		out["kind"] = kind
 		out["photos"] = names
 		out["sheets"] = sheets
