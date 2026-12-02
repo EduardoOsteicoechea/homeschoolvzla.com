@@ -1790,6 +1790,8 @@ function buildZoomModal() {
   zoomInk.addEventListener("pointermove", onPointerMove);
   zoomInk.addEventListener("pointerup", onPointerUp);
   zoomInk.addEventListener("pointercancel", onPointerUp);
+  zoomInk.addEventListener("selectstart", (event) => event.preventDefault());
+  zoomInk.addEventListener("dragstart", (event) => event.preventDefault());
   body.append(zoomInk);
   zoomModal.append(close, body);
   root.append(zoomModal);
@@ -2423,7 +2425,18 @@ function stopSpray() {
   sprayTimer = 0;
 }
 
+function onZoomSheet(event) {
+  return event.currentTarget === zoomInk;
+}
+
 function onPointerDown(event) {
+  if (onZoomSheet(event)) {
+    event.preventDefault();
+    if (state.tool === "pan") {
+      state.tool = "draw";
+      paintRail();
+    }
+  }
   if (!state.inkReady || locked() || !writingTool() || sheet()?.kind === "photos") return;
   if (state.tool === "draw") {
     if (event.pointerType === "pen") state.penSeen = true;
@@ -2462,6 +2475,7 @@ function onPointerDown(event) {
 }
 
 function onPointerMove(event) {
+  if (onZoomSheet(event)) event.preventDefault();
   if (!writingTool()) {
     state.draft = null;
     clearLive();

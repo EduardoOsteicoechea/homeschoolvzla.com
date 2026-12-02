@@ -5025,19 +5025,20 @@ html[data-theme="dark"] .homework-task__bg:not([data-photo]) {
 .homework-task__zoom {
   position: fixed;
   z-index: 2;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: calc((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 2);
+  top: 2rem;
+  right: 2rem;
+  bottom: 2rem;
+  left: calc((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 2 + 2rem);
   display: flex;
   flex-direction: column;
   background: var(--color-surface);
-  border-left: var(--border-width) solid var(--color-border);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--border-radius);
+  user-select: none;
 }
 
 html[data-rail="off"] .homework-task__zoom {
-  left: 0;
-  border-left: 0;
+  left: 2rem;
 }
 
 .homework-task__zoom-close {
@@ -5084,6 +5085,12 @@ html[data-rail="off"] .homework-task__zoom {
   height: auto;
   touch-action: none;
   background: var(--color-bg);
+  user-select: none;
+  cursor: crosshair;
+}
+
+.homework-task__zoom-sheet * {
+  user-select: none;
 }
 
 html[data-theme="dark"] .homework-task__zoom-bg:not([data-photo]) {
