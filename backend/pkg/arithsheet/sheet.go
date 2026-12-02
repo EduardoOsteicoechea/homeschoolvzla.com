@@ -133,7 +133,7 @@ func renderTomorrow(seed int64) (pdf []byte, content string) {
 	drawGrid(c, multGeom, multGeom.leftX)
 
 	tableTop := page.gridTop + multH
-	drawTimesTable(c, rectMm{X: page.leftX, Top: tableTop, W: page.contentW, H: bandH}, table)
+	drawTimesTable(c, rectMm{X: page.leftX, Top: tableTop, W: page.contentW, H: bandH}, table, false)
 
 	divGeom := sheetGeom{
 		contentW: page.contentW,
@@ -169,7 +169,7 @@ func renderSheet23(seed int64) (pdf []byte, content string) {
 	multH := contentH * float64(tomorrowMultRows) / float64(wideMultRows)
 	bandH := (contentH - multH) / 2
 
-	drawTimesTable(c, rectMm{X: page.leftX, Top: page.gridTop, W: page.contentW, H: bandH}, table)
+	drawTimesTable(c, rectMm{X: page.leftX, Top: page.gridTop, W: page.contentW, H: bandH}, table, false)
 
 	multTop := page.gridTop + bandH
 	multGeom := sheetGeom{
@@ -243,7 +243,7 @@ func repeatIDs(order []int, n int) []int {
 	return out
 }
 
-func drawTimesTable(c *canvas, box rectMm, items []Factors) []rectMm {
+func drawTimesTable(c *canvas, box rectMm, items []Factors, tight bool) []rectMm {
 	const cols = 4
 	rows := (len(items) + cols - 1) / cols
 	if rows < 1 {
@@ -253,6 +253,12 @@ func drawTimesTable(c *canvas, box rectMm, items []Factors) []rectMm {
 	cellH := box.H / float64(rows)
 	c.sharpStroke(0.2)
 	c.rect(box.X, box.Top, box.W, box.H)
+	if tight {
+		for col := 1; col < cols; col++ {
+			x := box.X + float64(col)*cellW
+			c.seg(pt{x, box.Top}, pt{x, box.Top + box.H})
+		}
+	}
 	cells := make([]rectMm, 0, len(items))
 	for i, item := range items {
 		col := i % cols
@@ -263,13 +269,41 @@ func drawTimesTable(c *canvas, box rectMm, items []Factors) []rectMm {
 			W:   cellW,
 			H:   cellH,
 		}
-		c.text(strconv.Itoa(item.A)+" × "+strconv.Itoa(item.B)+" =", cell.X, cell.Top, cell.W*0.62, cell.H, 11, false)
+		label := strconv.Itoa(item.A) + " × " + strconv.Itoa(item.B) + " ="
+		c.text(label, cell.X, cell.Top, cell.W*0.62, cell.H, 11, false)
 		y := cell.Top + cell.H*0.68
 		c.sharpStroke(0.25)
-		c.seg(pt{cell.X + cell.W*0.58, y}, pt{cell.X + cell.W - 1.4, y})
+		if tight {
+			start := cell.X + 1 + labelWidthMm(label, 11) + 1.2
+			end := start + 11
+			if end > cell.X+cell.W-1.2 {
+				end = cell.X + cell.W - 1.2
+			}
+			c.seg(pt{start, y}, pt{end, y})
+		} else {
+			c.seg(pt{cell.X + cell.W*0.58, y}, pt{cell.X + cell.W - 1.4, y})
+		}
 		cells = append(cells, cell)
 	}
 	return cells
+}
+
+// labelWidthMm is the Raleway regular width of a table fact, in millimetres.
+func labelWidthMm(s string, fontPt float64) float64 {
+	em := map[rune]float64{
+		'0': 0.612, '1': 0.428, '2': 0.521, '3': 0.534, '4': 0.546,
+		'5': 0.545, '6': 0.603, '7': 0.535, '8': 0.593, '9': 0.586,
+		' ': 0.255, '×': 0.457, '=': 0.438,
+	}
+	total := 0.0
+	for _, r := range s {
+		w, ok := em[r]
+		if !ok {
+			w = 0.55
+		}
+		total += w
+	}
+	return total * fontPt * 25.4 / 72.0
 }
 
 func renderWideSeed(seed int64) (pdf []byte, arith, figures string) {

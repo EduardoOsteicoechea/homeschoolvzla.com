@@ -11,7 +11,7 @@ import (
 // millimetres from the page top. When divideShort is set, that product row
 // becomes a row of exact two-digit divisions.
 func PracticeMarks(seed int64, leftX, top, rightX, w, h float64, divideShort bool) string {
-	marks, _ := PracticePage(seed, leftX, top, rightX, w, h, divideShort, false)
+	marks, _ := PracticePage(seed, leftX, top, rightX, w, h, divideShort, false, false)
 	return marks
 }
 
@@ -19,12 +19,22 @@ func PracticeMarks(seed int64, leftX, top, rightX, w, h float64, divideShort boo
 // page millimetres: x, y, width, height. The order is the tables, the long
 // products, the short row, the divisions, then the figure grid. When
 // roundRight is set, the right box is four rows of rounding and then the
-// figure cells, with no object pictures.
-func PracticePage(seed int64, leftX, top, rightX, w, h float64, divideShort, roundRight bool) (string, [][4]float64) {
-	table, mult, short, div := samplePractice(seed)
+// figure cells, with no object pictures. When wideDiv is set, each division
+// row has six columns and each table fact keeps its answer line next to
+// the equals sign.
+func PracticePage(seed int64, leftX, top, rightX, w, h float64, divideShort, roundRight, wideDiv bool) (string, [][4]float64) {
+	divN := arithGridCols
+	if wideDiv {
+		divN = 6
+	}
+	table, mult, short, div := samplePractice(seed, divN)
 	if divideShort {
 		alt := rand.New(rand.NewSource(seed + 91))
-		short = divisionRow(alt, arithGridCols, div)
+		n := arithGridCols
+		if wideDiv {
+			n = 6
+		}
+		short = divisionRow(alt, n, div)
 	}
 	c := newCanvas()
 	var cells [][4]float64
@@ -41,7 +51,7 @@ func PracticePage(seed int64, leftX, top, rightX, w, h float64, divideShort, rou
 	shortH := rest * 0.5
 	divH := rest - shortH
 
-	for _, box := range drawTimesTable(c, rectMm{X: leftX, Top: top, W: w, H: tableH}, table) {
+	for _, box := range drawTimesTable(c, rectMm{X: leftX, Top: top, W: w, H: tableH}, table, wideDiv) {
 		add(box)
 	}
 
@@ -63,13 +73,17 @@ func PracticePage(seed int64, leftX, top, rightX, w, h float64, divideShort, rou
 	drawGrid(c, multGeom, leftX)
 
 	shortTop := multTop + multH
+	shortCols := arithGridCols
+	if divideShort && wideDiv {
+		shortCols = 6
+	}
 	shortGeom := sheetGeom{
 		contentW: w,
 		contentH: shortH,
 		gridTop:  shortTop,
-		cellW:    w / arithGridCols,
+		cellW:    w / float64(shortCols),
 		cellH:    shortH,
-		cols:     arithGridCols,
+		cols:     shortCols,
 		rows:     1,
 	}
 	if divideShort {
@@ -85,13 +99,17 @@ func PracticePage(seed int64, leftX, top, rightX, w, h float64, divideShort, rou
 	drawGrid(c, shortGeom, leftX)
 
 	divTop := shortTop + shortH
+	divCols := arithGridCols
+	if wideDiv {
+		divCols = 6
+	}
 	divGeom := sheetGeom{
 		contentW: w,
 		contentH: divH,
 		gridTop:  divTop,
-		cellW:    w / arithGridCols,
+		cellW:    w / float64(divCols),
 		cellH:    divH,
-		cols:     arithGridCols,
+		cols:     divCols,
 		rows:     1,
 	}
 	drawArithSide(c, divGeom, leftX, div, "÷", false, true)
@@ -190,7 +208,7 @@ func drawRoundCell(c *canvas, cell rectMm, label string, n int) {
 	c.seg(pt{cell.X + 2, y}, pt{cell.X + cell.W - 2, y})
 }
 
-func samplePractice(seed int64) (table, mult, short, div []Factors) {
+func samplePractice(seed int64, divN int) (table, mult, short, div []Factors) {
 	rng := rand.New(rand.NewSource(seed))
 	table = tableFacts(rng, tomorrowTableN)
 	mult = make([]Factors, arithGridCols*tomorrowMultRows)
@@ -201,7 +219,7 @@ func samplePractice(seed int64) (table, mult, short, div []Factors) {
 	for i := range short {
 		short[i] = Factors{A: twoDigit(rng), B: 2 + rng.Intn(8)}
 	}
-	div = twoDigitDivisions(rng, arithGridCols)
+	div = twoDigitDivisions(rng, divN)
 	return table, mult, short, div
 }
 

@@ -343,8 +343,11 @@ func renderMathPractice(planDay int, head homeworkHead, page int) (string, []Hom
 		fmt.Fprintf(&b, `<text x="%.2f" y="%.2f" font-size="%.2f" font-weight="700" font-family="Raleway, Liberation Sans, sans-serif">%s</text>`,
 			x+homeworkPadMm, y, sizeMm, homeworkXML(label))
 	}
-	const pad = 1.2
-	marks, cells := arithsheet.PracticePage(int64(20260000+planDay), leftX+pad, bodyY+pad, rightX+pad, colW-2*pad, bodyH-2*pad, planDay == 43, planDay == 43)
+	pad := 1.2
+	if planDay >= 43 {
+		pad = 2.5
+	}
+	marks, cells := arithsheet.PracticePage(int64(20260000+planDay), leftX+pad, bodyY+pad, rightX+pad, colW-2*pad, bodyH-2*pad, planDay == 43, planDay == 43, planDay >= 43)
 	b.WriteString(marks)
 	b.WriteString(`</svg>`)
 	regions := make([]HomeworkRegion, 0, len(cells))
