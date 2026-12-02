@@ -404,6 +404,11 @@ type homeworkLayout struct {
 	onActivity  bool
 	itemID      string
 	frag        *homeworkFrag
+	gridOn      bool
+	gridN       int
+	gridW       float64
+	gridX       [3]float64
+	gridY       [3]float64
 }
 
 type homeworkFrag struct {
@@ -458,6 +463,14 @@ func renderHomeworkPages(src string, head homeworkHead) ([]HomeworkPage, error) 
 			if lay.side == "left" {
 				lay.side = "right"
 			}
+			continue
+		}
+		if strings.TrimSpace(line) == "@@TRES" {
+			lay.startGrid(colW, leftX, rightX)
+			continue
+		}
+		if strings.TrimSpace(line) == "@@|" {
+			lay.nextGrid()
 			continue
 		}
 		if strings.TrimSpace(line) == "" {
@@ -527,6 +540,7 @@ func (l *homeworkLayout) newSheet() {
 	}
 	l.started = true
 	l.drew = false
+	l.gridOn = false
 	l.side = "left"
 	l.leftY = homeworkBodyTopMm
 	l.rightY = homeworkBodyTopMm
@@ -617,7 +631,35 @@ func (l *homeworkLayout) pageHasContent() bool {
 	return l.drew
 }
 
+func (l *homeworkLayout) startGrid(colW, leftX, rightX float64) {
+	origin := leftX
+	top := l.leftY
+	if l.side == "right" {
+		origin = rightX
+		top = l.rightY
+	}
+	const gap = 2.0
+	l.gridOn = true
+	l.gridN = 0
+	l.gridW = (colW - 2*gap) / 3
+	for i := 0; i < 3; i++ {
+		l.gridX[i] = origin + float64(i)*(l.gridW+gap)
+		l.gridY[i] = top
+	}
+}
+
+func (l *homeworkLayout) nextGrid() {
+	if !l.gridOn || l.gridN >= 2 {
+		return
+	}
+	l.gridN++
+}
+
 func (l *homeworkLayout) gap(amount float64) {
+	if l.gridOn {
+		l.gridY[l.gridN] += amount
+		return
+	}
 	if l.side == "left" {
 		if l.leftY > homeworkBodyTopMm+0.2 {
 			l.leftY += amount
@@ -652,12 +694,28 @@ func (l *homeworkLayout) drawBanner(_, _ string) {
 }
 
 func (l *homeworkLayout) writeLine(text string, colW, maxY, leftX, rightX float64) {
-	for _, sub := range wrapClassLine(l.face(), l.fontPt, text, colW-2*homeworkPadMm) {
-		l.placeLine(sub, colW, maxY, leftX, rightX)
+	width := colW
+	if l.gridOn {
+		width = l.gridW
+	}
+	if isUnderscoreLine(strings.TrimSpace(text)) {
+		l.placeLine(text, width, maxY, leftX, rightX)
+		return
+	}
+	for _, sub := range wrapClassLine(l.face(), l.fontPt, text, width-2*homeworkPadMm) {
+		l.placeLine(sub, width, maxY, leftX, rightX)
 	}
 }
 
 func (l *homeworkLayout) placeLine(text string, colW, maxY, leftX, rightX float64) {
+	if l.gridOn {
+		y := l.gridY[l.gridN]
+		if y+homeworkLineHmm <= maxY {
+			l.paintLine(l.gridX[l.gridN], y, colW, text)
+			l.gridY[l.gridN] = y + homeworkLineHmm
+		}
+		return
+	}
 	for {
 		if l.side == "left" {
 			y := l.leftY

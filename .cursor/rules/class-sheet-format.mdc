@@ -18,6 +18,7 @@ La cabecera no se escribe en el texto. El render la pone en un recuadro propio, 
 - Cada bloque son dos o tres frases seguidas, unidas en un párrafo. Línea en blanco entre párrafos.
 - Una lista corta puede ir con renglón propio: Primero, Segundo, Fila uno, Caso uno.
 - `@@COL` justo antes de un `## `, para que la columna derecha abra con título y no a media frase.
+- `@@TRES` parte la columna actual en tres columnas de ejercicios. `@@|` pasa a la siguiente. Va después de la instrucción de la práctica, no en el texto de la clase.
 - La clase ocupa las dos columnas de la primera hoja y no se cae a una tercera.
 
 ## Las actividades
