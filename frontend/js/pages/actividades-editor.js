@@ -1819,8 +1819,37 @@ function toggleActivityZoom() {
   paintRail();
 }
 
+function zoomScrollButton(icon, label, dir) {
+  const button = el("button", { type: "button", title: label, "aria-label": label });
+  button.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, icon));
+  button.addEventListener("click", () => scrollZoom(dir));
+  return button;
+}
+
+function scrollZoom(dir) {
+  const body = zoomModal?.querySelector(".homework-task__zoom-body");
+  if (!body) return;
+  const step = Math.max(body.clientHeight * 0.35, 0);
+  body.scrollBy({ top: dir * step, behavior: "smooth" });
+}
+
+function paintZoomScroll() {
+  const body = zoomModal?.querySelector(".homework-task__zoom-body");
+  const up = zoomModal?.querySelector("[data-zoom-scroll='-1']");
+  const down = zoomModal?.querySelector("[data-zoom-scroll='1']");
+  if (!body || !up || !down) return;
+  const max = body.scrollHeight - body.clientHeight;
+  up.disabled = body.scrollTop <= 1;
+  down.disabled = max <= 1 || body.scrollTop >= max - 1;
+}
+
 function buildZoomModal() {
   zoomModal = el("div", { class: "homework-task__zoom", hidden: "" });
+  const head = el("div", { class: "homework-task__zoom-head" });
+  const up = zoomScrollButton("keyboard_arrow_up", "Subir un poco", -1);
+  up.setAttribute("data-zoom-scroll", "-1");
+  const down = zoomScrollButton("keyboard_arrow_down", "Bajar un poco", 1);
+  down.setAttribute("data-zoom-scroll", "1");
   const close = el("button", {
     type: "button",
     class: "homework-task__zoom-close",
@@ -1829,7 +1858,9 @@ function buildZoomModal() {
   });
   close.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "close"));
   close.addEventListener("click", () => closeZoomModal());
+  head.append(up, down, close);
   const body = el("div", { class: "homework-task__zoom-body" });
+  body.addEventListener("scroll", paintZoomScroll);
   zoomInk = document.createElementNS(SVG_NS, "svg");
   zoomInk.setAttribute("class", "homework-task__zoom-sheet");
   zoomInk.addEventListener("pointerdown", onPointerDown);
@@ -1839,7 +1870,7 @@ function buildZoomModal() {
   zoomInk.addEventListener("selectstart", (event) => event.preventDefault());
   zoomInk.addEventListener("dragstart", (event) => event.preventDefault());
   body.append(zoomInk);
-  zoomModal.append(close, body);
+  zoomModal.append(head, body);
   root.append(zoomModal);
 }
 
@@ -1873,6 +1904,7 @@ function fillZoomSheet(region) {
   zoomLive = document.createElementNS(SVG_NS, "g");
   zoomInk.replaceChildren(frame, zoomCommitted, zoomLive);
   paintZoomInk();
+  window.requestAnimationFrame(paintZoomScroll);
 }
 
 function openZoom(region) {
