@@ -126,6 +126,7 @@ func main() {
 	mux.HandleFunc("PUT /api/eoschool/curriculum/tutors/{userId}/students", app.putEoschoolCurriculumTutorStudentsHandler)
 	mux.HandleFunc("PUT /api/eoschool/curriculum/accounts/{userId}/tutors", app.putEoschoolCoordinatorTutorsHandler)
 	mux.HandleFunc("PUT /api/eoschool/curriculum/accounts/{userId}/student", app.putEoschoolStudentLinkHandler)
+	mux.HandleFunc("PATCH /api/eoschool/curriculum/accounts/{userId}", app.patchEoschoolAccountHandler)
 	mux.HandleFunc("GET /api/eoschool/curriculum/progress", app.getEoschoolCurriculumProgressHandler)
 	mux.HandleFunc("PATCH /api/eoschool/curriculum/progress/sections", app.patchEoschoolCurriculumSectionHandler)
 	mux.HandleFunc("PUT /api/eoschool/curriculum/semester-works", app.putEoschoolSemesterWorksHandler)

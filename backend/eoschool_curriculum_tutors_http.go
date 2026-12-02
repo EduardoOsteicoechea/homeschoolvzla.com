@@ -6,17 +6,26 @@ import (
 	"strings"
 
 	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/mongo"
 )
 
 type eoschoolAccountRow struct {
-	UserID      string   `json:"userId"`
-	Email       string   `json:"email"`
-	Username    string   `json:"username"`
-	DisplayName string   `json:"displayName"`
-	Role        string   `json:"role"`
-	StudentKeys []string `json:"studentKeys"`
-	TutorIDs    []string `json:"tutorIds"`
-	StudentKey  string   `json:"studentKey"`
+	UserID       string   `json:"userId"`
+	Email        string   `json:"email"`
+	Username     string   `json:"username"`
+	DisplayName  string   `json:"displayName"`
+	Role         string   `json:"role"`
+	StudentKeys  []string `json:"studentKeys"`
+	TutorIDs     []string `json:"tutorIds"`
+	StudentKey   string   `json:"studentKey"`
+	Phone        string   `json:"phone"`
+	WhatsApp     string   `json:"whatsapp"`
+	Nationality  string   `json:"nationality"`
+	Country      string   `json:"country"`
+	State        string   `json:"state"`
+	City         string   `json:"city"`
+	Municipality string   `json:"municipality"`
+	Parish       string   `json:"parish"`
 }
 
 func (a *App) listEoschoolCurriculumTutorsHandler(w http.ResponseWriter, r *http.Request) {
@@ -60,14 +69,22 @@ func (a *App) listEoschoolCurriculumTutorsHandler(w http.ResponseWriter, r *http
 			display = u.Username
 		}
 		rows = append(rows, eoschoolAccountRow{
-			UserID:      u.ID,
-			Email:       u.Email,
-			Username:    u.Username,
-			DisplayName: display,
-			Role:        u.Role,
-			StudentKeys: keys,
-			TutorIDs:    tutors,
-			StudentKey:  linked,
+			UserID:       u.ID,
+			Email:        u.Email,
+			Username:     u.Username,
+			DisplayName:  display,
+			Role:         u.Role,
+			StudentKeys:  keys,
+			TutorIDs:     tutors,
+			StudentKey:   linked,
+			Phone:        u.Phone,
+			WhatsApp:     u.WhatsApp,
+			Nationality:  u.Nationality,
+			Country:      u.Country,
+			State:        u.State,
+			City:         u.City,
+			Municipality: u.Municipality,
+			Parish:       u.Parish,
 		})
 	}
 	students, err := a.eoschoolCurriculum.ListStudents(r.Context(), admin.ID)
@@ -227,6 +244,106 @@ func (a *App) putEoschoolStudentLinkHandler(w http.ResponseWriter, r *http.Reque
 		"userId":     account.ID,
 		"email":      account.Email,
 		"studentKey": key,
+	})
+}
+
+func (a *App) patchEoschoolAccountHandler(w http.ResponseWriter, r *http.Request) {
+	if !a.requireUnsafe(w, r) {
+		return
+	}
+	admin := a.requireAdminRead(w, r)
+	if admin == nil {
+		return
+	}
+	accountID := strings.TrimSpace(r.PathValue("userId"))
+	account, err := a.store.UserByID(r.Context(), accountID)
+	if err != nil || account == nil || !accountRoleOK(account.Role) || account.ID == admin.ID {
+		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
+		return
+	}
+	var body struct {
+		Username     string `json:"username"`
+		Phone        string `json:"phone"`
+		WhatsApp     string `json:"whatsapp"`
+		Nationality  string `json:"nationality"`
+		Country      string `json:"country"`
+		State        string `json:"state"`
+		City         string `json:"city"`
+		Municipality string `json:"municipality"`
+		Parish       string `json:"parish"`
+	}
+	if err = json.NewDecoder(http.MaxBytesReader(w, r.Body, 16<<10)).Decode(&body); err != nil {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	username := validUsername(body.Username)
+	if username == "" {
+		writeErr(w, r, http.StatusBadRequest, "invalid_request", "Revisa el usuario e intenta de nuevo.")
+		return
+	}
+	phone, err := cleanContact(body.Phone)
+	if err != nil {
+		writeErr(w, r, http.StatusBadRequest, "invalid_request", "Revisa el teléfono e intenta de nuevo.")
+		return
+	}
+	whatsapp, err := cleanContact(body.WhatsApp)
+	if err != nil {
+		writeErr(w, r, http.StatusBadRequest, "invalid_request", "Revisa el WhatsApp e intenta de nuevo.")
+		return
+	}
+	place, okPlace := cleanPlace(accountPlace{
+		Nationality:  body.Nationality,
+		Country:      body.Country,
+		State:        body.State,
+		City:         body.City,
+		Municipality: body.Municipality,
+		Parish:       body.Parish,
+	})
+	if !okPlace {
+		writeErr(w, r, http.StatusBadRequest, "invalid_request", "Revisa el lugar e intenta de nuevo.")
+		return
+	}
+	var other userDoc
+	err = a.users().FindOne(r.Context(), bson.M{"username": username, "_id": bson.M{"$ne": account.ID}}).Decode(&other)
+	if err == nil {
+		writeErr(w, r, http.StatusConflict, "conflict", "Ese usuario ya está en uso.")
+		return
+	}
+	if err != mongo.ErrNoDocuments {
+		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+		return
+	}
+	set := bson.M{
+		"username": username,
+		"phone":    phone,
+		"whatsapp": whatsapp,
+	}
+	for key, value := range placeBSON(place) {
+		set[key] = value
+	}
+	_, err = a.users().UpdateOne(r.Context(), bson.M{"_id": account.ID}, bson.M{"$set": set})
+	if mongo.IsDuplicateKeyError(err) {
+		writeErr(w, r, http.StatusConflict, "conflict", "Ese usuario ya está en uso.")
+		return
+	}
+	if err != nil {
+		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+		return
+	}
+	a.auditEvent(r, "eoschool_account_update", "ok", admin.ID)
+	writeJSON(w, http.StatusOK, map[string]any{
+		"userId":       account.ID,
+		"email":        account.Email,
+		"username":     username,
+		"displayName":  username,
+		"phone":        phone,
+		"whatsapp":     whatsapp,
+		"nationality":  place.Nationality,
+		"country":      place.Country,
+		"state":        place.State,
+		"city":         place.City,
+		"municipality": place.Municipality,
+		"parish":       place.Parish,
 	})
 }
 

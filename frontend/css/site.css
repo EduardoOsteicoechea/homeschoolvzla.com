@@ -507,6 +507,7 @@ body[data-page="entrar"] .form-stack button:disabled {
   font-size: var(--font-size-xs);
 }
 .eoschool-tutors__register { align-self: stretch; }
+.place-fields { display: contents; }
 
 :where(main) :where(input:not([type="checkbox"], [type="radio"], [type="file"]), select) {
   height: var(--control-height);
@@ -4830,6 +4831,27 @@ body[data-page="gestionartutores"] .eoschool-tutors__form {
   }
 body[data-page="gestionartutores"] .eoschool-tutors__card .button {
     align-self: stretch;
+  }
+body[data-page="gestionartutores"] .eoschool-tutors__search {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--rail-gap);
+  }
+body[data-page="gestionartutores"] .eoschool-tutors__search > label,
+body[data-page="gestionartutores"] .eoschool-tutors__filters label {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--rail-gap);
+    min-width: 12rem;
+    font-size: var(--font-size-xs);
+  }
+body[data-page="gestionartutores"] .eoschool-tutors__filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--rail-gap);
+    flex-basis: 100%;
   }
 body[data-page="gestionartutores"] .eoschool-tutors__check {
     display: flex;

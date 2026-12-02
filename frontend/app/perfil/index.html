@@ -20,7 +20,7 @@
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Perfil · Homeschool</title>
-  <meta name="description" content="Datos de la cuenta, teléfono, WhatsApp y foto de perfil.">
+  <meta name="description" content="Datos de la cuenta: teléfono, WhatsApp, nacionalidad, país y lugar.">
   <meta name="robots" content="noindex,nofollow">
   <link rel="canonical" href="https://homeschoolvzla.com/app/perfil">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;650&amp;family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0">
@@ -50,6 +50,26 @@
       <label>WhatsApp
         <input name="whatsapp" type="tel" autocomplete="tel" maxlength="20" inputmode="tel">
       </label>
+      <div class="place-fields">
+        <label data-place-row="nationality">Nacionalidad
+          <select name="nationality" data-place="nationality"></select>
+        </label>
+        <label data-place-row="country">País
+          <select name="country" data-place="country"></select>
+        </label>
+        <label data-place-row="state" hidden>Estado
+          <select name="state" data-place="state"></select>
+        </label>
+        <label data-place-row="city" hidden>Ciudad
+          <select name="city" data-place="city"></select>
+        </label>
+        <label data-place-row="municipality" hidden>Municipio
+          <select name="municipality" data-place="municipality"></select>
+        </label>
+        <label data-place-row="parish" hidden>Parroquia
+          <select name="parish" data-place="parish"></select>
+        </label>
+      </div>
       <button class="button" type="submit">Guardar</button>
       <p class="status" data-saved hidden>Datos guardados.</p>
     </form>

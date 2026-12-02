@@ -2,6 +2,7 @@ import { shellReady } from "/js/app.js";
 if (!(await shellReady)) await new Promise(() => {});
 import { apiSend, uploadFileWithProgress } from "/js/lib/api.js";
 import { refreshAuthSession } from "/js/lib/auth.js";
+import { loadPlaces, mountPlaceFields, readPlace } from "/js/lib/placeForm.js";
 import { apiFail, onAstroPageLoad, requireService, setHidden } from "/js/lib/productGate.js";
 
 const roles = { admin: "Administrador", tutor: "Tutor", student: "Estudiante", coordinator: "Coordinador" };
@@ -24,6 +25,12 @@ onAstroPageLoad("perfil", async () => {
   }
   if (data.role === "student") {
     if (banner instanceof HTMLElement) banner.textContent = "No puedes editar tu perfil.";
+    return;
+  }
+  try {
+    await loadPlaces();
+  } catch {
+    apiFail("No se pudo cargar la lista de lugares.");
     return;
   }
   paint(form, data);
@@ -51,6 +58,7 @@ function paint(form, data) {
   const whatsapp = form.querySelector("input[name='whatsapp']");
   if (phone instanceof HTMLInputElement) phone.value = data.phone || "";
   if (whatsapp instanceof HTMLInputElement) whatsapp.value = data.whatsapp || "";
+  mountPlaceFields(form, data, "profile");
   const photo = form.querySelector("[data-photo]");
   if (photo instanceof HTMLImageElement && data.photoUrl) {
     photo.src = `${data.photoUrl}?v=${Date.now()}`;
@@ -68,6 +76,7 @@ async function save(form) {
     body: JSON.stringify({
       phone: String(body.get("phone") || "").trim(),
       whatsapp: String(body.get("whatsapp") || "").trim(),
+      ...readPlace(form),
     }),
   });
   if (status < 200 || status >= 300) {

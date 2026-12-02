@@ -2,16 +2,19 @@ import { shellReady } from "/js/app.js";
 if (!(await shellReady)) await new Promise(() => {});
 import { apiSend } from "/js/lib/api.js";
 import { isPlatformAdmin, refreshAuthSession } from "/js/lib/auth.js";
+import { appendPlaceFields, appendPlaceFilter, loadPlaces, readPlace } from "/js/lib/placeForm.js";
 import { apiFail, onAstroPageLoad, requireService, setHidden } from "/js/lib/productGate.js";
 
 const ROLE_LABEL = { tutor: "Tutor", student: "Estudiante", coordinator: "Coordinador" };
 const ROLE_ORDER = ["tutor", "coordinator", "student"];
+const view = { banner: null, list: null, search: null, accounts: [], students: [] };
 
 onAstroPageLoad("eoschool-tutors", async () => {
   const root = document.querySelector("[data-tutors]");
   const banner = root?.querySelector("[data-banner]");
   const gate = root?.querySelector("[data-gate]");
   const list = root?.querySelector("[data-list]");
+  const search = root?.querySelector("[data-search]");
   if (banner instanceof HTMLElement) {
     banner.hidden = false;
     banner.textContent = "Cargando…";
@@ -28,10 +31,29 @@ onAstroPageLoad("eoschool-tutors", async () => {
   }
   setHidden(gate, true);
   setHidden(list, false);
-  await reload(banner, list);
+  view.banner = banner;
+  view.list = list;
+  view.search = search;
+  try {
+    await loadPlaces();
+  } catch {
+    apiFail("No se pudo cargar la lista de lugares.");
+    return;
+  }
+  if (search instanceof HTMLElement) {
+    search.hidden = false;
+    const query = search.querySelector("input[name='q']");
+    query?.addEventListener("input", () => paint());
+    const filters = appendPlaceFilter(search);
+    search.addEventListener("place-change", () => paint());
+    search.querySelector("[data-filter-toggle]")?.addEventListener("click", () => {
+      filters.hidden = !filters.hidden;
+    });
+  }
+  await reload();
 });
 
-async function reload(banner, list) {
+async function reload() {
   const { status, data, requestId } = await apiSend("/eoschool/curriculum/tutors", {
     method: "GET"
   });
@@ -39,21 +61,42 @@ async function reload(banner, list) {
     apiFail("No se pudo cargar las cuentas.", { requestId });
     return;
   }
-  const accounts = (data.accounts || []).slice().sort((a, b) => ROLE_ORDER.indexOf(a.role) - ROLE_ORDER.indexOf(b.role));
-  const students = data.students || [];
+  view.accounts = (data.accounts || []).slice().sort((a, b) => ROLE_ORDER.indexOf(a.role) - ROLE_ORDER.indexOf(b.role));
+  view.students = data.students || [];
+  paint();
+}
+
+function paint() {
+  const banner = view.banner;
+  const list = view.list;
+  const shown = view.accounts.filter(matches);
   if (banner instanceof HTMLElement) {
-    banner.textContent = accounts.length
-      ? `${accounts.length} cuenta(s). Al tutor se le marcan niños. Al coordinador, tutores.`
-      : "Todavía no hay tutores, estudiantes ni coordinadores.";
+    if (!view.accounts.length) banner.textContent = "Todavía no hay tutores, estudiantes ni coordinadores.";
+    else if (shown.length === view.accounts.length) banner.textContent = `${view.accounts.length} cuenta(s). Al tutor se le marcan niños. Al coordinador, tutores.`;
+    else banner.textContent = `${shown.length} de ${view.accounts.length} cuenta(s).`;
   }
   if (!(list instanceof HTMLElement)) return;
   list.replaceChildren();
-  for (const account of accounts) {
-    list.appendChild(renderAccount(account, accounts, students, banner, list));
-  }
+  for (const account of shown) list.appendChild(renderAccount(account));
 }
 
-function renderAccount(account, accounts, students, banner, list) {
+function matches(account) {
+  const search = view.search;
+  const q = search instanceof HTMLElement ? String(search.querySelector("input[name='q']")?.value || "").trim().toLowerCase() : "";
+  const place = search instanceof HTMLElement ? readPlace(search) : {};
+  const blob = `${account.email || ""} ${account.username || ""}`.toLowerCase();
+  if (q && !blob.includes(q)) return false;
+  if (place.country && account.country !== place.country) return false;
+  if (place.state && account.state !== place.state) return false;
+  if (place.city && account.city !== place.city) return false;
+  if (place.parish && account.parish !== place.parish) return false;
+  return true;
+}
+
+function renderAccount(account) {
+  const accounts = view.accounts;
+  const students = view.students;
+  const banner = view.banner;
   const card = document.createElement("article");
   card.className = "product-dash__card eoschool-tutors__card";
   const head = document.createElement("div");
@@ -65,7 +108,7 @@ function renderAccount(account, accounts, students, banner, list) {
   desc.className = "product-dash__card-desc";
   desc.textContent = `${ROLE_LABEL[account.role] || account.role} · ${account.email}`;
   head.append(title, desc);
-  card.appendChild(head);
+  card.append(head, placeLine(account), editButton(), renderEdit(account));
   const form = document.createElement("form");
   form.className = "eoschool-tutors__form";
   if (account.role === "tutor") fillStudents(form, account, students);
@@ -82,10 +125,91 @@ function renderAccount(account, accounts, students, banner, list) {
       return;
     }
     if (banner instanceof HTMLElement) banner.textContent = `Asignación guardada para ${account.email}.`;
-    await reload(banner, list);
+    await reload();
   });
   card.appendChild(form);
   return card;
+}
+
+function placeLine(account) {
+  const line = document.createElement("p");
+  line.className = "hint";
+  const bits = [account.nationality, account.country, account.state, account.city, account.municipality, account.parish].filter(Boolean);
+  line.textContent = bits.join(" · ");
+  line.hidden = bits.length === 0;
+  return line;
+}
+
+function editButton() {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "button";
+  button.textContent = "Editar datos";
+  button.addEventListener("click", () => {
+    const form = button.nextElementSibling;
+    if (form instanceof HTMLElement) form.hidden = !form.hidden;
+  });
+  return button;
+}
+
+function renderEdit(account) {
+  const form = document.createElement("form");
+  form.className = "eoschool-tutors__form";
+  form.hidden = true;
+  form.append(
+    field("Usuario", "username", account.username || "", "text"),
+    field("Teléfono", "phone", account.phone || "", "tel"),
+    field("WhatsApp", "whatsapp", account.whatsapp || "", "tel"),
+  );
+  appendPlaceFields(form, account);
+  form.append(saveButton("Guardar datos", false));
+  form.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const save = form.querySelector("button[type='submit']");
+    if (save instanceof HTMLButtonElement) save.disabled = true;
+    const body = new FormData(form);
+    const res = await apiSend(`/eoschool/curriculum/accounts/${encodeURIComponent(account.userId)}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        username: String(body.get("username") || "").trim(),
+        phone: String(body.get("phone") || "").trim(),
+        whatsapp: String(body.get("whatsapp") || "").trim(),
+        ...readPlace(form),
+      }),
+    });
+    if (res.status < 200 || res.status >= 300) {
+      apiFail(res.data?.message || "No se pudieron guardar los datos.", { requestId: res.requestId });
+      if (save instanceof HTMLButtonElement) save.disabled = false;
+      return;
+    }
+    Object.assign(account, res.data);
+    if (view.banner instanceof HTMLElement) view.banner.textContent = `Datos guardados para ${account.email}.`;
+    paint();
+  });
+  return form;
+}
+
+function field(labelText, name, value, type) {
+  const label = document.createElement("label");
+  label.append(document.createTextNode(labelText));
+  const input = document.createElement("input");
+  input.name = name;
+  input.type = type;
+  input.value = value;
+  input.autocomplete = "off";
+  if (name === "username") {
+    input.required = true;
+    input.minLength = 3;
+    input.maxLength = 32;
+    input.spellcheck = false;
+  }
+  if (type === "tel") {
+    input.maxLength = 20;
+    input.inputMode = "tel";
+  }
+  label.append(input);
+  return label;
 }
 
 function fillStudents(form, account, students) {

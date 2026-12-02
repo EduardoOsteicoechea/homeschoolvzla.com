@@ -26,6 +26,14 @@ type User struct {
 	Username        string
 	DisplayName     string
 	Role            string
+	Phone           string
+	WhatsApp        string
+	Nationality     string
+	Country         string
+	State           string
+	City            string
+	Municipality    string
+	Parish          string
 	StudentKey      string
 	TutorIDs        []string
 }
@@ -43,6 +51,14 @@ func userFromDoc(doc userDoc) *User {
 		Username:        name,
 		DisplayName:     name,
 		Role:            doc.Role,
+		Phone:           doc.Phone,
+		WhatsApp:        doc.WhatsApp,
+		Nationality:     doc.Nationality,
+		Country:         doc.Country,
+		State:           doc.State,
+		City:            doc.City,
+		Municipality:    doc.Municipality,
+		Parish:          doc.Parish,
 		StudentKey:      normalizeEoschoolCurriculumStudentKey(doc.StudentKey),
 		TutorIDs:        doc.TutorIDs,
 	}

@@ -32,6 +32,12 @@ type userDoc struct {
 	Role           string   `bson:"role"`
 	Phone          string   `bson:"phone,omitempty"`
 	WhatsApp       string   `bson:"whatsapp,omitempty"`
+	Nationality    string   `bson:"nationality,omitempty"`
+	Country        string   `bson:"country,omitempty"`
+	State          string   `bson:"state,omitempty"`
+	City           string   `bson:"city,omitempty"`
+	Municipality   string   `bson:"municipality,omitempty"`
+	Parish         string   `bson:"parish,omitempty"`
 	PhotoObjectKey string   `bson:"photoObjectKey,omitempty"`
 	StudentKey     string   `bson:"studentKey,omitempty"`
 	TutorIDs       []string `bson:"tutorIds,omitempty"`
@@ -295,19 +301,7 @@ func (a *App) me(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, r, http.StatusUnauthorized, "unauthorized", "Inicia sesión de nuevo.")
 		return
 	}
-	body := map[string]any{
-		"id":       user.ID,
-		"email":    user.Email,
-		"username": user.Username,
-		"role":     user.Role,
-		"phone":    user.Phone,
-		"whatsapp": user.WhatsApp,
-	}
-	if validS3ObjectKey(user.PhotoObjectKey) {
-		body["photoUrl"] = "/api/auth/profile/photo"
-		body["photoObjectKey"] = user.PhotoObjectKey
-	}
-	writeJSON(w, http.StatusOK, body)
+	writeJSON(w, http.StatusOK, profileJSON(user))
 }
 
 func validUsername(raw string) string {

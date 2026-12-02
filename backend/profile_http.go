@@ -54,8 +54,14 @@ func (a *App) patchProfile(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var body struct {
-		Phone    string `json:"phone"`
-		WhatsApp string `json:"whatsapp"`
+		Phone        string `json:"phone"`
+		WhatsApp     string `json:"whatsapp"`
+		Nationality  string `json:"nationality"`
+		Country      string `json:"country"`
+		State        string `json:"state"`
+		City         string `json:"city"`
+		Municipality string `json:"municipality"`
+		Parish       string `json:"parish"`
 	}
 	if readJSON(r, &body) != nil {
 		writeErr(w, r, http.StatusBadRequest, "invalid_request", "Revisa el formulario e intenta de nuevo.")
@@ -71,16 +77,38 @@ func (a *App) patchProfile(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, r, http.StatusBadRequest, "invalid_request", "Revisa el WhatsApp e intenta de nuevo.")
 		return
 	}
-	_, err = a.users().UpdateOne(r.Context(), bson.M{"_id": user.ID}, bson.M{"$set": bson.M{
+	place, okPlace := cleanPlace(accountPlace{
+		Nationality:  body.Nationality,
+		Country:      body.Country,
+		State:        body.State,
+		City:         body.City,
+		Municipality: body.Municipality,
+		Parish:       body.Parish,
+	})
+	if !okPlace {
+		writeErr(w, r, http.StatusBadRequest, "invalid_request", "Revisa el lugar e intenta de nuevo.")
+		return
+	}
+	set := bson.M{
 		"phone":    phone,
 		"whatsapp": whatsapp,
-	}})
+	}
+	for key, value := range placeBSON(place) {
+		set[key] = value
+	}
+	_, err = a.users().UpdateOne(r.Context(), bson.M{"_id": user.ID}, bson.M{"$set": set})
 	if err != nil {
 		writeErr(w, r, http.StatusInternalServerError, "internal_error", "El servicio no está disponible.")
 		return
 	}
 	user.Phone = phone
 	user.WhatsApp = whatsapp
+	user.Nationality = place.Nationality
+	user.Country = place.Country
+	user.State = place.State
+	user.City = place.City
+	user.Municipality = place.Municipality
+	user.Parish = place.Parish
 	a.auditEvent(r, "profile_update", "ok", user.ID)
 	writeJSON(w, http.StatusOK, profileJSON(user))
 }
@@ -173,12 +201,18 @@ func (a *App) getProfilePhoto(w http.ResponseWriter, r *http.Request) {
 
 func profileJSON(user userDoc) map[string]any {
 	body := map[string]any{
-		"id":       user.ID,
-		"email":    user.Email,
-		"username": user.Username,
-		"role":     user.Role,
-		"phone":    user.Phone,
-		"whatsapp": user.WhatsApp,
+		"id":           user.ID,
+		"email":        user.Email,
+		"username":     user.Username,
+		"role":         user.Role,
+		"phone":        user.Phone,
+		"whatsapp":     user.WhatsApp,
+		"nationality":  user.Nationality,
+		"country":      user.Country,
+		"state":        user.State,
+		"city":         user.City,
+		"municipality": user.Municipality,
+		"parish":       user.Parish,
 	}
 	if validS3ObjectKey(user.PhotoObjectKey) {
 		body["photoUrl"] = "/api/auth/profile/photo"

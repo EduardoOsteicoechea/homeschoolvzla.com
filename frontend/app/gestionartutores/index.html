@@ -50,7 +50,14 @@
       <label>Usuario <input name="username" type="text" required minlength="3" maxlength="32" autocomplete="off" spellcheck="false"></label>
       <label>Contraseña <input name="password" type="password" minlength="8" maxlength="128" required autocomplete="new-password"></label>
       <button class="button" type="submit">Crear cuenta</button>
-    </form> <div class="product-dash__grid" data-list hidden></div> </section>  
+    </form>
+    <div class="eoschool-tutors__search" data-search hidden>
+      <label>Buscar
+        <input name="q" type="search" autocomplete="off" placeholder="Correo o usuario">
+      </label>
+      <button class="button" type="button" data-filter-toggle>Filtrar</button>
+    </div>
+    <div class="product-dash__grid" data-list hidden></div> </section>  
 </main>
 <div id="error-modal" class="error-modal" hidden>
   <div class="error-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="error-modal-title">
