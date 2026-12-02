@@ -95,15 +95,16 @@
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Revisión",
-      "learning": "Di un criterio y cuántos puntos vale.",
-      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
+      "objective": "Otra pieza",
+      "learning": "Elige otra pieza, se la pides al agente en Blender y revisas seis renders: arriba, abajo, frente, derecha, atrás e izquierda.",
+      "canDo": "Al terminar puedes decir si la forma, el color, el brillo y las medidas coinciden.",
       "mode": "directo",
       "activityKind": "ai",
       "minutesEstimate": 15,
-      "topicShort": "Revisión",
+      "topicShort": "otra pieza y seis renders",
       "activities": [
-        "Di un criterio y cuántos puntos vale."
+        "Elige otra pieza y escribe el prompt hasta que el modelo coincida.",
+        "Revisa los seis renders: forma, color, reflectividad, ancho, alto y grosor."
       ]
     }
   ]

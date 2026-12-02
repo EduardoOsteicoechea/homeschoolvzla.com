@@ -1,0 +1,28 @@
+---
+description: Actualizar una clase es publicarla en la hoja que el niño abre, tras confirmar nivel, semana, día y materia.
+alwaysApply: true
+---
+
+# Actualizar una clase
+
+Cuando pidan actualizar una clase, la clase de una materia o el texto de un día, el destino es la hoja que el niño abre en la interfaz de clase. El texto vive en `backend/pkg/pdf/classsrc/` y entra en la hoja al publicar el API. No dejes el cambio solo en un borrador, en el chat ni en una copia que esa pantalla no lee.
+
+## Confirmación
+
+Antes de escribir, confirma estos cuatro datos y no los mezcles con otro día ni con otra materia:
+
+- nivel, por ejemplo 3er grado
+- semana
+- día
+- materia
+
+Si el mismo mensaje ya trae los cuatro, repítelos en una línea y sigue. Si falta uno, pregunta y espera. No lo completes por el archivo que esté abierto ni por la clase del día anterior.
+
+## Inteligencia artificial
+
+Al actualizar IA, actualiza también el sandbox local que lee la ventana del niño. Solo estos dos archivos:
+
+- `ai_signature/todays_homework/AGENTS.md`
+- `ai_signature/todays_homework/.cursor/rules/hoy.mdc`
+
+Sustitúyelos con la tarea de ese día. No copies la tarea a `ai_signature/AGENTS.md`, a `ai_signature/.cursor/rules/` ni a `orden.md`. Esa carpeta no se sube a git. Igual se escribe en el disco de esta máquina.

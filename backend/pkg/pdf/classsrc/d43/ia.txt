@@ -1,69 +1,65 @@
-@@TITULO IA — Dos criterios, y nada más
+@@TITULO IA — Otra pieza, seis lados
 @@SUB Día 43 · 2 de diciembre de 2026
 
-Lo que aprendes hoy: dices un criterio y cuántos puntos vale. Hoy hay dos. El color vale 2. Las cuatro puntas valen 2.
+Lo que aprendes hoy: eliges otra pieza y se la pides al agente hasta que quede igual. Seis fotos lo demuestran. Tú dices si cada una está bien.
 
-## Para qué sirve
-Revisar es dar puntos solo por lo que se pidió. Un acierto no tapa un error. Si el color está bien y las puntas fallan, no escribes 4.
+## La pieza de hoy
+Ayer ya se modeló una pieza. Hoy eliges otra. Tú la señalas, y el agente no la elige por ti.
 
-Tú miras la imagen. Tú pones los números. El agente solo copia la nota y no cambia un 0 por un 2.
+Blender es el programa donde la pieza se arma con volumen, no plana. Modelar es armarla ahí, con su forma y su color.
 
-## Los dos criterios
-El primer criterio es el color. Azul vale 2. No azul vale 0.
+Un prompt es la orden escrita que le das al agente. Nombras la pieza y lo que tiene que coincidir. Si la orden es vaga, el modelo sale vago.
 
-Azul claro sigue siendo azul. No hay medio punto. No lo bajes a 1.
+## Seis renders
+Un render es la foto que Blender saca de la pieza desde un solo lado. Hoy hacen falta seis. Ni cinco ni siete.
 
-El segundo criterio son las puntas. Cuatro puntas valen 2. Tres, dos o ninguna valen 0.
+Arriba es top. Abajo es bottom. Frente es front.
 
-Las cuentas con el dedo: una, dos, tres, cuatro. Si te quedas en tres, el punto es 0.
+Derecha es right. Atrás es back. Izquierda es left.
 
-El máximo de hoy es 4. Dos más dos. Si sacas 2, lo dices y no lo subes a 4.
+Cada render muestra la pieza sola. Si se ve la mesa, el suelo o una segunda pieza, ese render no sirve y se pide de nuevo.
 
-## Un acierto no tapa
-Ladrillo azul con cuatro puntas: color 2, puntas 2, total 4.
+## Lo que revisas
+La forma es el contorno: puntas, huecos y curvas. Si el render tiene una punta de más, o una de menos, no está listo.
 
-Ladrillo azul con tres puntas: color 2, puntas 0, total 2. No escribas 4. Las puntas fallaron.
+El color es el de la pieza, no uno parecido. Gris no es negro. Rojo oscuro tampoco es negro.
 
-Ladrillo rojo con cuatro puntas: color 0, puntas 2, total 2. El rojo no se perdona por las puntas.
+La reflectividad es cuánto brilla la superficie. Un espejo devuelve la luz. Una tiza no la devuelve.
 
-## Lo que no suma
-Una mano no suma. Una letra no suma. La mesa blanca no suma. La cantidad de ladrillos no suma. Eso se anota aparte, si sobra, y no cambia los puntos.
+Si la pieza es mate y el render brilla, lo dices. Si es brillante y el render se ve opaco, también lo dices.
 
-Ladrillo azul, cuatro puntas y una mano: color 2, puntas 2. La mano no quita esos puntos ni los sube.
+Miras la pieza en la mano y en la foto. El modelo tiene que poder ponerse al lado y verse la misma. Si no puedes decir cuál es cuál, todavía no está.
 
-Anotas aparte: sobra una mano. La mesa y la letra se anotan igual, sin puntos.
-
-Ladrillo gris con cuatro puntas: color 0, puntas 2, total 2. Azul con dos puntas: color 2, puntas 0, total 2.
+Guardas la foto de la pieza al lado del modelo. Así no revisas de memoria. La foto es la que manda, no el recuerdo.
 @@COL
-## Cómo anotas
-El orden de la nota es este: color, puntas, total, sobras. Primero los puntos. Después lo que sobró y no puntúa.
+## Medidas
+El ancho es de lado a lado. El alto es de abajo arriba. El grosor, thickness, es qué tan gruesa es la pared, no qué tan alta.
 
-Al cerrar, lees los dos números y el total. Si no suman, la nota está mal.
+Miras el render y lo comparas con la pieza real. Si el ancho se ve más corto, el modelo está mal. Lo mismo pasa con el alto y con el grosor.
 
-2 más 0 es 2. 0 más 2 es 2. 0 más 0 es 0.
+No aceptas un casi. Casi no es la pieza. Vuelves a escribir el prompt y nombras qué falló.
 
-Un cero también es una nota. No lo dejes en blanco. Rojo, dos puntas y una letra queda en 0, y sobra la letra.
+Escribes el fallo con su nombre. Ancho corto, color apagado o brillo de más. El agente no adivina cuál de los seis falló si no se lo dices.
 
-Miras un ladrillo, no el promedio de varios. Si hay dos ladrillos azules, no promedias. La nota es de la imagen que estás revisando.
+## Hasta que quede
+El orden es este. Primero la forma. Después el color.
 
-El color se decide con una sola palabra: azul o no azul. No azul es 0, aunque el resto esté bonito.
+Después la reflectividad. Al final el ancho, el alto y el grosor.
 
-Si el agente sube el total, se lo señalas y vuelves a los dos criterios. Comparas cifra por cifra. Si una no coincide, no firmes.
+Los seis renders se revisan uno por uno. No promedias. El de arriba puede estar bien y el de la derecha no.
 
-Tomas la foto de lo que revisaste. La cargas en la hoja de al lado, una imagen en cada raya. Caben tres en esta página y tres en la de la derecha.
+Si el grosor cambia de un lado al otro, la pared no es pareja. Lo dices y pides el modelo otra vez. Los seis renders salen de nuevo.
 
-En cada foto escribes la nota con el orden dicho: color, puntas, total, sobras. La foto muestra el ladrillo. La nota dice los puntos.
+Comparas el render de frente con el de atrás. El ancho tiene que ser el mismo. Si uno es más flaco, el modelo está torcido.
 
-Si quitas una foto, puedes cargar otra. A la sexta, el botón se queda quieto. No hace falta una pregunta escrita: la imagen y la nota son la tarea.
+Comparas el de arriba con el de abajo. La forma se reconoce en los dos. Si abajo aparece un hueco que arriba no tiene, no está listo.
 
-Antes de cargar, miras la foto y dices el color en voz alta. Luego cuentas las puntas. Recién entonces escribes el total.
+Cuando un render ya está bien, no lo cambies para arreglar otro. Corriges el modelo y sacas los seis otra vez. Los seis tienen que salir del mismo modelo.
 
-Si la foto muestra la mesa y no el ladrillo, la tomas de nuevo. La mesa no es el criterio. El ladrillo sí.
+Si falla uno, no firmas los otros para taparlo. Se corrige ese punto y se vuelven a sacar los seis renders.
 
-Dos fotos pueden tener notas distintas. Una azul con cuatro puntas es 4. Otra roja con cuatro puntas es 2.
+Cuando los seis coinciden, cargas esas fotos en la hoja de al lado. Una imagen en cada raya: arriba, abajo, frente, derecha, atrás e izquierda.
 
-No copies la primera nota en la segunda. Cada imagen se revisa sola.
+Caben tres en esta página y tres en la de la derecha. A la sexta, el botón se queda quieto. Si quitas una, puedes cargar otra.
 
-Cuando las rayas tengan las fotos, lees cada nota al lado de su imagen. Color, puntas, total. Si el total no está en la lista de sumas, la corriges.
-
-La hoja de al lado no lleva preguntas. Solo las imágenes. La explicación de qué hacer ya está en esta página.
+La hoja de al lado no lleva preguntas. La foto muestra el render. Tú ya dijiste si la forma, el color, el brillo y las medidas coinciden.
