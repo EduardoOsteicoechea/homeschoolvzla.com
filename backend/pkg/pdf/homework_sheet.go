@@ -407,8 +407,8 @@ type homeworkLayout struct {
 	gridOn      bool
 	gridN       int
 	gridW       float64
-	gridX       [3]float64
-	gridY       [3]float64
+	gridX       [4]float64
+	gridY       [4]float64
 }
 
 type homeworkFrag struct {
@@ -638,18 +638,19 @@ func (l *homeworkLayout) startGrid(colW, leftX, rightX float64) {
 		origin = rightX
 		top = l.rightY
 	}
-	const gap = 2.0
+	const gap = 1.5
+	const cols = 4
 	l.gridOn = true
 	l.gridN = 0
-	l.gridW = (colW - 2*gap) / 3
-	for i := 0; i < 3; i++ {
+	l.gridW = (colW - gap*float64(cols-1)) / float64(cols)
+	for i := 0; i < cols; i++ {
 		l.gridX[i] = origin + float64(i)*(l.gridW+gap)
 		l.gridY[i] = top
 	}
 }
 
 func (l *homeworkLayout) nextGrid() {
-	if !l.gridOn || l.gridN >= 2 {
+	if !l.gridOn || l.gridN >= 3 {
 		return
 	}
 	l.gridN++
