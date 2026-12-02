@@ -372,7 +372,7 @@ function build() {
   stage.prepend(classTreat);
   rail = document.querySelector("[data-site-rail-tools]");
   if (!sheetRail) {
-    sheetRail = el("aside", { class: "homework-sheet-rail", "aria-label": "Hojas" });
+    sheetRail = el("aside", { class: "homework-sheet-rail", "aria-label": "Clase" });
     document.body.append(sheetRail);
   }
   if (!inkRail) {
@@ -1911,9 +1911,13 @@ async function saveLocalNow() {
 function paintSheetRail() {
   if (!sheetRail) return;
   const sheets = state.payload?.sheets || [];
-  sheetRail.replaceChildren(...sheets.map((item) =>
-    railButton(`Hoja ${item.index}`, () => showSheet(item.index), { mark: `H${item.index}`, pressed: state.sheetIndex === item.index }),
-  ));
+  sheetRail.replaceChildren(
+    railButton("Clases", () => openLastPlace(), { icon: "calendar_view_week", pressed: modal ? !modal.hidden : false }),
+    railButton("Comparación", () => { void openCompare(); }, { icon: "compare", pressed: compareModal ? !compareModal.hidden : false }),
+    ...sheets.map((item) =>
+      railButton(`Hoja ${item.index}`, () => showSheet(item.index), { mark: `H${item.index}`, pressed: state.sheetIndex === item.index }),
+    ),
+  );
 }
 
 function paintRail() {
@@ -1924,8 +1928,6 @@ function paintRail() {
   const unsaved = Boolean(planDay && section && sectionDirty(planDay, section));
   const nodes = [
     railButton("Guardar", () => { void saveLocalNow(); }, { icon: "save", pressed: unsaved, disabled: savingLocal }),
-    railButton("Clases", () => openLastPlace(), { icon: "calendar_view_week", pressed: modal ? !modal.hidden : false }),
-    railButton("Comparar", () => { void openCompare(); }, { icon: "compare", pressed: compareModal ? !compareModal.hidden : false }),
     railButton("Intentos", () => { void openAttempts(); }, { icon: "history" }),
     railButton(document.fullscreenElement ? "Salir de pantalla completa" : "Pantalla completa", toggleFullscreen, {
       icon: document.fullscreenElement ? "fullscreen_exit" : "fullscreen",
