@@ -3115,6 +3115,7 @@ function withServerSheets(local, server) {
     index: item.index,
     backgroundSvg: item.backgroundSvg || "",
     kind: item.kind || "",
+    regions: Array.isArray(item.regions) ? item.regions : [],
   }));
   return {
     ...local,
