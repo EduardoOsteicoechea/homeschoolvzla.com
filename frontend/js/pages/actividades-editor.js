@@ -16,8 +16,8 @@ import {
   pathFromPoints,
 } from "/js/lib/eoschool-homework-sheet.js";
 import { getCurriculumTreat, rememberTreats, rememberedTreats, treatText } from "/js/lib/eoschool-curriculum-treats.js";
-import { loadComparisonClass } from "/js/lib/eoschool-grade3-compare.js?v=5";
-import { paintComparisonRow } from "/js/lib/eoschool-comparison-load.js?v=9";
+import { loadComparisonClass } from "/js/lib/eoschool-grade3-compare.js?v=6";
+import { paintComparisonRow } from "/js/lib/eoschool-comparison-load.js?v=10";
 import {
   absorbLegacyInk,
   ackOutbox,

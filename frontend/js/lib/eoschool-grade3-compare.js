@@ -1,6 +1,54 @@
 import { apiSend } from "./api.js";
 
 const areas = new Map();
+const SLUG_STOP = new Set(`a al con de del el en entre la las lo los para por que se sin su sus un una y o u e sobre desde como mas pero hasta cuando donde cada todo toda muy tambien no ni si hay son este esta eso esa ese esto`.split(/\s+/));
+
+function foldSlug(value) {
+  return String(value || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .replace(/ñ/g, "n")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+function levelSlug(grade) {
+  return foldSlug(grade || "3er grado").replace(/ /g, "") || "3ergrado";
+}
+
+function slugWords(value) {
+  return foldSlug(value).split(/\s+/).filter((word) => word && !SLUG_STOP.has(word) && (word.length >= 3 || /\d/.test(word)));
+}
+
+function temaWords(title) {
+  const end = title.lastIndexOf(")");
+  const start = title.lastIndexOf("(");
+  const inner = start >= 0 && end > start + 1 ? title.slice(start + 1, end).trim() : "";
+  const words = slugWords(inner || title).slice(0, 3);
+  if (words.length) return words;
+  const fallback = slugWords(title).slice(0, 3);
+  return fallback.length ? fallback : ["tema"];
+}
+
+function subWords(learning, tema) {
+  const known = new Set(tema);
+  const extra = slugWords(learning).filter((word) => !known.has(word)).slice(0, 2);
+  if (extra.length) return extra;
+  const fallback = slugWords(learning).slice(0, 2);
+  return fallback.length ? fallback : ["subtema"];
+}
+
+function takeCode(base, used) {
+  let code = base;
+  if (used.has(code)) {
+    let n = 2;
+    while (used.has(`${base}_${n}`)) n += 1;
+    code = `${base}_${n}`;
+  }
+  used.add(code);
+  return code;
+}
 const BAND = /Y3-4|Y3–4|KS2|3-5|3–5|Spoken|MS-|AC9HP4|AC9TD[EI]4|AC9A(?:DA|DR|MA|MU|VA)4/;
 const FIT_LABEL = { directo: "Directo", parcial: "Parcial", nacional: "Nacional", anterior: "Anterior" };
 
@@ -106,14 +154,22 @@ function homeschoolDecision(learning, cells) {
   return `${base}. Además, ${tail}.`;
 }
 
-function shapeArea(area) {
+function shapeArea(area, grade) {
   const tones = ["a", "b", "c", "d"];
+  const level = levelSlug(grade);
   const groups = [];
+  const used = new Set();
   let flat = 0;
   for (const row of area.rows || []) {
     const title = row.unitTitle || "";
     if (!groups.length || groups[groups.length - 1].title !== title) {
-      groups.push({ id: `${area.id}-${groups.length}`, title, rows: [] });
+      const tema = temaWords(title);
+      groups.push({
+        id: `${area.id}-${groups.length}`,
+        code: takeCode(`${level}_${area.id}_${tema.join("_")}`, used),
+        title,
+        rows: [],
+      });
     }
     const group = groups[groups.length - 1];
     const foreign = [row.us || {}, row.uk || {}, row.au || {}];
@@ -129,15 +185,17 @@ function shapeArea(area) {
     ];
     const best = Math.max(...places.map((place) => place.stars));
     for (const place of places) place.best = best > 0 && place.stars === best;
+    const sub = subWords(learning, temaWords(group.title));
     group.rows.push({
       id: `${group.id}-${group.rows.length}`,
+      code: takeCode(`${group.code}_${sub.join("_")}`, used),
       tone: tones[flat % tones.length],
       learning: row.learning || "",
       places,
     });
     flat += 1;
   }
-  return { area: area.id, title: area.title || "", groups };
+  return { area: area.id, title: area.title || "", grade: grade || "3er grado", groups };
 }
 
 async function areaFromFile(area) {
@@ -146,7 +204,7 @@ async function areaFromFile(area) {
   const data = await res.json();
   const found = (data.areas || []).find((item) => item.id === area);
   if (!found) throw new Error("No se pudo cargar la comparación.");
-  return shapeArea(found);
+  return shapeArea(found, data.meta?.grade || "3er grado");
 }
 
 export async function loadComparisonArea(area) {

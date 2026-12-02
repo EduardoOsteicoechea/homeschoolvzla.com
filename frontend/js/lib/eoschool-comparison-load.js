@@ -1,7 +1,7 @@
 import { showErrorModal } from "./error-modal.js";
 import { apiSend } from "./api.js";
 import { clasesPath } from "./routes.js";
-import { loadComparisonArea } from "./eoschool-grade3-compare.js?v=5";
+import { loadComparisonArea } from "./eoschool-grade3-compare.js?v=6";
 
 const AREAS = new Set(["len", "mat", "cie", "ide"]);
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -175,10 +175,30 @@ function classButton(lesson) {
   return link;
 }
 
+function codeLine(value) {
+  const line = document.createElement("p");
+  line.className = "standards-code";
+  line.textContent = value || "";
+  return line;
+}
+
+function unitHead(title, code) {
+  const head = document.createElement("div");
+  head.className = "standards-unit__head";
+  const heading = document.createElement("h3");
+  heading.className = "standards-unit__title";
+  heading.textContent = title || "";
+  head.append(heading);
+  if (code) head.append(codeLine(code));
+  return head;
+}
+
 function comparisonRowNode(row) {
   const line = document.createElement("div");
   line.className = `standards-row standards-row--${row.tone || "a"}`;
   if (row.id) line.dataset.row = row.id;
+  if (row.code) line.dataset.code = row.code;
+  if (row.code) line.append(codeLine(row.code));
   const places = row.places || [];
   const ours = places.find((place) => place.title === "Homeschool Venezuela");
   const countries = places.filter((place) => place !== ours);
@@ -204,12 +224,7 @@ export function paintComparisonRow(host, row) {
   host.replaceChildren();
   const unit = document.createElement("section");
   unit.className = "standards-unit";
-  if (row.unitTitle) {
-    const title = document.createElement("h3");
-    title.className = "standards-unit__title";
-    title.textContent = row.unitTitle;
-    unit.append(title);
-  }
+  if (row.unitTitle || row.unitCode) unit.append(unitHead(row.unitTitle, row.unitCode));
   unit.append(comparisonRowNode(row));
   host.append(unit);
   equalizeBoards(host);
@@ -222,10 +237,7 @@ function renderArea(panel, data) {
     const unit = document.createElement("section");
     unit.className = "standards-unit";
     unit.dataset.topic = group.id;
-    const title = document.createElement("h3");
-    title.className = "standards-unit__title";
-    title.textContent = group.title || "";
-    unit.append(title);
+    unit.append(unitHead(group.title, group.code));
     for (const row of group.rows || []) unit.append(comparisonRowNode(row));
     panel.append(unit);
   }
@@ -435,6 +447,108 @@ async function openSheet(lesson) {
   showSheetPage();
 }
 
+const SEARCH_AREAS = ["len", "mat", "cie", "ide"];
+let searchTicket = 0;
+
+function foldQuery(value) {
+  return String(value || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+function queryHits(query, parts) {
+  const folded = foldQuery(query);
+  if (!folded) return true;
+  const hay = foldQuery(parts.filter(Boolean).join(" "));
+  const words = folded.split(/\s+/).filter(Boolean);
+  if (words.every((word) => hay.includes(word))) return true;
+  return hay.replace(/ /g, "").includes(folded.replace(/ /g, ""));
+}
+
+function searchNote(text) {
+  const note = document.createElement("p");
+  note.className = "eoschool-curriculum-modal__copy";
+  note.textContent = text;
+  return note;
+}
+
+async function applySearch(compare, raw, results) {
+  const query = String(raw || "").trim();
+  const ticket = ++searchTicket;
+  const panels = [...compare.querySelectorAll(".standards-panel")];
+  if (!query) {
+    results.hidden = true;
+    results.replaceChildren();
+    compare.classList.remove("is-searching");
+    for (const panel of panels) panel.style.display = "";
+    return;
+  }
+  compare.classList.add("is-searching");
+  for (const panel of panels) panel.style.display = "none";
+  results.hidden = false;
+  results.replaceChildren(searchNote("Cargando"));
+  try {
+    const loaded = await Promise.all(SEARCH_AREAS.map((id) => loadComparisonArea(id).catch(() => null)));
+    if (ticket !== searchTicket) return;
+    results.replaceChildren();
+    let hits = 0;
+    for (const data of loaded) {
+      if (!data) continue;
+      const grade = data.grade || "3er grado";
+      const subject = data.title || data.area || "";
+      for (const group of data.groups || []) {
+        const rows = (group.rows || []).filter((row) => queryHits(query, [
+          grade,
+          data.area,
+          subject,
+          group.title,
+          group.code,
+          row.learning,
+          row.code,
+        ]));
+        if (!rows.length) continue;
+        hits += rows.length;
+        const unit = document.createElement("section");
+        unit.className = "standards-hit";
+        unit.append(unitHead(`${subject} · ${group.title || ""}`.trim(), group.code));
+        for (const row of rows) unit.append(comparisonRowNode(row));
+        results.append(unit);
+      }
+    }
+    if (!hits) results.append(searchNote("Nada coincide."));
+    equalizeBoards(results);
+    requestAnimationFrame(() => equalizeBoards(results));
+  } catch {
+    if (ticket !== searchTicket) return;
+    results.replaceChildren(searchNote("No se pudo buscar."));
+  }
+}
+
+function ensureSearch(root) {
+  const compare = root.querySelector(".standards-compare");
+  const body = compare?.querySelector(".standards-body");
+  if (!compare || !body || body.querySelector("[data-compare-search]")) return;
+  const bar = document.createElement("form");
+  bar.className = "standards-find";
+  bar.dataset.compareSearch = "";
+  bar.setAttribute("role", "search");
+  bar.addEventListener("submit", (event) => event.preventDefault());
+  const input = document.createElement("input");
+  input.type = "search";
+  input.placeholder = "Código, nivel, materia o tema";
+  input.setAttribute("aria-label", "Buscar por código, nivel, materia, tema o subtema");
+  const results = document.createElement("div");
+  results.className = "standards-search";
+  results.hidden = true;
+  input.addEventListener("input", () => { void applySearch(compare, input.value, results); });
+  bar.append(input);
+  body.prepend(results);
+  body.prepend(bar);
+}
+
 function ensureActive() {
   const view = document.querySelector("#curriculum-view-standards");
   if (view && !view.checked) return;
@@ -491,5 +605,6 @@ export function initComparisonLoad() {
       observer.observe(root);
     }
   }
+  ensureSearch(root);
   ensureActive();
 }

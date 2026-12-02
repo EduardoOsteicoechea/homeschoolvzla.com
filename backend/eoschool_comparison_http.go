@@ -27,7 +27,12 @@ var comparisonAreas = map[string]struct{}{
 	"ide": {},
 }
 
+type comparisonMeta struct {
+	Grade string `json:"grade"`
+}
+
 type comparisonFile struct {
+	Meta  comparisonMeta   `json:"meta"`
 	Areas []comparisonArea `json:"areas"`
 }
 
@@ -65,12 +70,14 @@ type comparisonPlace struct {
 
 type comparisonGroup struct {
 	ID    string           `json:"id"`
+	Code  string           `json:"code"`
 	Title string           `json:"title"`
 	Rows  []comparisonItem `json:"rows"`
 }
 
 type comparisonItem struct {
 	ID       string            `json:"id"`
+	Code     string            `json:"code"`
 	Tone     string            `json:"tone"`
 	Learning string            `json:"learning"`
 	Places   []comparisonPlace `json:"places"`
@@ -80,6 +87,7 @@ type comparisonItem struct {
 type comparisonAreaResponse struct {
 	Area   string            `json:"area"`
 	Title  string            `json:"title"`
+	Grade  string            `json:"grade"`
 	Groups []comparisonGroup `json:"groups"`
 }
 
@@ -88,7 +96,9 @@ type comparisonClassResponse struct {
 	Section   string            `json:"section"`
 	Tema      string            `json:"tema"`
 	UnitTitle string            `json:"unitTitle,omitempty"`
+	UnitCode  string            `json:"unitCode,omitempty"`
 	ID        string            `json:"id,omitempty"`
+	Code      string            `json:"code,omitempty"`
 	Tone      string            `json:"tone,omitempty"`
 	Learning  string            `json:"learning,omitempty"`
 	Places    []comparisonPlace `json:"places"`
@@ -259,21 +269,154 @@ func comparisonPlaces(row comparisonRow) []comparisonPlace {
 	return places
 }
 
-func comparisonGroups(area comparisonArea) []comparisonGroup {
+var comparisonSlugStop = map[string]struct{}{
+	"a": {}, "al": {}, "con": {}, "de": {}, "del": {}, "el": {}, "en": {}, "entre": {},
+	"la": {}, "las": {}, "lo": {}, "los": {}, "para": {}, "por": {}, "que": {}, "se": {},
+	"sin": {}, "su": {}, "sus": {}, "un": {}, "una": {}, "y": {}, "o": {}, "u": {}, "e": {},
+	"sobre": {}, "desde": {}, "como": {}, "mas": {}, "pero": {}, "hasta": {}, "cuando": {},
+	"donde": {}, "cada": {}, "todo": {}, "toda": {}, "muy": {}, "tambien": {}, "no": {},
+	"ni": {}, "si": {}, "hay": {}, "son": {}, "este": {}, "esta": {}, "eso": {}, "esa": {},
+	"ese": {}, "esto": {},
+}
+
+func comparisonFold(value string) string {
+	value = strings.ToLower(strings.TrimSpace(value))
+	value = strings.NewReplacer(
+		"á", "a", "é", "e", "í", "i", "ó", "o", "ú", "u", "ü", "u", "ñ", "n",
+		"à", "a", "è", "e", "ì", "i", "ò", "o", "ù", "u",
+	).Replace(value)
+	var b strings.Builder
+	b.Grow(len(value))
+	for _, r := range value {
+		if (r >= 'a' && r <= 'z') || (r >= '0' && r <= '9') {
+			b.WriteRune(r)
+			continue
+		}
+		b.WriteByte(' ')
+	}
+	return b.String()
+}
+
+func comparisonLevelSlug(grade string) string {
+	compact := strings.ReplaceAll(comparisonFold(grade), " ", "")
+	if compact == "" {
+		return "3ergrado"
+	}
+	return compact
+}
+
+func comparisonGradeLabel(grade string) string {
+	grade = strings.TrimSpace(grade)
+	if grade == "" {
+		return "3er grado"
+	}
+	return grade
+}
+
+func comparisonSlugWords(value string) []string {
+	var out []string
+	for _, word := range strings.Fields(comparisonFold(value)) {
+		if _, stop := comparisonSlugStop[word]; stop {
+			continue
+		}
+		if len(word) < 3 && !strings.ContainsAny(word, "0123456789") {
+			continue
+		}
+		out = append(out, word)
+	}
+	return out
+}
+
+func comparisonTakeWords(words []string, n int) []string {
+	if len(words) <= n {
+		return words
+	}
+	return words[:n]
+}
+
+func comparisonHasWord(words []string, word string) bool {
+	for _, item := range words {
+		if item == word {
+			return true
+		}
+	}
+	return false
+}
+
+func comparisonTemaWords(title string) []string {
+	source := title
+	if start := strings.LastIndex(title, "("); start >= 0 {
+		if end := strings.LastIndex(title, ")"); end > start+1 {
+			inner := strings.TrimSpace(title[start+1 : end])
+			if inner != "" {
+				source = inner
+			}
+		}
+	}
+	words := comparisonTakeWords(comparisonSlugWords(source), 3)
+	if len(words) == 0 {
+		words = comparisonTakeWords(comparisonSlugWords(title), 3)
+	}
+	if len(words) == 0 {
+		return []string{"tema"}
+	}
+	return words
+}
+
+func comparisonSubWords(learning string, tema []string) []string {
+	var extra []string
+	for _, word := range comparisonSlugWords(learning) {
+		if comparisonHasWord(tema, word) {
+			continue
+		}
+		extra = append(extra, word)
+	}
+	extra = comparisonTakeWords(extra, 2)
+	if len(extra) > 0 {
+		return extra
+	}
+	fallback := comparisonTakeWords(comparisonSlugWords(learning), 2)
+	if len(fallback) == 0 {
+		return []string{"subtema"}
+	}
+	return fallback
+}
+
+func comparisonTakeCode(base string, used map[string]struct{}) string {
+	code := base
+	if _, ok := used[code]; ok {
+		for n := 2; ; n++ {
+			code = base + "_" + strconv.Itoa(n)
+			if _, taken := used[code]; !taken {
+				break
+			}
+		}
+	}
+	used[code] = struct{}{}
+	return code
+}
+
+func comparisonGroups(area comparisonArea, level string) []comparisonGroup {
 	tones := []string{"a", "b", "c", "d"}
 	lessons := comparisonLessons()
 	groups := []comparisonGroup{}
+	used := map[string]struct{}{}
 	flat := 0
 	for _, row := range area.Rows {
 		if len(groups) == 0 || groups[len(groups)-1].Title != row.UnitTitle {
+			tema := comparisonTemaWords(row.UnitTitle)
 			groups = append(groups, comparisonGroup{
 				ID:    area.ID + "-" + strconv.Itoa(len(groups)),
+				Code:  comparisonTakeCode(level+"_"+area.ID+"_"+strings.Join(tema, "_"), used),
 				Title: row.UnitTitle,
 			})
 		}
 		group := &groups[len(groups)-1]
+		tema := comparisonTemaWords(group.Title)
+		sub := strings.Join(comparisonSubWords(row.Learning, tema), "_")
 		item := comparisonItem{
 			ID:       group.ID + "-" + strconv.Itoa(len(group.Rows)),
+			Code:     comparisonTakeCode(group.Code+"_"+sub, used),
 			Tone:     tones[flat%len(tones)],
 			Learning: row.Learning,
 			Places:   comparisonPlaces(row),
@@ -288,17 +431,17 @@ func comparisonGroups(area comparisonArea) []comparisonGroup {
 	return groups
 }
 
-func comparisonItemAt(area comparisonArea, index int) (comparisonItem, string, bool) {
+func comparisonItemAt(area comparisonArea, level string, index int) (comparisonItem, comparisonGroup, bool) {
 	flat := 0
-	for _, group := range comparisonGroups(area) {
+	for _, group := range comparisonGroups(area, level) {
 		for _, item := range group.Rows {
 			if flat == index {
-				return item, group.Title, true
+				return item, group, true
 			}
 			flat++
 		}
 	}
-	return comparisonItem{}, "", false
+	return comparisonItem{}, comparisonGroup{}, false
 }
 
 func comparisonAreaByID(doc comparisonFile, id string) (comparisonArea, bool) {
@@ -450,7 +593,8 @@ func (a *App) getEoschoolComparisonHandler(w http.ResponseWriter, r *http.Reques
 	writeJSON(w, http.StatusOK, comparisonAreaResponse{
 		Area:   area.ID,
 		Title:  area.Title,
-		Groups: comparisonGroups(area),
+		Grade:  comparisonGradeLabel(doc.Meta.Grade),
+		Groups: comparisonGroups(area, comparisonLevelSlug(doc.Meta.Grade)),
 	})
 }
 
@@ -488,9 +632,12 @@ func (a *App) writeComparisonClass(w http.ResponseWriter, r *http.Request, doc c
 	if _, known := comparisonAreas[section]; known {
 		if area, found := comparisonAreaByID(doc, section); found {
 			if index, matched := matchComparisonRow(area.Rows, block.Learning); matched {
-				if item, title, ok := comparisonItemAt(area, index); ok {
-					resp.UnitTitle = title
+				level := comparisonLevelSlug(doc.Meta.Grade)
+				if item, group, ok := comparisonItemAt(area, level, index); ok {
+					resp.UnitTitle = group.Title
+					resp.UnitCode = group.Code
 					resp.ID = item.ID
+					resp.Code = item.Code
 					resp.Tone = item.Tone
 					resp.Learning = item.Learning
 					resp.Places = item.Places

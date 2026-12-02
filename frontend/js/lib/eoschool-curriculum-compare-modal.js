@@ -1,4 +1,4 @@
-import { loadComparisonClass } from "/js/lib/eoschool-grade3-compare.js?v=5";
+import { loadComparisonClass } from "/js/lib/eoschool-grade3-compare.js?v=6";
 
 const COMPARE_AREAS = new Set(["len", "ide", "mat", "cie"]);
 
