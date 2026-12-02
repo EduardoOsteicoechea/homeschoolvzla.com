@@ -10,6 +10,8 @@ const ROLE_ORDER = ["tutor", "coordinator", "student"];
 const GRADES = ["1er grado", "2do grado", "3er grado", "4to grado", "5to grado", "6to grado"];
 const view = { banner: null, list: null, search: null, accounts: [], students: [] };
 
+bindSaveModal();
+
 onAstroPageLoad("eoschool-tutors", async () => {
   const root = document.querySelector("[data-tutors]");
   const banner = root?.querySelector("[data-banner]");
@@ -65,6 +67,48 @@ async function reload() {
   view.accounts = (data.accounts || []).slice().sort((a, b) => ROLE_ORDER.indexOf(a.role) - ROLE_ORDER.indexOf(b.role));
   view.students = data.students || [];
   paint();
+}
+
+function saveModal() {
+  const modal = document.getElementById("save-modal");
+  return modal instanceof HTMLElement ? modal : null;
+}
+
+function showSave(state, message) {
+  const modal = saveModal();
+  if (!modal) return;
+  const title = modal.querySelector("[data-save-title]");
+  const body = modal.querySelector("[data-save-message]");
+  const close = modal.querySelector("[data-save-close]");
+  if (title) title.textContent = state === "pending" ? "Guardando" : state === "ok" ? "Guardado" : "No se guardó";
+  if (body) body.textContent = message;
+  if (close instanceof HTMLElement) close.hidden = state === "pending";
+  modal.hidden = false;
+  modal.inert = false;
+  modal.setAttribute("aria-busy", state === "pending" ? "true" : "false");
+  if (state !== "pending" && close instanceof HTMLElement) close.focus();
+}
+
+function hideSave() {
+  const modal = saveModal();
+  if (!modal) return;
+  const close = modal.querySelector("[data-save-close]");
+  if (close instanceof HTMLElement && close.hidden) return;
+  modal.hidden = true;
+  modal.inert = true;
+}
+
+function bindSaveModal() {
+  const modal = saveModal();
+  if (!modal || modal.dataset.bound === "true") return;
+  modal.dataset.bound = "true";
+  modal.querySelector("[data-save-close]")?.addEventListener("click", hideSave);
+  modal.addEventListener("click", (event) => {
+    if (event.target === modal) hideSave();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") hideSave();
+  });
 }
 
 function paint() {
@@ -131,13 +175,15 @@ function renderAccount(account) {
     ev.preventDefault();
     const save = form.querySelector("button[type='submit']");
     if (save instanceof HTMLButtonElement) save.disabled = true;
+    showSave("pending", "Se está guardando la asignación.");
     const saved = await saveAccount(account, form);
     if (!saved.ok) {
-      apiFail(saved.message, { requestId: saved.requestId });
+      showSave("err", saved.message || "No se guardó la asignación.");
       if (save instanceof HTMLButtonElement) save.disabled = false;
       return;
     }
     if (banner instanceof HTMLElement) banner.textContent = `Asignación guardada para ${account.email}.`;
+    showSave("ok", `Se guardó la asignación de ${account.email}.`);
     await reload();
   });
   card.appendChild(form);
@@ -213,32 +259,33 @@ function renderChild(student) {
     };
     const wantsAccount = !account.userId && (login.username || login.email || login.password || login.phone || login.whatsapp || Object.values(place).some(Boolean));
     if (!login.firstName || !login.lastName) {
-      apiFail("Escribe el nombre y el apellido.", { local: true });
+      showSave("err", "Escribe el nombre y el apellido.");
       if (save instanceof HTMLButtonElement) save.disabled = false;
       return;
     }
     if ((account.userId || wantsAccount) && !/^[a-z0-9][a-z0-9_-]{2,31}$/.test(login.username)) {
-      apiFail("El usuario solo lleva letras minúsculas, números, guion o guion bajo, de 3 a 32 caracteres.", { local: true });
+      showSave("err", "El usuario solo lleva letras minúsculas, números, guion o guion bajo, de 3 a 32 caracteres.");
       if (save instanceof HTMLButtonElement) save.disabled = false;
       return;
     }
     if ((account.userId || wantsAccount) && (!login.email.includes("@") || /\s/.test(login.email))) {
-      apiFail("Revisa el correo e intenta de nuevo.", { local: true });
+      showSave("err", "Revisa el correo e intenta de nuevo.");
       if (save instanceof HTMLButtonElement) save.disabled = false;
       return;
     }
     if (wantsAccount && (login.password.length < 8 || login.password.length > 128)) {
-      apiFail("Escribe la contraseña inicial, de 8 a 128 caracteres.", { local: true });
+      showSave("err", "Escribe la contraseña inicial, de 8 a 128 caracteres.");
       if (save instanceof HTMLButtonElement) save.disabled = false;
       return;
     }
+    showSave("pending", "Se están guardando los datos.");
     const saved = await apiSend(`/eoschool/curriculum/students/${encodeURIComponent(student.studentKey)}/account`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(login),
     });
     if (saved.status < 200 || saved.status >= 300) {
-      apiFail(saved.data?.message || "No se pudieron guardar los datos del niño.", { requestId: saved.requestId });
+      showSave("err", saved.data?.message || "No se pudieron guardar los datos.");
       if (save instanceof HTMLButtonElement) save.disabled = false;
       return;
     }
@@ -249,7 +296,9 @@ function renderChild(student) {
       if (index >= 0) Object.assign(view.accounts[index], row);
       else view.accounts.push(row);
     }
-    if (view.banner instanceof HTMLElement) view.banner.textContent = `Datos guardados para ${student.displayName || student.studentKey}.`;
+    const savedName = student.displayName || student.studentKey;
+    if (view.banner instanceof HTMLElement) view.banner.textContent = `Datos guardados para ${savedName}.`;
+    showSave("ok", `Se guardaron los datos de ${savedName}.`);
     paint();
   });
   const pieces = [head, placeLine(account)];
@@ -296,6 +345,7 @@ function recoveryButton(userId) {
   button.textContent = "Enviar correo de recuperación";
   button.addEventListener("click", async () => {
     button.disabled = true;
+    showSave("pending", "Se está enviando el correo de recuperación.");
     const res = await apiSend("/auth/password-reset", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -303,10 +353,11 @@ function recoveryButton(userId) {
     });
     button.disabled = false;
     if (res.status < 200 || res.status >= 300) {
-      apiFail(res.data?.message || "No se pudo enviar el correo.", { requestId: res.requestId });
+      showSave("err", res.data?.message || "No se pudo enviar el correo.");
       return;
     }
     if (view.banner instanceof HTMLElement) view.banner.textContent = "Se envió el correo de recuperación.";
+    showSave("ok", "Se envió el correo de recuperación.");
   });
   return button;
 }
@@ -364,6 +415,7 @@ function renderEdit(account) {
     ev.preventDefault();
     const save = form.querySelector("button[type='submit']");
     if (save instanceof HTMLButtonElement) save.disabled = true;
+    showSave("pending", "Se están guardando los datos.");
     const body = new FormData(form);
     const res = await apiSend(`/eoschool/curriculum/accounts/${encodeURIComponent(account.userId)}`, {
       method: "PATCH",
@@ -376,12 +428,13 @@ function renderEdit(account) {
       }),
     });
     if (res.status < 200 || res.status >= 300) {
-      apiFail(res.data?.message || "No se pudieron guardar los datos.", { requestId: res.requestId });
+      showSave("err", res.data?.message || "No se pudieron guardar los datos.");
       if (save instanceof HTMLButtonElement) save.disabled = false;
       return;
     }
     Object.assign(account, res.data);
     if (view.banner instanceof HTMLElement) view.banner.textContent = `Datos guardados para ${account.email}.`;
+    showSave("ok", `Se guardaron los datos de ${account.email}.`);
     paint();
   });
   return form;
