@@ -317,6 +317,7 @@ let saveQueued = false;
 let saveJob = null;
 let savingLocal = false;
 let rail;
+let sheetRail;
 let inkRail;
 let modal;
 let modalBody;
@@ -370,6 +371,10 @@ function build() {
   classTreat = el("p", { class: "eoschool-curriculum-treat__kept", hidden: "" });
   stage.prepend(classTreat);
   rail = document.querySelector("[data-site-rail-tools]");
+  if (!sheetRail) {
+    sheetRail = el("aside", { class: "homework-sheet-rail", "aria-label": "Hojas" });
+    document.body.append(sheetRail);
+  }
   if (!inkRail) {
     inkRail = el("aside", { class: "homework-ink-rail", "aria-label": "Dibujo" });
     document.body.append(inkRail);
@@ -1903,8 +1908,17 @@ async function saveLocalNow() {
   }
 }
 
+function paintSheetRail() {
+  if (!sheetRail) return;
+  const sheets = state.payload?.sheets || [];
+  sheetRail.replaceChildren(...sheets.map((item) =>
+    railButton(`Hoja ${item.index}`, () => showSheet(item.index), { mark: `H${item.index}`, pressed: state.sheetIndex === item.index }),
+  ));
+}
+
 function paintRail() {
   paintInkRail();
+  paintSheetRail();
   if (!rail) return;
   const off = locked();
   const unsaved = Boolean(planDay && section && sectionDirty(planDay, section));
@@ -1913,9 +1927,6 @@ function paintRail() {
     railButton("Clases", () => openLastPlace(), { icon: "calendar_view_week", pressed: modal ? !modal.hidden : false }),
     railButton("Comparar", () => { void openCompare(); }, { icon: "compare", pressed: compareModal ? !compareModal.hidden : false }),
     railButton("Intentos", () => { void openAttempts(); }, { icon: "history" }),
-    ...(state.payload?.sheets || []).map((item) =>
-      railButton(`Hoja ${item.index}`, () => showSheet(item.index), { mark: `H${item.index}`, pressed: state.sheetIndex === item.index }),
-    ),
     railButton(document.fullscreenElement ? "Salir de pantalla completa" : "Pantalla completa", toggleFullscreen, {
       icon: document.fullscreenElement ? "fullscreen_exit" : "fullscreen",
       pressed: Boolean(document.fullscreenElement),

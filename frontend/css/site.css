@@ -146,58 +146,6 @@ button, input, select, textarea {
   cursor: default;
 }
 
-.site-rail [data-rail-hide] {
-  margin-top: auto;
-}
-
-.rail-exit {
-  position: fixed;
-  z-index: var(--z-modal);
-  top: var(--space-padding);
-  left: var(--space-padding);
-  display: flex;
-  align-items: center;
-  gap: var(--space-padding);
-}
-
-.rail-exit button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 2rem;
-  height: 2rem;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: var(--color-surface);
-  color: var(--color-text);
-  cursor: pointer;
-}
-
-.rail-exit .material-symbols-outlined {
-  font-size: var(--icon-size);
-  line-height: 1;
-}
-
-.rail-exit [data-rail-restore] {
-  background: var(--color-err);
-  color: var(--color-bg);
-}
-
-html[data-rail="off"] .site-rail,
-html[data-rail="off"] .homework-ink-rail {
-  display: none;
-}
-
-html[data-rail="off"] main,
-html[data-rail="off"] .homework-task,
-html[data-rail="off"] .homework-task__modal,
-html[data-rail="off"] body[data-page="actividades-editor"] main,
-html[data-rail="off"] body[data-page="clases"] main {
-  margin-left: 0;
-  left: 0;
-}
-
 .site-menu {
   position: fixed;
   z-index: var(--z-modal);
@@ -4936,17 +4884,17 @@ body[data-page="actividades"] [data-step] > button {
 /* homework task */
 body[data-page="actividades-editor"] main,
 body[data-page="clases"] main {
-  margin-left: calc((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 2);
+  margin-left: calc((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 3);
   margin-right: 0;
   padding: 0;
 }
 
+.homework-sheet-rail,
 .homework-ink-rail {
   position: fixed;
   z-index: 20;
   top: 0;
   bottom: 0;
-  left: calc(var(--button-size) + (var(--rail-gap) * 3) + var(--border-width));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -4960,6 +4908,15 @@ body[data-page="clases"] main {
   background: var(--color-bg);
 }
 
+.homework-sheet-rail {
+  left: calc(var(--button-size) + (var(--rail-gap) * 3) + var(--border-width));
+}
+
+.homework-ink-rail {
+  left: calc((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 2);
+}
+
+.homework-sheet-rail button,
 .homework-ink-rail button {
   flex: 0 0 auto;
   display: flex;
@@ -4975,16 +4932,19 @@ body[data-page="clases"] main {
   cursor: pointer;
 }
 
+.homework-sheet-rail .material-symbols-outlined,
 .homework-ink-rail .material-symbols-outlined {
   font-size: var(--icon-size);
   line-height: 1;
 }
 
+.homework-sheet-rail button[aria-pressed="true"],
 .homework-ink-rail button[aria-pressed="true"] {
   background: var(--color-text);
   color: var(--color-bg);
 }
 
+.homework-sheet-rail button:disabled,
 .homework-ink-rail button:disabled {
   opacity: 0.4;
   cursor: default;
@@ -5007,7 +4967,7 @@ body[data-page="clases"] main {
   top: 0;
   right: 0;
   bottom: 0;
-  left: calc((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 2);
+  left: calc((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 3);
   display: flex;
   flex-direction: row;
   background: var(--color-bg);
@@ -5160,17 +5120,13 @@ html[data-theme="dark"] .homework-task__bg:not([data-photo]) {
   top: 2rem;
   right: 2rem;
   bottom: 2rem;
-  left: calc((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 2 + 2rem);
+  left: calc((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 3 + 2rem);
   display: flex;
   flex-direction: column;
   background: var(--color-surface);
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--border-radius);
   user-select: none;
-}
-
-html[data-rail="off"] .homework-task__zoom {
-  left: 2rem;
 }
 
 .homework-task__zoom-close {
@@ -5468,7 +5424,7 @@ html[data-theme="dark"] .homework-task__zoom-bg:not([data-photo]) {
   top: 0;
   right: 0;
   bottom: 0;
-  left: calc((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 2);
+  left: calc((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 3);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -5768,7 +5724,8 @@ html[data-theme="dark"] .homework-task__zoom-bg:not([data-photo]) {
 @media print {
   .site-rail,
   .site-menu,
-  .rail-exit,
+  .homework-sheet-rail,
+  .homework-ink-rail,
   .homework-task__rail,
   .homework-task__modal {
     display: none;
