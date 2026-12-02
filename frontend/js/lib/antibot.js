@@ -1,13 +1,12 @@
 const WAIT_MIN_MS = 5000;
 const WAIT_MAX_MS = 20000;
-const ARM_MS = 5000;
 
 const handles = new WeakMap();
 
 const COPY = {
   waiting: "Espere mientras se habilita la verificación…",
   ready: "Marque la casilla para habilitar el botón.",
-  armed: "Pulse el botón en los próximos 5 segundos.",
+  armed: "Ya puedes entrar.",
   check: "No soy un robot",
 };
 
@@ -68,7 +67,6 @@ export function attachAntibot(actionButton) {
   let phase = "waiting";
   let waitTotal = randomWaitMs();
   let waitStarted = 0;
-  let armStarted = 0;
   let raf = 0;
   let destroyed = false;
 
@@ -122,16 +120,6 @@ export function attachAntibot(actionButton) {
         return;
       }
       raf = requestAnimationFrame(tick);
-      return;
-    }
-    if (phase === "armed") {
-      const elapsed = now - armStarted;
-      setProgress(1 - elapsed / ARM_MS);
-      if (elapsed >= ARM_MS) {
-        setPhase("ready");
-        return;
-      }
-      raf = requestAnimationFrame(tick);
     }
   };
 
@@ -145,9 +133,7 @@ export function attachAntibot(actionButton) {
 
   const startArm = () => {
     stopRaf();
-    armStarted = performance.now();
     setPhase("armed");
-    raf = requestAnimationFrame(tick);
   };
 
   checkbox.addEventListener("change", () => {

@@ -235,8 +235,18 @@ func (a *App) login(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, r, http.StatusBadRequest, "invalid_request", "Revisa el formulario e intenta de nuevo.")
 		return
 	}
+	loginID := strings.ToLower(strings.TrimSpace(body.Email))
+	filter := bson.M{"email": loginID}
+	if !strings.Contains(loginID, "@") {
+		name := validUsername(loginID)
+		if name == "" {
+			writeErr(w, r, http.StatusUnauthorized, "invalid_credentials", "Revisa el formulario e intenta de nuevo.")
+			return
+		}
+		filter = bson.M{"username": name}
+	}
 	var user userDoc
-	err := a.users().FindOne(r.Context(), bson.M{"email": strings.ToLower(strings.TrimSpace(body.Email))}).Decode(&user)
+	err := a.users().FindOne(r.Context(), filter).Decode(&user)
 	if err != nil || !checkPassword(body.Password, user.PasswordHash) {
 		writeErr(w, r, http.StatusUnauthorized, "invalid_credentials", "Revisa el formulario e intenta de nuevo.")
 		return

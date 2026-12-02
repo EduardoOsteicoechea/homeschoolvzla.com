@@ -246,20 +246,27 @@ function bindLogin() {
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (!(button instanceof HTMLButtonElement) || button.disabled) return;
-    consumeAntibot(button);
     form.querySelector("[data-login-note]")?.remove();
     const fd = new FormData(form);
-    const res = await apiSend("/auth/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: fd.get("email"), password: fd.get("password") }),
-    });
+    loginNote(form, "Entrando…");
+    let res;
+    try {
+      res = await apiSend("/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: fd.get("email"), password: fd.get("password") }),
+      });
+    } catch {
+      loginNote(form, "No se pudo entrar. Intenta de nuevo.");
+      return;
+    }
     if (res.status === 200) {
+      consumeAntibot(button);
       const next = res.data?.lastClass;
       location.assign(typeof next === "string" && next.startsWith("/app/clases/") ? next : "/app/clases");
       return;
     }
-    loginNote(form, "Revisa el correo y la contraseña.");
+    loginNote(form, "Revisa el usuario y la contraseña.");
     form.querySelector("input[name='password']")?.focus();
   });
   const forgot = document.querySelector("[data-forgot-password]");
