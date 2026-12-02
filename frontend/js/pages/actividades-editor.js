@@ -2065,6 +2065,8 @@ const retryAttempts = new Map();
 const RETRY_MS = [1000, 3000, 8000, 20000, 45000, 60000];
 let retryTimer = 0;
 let nextRetryAt = 0;
+let retryStartedAt = 0;
+let retryWindowMs = 0;
 let flushRun = null;
 let flushAgain = false;
 let hardWarned = false;
@@ -2073,6 +2075,7 @@ let saveProgressModal;
 let saveProgressBody;
 let saveProgressTick = 0;
 let lastSaveNote = "Sin envíos todavía.";
+let sendBatch = { total: 0, done: 0, current: "", active: false };
 
 function payloadSnapshot(day, sectionId, payload) {
   if (!payload || !Array.isArray(payload.sheets) || !payload.sheets.length) return null;
@@ -2355,6 +2358,43 @@ function formatRetryWait(ms) {
   return s ? `${m} min ${s} s` : `${m} min`;
 }
 
+function formatBytes(n) {
+  const size = Math.max(0, Number(n) || 0);
+  if (size < 1024) return `${size} B`;
+  if (size < 1024 * 1024) return `${(size / 1024).toFixed(1)} KB`;
+  return `${(size / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function parseOutboxKey(key) {
+  const parts = String(key || "").split("|");
+  if (parts.length < 4) return null;
+  const sheet = Number(parts[parts.length - 1]);
+  const sectionId = parts[parts.length - 2] || "";
+  const day = Number(parts[parts.length - 3]);
+  if (!(day > 0) || !sectionId || !(sheet > 0)) return null;
+  return { day, sectionId, sheet };
+}
+
+function pendingPartRows() {
+  const rows = [];
+  for (const key of dirtySet) {
+    const parsed = parseOutboxKey(key);
+    if (!parsed) continue;
+    const body = keepaliveBodies.get(key) || "";
+    rows.push({
+      key,
+      day: parsed.day,
+      sectionId: parsed.sectionId,
+      sheet: parsed.sheet,
+      bytes: body.length,
+      tries: retryAttempts.get(key) || 0,
+      current: sendBatch.active && sendBatch.current === key,
+    });
+  }
+  rows.sort((a, b) => a.day - b.day || a.sectionId.localeCompare(b.sectionId) || a.sheet - b.sheet);
+  return rows;
+}
+
 function closeSaveProgress() {
   if (!saveProgressModal) return;
   saveProgressModal.hidden = true;
@@ -2365,27 +2405,91 @@ function closeSaveProgress() {
   paintRail();
 }
 
+function setBarFill(fill, ratio) {
+  if (!(fill instanceof HTMLElement)) return;
+  const clamped = Math.max(0, Math.min(1, ratio));
+  fill.style.transform = `scaleX(${clamped})`;
+  fill.parentElement?.setAttribute("aria-valuenow", String(Math.round(clamped * 100)));
+}
+
 function paintSaveProgress() {
   if (!saveProgressBody || saveProgressModal?.hidden) return;
   const pending = dirtySet.size;
+  const parts = pendingPartRows();
   const retries = [...retryAttempts.values()];
   const maxTry = retries.length ? Math.max(...retries) : 0;
-  const lines = [
-    lastSaveNote,
-    pending
-      ? `Pendientes de enviar al servidor: ${pending}.`
-      : "No hay hojas pendientes de enviar.",
-  ];
-  if (flushRun) lines.push("Hay un envío en curso.");
-  if (nextRetryAt > Date.now()) {
-    lines.push(`Próximo reintento en ${formatRetryWait(nextRetryAt - Date.now())}.`);
-  } else if (pending) {
-    lines.push("El próximo reintento sale en cuanto falle un envío, o al volver la red.");
-  } else {
-    lines.push("No hay reintento programado.");
+  const sending = Boolean(flushRun) || sendBatch.active;
+  const note = saveProgressBody.querySelector("[data-save-note]");
+  const sendLabel = saveProgressBody.querySelector("[data-save-send-label]");
+  const sendFill = saveProgressBody.querySelector("[data-save-send-fill]");
+  const retryLabel = saveProgressBody.querySelector("[data-save-retry-label]");
+  const retryFill = saveProgressBody.querySelector("[data-save-retry-fill]");
+  const loader = saveProgressBody.querySelector("[data-save-loader]");
+  const list = saveProgressBody.querySelector("[data-save-parts]");
+  if (note) note.textContent = lastSaveNote;
+  if (loader) loader.hidden = !sending;
+  if (sendLabel) {
+    if (sending && sendBatch.total > 0) {
+      sendLabel.textContent = `Envío ${Math.min(sendBatch.done + 1, sendBatch.total)} de ${sendBatch.total}.`;
+    } else if (pending) {
+      sendLabel.textContent = `Pendientes de enviar: ${pending}.`;
+    } else {
+      sendLabel.textContent = "No hay hojas pendientes de enviar.";
+    }
   }
-  if (maxTry) lines.push(`Reintentos en esta cola: ${maxTry}.`);
-  saveProgressBody.replaceChildren(...lines.map((text) => el("p", {}, text)));
+  if (sendFill) {
+    const ratio = sendBatch.total > 0
+      ? (sending ? sendBatch.done / sendBatch.total : 1)
+      : (pending ? 0 : 1);
+    setBarFill(sendFill, ratio);
+  }
+  const waitLeft = nextRetryAt - Date.now();
+  if (retryLabel) {
+    if (waitLeft > 0) {
+      retryLabel.textContent = `Próximo envío en ${formatRetryWait(waitLeft)}.`;
+    } else if (sending) {
+      retryLabel.textContent = "Enviando ahora.";
+    } else if (pending) {
+      retryLabel.textContent = "El próximo envío sale al fallar uno, o al volver la red.";
+    } else {
+      retryLabel.textContent = "No hay reintento programado.";
+    }
+  }
+  if (retryFill) {
+    if (waitLeft > 0 && retryWindowMs > 0) {
+      const elapsed = Date.now() - retryStartedAt;
+      setBarFill(retryFill, elapsed / retryWindowMs);
+    } else {
+      setBarFill(retryFill, sending || !pending ? 1 : 0);
+    }
+  }
+  if (list) {
+    list.replaceChildren();
+    if (!parts.length) {
+      list.append(el("p", { class: "homework-save-progress__empty" }, "Sin partes en cola."));
+    } else {
+      for (const part of parts) {
+        const row = el("div", {
+          class: part.current ? "homework-save-progress__part is-current" : "homework-save-progress__part",
+        });
+        const mark = el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, part.current ? "cloud_upload" : "description");
+        const copy = el("div", { class: "homework-save-progress__part-copy" });
+        copy.append(
+          el("p", {}, `D${part.day} · ${subjectLabel(part.sectionId)} · hoja ${part.sheet}`),
+          el("p", { class: "homework-save-progress__meta" }, [
+            formatBytes(part.bytes),
+            part.tries ? `reintento ${part.tries}` : "sin reintento",
+            part.current ? "enviando" : "en cola",
+          ].join(" · ")),
+        );
+        row.append(mark, copy);
+        list.append(row);
+      }
+    }
+  }
+  if (maxTry && note && !lastSaveNote.includes("reintent")) {
+    /* the note already carries the last server result */
+  }
 }
 
 function openSaveProgress() {
@@ -2394,14 +2498,15 @@ function openSaveProgress() {
   paintSaveProgress();
   paintRail();
   if (saveProgressTick) window.clearInterval(saveProgressTick);
-  saveProgressTick = window.setInterval(paintSaveProgress, 1000);
+  saveProgressTick = window.setInterval(paintSaveProgress, 250);
+  void flushOutbox();
 }
 
 function buildSaveProgressModal() {
   if (saveProgressModal) return;
   saveProgressModal = el("div", { class: "homework-task__modal", hidden: "" });
   const dialog = el("div", {
-    class: "homework-task__dialog",
+    class: "homework-task__dialog homework-task__dialog--save-progress",
     role: "dialog",
     "aria-modal": "true",
     "aria-labelledby": "homework-save-progress-title",
@@ -2415,7 +2520,52 @@ function buildSaveProgressModal() {
   close.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "close"));
   close.addEventListener("click", closeSaveProgress);
   head.append(title, close);
-  saveProgressBody = el("div", { class: "homework-task__transcript" });
+  saveProgressBody = el("div", { class: "homework-save-progress" });
+  const note = el("p", { "data-save-note": "" }, lastSaveNote);
+  const loader = el("div", {
+    class: "homework-save-progress__loading",
+    "data-save-loader": "",
+    role: "status",
+    hidden: "",
+  });
+  loader.append(
+    el("span", { class: "homework-task__spinner", "aria-hidden": "true" }),
+    el("span", {}, "Enviando"),
+  );
+  const sendBlock = el("div", { class: "homework-save-progress__block" });
+  const sendBar = el("div", {
+    class: "homework-save-progress__bar",
+    role: "progressbar",
+    "aria-valuemin": "0",
+    "aria-valuemax": "100",
+    "aria-valuenow": "0",
+    "aria-label": "Avance del envío",
+  });
+  sendBar.append(el("div", { class: "homework-save-progress__fill", "data-save-send-fill": "" }));
+  sendBlock.append(el("p", { "data-save-send-label": "" }, "No hay hojas pendientes de enviar."), sendBar);
+  const retryBlock = el("div", { class: "homework-save-progress__block" });
+  const retryBar = el("div", {
+    class: "homework-save-progress__bar",
+    role: "progressbar",
+    "aria-valuemin": "0",
+    "aria-valuemax": "100",
+    "aria-valuenow": "0",
+    "aria-label": "Cuenta para el próximo envío",
+  });
+  retryBar.append(el("div", {
+    class: "homework-save-progress__fill homework-save-progress__fill--retry",
+    "data-save-retry-fill": "",
+  }));
+  retryBlock.append(el("p", { "data-save-retry-label": "" }, "No hay reintento programado."), retryBar);
+  const parts = el("div", { class: "homework-save-progress__parts", "data-save-parts": "" });
+  saveProgressBody.append(
+    note,
+    loader,
+    sendBlock,
+    retryBlock,
+    el("p", { class: "homework-save-progress__parts-title" }, "Partes de la respuesta"),
+    parts,
+  );
   dialog.append(head, saveProgressBody);
   saveProgressModal.append(dialog);
   saveProgressModal.addEventListener("click", (event) => {
@@ -2429,13 +2579,19 @@ function armRetry(key) {
   retryAttempts.set(key, count);
   const wait = RETRY_MS[Math.min(count - 1, RETRY_MS.length - 1)];
   const due = Date.now() + wait;
-  if (!nextRetryAt || due < nextRetryAt) nextRetryAt = due;
+  if (!nextRetryAt || due < nextRetryAt) {
+    nextRetryAt = due;
+    retryStartedAt = Date.now();
+    retryWindowMs = wait;
+  }
   lastSaveNote = "El servidor no respondió. Se reintenta el envío.";
   paintSaveProgress();
   if (retryTimer) return;
   retryTimer = window.setTimeout(() => {
     retryTimer = 0;
     nextRetryAt = 0;
+    retryStartedAt = 0;
+    retryWindowMs = 0;
     paintSaveProgress();
     void flushOutbox();
   }, wait);
@@ -2539,18 +2695,26 @@ function flushOutbox() {
   }
   flushRun = (async () => {
     try {
-      const rows = await pendingOutbox();
+      const rows = (await pendingOutbox()).filter((row) => row.key && row.body);
+      sendBatch = { total: rows.length, done: 0, current: "", active: rows.length > 0 };
+      paintSaveProgress();
       for (const row of rows) {
-        if (!row.key || !row.body) continue;
         dirtySet.add(row.key);
         keepaliveBodies.set(row.key, row.body);
+        sendBatch.current = row.key;
+        paintSaveProgress();
         await sendOutboxRow(row);
+        sendBatch.done += 1;
+        sendBatch.current = "";
+        paintSaveProgress();
       }
     } catch {
       armRetry("outbox");
     } finally {
       flushRun = null;
+      sendBatch = { total: 0, done: 0, current: "", active: false };
       paintTime();
+      paintSaveProgress();
       if (flushAgain) {
         flushAgain = false;
         void flushOutbox();

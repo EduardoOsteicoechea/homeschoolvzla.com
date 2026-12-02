@@ -5110,6 +5110,112 @@ body[data-page="clases"] main {
   }
 }
 
+.homework-save-progress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rail-gap);
+  padding: var(--space-padding);
+  min-width: 0;
+}
+
+.homework-save-progress > p,
+.homework-save-progress__block > p,
+.homework-save-progress__parts-title,
+.homework-save-progress__empty,
+.homework-save-progress__meta,
+.homework-save-progress__part-copy > p {
+  margin: 0;
+}
+
+.homework-save-progress__parts-title {
+  font-size: var(--font-size-sm);
+  font-weight: 650;
+}
+
+.homework-save-progress__block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rail-gap);
+  min-width: 0;
+}
+
+.homework-save-progress__bar {
+  display: flex;
+  height: 0.5rem;
+  background: var(--color-border);
+  border-radius: var(--border-radius);
+  overflow: hidden;
+}
+
+.homework-save-progress__fill {
+  flex: 1;
+  min-width: 0;
+  height: 0.5rem;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background: var(--color-accent);
+  border-radius: var(--border-radius);
+}
+
+.homework-save-progress__fill--retry {
+  background: var(--color-ok);
+}
+
+.homework-save-progress__loading {
+  display: flex;
+  align-items: center;
+  gap: var(--rail-gap);
+  font-size: var(--font-size-sm);
+  color: var(--color-muted);
+}
+
+.homework-save-progress__loading[hidden] {
+  display: none;
+}
+
+.homework-save-progress__parts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rail-gap);
+  min-width: 0;
+}
+
+.homework-save-progress__part {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--rail-gap);
+  padding: var(--rail-gap);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--border-radius);
+  background: var(--color-surface);
+}
+
+.homework-save-progress__part.is-current {
+  border-color: var(--color-accent);
+}
+
+.homework-save-progress__part .material-symbols-outlined {
+  font-size: var(--icon-size);
+  color: var(--color-muted);
+}
+
+.homework-save-progress__part.is-current .material-symbols-outlined {
+  color: var(--color-accent);
+}
+
+.homework-save-progress__part-copy {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--rail-gap) * 0.5);
+  min-width: 0;
+}
+
+.homework-save-progress__meta,
+.homework-save-progress__empty {
+  font-size: var(--font-size-xs);
+  color: var(--color-muted);
+}
+
 .homework-task__time {
   position: absolute;
   top: 0;
