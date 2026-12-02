@@ -1,11 +1,12 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"strings"
-
-	"errors"
+	"time"
 
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
@@ -414,10 +415,13 @@ func (a *App) putEoschoolChildAccountHandler(w http.ResponseWriter, r *http.Requ
 		writeErr(w, r, http.StatusBadRequest, "invalid_request", "Revisa el correo e intenta de nuevo.")
 		return
 	}
-	updated, err := a.eoschoolCurriculum.UpdateStudent(r.Context(), admin.ID, key, func(doc *EoschoolCurriculumProgressDoc) error {
-		return applyEoschoolStudentProfile(doc, body.FirstName, body.LastName, body.Grade)
-	})
+	ctx, cancel := context.WithTimeout(r.Context(), 12*time.Second)
+	defer cancel()
+	updated, err := a.eoschoolCurriculum.SaveStudentProfile(ctx, admin.ID, key, body.FirstName, body.LastName, body.Grade)
 	if err != nil {
+		if writeIfTimedOut(w, r, err) {
+			return
+		}
 		if errors.Is(err, errEoschoolCurriculumStudentNotFound) {
 			a.writeSafeError(w, r, http.StatusNotFound, "not_found")
 			return
@@ -427,9 +431,12 @@ func (a *App) putEoschoolChildAccountHandler(w http.ResponseWriter, r *http.Requ
 	}
 	password := body.Password
 	var existing userDoc
-	err = a.users().FindOne(r.Context(), bson.M{"role": roleStudent, "studentKey": key}).Decode(&existing)
+	err = a.users().FindOne(ctx, bson.M{"role": roleStudent, "studentKey": key}).Decode(&existing)
 	creating := err == mongo.ErrNoDocuments
 	if err != nil && !creating {
+		if writeIfTimedOut(w, r, err) {
+			return
+		}
 		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
 		return
 	}
@@ -448,21 +455,27 @@ func (a *App) putEoschoolChildAccountHandler(w http.ResponseWriter, r *http.Requ
 	}
 	selfID := existing.ID
 	var other userDoc
-	err = a.users().FindOne(r.Context(), bson.M{"username": username, "_id": bson.M{"$ne": selfID}}).Decode(&other)
+	err = a.users().FindOne(ctx, bson.M{"username": username, "_id": bson.M{"$ne": selfID}}).Decode(&other)
 	if err == nil {
 		writeErr(w, r, http.StatusConflict, "conflict", "Ese usuario ya está en uso.")
 		return
 	}
 	if err != mongo.ErrNoDocuments {
+		if writeIfTimedOut(w, r, err) {
+			return
+		}
 		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
 		return
 	}
-	err = a.users().FindOne(r.Context(), bson.M{"email": email, "_id": bson.M{"$ne": selfID}}).Decode(&other)
+	err = a.users().FindOne(ctx, bson.M{"email": email, "_id": bson.M{"$ne": selfID}}).Decode(&other)
 	if err == nil {
 		writeErr(w, r, http.StatusConflict, "conflict", "Ese correo ya está en uso.")
 		return
 	}
 	if err != mongo.ErrNoDocuments {
+		if writeIfTimedOut(w, r, err) {
+			return
+		}
 		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
 		return
 	}
@@ -494,9 +507,12 @@ func (a *App) putEoschoolChildAccountHandler(w http.ResponseWriter, r *http.Requ
 			Parish:       place.Parish,
 			StudentKey:   key,
 		}
-		_, err = a.users().InsertOne(r.Context(), doc)
+		_, err = a.users().InsertOne(ctx, doc)
 	} else {
-		_, err = a.users().UpdateOne(r.Context(), bson.M{"_id": userID}, bson.M{"$set": set})
+		_, err = a.users().UpdateOne(ctx, bson.M{"_id": userID}, bson.M{"$set": set})
+	}
+	if writeIfTimedOut(w, r, err) {
+		return
 	}
 	if mongo.IsDuplicateKeyError(err) {
 		writeErr(w, r, http.StatusConflict, "conflict", "Ese correo o usuario ya está en uso.")
@@ -526,6 +542,14 @@ func (a *App) putEoschoolChildAccountHandler(w http.ResponseWriter, r *http.Requ
 		"municipality": place.Municipality,
 		"parish":       place.Parish,
 	})
+}
+
+func writeIfTimedOut(w http.ResponseWriter, r *http.Request, err error) bool {
+	if !errors.Is(err, context.DeadlineExceeded) {
+		return false
+	}
+	writeErr(w, r, http.StatusGatewayTimeout, "internal_error", "El guardado tardó demasiado. Intenta de nuevo.")
+	return true
 }
 
 func (a *App) listCoordinatorTutorsHandler(w http.ResponseWriter, r *http.Request) {

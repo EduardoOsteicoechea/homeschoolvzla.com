@@ -517,6 +517,15 @@ body[data-page="entrar"] .form-stack button:disabled {
   flex: 1;
   min-width: 0;
 }
+.save-loader {
+  width: var(--icon-size);
+  height: var(--icon-size);
+  font-size: var(--icon-size);
+  animation: save-loader-spin 0.8s linear infinite;
+}
+@keyframes save-loader-spin {
+  to { transform: rotate(1turn); }
+}
 .password-field .icon-btn {
   flex-shrink: 0;
   width: var(--button-size);

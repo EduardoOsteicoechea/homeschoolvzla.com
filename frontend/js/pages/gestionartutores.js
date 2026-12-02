@@ -80,13 +80,26 @@ function showSave(state, message) {
   const title = modal.querySelector("[data-save-title]");
   const body = modal.querySelector("[data-save-message]");
   const close = modal.querySelector("[data-save-close]");
+  const loader = modal.querySelector("[data-save-loader]");
   if (title) title.textContent = state === "pending" ? "Guardando" : state === "ok" ? "Guardado" : "No se guardó";
   if (body) body.textContent = message;
+  if (loader instanceof HTMLElement) loader.hidden = state !== "pending";
   if (close instanceof HTMLElement) close.hidden = state === "pending";
   modal.hidden = false;
   modal.inert = false;
   modal.setAttribute("aria-busy", state === "pending" ? "true" : "false");
   if (state !== "pending" && close instanceof HTMLElement) close.focus();
+}
+
+const SAVE_OPTS = { timeoutMs: 20000, retries: 0 };
+
+function saveFailure(res, fallback) {
+  if (!res || res.status === 0) {
+    return res?.data?.error === "timeout"
+      ? "El guardado tardó demasiado. Intenta de nuevo."
+      : "No se pudo guardar. Revisa la conexión e intenta de nuevo.";
+  }
+  return res.data?.message || fallback;
 }
 
 function hideSave() {
@@ -279,13 +292,20 @@ function renderChild(student) {
       return;
     }
     showSave("pending", "Se están guardando los datos.");
-    const saved = await apiSend(`/eoschool/curriculum/students/${encodeURIComponent(student.studentKey)}/account`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(login),
-    });
+    let saved;
+    try {
+      saved = await apiSend(`/eoschool/curriculum/students/${encodeURIComponent(student.studentKey)}/account`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(login),
+      }, SAVE_OPTS);
+    } catch {
+      showSave("err", "No se pudieron guardar los datos.");
+      if (save instanceof HTMLButtonElement) save.disabled = false;
+      return;
+    }
     if (saved.status < 200 || saved.status >= 300) {
-      showSave("err", saved.data?.message || "No se pudieron guardar los datos.");
+      showSave("err", saveFailure(saved, "No se pudieron guardar los datos."));
       if (save instanceof HTMLButtonElement) save.disabled = false;
       return;
     }
@@ -350,10 +370,10 @@ function recoveryButton(userId) {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ userId }),
-    });
+    }, SAVE_OPTS);
     button.disabled = false;
     if (res.status < 200 || res.status >= 300) {
-      showSave("err", res.data?.message || "No se pudo enviar el correo.");
+      showSave("err", saveFailure(res, "No se pudo enviar el correo."));
       return;
     }
     if (view.banner instanceof HTMLElement) view.banner.textContent = "Se envió el correo de recuperación.";
@@ -426,9 +446,9 @@ function renderEdit(account) {
         whatsapp: String(body.get("whatsapp") || "").trim(),
         ...readPlace(form),
       }),
-    });
+    }, SAVE_OPTS);
     if (res.status < 200 || res.status >= 300) {
-      showSave("err", res.data?.message || "No se pudieron guardar los datos.");
+      showSave("err", saveFailure(res, "No se pudieron guardar los datos."));
       if (save instanceof HTMLButtonElement) save.disabled = false;
       return;
     }
@@ -542,8 +562,8 @@ async function saveAccount(account, form) {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ studentKeys: keys })
-    });
-    return { ok: res.status >= 200 && res.status < 300, message: res.data?.message || "No se pudo guardar la asignación.", requestId: res.requestId };
+    }, SAVE_OPTS);
+    return { ok: res.status >= 200 && res.status < 300, message: saveFailure(res, "No se pudo guardar la asignación."), requestId: res.requestId };
   }
   if (account.role === "coordinator") {
     const tutorIds = Array.from(form.querySelectorAll('input[name="tutorId"]:checked')).map((el) => el.value);
@@ -551,14 +571,14 @@ async function saveAccount(account, form) {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ tutorIds })
-    });
-    return { ok: res.status >= 200 && res.status < 300, message: res.data?.message || "No se pudo guardar la asignación.", requestId: res.requestId };
+    }, SAVE_OPTS);
+    return { ok: res.status >= 200 && res.status < 300, message: saveFailure(res, "No se pudo guardar la asignación."), requestId: res.requestId };
   }
   const select = form.querySelector("select[name='studentKey']");
   const res = await apiSend(`/eoschool/curriculum/accounts/${encodeURIComponent(account.userId)}/student`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ studentKey: select instanceof HTMLSelectElement ? select.value : "" })
-  });
-  return { ok: res.status >= 200 && res.status < 300, message: res.data?.message || "No se pudo guardar el niño.", requestId: res.requestId };
+  }, SAVE_OPTS);
+  return { ok: res.status >= 200 && res.status < 300, message: saveFailure(res, "No se pudo guardar el niño."), requestId: res.requestId };
 }

@@ -26,8 +26,8 @@ async function parseJSON(response) {
   }
 }
 
-export async function getCsrf() {
-  const response = await fetch("/api/auth/csrf", { credentials: "include", headers: { Accept: "application/json" } });
+export async function getCsrf(signal) {
+  const response = await fetch("/api/auth/csrf", { credentials: "include", headers: { Accept: "application/json" }, signal });
   const data = await parseJSON(response);
   csrfToken = typeof data.csrf === "string" ? data.csrf : "";
   return csrfToken;
@@ -74,7 +74,7 @@ async function apiSendOnce(path, init, opts) {
   }, opts.timeoutMs ?? DEFAULT_TIMEOUT_MS) : 0;
   try {
     if (isUnsafe(method)) {
-      await getCsrf();
+      await getCsrf(controller ? controller.signal : undefined);
       if (csrfToken) headers.set("X-CSRF-Token", csrfToken);
     }
     const response = await fetch(apiUrl(path), {

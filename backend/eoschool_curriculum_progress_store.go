@@ -23,6 +23,8 @@ type EoschoolCurriculumProgressStore interface {
 	ListStudents(ctx context.Context, ownerUserID string) ([]EoschoolCurriculumStudent, error)
 	CreateStudent(ctx context.Context, doc EoschoolCurriculumProgressDoc) (EoschoolCurriculumProgressDoc, error)
 	UpdateStudent(ctx context.Context, ownerUserID, studentKey string, mutate func(*EoschoolCurriculumProgressDoc) error) (EoschoolCurriculumProgressDoc, error)
+	// SaveStudentProfile writes the name and grade without loading the drawings.
+	SaveStudentProfile(ctx context.Context, ownerUserID, studentKey, first, last, grade string) (EoschoolCurriculumProgressDoc, error)
 	// SaveHomeworkReview writes one graded attempt without loading or rewriting
 	// the ink stored on older attempts. A full document replace exceeds the gateway.
 	SaveHomeworkReview(ctx context.Context, ownerUserID, studentKey, sectionKey string, attempt EoschoolHomeworkAttempt, record EoschoolActivityRecord, score int) (int, error)
@@ -153,6 +155,23 @@ func (s *memoryEoschoolCurriculumProgressStore) UpdateStudent(_ context.Context,
 		return EoschoolCurriculumProgressDoc{}, errEoschoolCurriculumStudentNotFound
 	}
 	if err := mutate(&row); err != nil {
+		return EoschoolCurriculumProgressDoc{}, err
+	}
+	row.UpdatedAt = time.Now().UTC()
+	s.rows[key] = row
+	return row, nil
+}
+
+func (s *memoryEoschoolCurriculumProgressStore) SaveStudentProfile(_ context.Context, ownerUserID, studentKey, first, last, grade string) (EoschoolCurriculumProgressDoc, error) {
+	studentKey = normalizeEoschoolCurriculumStudentKey(studentKey)
+	key := eoschoolCurriculumProgressStoreKey(ownerUserID, studentKey)
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	row, ok := s.rows[key]
+	if !ok {
+		return EoschoolCurriculumProgressDoc{}, errEoschoolCurriculumStudentNotFound
+	}
+	if err := applyEoschoolStudentProfile(&row, first, last, grade); err != nil {
 		return EoschoolCurriculumProgressDoc{}, err
 	}
 	row.UpdatedAt = time.Now().UTC()
@@ -707,6 +726,51 @@ func (s *mongoEoschoolCurriculumProgressStore) UpdateStudent(ctx context.Context
 		return row, err
 	}
 	return row, nil
+}
+
+func (s *mongoEoschoolCurriculumProgressStore) SaveStudentProfile(ctx context.Context, ownerUserID, studentKey, first, last, grade string) (EoschoolCurriculumProgressDoc, error) {
+	studentKey = normalizeEoschoolCurriculumStudentKey(studentKey)
+	filter := bson.M{"owner_user_id": ownerUserID, "student_key": studentKey}
+	var row struct {
+		Age              int    `bson:"age"`
+		FirstName        string `bson:"first_name"`
+		LastName         string `bson:"last_name"`
+		Grade            string `bson:"grade"`
+		DisplayName      string `bson:"display_name"`
+		StudentKey       string `bson:"student_key"`
+		PhotoStorageName string `bson:"photo_storage_name"`
+		PhotoObjectKey   string `bson:"photo_object_key"`
+	}
+	err := s.col.FindOne(ctx, filter, options.FindOne().SetProjection(bson.M{
+		"age": 1, "first_name": 1, "last_name": 1, "grade": 1, "display_name": 1, "student_key": 1,
+		"photo_storage_name": 1, "photo_object_key": 1,
+	})).Decode(&row)
+	if err == mongo.ErrNoDocuments {
+		return EoschoolCurriculumProgressDoc{}, errEoschoolCurriculumStudentNotFound
+	}
+	if err != nil {
+		return EoschoolCurriculumProgressDoc{}, err
+	}
+	doc := EoschoolCurriculumProgressDoc{
+		Age: row.Age, FirstName: row.FirstName, LastName: row.LastName, Grade: row.Grade,
+		DisplayName: row.DisplayName, StudentKey: row.StudentKey,
+		PhotoStorageName: row.PhotoStorageName, PhotoObjectKey: row.PhotoObjectKey,
+	}
+	if err = applyEoschoolStudentProfile(&doc, first, last, grade); err != nil {
+		return EoschoolCurriculumProgressDoc{}, err
+	}
+	_, err = s.col.UpdateOne(ctx, filter, bson.M{"$set": bson.M{
+		"first_name":   doc.FirstName,
+		"last_name":    doc.LastName,
+		"display_name": doc.DisplayName,
+		"grade":        doc.Grade,
+		"age":          doc.Age,
+		"updated_at":   time.Now().UTC(),
+	}})
+	if err != nil {
+		return EoschoolCurriculumProgressDoc{}, err
+	}
+	return doc, nil
 }
 
 func (s *mongoEoschoolCurriculumProgressStore) DeleteStudent(ctx context.Context, ownerUserID, studentKey string) (EoschoolCurriculumProgressDoc, error) {
