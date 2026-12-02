@@ -20,7 +20,7 @@
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Gestionar tutores · Eduardo Osteicoechea - AEC AI Technologist</title>
-  <meta name="description" content="Asigna estudiantes MPPE a tutores con acceso Homescool.">
+  <meta name="description" content="Registra tutores, estudiantes y coordinadores, y asigna niños o tutores.">
   <meta name="robots" content="noindex,nofollow">
   <link rel="canonical" href="https://homeschoolvzla.com/app/gestionartutores">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;650&amp;family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0">
@@ -34,8 +34,18 @@
 </header>
 <main>
  <h1 class="page-title-sr">Gestionar tutores</h1> <section class="product-dash page-span-all" data-tutors> <p class="status" data-banner>Cargando…</p> <div data-gate hidden class="product-gate"> <p class="hint">Solo el administrador puede gestionar tutores.</p> <a class="button" href="/app">Volver</a> </div> <form class="product-dash__card eoschool-tutors__register" data-register hidden>
-      <h2 class="product-dash__card-title">Registrar usuario</h2>
-      <p class="product-dash__card-desc">Correo, usuario y contraseña. Después márcalo como tutor de un niño.</p>
+      <h2 class="product-dash__card-title">Registrar cuenta</h2>
+      <p class="product-dash__card-desc">Tutor, estudiante o coordinador. No hay cuenta general.</p>
+      <label>Tipo
+        <select name="role" required>
+          <option value="tutor">Tutor</option>
+          <option value="student">Estudiante</option>
+          <option value="coordinator">Coordinador</option>
+        </select>
+      </label>
+      <label data-student-pick hidden>Niño
+        <select name="studentKey"></select>
+      </label>
       <label>Correo <input name="email" type="email" required autocomplete="off"></label>
       <label>Usuario <input name="username" type="text" required minlength="3" maxlength="32" autocomplete="off" spellcheck="false"></label>
       <label>Contraseña <input name="password" type="password" minlength="8" maxlength="128" required autocomplete="new-password"></label>

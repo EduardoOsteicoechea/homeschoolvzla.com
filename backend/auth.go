@@ -25,14 +25,16 @@ const (
 )
 
 type userDoc struct {
-	ID             string `bson:"_id"`
-	Email          string `bson:"email"`
-	Username       string `bson:"username,omitempty"`
-	PasswordHash   string `bson:"passwordHash"`
-	Role           string `bson:"role"`
-	Phone          string `bson:"phone,omitempty"`
-	WhatsApp       string `bson:"whatsapp,omitempty"`
-	PhotoObjectKey string `bson:"photoObjectKey,omitempty"`
+	ID             string   `bson:"_id"`
+	Email          string   `bson:"email"`
+	Username       string   `bson:"username,omitempty"`
+	PasswordHash   string   `bson:"passwordHash"`
+	Role           string   `bson:"role"`
+	Phone          string   `bson:"phone,omitempty"`
+	WhatsApp       string   `bson:"whatsapp,omitempty"`
+	PhotoObjectKey string   `bson:"photoObjectKey,omitempty"`
+	StudentKey     string   `bson:"studentKey,omitempty"`
+	TutorIDs       []string `bson:"tutorIds,omitempty"`
 }
 
 type sessionDoc struct {
@@ -333,9 +335,11 @@ func (a *App) register(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var body struct {
-		Email    string `json:"email"`
-		Username string `json:"username"`
-		Password string `json:"password"`
+		Email      string `json:"email"`
+		Username   string `json:"username"`
+		Password   string `json:"password"`
+		Role       string `json:"role"`
+		StudentKey string `json:"studentKey"`
 	}
 	if readJSON(r, &body) != nil {
 		writeErr(w, r, http.StatusBadRequest, "invalid_request", "Revisa el formulario e intenta de nuevo.")
@@ -343,16 +347,26 @@ func (a *App) register(w http.ResponseWriter, r *http.Request) {
 	}
 	email := strings.ToLower(strings.TrimSpace(body.Email))
 	username := validUsername(body.Username)
-	if username == "" || len(body.Password) < 8 || len(body.Password) > 128 || !strings.Contains(email, "@") || strings.ContainsAny(email, " \t") {
+	role := strings.TrimSpace(body.Role)
+	if !accountRoleOK(role) || username == "" || len(body.Password) < 8 || len(body.Password) > 128 || !strings.Contains(email, "@") || strings.ContainsAny(email, " \t") {
 		writeErr(w, r, http.StatusBadRequest, "invalid_request", "Revisa el formulario e intenta de nuevo.")
 		return
+	}
+	studentKey := ""
+	if role == roleStudent {
+		studentKey = normalizeEoschoolCurriculumStudentKey(body.StudentKey)
+		if studentKey == "" || !a.adminOwnsStudent(r.Context(), user.ID, studentKey) {
+			writeErr(w, r, http.StatusBadRequest, "invalid_request", "Elige el niño de esa cuenta.")
+			return
+		}
 	}
 	_, err := a.users().InsertOne(r.Context(), userDoc{
 		ID:           randomID(16),
 		Email:        email,
 		Username:     username,
 		PasswordHash: hashPassword(body.Password),
-		Role:         "tutor",
+		Role:         role,
+		StudentKey:   studentKey,
 	})
 	if mongo.IsDuplicateKeyError(err) {
 		writeErr(w, r, http.StatusConflict, "conflict", "Revisa el formulario e intenta de nuevo.")
@@ -362,5 +376,5 @@ func (a *App) register(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, r, http.StatusInternalServerError, "internal_error", "El servicio no está disponible.")
 		return
 	}
-	writeJSON(w, http.StatusCreated, map[string]string{"email": email, "username": username, "role": "tutor"})
+	writeJSON(w, http.StatusCreated, map[string]string{"email": email, "username": username, "role": role, "studentKey": studentKey})
 }

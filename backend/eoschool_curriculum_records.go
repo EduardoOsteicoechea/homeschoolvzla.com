@@ -157,8 +157,11 @@ func (a *App) putEoschoolSemesterWorksHandler(w http.ResponseWriter, r *http.Req
 		return
 	}
 	studentKey := normalizeEoschoolCurriculumStudentKey(body.StudentKey)
-	_, ownerID, ok := a.requireEoschoolCurriculumOwner(w, r, studentKey)
+	user, ownerID, ok := a.requireEoschoolCurriculumOwner(w, r, studentKey)
 	if !ok {
+		return
+	}
+	if a.rejectStudentOrCoordinator(w, r, user) {
 		return
 	}
 	if _, err := a.eoschoolCurriculum.GetOrCreate(r.Context(), ownerID, studentKey); err != nil {
@@ -203,6 +206,9 @@ func (a *App) putEoschoolOutingsHandler(w http.ResponseWriter, r *http.Request) 
 	studentKey := normalizeEoschoolCurriculumStudentKey(body.StudentKey)
 	user, ownerID, ok := a.requireEoschoolCurriculumOwner(w, r, studentKey)
 	if !ok {
+		return
+	}
+	if a.rejectStudentOrCoordinator(w, r, user) {
 		return
 	}
 	if _, err := a.eoschoolCurriculum.GetOrCreate(r.Context(), ownerID, studentKey); err != nil {
@@ -323,6 +329,9 @@ func (a *App) postEoschoolOutingImageHandler(w http.ResponseWriter, r *http.Requ
 	if !ok {
 		return
 	}
+	if a.rejectStudentOrCoordinator(w, r, user) {
+		return
+	}
 	file, header, err := r.FormFile("photo")
 	if err != nil {
 		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
@@ -422,6 +431,9 @@ func (a *App) deleteEoschoolOutingImageHandler(w http.ResponseWriter, r *http.Re
 	}
 	user, ownerID, ok := a.requireEoschoolCurriculumOwner(w, r, studentKey)
 	if !ok {
+		return
+	}
+	if a.rejectStudentOrCoordinator(w, r, user) {
 		return
 	}
 	doc, err := a.eoschoolCurriculum.UpdateStudent(r.Context(), ownerID, studentKey, func(stored *EoschoolCurriculumProgressDoc) error {

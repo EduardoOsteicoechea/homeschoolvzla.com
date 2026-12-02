@@ -6,8 +6,9 @@ import (
 )
 
 // resolveEoschoolCurriculumOwner returns the data-owner id for studentKey as
-// seen by actor: tutor assignments first, otherwise the actor's own namespace
-// (GetOrCreate / materials may create docs under that owner).
+// seen by actor. A tutor uses an assignment, then their own namespace. A
+// student only reaches the child linked to the account. A coordinator reaches
+// the children of the tutors assigned to that account.
 func (a *App) resolveEoschoolCurriculumOwner(ctx context.Context, actor *User, studentKey string) (string, bool, error) {
 	if actor == nil {
 		return "", false, nil
@@ -16,24 +17,78 @@ func (a *App) resolveEoschoolCurriculumOwner(ctx context.Context, actor *User, s
 	if studentKey == "" {
 		return "", false, nil
 	}
-	asg, ok, err := a.curriculumTutors.GetByTutorStudent(ctx, actor.ID, studentKey)
-	if err != nil {
-		return "", false, err
+	switch actor.Role {
+	case roleStudent:
+		if actor.StudentKey != studentKey {
+			return "", false, nil
+		}
+		return a.eoschoolCurriculum.OwnerByStudentKey(ctx, studentKey)
+	case roleCoordinator:
+		for _, tutorID := range actor.TutorIDs {
+			asg, ok, err := a.curriculumTutors.GetByTutorStudent(ctx, tutorID, studentKey)
+			if err != nil {
+				return "", false, err
+			}
+			if ok {
+				return asg.OwnerUserID, true, nil
+			}
+		}
+		return "", false, nil
+	default:
+		asg, ok, err := a.curriculumTutors.GetByTutorStudent(ctx, actor.ID, studentKey)
+		if err != nil {
+			return "", false, err
+		}
+		if ok {
+			return asg.OwnerUserID, true, nil
+		}
+		return actor.ID, true, nil
 	}
-	if ok {
-		return asg.OwnerUserID, true, nil
-	}
-	return actor.ID, true, nil
 }
 
 func (a *App) canAccessEoschoolCurriculumOwnerStudent(ctx context.Context, actor *User, ownerUserID, studentKey string) (bool, error) {
 	if actor == nil || ownerUserID == "" {
 		return false, nil
 	}
-	if actor.ID == ownerUserID {
-		return true, nil
+	studentKey = normalizeEoschoolCurriculumStudentKey(studentKey)
+	switch actor.Role {
+	case roleStudent:
+		if actor.StudentKey != studentKey {
+			return false, nil
+		}
+		owner, found, err := a.eoschoolCurriculum.OwnerByStudentKey(ctx, studentKey)
+		return found && owner == ownerUserID, err
+	case roleCoordinator:
+		for _, tutorID := range actor.TutorIDs {
+			ok, err := a.curriculumTutors.HasAssignment(ctx, tutorID, ownerUserID, studentKey)
+			if err != nil || ok {
+				return ok, err
+			}
+		}
+		return false, nil
+	default:
+		if actor.ID == ownerUserID {
+			return true, nil
+		}
+		return a.curriculumTutors.HasAssignment(ctx, actor.ID, ownerUserID, studentKey)
 	}
-	return a.curriculumTutors.HasAssignment(ctx, actor.ID, ownerUserID, studentKey)
+}
+
+func (a *App) adminOwnsStudent(ctx context.Context, adminID, studentKey string) bool {
+	studentKey = normalizeEoschoolCurriculumStudentKey(studentKey)
+	if adminID == "" || studentKey == "" || a.eoschoolCurriculum == nil {
+		return false
+	}
+	students, err := a.eoschoolCurriculum.ListStudents(ctx, adminID)
+	if err != nil {
+		return false
+	}
+	for _, student := range students {
+		if student.StudentKey == studentKey {
+			return true
+		}
+	}
+	return false
 }
 
 func (a *App) requireEoschoolCurriculumOwner(w http.ResponseWriter, r *http.Request, studentKey string) (*User, string, bool) {
@@ -60,10 +115,33 @@ func (a *App) canAccessEoschoolCurriculumMaterial(ctx context.Context, actor *Us
 	return a.canAccessEoschoolCurriculumOwnerStudent(ctx, actor, m.OwnerUserID, m.StudentKey)
 }
 
+func (a *App) listStudentAccountChild(ctx context.Context, user *User) ([]EoschoolCurriculumStudent, error) {
+	key := normalizeEoschoolCurriculumStudentKey(user.StudentKey)
+	if key == "" || a.eoschoolCurriculum == nil {
+		return []EoschoolCurriculumStudent{}, nil
+	}
+	owner, found, err := a.eoschoolCurriculum.OwnerByStudentKey(ctx, key)
+	if err != nil || !found {
+		return []EoschoolCurriculumStudent{}, err
+	}
+	doc, found, err := a.eoschoolCurriculum.Get(ctx, owner, key)
+	if err != nil || !found {
+		return []EoschoolCurriculumStudent{}, err
+	}
+	return []EoschoolCurriculumStudent{doc.studentView()}, nil
+}
+
 func (a *App) listEoschoolCurriculumStudentsVisible(ctx context.Context, user *User) ([]EoschoolCurriculumStudent, error) {
-	own, err := a.eoschoolCurriculum.ListStudents(ctx, user.ID)
-	if err != nil {
-		return nil, err
+	if user.Role == roleStudent {
+		return a.listStudentAccountChild(ctx, user)
+	}
+	own := []EoschoolCurriculumStudent{}
+	var err error
+	if user.Role != roleCoordinator {
+		own, err = a.eoschoolCurriculum.ListStudents(ctx, user.ID)
+		if err != nil {
+			return nil, err
+		}
 	}
 	relinked := false
 	for _, s := range own {
@@ -86,9 +164,20 @@ func (a *App) listEoschoolCurriculumStudentsVisible(ctx context.Context, user *U
 		seen[s.StudentKey] = struct{}{}
 		out = append(out, s)
 	}
-	assigned, err := a.curriculumTutors.ListByTutor(ctx, user.ID)
-	if err != nil {
-		return nil, err
+	assigned := []EoschoolCurriculumTutorAssignment{}
+	if user.Role == roleCoordinator {
+		for _, tutorID := range user.TutorIDs {
+			rows, listErr := a.curriculumTutors.ListByTutor(ctx, tutorID)
+			if listErr != nil {
+				return nil, listErr
+			}
+			assigned = append(assigned, rows...)
+		}
+	} else {
+		assigned, err = a.curriculumTutors.ListByTutor(ctx, user.ID)
+		if err != nil {
+			return nil, err
+		}
 	}
 	for _, asg := range assigned {
 		if _, dup := seen[asg.StudentKey]; dup {

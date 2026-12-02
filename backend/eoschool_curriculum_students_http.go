@@ -21,6 +21,9 @@ func (a *App) createEoschoolCurriculumStudentHandler(w http.ResponseWriter, r *h
 	if !ok {
 		return
 	}
+	if a.rejectUnlessAdmin(w, r, user) {
+		return
+	}
 
 	ct := r.Header.Get("Content-Type")
 	var first, last, grade string
@@ -154,9 +157,22 @@ func (a *App) patchEoschoolCurriculumStudentHandler(w http.ResponseWriter, r *ht
 	if !ok {
 		return
 	}
+	if user.Role == roleStudent {
+		a.writeSafeError(w, r, http.StatusForbidden, "forbidden")
+		return
+	}
 	studentKey := normalizeEoschoolCurriculumStudentKey(r.PathValue("studentKey"))
 	if !validateEoschoolCurriculumStudentKeyExplicit(studentKey) {
 		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	ownerID, found, err := a.resolveEoschoolCurriculumOwner(r.Context(), user, studentKey)
+	if err != nil {
+		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+		return
+	}
+	if !found {
+		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
 		return
 	}
 
@@ -238,7 +254,7 @@ func (a *App) patchEoschoolCurriculumStudentHandler(w http.ResponseWriter, r *ht
 	var oldPhoto string
 	var oldObject string
 	var putFSErr error
-	updated, err := a.eoschoolCurriculum.UpdateStudent(r.Context(), user.ID, studentKey, func(doc *EoschoolCurriculumProgressDoc) error {
+	updated, err := a.eoschoolCurriculum.UpdateStudent(r.Context(), ownerID, studentKey, func(doc *EoschoolCurriculumProgressDoc) error {
 		hydrateEoschoolCurriculumStudentNames(doc)
 		nextFirst := doc.FirstName
 		nextLast := doc.LastName
@@ -274,7 +290,7 @@ func (a *App) patchEoschoolCurriculumStudentHandler(w http.ResponseWriter, r *ht
 			doc.PhotoContentType = ""
 		}
 		if len(photo) > 0 {
-			objectKey, putErr := a.putProfilePhoto(r.Context(), user.ID, studentKey, photo)
+			objectKey, putErr := a.putProfilePhoto(r.Context(), ownerID, studentKey, photo)
 			if putErr != nil {
 				putFSErr = putErr
 				return putErr
@@ -302,7 +318,7 @@ func (a *App) patchEoschoolCurriculumStudentHandler(w http.ResponseWriter, r *ht
 		_ = a.deleteProfilePhoto(r.Context(), oldObject)
 	}
 	if oldObject == "" && oldPhoto != "" && (updated.PhotoObjectKey != "" || updated.PhotoStorageName != oldPhoto) {
-		_ = a.eoschoolStudentsFS.delete(user.ID, studentKey, oldPhoto)
+		_ = a.eoschoolStudentsFS.delete(ownerID, studentKey, oldPhoto)
 	}
 	a.auditEvent(r, "eoschool_curriculum_student_update", "ok", user.ID)
 	writeJSON(w, http.StatusOK, map[string]any{"student": updated.studentView()})
@@ -315,6 +331,9 @@ func (a *App) deleteEoschoolCurriculumStudentHandler(w http.ResponseWriter, r *h
 	}
 	user, _, ok := a.requireHomescoolMaterialsAccess(w, r)
 	if !ok {
+		return
+	}
+	if a.rejectUnlessAdmin(w, r, user) {
 		return
 	}
 	studentKey := normalizeEoschoolCurriculumStudentKey(r.PathValue("studentKey"))

@@ -462,6 +462,9 @@ func (a *App) postEoschoolCurriculumActivityPhotoHandler(w http.ResponseWriter, 
 	if !ok {
 		return
 	}
+	if a.rejectCoordinatorWrite(w, r, user) {
+		return
+	}
 	file, header, err := r.FormFile("photo")
 	if err != nil {
 		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
@@ -565,6 +568,9 @@ func (a *App) deleteEoschoolCurriculumActivityPhotoHandler(w http.ResponseWriter
 	}
 	user, ownerID, ok := a.requireEoschoolCurriculumOwner(w, r, studentKey)
 	if !ok {
+		return
+	}
+	if a.rejectCoordinatorWrite(w, r, user) {
 		return
 	}
 	key := eoschoolCurriculumSectionKey(dayID, sectionID)

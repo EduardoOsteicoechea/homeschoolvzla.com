@@ -4,7 +4,7 @@ import { apiSend, uploadFileWithProgress } from "/js/lib/api.js";
 import { refreshAuthSession } from "/js/lib/auth.js";
 import { apiFail, onAstroPageLoad, requireService, setHidden } from "/js/lib/productGate.js";
 
-const roles = { admin: "Administrador", tutor: "Tutor" };
+const roles = { admin: "Administrador", tutor: "Tutor", student: "Estudiante", coordinator: "Coordinador" };
 
 onAstroPageLoad("perfil", async () => {
   const root = document.querySelector("[data-profile]");
@@ -20,6 +20,10 @@ onAstroPageLoad("perfil", async () => {
   if (status < 200 || status >= 300) {
     apiFail(data.message || "No se pudo leer el perfil.", { requestId });
     if (banner instanceof HTMLElement) banner.hidden = true;
+    return;
+  }
+  if (data.role === "student") {
+    if (banner instanceof HTMLElement) banner.textContent = "No puedes editar tu perfil.";
     return;
   }
   paint(form, data);

@@ -268,10 +268,19 @@ func validateEoschoolCurriculumStudentProfile(first, last, grade string, age int
 	if age < 3 || age > 18 {
 		return fmt.Errorf("age_invalid")
 	}
-	if grade == "" || len(grade) > 80 {
+	if !validCurriculumGrade(grade) {
 		return fmt.Errorf("grade_invalid")
 	}
 	return nil
+}
+
+func validCurriculumGrade(grade string) bool {
+	switch strings.TrimSpace(grade) {
+	case "1er grado", "2do grado", "3er grado", "4to grado", "5to grado", "6to grado":
+		return true
+	default:
+		return false
+	}
 }
 
 func validateEoschoolCurriculumStudentKeyExplicit(key string) bool {

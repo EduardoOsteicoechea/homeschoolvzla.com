@@ -42,6 +42,23 @@ func homeworkSheetCount(planDay int, section string) int {
 	return count
 }
 
+func homeworkSheetKind(planDay int, section string, sheet int) string {
+	pages, ok := pdf.HomeworkSectionPages(planDay, section)
+	if !ok || sheet < 1 {
+		return ""
+	}
+	if sheet <= len(pages) {
+		if pages[sheet-1].Kind == pdf.HomeworkKindActivity {
+			return pdf.HomeworkKindActivity
+		}
+		return pdf.HomeworkKindClass
+	}
+	if (section == "cie" || section == "ia") && sheet == len(pages)+1 {
+		return pdf.HomeworkKindEvidence
+	}
+	return ""
+}
+
 func (a *App) getEoschoolHomeworkHandler(w http.ResponseWriter, r *http.Request) {
 	studentKey := normalizeEoschoolCurriculumStudentKey(r.URL.Query().Get("studentKey"))
 	user, ownerID, ok := a.requireEoschoolCurriculumOwner(w, r, studentKey)
@@ -126,6 +143,14 @@ func (a *App) putEoschoolHomeworkHandler(w http.ResponseWriter, r *http.Request)
 	studentKey := normalizeEoschoolCurriculumStudentKey(body.StudentKey)
 	user, ownerID, ok := a.requireEoschoolCurriculumOwner(w, r, studentKey)
 	if !ok {
+		return
+	}
+	if a.rejectCoordinatorWrite(w, r, user) {
+		return
+	}
+	kind := homeworkSheetKind(body.PlanDay, section, body.Sheet)
+	if user.Role == roleStudent && kind != pdf.HomeworkKindActivity && kind != pdf.HomeworkKindEvidence {
+		a.writeSafeError(w, r, http.StatusForbidden, "forbidden")
 		return
 	}
 	if a.homeworkLocked(r, ownerID, studentKey, body.PlanDay, section) || a.homeworkFrozen(r.Context(), ownerID, studentKey, body.PlanDay, section) {
@@ -355,8 +380,8 @@ func (a *App) homeworkView(r *http.Request, user *User, ownerID, studentKey stri
 		"sheets":         sheets,
 		"photos":         photos,
 		"inks":           inks,
-		"locked":         a.homeworkLocked(r, ownerID, studentKey, planDay, section) || frozen,
-		"readOnly":       frozen,
+		"locked":         a.homeworkLocked(r, ownerID, studentKey, planDay, section) || frozen || (user != nil && user.Role == roleCoordinator),
+		"readOnly":       frozen || (user != nil && user.Role == roleCoordinator),
 		"elapsedSeconds": a.homeworkElapsed(r.Context(), ownerID, studentKey, planDay, section),
 		"canLock":        user != nil && user.Role == roleAdmin,
 		"canGrade":       user != nil && (user.Role == roleAdmin || user.Role == roleTutor),
@@ -405,6 +430,9 @@ func (a *App) putHomeworkTimeHandler(w http.ResponseWriter, r *http.Request) {
 	studentKey := normalizeEoschoolCurriculumStudentKey(body.StudentKey)
 	user, ownerID, ok := a.requireEoschoolCurriculumOwner(w, r, studentKey)
 	if !ok {
+		return
+	}
+	if a.rejectCoordinatorWrite(w, r, user) {
 		return
 	}
 	if a.eoschoolCurriculum == nil {

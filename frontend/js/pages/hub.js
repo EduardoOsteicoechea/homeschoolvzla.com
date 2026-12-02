@@ -1,7 +1,7 @@
 import { shellReady } from "/js/app.js";
 import { routeStudentKey, routeSemester, syncStudentSelect } from "/js/lib/routes.js";
 if (!(await shellReady)) await new Promise(() => {});
-import { isPlatformAdmin, refreshAuthSession } from "/js/lib/auth.js";
+import { currentSession, isPlatformAdmin, refreshAuthSession } from "/js/lib/auth.js";
 import { fetchCurriculumProgress, fetchCurriculumStudents } from "/js/lib/eoschool-curriculum-api.js";
 import { olivePendingItems } from "/js/lib/eoschool-olive-pending.js";
 import { apiFail, onAstroPageLoad, requireService, setHidden } from "/js/lib/productGate.js";
@@ -46,6 +46,9 @@ onAstroPageLoad("eoschool-hub", async () => {
     setHidden(gate, true);
     setHidden(authed, false);
     setHidden(tutorsCard, !isPlatformAdmin());
+    const role = currentSession()?.role || "";
+    setHidden(root?.querySelector("[data-admin-register]"), role !== "admin");
+    setHidden(root?.querySelector("[data-staff-students]"), role !== "tutor" && role !== "coordinator" && role !== "admin");
     if (pendingList && pendingStudent) {
       const students = await fetchCurriculumStudents();
       const rows = students.ok ? students.data.students : [];

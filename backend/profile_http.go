@@ -49,6 +49,10 @@ func (a *App) patchProfile(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, r, http.StatusUnauthorized, "unauthorized", "Inicia sesión de nuevo.")
 		return
 	}
+	if user.Role == roleStudent {
+		writeErr(w, r, http.StatusForbidden, "forbidden", "No puedes editar tu perfil.")
+		return
+	}
 	var body struct {
 		Phone    string `json:"phone"`
 		WhatsApp string `json:"whatsapp"`
@@ -89,6 +93,10 @@ func (a *App) postProfilePhoto(w http.ResponseWriter, r *http.Request) {
 	user, ok := a.currentUser(r)
 	if !ok {
 		writeErr(w, r, http.StatusUnauthorized, "unauthorized", "Inicia sesión de nuevo.")
+		return
+	}
+	if user.Role == roleStudent {
+		writeErr(w, r, http.StatusForbidden, "forbidden", "No puedes editar tu perfil.")
 		return
 	}
 	r.Body = http.MaxBytesReader(w, r.Body, eoschoolCurriculumStudentMaxPhoto+1<<20)

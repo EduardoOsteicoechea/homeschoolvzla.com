@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es" style="color-scheme: light; background-color: #f4f4f5">
+<head>
+  <meta charset="utf-8">
+  <script>
+    (function () {
+      var dark = false;
+      var root = document.documentElement;
+      try { dark = localStorage.getItem("hs-theme") === "dark"; } catch (e) {}
+      if (dark) root.dataset.theme = "dark";
+      root.style.colorScheme = dark ? "dark" : "light";
+      root.style.backgroundColor = dark ? "#0b0b0c" : "#f4f4f5";
+      var size = 16;
+      try {
+        var saved = Number(localStorage.getItem("hs-font-px"));
+        if (saved >= 12 && saved <= 24) size = Math.round(saved);
+      } catch (e) {}
+      root.style.fontSize = size + "px";
+    })();
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tutores · Homeschool</title>
+  <meta name="description" content="Estudiantes asignados a los tutores del coordinador.">
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="canonical" href="https://homeschoolvzla.com/app/tutores">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;650&amp;family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0">
+  <link rel="stylesheet" href="/css/site.css">
+</head>
+<body data-page="tutores" data-require-session="true">
+<header class="site-header">
+  <a href="/">Homeschool</a>
+  <a href="/app" data-app-link hidden>App</a>
+  <button type="button" data-logout hidden>Salir</button>
+</header>
+<main>
+  <h1 class="page-title-sr">Tutores</h1>
+  <section class="product-dash page-span-all" data-tutores>
+    <p class="status" data-banner>Cargando…</p>
+    <div data-gate hidden class="product-gate">
+      <p class="hint">Solo el coordinador ve los estudiantes de sus tutores.</p>
+      <a class="button" href="/app">Volver</a>
+    </div>
+    <div class="product-dash__grid" data-list hidden></div>
+  </section>
+</main>
+<div id="error-modal" class="error-modal" hidden>
+  <div class="error-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="error-modal-title">
+    <header class="error-modal-top">
+      <h2 id="error-modal-title">Error</h2>
+      <button class="error-modal-close" type="button" data-error-close aria-label="Cerrar">
+        <span class="material-symbols-outlined" aria-hidden="true">close</span>
+      </button>
+    </header>
+    <div class="error-modal-body">
+      <p class="error-modal-box" data-error-message></p>
+      <pre class="error-modal-box" data-error-details hidden></pre>
+      <pre class="error-modal-box" data-error-debug hidden></pre>
+    </div>
+    <footer class="error-modal-actions">
+      <button type="button" data-error-copy-message>Copiar mensaje</button>
+      <button type="button" data-error-copy-details>Copiar detalles</button>
+      <button type="button" data-error-copy-debug hidden>Copiar debug</button>
+    </footer>
+  </div>
+</div>
+<script type="module" src="/js/app.js"></script>
+<script type="module" src="/js/pages/tutores.js"></script>
+</body>
+</html>

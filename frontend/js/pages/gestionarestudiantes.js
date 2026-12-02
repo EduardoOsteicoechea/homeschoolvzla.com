@@ -1,12 +1,14 @@
-import { shellReady, firstStudentKey } from "/js/app.js";
-import { routeStudentKey, routeSemester, syncStudentSelect } from "/js/lib/routes.js";
+import { shellReady } from "/js/app.js";
 if (!(await shellReady)) await new Promise(() => {});
+import { currentSession, isPlatformAdmin } from "/js/lib/auth.js";
 import {
   deleteCurriculumStudent,
   fetchCurriculumStudents,
   updateCurriculumStudent
 } from "/js/lib/eoschool-curriculum-api.js";
 import { apiFail, onAstroPageLoad, requireService, setHidden } from "/js/lib/productGate.js";
+
+const GRADES = ["1er grado", "2do grado", "3er grado", "4to grado", "5to grado", "6to grado"];
 onAstroPageLoad("eoschool-students", async () => {
   const root = document.querySelector("[data-students]");
   const banner = root?.querySelector("[data-banner]");
@@ -17,9 +19,11 @@ onAstroPageLoad("eoschool-students", async () => {
     banner.textContent = "Cargando\u2026";
   }
   const access = await requireService("homescool", { requireSubscription: true });
-  if (!access.sessionOk || !access.access.allowed) {
+  const role = currentSession()?.role || "";
+  const canOpen = role === "admin" || role === "tutor" || role === "coordinator";
+  if (!access.sessionOk || !access.access.allowed || !canOpen) {
     if (banner instanceof HTMLElement) {
-      banner.textContent = access.sessionOk ? "Necesitas suscripci\xF3n Homescool." : "Inicia sesi\xF3n para continuar.";
+      banner.textContent = !access.sessionOk ? "Inicia sesión para continuar." : !canOpen ? "Solo el tutor o el coordinador define el grado." : "Necesitas suscripción Homescool.";
     }
     setHidden(gate, false);
     setHidden(list, true);
@@ -111,8 +115,36 @@ function renderCard(s) {
   title.textContent = s.displayName;
   const desc = document.createElement("p");
   desc.className = "product-dash__card-desc";
-  desc.textContent = `${s.age} a\xF1os \xB7 ${s.grade} \xB7 ${s.studentKey}`;
-  identity.append(title, desc);
+  desc.textContent = `${s.age} años · ${s.studentKey}`;
+  const gradeLabel = document.createElement("label");
+  gradeLabel.className = "eoschool-tutors__check";
+  gradeLabel.append(document.createTextNode("Grado"));
+  const gradeSelect = document.createElement("select");
+  gradeSelect.name = "grade";
+  for (const grade of GRADES) {
+    const option = document.createElement("option");
+    option.value = grade;
+    option.textContent = grade;
+    option.selected = grade === s.grade;
+    gradeSelect.append(option);
+  }
+  if (s.grade && !GRADES.includes(s.grade)) {
+    const option = document.createElement("option");
+    option.value = s.grade;
+    option.textContent = s.grade;
+    option.selected = true;
+    gradeSelect.prepend(option);
+  }
+  gradeLabel.append(gradeSelect);
+  gradeSelect.addEventListener("change", async () => {
+    const res = await updateCurriculumStudent(s.studentKey, { grade: gradeSelect.value });
+    if (!res.ok) {
+      apiFail(res.error, { requestId: res.requestId });
+      return;
+    }
+    desc.textContent = `${s.age} años · ${s.studentKey}`;
+  });
+  identity.append(title, desc, gradeLabel);
   profile.append(avatarBtn, fileInput, identity);
   avatarBtn.addEventListener("click", () => fileInput.click());
   fileInput.addEventListener("change", async () => {
@@ -168,7 +200,7 @@ function renderCard(s) {
       <label>Nombre <input name="firstName" required maxlength="80" value="${escapeAttr(s.firstName || "")}" /></label>
       <label>Apellido <input name="lastName" required maxlength="80" value="${escapeAttr(s.lastName || "")}" /></label>
       <label>Edad <input name="age" type="number" min="3" max="18" required value="${s.age}" /></label>
-      <label>Grado <input name="grade" required maxlength="80" value="${escapeAttr(s.grade)}" /></label>
+      <label>Grado <select name="grade">${GRADES.map((grade) => `<option value="${escapeAttr(grade)}"${grade === s.grade ? " selected" : ""}>${escapeAttr(grade)}</option>`).join("")}</select></label>
       <div class="eoschool-students__edit-actions">
         <button type="submit" class="button">Guardar</button>
         <button type="button" class="button" data-cancel-edit>Cancelar</button>
@@ -228,7 +260,8 @@ function renderCard(s) {
       liveBanner.textContent = n ? `${n} estudiante(s)` : "Sin estudiantes. Registra el primero.";
     }
   });
-  actions.append(study, progress, portfolio, edit, del);
+  actions.append(study, progress, portfolio, edit);
+  if (isPlatformAdmin()) actions.append(del);
   card.append(profile, actions, form);
   return card;
 }

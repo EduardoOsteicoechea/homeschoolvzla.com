@@ -70,17 +70,26 @@ function iconButton(label, name) {
   return button;
 }
 
-const MENU = [
-  ["/", "home", "Inicio", false],
-  ["/app", "dashboard", "App", true],
-  ["/app/clases", "school", "Clases", true],
-  ["/app/comparaciondeprogramas", "compare", "Comparación de programas", true],
-  ["/app/progreso", "monitoring", "Progreso", true],
-  ["/app/portafolio", "folder_special", "Portafolio", true],
-  ["/app/salidas", "hiking", "Salidas", true],
-  ["/app/trabajosemestral", "assignment", "Trabajo semestral", true],
-  ["/app/perfil", "account_circle", "Perfil", true],
-];
+function menuLink(href, mark, label, access) {
+  const link = document.createElement("a");
+  link.href = href;
+  if (access === "admin") {
+    link.dataset.adminOnly = "";
+    link.hidden = true;
+  } else if (access === "auth") {
+    link.dataset.appLink = "";
+    link.hidden = true;
+  } else {
+    link.dataset.roles = access;
+    link.hidden = true;
+  }
+  const markIcon = document.createElement("span");
+  markIcon.className = "material-symbols-outlined";
+  markIcon.setAttribute("aria-hidden", "true");
+  markIcon.textContent = mark;
+  link.append(markIcon, document.createTextNode(label));
+  return link;
+}
 
 function mountSiteChrome() {
   if (document.querySelector("[data-site-rail]")) return;
@@ -119,8 +128,10 @@ function mountSiteChrome() {
   applyFont(savedFont());
   applyTheme(savedTheme());
   const smaller = iconButton("Reducir texto", "text_decrease");
+  const home = iconButton("Inicio", "home");
   const larger = iconButton("Aumentar texto", "text_increase");
   const theme = iconButton("Cambiar tema", "contrast");
+  home.addEventListener("click", () => location.assign("/"));
   const paintChrome = () => {
     const size = savedFont();
     smaller.disabled = size <= FONT_MIN + 0.001;
@@ -140,7 +151,7 @@ function mountSiteChrome() {
     paintChrome();
   });
   paintChrome();
-  menuTools.append(smaller, larger, theme);
+  menuTools.append(smaller, home, larger, theme);
   const close = document.createElement("button");
   close.type = "button";
   close.title = "Cerrar";
@@ -171,40 +182,21 @@ function mountSiteChrome() {
   outIcon.setAttribute("aria-hidden", "true");
   outIcon.textContent = "logout";
   logout.append(outIcon, document.createTextNode("Salir"));
-  list.append(enter, logout);
-  const users = document.createElement("a");
-  users.href = "/app/gestionartutores";
-  users.dataset.adminOnly = "";
-  users.hidden = true;
-  const usersIcon = document.createElement("span");
-  usersIcon.className = "material-symbols-outlined";
-  usersIcon.setAttribute("aria-hidden", "true");
-  usersIcon.textContent = "person_add";
-  users.append(usersIcon, document.createTextNode("Usuarios"));
-  const keys = document.createElement("a");
-  keys.href = "/app/clavesapi";
-  keys.dataset.adminOnly = "";
-  keys.hidden = true;
-  const keysIcon = document.createElement("span");
-  keysIcon.className = "material-symbols-outlined";
-  keysIcon.setAttribute("aria-hidden", "true");
-  keysIcon.textContent = "key";
-  keys.append(keysIcon, document.createTextNode("Claves API"));
-  list.append(users, keys);
-  for (const [href, mark, label, needsAuth] of MENU) {
-    const link = document.createElement("a");
-    link.href = href;
-    if (needsAuth) {
-      link.dataset.appLink = "";
-      link.hidden = true;
-    }
-    const markIcon = document.createElement("span");
-    markIcon.className = "material-symbols-outlined";
-    markIcon.setAttribute("aria-hidden", "true");
-    markIcon.textContent = mark;
-    link.append(markIcon, document.createTextNode(label));
-    list.append(link);
-  }
+  list.append(
+    enter,
+    logout,
+    menuLink("/app/clases", "school", "Clases", "auth"),
+    menuLink("/app/salidas", "hiking", "Salidas", "auth"),
+    menuLink("/app/trabajosemestral", "assignment", "Proyectos", "auth"),
+    menuLink("/app/portafolio", "folder_special", "Portafolios", "auth"),
+    menuLink("/app/progreso", "monitoring", "Progresos", "auth"),
+    menuLink("/app/programadevzla", "calendar_view_week", "Programa", "auth"),
+    menuLink("/app/perfil", "account_circle", "Perfil", "tutor coordinator"),
+    menuLink("/app/gestionarestudiantes", "group", "Estudiantes", "tutor coordinator"),
+    menuLink("/app/tutores", "supervisor_account", "Tutores", "coordinator"),
+    menuLink("/app/gestionartutores", "person_add", "Usuarios", "admin"),
+    menuLink("/app/clavesapi", "key", "Claves de API", "admin"),
+  );
   dialog.append(head, list);
   modal.append(dialog);
 
@@ -325,8 +317,12 @@ export async function bootShell() {
   document.querySelectorAll("[data-guest-only]").forEach((el) => {
     el.hidden = authed;
   });
+  const role = currentSession()?.role || "";
   document.querySelectorAll("[data-admin-only]").forEach((el) => {
-    el.hidden = currentSession()?.role !== "admin";
+    el.hidden = role !== "admin";
+  });
+  document.querySelectorAll("[data-roles]").forEach((el) => {
+    el.hidden = !authed || !el.dataset.roles.split(/\s+/).includes(role);
   });
   let offlineSheet = false;
   if (document.body.dataset.requireSession === "true" && !authed) {

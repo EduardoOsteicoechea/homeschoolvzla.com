@@ -12,8 +12,10 @@ import (
 )
 
 const (
-	roleAdmin = "admin"
-	roleTutor = "tutor"
+	roleAdmin       = "admin"
+	roleTutor       = "tutor"
+	roleStudent     = "student"
+	roleCoordinator = "coordinator"
 )
 
 // User is the session identity the curriculum handlers receive.
@@ -24,6 +26,8 @@ type User struct {
 	Username        string
 	DisplayName     string
 	Role            string
+	StudentKey      string
+	TutorIDs        []string
 }
 
 func userFromDoc(doc userDoc) *User {
@@ -39,7 +43,37 @@ func userFromDoc(doc userDoc) *User {
 		Username:        name,
 		DisplayName:     name,
 		Role:            doc.Role,
+		StudentKey:      normalizeEoschoolCurriculumStudentKey(doc.StudentKey),
+		TutorIDs:        doc.TutorIDs,
 	}
+}
+
+func accountRoleOK(role string) bool {
+	return role == roleTutor || role == roleStudent || role == roleCoordinator
+}
+
+func (a *App) rejectCoordinatorWrite(w http.ResponseWriter, r *http.Request, user *User) bool {
+	if user == nil || user.Role != roleCoordinator {
+		return false
+	}
+	a.writeSafeError(w, r, http.StatusForbidden, "forbidden")
+	return true
+}
+
+func (a *App) rejectUnlessAdmin(w http.ResponseWriter, r *http.Request, user *User) bool {
+	if user != nil && user.Role == roleAdmin {
+		return false
+	}
+	a.writeSafeError(w, r, http.StatusForbidden, "forbidden")
+	return true
+}
+
+func (a *App) rejectStudentOrCoordinator(w http.ResponseWriter, r *http.Request, user *User) bool {
+	if user == nil || (user.Role != roleStudent && user.Role != roleCoordinator) {
+		return false
+	}
+	a.writeSafeError(w, r, http.StatusForbidden, "forbidden")
+	return true
 }
 
 // DataStore is what the curriculum stores are built from.

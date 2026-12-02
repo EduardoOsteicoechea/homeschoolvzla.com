@@ -1,4 +1,5 @@
 import { shellReady } from "/js/app.js";
+import { currentSession } from "/js/lib/auth.js";
 import { apiSend, sendKeepalive } from "/js/lib/api.js";
 import { showErrorModal } from "/js/lib/error-modal.js";
 import { clasesPath, routeStudentKey, routeTail } from "/js/lib/routes.js";
@@ -191,7 +192,38 @@ const SUBJECTS = [
   ["ia", "IA", "smart_toy"],
 ];
 
-const LEVELS = [["3er-grado", "3er grado"]];
+const LEVELS = [
+  ["1er-grado", "1er grado"],
+  ["2do-grado", "2do grado"],
+  ["3er-grado", "3er grado"],
+  ["4to-grado", "4to grado"],
+  ["5to-grado", "5to grado"],
+  ["6to-grado", "6to grado"],
+];
+const CURRICULUM_LEVEL = "3er-grado";
+
+function seesClassFilters() {
+  return currentSession()?.role !== "student";
+}
+
+function slugForGrade(grade) {
+  const label = String(grade || "").trim().toLowerCase();
+  const found = LEVELS.find(([, name]) => name.toLowerCase() === label);
+  return found ? found[0] : CURRICULUM_LEVEL;
+}
+
+async function adoptStudentLevel() {
+  if (seesClassFilters()) return true;
+  const res = await apiSend("/eoschool/curriculum/students");
+  const row = res.status === 200 ? (res.data.students || [])[0] : null;
+  if (!row?.studentKey) return false;
+  if (row.studentKey !== studentKey) {
+    studentKey = row.studentKey;
+    resetSheet();
+  }
+  nivel = slugForGrade(row.grade);
+  return true;
+}
 const root = document.querySelector("[data-homework-task]");
 
 function clasesRoute() {
@@ -2685,6 +2717,21 @@ function resetSheet() {
 }
 
 async function openLastPlace() {
+  if (!(await adoptStudentLevel())) {
+    modalStep = "weeks";
+    modal.hidden = false;
+    modalTitle.textContent = "Semanas";
+    setBack("", true);
+    modalBody.className = "homework-task__weeks";
+    modalBody.replaceChildren(el("p", { class: "homework-task__empty" }, "Todavía no tienes un nivel asignado."));
+    paintRail();
+    return;
+  }
+  if (!seesClassFilters()) {
+    history.replaceState(null, "", clasesPath(studentKey, [nivel]));
+    openWeeks();
+    return;
+  }
   const place = readPlace();
   if (!place) {
     await openStudents();
@@ -2788,7 +2835,7 @@ function openWeeks() {
   state.modalWeek = 0;
   modal.hidden = false;
   modalTitle.textContent = "Semanas";
-  setBack("Nivel", false);
+  setBack("Nivel", !seesClassFilters());
   modalBody.className = "homework-task__weeks";
   const current = savedWeek();
   let marked = null;
@@ -2880,6 +2927,11 @@ async function showWeek(week) {
   modalTitle.textContent = `L${levelTitle()} - S${week}`;
   setBack("Semanas", false);
   modalBody.className = "homework-task__days";
+  if ((nivel || CURRICULUM_LEVEL) !== CURRICULUM_LEVEL) {
+    modalBody.replaceChildren(el("p", { class: "homework-task__empty" }, "Este nivel todavía no tiene materias."));
+    paintRail();
+    return;
+  }
   const first = (week - 1) * 5 + 1;
   const days = [0, 1, 2, 3, 4].map((index) => first + index);
   await loadThemes(days);
@@ -3311,8 +3363,8 @@ function buildModal() {
   modalBack.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "arrow_back"));
   modalBack.addEventListener("click", () => {
     if (modalStep === "days") openWeeks();
-    else if (modalStep === "weeks") openLevels();
-    else void openStudents();
+    else if (modalStep === "weeks" && seesClassFilters()) openLevels();
+    else if (seesClassFilters()) void openStudents();
   });
   modalTitle = el("p", { class: "homework-task__dialog-title", id: "homework-week-title" }, "Semanas");
   const close = el("button", { type: "button", title: "Cerrar", "aria-label": "Cerrar" });
@@ -3469,11 +3521,20 @@ if (root instanceof HTMLElement && (await shellReady)) {
     build();
     paintRail();
     await openLastPlace();
-  } else if (Number.isFinite(planDay) && planDay > 0 && section && nivel) {
+  } else if (!seesClassFilters() && !(planDay > 0 && section)) {
     build();
     paintRail();
-    paintInk();
-    await loadSheet();
+    await openLastPlace();
+  } else if (Number.isFinite(planDay) && planDay > 0 && section && (nivel || !seesClassFilters())) {
+    build();
+    paintRail();
+    const asked = studentKey;
+    if (!seesClassFilters() && (!(await adoptStudentLevel()) || studentKey !== asked)) {
+      await openLastPlace();
+    } else {
+      paintInk();
+      await loadSheet();
+    }
   } else {
     build();
     paintRail();

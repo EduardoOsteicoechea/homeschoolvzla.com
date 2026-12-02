@@ -166,8 +166,11 @@ func (a *App) patchEoschoolCurriculumSectionHandler(w http.ResponseWriter, r *ht
 		return
 	}
 	studentKey := normalizeEoschoolCurriculumStudentKey(body.StudentKey)
-	_, ownerID, ok := a.requireEoschoolCurriculumOwner(w, r, studentKey)
+	user, ownerID, ok := a.requireEoschoolCurriculumOwner(w, r, studentKey)
 	if !ok {
+		return
+	}
+	if a.rejectStudentOrCoordinator(w, r, user) {
 		return
 	}
 	doc, err := a.eoschoolCurriculum.SetSectionDone(r.Context(), ownerID, studentKey, dayID, sectionID, body.Completed)
