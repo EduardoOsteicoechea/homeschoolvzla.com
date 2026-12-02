@@ -1978,6 +1978,7 @@ function payloadSnapshot(day, sectionId, payload) {
   if (!payload || !Array.isArray(payload.sheets) || !payload.sheets.length) return null;
   return {
     sheets: payload.sheets,
+    photos: Array.isArray(payload.photos) ? payload.photos : [],
     inks: payload.inks || [],
     locked: Boolean(payload.locked),
     readOnly: Boolean(payload.readOnly),
@@ -3063,7 +3064,14 @@ async function resolveHomework(day, sectionId) {
   if (serverOk) await keepRicherLocal(day, sectionId, result.data);
   if (!serverOk || sectionDirty(day, sectionId) || emptyServer) {
     if (emptyServer || sectionDirty(day, sectionId)) sheetCache.delete(sheetKey(day, sectionId));
-    if (local || !serverOk) return local;
+    if (local || !serverOk) {
+      if (serverOk && local) {
+        const shown = withServerSheets(local, result.data);
+        rememberPayload(day, sectionId, shown);
+        return shown;
+      }
+      return local;
+    }
     const prefix = `${localKey}|`;
     for (const [key, svg] of inkMemory) {
       if (!key.startsWith(prefix)) continue;
@@ -3088,6 +3096,19 @@ async function resolveHomework(day, sectionId) {
   const snap = payloadSnapshot(day, sectionId, result.data);
   if (snap) payloadMemory.set(localKey, snap);
   return result.data;
+}
+
+function withServerSheets(local, server) {
+  const sheets = (server.sheets || []).map((item) => ({
+    index: item.index,
+    backgroundSvg: item.backgroundSvg || "",
+    kind: item.kind || "",
+  }));
+  return {
+    ...local,
+    sheets: sheets.length ? sheets : local.sheets,
+    photos: Array.isArray(server.photos) ? server.photos : (local.photos || []),
+  };
 }
 
 function setSheetLoading(on) {

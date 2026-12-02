@@ -1,65 +1,61 @@
-@@TITULO IA — Otra pieza, seis lados
+@@TITULO IA — Elige, pide y comprueba
 @@SUB Día 43 · 2 de diciembre de 2026
 
-Lo que aprendes hoy: eliges otra pieza y se la pides al agente hasta que quede igual. Seis fotos lo demuestran. Tú dices si cada una está bien.
+Lo que aprendes hoy: eliges una pieza y le escribes al agente hasta que el modelo coincida. Seis renders con buena luz lo demuestran. Al final subes esos renders.
 
-## La pieza de hoy
-Ayer ya se modeló una pieza. Hoy eliges otra. Tú la señalas, y el agente no la elige por ti.
+## Escoges la pieza
+Miras las fotos de las piezas. Eliges una que no sea la de ayer. Dices el nombre en voz alta.
 
-Blender es el programa donde la pieza se arma con volumen, no plana. Modelar es armarla ahí, con su forma y su color.
+El agente no elige por ti. Si no has dicho el nombre, no empieza. La foto de esa pieza es la que manda.
 
-Un prompt es la orden escrita que le das al agente. Nombras la pieza y lo que tiene que coincidir. Si la orden es vaga, el modelo sale vago.
+Blender es el programa donde la pieza se arma con volumen, no plana. Modelar es armarla ahí, igual que la foto.
 
-## Seis renders
-Un render es la foto que Blender saca de la pieza desde un solo lado. Hoy hacen falta seis. Ni cinco ni siete.
+## Cómo se escribe el prompt
+Un prompt es la orden escrita. Cada frase nombra una cosa que el modelo tiene que copiar.
+
+El ancho es de lado a lado. El alto es de abajo arriba. El grosor, thickness, es qué tan gruesa es la pared.
+
+Un taco es el botón que sobresale arriba del ladrillo. Cuentas los tacos en la foto y escribes el número. El color se nombra con una sola palabra.
+
+Si omites el número de tacos, el modelo puede inventarlo. Si omites el color, puede salir de otro. Escribes las cinco: ancho, alto, grosor, tacos y color.
+
+Si un render falla, el prompt siguiente nombra el fallo. Ancho corto, dos tacos de menos, o el color que sí es. No digas solo que está mal.
+
+## Las seis vistas
+Un render es la foto que Blender saca desde un solo lado. Hacen falta seis. Ni cinco ni siete.
 
 Arriba es top. Abajo es bottom. Frente es front.
 
 Derecha es right. Atrás es back. Izquierda es left.
 
-Cada render muestra la pieza sola. Si se ve la mesa, el suelo o una segunda pieza, ese render no sirve y se pide de nuevo.
-
-## Lo que revisas
-La forma es el contorno: puntas, huecos y curvas. Si el render tiene una punta de más, o una de menos, no está listo.
-
-El color es el de la pieza, no uno parecido. Gris no es negro. Rojo oscuro tampoco es negro.
-
-La reflectividad es cuánto brilla la superficie. Un espejo devuelve la luz. Una tiza no la devuelve.
-
-Si la pieza es mate y el render brilla, lo dices. Si es brillante y el render se ve opaco, también lo dices.
-
-Miras la pieza en la mano y en la foto. El modelo tiene que poder ponerse al lado y verse la misma. Si no puedes decir cuál es cuál, todavía no está.
-
-Guardas la foto de la pieza al lado del modelo. Así no revisas de memoria. La foto es la que manda, no el recuerdo.
+Cada render muestra la pieza sola. Si se ve la mesa o una segunda pieza, ese render no sirve y se pide de nuevo.
 @@COL
-## Medidas
-El ancho es de lado a lado. El alto es de abajo arriba. El grosor, thickness, es qué tan gruesa es la pared, no qué tan alta.
+## La luz
+La luz, lighting, es lo que deja ver la pieza. Un render oscuro no se valida. Uno quemado, todo blanco, tampoco.
 
-Miras el render y lo comparas con la pieza real. Si el ancho se ve más corto, el modelo está mal. Lo mismo pasa con el alto y con el grosor.
+La luz tiene que dejar contar los tacos y ver el color. Si una sombra tapa un taco, pides el mismo lado con más luz.
 
-No aceptas un casi. Casi no es la pieza. Vuelves a escribir el prompt y nombras qué falló.
+La luz no cambia la forma. Si al aclarar el render el ancho sigue corto, el modelo sigue mal.
 
-Escribes el fallo con su nombre. Ancho corto, color apagado o brillo de más. El agente no adivina cuál de los seis falló si no se lo dices.
+Pides la luz antes de aceptar el render. Una pieza bien hecha y mal iluminada no cuenta. Se vuelve a sacar esa vista.
 
-## Hasta que quede
-El orden es este. Primero la forma. Después el color.
+En el prompt de la luz pides ver los tacos y el color. No pides una luz bonita y nada más. Si no puedes contar, el render se repite.
 
-Después la reflectividad. Al final el ancho, el alto y el grosor.
+Cuentas los tacos arriba y de frente. El número tiene que ser el mismo. Si arriba hay seis y al frente se ven cuatro, el modelo está mal.
 
-Los seis renders se revisan uno por uno. No promedias. El de arriba puede estar bien y el de la derecha no.
+El grosor se mira de frente y de lado. Una pared más fina en una sola vista no se acepta. Lo escribes y se modela otra vez.
 
-Si el grosor cambia de un lado al otro, la pared no es pareja. Lo dices y pides el modelo otra vez. Los seis renders salen de nuevo.
+## Al terminar
+Comparas cada vista con la foto. Ancho, alto, grosor, tacos y color. Los seis tienen que salir del mismo modelo.
 
-Comparas el render de frente con el de atrás. El ancho tiene que ser el mismo. Si uno es más flaco, el modelo está torcido.
+El de frente y el de atrás tienen el mismo ancho. El de arriba y el de abajo muestran los mismos tacos. Si uno no coincide, no firmas los otros.
 
-Comparas el de arriba con el de abajo. La forma se reconoce en los dos. Si abajo aparece un hueco que arriba no tiene, no está listo.
+Cuando los seis coinciden y se ven con buena luz, subes esos renders finales a la hoja de al lado. Una imagen en cada raya.
 
-Cuando un render ya está bien, no lo cambies para arreglar otro. Corriges el modelo y sacas los seis otra vez. Los seis tienen que salir del mismo modelo.
+El orden es arriba, abajo, frente, derecha, atrás e izquierda. Caben tres en esta página y tres en la de la derecha.
 
-Si falla uno, no firmas los otros para taparlo. Se corrige ese punto y se vuelven a sacar los seis renders.
+Esos renders son la validación. Un render oscuro no cuenta. Si quitas uno, cargas el que sí se ve.
 
-Cuando los seis coinciden, cargas esas fotos en la hoja de al lado. Una imagen en cada raya: arriba, abajo, frente, derecha, atrás e izquierda.
+Miras la pieza real al lado del render. El número de tacos se cuenta con el dedo. Si no da el mismo número, el prompt lo dice.
 
-Caben tres en esta página y tres en la de la derecha. A la sexta, el botón se queda quieto. Si quitas una, puedes cargar otra.
-
-La hoja de al lado no lleva preguntas. La foto muestra el render. Tú ya dijiste si la forma, el color, el brillo y las medidas coinciden.
+La hoja de al lado no tiene preguntas. Cada raya es un render final, con luz para contar y ver el color. Si la luz tapa un taco, ese archivo no se sube.

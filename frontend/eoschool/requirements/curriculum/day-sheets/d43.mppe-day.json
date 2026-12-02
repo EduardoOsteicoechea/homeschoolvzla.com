@@ -96,15 +96,15 @@
       "id": "ia",
       "label": "Inteligencia Artificial",
       "objective": "Otra pieza",
-      "learning": "Elige otra pieza, se la pides al agente en Blender y revisas seis renders: arriba, abajo, frente, derecha, atrás e izquierda.",
-      "canDo": "Al terminar puedes decir si la forma, el color, el brillo y las medidas coinciden.",
+      "learning": "Elige otra pieza y pide el modelo hasta que coincidan el ancho, el alto, el grosor, los tacos y el color. Validas con seis renders bien iluminados y los subes.",
+      "canDo": "Al terminar puedes decir si cada render coincide y se ve con buena luz.",
       "mode": "directo",
       "activityKind": "ai",
       "minutesEstimate": 15,
       "topicShort": "otra pieza y seis renders",
       "activities": [
-        "Elige otra pieza y escribe el prompt hasta que el modelo coincida.",
-        "Revisa los seis renders: forma, color, reflectividad, ancho, alto y grosor."
+        "Elige otra pieza y escribe el prompt: ancho, alto, grosor, número de tacos y color.",
+        "Valida los seis renders con buena luz y sube los finales."
       ]
     }
   ]
