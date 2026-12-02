@@ -1,11 +1,13 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"io"
 	"net/http"
 	"net/url"
+	"os"
 	"strings"
 	"unicode/utf8"
 )
@@ -223,7 +225,7 @@ func (a *App) putEoschoolOutingsHandler(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	for _, row := range removed {
-		a.deleteEoschoolOutingFiles(ownerID, studentKey, row)
+		a.deleteEoschoolOutingFiles(r.Context(), ownerID, studentKey, row)
 	}
 	a.auditEvent(r, "eoschool_curriculum_outings", "ok", user.ID)
 	writeJSON(w, http.StatusOK, curriculumProgressJSON(doc))
@@ -280,13 +282,16 @@ func eoschoolOutingByID(rows []EoschoolOuting, id string) (EoschoolOuting, bool)
 	return EoschoolOuting{}, false
 }
 
-func (a *App) deleteEoschoolOutingFiles(ownerID, studentKey string, row EoschoolOuting) {
-	names := append(append([]string{}, row.Drawings...), row.Photos...)
-	for _, name := range names {
-		if !validEoschoolActivityPhotoName(name) {
-			continue
+func (a *App) deleteEoschoolOutingFiles(ctx context.Context, ownerID, studentKey string, row EoschoolOuting) {
+	for _, name := range row.Drawings {
+		if validEoschoolActivityPhotoName(name) {
+			_ = a.deleteOutingImage(ctx, ownerID, studentKey, row.ID, "drawing", name)
 		}
-		_ = a.curriculumMaterialsFS.delete(ownerID, studentKey, "outings", row.ID, name)
+	}
+	for _, name := range row.Photos {
+		if validEoschoolActivityPhotoName(name) {
+			_ = a.deleteOutingImage(ctx, ownerID, studentKey, row.ID, "photo", name)
+		}
 	}
 }
 
@@ -355,7 +360,7 @@ func (a *App) postEoschoolOutingImageHandler(w http.ResponseWriter, r *http.Requ
 		return
 	}
 	name := "p" + randomID(8) + ".webp"
-	if err = a.curriculumMaterialsFS.put(ownerID, studentKey, "outings", outingID, name, prepared); err != nil {
+	if err = a.putOutingImage(r.Context(), ownerID, studentKey, outingID, kind, name, prepared); err != nil {
 		a.mustLogf(r, "eoschool.outing.image.put_err", "err", err.Error())
 		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
 		return
@@ -375,7 +380,7 @@ func (a *App) postEoschoolOutingImageHandler(w http.ResponseWriter, r *http.Requ
 		return errEoschoolCurriculumStudentNotFound
 	})
 	if err != nil {
-		_ = a.curriculumMaterialsFS.delete(ownerID, studentKey, "outings", outingID, name)
+		_ = a.deleteOutingImage(r.Context(), ownerID, studentKey, outingID, kind, name)
 		if errors.Is(err, errEoschoolActivityPhotoLimit) {
 			a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
 			return
@@ -450,7 +455,7 @@ func (a *App) deleteEoschoolOutingImageHandler(w http.ResponseWriter, r *http.Re
 		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
 		return
 	}
-	_ = a.curriculumMaterialsFS.delete(ownerID, studentKey, "outings", outingID, name)
+	_ = a.deleteOutingImage(r.Context(), ownerID, studentKey, outingID, kind, name)
 	a.auditEvent(r, "eoschool_curriculum_outing_image_delete", "ok", user.ID)
 	writeJSON(w, http.StatusOK, curriculumProgressJSON(doc))
 }
@@ -490,13 +495,16 @@ func (a *App) getEoschoolOutingImageHandler(w http.ResponseWriter, r *http.Reque
 		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
 		return
 	}
-	f, info, err := a.curriculumMaterialsFS.open(ownerID, studentKey, "outings", outingID, name)
-	if err != nil {
+	data, err := a.readOutingImage(r.Context(), ownerID, studentKey, outingID, kind, name)
+	if errors.Is(err, os.ErrNotExist) {
 		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
 		return
 	}
-	defer f.Close()
+	if err != nil || len(data) == 0 {
+		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+		return
+	}
 	w.Header().Set("Content-Type", "image/webp")
 	w.Header().Set("Cache-Control", "private, no-store")
-	http.ServeContent(w, r, info.Name(), info.ModTime(), f)
+	_, _ = w.Write(data)
 }

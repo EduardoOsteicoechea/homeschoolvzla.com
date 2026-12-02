@@ -29,7 +29,8 @@ var s3ObjectKeyRe = regexp.MustCompile(`^(?:` +
 	`app/[a-z0-9-]{1,64}/[a-z0-9-]{1,64}/[1-9][0-9]*/[1-9][0-9]*/[a-z]{2,8}/p[0-9a-f]{16}\.webp|` +
 	`app/[0-9a-f]{24}(?:[0-9a-f]{8})?_perfil\.webp|` +
 	`app/[0-9a-f]{24}(?:[0-9a-f]{8})?_[a-z0-9]{1,64}_perfil\.webp|` +
-	`app/[0-9a-f]{24}(?:[0-9a-f]{8})?_[a-z0-9]{1,64}_[12][0-9]{3}_s[12]_[a-z0-9]{1,24}_[1-9][0-9]*_[1-9][0-9]*_[a-z]{2,8}_[1-9][0-9]*_[1-9][0-9]*\.webp` +
+	`app/[0-9a-f]{24}(?:[0-9a-f]{8})?_[a-z0-9]{1,64}_[12][0-9]{3}_s[12]_[a-z0-9]{1,24}_[1-9][0-9]*_[1-9][0-9]*_[a-z]{2,8}_[1-9][0-9]*_[1-9][0-9]*\.webp|` +
+	`app/[0-9a-f]{24}(?:[0-9a-f]{8})?_[a-z0-9]{1,64}_salida_[0-9a-f]{8,40}_(?:drawing|photo)_p[0-9a-f]{16}\.webp` +
 	`)$`)
 
 type s3Media struct {
@@ -159,6 +160,65 @@ func classObjectKey(userID, studentKey, grade, section string, year, planDay, at
 		return "", fmt.Errorf("invalid class key")
 	}
 	return key, nil
+}
+
+func outingObjectKey(userID, studentKey, outingID, kind, name string) (string, error) {
+	user := s3UserToken(userID)
+	student := studentFileToken(studentKey)
+	if user == "" || student == "" || !validEoschoolOutingID(outingID) || !validEoschoolOutingKind(kind) || !eoschoolActivityPhotoFileRe.MatchString(name) {
+		return "", fmt.Errorf("invalid outing key")
+	}
+	key := "app/" + user + "_" + student + "_salida_" + outingID + "_" + kind + "_" + name
+	if !validS3ObjectKey(key) {
+		return "", fmt.Errorf("invalid outing key")
+	}
+	return key, nil
+}
+
+func (a *App) putOutingImage(ctx context.Context, ownerID, studentKey, outingID, kind, name string, body []byte) error {
+	if a.s3media == nil {
+		return a.curriculumMaterialsFS.put(ownerID, studentKey, "outings", outingID, name, body)
+	}
+	key, err := outingObjectKey(ownerID, studentKey, outingID, kind, name)
+	if err != nil {
+		return err
+	}
+	return a.s3media.put(ctx, key, body, "image/webp")
+}
+
+func (a *App) deleteOutingImage(ctx context.Context, ownerID, studentKey, outingID, kind, name string) error {
+	var s3err error
+	if a.s3media != nil {
+		if key, err := outingObjectKey(ownerID, studentKey, outingID, kind, name); err == nil {
+			s3err = a.s3media.delete(ctx, key)
+		}
+	}
+	fserr := a.curriculumMaterialsFS.delete(ownerID, studentKey, "outings", outingID, name)
+	if s3err != nil {
+		return s3err
+	}
+	return fserr
+}
+
+func (a *App) readOutingImage(ctx context.Context, ownerID, studentKey, outingID, kind, name string) ([]byte, error) {
+	key, keyErr := outingObjectKey(ownerID, studentKey, outingID, kind, name)
+	if a.s3media != nil && keyErr == nil {
+		data, err := a.s3media.get(ctx, key)
+		if err == nil {
+			return data, nil
+		}
+		if !errors.Is(err, os.ErrNotExist) {
+			return nil, err
+		}
+	}
+	data, err := a.curriculumMaterialsFS.readAll(ownerID, studentKey, "outings", outingID, name)
+	if err != nil || a.s3media == nil || keyErr != nil || len(data) == 0 {
+		return data, err
+	}
+	if putErr := a.s3media.put(ctx, key, data, "image/webp"); putErr == nil {
+		_ = a.curriculumMaterialsFS.delete(ownerID, studentKey, "outings", outingID, name)
+	}
+	return data, nil
 }
 
 func nextClassPhotoPage(doc EoschoolCurriculumProgressDoc, userID, studentKey, grade, section string, year, planDay, attempt int) int {

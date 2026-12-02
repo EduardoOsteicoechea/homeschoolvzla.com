@@ -226,22 +226,27 @@ func (a *App) outingBlock(ctx context.Context, ownerID string, doc EoschoolCurri
 			"",
 		)
 		for _, shot := range []struct {
-			kind  string
-			names []string
+			kind    string
+			caption string
+			names   []string
 		}{
-			{"Dibujo", row.Drawings},
-			{"Foto", row.Photos},
+			{"drawing", "Dibujo", row.Drawings},
+			{"photo", "Foto", row.Photos},
 		} {
 			for _, name := range shot.names {
 				if !validEoschoolActivityPhotoName(name) {
 					continue
 				}
-				jpegBytes := a.readMaterialJPEG(ctx, ownerID, doc.StudentKey, "outings", row.ID, name, "")
-				if len(jpegBytes) == 0 {
+				raw, readErr := a.readOutingImage(ctx, ownerID, doc.StudentKey, row.ID, shot.kind, name)
+				if readErr != nil || len(raw) == 0 || int64(len(raw)) > eoschoolCurriculumStudentMaxPhoto {
+					continue
+				}
+				jpegBytes, jpegErr := eoschoolMaterialBytesToJPEG(raw, "image/webp")
+				if jpegErr != nil || len(jpegBytes) == 0 {
 					continue
 				}
 				images = append(images, pdf.MPPEEvidenceImage{
-					Caption: "Salida · " + outingDate(row.Date) + " · " + strings.TrimSpace(row.Place) + " · " + shot.kind + " · " + strings.TrimSpace(row.Objective),
+					Caption: "Salida · " + outingDate(row.Date) + " · " + strings.TrimSpace(row.Place) + " · " + shot.caption + " · " + strings.TrimSpace(row.Objective),
 					JPEG:    jpegBytes,
 				})
 			}
