@@ -1978,9 +1978,10 @@ function paintSheetRail() {
   const sheets = state.payload?.sheets || [];
   sheetRail.replaceChildren(
     railButton("Clases", () => openLastPlace(), { icon: "calendar_view_week", pressed: modal ? !modal.hidden : false }),
-    railButton("Programa", () => {
-      location.assign("/app/comparaciondeprogramas");
-    }, { icon: "compare" }),
+    railButton("Comparación", () => { void openCompare(); }, {
+      icon: "compare",
+      pressed: compareModal ? !compareModal.hidden : false,
+    }),
     ...sheets.map((item) =>
       railButton(`Hoja ${item.index}`, () => showSheet(item.index), { mark: `H${item.index}`, pressed: state.sheetIndex === item.index }),
     ),
