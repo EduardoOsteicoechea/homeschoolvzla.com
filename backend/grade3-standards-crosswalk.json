@@ -2320,6 +2320,28 @@
           }
         },
         {
+          "unitTitle": "Números y operaciones",
+          "learning": "Grade 3 redondea un número de hasta tres cifras a la decena o a la centena más cercana.",
+          "us": {
+            "code": "3.NBT.A.1",
+            "text": "Grade 3 usa el valor de posición para redondear un número entero a la decena o a la centena más cercana.",
+            "fit": "directo",
+            "href": "https://www.thecorestandards.org/Math/Content/3/NBT/"
+          },
+          "uk": {
+            "code": "Ma/Y4/NPV",
+            "text": "Year 4 redondea cualquier número a la decena, a la centena o al millar más cercano. Year 3 no lo pide.",
+            "fit": "parcial",
+            "href": "https://www.gov.uk/government/publications/national-curriculum-in-england-mathematics-programmes-of-study"
+          },
+          "au": {
+            "code": "AC9M3N05",
+            "text": "Year 3 redondea a decenas y centenas cómodas para estimar si un cálculo es razonable.",
+            "fit": "parcial",
+            "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/mathematics/year-3"
+          }
+        },
+        {
           "unitTitle": "Estadística y probabilidad",
           "learning": "Recopila, organiza, clasifica y representa gráficamente datos.",
           "us": {

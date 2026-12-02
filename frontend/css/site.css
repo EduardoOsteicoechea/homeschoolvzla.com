@@ -5072,6 +5072,23 @@ body[data-page="clases"] main {
   max-height: calc(100% - 2rem);
 }
 
+.homework-task__dialog--compare[data-loading] {
+  min-height: calc(var(--button-size) * 6);
+}
+
+.homework-task__dialog--compare[data-loading] .homework-task__compare {
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+}
+
+.homework-task__loading.homework-task__loading--inline {
+  position: static;
+  inset: auto;
+  z-index: auto;
+  background: transparent;
+}
+
 .homework-task__dialog--compare .homework-task__dialog-title {
   flex: 1;
 }

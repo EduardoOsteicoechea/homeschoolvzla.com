@@ -2689,6 +2689,27 @@ function compareNote(host, text) {
   host.replaceChildren(el("p", { class: "eoschool-curriculum-modal__copy" }, text));
 }
 
+function setCompareLoading(on) {
+  const dialog = compareModal?.querySelector(".homework-task__dialog--compare");
+  if (!dialog) return;
+  if (on) dialog.dataset.loading = "true";
+  else delete dialog.dataset.loading;
+}
+
+function showCompareLoader(host) {
+  if (!host) return;
+  const loader = el("div", {
+    class: "homework-task__loading homework-task__loading--inline",
+    role: "status",
+    "aria-live": "polite",
+  });
+  loader.append(
+    el("span", { class: "homework-task__spinner", "aria-hidden": "true" }),
+    el("span", {}, "Cargando"),
+  );
+  host.replaceChildren(loader);
+}
+
 async function openCompare() {
   if (!compareModal) return;
   const ticket = ++compareTicket;
@@ -2697,10 +2718,12 @@ async function openCompare() {
   const title = compareModal.querySelector("[data-compare-title]");
   const host = compareModal.querySelector("[data-compare-row]");
   if (title) title.textContent = day > 0 ? `Día ${day} · ${subjectLabel(id)}` : "Comparar";
-  compareNote(host, "Cargando");
+  setCompareLoading(true);
+  showCompareLoader(host);
   compareModal.hidden = false;
   paintRail();
   if (!day || !id) {
+    setCompareLoading(false);
     compareNote(host, "Abre una clase primero.");
     return;
   }
@@ -2716,6 +2739,8 @@ async function openCompare() {
   } catch {
     if (ticket !== compareTicket) return;
     compareNote(host, "No se pudo cargar la comparación.");
+  } finally {
+    if (ticket === compareTicket) setCompareLoading(false);
   }
 }
 
