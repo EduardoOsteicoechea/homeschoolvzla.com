@@ -4356,11 +4356,40 @@ body[data-page="salidas"] .eoschool-salidas__thumb {
     gap: var(--rail-gap);
     width: 4rem;
   }
+body[data-page="salidas"] .eoschool-salidas__frame {
+    position: relative;
+    width: 4rem;
+    height: 4rem;
+    overflow: hidden;
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--border-radius);
+  }
 body[data-page="salidas"] .eoschool-salidas__thumb img {
     width: 4rem;
     height: 4rem;
     object-fit: cover;
     border-radius: var(--border-radius);
+  }
+body[data-page="salidas"] .eoschool-salidas__thumb[data-loading] img {
+    opacity: 0;
+  }
+body[data-page="salidas"] .eoschool-salidas__spinner {
+    display: none;
+  }
+body[data-page="salidas"] .eoschool-salidas__thumb[data-loading] .eoschool-salidas__spinner {
+    display: block;
+    position: absolute;
+    inset: 1.25rem;
+    width: var(--icon-size);
+    height: var(--icon-size);
+    border: var(--border-width) solid var(--color-border);
+    border-block-start-color: var(--color-text);
+    border-radius: 50%;
+    animation: eoschool-salidas-spin 0.8s linear infinite;
+  }
+@keyframes eoschool-salidas-spin {
+    to { transform: rotate(360deg); }
   }
 body[data-page="salidas"] .eoschool-salidas__actions {
     flex-direction: row;

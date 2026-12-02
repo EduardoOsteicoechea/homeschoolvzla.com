@@ -16,9 +16,28 @@ function fileBin() {
 function thumb(src, label, onRemove) {
   const wrap = document.createElement("div");
   wrap.className = "eoschool-salidas__thumb";
+  wrap.dataset.loading = "true";
+  const frame = document.createElement("div");
+  frame.className = "eoschool-salidas__frame";
+  frame.setAttribute("role", "status");
+  frame.setAttribute("aria-live", "polite");
+  frame.setAttribute("aria-busy", "true");
+  frame.setAttribute("aria-label", "Cargando");
   const img = document.createElement("img");
-  img.src = src;
   img.alt = label;
+  const spinner = document.createElement("span");
+  spinner.className = "eoschool-salidas__spinner";
+  spinner.setAttribute("aria-hidden", "true");
+  function done() {
+    delete wrap.dataset.loading;
+    frame.removeAttribute("aria-busy");
+    frame.setAttribute("aria-label", label);
+  }
+  img.addEventListener("load", done);
+  img.addEventListener("error", done);
+  img.src = src;
+  if (img.complete) done();
+  frame.append(img, spinner);
   const remove = document.createElement("button");
   remove.type = "button";
   remove.className = "button";
@@ -27,7 +46,7 @@ function thumb(src, label, onRemove) {
     wrap.remove();
     onRemove();
   });
-  wrap.append(img, remove);
+  wrap.append(frame, remove);
   return wrap;
 }
 function imageField(card, label, kind, names, studentKey, outingId) {
