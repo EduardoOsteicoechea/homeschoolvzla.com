@@ -199,6 +199,63 @@ func (a *App) getProfilePhoto(w http.ResponseWriter, r *http.Request) {
 	http.ServeContent(w, r, "photo.webp", time.Time{}, bytes.NewReader(body))
 }
 
+func cleanLastClass(raw string) (string, bool) {
+	path := strings.TrimSpace(raw)
+	if path == "" || len(path) > 180 || strings.Contains(path, "..") || strings.ContainsAny(path, "?#\\ ") {
+		return "", false
+	}
+	const prefix = "/app/clases/"
+	if !strings.HasPrefix(path, prefix) {
+		return "", false
+	}
+	parts := strings.Split(strings.TrimPrefix(path, prefix), "/")
+	if len(parts) < 1 || len(parts) > 5 {
+		return "", false
+	}
+	for _, part := range parts {
+		if part == "" || part == "." || strings.ContainsAny(part, "<>\"%") {
+			return "", false
+		}
+	}
+	return path, true
+}
+
+func (a *App) putLastClass(w http.ResponseWriter, r *http.Request) {
+	if !a.requireUnsafe(w, r) {
+		return
+	}
+	user, ok := a.currentUser(r)
+	if !ok {
+		a.writeSafeError(w, r, http.StatusUnauthorized, "unauthorized")
+		return
+	}
+	var body struct {
+		Path string `json:"path"`
+	}
+	if readJSON(r, &body) != nil {
+		writeErr(w, r, http.StatusBadRequest, "invalid_request", "Revisa la clase e intenta de nuevo.")
+		return
+	}
+	path, okPath := cleanLastClass(body.Path)
+	if !okPath {
+		writeErr(w, r, http.StatusBadRequest, "invalid_request", "Revisa la clase e intenta de nuevo.")
+		return
+	}
+	if user.Role == roleStudent {
+		parts := strings.Split(strings.TrimPrefix(path, "/app/clases/"), "/")
+		if normalizeEoschoolCurriculumStudentKey(parts[0]) != normalizeEoschoolCurriculumStudentKey(user.StudentKey) {
+			a.writeSafeError(w, r, http.StatusForbidden, "forbidden")
+			return
+		}
+	}
+	_, err := a.users().UpdateOne(r.Context(), bson.M{"_id": user.ID}, bson.M{"$set": bson.M{"lastClass": path}})
+	if err != nil {
+		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]string{"lastClass": path})
+}
+
 func profileJSON(user userDoc) map[string]any {
 	body := map[string]any{
 		"id":           user.ID,
@@ -213,6 +270,9 @@ func profileJSON(user userDoc) map[string]any {
 		"city":         user.City,
 		"municipality": user.Municipality,
 		"parish":       user.Parish,
+	}
+	if path, ok := cleanLastClass(user.LastClass); ok {
+		body["lastClass"] = path
 	}
 	if validS3ObjectKey(user.PhotoObjectKey) {
 		body["photoUrl"] = "/api/auth/profile/photo"

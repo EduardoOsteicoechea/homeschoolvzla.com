@@ -18,6 +18,8 @@ type EoschoolCurriculumProgressStore interface {
 	GetOrCreate(ctx context.Context, ownerUserID, studentKey string) (EoschoolCurriculumProgressDoc, error)
 	Get(ctx context.Context, ownerUserID, studentKey string) (EoschoolCurriculumProgressDoc, bool, error)
 	OwnerByStudentKey(ctx context.Context, studentKey string) (string, bool, error)
+	// StudentHead is the name and grade only. It does not load drawings.
+	StudentHead(ctx context.Context, ownerUserID, studentKey string) (EoschoolCurriculumStudent, bool, error)
 	// GetWithoutInks is the same record without the drawing SVG stored on each attempt.
 	GetWithoutInks(ctx context.Context, ownerUserID, studentKey string) (EoschoolCurriculumProgressDoc, bool, error)
 	ListStudents(ctx context.Context, ownerUserID string) ([]EoschoolCurriculumStudent, error)
@@ -84,6 +86,15 @@ func (s *memoryEoschoolCurriculumProgressStore) OwnerByStudentKey(_ context.Cont
 		}
 	}
 	return "", false, nil
+}
+
+func (s *memoryEoschoolCurriculumProgressStore) StudentHead(_ context.Context, ownerUserID, studentKey string) (EoschoolCurriculumStudent, bool, error) {
+	studentKey = normalizeEoschoolCurriculumStudentKey(studentKey)
+	row, ok := s.rows[eoschoolCurriculumProgressStoreKey(ownerUserID, studentKey)]
+	if !ok {
+		return EoschoolCurriculumStudent{}, false, nil
+	}
+	return row.studentView(), true, nil
 }
 
 func (s *memoryEoschoolCurriculumProgressStore) Get(_ context.Context, ownerUserID, studentKey string) (EoschoolCurriculumProgressDoc, bool, error) {
@@ -334,6 +345,28 @@ func (s *mongoEoschoolCurriculumProgressStore) OwnerByStudentKey(ctx context.Con
 		return "", false, nil
 	}
 	return row.Owner, true, nil
+}
+
+func (s *mongoEoschoolCurriculumProgressStore) StudentHead(ctx context.Context, ownerUserID, studentKey string) (EoschoolCurriculumStudent, bool, error) {
+	studentKey = normalizeEoschoolCurriculumStudentKey(studentKey)
+	var doc EoschoolCurriculumProgressDoc
+	err := s.col.FindOne(ctx, bson.M{"owner_user_id": ownerUserID, "student_key": studentKey}, options.FindOne().SetProjection(bson.M{
+		"student_key":        1,
+		"first_name":         1,
+		"last_name":          1,
+		"display_name":       1,
+		"age":                1,
+		"grade":              1,
+		"photo_storage_name": 1,
+		"photo_object_key":   1,
+	})).Decode(&doc)
+	if err == mongo.ErrNoDocuments {
+		return EoschoolCurriculumStudent{}, false, nil
+	}
+	if err != nil {
+		return EoschoolCurriculumStudent{}, false, err
+	}
+	return doc.studentView(), true, nil
 }
 
 func (s *mongoEoschoolCurriculumProgressStore) Get(ctx context.Context, ownerUserID, studentKey string) (EoschoolCurriculumProgressDoc, bool, error) {

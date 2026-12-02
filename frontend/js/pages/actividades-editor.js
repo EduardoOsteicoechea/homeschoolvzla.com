@@ -2719,6 +2719,20 @@ function readPlace() {
   }
 }
 
+function rememberOpenedClass(day, sectionId) {
+  const grade = nivel || LEVELS[0][0];
+  const week = Math.ceil(day / 5);
+  if (!studentKey || !sectionId || !(day > 0) || !(week >= 1 && week <= WEEK_COUNT)) return;
+  const path = clasesPath(studentKey, [grade, String(week), String(day), sectionId]);
+  const me = currentSession();
+  if (me) me.lastClass = path;
+  void apiSend("/auth/last-class", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ path }),
+  }, { retries: 0, timeoutMs: 8000, report: false });
+}
+
 function rememberWeek(week) {
   const grade = nivel || LEVELS[0][0];
   if (!studentKey || !(week >= 1 && week <= WEEK_COUNT)) return;
@@ -3525,6 +3539,7 @@ async function loadSheet() {
     const data = await resolveHomework(planDay, section);
     if (ticket !== viewTicket || !data) return;
     rememberWeek(Math.ceil(planDay / 5));
+    rememberOpenedClass(planDay, section);
     const params = new URLSearchParams(location.search);
     const asked = Number(params.get("hoja"));
     const stored = storedSheetIndex(planDay, section);

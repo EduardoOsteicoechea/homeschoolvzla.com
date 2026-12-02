@@ -41,6 +41,7 @@ type userDoc struct {
 	PhotoObjectKey string   `bson:"photoObjectKey,omitempty"`
 	StudentKey     string   `bson:"studentKey,omitempty"`
 	TutorIDs       []string `bson:"tutorIds,omitempty"`
+	LastClass      string   `bson:"lastClass,omitempty"`
 }
 
 type sessionDoc struct {
@@ -244,7 +245,11 @@ func (a *App) login(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, r, http.StatusInternalServerError, "internal_error", "El servicio no está disponible.")
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]string{"email": user.Email, "role": user.Role})
+	reply := map[string]string{"email": user.Email, "role": user.Role}
+	if path, ok := cleanLastClass(user.LastClass); ok {
+		reply["lastClass"] = path
+	}
+	writeJSON(w, http.StatusOK, reply)
 }
 
 func (a *App) logout(w http.ResponseWriter, r *http.Request) {

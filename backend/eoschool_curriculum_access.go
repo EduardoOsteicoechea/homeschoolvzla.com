@@ -124,11 +124,11 @@ func (a *App) listStudentAccountChild(ctx context.Context, user *User) ([]Eoscho
 	if err != nil || !found {
 		return []EoschoolCurriculumStudent{}, err
 	}
-	doc, found, err := a.eoschoolCurriculum.Get(ctx, owner, key)
+	head, found, err := a.eoschoolCurriculum.StudentHead(ctx, owner, key)
 	if err != nil || !found {
 		return []EoschoolCurriculumStudent{}, err
 	}
-	return []EoschoolCurriculumStudent{doc.studentView()}, nil
+	return []EoschoolCurriculumStudent{head}, nil
 }
 
 func (a *App) listEoschoolCurriculumStudentsVisible(ctx context.Context, user *User) ([]EoschoolCurriculumStudent, error) {

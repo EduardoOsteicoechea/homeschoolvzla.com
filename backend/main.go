@@ -111,6 +111,7 @@ func main() {
 	mux.HandleFunc("POST /api/auth/logout", app.logout)
 	mux.HandleFunc("POST /api/auth/refresh", app.refresh)
 	mux.HandleFunc("GET /api/auth/me", app.me)
+	mux.HandleFunc("PUT /api/auth/last-class", app.putLastClass)
 	mux.HandleFunc("PATCH /api/auth/profile", app.patchProfile)
 	mux.HandleFunc("POST /api/auth/password-reset", app.sendPasswordReset)
 	mux.HandleFunc("POST /api/auth/password-reset/confirm", app.confirmPasswordReset)

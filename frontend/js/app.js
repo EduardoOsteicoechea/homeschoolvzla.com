@@ -255,7 +255,8 @@ function bindLogin() {
       body: JSON.stringify({ email: fd.get("email"), password: fd.get("password") }),
     });
     if (res.status === 200) {
-      location.assign("/app");
+      const next = res.data?.lastClass;
+      location.assign(typeof next === "string" && next.startsWith("/app/clases/") ? next : "/app/clases");
       return;
     }
     loginNote(form, "Revisa el correo y la contraseña.");
@@ -333,6 +334,11 @@ export async function bootShell() {
     }
   }
   if (authed && isStudentRoute() && !routeStudentKey()) {
+    const saved = currentSession()?.lastClass;
+    if (typeof saved === "string" && saved.startsWith("/app/clases/") && saved !== location.pathname) {
+      location.replace(saved);
+      return false;
+    }
     await redirectToStudent();
     return false;
   }
