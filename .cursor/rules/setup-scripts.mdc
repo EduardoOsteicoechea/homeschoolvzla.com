@@ -5,7 +5,7 @@ alwaysApply: true
 
 # Scripts de setup
 
-Los scripts para revisar un proceso o subir datos de preparación desde esta máquina viven en `backend/cmd/s3media`. Se commitean. Las variables no.
+Los scripts para revisar un proceso o subir datos de preparación desde esta máquina viven en `backend/cmd/s3media`. Se commitean. Las variables no. Al analizar un guardado de imagen, la comprobación obligatoria está en `s3-saves.mdc`.
 
 ## Dónde
 

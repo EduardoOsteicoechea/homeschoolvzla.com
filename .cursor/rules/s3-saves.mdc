@@ -1,0 +1,27 @@
+---
+description: Every analysis of a save must check that image bytes land in the common S3 app/ folder
+alwaysApply: true
+---
+
+# Guardados de imagen en S3
+
+Cada vez que analices un guardado, una subida, una foto, un dibujo, una evidencia o un perfil, comprueba el destino de los bytes antes de dar el análisis por cerrado. No esperes a que el usuario mencione S3.
+
+## Qué tiene que cumplirse
+
+Con S3 configurado, el éxito de una imagen nueva es `s3media.put` de una clave `app/…` que pase `validS3ObjectKey` en `backend/s3media.go`. El mismo patrón está en `backend/cmd/s3media/main.go`. Los nombres válidos están en `.cursor/rules/setup-scripts.mdc`.
+
+Hoy esas claves son: perfil de la cuenta, perfil del alumno, foto de clase desde el día 42 (también la hoja rasterizada) y dibujo o foto de salida.
+
+Mongo guarda el nombre y, cuando hace falta, la clave. Los bytes no viven en Mongo.
+
+## Cómo comprobarlo
+
+1. Sigue la escritura desde el handler hasta `put`, `delete` y `get`.
+2. Si el único éxito es disco (`MEDIA_ROOT`, `curriculumMaterialsFS`, `eoschoolStudentsFS`, `arithpack`), el guardado no está en la carpeta común.
+3. Un fallo de S3 que se traga y escribe en disco también cuenta como fallo: la imagen no quedó en `app/`.
+4. Una clave nueva exige el mismo regex en `backend/s3media.go` y en `backend/cmd/s3media/main.go`, y una línea en `setup-scripts.mdc`.
+
+El disco local solo cubre dos casos: S3 no está configurado, y las fotos de clase de los días 1–41. Una imagen nueva fuera de eso va a `app/`.
+
+No imprimas `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` ni el contenido de `.env`.
