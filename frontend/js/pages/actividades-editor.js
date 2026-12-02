@@ -1792,7 +1792,7 @@ function buildZoomModal() {
   zoomInk.addEventListener("pointercancel", onPointerUp);
   body.append(zoomInk);
   zoomModal.append(close, body);
-  document.body.append(zoomModal);
+  root.append(zoomModal);
 }
 
 function paintZoomInk() {
@@ -1832,7 +1832,6 @@ function openZoom(region) {
   state.zoomRegion = region;
   fillZoomSheet(region);
   zoomModal.hidden = false;
-  document.body.dataset.zoom = "open";
 }
 
 function closeZoomModal() {
@@ -1842,7 +1841,6 @@ function closeZoomModal() {
   zoomCommitted = null;
   if (zoomInk) zoomInk.replaceChildren();
   if (zoomModal) zoomModal.hidden = true;
-  delete document.body.dataset.zoom;
   paintInk();
 }
 

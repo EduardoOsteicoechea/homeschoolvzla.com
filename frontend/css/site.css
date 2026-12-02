@@ -5024,20 +5024,20 @@ html[data-theme="dark"] .homework-task__bg:not([data-photo]) {
 
 .homework-task__zoom {
   position: fixed;
-  z-index: var(--z-modal);
-  top: 2rem;
-  right: 2rem;
-  bottom: 2rem;
-  left: 2rem;
+  z-index: 2;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: calc((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 2);
   display: flex;
   flex-direction: column;
   background: var(--color-surface);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--border-radius);
+  border-left: var(--border-width) solid var(--color-border);
 }
 
-body[data-zoom="open"] .homework-ink-rail {
-  z-index: calc(var(--z-modal) + 1);
+html[data-rail="off"] .homework-task__zoom {
+  left: 0;
+  border-left: 0;
 }
 
 .homework-task__zoom-close {
@@ -5072,10 +5072,6 @@ body[data-zoom="open"] .homework-ink-rail {
   padding-top: calc(var(--button-size) + (var(--rail-gap) * 2));
   padding-right: var(--space-padding);
   padding-bottom: var(--space-padding);
-  padding-left: calc((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 2 - 2rem);
-}
-
-html[data-rail="off"] .homework-task__zoom-body {
   padding-left: var(--space-padding);
 }
 
