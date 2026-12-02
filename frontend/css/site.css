@@ -4231,6 +4231,52 @@ body[data-page="trabajosemestral"] main {
   padding: 0 var(--main-inline) var(--space-padding);
 }
 
+.portfolio-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--rail-gap);
+  min-height: 0;
+  min-width: 0;
+}
+
+.portfolio-filters {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rail-gap);
+}
+
+.portfolio-filters__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--rail-gap);
+}
+
+.portfolio-filters__label {
+  font-size: var(--font-size-sm);
+}
+
+.portfolio-filters__row label {
+  display: flex;
+  align-items: center;
+  gap: var(--rail-gap);
+  height: var(--control-height);
+  padding: 0 var(--control-padding-inline);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--border-radius);
+  background: var(--color-surface);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.portfolio-filters__row input {
+  width: var(--icon-size);
+  height: var(--icon-size);
+  margin: 0;
+  accent-color: var(--color-text);
+}
+
 .portfolio-stack {
   display: flex;
   flex: 1;
@@ -4247,8 +4293,8 @@ body[data-page="trabajosemestral"] main {
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  width: 22rem;
-  height: calc(22rem * 279.4 / 215.9);
+  width: 36rem;
+  height: calc(36rem * 215.9 / 279.4);
   border: var(--border-width) solid var(--color-border);
   background: var(--color-surface);
 }
@@ -4256,8 +4302,8 @@ body[data-page="trabajosemestral"] main {
 .portfolio-page img {
   position: absolute;
   inset: 0;
-  width: 22rem;
-  height: calc(22rem * 279.4 / 215.9);
+  width: 36rem;
+  height: calc(36rem * 215.9 / 279.4);
   object-fit: contain;
 }
 
@@ -4293,7 +4339,7 @@ body[data-page="trabajosemestral"] main {
   flex: 0 0 auto;
   flex-direction: column;
   gap: var(--rail-gap);
-  width: calc(var(--activity-thumb) + (var(--space-padding) * 2));
+  width: calc((var(--activity-thumb) * 279.4 / 215.9) + (var(--space-padding) * 2));
   min-height: 0;
   overflow: auto;
   padding: var(--space-padding);
@@ -4317,8 +4363,8 @@ body[data-page="trabajosemestral"] main {
   position: relative;
   display: flex;
   flex: 0 0 auto;
-  width: var(--activity-thumb);
-  height: calc(var(--activity-thumb) * 279.4 / 215.9);
+  width: calc(var(--activity-thumb) * 279.4 / 215.9);
+  height: var(--activity-thumb);
   padding: 0;
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--border-radius);
@@ -4329,8 +4375,8 @@ body[data-page="trabajosemestral"] main {
 .portfolio-slide img {
   position: absolute;
   inset: 0;
-  width: var(--activity-thumb);
-  height: calc(var(--activity-thumb) * 279.4 / 215.9);
+  width: calc(var(--activity-thumb) * 279.4 / 215.9);
+  height: var(--activity-thumb);
   object-fit: contain;
 }
 
@@ -4341,13 +4387,13 @@ body[data-page="trabajosemestral"] main {
 
   .portfolio-page,
   .portfolio-page img {
-    width: 16rem;
-    height: calc(16rem * 279.4 / 215.9);
+    width: 22rem;
+    height: calc(22rem * 215.9 / 279.4);
   }
 
   .portfolio-side {
     width: auto;
-    max-height: calc(var(--activity-thumb) * 279.4 / 215.9 + var(--control-height) + var(--space-padding));
+    max-height: calc(var(--activity-thumb) + var(--control-height) + var(--space-padding));
   }
 
   .portfolio-side__slides {

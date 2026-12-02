@@ -12,7 +12,6 @@ import (
 	"sort"
 	"strconv"
 	"strings"
-	"sync"
 	"time"
 
 	"github.com/EduardoOsteicoechea/homeschoolvzla.com/backend/pkg/pdf"
@@ -28,6 +27,7 @@ type portfolioSheetRef struct {
 
 type portfolioSheetItem struct {
 	Day     int    `json:"day"`
+	Week    int    `json:"week"`
 	Section string `json:"section"`
 	Sheet   int    `json:"sheet"`
 	Label   string `json:"label"`
@@ -85,22 +85,18 @@ func (a *App) getPortfolioSheetImageHandler(w http.ResponseWriter, r *http.Reque
 		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
 		return
 	}
-	if !found || a.s3media == nil {
+	if !found {
 		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
 		return
 	}
-	key, err := portfolioSheetKey(ownerID, studentKey, &doc, portfolioSheetRef{Day: day, Section: section, Sheet: sheet})
-	if err != nil {
-		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
-		return
-	}
-	body, err := a.s3media.get(r.Context(), key)
+	ref := portfolioSheetRef{Day: day, Section: section, Sheet: sheet}
+	body, err := a.portfolioSheetWebP(r.Context(), ownerID, studentKey, &doc, ref)
 	if err != nil {
 		if errors.Is(err, os.ErrNotExist) {
 			a.writeSafeError(w, r, http.StatusNotFound, "not_found")
 			return
 		}
-		a.mustLogf(r, "curriculum.portfolio.sheet", "err", "s3_get_failed")
+		a.mustLogf(r, "curriculum.portfolio.sheet", "err", "sheet_read_failed")
 		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
 		return
 	}
@@ -153,7 +149,7 @@ func (a *App) postEoschoolMPPECurriculumPortfolioPreviewHandler(w http.ResponseW
 		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
 		return
 	}
-	if !found || a.s3media == nil {
+	if !found {
 		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
 		return
 	}
@@ -161,14 +157,10 @@ func (a *App) postEoschoolMPPECurriculumPortfolioPreviewHandler(w http.ResponseW
 	images := make([]pdf.MPPEEvidenceImage, 0, len(picked))
 	learnings := map[int]map[string]string{}
 	for _, ref := range picked {
-		key, keyErr := portfolioSheetKey(ownerID, studentKey, &progress, ref)
-		if keyErr != nil {
-			continue
-		}
-		data, readErr := a.s3media.get(r.Context(), key)
+		data, readErr := a.portfolioSheetWebP(r.Context(), ownerID, studentKey, &progress, ref)
 		if readErr != nil || len(data) == 0 || int64(len(data)) > eoschoolCurriculumStudentMaxPhoto {
 			if readErr != nil && !errors.Is(readErr, os.ErrNotExist) {
-				a.mustLogf(r, "curriculum.portfolio.preview", "err", "s3_get_failed")
+				a.mustLogf(r, "curriculum.portfolio.preview", "err", "sheet_read_failed")
 				a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
 				return
 			}
@@ -207,31 +199,21 @@ func (a *App) postEoschoolMPPECurriculumPortfolioPreviewHandler(w http.ResponseW
 	})
 }
 
-func (a *App) portfolioSheetCatalog(ctx context.Context, ownerID string, doc *EoschoolCurriculumProgressDoc, semester int) ([]portfolioSheetItem, error) {
-	if a.homeworkInk == nil || a.s3media == nil || doc == nil {
+func (a *App) portfolioSheetCatalog(_ context.Context, _ string, doc *EoschoolCurriculumProgressDoc, semester int) ([]portfolioSheetItem, error) {
+	if doc == nil {
 		return []portfolioSheetItem{}, nil
 	}
-	marks, err := a.homeworkInk.Marks(ctx, ownerID, doc.StudentKey)
-	if err != nil {
-		return nil, err
-	}
-	refs := make([]portfolioSheetRef, 0, len(marks))
-	for _, mark := range marks {
-		ref := portfolioSheetRef{Day: mark.PlanDay, Section: strings.TrimSpace(mark.SectionID), Sheet: mark.SheetIndex}
-		if portfolioSemester(ref.Day) != semester || !validPortfolioSheet(ref.Day, ref.Sheet, ref.Section) {
-			continue
-		}
-		refs = append(refs, ref)
+	from, to := semesterDayRange(semester)
+	refs := make([]portfolioSheetRef, 0)
+	for day := from; day <= to; day++ {
+		refs = append(refs, portfolioDaySheets(day)...)
 	}
 	sortPortfolioSheets(refs)
-	present, err := a.portfolioSheetsPresent(ctx, ownerID, doc, refs)
-	if err != nil {
-		return nil, err
-	}
-	items := make([]portfolioSheetItem, 0, len(present))
-	for _, ref := range present {
+	items := make([]portfolioSheetItem, 0, len(refs))
+	for _, ref := range refs {
 		items = append(items, portfolioSheetItem{
 			Day:     ref.Day,
+			Week:    portfolioWeek(ref.Day),
 			Section: ref.Section,
 			Sheet:   ref.Sheet,
 			Label:   portfolioSheetLabel(ref),
@@ -240,48 +222,67 @@ func (a *App) portfolioSheetCatalog(ctx context.Context, ownerID string, doc *Eo
 	return items, nil
 }
 
-func (a *App) portfolioSheetsPresent(ctx context.Context, ownerID string, doc *EoschoolCurriculumProgressDoc, refs []portfolioSheetRef) ([]portfolioSheetRef, error) {
-	if len(refs) == 0 {
-		return []portfolioSheetRef{}, nil
-	}
-	ok := make([]bool, len(refs))
-	var first error
-	var mu sync.Mutex
-	var wg sync.WaitGroup
-	sem := make(chan struct{}, 8)
-	for i, ref := range refs {
-		key, err := portfolioSheetKey(ownerID, doc.StudentKey, doc, ref)
-		if err != nil {
+func portfolioDaySheets(day int) []portfolioSheetRef {
+	refs := make([]portfolioSheetRef, 0)
+	for _, section := range pdf.HomeworkSectionIDs(day) {
+		pages, ok := pdf.HomeworkSectionPages(day, section)
+		if !ok {
 			continue
 		}
-		wg.Add(1)
-		go func(i int, key string) {
-			defer wg.Done()
-			sem <- struct{}{}
-			defer func() { <-sem }()
-			there, err := a.s3media.exists(ctx, key)
-			if err != nil {
-				mu.Lock()
-				if first == nil {
-					first = err
-				}
-				mu.Unlock()
-				return
-			}
-			ok[i] = there
-		}(i, key)
-	}
-	wg.Wait()
-	if first != nil {
-		return nil, first
-	}
-	out := make([]portfolioSheetRef, 0, len(refs))
-	for i, ref := range refs {
-		if ok[i] {
-			out = append(out, ref)
+		for i := range pages {
+			refs = append(refs, portfolioSheetRef{Day: day, Section: section, Sheet: i + 1})
+		}
+		if section == "cie" || section == "ia" {
+			refs = append(refs, portfolioSheetRef{Day: day, Section: section, Sheet: len(pages) + 1})
 		}
 	}
-	return out, nil
+	return refs
+}
+
+func (a *App) portfolioSheetWebP(ctx context.Context, ownerID, studentKey string, doc *EoschoolCurriculumProgressDoc, ref portfolioSheetRef) ([]byte, error) {
+	pages, ok := pdf.HomeworkSectionPages(ref.Day, ref.Section)
+	pageCount := 0
+	if ok {
+		pageCount = len(pages)
+	}
+	if a.s3media != nil && ref.Day >= s3MediaFromPlanDay && ref.Sheet >= 1 && ref.Sheet <= pageCount {
+		key, err := portfolioSheetKey(ownerID, studentKey, doc, ref)
+		if err == nil {
+			data, getErr := a.s3media.get(ctx, key)
+			if getErr == nil && len(data) > 0 && int64(len(data)) <= eoschoolCurriculumStudentMaxPhoto {
+				return data, nil
+			}
+			if getErr != nil && !errors.Is(getErr, os.ErrNotExist) {
+				return nil, getErr
+			}
+		}
+	}
+	return a.rasterPortfolioSheet(ctx, ownerID, studentKey, ref, pages)
+}
+
+func (a *App) rasterPortfolioSheet(ctx context.Context, ownerID, studentKey string, ref portfolioSheetRef, pages []pdf.HomeworkPage) ([]byte, error) {
+	bg := ""
+	if ref.Sheet >= 1 && ref.Sheet <= len(pages) {
+		bg = pages[ref.Sheet-1].SVG
+	} else if (ref.Section == "cie" || ref.Section == "ia") && ref.Sheet == len(pages)+1 {
+		bg = pdf.HomeworkPhotoSVG(ref.Day, ref.Section, ref.Sheet)
+	}
+	if strings.TrimSpace(bg) == "" {
+		return nil, os.ErrNotExist
+	}
+	ink := ""
+	if a.homeworkInk != nil {
+		rows, err := a.homeworkInk.List(ctx, ownerID, studentKey, ref.Day, ref.Section)
+		if err != nil {
+			return nil, err
+		}
+		for _, row := range rows {
+			if row.SheetIndex == ref.Sheet {
+				ink = row.SVG
+			}
+		}
+	}
+	return rasterHomeworkWebP(composeHomeworkSVG(bg, ink))
 }
 
 func portfolioSheetKey(ownerID, studentKey string, doc *EoschoolCurriculumProgressDoc, ref portfolioSheetRef) (string, error) {
@@ -296,11 +297,24 @@ func portfolioSheetKey(ownerID, studentKey string, doc *EoschoolCurriculumProgre
 }
 
 func validPortfolioSheet(day, sheet int, section string) bool {
-	if day < s3MediaFromPlanDay || day > mppeCurriculumProgramDayCount || !eoschoolCurriculumSectionIDs[section] || sheet < 1 {
+	if day < 1 || day > mppeCurriculumProgramDayCount || !eoschoolCurriculumSectionIDs[section] || sheet < 1 {
 		return false
 	}
-	pages, ok := pdf.HomeworkSectionSVGs(day, section)
-	return ok && sheet <= len(pages)
+	pages, ok := pdf.HomeworkSectionPages(day, section)
+	if !ok {
+		return false
+	}
+	if sheet <= len(pages) {
+		return true
+	}
+	return (section == "cie" || section == "ia") && sheet == len(pages)+1
+}
+
+func portfolioWeek(day int) int {
+	if day < 1 {
+		return 0
+	}
+	return (day-1)/5 + 1
 }
 
 func portfolioSemester(day int) int {
@@ -315,7 +329,7 @@ func portfolioSheetLabel(ref portfolioSheetRef) string {
 	if label == "" {
 		label = ref.Section
 	}
-	return "Día " + strconv.Itoa(ref.Day) + " · " + label + " · hoja " + strconv.Itoa(ref.Sheet)
+	return "S" + strconv.Itoa(portfolioWeek(ref.Day)) + " · Día " + strconv.Itoa(ref.Day) + " · " + label + " · hoja " + strconv.Itoa(ref.Sheet)
 }
 
 func uniquePortfolioSheets(refs []portfolioSheetRef) []portfolioSheetRef {
@@ -333,13 +347,23 @@ func uniquePortfolioSheets(refs []portfolioSheetRef) []portfolioSheetRef {
 	return out
 }
 
+func portfolioSectionRank(id string) int {
+	order := []string{"bib", "len", "ide", "cie", "mat", "eng", "ia"}
+	for i, section := range order {
+		if section == id {
+			return i
+		}
+	}
+	return len(order)
+}
+
 func sortPortfolioSheets(refs []portfolioSheetRef) {
 	sort.SliceStable(refs, func(i, j int) bool {
 		if refs[i].Day != refs[j].Day {
 			return refs[i].Day < refs[j].Day
 		}
-		if evidenceSectionRank(refs[i].Section) != evidenceSectionRank(refs[j].Section) {
-			return evidenceSectionRank(refs[i].Section) < evidenceSectionRank(refs[j].Section)
+		if portfolioSectionRank(refs[i].Section) != portfolioSectionRank(refs[j].Section) {
+			return portfolioSectionRank(refs[i].Section) < portfolioSectionRank(refs[j].Section)
 		}
 		return refs[i].Sheet < refs[j].Sheet
 	})

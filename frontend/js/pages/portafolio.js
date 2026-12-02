@@ -88,8 +88,12 @@ function fail(message, requestId) {
   });
 }
 
-function sheetKey(item) {
+  function sheetKey(item) {
   return `${item.day}:${item.section}:${item.sheet}`;
+}
+
+function weekOf(day) {
+  return Math.floor((Number(day) - 1) / 5) + 1;
 }
 
 function loadImage(url, label) {
@@ -105,6 +109,7 @@ function mountPortfolio(root) {
   const banner = root.querySelector("[data-banner]");
   const gate = root.querySelector("[data-gate]");
   const board = root.querySelector("[data-board]");
+  const filters = root.querySelector("[data-filters]");
   const stack = root.querySelector("[data-stack]");
   const slides = root.querySelector("[data-slides]");
   const count = root.querySelector("[data-count]");
@@ -115,6 +120,9 @@ function mountPortfolio(root) {
   let limit = 29;
   let picked = new Set();
   let boxes = new Map();
+  let rendered = new Map();
+  let weeksOn = new Set();
+  let daysOn = new Set();
   let generation = 0;
   let printing = false;
 
@@ -162,12 +170,130 @@ function mountPortfolio(root) {
     }
   }
 
+  function itemWeek(item) {
+    const week = Number(item.week);
+    return week > 0 ? week : weekOf(item.day);
+  }
+
+  function visibleItems() {
+    return catalog.filter((item) => {
+      const weekOk = weeksOn.size === 0 || weeksOn.has(itemWeek(item));
+      const dayOk = daysOn.size === 0 || daysOn.has(item.day);
+      return weekOk && dayOk;
+    });
+  }
+
+  function paintFilters() {
+    if (!(filters instanceof HTMLElement)) return;
+    const weeks = [...new Set(catalog.map((item) => itemWeek(item)))].sort((a, b) => a - b);
+    const days = [...new Set(catalog.map((item) => item.day))]
+      .filter((day) => weeksOn.size === 0 || weeksOn.has(weekOf(day)))
+      .sort((a, b) => a - b);
+    const weekRow = el("div", { class: "portfolio-filters__row" });
+    weekRow.append(el("span", { class: "portfolio-filters__label" }, "Semanas"));
+    for (const week of weeks) {
+      const label = el("label");
+      const box = el("input", { type: "checkbox", "aria-label": `Semana ${week}` });
+      box.checked = weeksOn.has(week);
+      box.addEventListener("change", () => {
+        if (box.checked) weeksOn.add(week);
+        else weeksOn.delete(week);
+        for (const day of [...daysOn]) {
+          if (weeksOn.size > 0 && !weeksOn.has(weekOf(day))) daysOn.delete(day);
+        }
+        paintFilters();
+        void showVisible(++generation);
+      });
+      label.append(box, document.createTextNode(`S${week}`));
+      weekRow.append(label);
+    }
+    const dayRow = el("div", { class: "portfolio-filters__row" });
+    dayRow.append(el("span", { class: "portfolio-filters__label" }, "Días"));
+    for (const day of days) {
+      const label = el("label");
+      const box = el("input", { type: "checkbox", "aria-label": `Día ${day}` });
+      box.checked = daysOn.has(day);
+      box.addEventListener("change", () => {
+        if (box.checked) daysOn.add(day);
+        else daysOn.delete(day);
+        paintFilters();
+        void showVisible(++generation);
+      });
+      label.append(box, document.createTextNode(`Día ${day}`));
+      dayRow.append(label);
+    }
+    filters.replaceChildren(weekRow, dayRow);
+  }
+
+  async function pageFor(item) {
+    const id = sheetKey(item);
+    const known = rendered.get(id);
+    if (known) return known;
+    const label = item.label || "Hoja";
+    let img;
+    try {
+      img = await loadImage(portfolioSheetImageURL(studentKey, item.day, item.section, item.sheet), label);
+    } catch {
+      return null;
+    }
+    const page = el("article", { class: "portfolio-page" });
+    const pick = el("label", { class: "portfolio-page__pick" });
+    const box = el("input", { type: "checkbox", "aria-label": `Incluir ${label}` });
+    box.checked = picked.has(id);
+    box.addEventListener("change", () => {
+      if (box.checked) {
+        if (picked.size >= limit) {
+          box.checked = false;
+          return;
+        }
+        picked.add(id);
+      } else {
+        picked.delete(id);
+      }
+      paintSide();
+    });
+    pick.append(box);
+    page.append(img, pick);
+    boxes.set(id, box);
+    rendered.set(id, page);
+    return page;
+  }
+
+  async function showVisible(token) {
+    const items = visibleItems();
+    paintSide();
+    if (!items.length) {
+      if (stack instanceof HTMLElement) stack.replaceChildren();
+      say(catalog.length ? "No hay hojas en este filtro." : "Todavía no hay hojas de este semestre.");
+      return;
+    }
+    setHidden(board, false);
+    if (stack instanceof HTMLElement) stack.replaceChildren();
+    let shown = 0;
+    for (const item of items) {
+      if (token !== generation) return;
+      const page = await pageFor(item);
+      if (token !== generation) return;
+      if (!page) continue;
+      stack?.append(page);
+      shown += 1;
+      if (shown === 1 && banner instanceof HTMLElement) banner.hidden = true;
+      paintSide();
+    }
+    if (token !== generation) return;
+    if (!shown) say("No se pudieron abrir las hojas.");
+  }
+
   async function showSheets() {
     const token = ++generation;
     picked = new Set();
     boxes = new Map();
+    rendered = new Map();
+    weeksOn = new Set();
+    daysOn = new Set();
     catalog = [];
     if (stack instanceof HTMLElement) stack.replaceChildren();
+    if (filters instanceof HTMLElement) filters.replaceChildren();
     paintSide();
     setHidden(board, true);
     say("Cargando…");
@@ -188,52 +314,8 @@ function mountPortfolio(root) {
     }
     catalog = loaded.sheets;
     limit = loaded.limit;
-    paintSide();
-    if (!catalog.length) {
-      say("Todavía no hay hojas de este semestre.");
-      return;
-    }
-    setHidden(board, false);
-    let shown = 0;
-    for (const item of catalog) {
-      if (token !== generation) return;
-      const label = item.label || "Hoja";
-      let img;
-      try {
-        img = await loadImage(portfolioSheetImageURL(studentKey, item.day, item.section, item.sheet), label);
-      } catch {
-        continue;
-      }
-      if (token !== generation) return;
-      const page = el("article", { class: "portfolio-page" });
-      const pick = el("label", { class: "portfolio-page__pick" });
-      const box = el("input", { type: "checkbox", "aria-label": `Incluir ${label}` });
-      box.addEventListener("change", () => {
-        const id = sheetKey(item);
-        if (box.checked) {
-          if (picked.size >= limit) {
-            box.checked = false;
-            return;
-          }
-          picked.add(id);
-        } else {
-          picked.delete(id);
-        }
-        paintSide();
-      });
-      pick.append(box);
-      page.append(img, pick);
-      stack?.append(page);
-      boxes.set(sheetKey(item), box);
-      shown += 1;
-      if (shown === 1 && banner instanceof HTMLElement) banner.hidden = true;
-      paintSide();
-    }
-    if (token !== generation) return;
-    if (!shown) {
-      setHidden(board, true);
-      say("No se pudieron abrir las hojas.");
-    }
+    paintFilters();
+    await showVisible(token);
   }
 
   async function printPdf() {
