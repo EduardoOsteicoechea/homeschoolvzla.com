@@ -175,10 +175,61 @@ function classButton(lesson) {
   return link;
 }
 
+async function copyCode(value) {
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(value);
+      return true;
+    }
+  } catch {
+    /* the textarea below copies when the clipboard API is blocked */
+  }
+  try {
+    const area = document.createElement("textarea");
+    area.value = value;
+    document.body.append(area);
+    area.select();
+    const ok = document.execCommand("copy");
+    area.remove();
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
 function codeLine(value) {
   const line = document.createElement("p");
   line.className = "standards-code";
-  line.textContent = value || "";
+  const text = document.createElement("span");
+  text.className = "standards-code__text";
+  text.textContent = value || "";
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "standards-code__copy";
+  button.title = "Copiar código";
+  button.setAttribute("aria-label", "Copiar código");
+  const icon = document.createElement("span");
+  icon.className = "material-symbols-outlined";
+  icon.setAttribute("aria-hidden", "true");
+  icon.textContent = "content_copy";
+  button.append(icon);
+  let timer = 0;
+  button.addEventListener("click", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    void copyCode(value).then((ok) => {
+      icon.textContent = ok ? "check" : "content_copy";
+      button.title = ok ? "Copiado" : "Copiar código";
+      button.setAttribute("aria-label", ok ? "Copiado" : "No se pudo copiar");
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        icon.textContent = "content_copy";
+        button.title = "Copiar código";
+        button.setAttribute("aria-label", "Copiar código");
+      }, 1500);
+    });
+  });
+  line.append(text, button);
   return line;
 }
 
