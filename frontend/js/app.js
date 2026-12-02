@@ -54,6 +54,7 @@ function applyTheme(mode) {
   root.style.backgroundColor = dark ? DARK_BG : LIGHT_BG;
   if (dark) localStorage.setItem(THEME_KEY, "dark");
   else localStorage.removeItem(THEME_KEY);
+  root.dispatchEvent(new Event("hs-theme"));
 }
 
 function iconButton(label, name) {

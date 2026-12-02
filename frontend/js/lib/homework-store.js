@@ -163,6 +163,7 @@ export async function hasHomework(student, day, section) {
 }
 
 // data-spine is repeated on every shape and pushes a full page over nginx's 1 MB limit.
+// data-theme stays so a stroke remembers whether it was drawn in light or dark.
 export function compactInkSvg(svg) {
   return String(svg || "").replace(/ data-(?:spine|brush|width|stamp)="[^"]*"/g, "");
 }

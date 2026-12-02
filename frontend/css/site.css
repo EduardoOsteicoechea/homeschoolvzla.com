@@ -4990,8 +4990,16 @@ body[data-page="clases"] main {
   pointer-events: none;
 }
 
+html[data-theme="dark"] .homework-task__bg:not([data-photo]) {
+  filter: invert(1) hue-rotate(180deg);
+}
+
 .homework-task__ink {
   touch-action: none;
+}
+
+.homework-task__ink [data-theme-flip="1"] {
+  filter: invert(1) hue-rotate(180deg);
 }
 
 .homework-task__photos {

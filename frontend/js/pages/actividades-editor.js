@@ -739,6 +739,8 @@ function paintBackground() {
     svg.setAttribute("height", "100%");
     svg.setAttribute("preserveAspectRatio", "none");
   }
+  if (bg.querySelector("image")) bg.dataset.photo = "true";
+  else delete bg.dataset.photo;
   paintPhotoLayer();
 }
 
@@ -760,7 +762,11 @@ function layerGroup(id) {
   return inkCommitted?.querySelector(`[data-layer="${id}"]`);
 }
 
-function shapeNode(shape) {
+function sheetTheme() {
+  return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+}
+
+function shapeNode(shape, path) {
   const node = document.createElementNS(SVG_NS, "path");
   node.setAttribute("d", shape.d);
   node.setAttribute("fill", shape.fill);
@@ -770,7 +776,24 @@ function shapeNode(shape) {
   node.setAttribute("stroke-width", String(shape.width || 0));
   node.setAttribute("stroke-linecap", "round");
   node.setAttribute("stroke-linejoin", "round");
+  if (path) {
+    const theme = path.theme === "dark" ? "dark" : "light";
+    node.setAttribute("data-theme", theme);
+    if (theme !== sheetTheme()) node.setAttribute("data-theme-flip", "1");
+  }
   return node;
+}
+
+function syncInkFlip() {
+  if (!ink) return;
+  const now = sheetTheme();
+  for (const node of ink.querySelectorAll("path")) {
+    const marked = node.getAttribute("data-theme");
+    if (inkLive?.contains(node) && marked !== "dark" && marked !== "light") continue;
+    const theme = marked === "dark" ? "dark" : "light";
+    if (theme !== now) node.setAttribute("data-theme-flip", "1");
+    else node.removeAttribute("data-theme-flip");
+  }
 }
 
 function paintSavedDrawing(svg) {
@@ -778,6 +801,7 @@ function paintSavedDrawing(svg) {
   ink.innerHTML = inner;
   inkCommitted = null;
   inkLive = null;
+  syncInkFlip();
 }
 
 function paintInk() {
@@ -802,7 +826,7 @@ function paintInk() {
   for (const id of HOMEWORK_LAYER_IDS) {
     const nodes = [];
     for (const path of state.layers[id] || []) {
-      for (const shape of brushShapes(path)) nodes.push(shapeNode(shape));
+      for (const shape of brushShapes(path)) nodes.push(shapeNode(shape, path));
     }
     layerGroup(id)?.replaceChildren(...nodes);
   }
@@ -812,7 +836,7 @@ function appendCommitted(paths) {
   ensureInkGroups();
   const frag = document.createDocumentFragment();
   for (const path of paths) {
-    for (const shape of brushShapes(path)) frag.append(shapeNode(shape));
+    for (const shape of brushShapes(path)) frag.append(shapeNode(shape, path));
   }
   layerGroup(state.layerId)?.append(frag);
 }
@@ -2264,6 +2288,7 @@ function onPointerUp(event) {
     opacity: current.opacity ?? 1,
     brush: current.brush || state.brush,
     points: run,
+    theme: sheetTheme(),
   }));
   const next = cloneLayers(state.layers);
   next[state.layerId].push(...added);
@@ -3143,6 +3168,10 @@ async function loadSheet() {
     if (ticket === viewTicket) setSheetLoading(false);
   }
 }
+
+document.documentElement.addEventListener("hs-theme", () => {
+  syncInkFlip();
+});
 
 if (root instanceof HTMLElement && (await shellReady)) {
   if (location.pathname.includes("/app/actividades")) {

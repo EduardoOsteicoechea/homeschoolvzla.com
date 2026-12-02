@@ -229,9 +229,10 @@ function shapeMarkup(shape, path) {
   const mark = shape.stamp
     ? ` data-stamp="1"`
     : ` data-brush="${path.brush || ""}" data-width="${path.width}" data-spine="${spineAttr(path.points)}"`;
+  const theme = path.theme === "dark" ? "dark" : "light";
   const fillOpacity = shape.fill === "none" ? 1 : shape.opacity;
   const strokeOpacityValue = shape.stroke === "none" ? 1 : shape.opacity;
-  return `<path d="${shape.d}" fill="${shape.fill}" fill-opacity="${fillOpacity}" stroke="${shape.stroke}" stroke-opacity="${strokeOpacityValue}" stroke-width="${shape.width || 0}" stroke-linecap="round" stroke-linejoin="round"${mark}/>`;
+  return `<path d="${shape.d}" fill="${shape.fill}" fill-opacity="${fillOpacity}" stroke="${shape.stroke}" stroke-opacity="${strokeOpacityValue}" stroke-width="${shape.width || 0}" stroke-linecap="round" stroke-linejoin="round" data-theme="${theme}"${mark}/>`;
 }
 function inkSvgFromLayers(layers) {
   const groups = HOMEWORK_LAYER_IDS.map((id) => {
@@ -240,13 +241,27 @@ function inkSvgFromLayers(layers) {
   }).join("");
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${HOMEWORK_PAGE_W} ${HOMEWORK_PAGE_H}">${groups}</svg>`;
 }
+const INK_FLIP_FILTER = `<defs><filter id="hs-ink-flip" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="-1 0 0 0 1 0 -1 0 0 1 0 0 -1 0 1 0 0 0 1 0"/><feColorMatrix type="hueRotate" values="180"/></filter></defs>`;
+
+function inkForLightPaper(inner) {
+  if (!inner.includes('data-theme="dark"')) return inner;
+  return inner.replace(/<path\b([^>]*?)\/>/gi, (full, attrs) => {
+    if (!/data-theme="dark"/.test(attrs) || /\bfilter=/.test(attrs)) return full;
+    return `<path${attrs} filter="url(#hs-ink-flip)"/>`;
+  });
+}
+
 function printSvgDocument(backgroundSvg, inkSvg) {
   const background = String(backgroundSvg || "");
   const ink = String(inkSvg || "");
   const inner = ink.replace(/^[\s\S]*?<svg\b[^>]*>/i, "").replace(/<\/svg>\s*$/i, "");
-  const sheet = /<\/svg>\s*$/i.test(background)
-    ? background.replace(/<\/svg>\s*$/i, `${inner}</svg>`)
+  const painted = inkForLightPaper(inner);
+  let sheet = /<\/svg>\s*$/i.test(background)
+    ? background.replace(/<\/svg>\s*$/i, `${painted}</svg>`)
     : background;
+  if (painted !== inner && /<svg\b/i.test(sheet)) {
+    sheet = sheet.replace(/<svg\b[^>]*>/i, (open) => `${open}${INK_FLIP_FILTER}`);
+  }
   return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Tarea</title><style>@page{size:279.4mm 215.9mm;margin:0}html,body{margin:0;background:#fff}svg{width:279.4mm;height:215.9mm;display:block}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}</style></head><body>${sheet}</body></html>`;
 }
 function inkSvg(paths) {
@@ -296,9 +311,10 @@ function pathsFromInk(svg) {
     const opacity = strokeOpacity((fill !== "none"
       ? /(?:\sfill-opacity|^fill-opacity)="([^"]+)"/
       : /(?:\sstroke-opacity|^stroke-opacity)="([^"]+)"/).exec(` ${attrs}`)?.[1]);
+    const theme = /data-theme="dark"/.test(attrs) ? "dark" : "light";
     if (/data-stamp="1"/.test(attrs) && brush && spine.length >= 2) continue;
     if (brush && spine.length >= 2) {
-      out.push({ d: pathFromPoints(spine), width, color, opacity, brush, points: spine });
+      out.push({ d: pathFromPoints(spine), width, color, opacity, brush, points: spine, theme });
       continue;
     }
     const d = /(?:\sd|^d)="([^"]+)"/.exec(` ${attrs}`)?.[1] ?? "";
@@ -315,11 +331,12 @@ function pathsFromInk(svg) {
         stroke,
         points,
         baked: true,
+        theme,
       });
       continue;
     }
     if (!/^[ML0-9\s.,-]+$/.test(d) || points.length < 2) continue;
-    out.push({ d, width, color, opacity, points });
+    out.push({ d, width, color, opacity, points, theme });
   }
   return out;
 }
