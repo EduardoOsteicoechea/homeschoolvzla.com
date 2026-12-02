@@ -175,6 +175,47 @@ function classButton(lesson) {
   return link;
 }
 
+function comparisonRowNode(row) {
+  const line = document.createElement("div");
+  line.className = `standards-row standards-row--${row.tone || "a"}`;
+  if (row.id) line.dataset.row = row.id;
+  const places = row.places || [];
+  const ours = places.find((place) => place.title === "Homeschool Venezuela");
+  const countries = places.filter((place) => place !== ours);
+  const board = document.createElement("div");
+  board.className = "standards-row__board";
+  const grid = document.createElement("div");
+  grid.className = "standards-row__places";
+  for (const place of countries) grid.append(placeCard(place));
+  const oursWrap = document.createElement("div");
+  oursWrap.className = "standards-row__ours";
+  if (ours) oursWrap.append(placeCard(ours));
+  const classWrap = document.createElement("div");
+  classWrap.className = "standards-row__class";
+  classWrap.append(lessonCard(row.lesson));
+  board.append(grid, oursWrap, classWrap);
+  const mark = document.createElement("p");
+  mark.className = "standards-row__mark";
+  line.append(board, mark);
+  return line;
+}
+
+export function paintComparisonRow(host, row) {
+  host.replaceChildren();
+  const unit = document.createElement("section");
+  unit.className = "standards-unit";
+  if (row.unitTitle) {
+    const title = document.createElement("h3");
+    title.className = "standards-unit__title";
+    title.textContent = row.unitTitle;
+    unit.append(title);
+  }
+  unit.append(comparisonRowNode(row));
+  host.append(unit);
+  equalizeBoards(host);
+  requestAnimationFrame(() => equalizeBoards(host));
+}
+
 function renderArea(panel, data) {
   panel.replaceChildren();
   for (const group of data.groups || []) {
@@ -185,30 +226,7 @@ function renderArea(panel, data) {
     title.className = "standards-unit__title";
     title.textContent = group.title || "";
     unit.append(title);
-    for (const row of group.rows || []) {
-      const line = document.createElement("div");
-      line.className = `standards-row standards-row--${row.tone || "a"}`;
-      line.dataset.row = row.id;
-      const places = row.places || [];
-      const ours = places.find((place) => place.title === "Homeschool Venezuela");
-      const countries = places.filter((place) => place !== ours);
-      const board = document.createElement("div");
-      board.className = "standards-row__board";
-      const grid = document.createElement("div");
-      grid.className = "standards-row__places";
-      for (const place of countries) grid.append(placeCard(place));
-      const oursWrap = document.createElement("div");
-      oursWrap.className = "standards-row__ours";
-      if (ours) oursWrap.append(placeCard(ours));
-      const classWrap = document.createElement("div");
-      classWrap.className = "standards-row__class";
-      classWrap.append(lessonCard(row.lesson));
-      board.append(grid, oursWrap, classWrap);
-      const mark = document.createElement("p");
-      mark.className = "standards-row__mark";
-      line.append(board, mark);
-      unit.append(line);
-    }
+    for (const row of group.rows || []) unit.append(comparisonRowNode(row));
     panel.append(unit);
   }
   equalizeBoards(panel);

@@ -88,8 +88,11 @@ type comparisonClassResponse struct {
 	Section   string            `json:"section"`
 	Tema      string            `json:"tema"`
 	UnitTitle string            `json:"unitTitle,omitempty"`
+	ID        string            `json:"id,omitempty"`
+	Tone      string            `json:"tone,omitempty"`
 	Learning  string            `json:"learning,omitempty"`
 	Places    []comparisonPlace `json:"places"`
+	Lesson    *comparisonLesson `json:"lesson,omitempty"`
 }
 
 type comparisonSnapshot struct {
@@ -285,6 +288,19 @@ func comparisonGroups(area comparisonArea) []comparisonGroup {
 	return groups
 }
 
+func comparisonItemAt(area comparisonArea, index int) (comparisonItem, string, bool) {
+	flat := 0
+	for _, group := range comparisonGroups(area) {
+		for _, item := range group.Rows {
+			if flat == index {
+				return item, group.Title, true
+			}
+			flat++
+		}
+	}
+	return comparisonItem{}, "", false
+}
+
 func comparisonAreaByID(doc comparisonFile, id string) (comparisonArea, bool) {
 	for _, area := range doc.Areas {
 		if area.ID == id {
@@ -322,25 +338,24 @@ func comparisonRowTexts(row comparisonRow) []string {
 	}
 }
 
-func matchComparisonRow(rows []comparisonRow, learning string) (comparisonRow, bool) {
+func matchComparisonRow(rows []comparisonRow, learning string) (int, bool) {
 	parts := comparisonParts(learning)
 	for _, part := range parts {
-		for _, row := range rows {
+		for i, row := range rows {
 			for _, text := range comparisonRowTexts(row) {
 				if text != "" && text == part {
-					return row, true
+					return i, true
 				}
 			}
 		}
 	}
 	bestLen := 0
-	var found comparisonRow
-	ok := false
+	found := -1
 	for _, part := range parts {
 		if len([]rune(part)) < 40 {
 			continue
 		}
-		for _, row := range rows {
+		for i, row := range rows {
 			for _, text := range comparisonRowTexts(row) {
 				if len([]rune(text)) < 40 {
 					continue
@@ -349,14 +364,13 @@ func matchComparisonRow(rows []comparisonRow, learning string) (comparisonRow, b
 					n := len([]rune(text))
 					if n > bestLen {
 						bestLen = n
-						found = row
-						ok = true
+						found = i
 					}
 				}
 			}
 		}
 	}
-	return found, ok
+	return found, found >= 0
 }
 
 func readPlanDaySheet(planDay int) (map[string]struct {
@@ -473,10 +487,15 @@ func (a *App) writeComparisonClass(w http.ResponseWriter, r *http.Request, doc c
 	}
 	if _, known := comparisonAreas[section]; known {
 		if area, found := comparisonAreaByID(doc, section); found {
-			if row, matched := matchComparisonRow(area.Rows, block.Learning); matched {
-				resp.UnitTitle = row.UnitTitle
-				resp.Learning = row.Learning
-				resp.Places = comparisonPlaces(row)
+			if index, matched := matchComparisonRow(area.Rows, block.Learning); matched {
+				if item, title, ok := comparisonItemAt(area, index); ok {
+					resp.UnitTitle = title
+					resp.ID = item.ID
+					resp.Tone = item.Tone
+					resp.Learning = item.Learning
+					resp.Places = item.Places
+					resp.Lesson = item.Lesson
+				}
 			}
 		}
 	}

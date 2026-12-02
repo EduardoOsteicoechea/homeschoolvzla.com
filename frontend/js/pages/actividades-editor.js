@@ -17,6 +17,7 @@ import {
 } from "/js/lib/eoschool-homework-sheet.js";
 import { getCurriculumTreat, rememberTreats, rememberedTreats, treatText } from "/js/lib/eoschool-curriculum-treats.js";
 import { loadComparisonClass } from "/js/lib/eoschool-grade3-compare.js?v=5";
+import { paintComparisonRow } from "/js/lib/eoschool-comparison-load.js?v=9";
 import {
   absorbLegacyInk,
   ackOutbox,
@@ -2681,41 +2682,12 @@ function closeCompare() {
   paintRail();
 }
 
-function compareStars(count, best) {
-  const line = el("p", {
-    class: "standards-stars",
-    "aria-label": best ? `${count} de 5. La mejor de la fila.` : `${count} de 5.`,
-  });
-  for (let slot = 0; slot < 5; slot += 1) {
-    line.append(el("span", {
-      class: `material-symbols-outlined standards-star${slot < count ? " standards-star--on" : ""}`,
-      "aria-hidden": "true",
-    }, "star"));
-  }
-  return line;
-}
-
-function compareCard(place) {
-  const card = el("article", {
-    class: `product-dash__card standards-card${place.best ? " standards-card--best" : ""}`,
-  });
-  card.append(el("p", { class: "standards-card__place" }, place.title));
-  if (place.code) {
-    card.append(el("a", {
-      class: "standards-card__code",
-      href: place.href || "#",
-      rel: "noopener noreferrer",
-    }, place.code));
-  }
-  card.append(el("p", { class: "standards-card__text" }, place.text));
-  if (place.fitLabel) {
-    card.append(el("span", { class: `standards-fit standards-fit--${place.fit || ""}` }, place.fitLabel));
-  }
-  card.append(compareStars(place.stars, place.best));
-  return card;
-}
-
 let compareTicket = 0;
+
+function compareNote(host, text) {
+  if (!host) return;
+  host.replaceChildren(el("p", { class: "eoschool-curriculum-modal__copy" }, text));
+}
 
 async function openCompare() {
   if (!compareModal) return;
@@ -2723,37 +2695,27 @@ async function openCompare() {
   const day = planDay;
   const id = section;
   const title = compareModal.querySelector("[data-compare-title]");
-  const tema = compareModal.querySelector("[data-compare-tema]");
-  const learn = compareModal.querySelector("[data-compare-learn]");
+  const host = compareModal.querySelector("[data-compare-row]");
   if (title) title.textContent = day > 0 ? `Día ${day} · ${subjectLabel(id)}` : "Comparar";
-  if (tema) tema.replaceChildren(el("p", { class: "eoschool-curriculum-modal__copy" }, "Cargando"));
-  if (learn) learn.replaceChildren();
+  compareNote(host, "Cargando");
   compareModal.hidden = false;
   paintRail();
   if (!day || !id) {
-    if (tema) tema.replaceChildren(el("p", { class: "eoschool-curriculum-modal__copy" }, "Abre una clase primero."));
+    compareNote(host, "Abre una clase primero.");
     return;
   }
   try {
     const row = await loadComparisonClass(day, id);
     if (ticket !== compareTicket) return;
-    if (!row) {
-      if (tema) tema.replaceChildren(el("p", { class: "eoschool-curriculum-modal__copy" }, "Sin comparación para esta clase."));
+    const places = Array.isArray(row?.places) ? row.places : [];
+    if (!row || !places.length) {
+      compareNote(host, "Sin comparación para esta clase.");
       return;
     }
-    if (tema) tema.replaceChildren(el("p", { class: "eoschool-curriculum-modal__copy" }, row.tema || "Sin tema para esta clase."));
-    if (!learn) return;
-    const places = Array.isArray(row.places) ? row.places : [];
-    if (!places.length) {
-      learn.replaceChildren(el("p", { class: "eoschool-curriculum-modal__copy" }, row.learning || "Sin comparación para esta clase."));
-      return;
-    }
-    const cards = el("div", { class: "standards-row__cards" });
-    for (const place of places) cards.append(compareCard(place));
-    learn.replaceChildren(cards);
+    paintComparisonRow(host, row);
   } catch {
-    if (ticket !== compareTicket || !tema) return;
-    tema.replaceChildren(el("p", { class: "eoschool-curriculum-modal__copy" }, "No se pudo cargar la comparación."));
+    if (ticket !== compareTicket) return;
+    compareNote(host, "No se pudo cargar la comparación.");
   }
 }
 
@@ -2775,14 +2737,7 @@ function buildCompareModal() {
   close.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "close"));
   close.addEventListener("click", closeCompare);
   head.append(title, close);
-  const body = el("div", { class: "homework-task__compare" });
-  const temaRow = el("section", { class: "homework-task__compare-block" });
-  temaRow.append(el("h3", { class: "eoschool-curriculum-modal__row-title" }, "Tema"));
-  temaRow.append(el("div", { "data-compare-tema": "" }));
-  const learnRow = el("section", { class: "homework-task__compare-block" });
-  learnRow.append(el("h3", { class: "eoschool-curriculum-modal__row-title" }, "Aprendizajes"));
-  learnRow.append(el("div", { "data-compare-learn": "" }));
-  body.append(temaRow, learnRow);
+  const body = el("div", { class: "homework-task__compare", "data-compare-row": "" });
   dialog.append(head, body);
   compareModal.append(dialog);
   compareModal.addEventListener("click", (event) => {
