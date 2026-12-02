@@ -4996,6 +4996,7 @@ body[data-page="clases"] main {
 
 .homework-task__photos {
   position: absolute;
+  z-index: 2;
   inset: 0;
   width: 66rem;
   height: 51rem;
@@ -5021,6 +5022,9 @@ body[data-page="clases"] main {
   position: absolute;
   top: 0.35rem;
   right: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: var(--rail-gap);
   height: var(--control-height);
   padding: 0 var(--control-padding-inline);
   border: var(--border-width) solid var(--color-border);
@@ -5029,10 +5033,22 @@ body[data-page="clases"] main {
   color: var(--color-button-fg);
   font-family: var(--font-family);
   font-size: var(--font-size-xs);
+  cursor: pointer;
 }
 
-.homework-photo__upload:disabled {
+.homework-photo__upload:has(input:disabled) {
   opacity: 0.4;
+  pointer-events: none;
+}
+
+.homework-photo__file {
+  position: absolute;
+  width: 0.0625rem;
+  height: 0.0625rem;
+  padding: 0;
+  margin: -0.0625rem;
+  overflow: hidden;
+  border: 0;
 }
 
 .homework-photo__delete {

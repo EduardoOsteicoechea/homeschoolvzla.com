@@ -227,6 +227,7 @@ const state = {
   sectionsDone: null,
   modalWeek: 0,
   sheetIndex: 1,
+  photoPreview: null,
   layers: emptyHomeworkLayers(),
   undo: [],
   tool: "pan",
@@ -611,20 +612,21 @@ function paintPhotoLayer() {
   const names = photosOnSheet(item);
   frames.forEach((frame, i) => {
     const name = names[i];
-    if (!name) return;
+    const preview = !name && state.photoPreview && state.photoPreview.index === i ? state.photoPreview.url : "";
+    if (!name && !preview) return;
     const slot = el("div", { class: "homework-photo__slot" });
     slot.style.left = `${frame.x * PHOTO_MM}rem`;
     slot.style.top = `${frame.y * PHOTO_MM}rem`;
     slot.style.width = `${frame.w * PHOTO_MM}rem`;
     slot.style.height = `${frame.h * PHOTO_MM}rem`;
     const img = el("img", { alt: "" });
-    img.src = curriculumActivityPhotoURL(studentKey, `d${planDay}`, section, name);
+    img.src = name ? curriculumActivityPhotoURL(studentKey, `d${planDay}`, section, name) : preview;
     img.style.left = "0.15rem";
     img.style.top = "0.15rem";
     img.style.width = `${frame.w * PHOTO_MM - 0.3}rem`;
     img.style.height = `${frame.h * PHOTO_MM - 0.3}rem`;
     slot.append(img);
-    if (!locked() && !state.reviewOn) {
+    if (name && !locked() && !state.reviewOn) {
       const remove = el("button", {
         class: "homework-photo__delete",
         type: "button",
@@ -637,19 +639,22 @@ function paintPhotoLayer() {
     photosLayer.append(slot);
   });
   if (locked() || state.reviewOn) return;
-  const file = el("input", { class: "homework-photo__file", type: "file", accept: "image/*" });
-  file.hidden = true;
-  const upload = el("button", {
-    class: "homework-photo__upload",
-    type: "button",
-  }, "Cargar imagen");
-  upload.disabled = photoBusy || photoNames().length >= PHOTO_MAX;
-  upload.addEventListener("click", () => file.click());
+  const upload = el("label", { class: "homework-photo__upload" });
+  upload.append(document.createTextNode("Cargar imagen"));
+  const file = el("input", {
+    class: "homework-photo__file",
+    type: "file",
+    accept: "image/jpeg,image/png,image/webp,image/*",
+    "aria-label": "Cargar imagen",
+  });
+  file.disabled = photoBusy || photoNames().length >= PHOTO_MAX;
   file.addEventListener("change", () => {
     const picked = file.files && file.files[0];
+    file.value = "";
     if (picked) void addSheetPhoto(picked);
   });
-  photosLayer.append(file, upload);
+  upload.append(file);
+  photosLayer.append(upload);
 }
 
 async function reloadSheetPhotos() {
@@ -667,17 +672,21 @@ async function reloadSheetPhotos() {
   paintBackground();
 }
 
-async function addSheetPhoto(file) {
-  if (photoBusy || locked() || photoNames().length >= PHOTO_MAX) return;
+async function addSheetPhoto(picked) {
+  if (photoBusy || locked() || photoNames().length >= PHOTO_MAX || !picked) return;
   photoBusy = true;
+  const localUrl = URL.createObjectURL(picked);
+  state.photoPreview = { index: photoNames().length, url: localUrl };
   paintPhotoLayer();
   try {
-    await uploadCurriculumActivityPhoto({
+    const data = await uploadCurriculumActivityPhoto({
       studentKey,
       dayId: `d${planDay}`,
       sectionId: section,
-      photo: file,
+      photo: picked,
     });
+    const names = data && data.activityPhotoFiles ? data.activityPhotoFiles[`d${planDay}:${section}`] : null;
+    if (Array.isArray(names) && state.payload) state.payload.photos = names.slice(0, PHOTO_MAX);
     await reloadSheetPhotos();
   } catch (err) {
     showErrorModal({
@@ -685,6 +694,8 @@ async function addSheetPhoto(file) {
       requestId: err && err.requestId,
     });
   } finally {
+    URL.revokeObjectURL(localUrl);
+    state.photoPreview = null;
     photoBusy = false;
     paintPhotoLayer();
   }

@@ -1,155 +1,69 @@
-@@TITULO IA — Revisar: un acierto no tapa un error
+@@TITULO IA — Dos criterios, y nada más
 @@SUB Día 43 · 2 de diciembre de 2026
 
+Lo que aprendes hoy: dices un criterio y cuántos puntos vale. Hoy hay dos. El color vale 2. Las cuatro puntas valen 2.
 
-## Dos criterios
-Revisar es dar puntos solo por lo que se pidió. Hoy hay dos criterios. El color vale 2 puntos.
+## Para qué sirve
+Revisar es dar puntos solo por lo que se pidió. Un acierto no tapa un error. Si el color está bien y las puntas fallan, no escribes 4.
 
-Las cuatro puntas valen 2 puntos. Nada más suma. La mesa blanca no suma. No está en el criterio de hoy.
+Tú miras la imagen. Tú pones los números. El agente solo copia la nota y no cambia un 0 por un 2.
 
-Una mano no suma. Una letra no suma. Si el color está bien, anotas 2 en color.
+## Los dos criterios
+El primer criterio es el color. Azul vale 2. No azul vale 0.
 
-Si faltan puntas, anotas 0 en puntas. No regales los 2 de las puntas porque el color salió bien.
+Azul claro sigue siendo azul. No hay medio punto. No lo bajes a 1.
 
-Un acierto no tapa un error.
+El segundo criterio son las puntas. Cuatro puntas valen 2. Tres, dos o ninguna valen 0.
 
-Caso uno: ladrillo azul, cuatro puntas.
-Color 2. Puntas 2. Total 4.
+Las cuentas con el dedo: una, dos, tres, cuatro. Si te quedas en tres, el punto es 0.
 
-Caso dos: ladrillo azul, tres puntas.
-Color 2. Puntas 0. Total 2. No escribas 4. Las puntas fallaron.
+El máximo de hoy es 4. Dos más dos. Si sacas 2, lo dices y no lo subes a 4.
 
-Caso tres: ladrillo rojo, cuatro puntas.
+## Un acierto no tapa
+Ladrillo azul con cuatro puntas: color 2, puntas 2, total 4.
 
-## Casos
-Color 0. Puntas 2. Total 2. El rojo no se perdona por las puntas.
+Ladrillo azul con tres puntas: color 2, puntas 0, total 2. No escribas 4. Las puntas fallaron.
 
-Caso cuatro: ladrillo azul, cuatro puntas y una mano.
-Color 2. Puntas 2. La mano no quita esos puntos. Tampoco los sube. La anotas aparte: sobra una mano.
+Ladrillo rojo con cuatro puntas: color 0, puntas 2, total 2. El rojo no se perdona por las puntas.
 
-Caso cinco: ladrillo azul, sin puntas claras, sobre mesa blanca.
-Color 2. Puntas 0. La mesa no da puntos. Total 2. No digas que está perfecto.
+## Lo que no suma
+Una mano no suma. Una letra no suma. La mesa blanca no suma. La cantidad de ladrillos no suma. Eso se anota aparte, si sobra, y no cambia los puntos.
 
-El máximo de hoy es 4. Dos más dos. Si sacas 2, dilo. No lo redondees a 4.
+Ladrillo azul, cuatro puntas y una mano: color 2, puntas 2. La mano no quita esos puntos ni los sube.
 
-Tú miras la imagen. Tú pones los números. El agente solo copia la nota. No cambia un 0 por un 2.
+Anotas aparte: sobra una mano. La mesa y la letra se anotan igual, sin puntos.
 
-Si él sube el total, se lo señalas y vuelves a los criterios. El orden de la nota es: color, puntas, total, sobras.
+Ladrillo gris con cuatro puntas: color 0, puntas 2, total 2. Azul con dos puntas: color 2, puntas 0, total 2.
 @@COL
-## La mano no suma
-Primero los puntos. Después lo que sobró y no puntúa. No empieces por la mesa. La mesa no es criterio.
+## Cómo anotas
+El orden de la nota es este: color, puntas, total, sobras. Primero los puntos. Después lo que sobró y no puntúa.
 
-Al cerrar, lee los dos números y el total. Si no suman, la nota está mal. 2 más 0 es 2, no 4.
+Al cerrar, lees los dos números y el total. Si no suman, la nota está mal.
 
-Caso seis: dos ladrillos azules, uno con cuatro puntas.
-Hoy no se pide cantidad. La cantidad no suma ni resta. Miras un ladrillo. Si ese tiene color y puntas, son 4.
+2 más 0 es 2. 0 más 2 es 2. 0 más 0 es 0.
 
-No promedies los dos. La nota es de la imagen que revisas.
+Un cero también es una nota. No lo dejes en blanco. Rojo, dos puntas y una letra queda en 0, y sobra la letra.
 
-Caso siete: ladrillo azul claro. Sigue siendo azul.
-Anotas 2 en color. No lo bajes a 1. No hay medio punto.
-
-Caso ocho: cuatro puntas, pero el cuerpo es gris.
-Color 0. Puntas 2. Total 2.
-
-Caso nueve: azul, dos puntas, mesa blanca, sin letras.
-Color 2. Puntas 0. Mesa no suma. Total 2. Sobra: nada que puntúe, y la mesa se ignora.
-
-## Cómo se cierra la nota
-Caso diez: rojo, dos puntas y una letra.
-Color 0. Puntas 0. Total 0. Sobra la letra. Lo escribes aunque el total sea cero.
-
-Un cero también es una nota. No lo dejes en blanco. Antes de entregar, sumas en voz alta.
-
-Dos más dos, cuatro. Dos más cero, dos. Cero más dos, dos. Cero más cero, cero. Si tu total no está en esa lista, fallaste.
-
-El agente escribe la misma lista. Tú comparas cifra por cifra. Si una cifra no coincide, no firmes la nota.
-
-Vuelves a la imagen. Cuentas las puntas con el dedo. Una, dos, tres, cuatro. Si te quedas en tres, el punto es 0.
+Miras un ladrillo, no el promedio de varios. Si hay dos ladrillos azules, no promedias. La nota es de la imagen que estás revisando.
 
 El color se decide con una sola palabra: azul o no azul. No azul es 0, aunque el resto esté bonito.
 
-Recién entonces el total puede quedar escrito.
+Si el agente sube el total, se lo señalas y vuelves a los dos criterios. Comparas cifra por cifra. Si una no coincide, no firmes.
 
-@@HOJA
-@@TITULO Actividades
-@@SUB Día 43 · 2 de diciembre de 2026 · La respuesta está en la clase.
+Tomas la foto de lo que revisaste. La cargas en la hoja de al lado, una imagen en cada raya. Caben tres en esta página y tres en la de la derecha.
 
-## Actividades
-1. ¿Cuántos puntos vale el color?
-____________________________________
+En cada foto escribes la nota con el orden dicho: color, puntas, total, sobras. La foto muestra el ladrillo. La nota dice los puntos.
 
-2. ¿Cuántos puntos valen las cuatro puntas?
-____________________________________
+Si quitas una foto, puedes cargar otra. A la sexta, el botón se queda quieto. No hace falta una pregunta escrita: la imagen y la nota son la tarea.
 
-3. ¿La mesa blanca suma puntos hoy?
-____________________________________
+Antes de cargar, miras la foto y dices el color en voz alta. Luego cuentas las puntas. Recién entonces escribes el total.
 
-4. Color bien y tres puntas: ¿cuánto en color y cuánto en puntas?
-____________________________________
+Si la foto muestra la mesa y no el ladrillo, la tomas de nuevo. La mesa no es el criterio. El ladrillo sí.
 
-5. ¿Ese total es 4 o 2?
-____________________________________
+Dos fotos pueden tener notas distintas. Una azul con cuatro puntas es 4. Otra roja con cuatro puntas es 2.
 
-6. Ladrillo rojo con cuatro puntas: ¿cuánto en color?
-____________________________________
+No copies la primera nota en la segunda. Cada imagen se revisa sola.
 
-7. ¿Un acierto tapa un error?
-____________________________________
+Cuando las rayas tengan las fotos, lees cada nota al lado de su imagen. Color, puntas, total. Si el total no está en la lista de sumas, la corriges.
 
-8. Azul, cuatro puntas y una mano: ¿la mano suma?
-____________________________________
-
-9. ¿Dónde anotas la mano?
-____________________________________
-
-10. ¿Cuál es el máximo de hoy?
-____________________________________
-
-11. Si sacas 2, ¿lo subes a 4?
-____________________________________
-
-12. ¿Quién pone los números, tú o el agente?
-____________________________________
-
-13. Si el agente cambia un 0 por un 2, ¿qué haces?
-____________________________________
-
-14. ¿Cuál es el orden de la nota?
-____________________________________
-
-15. ¿2 más 0 cuánto es?
-____________________________________
-
-16. Escribe la nota del caso azul con tres puntas.
-____________________________________
-
-## Escribe
-Cuenta esta clase con tus palabras.
-Que se note el principio, el medio y el final.
-____________________________________
-____________________________________
-____________________________________
-____________________________________
-____________________________________
-____________________________________
-____________________________________
-____________________________________
-____________________________________
-____________________________________
-____________________________________
-____________________________________
-____________________________________
-____________________________________
-____________________________________
-____________________________________
-____________________________________
-____________________________________
-____________________________________
-____________________________________
-____________________________________
-____________________________________
-____________________________________
-____________________________________
-____________________________________
-____________________________________
+La hoja de al lado no lleva preguntas. Solo las imágenes. La explicación de qué hacer ya está en esta página.
