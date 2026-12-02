@@ -329,11 +329,10 @@ func (a *App) register(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var body struct {
-		Email      string `json:"email"`
-		Username   string `json:"username"`
-		Password   string `json:"password"`
-		Role       string `json:"role"`
-		StudentKey string `json:"studentKey"`
+		Email    string `json:"email"`
+		Username string `json:"username"`
+		Password string `json:"password"`
+		Role     string `json:"role"`
 	}
 	if readJSON(r, &body) != nil {
 		writeErr(w, r, http.StatusBadRequest, "invalid_request", "Revisa el formulario e intenta de nuevo.")
@@ -346,21 +345,12 @@ func (a *App) register(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, r, http.StatusBadRequest, "invalid_request", "Revisa el formulario e intenta de nuevo.")
 		return
 	}
-	studentKey := ""
-	if role == roleStudent {
-		studentKey = normalizeEoschoolCurriculumStudentKey(body.StudentKey)
-		if studentKey == "" || !a.adminOwnsStudent(r.Context(), user.ID, studentKey) {
-			writeErr(w, r, http.StatusBadRequest, "invalid_request", "Elige el niño de esa cuenta.")
-			return
-		}
-	}
 	_, err := a.users().InsertOne(r.Context(), userDoc{
 		ID:           randomID(16),
 		Email:        email,
 		Username:     username,
 		PasswordHash: hashPassword(body.Password),
 		Role:         role,
-		StudentKey:   studentKey,
 	})
 	if mongo.IsDuplicateKeyError(err) {
 		writeErr(w, r, http.StatusConflict, "conflict", "Revisa el formulario e intenta de nuevo.")
@@ -370,5 +360,5 @@ func (a *App) register(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, r, http.StatusInternalServerError, "internal_error", "El servicio no está disponible.")
 		return
 	}
-	writeJSON(w, http.StatusCreated, map[string]string{"email": email, "username": username, "role": role, "studentKey": studentKey})
+	writeJSON(w, http.StatusCreated, map[string]string{"email": email, "username": username, "role": role})
 }

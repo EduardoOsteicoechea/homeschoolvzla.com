@@ -7,6 +7,7 @@ import { apiFail, onAstroPageLoad, requireService, setHidden } from "/js/lib/pro
 
 const ROLE_LABEL = { tutor: "Tutor", student: "Estudiante", coordinator: "Coordinador" };
 const ROLE_ORDER = ["tutor", "coordinator", "student"];
+const GRADES = ["1er grado", "2do grado", "3er grado", "4to grado", "5to grado", "6to grado"];
 const view = { banner: null, list: null, search: null, accounts: [], students: [] };
 
 onAstroPageLoad("eoschool-tutors", async () => {
@@ -69,27 +70,30 @@ async function reload() {
 function paint() {
   const banner = view.banner;
   const list = view.list;
-  const shown = view.accounts.filter(matches);
+  const shown = view.accounts.filter((account) => matches(account, `${account.email || ""} ${account.username || ""}`));
+  const children = view.students.filter((student) => matches(student, `${student.displayName || ""} ${student.firstName || ""} ${student.lastName || ""}`));
   if (banner instanceof HTMLElement) {
-    if (!view.accounts.length) banner.textContent = "Todavía no hay tutores, estudiantes ni coordinadores.";
-    else if (shown.length === view.accounts.length) banner.textContent = `${view.accounts.length} cuenta(s). Al tutor se le marcan niños. Al coordinador, tutores.`;
-    else banner.textContent = `${shown.length} de ${view.accounts.length} cuenta(s).`;
+    const total = view.accounts.length + view.students.length;
+    const visible = shown.length + children.length;
+    if (!total) banner.textContent = "Todavía no hay cuentas ni niños.";
+    else if (visible === total) banner.textContent = `${view.accounts.length} cuenta(s), ${view.students.length} niño(s). Al tutor se le marcan niños. Al coordinador, tutores.`;
+    else banner.textContent = `${visible} de ${total}.`;
   }
   if (!(list instanceof HTMLElement)) return;
   list.replaceChildren();
   for (const account of shown) list.appendChild(renderAccount(account));
+  for (const student of children) list.appendChild(renderChild(student));
 }
 
-function matches(account) {
+function matches(row, text) {
   const search = view.search;
   const q = search instanceof HTMLElement ? String(search.querySelector("input[name='q']")?.value || "").trim().toLowerCase() : "";
   const place = search instanceof HTMLElement ? readPlace(search) : {};
-  const blob = `${account.email || ""} ${account.username || ""}`.toLowerCase();
-  if (q && !blob.includes(q)) return false;
-  if (place.country && account.country !== place.country) return false;
-  if (place.state && account.state !== place.state) return false;
-  if (place.city && account.city !== place.city) return false;
-  if (place.parish && account.parish !== place.parish) return false;
+  if (q && !text.toLowerCase().includes(q)) return false;
+  if (place.country && row.country !== place.country) return false;
+  if (place.state && row.state !== place.state) return false;
+  if (place.city && row.city !== place.city) return false;
+  if (place.parish && row.parish !== place.parish) return false;
   return true;
 }
 
@@ -129,6 +133,75 @@ function renderAccount(account) {
   });
   card.appendChild(form);
   return card;
+}
+
+function renderChild(student) {
+  const card = document.createElement("article");
+  card.className = "product-dash__card eoschool-tutors__card";
+  const head = document.createElement("div");
+  head.className = "product-dash__card-head";
+  const title = document.createElement("span");
+  title.className = "product-dash__card-title";
+  title.textContent = student.displayName || student.studentKey;
+  const desc = document.createElement("span");
+  desc.className = "product-dash__card-desc";
+  desc.textContent = `Niño · ${student.grade || "sin grado"}`;
+  head.append(title, desc);
+  const form = document.createElement("form");
+  form.className = "eoschool-tutors__form";
+  form.hidden = true;
+  form.append(
+    field("Nombre", "firstName", student.firstName || "", "text"),
+    field("Apellido", "lastName", student.lastName || "", "text"),
+    gradeField(student.grade || ""),
+  );
+  const first = form.querySelector("input[name='firstName']");
+  const last = form.querySelector("input[name='lastName']");
+  if (first instanceof HTMLInputElement) first.required = true;
+  if (last instanceof HTMLInputElement) last.required = true;
+  form.append(saveButton("Guardar datos", false));
+  form.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const save = form.querySelector("button[type='submit']");
+    if (save instanceof HTMLButtonElement) save.disabled = true;
+    const body = new FormData(form);
+    const res = await apiSend(`/eoschool/curriculum/students/${encodeURIComponent(student.studentKey)}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        firstName: String(body.get("firstName") || "").trim(),
+        lastName: String(body.get("lastName") || "").trim(),
+        grade: String(body.get("grade") || "").trim(),
+      }),
+    });
+    if (res.status < 200 || res.status >= 300) {
+      apiFail(res.data?.message || "No se pudieron guardar los datos del niño.", { requestId: res.requestId });
+      if (save instanceof HTMLButtonElement) save.disabled = false;
+      return;
+    }
+    Object.assign(student, res.data?.student || {});
+    if (view.banner instanceof HTMLElement) view.banner.textContent = `Datos guardados para ${student.displayName || student.studentKey}.`;
+    paint();
+  });
+  card.append(head, editButton(), form);
+  return card;
+}
+
+function gradeField(current) {
+  const label = document.createElement("label");
+  label.append(document.createTextNode("Grado"));
+  const select = document.createElement("select");
+  select.name = "grade";
+  select.required = true;
+  for (const grade of GRADES) {
+    const option = document.createElement("option");
+    option.value = grade;
+    option.textContent = grade;
+    option.selected = grade === current;
+    select.append(option);
+  }
+  label.append(select);
+  return label;
 }
 
 function placeLine(account) {
