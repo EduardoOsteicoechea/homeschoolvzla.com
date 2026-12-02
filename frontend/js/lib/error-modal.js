@@ -37,7 +37,7 @@ export function showErrorModal(payload) {
     if (mustLog) console.log("[error-modal] hidden", { message: payload?.message });
     return;
   }
-  lastPayload = { message: payload.message || "" };
+  lastPayload = { message: payload.message || "", requestId: payload.requestId || "" };
   if (mustLog) console.log("[error-modal] open", { message: lastPayload.message });
   const modal = modalEl();
   if (!modal) return;
@@ -46,17 +46,18 @@ export function showErrorModal(payload) {
   const debug = modal.querySelector("[data-error-debug]");
   const copyDebug = modal.querySelector("[data-error-copy-debug]");
   const copyDetails = modal.querySelector("[data-error-copy-details]");
+  const detail = detailText(lastPayload);
   if (message) message.textContent = lastPayload.message || "Revisa el formulario e intenta de nuevo.";
   if (details) {
-    details.textContent = "";
-    details.hidden = true;
+    details.textContent = detail;
+    details.hidden = detail === "";
   }
   if (debug) {
     debug.textContent = "";
     debug.hidden = true;
   }
   if (copyDebug) copyDebug.hidden = true;
-  if (copyDetails) copyDetails.hidden = true;
+  if (copyDetails) copyDetails.hidden = detail === "";
   modal.hidden = false;
   modal.inert = false;
   modal.querySelector("[data-error-close]")?.focus();

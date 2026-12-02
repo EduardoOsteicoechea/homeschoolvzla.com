@@ -508,6 +508,25 @@ body[data-page="entrar"] .form-stack button:disabled {
 }
 .eoschool-tutors__register { align-self: stretch; }
 .place-fields { display: contents; }
+.password-field {
+  display: flex;
+  align-items: center;
+  gap: var(--rail-gap);
+}
+.password-field input {
+  flex: 1;
+  min-width: 0;
+}
+.password-field .icon-btn {
+  flex-shrink: 0;
+  width: var(--button-size);
+  height: var(--button-size);
+  padding: 0;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--border-radius);
+  background: transparent;
+  color: var(--color-text);
+}
 
 :where(main) :where(input:not([type="checkbox"], [type="radio"], [type="file"]), select) {
   height: var(--control-height);

@@ -13,7 +13,8 @@ function safeFailMessage(raw, fallback) {
 export function apiFail(message, opts) {
   showErrorModal({
     message: safeFailMessage(message, "Revisa el formulario e intenta de nuevo."),
-    local: opts?.local === true,
+    local: true,
+    requestId: opts?.requestId || "",
   });
 }
 

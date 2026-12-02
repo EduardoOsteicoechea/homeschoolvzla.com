@@ -5,6 +5,8 @@ import (
 	"net/http"
 	"strings"
 
+	"errors"
+
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
 )
@@ -361,6 +363,9 @@ func (a *App) putEoschoolChildAccountHandler(w http.ResponseWriter, r *http.Requ
 		return
 	}
 	var body struct {
+		FirstName    string `json:"firstName"`
+		LastName     string `json:"lastName"`
+		Grade        string `json:"grade"`
 		Email        string `json:"email"`
 		Username     string `json:"username"`
 		Password     string `json:"password"`
@@ -379,10 +384,6 @@ func (a *App) putEoschoolChildAccountHandler(w http.ResponseWriter, r *http.Requ
 	}
 	email := strings.ToLower(strings.TrimSpace(body.Email))
 	username := validUsername(body.Username)
-	if username == "" || !strings.Contains(email, "@") || strings.ContainsAny(email, " \t") || len(email) > 200 {
-		writeErr(w, r, http.StatusBadRequest, "invalid_request", "Revisa el usuario y el correo.")
-		return
-	}
 	phone, err := cleanContact(body.Phone)
 	if err != nil {
 		writeErr(w, r, http.StatusBadRequest, "invalid_request", "Revisa el teléfono e intenta de nuevo.")
@@ -405,6 +406,25 @@ func (a *App) putEoschoolChildAccountHandler(w http.ResponseWriter, r *http.Requ
 		writeErr(w, r, http.StatusBadRequest, "invalid_request", "Revisa el lugar e intenta de nuevo.")
 		return
 	}
+	if strings.TrimSpace(body.Username) != "" && username == "" {
+		writeErr(w, r, http.StatusBadRequest, "invalid_request", "El usuario solo lleva letras minúsculas, números, guion o guion bajo, de 3 a 32 caracteres.")
+		return
+	}
+	if strings.TrimSpace(body.Email) != "" && (!strings.Contains(email, "@") || strings.ContainsAny(email, " \t") || len(email) > 200) {
+		writeErr(w, r, http.StatusBadRequest, "invalid_request", "Revisa el correo e intenta de nuevo.")
+		return
+	}
+	updated, err := a.eoschoolCurriculum.UpdateStudent(r.Context(), admin.ID, key, func(doc *EoschoolCurriculumProgressDoc) error {
+		return applyEoschoolStudentProfile(doc, body.FirstName, body.LastName, body.Grade)
+	})
+	if err != nil {
+		if errors.Is(err, errEoschoolCurriculumStudentNotFound) {
+			a.writeSafeError(w, r, http.StatusNotFound, "not_found")
+			return
+		}
+		writeErr(w, r, http.StatusBadRequest, "invalid_request", studentProfileMessage(err))
+		return
+	}
 	password := body.Password
 	var existing userDoc
 	err = a.users().FindOne(r.Context(), bson.M{"role": roleStudent, "studentKey": key}).Decode(&existing)
@@ -413,12 +433,17 @@ func (a *App) putEoschoolChildAccountHandler(w http.ResponseWriter, r *http.Requ
 		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
 		return
 	}
-	if creating && (len(password) < 8 || len(password) > 128) {
-		writeErr(w, r, http.StatusBadRequest, "invalid_request", "Escribe la contraseña inicial, de 8 a 128 caracteres.")
+	accountEmpty := username == "" && email == "" && password == "" && phone == "" && whatsapp == "" && place.Nationality == "" && place.Country == "" && place.State == "" && place.City == "" && place.Municipality == "" && place.Parish == ""
+	if creating && accountEmpty {
+		writeJSON(w, http.StatusOK, map[string]any{"student": updated.studentView()})
 		return
 	}
-	if !creating && password != "" && (len(password) < 8 || len(password) > 128) {
-		writeErr(w, r, http.StatusBadRequest, "invalid_request", "La contraseña tiene que tener de 8 a 128 caracteres.")
+	if username == "" || !strings.Contains(email, "@") || strings.ContainsAny(email, " \t") || len(email) > 200 {
+		writeErr(w, r, http.StatusBadRequest, "invalid_request", "El usuario solo lleva letras minúsculas, números, guion o guion bajo. El correo tiene que ser válido.")
+		return
+	}
+	if creating && (len(password) < 8 || len(password) > 128) {
+		writeErr(w, r, http.StatusBadRequest, "invalid_request", "Escribe la contraseña inicial, de 8 a 128 caracteres.")
 		return
 	}
 	selfID := existing.ID
@@ -449,9 +474,6 @@ func (a *App) putEoschoolChildAccountHandler(w http.ResponseWriter, r *http.Requ
 	}
 	for field, value := range placeBSON(place) {
 		set[field] = value
-	}
-	if password != "" {
-		set["passwordHash"] = hashPassword(password)
 	}
 	userID := selfID
 	if creating {
@@ -486,6 +508,7 @@ func (a *App) putEoschoolChildAccountHandler(w http.ResponseWriter, r *http.Requ
 	}
 	a.auditEvent(r, "eoschool_child_account", "ok", admin.ID)
 	writeJSON(w, http.StatusOK, map[string]any{
+		"student":      updated.studentView(),
 		"userId":       userID,
 		"email":        email,
 		"username":     username,

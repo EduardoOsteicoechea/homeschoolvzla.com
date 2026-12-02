@@ -272,6 +272,9 @@ func (a *App) patchEoschoolCurriculumStudentHandler(w http.ResponseWriter, r *ht
 		if age != nil {
 			nextAge = *age
 		}
+		if nextAge < 3 || nextAge > 18 {
+			nextAge = eoschoolCurriculumDefaultAge
+		}
 		if err := validateEoschoolCurriculumStudentProfile(nextFirst, nextLast, nextGrade, nextAge); err != nil {
 			return err
 		}
@@ -311,7 +314,7 @@ func (a *App) patchEoschoolCurriculumStudentHandler(w http.ResponseWriter, r *ht
 			a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
 			return
 		}
-		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		writeErr(w, r, http.StatusBadRequest, "invalid_request", studentProfileMessage(err))
 		return
 	}
 	if oldObject != "" && oldObject != updated.PhotoObjectKey {

@@ -255,6 +255,40 @@ func slugifyEoschoolCurriculumStudentKey(first, last string) string {
 	return out
 }
 
+func applyEoschoolStudentProfile(doc *EoschoolCurriculumProgressDoc, first, last, grade string) error {
+	hydrateEoschoolCurriculumStudentNames(doc)
+	nextAge := doc.Age
+	if nextAge < 3 || nextAge > 18 {
+		nextAge = eoschoolCurriculumDefaultAge
+	}
+	first = strings.TrimSpace(first)
+	last = strings.TrimSpace(last)
+	grade = strings.TrimSpace(grade)
+	if err := validateEoschoolCurriculumStudentProfile(first, last, grade, nextAge); err != nil {
+		return err
+	}
+	doc.FirstName = first
+	doc.LastName = last
+	doc.Grade = grade
+	doc.Age = nextAge
+	doc.DisplayName = eoschoolCurriculumDisplayName(first, last)
+	return nil
+}
+
+func studentProfileMessage(err error) string {
+	if err == nil {
+		return ""
+	}
+	switch err.Error() {
+	case "name_required", "name_too_long":
+		return "Escribe el nombre y el apellido."
+	case "grade_invalid":
+		return "Elige el grado."
+	default:
+		return "Revisa los datos del niño e intenta de nuevo."
+	}
+}
+
 func validateEoschoolCurriculumStudentProfile(first, last, grade string, age int) error {
 	first = strings.TrimSpace(first)
 	last = strings.TrimSpace(last)

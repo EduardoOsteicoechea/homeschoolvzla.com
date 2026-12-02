@@ -118,7 +118,10 @@ function renderAccount(account) {
   desc.className = "product-dash__card-desc";
   desc.textContent = `${ROLE_LABEL[account.role] || account.role} · ${account.email}`;
   head.append(title, desc);
-  card.append(head, placeLine(account), editButton(), renderEdit(account));
+  const pieces = [head, placeLine(account)];
+  if (account.userId && account.email) pieces.push(recoveryButton(account.userId));
+  pieces.push(editButton(), renderEdit(account));
+  card.append(...pieces);
   const form = document.createElement("form");
   form.className = "eoschool-tutors__form";
   if (account.role === "tutor") fillStudents(form, account, students);
@@ -163,88 +166,85 @@ function renderChild(student) {
   const form = document.createElement("form");
   form.className = "eoschool-tutors__form";
   form.hidden = true;
-  const password = field("Contraseña inicial", "password", "", "password");
-  const passwordInput = password.querySelector("input");
-  if (passwordInput instanceof HTMLInputElement) {
-    passwordInput.autocomplete = "new-password";
-    passwordInput.maxLength = 128;
-    passwordInput.minLength = 8;
-    passwordInput.required = !account.userId;
-  }
-  const note = document.createElement("p");
-  note.className = "hint";
-  note.textContent = account.userId
-    ? "Déjala vacía si no quieres cambiar la contraseña."
-    : "Hace falta para crear la entrada del niño.";
-  form.append(
+  form.noValidate = true;
+  const blocks = [
     field("Nombre", "firstName", student.firstName || "", "text"),
     field("Apellido", "lastName", student.lastName || "", "text"),
     gradeField(student.grade || ""),
     field("Usuario", "username", account.username || "", "text"),
     field("Correo", "email", account.email || "", "email"),
-    password,
-    note,
+  ];
+  if (!account.userId) {
+    blocks.push(passwordField());
+    const note = document.createElement("p");
+    note.className = "hint";
+    note.textContent = "Puedes verla ahora. Después solo se recupera por correo.";
+    blocks.push(note);
+  }
+  blocks.push(
     field("Teléfono", "phone", account.phone || "", "tel"),
     field("WhatsApp", "whatsapp", account.whatsapp || "", "tel"),
   );
+  form.append(...blocks);
   appendPlaceFields(form, account);
-  const first = form.querySelector("input[name='firstName']");
-  const last = form.querySelector("input[name='lastName']");
   const username = form.querySelector("input[name='username']");
-  if (first instanceof HTMLInputElement) first.required = true;
-  if (last instanceof HTMLInputElement) last.required = true;
   if (username instanceof HTMLInputElement) {
-    username.required = Boolean(account.userId);
-    username.minLength = 3;
     username.maxLength = 32;
     username.spellcheck = false;
+    username.autocomplete = "off";
   }
-  const email = form.querySelector("input[name='email']");
-  if (email instanceof HTMLInputElement) email.required = Boolean(account.userId);
   form.append(saveButton("Guardar datos", false));
   form.addEventListener("submit", async (ev) => {
     ev.preventDefault();
     const save = form.querySelector("button[type='submit']");
     if (save instanceof HTMLButtonElement) save.disabled = true;
     const body = new FormData(form);
-    const profile = await apiSend(`/eoschool/curriculum/students/${encodeURIComponent(student.studentKey)}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        firstName: String(body.get("firstName") || "").trim(),
-        lastName: String(body.get("lastName") || "").trim(),
-        grade: String(body.get("grade") || "").trim(),
-      }),
-    });
-    if (profile.status < 200 || profile.status >= 300) {
-      apiFail(profile.data?.message || "No se pudieron guardar los datos del niño.", { requestId: profile.requestId });
-      if (save instanceof HTMLButtonElement) save.disabled = false;
-      return;
-    }
-    Object.assign(student, profile.data?.student || {});
     const place = readPlace(form);
     const login = {
-      username: String(body.get("username") || "").trim(),
+      firstName: String(body.get("firstName") || "").trim(),
+      lastName: String(body.get("lastName") || "").trim(),
+      grade: String(body.get("grade") || "").trim(),
+      username: String(body.get("username") || "").trim().toLowerCase(),
       email: String(body.get("email") || "").trim(),
       password: String(body.get("password") || ""),
       phone: String(body.get("phone") || "").trim(),
       whatsapp: String(body.get("whatsapp") || "").trim(),
       ...place,
     };
-    const hasPlace = Object.values(place).some(Boolean);
-    if (account.userId || login.username || login.email || login.password || login.phone || login.whatsapp || hasPlace) {
-      const saved = await apiSend(`/eoschool/curriculum/students/${encodeURIComponent(student.studentKey)}/account`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(login),
-      });
-      if (saved.status < 200 || saved.status >= 300) {
-        apiFail(saved.data?.message || "No se pudo guardar la cuenta del niño.", { requestId: saved.requestId });
-        if (save instanceof HTMLButtonElement) save.disabled = false;
-        paint();
-        return;
-      }
-      const row = saved.data || {};
+    const wantsAccount = !account.userId && (login.username || login.email || login.password || login.phone || login.whatsapp || Object.values(place).some(Boolean));
+    if (!login.firstName || !login.lastName) {
+      apiFail("Escribe el nombre y el apellido.", { local: true });
+      if (save instanceof HTMLButtonElement) save.disabled = false;
+      return;
+    }
+    if ((account.userId || wantsAccount) && !/^[a-z0-9][a-z0-9_-]{2,31}$/.test(login.username)) {
+      apiFail("El usuario solo lleva letras minúsculas, números, guion o guion bajo, de 3 a 32 caracteres.", { local: true });
+      if (save instanceof HTMLButtonElement) save.disabled = false;
+      return;
+    }
+    if ((account.userId || wantsAccount) && (!login.email.includes("@") || /\s/.test(login.email))) {
+      apiFail("Revisa el correo e intenta de nuevo.", { local: true });
+      if (save instanceof HTMLButtonElement) save.disabled = false;
+      return;
+    }
+    if (wantsAccount && (login.password.length < 8 || login.password.length > 128)) {
+      apiFail("Escribe la contraseña inicial, de 8 a 128 caracteres.", { local: true });
+      if (save instanceof HTMLButtonElement) save.disabled = false;
+      return;
+    }
+    const saved = await apiSend(`/eoschool/curriculum/students/${encodeURIComponent(student.studentKey)}/account`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(login),
+    });
+    if (saved.status < 200 || saved.status >= 300) {
+      apiFail(saved.data?.message || "No se pudieron guardar los datos del niño.", { requestId: saved.requestId });
+      if (save instanceof HTMLButtonElement) save.disabled = false;
+      return;
+    }
+    const row = saved.data || {};
+    if (row.student) Object.assign(student, row.student);
+    if (row.userId) {
       const index = view.accounts.findIndex((item) => item.userId === row.userId || (item.role === "student" && item.studentKey === student.studentKey));
       if (index >= 0) Object.assign(view.accounts[index], row);
       else view.accounts.push(row);
@@ -252,8 +252,63 @@ function renderChild(student) {
     if (view.banner instanceof HTMLElement) view.banner.textContent = `Datos guardados para ${student.displayName || student.studentKey}.`;
     paint();
   });
-  card.append(head, placeLine(account), editButton(), form);
+  const pieces = [head, placeLine(account)];
+  if (account.userId) pieces.push(recoveryButton(account.userId));
+  pieces.push(editButton(), form);
+  card.append(...pieces);
   return card;
+}
+
+function passwordField() {
+  const label = document.createElement("label");
+  label.append(document.createTextNode("Contraseña inicial"));
+  const row = document.createElement("span");
+  row.className = "password-field";
+  const input = document.createElement("input");
+  input.name = "password";
+  input.type = "password";
+  input.autocomplete = "new-password";
+  input.maxLength = 128;
+  const toggle = document.createElement("button");
+  toggle.type = "button";
+  toggle.className = "icon-btn";
+  toggle.setAttribute("aria-label", "Ver contraseña");
+  const icon = document.createElement("span");
+  icon.className = "material-symbols-outlined";
+  icon.setAttribute("aria-hidden", "true");
+  icon.textContent = "visibility";
+  toggle.append(icon);
+  toggle.addEventListener("click", () => {
+    const show = input.type === "password";
+    input.type = show ? "text" : "password";
+    icon.textContent = show ? "visibility_off" : "visibility";
+    toggle.setAttribute("aria-label", show ? "Ocultar contraseña" : "Ver contraseña");
+  });
+  row.append(input, toggle);
+  label.append(row);
+  return label;
+}
+
+function recoveryButton(userId) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "button";
+  button.textContent = "Enviar correo de recuperación";
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    const res = await apiSend("/auth/password-reset", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ userId }),
+    });
+    button.disabled = false;
+    if (res.status < 200 || res.status >= 300) {
+      apiFail(res.data?.message || "No se pudo enviar el correo.", { requestId: res.requestId });
+      return;
+    }
+    if (view.banner instanceof HTMLElement) view.banner.textContent = "Se envió el correo de recuperación.";
+  });
+  return button;
 }
 
 function gradeField(current) {

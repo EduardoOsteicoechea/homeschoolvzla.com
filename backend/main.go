@@ -87,6 +87,9 @@ func main() {
 	if _, err = app.users().Indexes().CreateOne(boot, mongo.IndexModel{Keys: bson.D{{Key: "email", Value: 1}}, Options: options.Index().SetUnique(true)}); err != nil {
 		log.Fatal(err)
 	}
+	if _, err = app.passwordResets().Indexes().CreateOne(boot, mongo.IndexModel{Keys: bson.D{{Key: "expires", Value: 1}}, Options: options.Index().SetExpireAfterSeconds(0)}); err != nil {
+		log.Fatal(err)
+	}
 	if _, err = app.users().Indexes().CreateOne(boot, mongo.IndexModel{Keys: bson.D{{Key: "username", Value: 1}}, Options: options.Index().SetUnique(true).SetSparse(true)}); err != nil {
 		log.Fatal(err)
 	}
@@ -109,6 +112,8 @@ func main() {
 	mux.HandleFunc("POST /api/auth/refresh", app.refresh)
 	mux.HandleFunc("GET /api/auth/me", app.me)
 	mux.HandleFunc("PATCH /api/auth/profile", app.patchProfile)
+	mux.HandleFunc("POST /api/auth/password-reset", app.sendPasswordReset)
+	mux.HandleFunc("POST /api/auth/password-reset/confirm", app.confirmPasswordReset)
 	mux.HandleFunc("POST /api/auth/profile/photo", app.postProfilePhoto)
 	mux.HandleFunc("GET /api/auth/profile/photo", app.getProfilePhoto)
 	mux.HandleFunc("POST /api/auth/register", app.register)
