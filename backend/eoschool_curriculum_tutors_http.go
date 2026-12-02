@@ -347,6 +347,164 @@ func (a *App) patchEoschoolAccountHandler(w http.ResponseWriter, r *http.Request
 	})
 }
 
+func (a *App) putEoschoolChildAccountHandler(w http.ResponseWriter, r *http.Request) {
+	if !a.requireUnsafe(w, r) {
+		return
+	}
+	admin := a.requireAdminRead(w, r)
+	if admin == nil {
+		return
+	}
+	key := normalizeEoschoolCurriculumStudentKey(r.PathValue("studentKey"))
+	if key == "" || !a.adminOwnsStudent(r.Context(), admin.ID, key) {
+		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
+		return
+	}
+	var body struct {
+		Email        string `json:"email"`
+		Username     string `json:"username"`
+		Password     string `json:"password"`
+		Phone        string `json:"phone"`
+		WhatsApp     string `json:"whatsapp"`
+		Nationality  string `json:"nationality"`
+		Country      string `json:"country"`
+		State        string `json:"state"`
+		City         string `json:"city"`
+		Municipality string `json:"municipality"`
+		Parish       string `json:"parish"`
+	}
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 32<<10)).Decode(&body); err != nil {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	email := strings.ToLower(strings.TrimSpace(body.Email))
+	username := validUsername(body.Username)
+	if username == "" || !strings.Contains(email, "@") || strings.ContainsAny(email, " \t") || len(email) > 200 {
+		writeErr(w, r, http.StatusBadRequest, "invalid_request", "Revisa el usuario y el correo.")
+		return
+	}
+	phone, err := cleanContact(body.Phone)
+	if err != nil {
+		writeErr(w, r, http.StatusBadRequest, "invalid_request", "Revisa el teléfono e intenta de nuevo.")
+		return
+	}
+	whatsapp, err := cleanContact(body.WhatsApp)
+	if err != nil {
+		writeErr(w, r, http.StatusBadRequest, "invalid_request", "Revisa el WhatsApp e intenta de nuevo.")
+		return
+	}
+	place, okPlace := cleanPlace(accountPlace{
+		Nationality:  body.Nationality,
+		Country:      body.Country,
+		State:        body.State,
+		City:         body.City,
+		Municipality: body.Municipality,
+		Parish:       body.Parish,
+	})
+	if !okPlace {
+		writeErr(w, r, http.StatusBadRequest, "invalid_request", "Revisa el lugar e intenta de nuevo.")
+		return
+	}
+	password := body.Password
+	var existing userDoc
+	err = a.users().FindOne(r.Context(), bson.M{"role": roleStudent, "studentKey": key}).Decode(&existing)
+	creating := err == mongo.ErrNoDocuments
+	if err != nil && !creating {
+		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+		return
+	}
+	if creating && (len(password) < 8 || len(password) > 128) {
+		writeErr(w, r, http.StatusBadRequest, "invalid_request", "Escribe la contraseña inicial, de 8 a 128 caracteres.")
+		return
+	}
+	if !creating && password != "" && (len(password) < 8 || len(password) > 128) {
+		writeErr(w, r, http.StatusBadRequest, "invalid_request", "La contraseña tiene que tener de 8 a 128 caracteres.")
+		return
+	}
+	selfID := existing.ID
+	var other userDoc
+	err = a.users().FindOne(r.Context(), bson.M{"username": username, "_id": bson.M{"$ne": selfID}}).Decode(&other)
+	if err == nil {
+		writeErr(w, r, http.StatusConflict, "conflict", "Ese usuario ya está en uso.")
+		return
+	}
+	if err != mongo.ErrNoDocuments {
+		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+		return
+	}
+	err = a.users().FindOne(r.Context(), bson.M{"email": email, "_id": bson.M{"$ne": selfID}}).Decode(&other)
+	if err == nil {
+		writeErr(w, r, http.StatusConflict, "conflict", "Ese correo ya está en uso.")
+		return
+	}
+	if err != mongo.ErrNoDocuments {
+		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+		return
+	}
+	set := bson.M{
+		"email":    email,
+		"username": username,
+		"phone":    phone,
+		"whatsapp": whatsapp,
+	}
+	for field, value := range placeBSON(place) {
+		set[field] = value
+	}
+	if password != "" {
+		set["passwordHash"] = hashPassword(password)
+	}
+	userID := selfID
+	if creating {
+		userID = randomID(16)
+		doc := userDoc{
+			ID:           userID,
+			Email:        email,
+			Username:     username,
+			PasswordHash: hashPassword(password),
+			Role:         roleStudent,
+			Phone:        phone,
+			WhatsApp:     whatsapp,
+			Nationality:  place.Nationality,
+			Country:      place.Country,
+			State:        place.State,
+			City:         place.City,
+			Municipality: place.Municipality,
+			Parish:       place.Parish,
+			StudentKey:   key,
+		}
+		_, err = a.users().InsertOne(r.Context(), doc)
+	} else {
+		_, err = a.users().UpdateOne(r.Context(), bson.M{"_id": userID}, bson.M{"$set": set})
+	}
+	if mongo.IsDuplicateKeyError(err) {
+		writeErr(w, r, http.StatusConflict, "conflict", "Ese correo o usuario ya está en uso.")
+		return
+	}
+	if err != nil {
+		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+		return
+	}
+	a.auditEvent(r, "eoschool_child_account", "ok", admin.ID)
+	writeJSON(w, http.StatusOK, map[string]any{
+		"userId":       userID,
+		"email":        email,
+		"username":     username,
+		"displayName":  username,
+		"role":         roleStudent,
+		"studentKey":   key,
+		"studentKeys":  []string{},
+		"tutorIds":     []string{},
+		"phone":        phone,
+		"whatsapp":     whatsapp,
+		"nationality":  place.Nationality,
+		"country":      place.Country,
+		"state":        place.State,
+		"city":         place.City,
+		"municipality": place.Municipality,
+		"parish":       place.Parish,
+	})
+}
+
 func (a *App) listCoordinatorTutorsHandler(w http.ResponseWriter, r *http.Request) {
 	user := a.sessionUser(r)
 	if user == nil {

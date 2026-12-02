@@ -70,13 +70,19 @@ async function reload() {
 function paint() {
   const banner = view.banner;
   const list = view.list;
-  const shown = view.accounts.filter((account) => matches(account, `${account.email || ""} ${account.username || ""}`));
-  const children = view.students.filter((student) => matches(student, `${student.displayName || ""} ${student.firstName || ""} ${student.lastName || ""}`));
+  const linked = new Set(view.students.map((student) => student.studentKey));
+  const openAccounts = view.accounts.filter((account) => !(account.role === "student" && linked.has(account.studentKey)));
+  const shown = openAccounts.filter((account) => matches(account, `${account.email || ""} ${account.username || ""}`));
+  const children = view.students.filter((student) => {
+    const account = childAccount(student);
+    const text = `${student.displayName || ""} ${student.firstName || ""} ${student.lastName || ""} ${account?.email || ""} ${account?.username || ""}`;
+    return matches(account || student, text);
+  });
   if (banner instanceof HTMLElement) {
-    const total = view.accounts.length + view.students.length;
+    const total = openAccounts.length + view.students.length;
     const visible = shown.length + children.length;
     if (!total) banner.textContent = "Todavía no hay cuentas ni niños.";
-    else if (visible === total) banner.textContent = `${view.accounts.length} cuenta(s), ${view.students.length} niño(s). Al tutor se le marcan niños. Al coordinador, tutores.`;
+    else if (visible === total) banner.textContent = `${openAccounts.length} cuenta(s), ${view.students.length} niño(s). Al tutor se le marcan niños. Al coordinador, tutores.`;
     else banner.textContent = `${visible} de ${total}.`;
   }
   if (!(list instanceof HTMLElement)) return;
@@ -135,7 +141,12 @@ function renderAccount(account) {
   return card;
 }
 
+function childAccount(student) {
+  return view.accounts.find((account) => account.role === "student" && account.studentKey === student.studentKey) || null;
+}
+
 function renderChild(student) {
+  const account = childAccount(student) || {};
   const card = document.createElement("article");
   card.className = "product-dash__card eoschool-tutors__card";
   const head = document.createElement("div");
@@ -145,27 +156,58 @@ function renderChild(student) {
   title.textContent = student.displayName || student.studentKey;
   const desc = document.createElement("span");
   desc.className = "product-dash__card-desc";
-  desc.textContent = `Niño · ${student.grade || "sin grado"}`;
+  desc.textContent = account.email
+    ? `Niño · ${student.grade || "sin grado"} · ${account.email}`
+    : `Niño · ${student.grade || "sin grado"}`;
   head.append(title, desc);
   const form = document.createElement("form");
   form.className = "eoschool-tutors__form";
   form.hidden = true;
+  const password = field("Contraseña inicial", "password", "", "password");
+  const passwordInput = password.querySelector("input");
+  if (passwordInput instanceof HTMLInputElement) {
+    passwordInput.autocomplete = "new-password";
+    passwordInput.maxLength = 128;
+    passwordInput.minLength = 8;
+    passwordInput.required = !account.userId;
+  }
+  const note = document.createElement("p");
+  note.className = "hint";
+  note.textContent = account.userId
+    ? "Déjala vacía si no quieres cambiar la contraseña."
+    : "Hace falta para crear la entrada del niño.";
   form.append(
     field("Nombre", "firstName", student.firstName || "", "text"),
     field("Apellido", "lastName", student.lastName || "", "text"),
     gradeField(student.grade || ""),
+    field("Usuario", "username", account.username || "", "text"),
+    field("Correo", "email", account.email || "", "email"),
+    password,
+    note,
+    field("Teléfono", "phone", account.phone || "", "tel"),
+    field("WhatsApp", "whatsapp", account.whatsapp || "", "tel"),
   );
+  appendPlaceFields(form, account);
   const first = form.querySelector("input[name='firstName']");
   const last = form.querySelector("input[name='lastName']");
+  const username = form.querySelector("input[name='username']");
   if (first instanceof HTMLInputElement) first.required = true;
   if (last instanceof HTMLInputElement) last.required = true;
+  if (username instanceof HTMLInputElement) {
+    username.required = Boolean(account.userId);
+    username.minLength = 3;
+    username.maxLength = 32;
+    username.spellcheck = false;
+  }
+  const email = form.querySelector("input[name='email']");
+  if (email instanceof HTMLInputElement) email.required = Boolean(account.userId);
   form.append(saveButton("Guardar datos", false));
   form.addEventListener("submit", async (ev) => {
     ev.preventDefault();
     const save = form.querySelector("button[type='submit']");
     if (save instanceof HTMLButtonElement) save.disabled = true;
     const body = new FormData(form);
-    const res = await apiSend(`/eoschool/curriculum/students/${encodeURIComponent(student.studentKey)}`, {
+    const profile = await apiSend(`/eoschool/curriculum/students/${encodeURIComponent(student.studentKey)}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -174,16 +216,43 @@ function renderChild(student) {
         grade: String(body.get("grade") || "").trim(),
       }),
     });
-    if (res.status < 200 || res.status >= 300) {
-      apiFail(res.data?.message || "No se pudieron guardar los datos del niño.", { requestId: res.requestId });
+    if (profile.status < 200 || profile.status >= 300) {
+      apiFail(profile.data?.message || "No se pudieron guardar los datos del niño.", { requestId: profile.requestId });
       if (save instanceof HTMLButtonElement) save.disabled = false;
       return;
     }
-    Object.assign(student, res.data?.student || {});
+    Object.assign(student, profile.data?.student || {});
+    const place = readPlace(form);
+    const login = {
+      username: String(body.get("username") || "").trim(),
+      email: String(body.get("email") || "").trim(),
+      password: String(body.get("password") || ""),
+      phone: String(body.get("phone") || "").trim(),
+      whatsapp: String(body.get("whatsapp") || "").trim(),
+      ...place,
+    };
+    const hasPlace = Object.values(place).some(Boolean);
+    if (account.userId || login.username || login.email || login.password || login.phone || login.whatsapp || hasPlace) {
+      const saved = await apiSend(`/eoschool/curriculum/students/${encodeURIComponent(student.studentKey)}/account`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(login),
+      });
+      if (saved.status < 200 || saved.status >= 300) {
+        apiFail(saved.data?.message || "No se pudo guardar la cuenta del niño.", { requestId: saved.requestId });
+        if (save instanceof HTMLButtonElement) save.disabled = false;
+        paint();
+        return;
+      }
+      const row = saved.data || {};
+      const index = view.accounts.findIndex((item) => item.userId === row.userId || (item.role === "student" && item.studentKey === student.studentKey));
+      if (index >= 0) Object.assign(view.accounts[index], row);
+      else view.accounts.push(row);
+    }
     if (view.banner instanceof HTMLElement) view.banner.textContent = `Datos guardados para ${student.displayName || student.studentKey}.`;
     paint();
   });
-  card.append(head, editButton(), form);
+  card.append(head, placeLine(account), editButton(), form);
   return card;
 }
 
