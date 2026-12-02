@@ -1978,9 +1978,8 @@ function paintSheetRail() {
   sheetRail.replaceChildren(
     railButton("Clases", () => openLastPlace(), { icon: "calendar_view_week", pressed: modal ? !modal.hidden : false }),
     railButton("Programa", () => {
-      const week = planDay > 0 ? Math.ceil(planDay / 5) : savedWeek();
-      location.assign(week >= 1 && week <= WEEK_COUNT ? `/app/programadevzla#week-${week}` : "/app/programadevzla");
-    }, { icon: "calendar_view_week" }),
+      location.assign("/app/comparaciondeprogramas");
+    }, { icon: "compare" }),
     ...sheets.map((item) =>
       railButton(`Hoja ${item.index}`, () => showSheet(item.index), { mark: `H${item.index}`, pressed: state.sheetIndex === item.index }),
     ),

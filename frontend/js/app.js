@@ -190,7 +190,7 @@ function mountSiteChrome() {
     menuLink("/app/trabajosemestral", "assignment", "Proyectos", "auth"),
     menuLink("/app/portafolio", "folder_special", "Portafolios", "auth"),
     menuLink("/app/progreso", "monitoring", "Progresos", "auth"),
-    menuLink("/app/programadevzla", "calendar_view_week", "Programa", "auth"),
+    menuLink("/app/comparaciondeprogramas", "compare", "Programa", "auth"),
     menuLink("/app/perfil", "account_circle", "Perfil", "tutor coordinator"),
     menuLink("/app/gestionarestudiantes", "group", "Estudiantes", "tutor coordinator"),
     menuLink("/app/tutores", "supervisor_account", "Tutores", "coordinator"),
