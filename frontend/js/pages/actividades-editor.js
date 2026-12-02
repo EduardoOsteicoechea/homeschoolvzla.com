@@ -303,6 +303,7 @@ let compareModal;
 let gradeHost;
 let clock;
 let classTreat;
+let sheetLoader;
 let clockMark;
 let clockPending;
 let timeSeconds = 0;
@@ -324,6 +325,17 @@ function build() {
   sheetBox.append(bg, ink);
   fit.append(sheetBox);
   stage.append(fit);
+  sheetLoader = el("div", {
+    class: "homework-task__loading",
+    role: "status",
+    "aria-live": "polite",
+    hidden: "",
+  });
+  sheetLoader.append(
+    el("span", { class: "homework-task__spinner", "aria-hidden": "true" }),
+    el("span", {}, "Cargando"),
+  );
+  stage.append(sheetLoader);
   classTreat = el("p", { class: "eoschool-curriculum-treat__kept", hidden: "" });
   stage.prepend(classTreat);
   rail = document.querySelector("[data-site-rail-tools]");
@@ -2607,22 +2619,56 @@ async function resolveHomework(day, sectionId) {
   return result.data;
 }
 
+function setSheetLoading(on) {
+  if (!sheetLoader) return;
+  sheetLoader.hidden = !on;
+  if (on && fit) delete fit.dataset.scaled;
+}
+
+function sheetImagesReady() {
+  const nodes = bg ? [...bg.querySelectorAll("image")] : [];
+  return Promise.all(nodes.map((node) => {
+    const href = node.getAttribute("href") || node.getAttributeNS("http://www.w3.org/1999/xlink", "href") || "";
+    if (!href) return Promise.resolve();
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => resolve();
+      img.onerror = () => resolve();
+      img.src = href;
+    });
+  }));
+}
+
+async function sheetPainted() {
+  await sheetImagesReady();
+  await new Promise((resolve) => {
+    requestAnimationFrame(() => requestAnimationFrame(resolve));
+  });
+}
+
 async function showSection(sectionId, sheetIndex) {
   state.reviewOn = false;
   state.reviewSheets = null;
   state.savedView = null;
   state.inkReady = false;
   const ticket = ++viewTicket;
-  const data = await resolveHomework(planDay, sectionId);
-  if (ticket !== viewTicket) return;
-  if (!data) {
+  setSheetLoading(true);
+  try {
+    const data = await resolveHomework(planDay, sectionId);
+    if (ticket !== viewTicket) return;
+    if (!data) {
+      void paintClassTreat();
+      return;
+    }
+    history.replaceState(null, "", sheetUrl(planDay, sectionId, sheetIndex));
+    applySheet(sectionId, data, sheetIndex);
+    await sheetPainted();
+    if (ticket !== viewTicket) return;
+    prefetchDay(planDay, sectionId);
     void paintClassTreat();
-    return;
+  } finally {
+    if (ticket === viewTicket) setSheetLoading(false);
   }
-  history.replaceState(null, "", sheetUrl(planDay, sectionId, sheetIndex));
-  applySheet(sectionId, data, sheetIndex);
-  prefetchDay(planDay, sectionId);
-  void paintClassTreat();
 }
 
 function subjectLabel(id) {
@@ -2878,21 +2924,27 @@ function buildBrushModal() {
 async function loadSheet() {
   if (!Number.isFinite(planDay) || planDay < 1 || !section) return;
   const ticket = ++viewTicket;
+  setSheetLoading(true);
   const catalogPromise = apiSend(`/eoschool/curriculum/homework?${new URLSearchParams({ studentKey })}`, { cache: "no-store" });
   catalogPromise.then((catalog) => {
     if (catalog.status === 200) state.days = catalog.data.days || [];
     prefetchDay(planDay, section);
   }).catch(() => {});
-  const data = await resolveHomework(planDay, section);
-  if (ticket !== viewTicket || !data) return;
-  rememberWeek(Math.ceil(planDay / 5));
-  const params = new URLSearchParams(location.search);
-  const asked = Number(params.get("hoja"));
-  const stored = storedSheetIndex(planDay, section);
-  const first = data.sheets?.[0]?.index ?? 1;
-  const wanted = params.has("hoja") ? asked : (stored || first);
-  const pick = (data.sheets || []).some((item) => item.index === wanted) ? wanted : first;
-  applySheet(section, data, pick);
+  try {
+    const data = await resolveHomework(planDay, section);
+    if (ticket !== viewTicket || !data) return;
+    rememberWeek(Math.ceil(planDay / 5));
+    const params = new URLSearchParams(location.search);
+    const asked = Number(params.get("hoja"));
+    const stored = storedSheetIndex(planDay, section);
+    const first = data.sheets?.[0]?.index ?? 1;
+    const wanted = params.has("hoja") ? asked : (stored || first);
+    const pick = (data.sheets || []).some((item) => item.index === wanted) ? wanted : first;
+    applySheet(section, data, pick);
+    await sheetPainted();
+  } finally {
+    if (ticket === viewTicket) setSheetLoading(false);
+  }
 }
 
 if (root instanceof HTMLElement && (await shellReady)) {

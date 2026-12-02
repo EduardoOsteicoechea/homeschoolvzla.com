@@ -4790,6 +4790,39 @@ body[data-page="clases"] main {
   overflow: hidden;
 }
 
+.homework-task__loading {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--rail-gap);
+  background: var(--color-bg);
+  color: var(--color-muted);
+  font-size: var(--font-size-sm);
+}
+
+.homework-task__loading[hidden] {
+  display: none;
+}
+
+.homework-task__spinner {
+  width: var(--button-size);
+  height: var(--button-size);
+  border: calc(var(--border-width) * 4) solid var(--color-border);
+  border-block-start-color: var(--color-text);
+  border-radius: 50%;
+  animation: homework-task-spin 0.8s linear infinite;
+}
+
+@keyframes homework-task-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .homework-task__time {
   position: absolute;
   top: 0;
