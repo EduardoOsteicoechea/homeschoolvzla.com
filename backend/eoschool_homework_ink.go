@@ -120,14 +120,24 @@ func (s *memoryEoschoolHomeworkInkStore) Marks(_ context.Context, ownerUserID, s
 	return out, nil
 }
 
+func homeworkInkHasPaths(svg string) bool {
+	return strings.Contains(strings.ToLower(svg), "<path")
+}
+
 func (s *memoryEoschoolHomeworkInkStore) Upsert(_ context.Context, ink EoschoolHomeworkInk) (EoschoolHomeworkInk, error) {
 	ink.StudentKey = normalizeEoschoolCurriculumStudentKey(ink.StudentKey)
 	ink.UpdatedAt = time.Now().UTC()
 	key := homeworkInkKey(ink.OwnerUserID, ink.StudentKey, ink.PlanDay, ink.SectionID, ink.SheetIndex)
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if prev, ok := s.rows[key]; ok && prev.ID != "" {
-		ink.ID = prev.ID
+	if prev, ok := s.rows[key]; ok {
+		if prev.ID != "" {
+			ink.ID = prev.ID
+		}
+		// An empty sheet must not erase a drawing that already has strokes.
+		if homeworkInkHasPaths(prev.SVG) && !homeworkInkHasPaths(ink.SVG) {
+			return prev, nil
+		}
 	}
 	if ink.ID == "" {
 		ink.ID = randomID(16)
@@ -254,9 +264,15 @@ func (s *mongoEoschoolHomeworkInkStore) Upsert(ctx context.Context, ink Eoschool
 	}
 	var prev EoschoolHomeworkInk
 	err := s.col.FindOne(ctx, filter).Decode(&prev)
-	if err == nil && prev.ID != "" {
-		ink.ID = prev.ID
-	} else if err != nil && err != mongo.ErrNoDocuments {
+	if err == nil {
+		if prev.ID != "" {
+			ink.ID = prev.ID
+		}
+		// An empty sheet must not erase a drawing that already has strokes.
+		if homeworkInkHasPaths(prev.SVG) && !homeworkInkHasPaths(ink.SVG) {
+			return prev, nil
+		}
+	} else if err != mongo.ErrNoDocuments {
 		return ink, err
 	}
 	_, err = s.col.ReplaceOne(ctx, filter, ink, options.Replace().SetUpsert(true))

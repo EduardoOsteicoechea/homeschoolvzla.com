@@ -447,6 +447,7 @@ function build() {
   buildColorModal();
   buildBrushModal();
   buildCompareModal();
+  buildSaveProgressModal();
   document.addEventListener("fullscreenchange", () => paintRail());
   new ResizeObserver(applyScale).observe(stage);
 }
@@ -1994,6 +1995,10 @@ function paintRail() {
   const unsaved = Boolean(planDay && section && sectionDirty(planDay, section));
   const nodes = [
     railButton("Guardar", () => { void saveLocalNow(); }, { icon: "save", pressed: unsaved, disabled: savingLocal }),
+    railButton("Progreso de guardado", () => openSaveProgress(), {
+      icon: "cloud_sync",
+      pressed: saveProgressModal ? !saveProgressModal.hidden : false,
+    }),
     railButton("Intentos", () => { void openAttempts(); }, { icon: "history" }),
     railButton(document.fullscreenElement ? "Salir de pantalla completa" : "Pantalla completa", toggleFullscreen, {
       icon: document.fullscreenElement ? "fullscreen_exit" : "fullscreen",
@@ -2058,10 +2063,15 @@ const keepaliveBodies = new Map();
 const retryAttempts = new Map();
 const RETRY_MS = [1000, 3000, 8000, 20000, 45000, 60000];
 let retryTimer = 0;
+let nextRetryAt = 0;
 let flushRun = null;
 let flushAgain = false;
 let hardWarned = false;
 let legacyAbsorbed = false;
+let saveProgressModal;
+let saveProgressBody;
+let saveProgressTick = 0;
+let lastSaveNote = "Sin envíos todavía.";
 
 function payloadSnapshot(day, sectionId, payload) {
   if (!payload || !Array.isArray(payload.sheets) || !payload.sheets.length) return null;
@@ -2091,6 +2101,18 @@ function readLocalInk(day, sectionId, index) {
 
 function svgHasInk(svg) {
   return String(svg || "").includes("<path");
+}
+
+function inkPathCount(svg) {
+  const parts = String(svg || "").split("<path");
+  return Math.max(0, parts.length - 1);
+}
+
+function richerInk(a, b) {
+  const left = String(a || "");
+  const right = String(b || "");
+  if (inkPathCount(left) === inkPathCount(right)) return left || right;
+  return inkPathCount(left) > inkPathCount(right) ? left : right;
 }
 
 function payloadHasInk(payload) {
@@ -2324,13 +2346,96 @@ function noteHard(message) {
   showErrorModal({ message, local: true });
 }
 
+function formatRetryWait(ms) {
+  const total = Math.max(0, Math.ceil(ms / 1000));
+  if (total < 60) return `${total} s`;
+  const m = Math.floor(total / 60);
+  const s = total % 60;
+  return s ? `${m} min ${s} s` : `${m} min`;
+}
+
+function closeSaveProgress() {
+  if (!saveProgressModal) return;
+  saveProgressModal.hidden = true;
+  if (saveProgressTick) {
+    window.clearInterval(saveProgressTick);
+    saveProgressTick = 0;
+  }
+  paintRail();
+}
+
+function paintSaveProgress() {
+  if (!saveProgressBody || saveProgressModal?.hidden) return;
+  const pending = dirtySet.size;
+  const retries = [...retryAttempts.values()];
+  const maxTry = retries.length ? Math.max(...retries) : 0;
+  const lines = [
+    lastSaveNote,
+    pending
+      ? `Pendientes de enviar al servidor: ${pending}.`
+      : "No hay hojas pendientes de enviar.",
+  ];
+  if (flushRun) lines.push("Hay un envío en curso.");
+  if (nextRetryAt > Date.now()) {
+    lines.push(`Próximo reintento en ${formatRetryWait(nextRetryAt - Date.now())}.`);
+  } else if (pending) {
+    lines.push("El próximo reintento sale en cuanto falle un envío, o al volver la red.");
+  } else {
+    lines.push("No hay reintento programado.");
+  }
+  if (maxTry) lines.push(`Reintentos en esta cola: ${maxTry}.`);
+  saveProgressBody.replaceChildren(...lines.map((text) => el("p", {}, text)));
+}
+
+function openSaveProgress() {
+  if (!saveProgressModal) buildSaveProgressModal();
+  saveProgressModal.hidden = false;
+  paintSaveProgress();
+  paintRail();
+  if (saveProgressTick) window.clearInterval(saveProgressTick);
+  saveProgressTick = window.setInterval(paintSaveProgress, 1000);
+}
+
+function buildSaveProgressModal() {
+  if (saveProgressModal) return;
+  saveProgressModal = el("div", { class: "homework-task__modal", hidden: "" });
+  const dialog = el("div", {
+    class: "homework-task__dialog",
+    role: "dialog",
+    "aria-modal": "true",
+    "aria-labelledby": "homework-save-progress-title",
+  });
+  const head = el("div", { class: "homework-task__dialog-head" });
+  const title = el("p", {
+    class: "homework-task__dialog-title",
+    id: "homework-save-progress-title",
+  }, "Progreso de guardado");
+  const close = el("button", { type: "button", title: "Cerrar", "aria-label": "Cerrar" });
+  close.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "close"));
+  close.addEventListener("click", closeSaveProgress);
+  head.append(title, close);
+  saveProgressBody = el("div", { class: "homework-task__transcript" });
+  dialog.append(head, saveProgressBody);
+  saveProgressModal.append(dialog);
+  saveProgressModal.addEventListener("click", (event) => {
+    if (event.target === saveProgressModal) closeSaveProgress();
+  });
+  root.append(saveProgressModal);
+}
+
 function armRetry(key) {
   const count = (retryAttempts.get(key) || 0) + 1;
   retryAttempts.set(key, count);
   const wait = RETRY_MS[Math.min(count - 1, RETRY_MS.length - 1)];
+  const due = Date.now() + wait;
+  if (!nextRetryAt || due < nextRetryAt) nextRetryAt = due;
+  lastSaveNote = "El servidor no respondió. Se reintenta el envío.";
+  paintSaveProgress();
   if (retryTimer) return;
   retryTimer = window.setTimeout(() => {
     retryTimer = 0;
+    nextRetryAt = 0;
+    paintSaveProgress();
     void flushOutbox();
   }, wait);
 }
@@ -2342,6 +2447,26 @@ async function gzipText(text) {
 }
 
 async function sendOutboxRow(row) {
+  try {
+    const parsed = JSON.parse(row.body);
+    const previous = readLocalInk(row.day, row.section, row.sheet)
+      || (row.day === planDay && row.section === section
+        ? ((state.payload?.inks || []).find((item) => item.index === row.sheet)?.svg || "")
+        : "");
+    if (!svgHasInk(parsed?.svg) && svgHasInk(previous)) {
+      const removed = await ackOutbox(row.key, row.body);
+      if (removed) {
+        dirtySet.delete(row.key);
+        keepaliveBodies.delete(row.key);
+        retryAttempts.delete(row.key);
+        lastSaveNote = "Se descartó un envío vacío para no borrar la tarea.";
+        paintSaveProgress();
+      }
+      return;
+    }
+  } catch {
+    /* the body still goes to the server */
+  }
   let payload = row.body;
   const headers = { "Content-Type": "application/json" };
   let packed = false;
@@ -2379,9 +2504,12 @@ async function sendOutboxRow(row) {
     dirtySet.delete(row.key);
     keepaliveBodies.delete(row.key);
     retryAttempts.delete(row.key);
+    if (!retryAttempts.size) nextRetryAt = 0;
     sheetCache.delete(sheetKey(row.day, row.section));
     if (row.day === planDay && row.section === section) rememberPayload(row.day, row.section, state.payload);
+    lastSaveNote = `Guardado en el servidor · hoja ${row.sheet || "?"} · ${new Date().toLocaleTimeString("es-VE", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}.`;
     paintTime();
+    paintSaveProgress();
     return;
   }
   if (status === 409) {
@@ -2451,25 +2579,45 @@ async function flushSave() {
   saveJob = null;
   if (!job) return;
   const svg = inkSvgFromLayers(job.layers);
+  const previous = readLocalInk(job.day, job.sectionId, job.index)
+    || (state.payload?.inks || []).find((item) => item.index === job.index)?.svg
+    || "";
+  // An empty open must not queue a wipe over a drawing that already has strokes.
+  if (!svgHasInk(svg) && svgHasInk(previous) && !job.cleared) {
+    lastSaveNote = "Se omitió un guardado vacío para no borrar la tarea.";
+    paintSaveProgress();
+    return;
+  }
   rememberSheetInk(job.day, job.sectionId, job.index, svg);
   const key = homeworkInkKey(studentKey, job.day, job.sectionId, job.index);
   const body = homeworkInkBody(studentKey, job.day, job.sectionId, job.index, svg);
   dirtySet.add(key);
   keepaliveBodies.set(key, body);
+  lastSaveNote = "Guardando en este aparato…";
+  paintSaveProgress();
   try {
     const row = await saveInk(studentKey, job.day, job.sectionId, job.index, svg);
     if (row.stop === "locked") keepaliveBodies.delete(key);
     else keepaliveBodies.set(key, row.body);
+    lastSaveNote = "En cola para el servidor.";
   } catch {
     noteHard("No se pudo guardar en este aparato. El dibujo sigue en esta visita.");
+    lastSaveNote = "Falló el guardado en este aparato.";
   }
   paintTime();
+  paintSaveProgress();
   void flushOutbox();
 }
 
-function scheduleSave(next, index) {
+function scheduleSave(next, index, cleared = false) {
   if (!state.inkReady || locked() || !planDay || !section) return;
-  saveJob = { layers: next, index, day: planDay, sectionId: section };
+  saveJob = {
+    layers: next,
+    index,
+    day: planDay,
+    sectionId: section,
+    cleared: Boolean(cleared) || Boolean(saveJob?.cleared),
+  };
   if (saveQueued) return;
   saveQueued = true;
   window.setTimeout(() => { void flushSave(); }, 0);
@@ -2486,19 +2634,26 @@ window.addEventListener("pagehide", () => {
     saveJob = null;
     saveQueued = false;
     const svg = inkSvgFromLayers(job.layers);
-    rememberSheetInk(job.day, job.sectionId, job.index, svg);
-    const key = homeworkInkKey(studentKey, job.day, job.sectionId, job.index);
-    const body = homeworkInkBody(studentKey, job.day, job.sectionId, job.index, svg);
-    keepaliveBodies.set(key, body);
-    void saveInk(studentKey, job.day, job.sectionId, job.index, svg);
+    const previous = readLocalInk(job.day, job.sectionId, job.index) || "";
+    if (!svgHasInk(svg) && svgHasInk(previous) && !job.cleared) {
+      /* keep the drawing that already has strokes */
+    } else {
+      rememberSheetInk(job.day, job.sectionId, job.index, svg);
+      const key = homeworkInkKey(studentKey, job.day, job.sectionId, job.index);
+      const body = homeworkInkBody(studentKey, job.day, job.sectionId, job.index, svg);
+      keepaliveBodies.set(key, body);
+      void saveInk(studentKey, job.day, job.sectionId, job.index, svg);
+    }
   }
   for (const body of keepaliveBodies.values()) sendKeepalive("/eoschool/curriculum/homework", body);
 });
 
 function remember(next) {
+  const previous = inkSvgFromLayers(state.layers);
+  const upcoming = inkSvgFromLayers(next);
   state.undo = [...state.undo.slice(-30), cloneLayers(state.layers)];
   state.layers = next;
-  scheduleSave(next, state.sheetIndex);
+  scheduleSave(next, state.sheetIndex, svgHasInk(previous) && !svgHasInk(upcoming));
   syncUndoButton();
 }
 
@@ -2652,8 +2807,8 @@ function showSheet(index) {
   const saved = (state.payload?.inks || []).find((item) => item.index === index);
   const serverSvg = saved?.svg || "";
   const localSvg = readLocalInk(planDay, section, index);
-  const svg = localSvg || serverSvg;
-  state.layers = svg ? layersFromInk(svg) : emptyHomeworkLayers();
+  const svg = richerInk(localSvg, serverSvg);
+  state.layers = svgHasInk(svg) ? layersFromInk(svg) : emptyHomeworkLayers();
   state.inkReady = true;
   state.undo = [];
   state.draft = null;
@@ -3209,9 +3364,9 @@ async function resolveHomework(day, sectionId) {
     }
     const prefix = `${localKey}|`;
     for (const [key, svg] of inkMemory) {
-      if (!key.startsWith(prefix)) continue;
+      if (!key.startsWith(prefix) || !svgHasInk(svg)) continue;
       const index = Number(key.slice(prefix.length));
-      if (index >= 1 && svg) applyInk(result.data, index, svg);
+      if (index >= 1) applyInk(result.data, index, svg);
     }
     rememberPayload(day, sectionId, result.data);
     return result.data;
@@ -3429,6 +3584,10 @@ function buildModal() {
     if (event.key !== "Escape") return;
     if (compareModal && !compareModal.hidden) {
       closeCompare();
+      return;
+    }
+    if (saveProgressModal && !saveProgressModal.hidden) {
+      closeSaveProgress();
       return;
     }
     if (brushModal && !brushModal.hidden) {
