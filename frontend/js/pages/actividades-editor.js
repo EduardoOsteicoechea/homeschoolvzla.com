@@ -16,6 +16,11 @@ import {
   pathFromPoints,
 } from "/js/lib/eoschool-homework-sheet.js";
 import { getCurriculumTreat, rememberTreats, rememberedTreats, treatText } from "/js/lib/eoschool-curriculum-treats.js";
+import {
+  curriculumActivityPhotoURL,
+  deleteCurriculumActivityPhoto,
+  uploadCurriculumActivityPhoto,
+} from "/js/lib/eoschool-curriculum-api.js";
 import { loadComparisonClass } from "/js/lib/eoschool-grade3-compare.js?v=6";
 import { paintComparisonRow } from "/js/lib/eoschool-comparison-load.js?v=11";
 import {
@@ -281,6 +286,8 @@ let stage;
 let fit;
 let bg;
 let ink;
+let photosLayer;
+let photoBusy = false;
 let inkCommitted;
 let inkLive;
 let livePath;
@@ -323,7 +330,8 @@ function build() {
   ink = document.createElementNS(SVG_NS, "svg");
   ink.setAttribute("class", "homework-task__ink");
   ink.setAttribute("viewBox", `0 0 ${HOMEWORK_PAGE_W} ${HOMEWORK_PAGE_H}`);
-  sheetBox.append(bg, ink);
+  photosLayer = el("div", { class: "homework-task__photos" });
+  sheetBox.append(bg, ink, photosLayer);
   fit.append(sheetBox);
   stage.append(fit);
   sheetLoader = el("div", {
@@ -520,6 +528,195 @@ function stepZoom(factor) {
   applyScale();
 }
 
+const PHOTO_MAX = 6;
+const PHOTO_ROWS = 3;
+const PHOTO_MM = 66 / 279.4;
+
+function photoNames() {
+  const list = state.savedView?.photos || state.payload?.photos || [];
+  return Array.isArray(list) ? list.slice(0, PHOTO_MAX) : [];
+}
+
+function visibleSheets() {
+  const saved = state.savedView?.sheets || [];
+  if (saved.length) return saved;
+  if (state.reviewOn && state.reviewSheets?.length) return state.reviewSheets;
+  return state.payload?.sheets || [];
+}
+
+function photosOnSheet(item) {
+  if (!item || item.kind !== "photos") return [];
+  const first = visibleSheets().find((row) => row.kind === "photos");
+  if (!first) return [];
+  const start = (item.index - first.index) * PHOTO_ROWS;
+  return photoNames().slice(start, start + PHOTO_ROWS);
+}
+
+function photoFramesMm() {
+  const margin = 10;
+  const bodyTop = 20.5 - 2.5;
+  const maxY = 215.9 - 10;
+  const gap = 4;
+  const rowH = (maxY - bodyTop - gap * (PHOTO_ROWS - 1)) / PHOTO_ROWS;
+  const frames = [];
+  for (let i = 0; i < PHOTO_ROWS; i += 1) {
+    frames.push({
+      x: margin,
+      y: bodyTop + i * (rowH + gap),
+      w: 279.4 - margin * 2,
+      h: rowH,
+    });
+  }
+  return frames;
+}
+
+function svgWithPhotoData(background, dataUrls) {
+  const frames = photoFramesMm();
+  const images = dataUrls.map((href, i) => {
+    const frame = frames[i];
+    if (!frame || !href) return "";
+    const pad = 1.5;
+    return `<image href="${href}" x="${(frame.x + pad).toFixed(2)}" y="${(frame.y + pad).toFixed(2)}" width="${(frame.w - pad * 2).toFixed(2)}" height="${(frame.h - pad * 2).toFixed(2)}" preserveAspectRatio="xMidYMid meet"/>`;
+  }).join("");
+  return String(background || "").replace(/<\/svg>\s*$/i, `${images}</svg>`);
+}
+
+async function photoDataURLs(names) {
+  const out = [];
+  for (const name of names) {
+    try {
+      const res = await fetch(curriculumActivityPhotoURL(studentKey, `d${planDay}`, section, name), { credentials: "include" });
+      if (!res.ok) {
+        out.push("");
+        continue;
+      }
+      const blob = await res.blob();
+      out.push(await new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ""));
+        reader.onerror = () => resolve("");
+        reader.readAsDataURL(blob);
+      }));
+    } catch {
+      out.push("");
+    }
+  }
+  return out;
+}
+
+function paintPhotoLayer() {
+  if (!photosLayer || !ink) return;
+  const item = sheet();
+  const on = item?.kind === "photos";
+  ink.style.pointerEvents = on ? "none" : "";
+  photosLayer.replaceChildren();
+  if (!on) return;
+  const frames = photoFramesMm();
+  const names = photosOnSheet(item);
+  frames.forEach((frame, i) => {
+    const name = names[i];
+    if (!name) return;
+    const slot = el("div", { class: "homework-photo__slot" });
+    slot.style.left = `${frame.x * PHOTO_MM}rem`;
+    slot.style.top = `${frame.y * PHOTO_MM}rem`;
+    slot.style.width = `${frame.w * PHOTO_MM}rem`;
+    slot.style.height = `${frame.h * PHOTO_MM}rem`;
+    const img = el("img", { alt: "" });
+    img.src = curriculumActivityPhotoURL(studentKey, `d${planDay}`, section, name);
+    img.style.left = "0.15rem";
+    img.style.top = "0.15rem";
+    img.style.width = `${frame.w * PHOTO_MM - 0.3}rem`;
+    img.style.height = `${frame.h * PHOTO_MM - 0.3}rem`;
+    slot.append(img);
+    if (!locked() && !state.reviewOn) {
+      const remove = el("button", {
+        class: "homework-photo__delete",
+        type: "button",
+        "aria-label": "Quitar imagen",
+      });
+      remove.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "close"));
+      remove.addEventListener("click", () => { void removeSheetPhoto(name); });
+      slot.append(remove);
+    }
+    photosLayer.append(slot);
+  });
+  if (locked() || state.reviewOn) return;
+  const file = el("input", { class: "homework-photo__file", type: "file", accept: "image/*" });
+  file.hidden = true;
+  const upload = el("button", {
+    class: "homework-photo__upload",
+    type: "button",
+  }, "Cargar imagen");
+  upload.disabled = photoBusy || photoNames().length >= PHOTO_MAX;
+  upload.addEventListener("click", () => file.click());
+  file.addEventListener("change", () => {
+    const picked = file.files && file.files[0];
+    if (picked) void addSheetPhoto(picked);
+  });
+  photosLayer.append(file, upload);
+}
+
+async function reloadSheetPhotos() {
+  sheetCache.delete(sheetKey(planDay, section));
+  const result = await fetchHomework(planDay, section);
+  if (result.status < 200 || result.status >= 300) return;
+  state.payload.photos = result.data.photos || [];
+  state.payload.sheets = result.data.sheets || state.payload.sheets;
+  if (!(state.payload.sheets || []).some((item) => item.index === state.sheetIndex)) {
+    const last = state.payload.sheets[state.payload.sheets.length - 1];
+    if (last) showSheet(last.index);
+    return;
+  }
+  paintRail();
+  paintBackground();
+}
+
+async function addSheetPhoto(file) {
+  if (photoBusy || locked() || photoNames().length >= PHOTO_MAX) return;
+  photoBusy = true;
+  paintPhotoLayer();
+  try {
+    await uploadCurriculumActivityPhoto({
+      studentKey,
+      dayId: `d${planDay}`,
+      sectionId: section,
+      photo: file,
+    });
+    await reloadSheetPhotos();
+  } catch (err) {
+    showErrorModal({
+      message: err instanceof Error ? err.message : "No se pudo cargar la imagen.",
+      requestId: err && err.requestId,
+    });
+  } finally {
+    photoBusy = false;
+    paintPhotoLayer();
+  }
+}
+
+async function removeSheetPhoto(name) {
+  if (photoBusy || locked()) return;
+  photoBusy = true;
+  paintPhotoLayer();
+  try {
+    await deleteCurriculumActivityPhoto({
+      studentKey,
+      dayId: `d${planDay}`,
+      sectionId: section,
+      name,
+    });
+    await reloadSheetPhotos();
+  } catch (err) {
+    showErrorModal({
+      message: err instanceof Error ? err.message : "No se pudo quitar la imagen.",
+      requestId: err && err.requestId,
+    });
+  } finally {
+    photoBusy = false;
+    paintPhotoLayer();
+  }
+}
+
 function drawingPhoto(index) {
   if (state.savedView?.kind !== "drawing") return "";
   const saved = (state.savedView.inks || []).find((item) => item.index === index);
@@ -535,6 +732,7 @@ function paintBackground() {
     svg.setAttribute("height", "100%");
     svg.setAttribute("preserveAspectRatio", "none");
   }
+  paintPhotoLayer();
 }
 
 function ensureInkGroups() {
@@ -1151,6 +1349,7 @@ async function reviewTask() {
     fd.append("planDay", String(planDay));
     fd.append("section", section);
     for (const item of state.payload.sheets) {
+      if (item.kind === "photos") continue;
       const svg = composedSheetSvg(item.backgroundSvg || "", inkForSheet(item.index));
       const blob = await rasterSvg(svg);
       fd.append("images", blob, `hoja-${item.index}.png`);
@@ -1171,6 +1370,11 @@ async function reviewTask() {
       index: item.index,
       backgroundSvg: item.backgroundSvg,
     }));
+    for (const item of state.payload.sheets || []) {
+      if (item.kind === "photos" && !state.reviewSheets.some((row) => row.index === item.index)) {
+        state.reviewSheets.push(item);
+      }
+    }
     state.reviewOn = state.reviewSheets.length > 0;
     forgetScores();
     paintBackground();
@@ -1184,9 +1388,13 @@ async function reviewTask() {
   }
 }
 
-function printSheet() {
-  const inkSvg = state.reviewOn ? "" : inkSvgFromLayers(state.layers);
-  const html = printSvgDocument(sheet()?.backgroundSvg || "", inkSvg);
+async function printSheet() {
+  let background = sheet()?.backgroundSvg || "";
+  if (sheet()?.kind === "photos") {
+    background = svgWithPhotoData(background, await photoDataURLs(photosOnSheet(sheet())));
+  }
+  const inkSvg = state.reviewOn || sheet()?.kind === "photos" ? "" : inkSvgFromLayers(state.layers);
+  const html = printSvgDocument(background, inkSvg);
   const frame = window.open("", "tarea-print");
   if (!frame) {
     showErrorModal({ message: "El navegador bloqueó la ventana de impresión.", local: true });
@@ -1351,6 +1559,7 @@ async function showSavedAttempt(n, closeHost) {
   const sheets = (res.data?.sheets || []).map((item) => ({
     index: item.index,
     backgroundSvg: item.backgroundSvg,
+    kind: item.kind || "",
   }));
   if (res.status < 200 || res.status >= 300 || !sheets.length) {
     showErrorModal({ message: res.data?.message || "No se pudo abrir ese intento.", requestId: res.requestId });
@@ -1360,6 +1569,7 @@ async function showSavedAttempt(n, closeHost) {
     kind: res.data.kind === "drawing" ? "drawing" : "reprint",
     sheets,
     inks: res.data.inks || [],
+    photos: res.data.photos || [],
   };
   state.reviewOn = false;
   state.reviewSheets = null;
@@ -1961,7 +2171,7 @@ function stopSpray() {
 }
 
 function onPointerDown(event) {
-  if (!state.inkReady || locked() || !writingTool()) return;
+  if (!state.inkReady || locked() || !writingTool() || sheet()?.kind === "photos") return;
   if (state.tool === "draw") {
     if (event.pointerType === "pen") state.penSeen = true;
     if (restingFinger(event) || state.drawPointer != null) return;

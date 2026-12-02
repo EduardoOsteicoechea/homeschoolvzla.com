@@ -4994,6 +4994,76 @@ body[data-page="clases"] main {
   touch-action: none;
 }
 
+.homework-task__photos {
+  position: absolute;
+  inset: 0;
+  width: 66rem;
+  height: 51rem;
+  pointer-events: none;
+}
+
+.homework-photo__slot {
+  position: absolute;
+  pointer-events: none;
+}
+
+.homework-photo__slot img {
+  position: absolute;
+  object-fit: contain;
+}
+
+.homework-photo__upload,
+.homework-photo__delete {
+  pointer-events: auto;
+}
+
+.homework-photo__upload {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.5rem;
+  height: var(--control-height);
+  padding: 0 var(--control-padding-inline);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--border-radius);
+  background: var(--color-button-bg);
+  color: var(--color-button-fg);
+  font-family: var(--font-family);
+  font-size: var(--font-size-xs);
+}
+
+.homework-photo__upload:disabled {
+  opacity: 0.4;
+}
+
+.homework-photo__delete {
+  position: absolute;
+  top: 0.15rem;
+  right: 0.15rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--rail-gap);
+  width: var(--button-size);
+  height: var(--button-size);
+  padding: 0;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.homework-photo__delete .material-symbols-outlined {
+  font-size: var(--icon-size);
+}
+
+@media print {
+  .homework-photo__upload,
+  .homework-photo__delete,
+  .homework-photo__file {
+    display: none;
+  }
+}
+
 .homework-task__rail {
   flex: 0 0 calc(var(--button-size) + var(--rail-gap));
   width: calc(var(--button-size) + var(--rail-gap));

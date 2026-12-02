@@ -1,65 +1,69 @@
-@@TITULO Matemática — Redondeo: la cifra que decide
+@@TITULO Matemática — Bajar o subir
 @@SUB Día 43 · 2 de diciembre de 2026
 
+Lo que aprendes hoy: redondeas un número de hasta tres cifras a la decena o a la centena más cercana. La cifra del lugar de al lado dice si bajas o si subes.
 
-## La cifra que decide
-Redondear es cambiar un número a una decena o a una centena. No es adivinar. Mira una sola cifra y aplicas la regla.
+## Para qué sirve
+Un número exacto a veces dice más de lo que necesitas. Redondear es dejarlo en el grupo de diez o de cien que le queda más cerca. No es adivinar.
 
-Para la decena miras las unidades. Si las unidades son 0, 1, 2, 3 o 4, la decena se queda.
+Decena es el grupo de diez: 30, 40, 50. Centena es el grupo de cien: 200, 300, 400. La cifra es el dígito que miras para decidir.
 
-Si son 5, 6, 7, 8 o 9, la decena sube uno. 32 tiene 2 unidades. El 2 está en quedarse. Queda 30.
+## A la baja
+32 vive entre 30 y 40. Miras las unidades, el 2. Del 0 al 4 te quedas abajo.
 
-47 tiene 7 unidades. El 7 está en subir. Queda 50. 65 tiene 5 unidades. El 5 sube. Queda 70.
+Eso es redondear a la baja. 32 queda en 30. 44 también se queda, porque el 4 no llega al 5.
 
-31 queda en 30. 34 queda en 30. 35 sube a 40. 41 queda en 40. 44 queda en 40. 45 sube a 50.
+Si las unidades son 0, el número ya es decena. 20 se queda en 20. No hay nada que subir.
 
-58 sube a 60. 62 queda en 60. 69 sube a 70. 20 ya es decena. Las unidades son 0. Se queda en 20.
+## A la alza
+47 vive entre 40 y 50. Las unidades son 7. Del 5 al 9 subes a la decena de arriba.
 
-Para la centena miras las decenas, no las unidades. 240 tiene 4 decenas. El 4 se queda. Queda 200.
+Eso es redondear a la alza. 47 queda en 50. El 5 también sube: 65 queda en 70.
 
-260 tiene 6 decenas. El 6 sube. Queda 300.
+39 tiene 9 unidades y queda en 40. La raya de corte es el 5: del 0 al 4 bajas y del 5 al 9 subes.
 
-## A la decena
-350 tiene 5 decenas. El 5 sube. Queda 400. 210 tiene 1 decena. Se queda en 200.
+Lees el número y dices la cifra en voz alta. En 32 dices dos, y te quedas. En 47 dices siete, y subes.
 
-290 tiene 9 decenas. Sube a 300. 140 se queda en 100. 160 sube a 200.
+La decena de abajo es la que ya pasaste, y la de arriba es la que todavía no llegas. Bajar vuelve a la de abajo. Subir llega a la de arriba.
 
-No mires las unidades cuando redondeas a la centena. 241 y 249 se quedan en 200, porque las decenas son 4.
+Prueba dos números más. 31 tiene 1 y baja a 30. 36 tiene 6 y sube a 40.
 
-251 sube a 300, porque las decenas son 5. Escribe primero la cifra que miraste. Después el resultado.
-
-32: miro el 2, me quedo, 30. 47: miro el 7, subo, 50.
-
-240: miro el 4 de las decenas, me quedo, 200. Si sumas 32 más 47, ya no estás redondeando.
-
-Hoy no sumas. Hoy decides si te quedas o subes. La raya de corte es el 5. Del 0 al 4 te quedas. Del 5 al 9 subes.
+Al decirlo, el número queda en una decena justa: 30, 40 o 50. Ya no quedan unidades sueltas.
 @@COL
-## A la centena
-Dilo en voz alta con un número antes de escribirlo. Sigue con estos, uno por uno, sin saltar.
+## La centena
+Para la centena no miras las unidades. Miras las decenas, la cifra del medio. 240 tiene 4 decenas.
 
-33 se queda en 30. 36 sube a 40. 39 sube a 40. 42 se queda en 40. 46 sube a 50. 49 sube a 50.
+El 4 está en quedarse. A la baja, 240 queda en 200. 260 tiene 6 decenas y el 6 sube.
 
-51 se queda en 50. 55 sube a 60. 59 sube a 60. 71 se queda en 70. 75 sube a 80. 78 sube a 80.
+A la alza, 260 queda en 300. 350 tiene 5 decenas. El 5 sube, y 350 queda en 400.
 
-84 se queda en 80. 85 sube a 90. 90 se queda en 90. Para las centenas, otros cuatro.
+241 y 249 se quedan en 200. Las decenas son 4. Las unidades no mandan cuando el grupo es de cien.
 
-320 tiene 2 decenas. Se queda en 300. 370 tiene 7 decenas. Sube a 400.
+Primero eliges el grupo, decena o centena, y miras una sola cifra. En la decena son las unidades. En la centena son las decenas.
 
-450 tiene 5 decenas. Sube a 500. 180 tiene 8 decenas. Sube a 200.
-
-120 tiene 2 decenas. Se queda en 100. No uses el perímetro de ayer. 20 cm no se redondea hoy.
+Si esa cifra es 0, 1, 2, 3 o 4, bajas. Si es 5, 6, 7, 8 o 9, subes. Un número de tres cifras usa la misma raya.
 
 ## Práctica
-No uses el área. 24 cuadritos no se redondean hoy. Si te dan 47, escribes 50. Si te dan 240, escribes 200.
+Escribe en la raya el número ya redondeado.
 
-Si te dan 65, escribes 70. Si te dan 350, escribes 400. Esos cuatro son los de la clase. Los otros son práctica.
+A la decena, a la baja.
+21
+____________________________________
+33
+____________________________________
 
-En la práctica dices la cifra y luego el resultado. Sin la cifra, el resultado parece un número suelto.
+A la decena, a la alza.
+38
+____________________________________
+56
+____________________________________
 
-Con la cifra, se ve por qué te quedaste o subiste. Un compañero dice que 65 va a 60. Tú miras el 5.
+A la centena, a la baja.
+130
+____________________________________
+420
+____________________________________
 
-El 5 sube. 65 va a 70, no a 60. Otro dice que 240 va a 300. Tú miras el 4.
-
-El 4 se queda. 240 va a 200, no a 300. Otro dice que 32 va a 40. El 2 se queda. Es 30.
-
-Si la cifra es 4, no la trates como 5. Si la cifra es 5, no la trates como 4.
+A la centena, a la alza.
+370
+____________________________________

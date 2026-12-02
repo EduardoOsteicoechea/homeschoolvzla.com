@@ -35,6 +35,9 @@ func homeworkSheetCount(planDay int, section string) int {
 	if ok {
 		count = len(pages)
 	}
+	if count > 0 && (section == "cie" || section == "ia") {
+		count++
+	}
 	homeworkSheetCounts.Store(key, count)
 	return count
 }
@@ -261,12 +264,59 @@ func (a *App) postEoschoolHomeworkLockHandler(w http.ResponseWriter, r *http.Req
 	writeJSON(w, http.StatusOK, map[string]any{"locked": body.Locked})
 }
 
+func homeworkPhotoNamesFrom(doc EoschoolCurriculumProgressDoc, planDay int, section string) []string {
+	if section != "cie" && section != "ia" {
+		return []string{}
+	}
+	key := eoschoolCurriculumSectionKey("d"+strconv.Itoa(planDay), section)
+	names := eoschoolActivityPhotoNames(doc, key)
+	if len(names) > activityPhotoLimit(section) {
+		names = names[:activityPhotoLimit(section)]
+	}
+	if names == nil {
+		return []string{}
+	}
+	return names
+}
+
+func (a *App) homeworkPhotoNames(ctx context.Context, ownerID, studentKey string, planDay int, section string) []string {
+	if section != "cie" && section != "ia" || a.eoschoolCurriculum == nil {
+		return []string{}
+	}
+	doc, found, err := a.eoschoolCurriculum.GetWithoutInks(ctx, ownerID, studentKey)
+	if err != nil || !found {
+		return []string{}
+	}
+	return homeworkPhotoNamesFrom(doc, planDay, section)
+}
+
+func appendPhotoSheets(planDay int, section string, sheets []map[string]any, names []string) []map[string]any {
+	if (section != "cie" && section != "ia") || len(sheets) == 0 {
+		return sheets
+	}
+	extra := 1
+	if len(names) > 3 {
+		extra = 2
+	}
+	start := len(sheets)
+	for i := 0; i < extra; i++ {
+		sheets = append(sheets, map[string]any{
+			"index":         start + i + 1,
+			"backgroundSvg": pdf.HomeworkPhotoSVG(planDay, section, start+i+1),
+			"kind":          "photos",
+		})
+	}
+	return sheets
+}
+
 func (a *App) homeworkView(r *http.Request, user *User, ownerID, studentKey string, planDay int, section string) (map[string]any, error) {
 	pages := a.homeworkSheetPages(r, ownerID, studentKey, planDay, section)
-	sheets := make([]map[string]any, 0, len(pages))
+	photos := a.homeworkPhotoNames(r.Context(), ownerID, studentKey, planDay, section)
+	sheets := make([]map[string]any, 0, len(pages)+2)
 	for i, svg := range pages {
 		sheets = append(sheets, map[string]any{"index": i + 1, "backgroundSvg": svg})
 	}
+	sheets = appendPhotoSheets(planDay, section, sheets, photos)
 	inks := []map[string]any{}
 	if a.homeworkInk != nil {
 		rows, err := a.homeworkInk.List(r.Context(), ownerID, studentKey, planDay, section)
@@ -296,6 +346,7 @@ func (a *App) homeworkView(r *http.Request, user *User, ownerID, studentKey stri
 		"gutterMm":       pdf.HomeworkGutterMm,
 		"columns":        columns,
 		"sheets":         sheets,
+		"photos":         photos,
 		"inks":           inks,
 		"locked":         a.homeworkLocked(r, ownerID, studentKey, planDay, section) || frozen,
 		"readOnly":       frozen,
@@ -563,11 +614,17 @@ func (a *App) getHomeworkAttemptsHandler(w http.ResponseWriter, r *http.Request)
 			a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
 			return
 		}
-		sheets := make([]map[string]any, 0, len(pages))
+		names := []string{}
+		if found {
+			names = homeworkPhotoNamesFrom(doc, planDay, section)
+		}
+		sheets := make([]map[string]any, 0, len(pages)+2)
 		for i, svg := range pages {
 			sheets = append(sheets, map[string]any{"index": i + 1, "backgroundSvg": svg})
 		}
+		sheets = appendPhotoSheets(planDay, section, sheets, names)
 		out["kind"] = kind
+		out["photos"] = names
 		out["sheets"] = sheets
 		if kind == "drawing" {
 			saved := inksForAttempt(attempts, n)

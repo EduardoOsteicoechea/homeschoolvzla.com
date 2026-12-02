@@ -5,9 +5,14 @@ import "math/rand"
 // PracticeMarks draws the second mathematics sheet inside two column boxes.
 // The left box is the tables, the long products, the one-digit products, and
 // the divisions. The right box is the 5 by 10 figure grid. Coordinates are
-// millimetres from the page top.
-func PracticeMarks(seed int64, leftX, top, rightX, w, h float64) string {
+// millimetres from the page top. When divideShort is set, that product row
+// becomes a row of exact two-digit divisions.
+func PracticeMarks(seed int64, leftX, top, rightX, w, h float64, divideShort bool) string {
 	table, mult, short, div := samplePractice(seed)
+	if divideShort {
+		alt := rand.New(rand.NewSource(seed + 91))
+		short = divisionRow(alt, arithGridCols, div)
+	}
 	c := newCanvas()
 
 	tableH := h * 0.34
@@ -43,8 +48,12 @@ func PracticeMarks(seed int64, leftX, top, rightX, w, h float64) string {
 		cols:     arithGridCols,
 		rows:     1,
 	}
-	for i, item := range short {
-		drawShortCell(c, shortGeom.cell(leftX, i, 0), item)
+	if divideShort {
+		drawArithSide(c, shortGeom, leftX, short, "÷", false, true)
+	} else {
+		for i, item := range short {
+			drawShortCell(c, shortGeom.cell(leftX, i, 0), item)
+		}
 	}
 	drawGrid(c, shortGeom, leftX)
 
@@ -90,6 +99,30 @@ func samplePractice(seed int64) (table, mult, short, div []Factors) {
 	}
 	div = twoDigitDivisions(rng, arithGridCols)
 	return table, mult, short, div
+}
+
+// divisionRow is an exact two-digit dividend over a one-digit divisor.
+// Problems already used in avoid are skipped, so the two division rows differ.
+func divisionRow(rng *rand.Rand, n int, avoid []Factors) []Factors {
+	pool := twoDigitDivisions(rng, 72)
+	out := make([]Factors, 0, n)
+	for _, item := range pool {
+		skip := false
+		for _, prev := range avoid {
+			if prev == item {
+				skip = true
+				break
+			}
+		}
+		if skip {
+			continue
+		}
+		out = append(out, item)
+		if len(out) == n {
+			break
+		}
+	}
+	return out
 }
 
 // drawShortCell is the two-digit by one-digit product, on the same squared grid

@@ -238,7 +238,11 @@ func (a *App) sheetsForAttempt(r *http.Request, ownerID, studentKey string, plan
 			inks[snap.Index] = snap.SVG
 		}
 	}
-	sheets := make([]map[string]any, 0, len(pages))
+	names := []string{}
+	if doc != nil {
+		names = homeworkPhotoNamesFrom(*doc, planDay, section)
+	}
+	sheets := make([]map[string]any, 0, len(pages)+2)
 	for i, background := range pages {
 		index := i + 1
 		sheets = append(sheets, map[string]any{
@@ -247,6 +251,7 @@ func (a *App) sheetsForAttempt(r *http.Request, ownerID, studentKey string, plan
 			"svg":           inks[index],
 		})
 	}
+	sheets = appendPhotoSheets(planDay, section, sheets, names)
 	return sheets, true
 }
 
@@ -511,7 +516,7 @@ func (a *App) postHomeworkEvidenceHandler(w http.ResponseWriter, r *http.Request
 		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
 		return
 	}
-	if len(names) >= eoschoolActivityPhotoMax {
+	if len(names) >= activityPhotoLimit(section) {
 		writeErr(w, r, http.StatusConflict, "conflict", "Esa materia ya tiene todas las evidencias que caben.")
 		return
 	}

@@ -34,6 +34,7 @@ var errEoschoolActivityPhotoRef = errors.New("activity photo ref")
 const (
 	eoschoolActivityPhotoName = "activity.webp"
 	eoschoolActivityPhotoMax  = 40
+	sheetPhotoMax             = 6
 	eoschoolActivityScoreKey  = "20797190"
 )
 
@@ -400,6 +401,13 @@ func dropEoschoolActivityPhoto(row *EoschoolCurriculumProgressDoc, key, name str
 	return true
 }
 
+func activityPhotoLimit(sectionOrKey string) int {
+	if sectionOrKey == "cie" || sectionOrKey == "ia" || strings.HasSuffix(sectionOrKey, ":cie") || strings.HasSuffix(sectionOrKey, ":ia") {
+		return sheetPhotoMax
+	}
+	return eoschoolActivityPhotoMax
+}
+
 func eoschoolActivityPhotoNames(doc EoschoolCurriculumProgressDoc, key string) []string {
 	if names := doc.ActivityPhotoList[key]; len(names) > 0 {
 		out := make([]string, 0, len(names))
@@ -486,7 +494,7 @@ func (a *App) postEoschoolCurriculumActivityPhotoHandler(w http.ResponseWriter, 
 		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
 		return
 	}
-	if len(eoschoolActivityPhotoNames(current, key)) >= eoschoolActivityPhotoMax {
+	if len(eoschoolActivityPhotoNames(current, key)) >= activityPhotoLimit(sectionID) {
 		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
 		return
 	}
@@ -504,7 +512,7 @@ func (a *App) postEoschoolCurriculumActivityPhotoHandler(w http.ResponseWriter, 
 			row.ActivityPhotoList = map[string][]string{}
 		}
 		names := append([]string{}, eoschoolActivityPhotoNames(*row, key)...)
-		if len(names) >= eoschoolActivityPhotoMax {
+		if len(names) >= activityPhotoLimit(key) {
 			return errEoschoolActivityPhotoLimit
 		}
 		row.ActivityPhotoList[key] = append(names, name)

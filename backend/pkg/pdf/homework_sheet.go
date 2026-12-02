@@ -294,7 +294,7 @@ func renderMathPracticeSVG(planDay int, head homeworkHead, page int) string {
 			x+homeworkPadMm, y, sizeMm, homeworkXML(label))
 	}
 	const pad = 1.2
-	b.WriteString(arithsheet.PracticeMarks(int64(20260000+planDay), leftX+pad, bodyY+pad, rightX+pad, colW-2*pad, bodyH-2*pad))
+	b.WriteString(arithsheet.PracticeMarks(int64(20260000+planDay), leftX+pad, bodyY+pad, rightX+pad, colW-2*pad, bodyH-2*pad, planDay == 43))
 	b.WriteString(`</svg>`)
 	return b.String()
 }
@@ -532,6 +532,48 @@ func (l *homeworkLayout) drawText(x, yTop float64, text string) {
 	}
 	fmt.Fprintf(&l.cur, `<text x="%.2f" y="%.2f" font-size="%.2f" font-weight="%s" font-family="Raleway, Liberation Sans, sans-serif">%s</text>`,
 		x, baseline, sizeMm, weight, homeworkXML(text))
+}
+
+// HomeworkPhotoSVG is a blank evidence sheet: the same header and margins,
+// with three rows. Ciencias and IA use one of these, and a second when the
+// child has more than three photos. Six photos is the sheet maximum.
+func HomeworkPhotoSVG(planDay int, section string, page int) string {
+	head := homeworkHeadFor(planDay, section)
+	var b strings.Builder
+	fmt.Fprintf(&b, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %.2f %.2f">`, HomeworkPageWidthMm, HomeworkPageHeightMm)
+	fmt.Fprintf(&b, `<rect width="%.2f" height="%.2f" fill="#ffffff"/>`, HomeworkPageWidthMm, HomeworkPageHeightMm)
+	_, headH, _, _ := homeworkFrames()
+	_, _, leftX, rightX := homeworkGeom()
+	label := fmt.Sprintf("%s . S%d . D%d . %s . p%d", head.subject, head.week, head.day, head.date, page)
+	sizeMm := homeworkFontPt * 25.4 / 72.0
+	y := HomeworkMarginMm + (headH-sizeMm)/2 + sizeMm*0.8
+	for _, x := range []float64{leftX, rightX} {
+		fmt.Fprintf(&b, `<text x="%.2f" y="%.2f" font-size="%.2f" font-weight="700" font-family="Raleway, Liberation Sans, sans-serif">%s</text>`,
+			x+homeworkPadMm, y, sizeMm, homeworkXML(label))
+	}
+	for _, frame := range homeworkPhotoFrames() {
+		fmt.Fprintf(&b, `<rect x="%.2f" y="%.2f" width="%.2f" height="%.2f" fill="#ffffff" stroke="#bbbbbb" stroke-width="0.3"/>`,
+			frame[0], frame[1], frame[2], frame[3])
+	}
+	b.WriteString(`</svg>`)
+	return b.String()
+}
+
+// homeworkPhotoFrames is three rows inside the sheet margins. The editor
+// places each photo on the same rectangles.
+func homeworkPhotoFrames() [][4]float64 {
+	_, maxY, _, _ := homeworkGeom()
+	bodyY := homeworkBodyTopMm - homeworkPadMm
+	const rows = 3
+	const gap = 4.0
+	rowH := (maxY - bodyY - gap*float64(rows-1)) / float64(rows)
+	x := HomeworkMarginMm
+	w := HomeworkPageWidthMm - 2*HomeworkMarginMm
+	frames := make([][4]float64, 0, rows)
+	for i := 0; i < rows; i++ {
+		frames = append(frames, [4]float64{x, bodyY + float64(i)*(rowH+gap), w, rowH})
+	}
+	return frames
 }
 
 func homeworkXML(s string) string {

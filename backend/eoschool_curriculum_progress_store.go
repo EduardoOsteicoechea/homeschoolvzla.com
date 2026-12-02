@@ -416,7 +416,7 @@ func (s *memoryEoschoolCurriculumProgressStore) AppendActivityPhoto(_ context.Co
 		return errEoschoolCurriculumStudentNotFound
 	}
 	names := eoschoolActivityPhotoNames(row, sectionKey)
-	if len(names) >= eoschoolActivityPhotoMax {
+	if len(names) >= activityPhotoLimit(sectionKey) {
 		return errEoschoolActivityPhotoLimit
 	}
 	if row.ActivityPhotoList == nil {
@@ -523,7 +523,7 @@ func (s *mongoEoschoolCurriculumProgressStore) AppendActivityPhoto(ctx context.C
 	if !found {
 		return errEoschoolCurriculumStudentNotFound
 	}
-	if len(names) >= eoschoolActivityPhotoMax {
+	if len(names) >= activityPhotoLimit(sectionKey) {
 		return errEoschoolActivityPhotoLimit
 	}
 	studentKey = normalizeEoschoolCurriculumStudentKey(studentKey)
