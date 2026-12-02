@@ -5014,7 +5014,10 @@ html[data-theme="dark"] .homework-task__bg:not([data-photo]) {
 
 .homework-task__zoom-hits rect {
   fill: transparent;
-  stroke: var(--color-accent);
+  stroke: var(--color-text);
+  stroke-width: 1px;
+  stroke-dasharray: 4px 3px;
+  vector-effect: non-scaling-stroke;
   pointer-events: all;
   cursor: pointer;
 }

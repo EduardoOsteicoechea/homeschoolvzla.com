@@ -444,6 +444,7 @@ function bindSheetGestures() {
   };
   stage.addEventListener("pointerdown", (event) => {
     if (blockFinger(event)) return;
+    if (zoomHits?.contains(event.target)) return;
     if (state.tool === "draw") return;
     remember(event);
     if (state.fingers.size >= 2) {
@@ -1749,7 +1750,6 @@ function paintZoomHits() {
     rect.setAttribute("y", String(region.y));
     rect.setAttribute("width", String(region.w));
     rect.setAttribute("height", String(region.h));
-    rect.setAttribute("stroke-width", "0.6");
     rect.addEventListener("pointerdown", (event) => {
       event.preventDefault();
       event.stopPropagation();
