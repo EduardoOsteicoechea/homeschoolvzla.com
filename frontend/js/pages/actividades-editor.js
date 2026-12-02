@@ -247,6 +247,8 @@ const state = {
   draft: null,
   saveTimer: 0,
   inkReady: false,
+  activityZoom: false,
+  zoomRegion: null,
   reviewing: false,
   reviewOn: false,
   savedView: null,
@@ -289,12 +291,19 @@ let bg;
 let ink;
 let photosLayer;
 let photoBusy = false;
+let photoGuardUntil = 0;
+const photoWait = [];
 let inkCommitted;
 let inkLive;
 let livePath;
 let liveFrame = 0;
 let pendingMoves = [];
 let inkRect = null;
+let zoomHits = null;
+let zoomModal = null;
+let zoomInk = null;
+let zoomLive = null;
+let zoomCommitted = null;
 let saveQueued = false;
 let saveJob = null;
 let savingLocal = false;
@@ -332,7 +341,10 @@ function build() {
   ink.setAttribute("class", "homework-task__ink");
   ink.setAttribute("viewBox", `0 0 ${HOMEWORK_PAGE_W} ${HOMEWORK_PAGE_H}`);
   photosLayer = el("div", { class: "homework-task__photos" });
-  sheetBox.append(bg, ink, photosLayer);
+  zoomHits = document.createElementNS(SVG_NS, "svg");
+  zoomHits.setAttribute("class", "homework-task__zoom-hits");
+  zoomHits.setAttribute("viewBox", `0 0 ${HOMEWORK_PAGE_W} ${HOMEWORK_PAGE_H}`);
+  sheetBox.append(bg, ink, photosLayer, zoomHits);
   fit.append(sheetBox);
   stage.append(fit);
   sheetLoader = el("div", {
@@ -379,6 +391,12 @@ function build() {
   ink.addEventListener("pointermove", onPointerMove);
   ink.addEventListener("pointerup", onPointerUp);
   ink.addEventListener("pointercancel", onPointerUp);
+  buildZoomModal();
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || !state.zoomRegion) return;
+    event.preventDefault();
+    closeZoomModal();
+  });
   buildModal();
   buildColorModal();
   buildBrushModal();
@@ -535,7 +553,12 @@ const PHOTO_MM = 66 / 279.4;
 
 function photoNames() {
   const list = state.savedView?.photos || state.payload?.photos || [];
-  return Array.isArray(list) ? list.slice(0, PHOTO_MAX) : [];
+  if (!Array.isArray(list)) return [];
+  return list.filter((name) => typeof name === "string" && name).slice(0, PHOTO_MAX);
+}
+
+function photoCount() {
+  return photoNames().length + photoWait.length + (state.photoPreview ? 1 : 0);
 }
 
 function photosOnSheet(item) {
@@ -633,7 +656,14 @@ function paintPhotoLayer() {
         "aria-label": "Quitar imagen",
       });
       remove.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "close"));
-      remove.addEventListener("click", () => { void removeSheetPhoto(name); });
+      remove.addEventListener("click", (event) => {
+        if (Date.now() < photoGuardUntil) {
+          event.preventDefault();
+          event.stopPropagation();
+          return;
+        }
+        void removeSheetPhoto(name);
+      });
       slot.append(remove);
     }
     photosLayer.append(slot);
@@ -647,37 +677,69 @@ function paintPhotoLayer() {
     accept: "image/jpeg,image/png,image/webp,image/*",
     "aria-label": "Cargar imagen",
   });
-  file.disabled = photoBusy || photoNames().length >= PHOTO_MAX;
+  file.disabled = photoCount() >= PHOTO_MAX;
   file.addEventListener("change", () => {
     const picked = file.files && file.files[0];
+    const copy = picked ? picked.slice(0, picked.size, picked.type || "application/octet-stream") : null;
     file.value = "";
-    if (picked) void addSheetPhoto(picked);
+    photoGuardUntil = Date.now() + 800;
+    if (copy) void enqueueSheetPhoto(copy);
   });
   upload.append(file);
   photosLayer.append(upload);
 }
 
-async function reloadSheetPhotos() {
-  sheetCache.delete(sheetKey(planDay, section));
-  const result = await fetchHomework(planDay, section);
-  if (result.status < 200 || result.status >= 300) return;
-  state.payload.photos = result.data.photos || [];
+async function reloadSheetPhotos(keepNames) {
+  const key = sheetKey(planDay, section);
+  sheetCache.delete(key);
+  const result = await fetchHomework(planDay, section, { fresh: true });
+  if (result.status < 200 || result.status >= 300 || !state.payload) return null;
+  const incoming = Array.isArray(result.data.photos) ? result.data.photos.filter((name) => typeof name === "string" && name) : [];
+  const merged = [...incoming];
+  for (const name of keepNames || []) {
+    if (typeof name === "string" && name && !merged.includes(name)) merged.push(name);
+  }
+  const photos = merged.slice(0, PHOTO_MAX);
+  result.data.photos = photos;
+  state.payload.photos = photos;
   state.payload.sheets = result.data.sheets || state.payload.sheets;
+  sheetCache.set(key, result.data);
   if (!(state.payload.sheets || []).some((item) => item.index === state.sheetIndex)) {
     const last = state.payload.sheets[state.payload.sheets.length - 1];
     if (last) showSheet(last.index);
-    return;
+    return photos;
   }
   paintRail();
   paintBackground();
+  return photos;
+}
+
+async function enqueueSheetPhoto(picked) {
+  if (locked() || !picked || photoNames().length + photoWait.length >= PHOTO_MAX) return;
+  photoWait.push(picked);
+  if (photoBusy) {
+    paintPhotoLayer();
+    return;
+  }
+  photoBusy = true;
+  try {
+    while (photoWait.length && photoNames().length < PHOTO_MAX) {
+      await addSheetPhoto(photoWait.shift());
+    }
+  } finally {
+    photoBusy = false;
+    photoWait.length = 0;
+    paintPhotoLayer();
+  }
 }
 
 async function addSheetPhoto(picked) {
-  if (photoBusy || locked() || photoNames().length >= PHOTO_MAX || !picked) return;
-  photoBusy = true;
+  if (locked() || photoNames().length >= PHOTO_MAX || !picked) return;
   const localUrl = URL.createObjectURL(picked);
-  state.photoPreview = { index: photoNames().length, url: localUrl };
+  const before = photoNames().length;
+  state.photoPreview = { index: before, url: localUrl };
   paintPhotoLayer();
+  let saved = null;
   try {
     const data = await uploadCurriculumActivityPhoto({
       studentKey,
@@ -686,17 +748,21 @@ async function addSheetPhoto(picked) {
       photo: picked,
     });
     const names = data && data.activityPhotoFiles ? data.activityPhotoFiles[`d${planDay}:${section}`] : null;
-    if (Array.isArray(names) && state.payload) state.payload.photos = names.slice(0, PHOTO_MAX);
-    await reloadSheetPhotos();
+    saved = Array.isArray(names) ? names.filter((name) => typeof name === "string" && name).slice(0, PHOTO_MAX) : [];
+    if (state.payload && saved.length) state.payload.photos = saved;
+    await reloadSheetPhotos(saved);
   } catch (err) {
     showErrorModal({
       message: err instanceof Error ? err.message : "No se pudo cargar la imagen.",
       requestId: err && err.requestId,
     });
   } finally {
-    URL.revokeObjectURL(localUrl);
-    state.photoPreview = null;
-    photoBusy = false;
+    const kept = photoNames().length > before;
+    if (kept) {
+      URL.revokeObjectURL(localUrl);
+      state.photoPreview = null;
+    }
+    photoGuardUntil = Date.now() + 800;
     paintPhotoLayer();
   }
 }
@@ -742,6 +808,7 @@ function paintBackground() {
   if (bg.querySelector("image")) bg.dataset.photo = "true";
   else delete bg.dataset.photo;
   paintPhotoLayer();
+  paintZoomHits();
 }
 
 function ensureInkGroups() {
@@ -805,30 +872,34 @@ function paintSavedDrawing(svg) {
 }
 
 function paintInk() {
-  clearLive();
-  if (state.savedView?.kind === "drawing") {
-    if (drawingPhoto(state.sheetIndex)) {
-      ink.replaceChildren();
-      inkCommitted = null;
-      inkLive = null;
+  try {
+    clearLive();
+    if (state.savedView?.kind === "drawing") {
+      if (drawingPhoto(state.sheetIndex)) {
+        ink.replaceChildren();
+        inkCommitted = null;
+        inkLive = null;
+        return;
+      }
+      const saved = (state.savedView.inks || []).find((item) => item.index === state.sheetIndex);
+      paintSavedDrawing(saved?.svg || "");
       return;
     }
-    const saved = (state.savedView.inks || []).find((item) => item.index === state.sheetIndex);
-    paintSavedDrawing(saved?.svg || "");
-    return;
-  }
-  ensureInkGroups();
-  if (!inkCommitted) return;
-  if (state.reviewOn || state.savedView?.kind === "reprint") {
-    for (const id of HOMEWORK_LAYER_IDS) layerGroup(id)?.replaceChildren();
-    return;
-  }
-  for (const id of HOMEWORK_LAYER_IDS) {
-    const nodes = [];
-    for (const path of state.layers[id] || []) {
-      for (const shape of brushShapes(path)) nodes.push(shapeNode(shape, path));
+    ensureInkGroups();
+    if (!inkCommitted) return;
+    if (state.reviewOn || state.savedView?.kind === "reprint") {
+      for (const id of HOMEWORK_LAYER_IDS) layerGroup(id)?.replaceChildren();
+      return;
     }
-    layerGroup(id)?.replaceChildren(...nodes);
+    for (const id of HOMEWORK_LAYER_IDS) {
+      const nodes = [];
+      for (const path of state.layers[id] || []) {
+        for (const shape of brushShapes(path)) nodes.push(shapeNode(shape, path));
+      }
+      layerGroup(id)?.replaceChildren(...nodes);
+    }
+  } finally {
+    paintZoomInk();
   }
 }
 
@@ -849,6 +920,7 @@ function clearLive() {
   pendingMoves = [];
   livePath = null;
   inkLive?.replaceChildren();
+  zoomLive?.replaceChildren();
 }
 
 function scheduleLive() {
@@ -856,15 +928,29 @@ function scheduleLive() {
   liveFrame = window.requestAnimationFrame(paintFrame);
 }
 
+function drawTarget() {
+  return state.zoomRegion && zoomInk ? zoomInk : ink;
+}
+
 function readInkRect() {
-  inkRect = ink.getBoundingClientRect();
+  const node = drawTarget();
+  inkRect = node ? node.getBoundingClientRect() : null;
 }
 
 function pointFromClient(clientX, clientY) {
-  if (!inkRect || !inkRect.width || !inkRect.height) return null;
+  const node = drawTarget();
+  if (!inkRect || !inkRect.width || !inkRect.height || !node) return null;
+  const box = (node.getAttribute("viewBox") || "").trim().split(/[\s,]+/).map(Number);
+  if (box.length !== 4 || box.some((n) => !Number.isFinite(n)) || !box[2] || !box[3]) return null;
+  const point = {
+    x: box[0] + ((clientX - inkRect.left) / inkRect.width) * box[2],
+    y: box[1] + ((clientY - inkRect.top) / inkRect.height) * box[3],
+  };
+  const region = state.zoomRegion;
+  if (!region) return point;
   return {
-    x: ((clientX - inkRect.left) / inkRect.width) * HOMEWORK_PAGE_W,
-    y: ((clientY - inkRect.top) / inkRect.height) * HOMEWORK_PAGE_H,
+    x: Math.min(region.x + region.w, Math.max(region.x, point.x)),
+    y: Math.min(region.y + region.h, Math.max(region.y, point.y)),
   };
 }
 
@@ -916,6 +1002,27 @@ function flushMoves() {
   }
 }
 
+function paintShapeList(layer, shapes) {
+  if (!layer) return;
+  const nodes = layer.childNodes;
+  if (nodes.length !== shapes.length) {
+    const frag = document.createDocumentFragment();
+    for (const shape of shapes) frag.append(shapeNode(shape));
+    layer.replaceChildren(frag);
+    return;
+  }
+  for (let i = 0; i < shapes.length; i += 1) {
+    const node = nodes[i];
+    const shape = shapes[i];
+    node.setAttribute("d", shape.d);
+    node.setAttribute("fill", shape.fill);
+    node.setAttribute("stroke", shape.stroke);
+    node.setAttribute("fill-opacity", String(shape.fill === "none" ? 1 : shape.opacity));
+    node.setAttribute("stroke-opacity", String(shape.stroke === "none" ? 1 : shape.opacity));
+    node.setAttribute("stroke-width", String(shape.width || 0));
+  }
+}
+
 function paintLivePath() {
   const draft = state.draft;
   if (!draft || state.tool !== "draw" || !draft.points.length) return;
@@ -931,23 +1038,8 @@ function paintLivePath() {
     opacity: draft.opacity,
     brush: draft.brush,
   });
-  const nodes = inkLive.childNodes;
-  if (nodes.length !== shapes.length) {
-    const frag = document.createDocumentFragment();
-    for (const shape of shapes) frag.append(shapeNode(shape));
-    inkLive.replaceChildren(frag);
-    return;
-  }
-  for (let i = 0; i < shapes.length; i += 1) {
-    const node = nodes[i];
-    const shape = shapes[i];
-    node.setAttribute("d", shape.d);
-    node.setAttribute("fill", shape.fill);
-    node.setAttribute("stroke", shape.stroke);
-    node.setAttribute("fill-opacity", String(shape.fill === "none" ? 1 : shape.opacity));
-    node.setAttribute("stroke-opacity", String(shape.stroke === "none" ? 1 : shape.opacity));
-    node.setAttribute("stroke-width", String(shape.width || 0));
-  }
+  paintShapeList(inkLive, shapes);
+  paintShapeList(zoomLive, shapes);
 }
 
 function paintFrame() {
@@ -1632,10 +1724,141 @@ async function startAttempt(n, closeHost) {
   await showSection(section, 1);
 }
 
+function sheetRegions() {
+  const rows = sheet()?.regions;
+  if (!Array.isArray(rows)) return [];
+  const out = [];
+  for (const region of rows) {
+    const x = Number(region?.x);
+    const y = Number(region?.y);
+    const w = Number(region?.w);
+    const h = Number(region?.h);
+    if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(w) || !Number.isFinite(h) || w <= 0 || h <= 0) continue;
+    out.push({ id: String(region.id || ""), x, y, w, h });
+  }
+  return out;
+}
+
+function paintZoomHits() {
+  if (!zoomHits) return;
+  zoomHits.replaceChildren();
+  if (!state.activityZoom || locked()) return;
+  for (const region of sheetRegions()) {
+    const rect = document.createElementNS(SVG_NS, "rect");
+    rect.setAttribute("x", String(region.x));
+    rect.setAttribute("y", String(region.y));
+    rect.setAttribute("width", String(region.w));
+    rect.setAttribute("height", String(region.h));
+    rect.setAttribute("stroke-width", "0.6");
+    rect.addEventListener("pointerdown", (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      openZoom(region);
+    });
+    zoomHits.append(rect);
+  }
+}
+
+function toggleActivityZoom() {
+  if (locked()) return;
+  if (state.activityZoom) {
+    closeZoomModal();
+    state.activityZoom = false;
+    paintZoomHits();
+    paintRail();
+    return;
+  }
+  state.activityZoom = true;
+  paintZoomHits();
+  paintRail();
+}
+
+function buildZoomModal() {
+  zoomModal = el("div", { class: "homework-task__zoom", hidden: "" });
+  const close = el("button", {
+    type: "button",
+    class: "homework-task__zoom-close",
+    title: "Cerrar",
+    "aria-label": "Cerrar",
+  });
+  close.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "close"));
+  close.addEventListener("click", () => closeZoomModal());
+  const body = el("div", { class: "homework-task__zoom-body" });
+  zoomInk = document.createElementNS(SVG_NS, "svg");
+  zoomInk.setAttribute("class", "homework-task__zoom-sheet");
+  zoomInk.addEventListener("pointerdown", onPointerDown);
+  zoomInk.addEventListener("pointermove", onPointerMove);
+  zoomInk.addEventListener("pointerup", onPointerUp);
+  zoomInk.addEventListener("pointercancel", onPointerUp);
+  body.append(zoomInk);
+  zoomModal.append(close, body);
+  document.body.append(zoomModal);
+}
+
+function paintZoomInk() {
+  if (!state.zoomRegion || !zoomCommitted) return;
+  const nodes = [];
+  for (const id of HOMEWORK_LAYER_IDS) {
+    for (const path of state.layers[id] || []) {
+      for (const shape of brushShapes(path)) nodes.push(shapeNode(shape, path));
+    }
+  }
+  zoomCommitted.replaceChildren(...nodes);
+}
+
+function fillZoomSheet(region) {
+  zoomInk.setAttribute("viewBox", `${region.x} ${region.y} ${region.w} ${region.h}`);
+  zoomInk.style.aspectRatio = `${region.w} / ${region.h}`;
+  const frame = document.createElementNS(SVG_NS, "g");
+  frame.setAttribute("class", "homework-task__zoom-bg");
+  if (bg?.dataset.photo === "true") frame.dataset.photo = "true";
+  const source = bg?.querySelector("svg");
+  if (source) {
+    const copy = source.cloneNode(true);
+    copy.setAttribute("x", "0");
+    copy.setAttribute("y", "0");
+    copy.setAttribute("width", String(HOMEWORK_PAGE_W));
+    copy.setAttribute("height", String(HOMEWORK_PAGE_H));
+    frame.append(copy);
+  }
+  zoomCommitted = document.createElementNS(SVG_NS, "g");
+  zoomLive = document.createElementNS(SVG_NS, "g");
+  zoomInk.replaceChildren(frame, zoomCommitted, zoomLive);
+  paintZoomInk();
+}
+
+function openZoom(region) {
+  if (!zoomModal || !region) return;
+  state.zoomRegion = region;
+  fillZoomSheet(region);
+  zoomModal.hidden = false;
+  document.body.dataset.zoom = "open";
+}
+
+function closeZoomModal() {
+  if (state.draft) commitDraft();
+  state.zoomRegion = null;
+  zoomLive = null;
+  zoomCommitted = null;
+  if (zoomInk) zoomInk.replaceChildren();
+  if (zoomModal) zoomModal.hidden = true;
+  delete document.body.dataset.zoom;
+  paintInk();
+}
+
 function paintInkRail() {
   if (!inkRail) return;
   const off = locked();
+  if (off && state.activityZoom) {
+    closeZoomModal();
+    state.activityZoom = false;
+  }
   inkRail.replaceChildren(
+    railButton("Zoom de actividad", toggleActivityZoom, {
+      icon: "crop_free",
+      pressed: state.activityZoom,
+      disabled: off,
+    }),
     railButton("Lápiz", () => setTool("draw"), { icon: "draw", pressed: state.tool === "draw", disabled: off }),
     railButton("Más grueso", () => {
       state.strokeAt = Math.min(STROKE_WIDTHS.length - 1, state.strokeAt + 1);
@@ -2214,7 +2437,8 @@ function onPointerDown(event) {
     state.drawPointer = event.pointerId;
     state.drawKind = event.pointerType;
   }
-  ink.setPointerCapture(event.pointerId);
+  const surface = drawTarget();
+  surface.setPointerCapture(event.pointerId);
   stopSpray();
   if (state.tool === "draw" && state.brush === "aspersor") {
     sprayTimer = window.setInterval(() => {
@@ -2294,6 +2518,7 @@ function onPointerUp(event) {
   next[state.layerId].push(...added);
   appendCommitted(added);
   remember(next);
+  paintZoomInk();
 }
 
 function commitDraft() {
@@ -2307,6 +2532,7 @@ function commitDraft() {
 }
 
 function showSheet(index) {
+  if (state.zoomRegion) closeZoomModal();
   if (state.savedView) {
     state.sheetIndex = index;
     rememberSheet(planDay, section, index);
@@ -2768,18 +2994,20 @@ function sheetKey(day, sectionId) {
   return `${day}/${sectionId}`;
 }
 
-async function fetchHomework(day, sectionId) {
+async function fetchHomework(day, sectionId, opts = {}) {
   const key = sheetKey(day, sectionId);
-  if (sheetCache.has(key)) return { status: 200, data: sheetCache.get(key), requestId: "" };
-  if (sheetLoads.has(key)) return sheetLoads.get(key);
+  if (!opts.fresh && sheetCache.has(key)) return { status: 200, data: sheetCache.get(key), requestId: "" };
+  if (!opts.fresh && sheetLoads.has(key)) return sheetLoads.get(key);
   const job = (async () => {
     try {
       const q = new URLSearchParams({ studentKey, planDay: String(day), section: sectionId });
       const result = await apiSend(`/eoschool/curriculum/homework?${q}`, { cache: "no-store" });
-      if (result.status >= 200 && result.status < 300 && !sheetCache.has(key)) sheetCache.set(key, result.data);
+      if (result.status >= 200 && result.status < 300 && sheetLoads.get(key) === job && !sheetCache.has(key)) {
+        sheetCache.set(key, result.data);
+      }
       return result;
     } finally {
-      sheetLoads.delete(key);
+      if (sheetLoads.get(key) === job) sheetLoads.delete(key);
     }
   })();
   sheetLoads.set(key, job);

@@ -243,16 +243,17 @@ func repeatIDs(order []int, n int) []int {
 	return out
 }
 
-func drawTimesTable(c *canvas, box rectMm, items []Factors) {
+func drawTimesTable(c *canvas, box rectMm, items []Factors) []rectMm {
 	const cols = 4
 	rows := (len(items) + cols - 1) / cols
 	if rows < 1 {
-		return
+		return nil
 	}
 	cellW := box.W / cols
 	cellH := box.H / float64(rows)
 	c.sharpStroke(0.2)
 	c.rect(box.X, box.Top, box.W, box.H)
+	cells := make([]rectMm, 0, len(items))
 	for i, item := range items {
 		col := i % cols
 		row := i / cols
@@ -266,7 +267,9 @@ func drawTimesTable(c *canvas, box rectMm, items []Factors) {
 		y := cell.Top + cell.H*0.68
 		c.sharpStroke(0.25)
 		c.seg(pt{cell.X + cell.W*0.58, y}, pt{cell.X + cell.W - 1.4, y})
+		cells = append(cells, cell)
 	}
+	return cells
 }
 
 func renderWideSeed(seed int64) (pdf []byte, arith, figures string) {

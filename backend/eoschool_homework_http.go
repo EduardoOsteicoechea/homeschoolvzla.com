@@ -299,15 +299,24 @@ func appendPhotoSheets(planDay int, section string, sheets []map[string]any) []m
 		"index":         start + 1,
 		"backgroundSvg": pdf.HomeworkPhotoSVG(planDay, section, start+1),
 		"kind":          "photos",
+		"regions":       []pdf.HomeworkRegion{},
 	})
 }
 
 func (a *App) homeworkView(r *http.Request, user *User, ownerID, studentKey string, planDay int, section string) (map[string]any, error) {
-	pages := a.homeworkSheetPages(r, ownerID, studentKey, planDay, section)
+	pages := a.homeworkSheetDetail(r, ownerID, studentKey, planDay, section)
 	photos := a.homeworkPhotoNames(r.Context(), ownerID, studentKey, planDay, section)
 	sheets := make([]map[string]any, 0, len(pages)+2)
-	for i, svg := range pages {
-		sheets = append(sheets, map[string]any{"index": i + 1, "backgroundSvg": svg})
+	for i, page := range pages {
+		regions := page.Regions
+		if regions == nil {
+			regions = []pdf.HomeworkRegion{}
+		}
+		sheets = append(sheets, map[string]any{
+			"index":         i + 1,
+			"backgroundSvg": page.SVG,
+			"regions":       regions,
+		})
 	}
 	sheets = appendPhotoSheets(planDay, section, sheets)
 	inks := []map[string]any{}
@@ -498,7 +507,19 @@ func (a *App) keepAttemptDrawing(ctx context.Context, ownerID, studentKey string
 }
 
 func (a *App) homeworkSheetPages(r *http.Request, ownerID, studentKey string, planDay int, section string) []string {
-	pages, _ := pdf.HomeworkSectionSVGs(planDay, section)
+	pages := a.homeworkSheetDetail(r, ownerID, studentKey, planDay, section)
+	out := make([]string, len(pages))
+	for i, page := range pages {
+		out[i] = page.SVG
+	}
+	return out
+}
+
+func (a *App) homeworkSheetDetail(r *http.Request, ownerID, studentKey string, planDay int, section string) []pdf.HomeworkPage {
+	pages, ok := pdf.HomeworkSectionPages(planDay, section)
+	if !ok {
+		return nil
+	}
 	if a.eoschoolCurriculum == nil {
 		return pages
 	}
@@ -516,7 +537,7 @@ func (a *App) homeworkSheetPages(r *http.Request, ownerID, studentKey string, pl
 	if len(fills) == 0 {
 		return pages
 	}
-	reviewed, ok := pdf.HomeworkReviewSVGs(planDay, section, fills)
+	reviewed, ok := pdf.HomeworkReviewPages(planDay, section, fills)
 	if !ok {
 		return pages
 	}

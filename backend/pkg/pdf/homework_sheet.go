@@ -130,6 +130,21 @@ type HomeworkColumn struct {
 	H float64 `json:"h"`
 }
 
+// HomeworkRegion is one zoom target on an activity sheet, in page millimetres.
+type HomeworkRegion struct {
+	ID string  `json:"id"`
+	X  float64 `json:"x"`
+	Y  float64 `json:"y"`
+	W  float64 `json:"w"`
+	H  float64 `json:"h"`
+}
+
+// HomeworkPage is one physical sheet and the activity rectangles on it.
+type HomeworkPage struct {
+	SVG     string
+	Regions []HomeworkRegion
+}
+
 // HomeworkColumns returns the left and right writing rectangles, under the metadata band.
 func HomeworkColumns() [2]HomeworkColumn {
 	colW, _, leftX, rightX := homeworkGeom()
@@ -239,6 +254,15 @@ func HomeworkHasSheet(planDay int, section string) bool {
 
 // HomeworkSectionSVGs renders one background SVG per physical sheet of a subject.
 func HomeworkSectionSVGs(planDay int, section string) ([]string, bool) {
+	pages, ok := HomeworkSectionPages(planDay, section)
+	if !ok {
+		return nil, false
+	}
+	return homeworkPageSVGs(pages), true
+}
+
+// HomeworkSectionPages renders each sheet with the activity rectangles from that same pass.
+func HomeworkSectionPages(planDay int, section string) ([]HomeworkPage, bool) {
 	src := homeworkSources(planDay)
 	text := strings.TrimSpace(src[section])
 	if text == "" {
@@ -250,12 +274,13 @@ func HomeworkSectionSVGs(planDay int, section string) ([]string, bool) {
 		}
 	}
 	head := homeworkHeadFor(planDay, section)
-	pages, err := renderHomeworkSVG(text, head)
+	pages, err := renderHomeworkPages(text, head)
 	if err != nil || len(pages) == 0 {
 		return nil, false
 	}
 	if section == "mat" {
-		pages = append(pages, renderMathPracticeSVG(planDay, head, len(pages)+1))
+		svg, regions := renderMathPractice(planDay, head, len(pages)+1)
+		pages = append(pages, HomeworkPage{SVG: svg, Regions: regions})
 	}
 	return pages, true
 }
@@ -263,6 +288,15 @@ func HomeworkSectionSVGs(planDay int, section string) ([]string, bool) {
 // HomeworkReviewSVGs reprints the sheet with correct answers filled in.
 // Wrong answers stay on a blank rule, with the narration on the line above.
 func HomeworkReviewSVGs(planDay int, section string, fills []ClassRetryAnswer) ([]string, bool) {
+	pages, ok := HomeworkReviewPages(planDay, section, fills)
+	if !ok {
+		return nil, false
+	}
+	return homeworkPageSVGs(pages), true
+}
+
+// HomeworkReviewPages reprints the sheet and keeps the rectangles from that pass.
+func HomeworkReviewPages(planDay int, section string, fills []ClassRetryAnswer) ([]HomeworkPage, bool) {
 	text, ok := ReviewSheetText(planDay, section)
 	if !ok {
 		return nil, false
@@ -270,17 +304,26 @@ func HomeworkReviewSVGs(planDay int, section string, fills []ClassRetryAnswer) (
 	text, used := applyClassRetryLines(text, fills)
 	text = AppendUnmatchedRetry(text, fills, used)
 	head := homeworkHeadFor(planDay, section)
-	pages, err := renderHomeworkSVG(text, head)
+	pages, err := renderHomeworkPages(text, head)
 	if err != nil || len(pages) == 0 {
 		return nil, false
 	}
 	if section == "mat" && strings.TrimSpace(homeworkSources(planDay)[section]) != "" {
-		pages = append(pages, renderMathPracticeSVG(planDay, head, len(pages)+1))
+		svg, regions := renderMathPractice(planDay, head, len(pages)+1)
+		pages = append(pages, HomeworkPage{SVG: svg, Regions: regions})
 	}
 	return pages, true
 }
 
-func renderMathPracticeSVG(planDay int, head homeworkHead, page int) string {
+func homeworkPageSVGs(pages []HomeworkPage) []string {
+	out := make([]string, len(pages))
+	for i, page := range pages {
+		out[i] = page.SVG
+	}
+	return out
+}
+
+func renderMathPractice(planDay int, head homeworkHead, page int) (string, []HomeworkRegion) {
 	var b strings.Builder
 	fmt.Fprintf(&b, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %.2f %.2f">`, HomeworkPageWidthMm, HomeworkPageHeightMm)
 	fmt.Fprintf(&b, `<rect width="%.2f" height="%.2f" fill="#ffffff"/>`, HomeworkPageWidthMm, HomeworkPageHeightMm)
@@ -294,9 +337,20 @@ func renderMathPracticeSVG(planDay int, head homeworkHead, page int) string {
 			x+homeworkPadMm, y, sizeMm, homeworkXML(label))
 	}
 	const pad = 1.2
-	b.WriteString(arithsheet.PracticeMarks(int64(20260000+planDay), leftX+pad, bodyY+pad, rightX+pad, colW-2*pad, bodyH-2*pad, planDay == 43))
+	marks, cells := arithsheet.PracticePage(int64(20260000+planDay), leftX+pad, bodyY+pad, rightX+pad, colW-2*pad, bodyH-2*pad, planDay == 43)
+	b.WriteString(marks)
 	b.WriteString(`</svg>`)
-	return b.String()
+	regions := make([]HomeworkRegion, 0, len(cells))
+	for i, cell := range cells {
+		regions = append(regions, HomeworkRegion{
+			ID: fmt.Sprintf("%d", i+1),
+			X:  cell[0],
+			Y:  cell[1],
+			W:  cell[2],
+			H:  cell[3],
+		})
+	}
+	return b.String(), regions
 }
 
 type homeworkHead struct {
@@ -334,20 +388,46 @@ func homeworkHeadFor(planDay int, section string) homeworkHead {
 }
 
 type homeworkLayout struct {
-	pages   []string
-	cur     strings.Builder
-	started bool
-	drew    bool
-	side    string
-	leftY   float64
-	rightY  float64
-	bold    bool
-	fontPt  float64
-	head    homeworkHead
-	page    int
+	pages       []string
+	pageRegions [][]HomeworkRegion
+	cur         strings.Builder
+	curRegions  []HomeworkRegion
+	started     bool
+	drew        bool
+	side        string
+	leftY       float64
+	rightY      float64
+	bold        bool
+	fontPt      float64
+	head        homeworkHead
+	page        int
+	onActivity  bool
+	itemID      string
+	frag        *homeworkFrag
 }
 
-func renderHomeworkSVG(src string, head homeworkHead) ([]string, error) {
+type homeworkFrag struct {
+	id     string
+	side   string
+	x      float64
+	y      float64
+	w      float64
+	bottom float64
+}
+
+func activityNumber(line string) (string, bool) {
+	line = strings.TrimSpace(line)
+	i := 0
+	for i < len(line) && line[i] >= '0' && line[i] <= '9' {
+		i++
+	}
+	if i == 0 || i >= len(line) || line[i] != '.' {
+		return "", false
+	}
+	return line[:i], true
+}
+
+func renderHomeworkPages(src string, head homeworkHead) ([]HomeworkPage, error) {
 	lines := strings.Split(strings.ReplaceAll(src, "\r\n", "\n"), "\n")
 	lay := &homeworkLayout{head: head}
 	lay.setFont(false, homeworkFontPt)
@@ -367,9 +447,11 @@ func renderHomeworkSVG(src string, head homeworkHead) ([]string, error) {
 			continue
 		}
 		if strings.TrimSpace(line) == "@@HOJA" {
+			lay.endItem()
 			if lay.pageHasContent() {
 				lay.newSheet()
 			}
+			lay.onActivity = true
 			continue
 		}
 		if strings.TrimSpace(line) == "@@COL" {
@@ -379,16 +461,32 @@ func renderHomeworkSVG(src string, head homeworkHead) ([]string, error) {
 			continue
 		}
 		if strings.TrimSpace(line) == "" {
+			if lay.onActivity && lay.itemID != "" && lay.itemID != "escribe" {
+				lay.endItem()
+			}
 			lay.gap(homeworkLineHmm * 0.35)
 			continue
 		}
 		if strings.HasPrefix(line, "## ") {
+			title := strings.TrimSpace(line[3:])
 			lay.gap(homeworkLineHmm * 0.55)
+			if lay.onActivity {
+				if title == "Escribe" {
+					lay.beginItem("escribe")
+				} else {
+					lay.endItem()
+				}
+			}
 			lay.setFont(true, 11)
-			lay.writeLine(line[3:], colW, maxY, leftX, rightX)
+			lay.writeLine(title, colW, maxY, leftX, rightX)
 			lay.setFont(false, homeworkFontPt)
 			lay.gap(homeworkLineHmm * 0.55)
 			continue
+		}
+		if lay.onActivity {
+			if id, ok := activityNumber(line); ok {
+				lay.beginItem(id)
+			}
 		}
 		lay.writeLine(line, colW, maxY, leftX, rightX)
 	}
@@ -396,7 +494,15 @@ func renderHomeworkSVG(src string, head homeworkHead) ([]string, error) {
 	if len(lay.pages) == 0 {
 		return nil, fmt.Errorf("blank homework sheet")
 	}
-	return lay.pages, nil
+	out := make([]HomeworkPage, len(lay.pages))
+	for i, svg := range lay.pages {
+		regions := []HomeworkRegion{}
+		if i < len(lay.pageRegions) && lay.pageRegions[i] != nil {
+			regions = lay.pageRegions[i]
+		}
+		out[i] = HomeworkPage{SVG: svg, Regions: regions}
+	}
+	return out, nil
 }
 
 func (l *homeworkLayout) setFont(bold bool, pt float64) {
@@ -412,9 +518,11 @@ func (l *homeworkLayout) face() *ttfFace {
 }
 
 func (l *homeworkLayout) newSheet() {
+	l.commitFrag()
 	if l.started {
 		l.cur.WriteString(`</svg>`)
 		l.pages = append(l.pages, l.cur.String())
+		l.pageRegions = append(l.pageRegions, l.takeRegions())
 		l.cur.Reset()
 	}
 	l.started = true
@@ -433,13 +541,76 @@ func (l *homeworkLayout) openSVG() {
 }
 
 func (l *homeworkLayout) flush() {
+	l.endItem()
 	if !l.started {
 		return
 	}
 	l.cur.WriteString(`</svg>`)
 	l.pages = append(l.pages, l.cur.String())
+	l.pageRegions = append(l.pageRegions, l.takeRegions())
 	l.cur.Reset()
 	l.started = false
+}
+
+func (l *homeworkLayout) takeRegions() []HomeworkRegion {
+	regions := l.curRegions
+	l.curRegions = nil
+	if regions == nil {
+		return []HomeworkRegion{}
+	}
+	return regions
+}
+
+func (l *homeworkLayout) beginItem(id string) {
+	if l.itemID == id {
+		return
+	}
+	l.endItem()
+	l.itemID = id
+}
+
+func (l *homeworkLayout) endItem() {
+	l.commitFrag()
+	l.itemID = ""
+}
+
+func (l *homeworkLayout) commitFrag() {
+	if l.frag == nil {
+		return
+	}
+	h := l.frag.bottom - l.frag.y
+	if h > 0 && l.frag.w > 0 {
+		l.curRegions = append(l.curRegions, HomeworkRegion{
+			ID: l.frag.id,
+			X:  l.frag.x,
+			Y:  l.frag.y,
+			W:  l.frag.w,
+			H:  h,
+		})
+	}
+	l.frag = nil
+}
+
+func (l *homeworkLayout) noteItemLine(x, y, colW float64, side string) {
+	if !l.onActivity || l.itemID == "" {
+		return
+	}
+	rx := x + homeworkPadMm
+	rw := colW - 2*homeworkPadMm
+	bottom := y + homeworkLineHmm
+	if l.frag != nil && l.frag.side != side {
+		l.commitFrag()
+	}
+	if l.frag == nil {
+		l.frag = &homeworkFrag{id: l.itemID, side: side, x: rx, y: y, w: rw, bottom: bottom}
+		return
+	}
+	if y < l.frag.y {
+		l.frag.y = y
+	}
+	if bottom > l.frag.bottom {
+		l.frag.bottom = bottom
+	}
 }
 
 func (l *homeworkLayout) pageHasContent() bool {
@@ -492,6 +663,7 @@ func (l *homeworkLayout) placeLine(text string, colW, maxY, leftX, rightX float6
 			y := l.leftY
 			if y+homeworkLineHmm <= maxY {
 				l.paintLine(leftX, y, colW, text)
+				l.noteItemLine(leftX, y, colW, "left")
 				l.leftY = y + homeworkLineHmm
 				return
 			}
@@ -501,6 +673,7 @@ func (l *homeworkLayout) placeLine(text string, colW, maxY, leftX, rightX float6
 		y := l.rightY
 		if y+homeworkLineHmm <= maxY {
 			l.paintLine(rightX, y, colW, text)
+			l.noteItemLine(rightX, y, colW, "right")
 			l.rightY = y + homeworkLineHmm
 			return
 		}

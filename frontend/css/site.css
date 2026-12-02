@@ -4998,7 +4998,96 @@ html[data-theme="dark"] .homework-task__bg:not([data-photo]) {
   touch-action: none;
 }
 
-.homework-task__ink [data-theme-flip="1"] {
+.homework-task__ink [data-theme-flip="1"],
+.homework-task__zoom-sheet [data-theme-flip="1"] {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+.homework-task__zoom-hits {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  width: 66rem;
+  height: 51rem;
+  pointer-events: none;
+}
+
+.homework-task__zoom-hits rect {
+  fill: transparent;
+  stroke: var(--color-accent);
+  pointer-events: all;
+  cursor: pointer;
+}
+
+.homework-task__zoom {
+  position: fixed;
+  z-index: var(--z-modal);
+  top: 2rem;
+  right: 2rem;
+  bottom: 2rem;
+  left: 2rem;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--border-radius);
+}
+
+body[data-zoom="open"] .homework-ink-rail {
+  z-index: calc(var(--z-modal) + 1);
+}
+
+.homework-task__zoom-close {
+  position: absolute;
+  z-index: 1;
+  top: var(--rail-gap);
+  right: var(--rail-gap);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--button-size);
+  height: var(--button-size);
+  padding: 0;
+  border: 0;
+  border-radius: var(--border-radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.homework-task__zoom-close .material-symbols-outlined {
+  font-size: var(--icon-size);
+  line-height: 1;
+}
+
+.homework-task__zoom-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: auto;
+  padding-top: calc(var(--button-size) + (var(--rail-gap) * 2));
+  padding-right: var(--space-padding);
+  padding-bottom: var(--space-padding);
+  padding-left: calc((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 2 - 2rem);
+}
+
+html[data-rail="off"] .homework-task__zoom-body {
+  padding-left: var(--space-padding);
+}
+
+.homework-task__zoom-sheet {
+  display: block;
+  flex: 0 0 auto;
+  align-self: stretch;
+  width: auto;
+  min-width: 0;
+  height: auto;
+  touch-action: none;
+  background: var(--color-bg);
+}
+
+html[data-theme="dark"] .homework-task__zoom-bg:not([data-photo]) {
   filter: invert(1) hue-rotate(180deg);
 }
 
@@ -5056,6 +5145,7 @@ html[data-theme="dark"] .homework-task__bg:not([data-photo]) {
   padding: 0;
   margin: -0.0625rem;
   overflow: hidden;
+  clip: rect(0, 0, 0, 0);
   border: 0;
 }
 

@@ -8,12 +8,27 @@ import "math/rand"
 // millimetres from the page top. When divideShort is set, that product row
 // becomes a row of exact two-digit divisions.
 func PracticeMarks(seed int64, leftX, top, rightX, w, h float64, divideShort bool) string {
+	marks, _ := PracticePage(seed, leftX, top, rightX, w, h, divideShort)
+	return marks
+}
+
+// PracticePage draws the practice sheet and returns each exercise cell in
+// page millimetres: x, y, width, height. The order is the tables, the long
+// products, the short row, the divisions, then the figure grid.
+func PracticePage(seed int64, leftX, top, rightX, w, h float64, divideShort bool) (string, [][4]float64) {
 	table, mult, short, div := samplePractice(seed)
 	if divideShort {
 		alt := rand.New(rand.NewSource(seed + 91))
 		short = divisionRow(alt, arithGridCols, div)
 	}
 	c := newCanvas()
+	var cells [][4]float64
+	add := func(box rectMm) {
+		if box.W <= 0 || box.H <= 0 {
+			return
+		}
+		cells = append(cells, [4]float64{box.X, box.Top, box.W, box.H})
+	}
 
 	tableH := h * 0.34
 	multH := h * 0.40
@@ -21,7 +36,9 @@ func PracticeMarks(seed int64, leftX, top, rightX, w, h float64, divideShort boo
 	shortH := rest * 0.5
 	divH := rest - shortH
 
-	drawTimesTable(c, rectMm{X: leftX, Top: top, W: w, H: tableH}, table)
+	for _, box := range drawTimesTable(c, rectMm{X: leftX, Top: top, W: w, H: tableH}, table) {
+		add(box)
+	}
 
 	multTop := top + tableH
 	multGeom := sheetGeom{
@@ -34,7 +51,9 @@ func PracticeMarks(seed int64, leftX, top, rightX, w, h float64, divideShort boo
 		rows:     tomorrowMultRows,
 	}
 	for i, item := range mult {
-		drawTripleCell(c, multGeom.cell(leftX, i%multGeom.cols, i/multGeom.cols), item)
+		box := multGeom.cell(leftX, i%multGeom.cols, i/multGeom.cols)
+		drawTripleCell(c, box, item)
+		add(box)
 	}
 	drawGrid(c, multGeom, leftX)
 
@@ -55,6 +74,9 @@ func PracticeMarks(seed int64, leftX, top, rightX, w, h float64, divideShort boo
 			drawShortCell(c, shortGeom.cell(leftX, i, 0), item)
 		}
 	}
+	for i := range short {
+		add(shortGeom.cell(leftX, i, 0))
+	}
 	drawGrid(c, shortGeom, leftX)
 
 	divTop := shortTop + shortH
@@ -68,6 +90,9 @@ func PracticeMarks(seed int64, leftX, top, rightX, w, h float64, divideShort boo
 		rows:     1,
 	}
 	drawArithSide(c, divGeom, leftX, div, "÷", false, true)
+	for i := range div {
+		add(divGeom.cell(leftX, i, 0))
+	}
 	drawGrid(c, divGeom, leftX)
 
 	fig := sheetGeom{
@@ -83,7 +108,12 @@ func PracticeMarks(seed int64, leftX, top, rightX, w, h float64, divideShort boo
 	drawMixedFigures(c, fig, rightX, shapes, loadSolidPhotos())
 	drawSceneCells(c, fig, rightX, sheet23ImageIDs(seed), loadScenePhotos(), len(shapes))
 	drawGrid(c, fig, rightX)
-	return c.b.String()
+	for row := 0; row < fig.rows; row++ {
+		for col := 0; col < fig.cols; col++ {
+			add(fig.cell(rightX, col, row))
+		}
+	}
+	return c.b.String(), cells
 }
 
 func samplePractice(seed int64) (table, mult, short, div []Factors) {
