@@ -41,18 +41,27 @@ const (
 	homeworkSheetPageBase = 100
 )
 
-// publishHomeworkSheet writes the latest background-plus-ink image for one
-// sheet. The stored edit remains the SVG. A render or S3 failure leaves the
-// ink save in place.
+// publishHomeworkSheet queues the background-plus-ink image for one sheet.
+// The PUT that saved the SVG must return before this render; the raster and
+// S3 upload are too heavy to keep the browser waiting.
 func (a *App) publishHomeworkSheet(r *http.Request, ownerID, studentKey string, planDay int, section string, sheet int, ink string) {
-	key, err := a.writeHomeworkSheet(r.Context(), ownerID, studentKey, planDay, section, sheet, ink)
-	if err != nil {
-		a.mustLogf(r, "curriculum.homework.sheet", "err", err.Error())
+	if a == nil || a.s3media == nil || planDay < s3MediaFromPlanDay {
 		return
 	}
-	if key != "" {
-		a.mustLogf(r, "curriculum.homework.sheet.put", "key", key)
-	}
+	reqID := requestID(r)
+	inkCopy := ink
+	go func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
+		defer cancel()
+		key, err := a.writeHomeworkSheet(ctx, ownerID, studentKey, planDay, section, sheet, inkCopy)
+		if err != nil {
+			log.Printf("curriculum.homework.sheet request_id=%s err=%s", reqID, err.Error())
+			return
+		}
+		if key != "" {
+			log.Printf("curriculum.homework.sheet.put request_id=%s key=%s", reqID, key)
+		}
+	}()
 }
 
 // publishSavedSheets writes the sheets whose ink was saved before this process
@@ -96,18 +105,20 @@ func (a *App) writeHomeworkSheet(ctx context.Context, ownerID, studentKey string
 	if err != nil {
 		return "", err
 	}
-	doc, found, err := a.eoschoolCurriculum.Get(ctx, ownerID, studentKey)
-	grade := ""
-	var row *EoschoolCurriculumProgressDoc
+	dayID := "d" + strconv.Itoa(planDay)
+	sectionKey := eoschoolCurriculumSectionKey(dayID, section)
+	// Only the grade and attempt number are needed for the object key.
+	head, _, found, err := a.eoschoolCurriculum.ActivityPhotoHead(ctx, ownerID, studentKey, sectionKey)
 	if err != nil {
 		return "", err
 	}
+	grade := ""
+	var row *EoschoolCurriculumProgressDoc
 	if found {
-		row = &doc
-		grade = doc.Grade
+		row = &head
+		grade = head.Grade
 	}
-	dayID := "d" + strconv.Itoa(planDay)
-	attempt := openAttemptNumber(row, eoschoolCurriculumSectionKey(dayID, section))
+	attempt := openAttemptNumber(row, sectionKey)
 	year := pdf.HomeworkCalendar(planDay).Year()
 	key, err := classObjectKey(ownerID, studentKey, grade, section, year, planDay, attempt, homeworkSheetPageBase+sheet)
 	if err != nil {

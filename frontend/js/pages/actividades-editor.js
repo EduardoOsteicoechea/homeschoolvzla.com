@@ -2076,6 +2076,8 @@ let saveProgressBody;
 let saveProgressTick = 0;
 let lastSaveNote = "Sin envíos todavía.";
 let sendBatch = { total: 0, done: 0, current: "", active: false };
+let sendPhase = "";
+let sendPhaseAt = 0;
 
 function payloadSnapshot(day, sectionId, payload) {
   if (!payload || !Array.isArray(payload.sheets) || !payload.sheets.length) return null;
@@ -2426,7 +2428,14 @@ function paintSaveProgress() {
   const retryFill = saveProgressBody.querySelector("[data-save-retry-fill]");
   const loader = saveProgressBody.querySelector("[data-save-loader]");
   const list = saveProgressBody.querySelector("[data-save-parts]");
-  if (note) note.textContent = lastSaveNote;
+  if (note) {
+    let text = lastSaveNote;
+    if (sending && sendPhaseAt) {
+      const secs = Math.max(0, Math.floor((Date.now() - sendPhaseAt) / 1000));
+      text = `${lastSaveNote} (${secs} s)`;
+    }
+    note.textContent = text;
+  }
   if (loader) loader.hidden = !sending;
   if (sendLabel) {
     if (sending && sendBatch.total > 0) {
@@ -2584,7 +2593,6 @@ function armRetry(key) {
     retryStartedAt = Date.now();
     retryWindowMs = wait;
   }
-  lastSaveNote = "El servidor no respondió. Se reintenta el envío.";
   paintSaveProgress();
   if (retryTimer) return;
   retryTimer = window.setTimeout(() => {
@@ -2592,6 +2600,7 @@ function armRetry(key) {
     nextRetryAt = 0;
     retryStartedAt = 0;
     retryWindowMs = 0;
+    lastSaveNote = "Reintentando el envío ahora.";
     paintSaveProgress();
     void flushOutbox();
   }, wait);
@@ -2627,6 +2636,10 @@ async function sendOutboxRow(row) {
   let payload = row.body;
   const headers = { "Content-Type": "application/json" };
   let packed = false;
+  sendPhase = "pack";
+  sendPhaseAt = Date.now();
+  lastSaveNote = `Preparando D${row.day} · ${subjectLabel(row.section)} · hoja ${row.sheet}.`;
+  paintSaveProgress();
   if (payload.length > 700000) {
     const gzipped = await gzipText(payload);
     if (gzipped && gzipped.byteLength < 900000) {
@@ -2650,11 +2663,16 @@ async function sendOutboxRow(row) {
       }
     }
   }
+  sendPhase = "put";
+  sendPhaseAt = Date.now();
+  lastSaveNote = `Esperando respuesta del servidor · hoja ${row.sheet}.`;
+  paintSaveProgress();
   const { status, data } = await apiSend("/eoschool/curriculum/homework", {
     method: "PUT",
     headers,
     body: payload,
-  }, { retries: 0 });
+  }, { retries: 0, timeoutMs: 25000 });
+  sendPhase = "";
   if (status >= 200 && status < 300) {
     const removed = await ackOutbox(row.key, row.body);
     if (!removed) return;
@@ -2674,16 +2692,25 @@ async function sendOutboxRow(row) {
     keepaliveBodies.delete(row.key);
     if (row.day === planDay && row.section === section && state.payload) state.payload.locked = true;
     paintRail();
+    lastSaveNote = "La tarea ya está corregida.";
     noteHard(data?.message || "La tarea ya está corregida. El dibujo sigue en este aparato.");
     return;
   }
   if (status === 400 || status === 413) {
     await stopOutbox(row.key, status === 413 && packed ? "stuck" : "invalid");
     keepaliveBodies.delete(row.key);
+    lastSaveNote = status === 413 ? "El dibujo no cabe en el servidor." : "El servidor rechazó el dibujo.";
     noteHard(status === 413
       ? "El dibujo no cabe en el servidor. Sigue en este aparato."
       : (data?.message || "No se pudo guardar en el servidor. El dibujo sigue en este aparato."));
     return;
+  }
+  if (data?.error === "timeout") {
+    lastSaveNote = "El servidor tardó más de 25 s. Se reintenta el envío.";
+  } else if (status === 0) {
+    lastSaveNote = "No hubo respuesta de red. Se reintenta el envío.";
+  } else {
+    lastSaveNote = `El servidor respondió ${status}. Se reintenta el envío.`;
   }
   armRetry(row.key);
 }
@@ -2709,9 +2736,11 @@ function flushOutbox() {
         paintSaveProgress();
       }
     } catch {
+      lastSaveNote = "Falló la cola de envío. Se reintenta.";
       armRetry("outbox");
     } finally {
       flushRun = null;
+      sendPhase = "";
       sendBatch = { total: 0, done: 0, current: "", active: false };
       paintTime();
       paintSaveProgress();
