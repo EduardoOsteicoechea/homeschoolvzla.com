@@ -1,0 +1,39 @@
+---
+description: Cómo se redacta la hoja de clase para que un niño de 9 años la entienda a la primera.
+globs: backend/pkg/pdf/classsrc/**/*.txt
+alwaysApply: false
+---
+
+# Redacción de la clase
+
+La hoja la lee un niño de 9 años. Se entiende a la primera. No es un resumen para el adulto ni una lista de datos sueltos.
+
+El formato de marcas (`## `, `@@COL`, `@@HOJA`, rayas) está en `class-sheet-format.mdc`. Esta regla es la voz.
+
+## La voz
+
+- Cada párrafo tiene dos o tres frases. Después va una línea en blanco.
+- Primero el ejemplo, después el nombre de la idea. El niño ve el caso y luego oye cómo se llama.
+- Cada palabra nueva se explica en esa frase o en la siguiente, con palabras que ya conoce.
+- Sin voz de bebé, sin diminutivos de adorno, sin emojis y sin chistes.
+- No sueltes la definición y sigas. Di para qué le sirve hoy.
+
+## El arranque
+
+Después de `@@SUB`, y antes del primer `## `, van dos frases.
+
+La primera empieza así: `Lo que aprendes hoy:` y dice el aprendizaje de ese día, en concreto. La segunda dice por qué importa.
+
+No uses Resumen, Conclusión, Puntos principales ni Aprendizaje clave como título.
+
+## El cuerpo
+
+- De tres a cinco `## ` con el nombre de lo que se explica.
+- `@@COL` va justo antes de un `## `.
+- La clase llena las dos columnas de la primera hoja y no pasa a otra.
+- Las preguntas, si las hay, empiezan en `@@HOJA`. No las mezcles con la explicación.
+- Inglés enseña a escribir, y cada día pide una escritura distinta. La primera vez que aparece una palabra en inglés, di en español qué significa.
+
+## Si el tema ya se vio
+
+No copies la clase anterior. Usa otro ejemplo y di en qué se diferencia de aquel día.

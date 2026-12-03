@@ -1,6 +1,7 @@
 @@TITULO Lenguaje — El escrito que debe resultar
 @@SUB Día 44 · 3 de diciembre de 2026
 
+Lo que aprendes hoy: ordenas palabras sueltas hasta que salga la oración que ya está dicha. Si cambia una palabra, o falta el punto, esa oración no resultó.
 
 ## El escrito que debe resultar
 Antes de ordenar, se dice el escrito que debe resultar. Hoy deben resultar estas tres oraciones, y ninguna otra.

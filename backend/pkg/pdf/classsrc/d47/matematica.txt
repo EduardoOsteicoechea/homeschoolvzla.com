@@ -1,0 +1,81 @@
+@@TITULO Matemática — El mismo número, dos conteos
+@@SUB Día 47 · 6 de diciembre de 2026
+
+Lo que aprendes hoy: vuelves a diferenciar polígonos por los lados, y compruebas con los vértices. Ayer el nombre salió del lado. Hoy el vértice tiene que dar el mismo número.
+
+## Para qué sirve
+Un nombre dicho de memoria se cae si el dedo cuenta otra cosa. Lado es el trazo recto. Vértice es la esquina. En el polígono simple, los dos conteos coinciden.
+
+Polígono sigue siendo la figura cerrada de lados rectos. El círculo sigue fuera, porque no hay esquina que contar.
+
+## La comprobación
+Pasas el dedo por el borde y cuentas lados. Luego tocas solo las esquinas y cuentas vértices.
+
+Triángulo: tres y tres. Cuadrilátero: cuatro y cuatro. Pentágono: cinco y cinco. Hexágono: seis y seis.
+
+Si los números no coinciden, no cambies el nombre para que cuadre. Busca el trazo o la esquina que te saltaste.
+
+## Dos figuras
+Eliges dos y dices la diferencia en una oración. El cuadrado y el rectángulo tienen los dos cuatro lados. No se diferencian por el número.
+
+Para diferenciarlos hoy no alcanza el cuatro. Dices que los dos son cuadriláteros, y eliges otra figura si la tarea pide números distintos.
+
+El pentágono y el hexágono sí se diferencian por el número: cinco y seis.
+
+Ayer el nombre salió de contar lados una vez. Hoy ese número se comprueba en las esquinas. Si no coincide, la fila no se entrega.
+
+Un círculo no entra en la tabla ni hoy ni ayer. No hay vértice donde apoyar el dedo.
+@@COL
+## Lo que no cuenta
+El tamaño no cambia el nombre. Un triángulo enorme sigue en tres. El color tampoco.
+
+Girar la hoja no agrega un lado. Si después de girar cuentas cinco, contaste mal antes o después.
+
+No sumes los lados como si fueran el perímetro. Hoy el cinco del pentágono no es cinco centímetros. Es cinco trazos.
+
+## La tabla
+Seis figuras, en tabla: nombre, lados, vértices. La columna de vértices no se copia sin tocar la figura.
+
+Si una celda queda vacía, esa figura no está clasificada. Vuelves a pasar el dedo.
+
+Cierras leyendo una fila en voz alta: hexágono, seis lados, seis vértices. Si al leer te sobra un número, la fila está mal.
+
+## Dos que sí se diferencian
+El triángulo tiene tres lados y tres vértices. El hexágono tiene seis y seis. La oración es esa: uno tiene tres y el otro seis.
+
+El cuadrado y el rectángulo no te sirven para esa oración. Los dos tienen cuatro. Eliges figuras cuyo número cambie.
+
+Si escribes que el pentágono tiene cinco centímetros, volviste al perímetro. Borra la unidad y deja el cinco de los trazos.
+
+El rectángulo de cuatro lados no se vuelve pentágono porque lo partiste en fracciones. La fracción parte el área. El polígono cuenta el borde recto.
+
+Hoy la tabla no lleva centímetros. Lleva nombre, lados y vértices. Tres columnas, y las dos últimas con el mismo número.
+@@HOJA
+@@TITULO Actividades
+@@SUB Día 47 · 6 de diciembre de 2026 · La respuesta está en la clase.
+
+## Actividades
+1. ¿Qué compruebas hoy además de los lados?
+____________________________________
+
+2. ¿Cuántos vértices tiene un pentágono?
+____________________________________
+
+3. ¿El cuadrado y el rectángulo se diferencian por el número de lados?
+____________________________________
+
+4. ¿Girar la figura agrega un lado?
+____________________________________
+
+5. ¿El cinco del pentágono es cinco centímetros?
+____________________________________
+
+6. ¿Qué haces si lados y vértices no coinciden?
+____________________________________
+
+## Escribe
+Una oración que diferencie un triángulo de un pentágono por sus números.
+____________________________________
+____________________________________
+____________________________________
+____________________________________

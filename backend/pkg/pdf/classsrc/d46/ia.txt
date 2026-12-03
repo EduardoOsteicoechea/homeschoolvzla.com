@@ -1,0 +1,81 @@
+@@TITULO IA — Lo que se ve y lo que no
+@@SUB Día 46 · 5 de diciembre de 2026
+
+Lo que aprendes hoy: dictas qué quieres ver en la imagen y qué no debe salir. Dictar es decirlo para que el agente lo escriba, sin que él agregue piezas.
+
+## Para qué sirve
+Una imagen de más es un error, aunque se vea bonita. Si pediste un ladrillo y aparecen tres, la imagen no cumple.
+
+Hoy la frase tiene dos partes. La primera dice lo que sí. La segunda dice lo que no.
+
+## Lo que sí
+Miras la mesa y nombras una sola escena. Un ladrillo rojo de 2 por 4 sobre la mesa blanca.
+
+Rojo es el color. 2 por 4 es el tipo. Uno es la cantidad, aunque no digas la palabra uno si ya dijiste un ladrillo.
+
+Cada palabra de esa frase es un dato que se puede comprobar con el ojo.
+
+## Lo que no
+Luego dices la prohibición. No debe salir otro ladrillo. No debe salir texto. No debe salir un color distinto.
+
+Prohibición es lo que la imagen no puede mostrar. Si no la dices, el agente puede llenar el hueco.
+
+Sin texto quiere decir que no hay letras ni números escritos encima de la foto.
+
+Si no dices la segunda parte, el agente llena el hueco. Una mesa vacía al lado del ladrillo puede volverse un segundo objeto.
+
+Por eso el no se dice antes de aceptar. Lo que no pediste no entra por bonito.
+@@COL
+## El agente escribe
+Tú dictas. El agente escribe las dos partes y no inventa una tercera. Si agrega un árbol o una sombra de otro objeto, se lo quitas.
+
+Lees la frase en voz alta antes de aceptar la imagen. Si una palabra no está en tu pedido, sobra.
+
+La imagen se compara con la frase, no con lo que te hubiera gustado después.
+
+## Comprobar
+Señalás en la imagen cada dato del sí. El rojo. El 2 por 4. La mesa blanca. Un solo ladrillo.
+
+Luego buscas lo prohibido. Si hay un segundo ladrillo, la imagen no sirve. Si hay una letra, tampoco.
+
+No digas está bien solo porque el color coincidió. El no también se revisa. Recién cuando el sí está y el no no está, la imagen queda.
+
+## Una frase completa
+Lo que sí: un ladrillo rojo de 2 por 4 sobre la mesa blanca. Lo que no: otro ladrillo, otro color, letras.
+
+Lees las dos partes antes de mirar la imagen. Si la imagen trae un árbol, el árbol no estaba en el sí ni estaba permitido. Se quita.
+
+Si falta la mesa blanca, el sí no está completo. No aceptas la imagen por el rojo solo. Los datos se cuentan todos.
+
+Un ladrillo de más es tan fallo como un ladrillo de menos. Los dos rompen la cantidad.
+
+Las letras, aunque sean el número 2, no estaban pedidas. Sin texto quiere decir ninguna letra. La imagen se rechaza y se pide otra vez.
+@@HOJA
+@@TITULO Actividades
+@@SUB Día 46 · 5 de diciembre de 2026 · La respuesta está en la clase.
+
+## Actividades
+1. ¿Qué es dictar?
+____________________________________
+
+2. ¿Cuántas partes tiene la frase de hoy?
+____________________________________
+
+3. ¿Qué dice la primera parte?
+____________________________________
+
+4. ¿Qué es una prohibición?
+____________________________________
+
+5. ¿Qué hace el agente con lo que no dijiste?
+____________________________________
+
+6. ¿Cuándo queda la imagen?
+____________________________________
+
+## Escribe
+La frase de dos partes: lo que se ve y lo que no debe salir.
+____________________________________
+____________________________________
+____________________________________
+____________________________________

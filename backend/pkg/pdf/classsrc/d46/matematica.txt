@@ -1,0 +1,84 @@
+@@TITULO Matemática — Contar los lados
+@@SUB Día 46 · 5 de diciembre de 2026
+
+Lo que aprendes hoy: diferencias los polígonos por el número de lados. Un polígono es una figura cerrada, hecha de lados rectos.
+
+## Para qué sirve
+Si solo dices que es una figura, no se sabe cuál. El número de lados le pone nombre. Lado es cada trazo recto. Vértice es la esquina donde se juntan dos lados.
+
+Una curva cerrada, como un círculo, no es polígono. No tiene lados rectos que contar.
+
+## Tres y cuatro
+Tres lados: triángulo. Tri quiere decir tres. Cierras la figura y cuentas otra vez, sin saltarte un trazo.
+
+Cuatro lados: cuadrilátero. Un cuadrado es un cuadrilátero. Un rectángulo también. Los dos tienen cuatro lados, aunque no se vean iguales.
+
+No llames triángulo a una figura de cuatro lados solo porque tiene punta. Cuentas los trazos, no las puntas que te llaman la atención.
+
+## Cinco y seis
+Cinco lados: pentágono. Penta quiere decir cinco. Seis lados: hexágono. Hexa quiere decir seis.
+
+En estas figuras el número de vértices es el mismo que el de lados. Un triángulo tiene tres esquinas. Un hexágono tiene seis.
+
+Si al contar lados te da cinco y al contar esquinas te da cuatro, te saltaste un trazo. Vuelves a pasar el dedo.
+
+Cuentas en voz alta mientras el dedo toca. Un trazo, un número. Si el dedo salta una esquina, el nombre sale mal.
+
+El cuadrado no se llama triángulo por estar apoyado en una punta. Sigues viendo cuatro lados.
+@@COL
+## Cómo no confundirlos
+El nombre sale del número, no del tamaño. Un triángulo grande sigue teniendo tres lados. Un hexágono chico sigue teniendo seis.
+
+No mezcles el polígono con el perímetro de la semana pasada. Perímetro es la suma del borde. Hoy no sumas centímetros. Cuentas lados.
+
+Tampoco es la fracción. Partir un entero en cuatro no convierte el rectángulo en otra figura. Sigue teniendo cuatro lados.
+
+## La tabla
+Dibujas seis figuras y las ordenas en una tabla: nombre, número de lados, número de vértices.
+
+Eliges dos y dices en una oración en qué se diferencian. El triángulo tiene tres lados y el pentágono tiene cinco.
+
+Si dos figuras tienen los mismos lados, no digas que son distintas solo porque una está girada. Girar no cambia el número.
+
+## Otra pasada
+Señalás un triángulo y dices tres. Señalás un cuadrado y dices cuatro. Señalás un pentágono y dices cinco. Señalás un hexágono y dices seis.
+
+En cada una tocas después las esquinas. El número se repite. Si no se repite, no cambias el nombre: buscas el lado que faltó.
+
+El círculo lo dejas fuera de la tabla. No hay lado recto que poner en la celda.
+
+Triángulo, cuadrilátero, pentágono, hexágono. El nombre crece con el número. No al revés.
+
+Si dudas, no mires el tamaño. Pasa el dedo y cuenta. El número que sale es el nombre.
+@@HOJA
+@@TITULO Actividades
+@@SUB Día 46 · 5 de diciembre de 2026 · La respuesta está en la clase.
+
+## Actividades
+1. ¿Qué es un polígono?
+____________________________________
+
+2. ¿Qué es un lado?
+____________________________________
+
+3. ¿Qué es un vértice?
+____________________________________
+
+4. ¿Cuántos lados tiene un triángulo?
+____________________________________
+
+5. ¿Cómo se llama la figura de cinco lados?
+____________________________________
+
+6. ¿Por qué el círculo no es polígono?
+____________________________________
+
+7. ¿Girar una figura le cambia el número de lados?
+____________________________________
+
+## Escribe
+Una oración: en qué se diferencian un triángulo y un hexágono.
+____________________________________
+____________________________________
+____________________________________
+____________________________________

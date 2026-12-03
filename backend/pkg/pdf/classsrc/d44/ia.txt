@@ -1,6 +1,7 @@
 @@TITULO IA — Inventario: tipo, color y cantidad
 @@SUB Día 44 · 3 de diciembre de 2026
 
+Lo que aprendes hoy: dices un inventario con tres datos, el tipo, el color y la cantidad. Inventario es la lista exacta de lo que hay. El agente solo escribe lo que tú dijiste.
 
 ## Tres datos
 Un inventario anota tres datos. Tipo, color y cantidad. No anota varios si puedes contar.

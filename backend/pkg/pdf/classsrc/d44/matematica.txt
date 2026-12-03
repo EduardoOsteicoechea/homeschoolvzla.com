@@ -1,6 +1,7 @@
 @@TITULO Matemática — Fracciones: partes iguales
 @@SUB Día 44 · 3 de diciembre de 2026
 
+Lo que aprendes hoy: una fracción son partes iguales de un mismo entero, y las ordenas en la recta. La recta es una línea: el cero queda a la izquierda y el uno a la derecha.
 
 ## Partes iguales
 Una fracción son partes iguales de un entero. El entero es uno. Las partes tienen el mismo tamaño.

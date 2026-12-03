@@ -1,42 +1,61 @@
 @@TITULO Inglés — El párrafo de tres oraciones
 @@SUB Día 44 · 3 de diciembre de 2026
 
+Lo que aprendes hoy: un párrafo son tres oraciones de una sola idea. Un párrafo es ese grupo corto. No es una lista de temas.
 
-## Qué es un párrafo
-Un párrafo es un grupo corto de oraciones. Hoy son tres. Las tres hablan de una sola idea.
+## Para qué sirve
+Quien lee necesita saber de qué hablas y dónde paras. Si cada frase se va a otro animal, el oído se pierde.
 
-No es una lista. No es un hilo sin puntos. Cada oración sigue entera: mayúscula, quién, verbo y punto.
+Hoy la idea es un gato bajo la mesa. Cat quiere decir gato. Table quiere decir mesa. Under quiere decir debajo.
 
-La primera dice la idea. The cat sits under the table. Esa es la noticia.
+## La idea
+La primera oración dice la noticia. The cat sits under the table. Sits quiere decir está sentado.
 
-La segunda da un detalle. It is a small cat. El detalle no cambia de animal ni de lugar.
+Mayúscula al inicio y punto al final. Esa oración no habla del perro ni del parque.
 
-La tercera cierra. The dog runs in the park. estaría mal aquí, porque ya es otra idea.
+La segunda da un detalle del mismo gato. It is a small cat. Small quiere decir pequeño. It quiere decir él, el gato de la primera.
 
-## Una sola idea
-Si la tercera oración se va a otro quién y otro lugar, el párrafo se rompe.
+No hace falta repetir the cat en cada renglón. It ya lo nombra. El lugar sigue siendo la mesa.
 
-Cierre bien: It stays there. O: The cat is quiet. Sigue siendo el gato de la primera.
+## El cierre
+La tercera cierra y no cambia de idea. It is quiet. Quiet quiere decir quieto. Sigue siendo ese gato.
 
-It retoma el cat. No hace falta repetir the cat en cada renglón, pero la idea no salta.
+The dog runs in the park. no sirve de cierre. Dog quiere decir perro y park quiere decir parque. Ya es otra idea.
 
-Tres oraciones de tres temas no son un párrafo. Son tres noticias sueltas.
+Si la tercera se va a otro quién y otro lugar, el párrafo se rompe. Tres temas son tres noticias, no un párrafo.
+
+Prueba a leerlas sin punto. Suena a un hilo. El punto es la parada. Sin parada, el detalle se mezcla con el cierre.
+
+Vuelve a la primera y señala la mesa. Si la segunda ya no habla de esa mesa, no es detalle. Es otra noticia.
 @@COL
-## El orden que se lee
-Primero la idea. Después el detalle. Al final el cierre. No empieces por el cierre.
+## El orden
+Primero la idea, después el detalle, al final el cierre. No empieces por el cierre.
 
-Mal: It is quiet. The cat sits under the table. It is a small cat. El lector no sabe de quién hablas al inicio.
+Mal: It is quiet. The cat sits under the table. It is a small cat. Al inicio nadie sabe de quién hablas.
 
 Bien: The cat sits under the table. It is a small cat. It is quiet.
 
-Cada renglón es una oración. Al leerlas seguidas, suenan a un solo texto.
+Cada renglón es una oración. Leídas seguidas, suenan a un solo texto.
 
 ## Lo que entregas
-Hoy no pido el mismo hecho en tres tiempos. Pido tres oraciones que cuenten una sola escena.
+Hoy no pido el mismo hecho en tres tiempos. Pido tres oraciones de una sola escena.
 
-Puedes usar presente. Sits, is, stays. El tiempo no es el trabajo de hoy. El trabajo es el párrafo.
+Puedes usar presente. Sits, is, stays. Stays quiere decir se queda. El tiempo no es el trabajo de hoy. El trabajo es el párrafo.
 
-Si una oración se sale del tema, la cambias antes de cerrar. Cuentas: una, dos, tres. Y paras.
+Si una oración se sale del gato, la cambias antes de cerrar. Cuentas una, dos, tres. Y paras.
+
+## La lectura
+Lees las tres en voz alta y paras en cada punto. Si no paras, el perro parece salir de debajo de la mesa.
+
+Under the table se queda en la primera. No lo arrastres al cierre. El cierre solo dice que el gato está quieto.
+
+Si te sobra una cuarta oración, no es el párrafo de hoy. La guardas para otro día. Hoy son tres, y las tres miran al mismo gato.
+
+Vuelves a señalar: idea, detalle, cierre. Si el dedo salta al perro, empiezas de nuevo en the cat.
+
+It is quiet no nombra al perro ni al parque. Por eso cierra. The dog runs in the park nombra a otro y a otro lugar. Por eso no cierra.
+
+Cuando las tres quedan, las copias en tres renglones. Un renglón, un punto. No las pegues en una sola línea.
 @@HOJA
 @@TITULO Actividades
 @@SUB Día 44 · 3 de diciembre de 2026 · La respuesta está en la clase.

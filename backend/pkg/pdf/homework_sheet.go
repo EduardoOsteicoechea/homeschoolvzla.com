@@ -122,6 +122,36 @@ var homeworkD45Ingles string
 //go:embed classsrc/d45/ia.txt
 var homeworkD45IA string
 
+//go:embed classsrc/d46/biblia.txt
+var homeworkD46Biblia string
+
+//go:embed classsrc/d46/lenguaje.txt
+var homeworkD46Lenguaje string
+
+//go:embed classsrc/d46/ciencias.txt
+var homeworkD46Ciencias string
+
+//go:embed classsrc/d46/matematica.txt
+var homeworkD46Matematica string
+
+//go:embed classsrc/d46/ia.txt
+var homeworkD46IA string
+
+//go:embed classsrc/d47/biblia.txt
+var homeworkD47Biblia string
+
+//go:embed classsrc/d47/lenguaje.txt
+var homeworkD47Lenguaje string
+
+//go:embed classsrc/d47/identidad.txt
+var homeworkD47Identidad string
+
+//go:embed classsrc/d47/matematica.txt
+var homeworkD47Matematica string
+
+//go:embed classsrc/d47/ia.txt
+var homeworkD47IA string
+
 // HomeworkColumn is one writable half of the landscape sheet, in mm from the top-left.
 type HomeworkColumn struct {
 	X float64 `json:"x"`
@@ -231,6 +261,22 @@ func homeworkSources(planDay int) map[string]string {
 			"cie": homeworkD45Ciencias,
 			"eng": homeworkD45Ingles,
 			"ia":  homeworkD45IA,
+		}
+	case 46:
+		return map[string]string{
+			"bib": homeworkD46Biblia,
+			"len": homeworkD46Lenguaje,
+			"cie": homeworkD46Ciencias,
+			"mat": homeworkD46Matematica,
+			"ia":  homeworkD46IA,
+		}
+	case 47:
+		return map[string]string{
+			"bib": homeworkD47Biblia,
+			"len": homeworkD47Lenguaje,
+			"ide": homeworkD47Identidad,
+			"mat": homeworkD47Matematica,
+			"ia":  homeworkD47IA,
 		}
 	default:
 		return nil

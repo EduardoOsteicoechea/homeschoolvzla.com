@@ -1,6 +1,7 @@
 @@TITULO IA — La página muestra un solo dato del inventario
 @@SUB Día 45 · 4 de diciembre de 2026
 
+Lo que aprendes hoy: eliges un solo dato del inventario y decides si la página puede mostrarlo. Un dato es una sola cosa: el color, o la cantidad, o el tipo. No los tres a la vez.
 
 ## Un solo dato
 El inventario de la semana ya está escrito. La frase es: dos ladrillos azules de 2 por 4.

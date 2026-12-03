@@ -1,0 +1,79 @@
+@@TITULO IA — Si falta un color
+@@SUB Día 47 · 6 de diciembre de 2026
+
+Lo que aprendes hoy: dices qué hacer cuando faltan piezas de un color. Faltar es que la mesa no tiene las que el modelo pide. No es que tú no quieras usarlas.
+
+## Para qué sirve
+Si el modelo pide cuatro azules y solo hay dos, inventar las otras dos deja el modelo falso. El agente no puede completar con piezas que no están.
+
+Hoy la frase dice el color que falta, cuántas faltan, y qué se hace mientras tanto.
+
+## Contar lo que hay
+Miras el modelo y cuentas el color. Luego miras la mesa y cuentas ese mismo color. La resta es lo que falta.
+
+Cuatro en el modelo, dos en la mesa: faltan dos azules. Azul es el color. Dos es la cantidad que no está.
+
+No digas faltan algunas. Algunas no se puede construir. El número sí.
+
+## Lo que no se hace
+No pintes una roja y la llames azul. No pidas al agente que imagine las que faltan.
+
+Imaginar es poner en el modelo una pieza que la mesa no tiene. El modelo deja de coincidir con lo que puedes armar.
+
+Cuatro menos dos son dos. Esa resta es la frase. Si dices faltan cuatro, contaste el modelo y olvidaste las que sí están.
+
+Las que sí están se quedan en la mesa. No se esconden para que la falta se vea más grande.
+@@COL
+## Qué sí se hace
+Dices la falta en una frase: faltan dos azules de 2 por 4. Luego dices la espera: no sigo esa parte hasta tenerlas.
+
+Si hay otro color que el modelo también pide y sí está, puedes seguir por esa parte. No tapas el hueco azul con verdes.
+
+El agente anota la frase de la falta y no rellena el hueco. Si él escribe ya puse dos azules, lo corriges. No las puso. No estaban.
+
+## Cerrar
+Vuelves a contar la mesa antes de decir listo. Si el número de azules sigue corto, el modelo de ese color no está listo.
+
+Listo quiere decir que cada color pedido está en la mesa con su cantidad. Un color completo no salva al que falta.
+
+La frase de la falta se queda escrita hasta que las piezas lleguen. No se borra para que el dibujo se vea lleno.
+
+## Un caso
+El modelo pide cuatro azules de 2 por 4. La mesa tiene dos. Dices: faltan dos azules de 2 por 4. No sigo esa parte.
+
+El agente escribe esa frase. Si escribe ya están las cuatro, lo paras. Contaste dos.
+
+Los rojos que sí están pueden seguir, si el modelo los pide. No tapan el hueco azul. El hueco sigue escrito.
+
+Faltan dos no es faltan todas. Las dos que están se cuentan aparte. Si las escondes, la resta sale mal.
+
+Cuando lleguen las que faltan, borras la frase de la falta y cuentas otra vez. Hasta ese conteo, no digas listo.
+@@HOJA
+@@TITULO Actividades
+@@SUB Día 47 · 6 de diciembre de 2026 · La respuesta está en la clase.
+
+## Actividades
+1. ¿Qué es faltar, en esta clase?
+____________________________________
+
+2. Si el modelo pide cuatro azules y hay dos, ¿cuántas faltan?
+____________________________________
+
+3. ¿Por qué no sirve decir faltan algunas?
+____________________________________
+
+4. ¿Puedes pintar una roja y llamarla azul?
+____________________________________
+
+5. ¿Qué anota el agente?
+____________________________________
+
+6. ¿Cuándo está listo el modelo?
+____________________________________
+
+## Escribe
+La frase de la falta: color, cuántas, y qué haces mientras no están.
+____________________________________
+____________________________________
+____________________________________
+____________________________________

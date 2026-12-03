@@ -1,46 +1,58 @@
 @@TITULO Inglés — El párrafo que tú armas
 @@SUB Día 45 · 4 de diciembre de 2026
 
+Lo que aprendes hoy: armas un párrafo de cuatro oraciones sobre un solo niño. Cada oración tiene un puesto: quién, ayer, el lugar y mañana.
 
-## Cuatro oraciones, un texto
-Esta semana escribiste una oración, luego tres tiempos, luego dos puntos, luego un párrafo de tres.
+## Para qué sirve
+Ayer el párrafo tenía tres oraciones y un gato. Hoy son cuatro, y el niño es otro. No copies aquel texto.
 
-Hoy armas un párrafo de cuatro oraciones. Las cuatro cuentan un solo día de un niño.
+Boy quiere decir niño. School quiere decir escuela. Las cuatro hablan de ese mismo boy.
 
-Uno: quién. The boy walks to school. Esa abre.
+## Los cuatro puestos
+Uno, quién, en presente. The boy walks to school. Walks quiere decir camina. Esa abre y dice el nombre.
 
-Dos: qué hizo ayer. He walked to school. Pasado, con punto.
+La primera no puede empezar por he. He no dice quién hasta que el nombre ya salió. Por eso the boy abre.
 
-Tres: dónde. He walks to school in the morning. El lugar va después del verbo.
+Si escribes walked en la primera, ya contaste el ayer antes de decir quién. El puesto uno es el presente.
 
-Cuatro: qué hará mañana. He will walk to school. Will y el verbo quieto.
+Dos, qué hizo ayer. He walked to school. Walked es el pasado de walks. He quiere decir él, el mismo niño.
 
-## La lista de revisión
-Antes de entregar, miras cada oración. Mayúscula al inicio. Punto al final. Quién y verbo.
+Tres, el lugar. He walks to school in the morning. Morning quiere decir mañana, la hora. In the morning va después del verbo, no abre la oración.
 
-Will no lleva walked ni walks. In the morning no abre la oración.
+Cuatro, qué hará mañana. He will walk to school. Will quiere decir va a. El verbo se queda quieto: walk, no walked y no walks.
 
-Las cuatro siguen al mismo boy. No metas un dog en la tercera y un cat en la cuarta.
+Walk es el verbo quieto. Walks ya trae la ese del presente. Walked ya trae el pasado. Con will no cabe ninguna de las dos.
 
-Si una se sale, el párrafo deja de ser un texto y vuelve a ser una lista.
+Si el puesto tres dice solo in the morning, falta el niño y falta el verbo. El lugar va después, no en vez de la oración.
 @@COL
-## Cómo se lee junto
-Las escribes en cuatro renglones para ver el punto de cada una. Luego las lees sin parar entre el tema.
+## Antes de entregar
+Miras cada oración. Mayúscula al inicio. Punto al final. Hay un quién y un verbo.
 
-Suena así: quién, ayer, el lugar, mañana. Un día, no cuatro noticias distintas.
+Will walked está mal. Will ya dice el futuro, y walked es pasado. No caben los dos.
 
-He retoma the boy. No hace falta el nombre en las cuatro, pero la primera sí lo dice.
+No metas un dog en la tercera ni un cat en la cuarta. Dog es perro y cat es gato. El párrafo deja de ser un texto y vuelve a ser una lista.
 
-No copies el párrafo del día 44. Aquel era el cat en tres oraciones. Este es el boy en cuatro, y una de ellas es de mañana.
+## Cómo se lee
+Las escribes en cuatro renglones para ver cada punto. Luego las lees como un solo día: quién, ayer, el lugar, mañana.
 
-## Lo que no se repite
-No entregues solo The boy walks to school. copiada cuatro veces. Cada oración cumple su puesto.
+He retoma the boy. La primera sí dice el nombre. Las otras pueden decir he.
 
-Puesto uno, presente del quién. Puesto dos, pasado. Puesto tres, el lugar. Puesto cuatro, will.
+No entregues The boy walks to school. copiada cuatro veces. Cada puesto hace un trabajo distinto.
 
-Si te falta un puesto, el párrafo está incompleto aunque tenga muchas palabras.
+Lees en voz alta y cuentas cuatro puntos. Si oyes cinco hechos, sobra uno. Si oyes tres, falta un puesto.
 
-Lees en voz alta. Cuentas cuatro puntos. Si oyes cinco hechos, sobra uno. Si oyes tres, falta uno.
+## Los cuatro seguidos
+The boy walks to school. He walked to school. He walks to school in the morning. He will walk to school.
+
+Ese es el día completo. Quién, ayer, la hora, mañana. Un solo niño.
+
+In the morning no se mueve al inicio. Si abre la oración, el lugar se come al quién. Will no se pega a walked.
+
+Si al leer oyes dog o cat, esa oración se sale. La cambias por he y el puesto que faltaba. Cuatro puntos, un boy.
+
+El día 44 cerraba en tres y en un gato. Este no se acorta a tres para parecerse. Mañana, el futuro, es el puesto que aquel párrafo no tenía.
+
+Si te falta will, no tienes el cuarto puesto. Si tienes will walked, el cuarto está mal armado. Lo escribes otra vez: he will walk.
 @@HOJA
 @@TITULO Actividades
 @@SUB Día 45 · 4 de diciembre de 2026 · La respuesta está en la clase.

@@ -1,6 +1,7 @@
 @@TITULO Matemática — Cuatro datos, cada uno en su unidad
 @@SUB Día 45 · 4 de diciembre de 2026
 
+Lo que aprendes hoy: dices cuatro datos de la semana, cada uno con su unidad. Una unidad es la palabra que acompaña al número: centímetros, cuadritos, o partes del entero.
 
 ## Borde y cubierta
 Hoy no hay un tema nuevo. Hay cuatro datos, uno de cada día. No los mezcles. Cada uno tiene su unidad y su operación.

@@ -6,7 +6,7 @@ alwaysApply: false
 
 # Formato de la hoja de clase
 
-La hoja es apaisada, dos columnas. El texto se lee. Un renglón por frase, sin aire, es un muro: no se entrega así.
+La hoja es apaisada, dos columnas. El texto se lee. Un renglón por frase, sin aire, es un muro: no se entrega así. La voz, el arranque y las palabras nuevas están en `class-redaccion.mdc`.
 
 El render solo entiende esto: `## ` (negrita y un hueco), una línea en blanco (pausa corta), `@@COL` (la columna derecha empieza aquí), `@@HOJA` (otra hoja) y `____________________________________` (raya para escribir). No inventes otra marca.
 
