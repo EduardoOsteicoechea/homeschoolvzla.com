@@ -1,5 +1,5 @@
 @@TITULO Matemática — El mismo número, dos conteos
-@@SUB Día 47 · 6 de diciembre de 2026
+@@SUB Día 47 · 8 de diciembre de 2026
 
 Lo que aprendes hoy: vuelves a diferenciar polígonos por los lados, y compruebas con los vértices. Ayer el nombre salió del lado. Hoy el vértice tiene que dar el mismo número.
 
@@ -52,7 +52,7 @@ El rectángulo de cuatro lados no se vuelve pentágono porque lo partiste en fra
 Hoy la tabla no lleva centímetros. Lleva nombre, lados y vértices. Tres columnas, y las dos últimas con el mismo número.
 @@HOJA
 @@TITULO Actividades
-@@SUB Día 47 · 6 de diciembre de 2026 · La respuesta está en la clase.
+@@SUB Día 47 · 8 de diciembre de 2026 · La respuesta está en la clase.
 
 ## Actividades
 1. ¿Qué compruebas hoy además de los lados?

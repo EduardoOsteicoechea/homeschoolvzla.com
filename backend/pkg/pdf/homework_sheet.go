@@ -416,12 +416,30 @@ type homeworkHead struct {
 	date    string
 }
 
-// HomeworkCalendar is the calendar day of a plan day. Day 41 is 30 November 2026.
+// HomeworkCalendar is the calendar day of a plan day.
+// Day 1 is Monday 21 September 2026. School days are weekdays.
+// After day 37 (10 November 2026) the next school day, day 38, is 25 November 2026.
 func HomeworkCalendar(planDay int) time.Time {
 	if planDay < 1 {
 		planDay = 1
 	}
-	return time.Date(2026, 11, 30, 0, 0, 0, 0, time.UTC).AddDate(0, 0, planDay-41)
+	var cursor time.Time
+	var left int
+	if planDay >= 38 {
+		cursor = time.Date(2026, 11, 25, 0, 0, 0, 0, time.UTC)
+		left = planDay - 38
+	} else {
+		cursor = time.Date(2026, 9, 21, 0, 0, 0, 0, time.UTC)
+		left = planDay - 1
+	}
+	for left > 0 {
+		cursor = cursor.AddDate(0, 0, 1)
+		weekday := cursor.Weekday()
+		if weekday != time.Saturday && weekday != time.Sunday {
+			left--
+		}
+	}
+	return cursor
 }
 
 func homeworkHeadFor(planDay int, section string) homeworkHead {

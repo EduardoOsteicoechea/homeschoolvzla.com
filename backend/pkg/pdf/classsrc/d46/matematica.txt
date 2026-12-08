@@ -1,5 +1,5 @@
 @@TITULO Matemática — Contar los lados
-@@SUB Día 46 · 5 de diciembre de 2026
+@@SUB Día 46 · 7 de diciembre de 2026
 
 Lo que aprendes hoy: diferencias los polígonos por el número de lados. Un polígono es una figura cerrada, hecha de lados rectos.
 
@@ -52,7 +52,7 @@ Triángulo, cuadrilátero, pentágono, hexágono. El nombre crece con el número
 Si dudas, no mires el tamaño. Pasa el dedo y cuenta. El número que sale es el nombre.
 @@HOJA
 @@TITULO Actividades
-@@SUB Día 46 · 5 de diciembre de 2026 · La respuesta está en la clase.
+@@SUB Día 46 · 7 de diciembre de 2026 · La respuesta está en la clase.
 
 ## Actividades
 1. ¿Qué es un polígono?

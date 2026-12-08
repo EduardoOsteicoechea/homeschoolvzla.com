@@ -1,5 +1,5 @@
 @@TITULO IA — Si falta un color
-@@SUB Día 47 · 6 de diciembre de 2026
+@@SUB Día 47 · 8 de diciembre de 2026
 
 Lo que aprendes hoy: dices qué hacer cuando faltan piezas de un color. Faltar es que la mesa no tiene las que el modelo pide. No es que tú no quieras usarlas.
 
@@ -50,7 +50,7 @@ Faltan dos no es faltan todas. Las dos que están se cuentan aparte. Si las esco
 Cuando lleguen las que faltan, borras la frase de la falta y cuentas otra vez. Hasta ese conteo, no digas listo.
 @@HOJA
 @@TITULO Actividades
-@@SUB Día 47 · 6 de diciembre de 2026 · La respuesta está en la clase.
+@@SUB Día 47 · 8 de diciembre de 2026 · La respuesta está en la clase.
 
 ## Actividades
 1. ¿Qué es faltar, en esta clase?

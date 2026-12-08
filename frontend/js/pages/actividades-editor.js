@@ -540,8 +540,16 @@ function bindSheetGestures() {
 }
 
 function dayDate(day) {
-  const date = new Date(Date.UTC(2026, 10, 30));
-  date.setUTCDate(date.getUTCDate() + (day - 41));
+  // Day 1 is Monday 2026-09-21. School days are weekdays.
+  // After day 37 (2026-11-10) the next school day, day 38, is 2026-11-25.
+  const plan = day < 1 ? 1 : day;
+  const date = plan >= 38 ? new Date(Date.UTC(2026, 10, 25)) : new Date(Date.UTC(2026, 8, 21));
+  let left = plan >= 38 ? plan - 38 : plan - 1;
+  while (left > 0) {
+    date.setUTCDate(date.getUTCDate() + 1);
+    const weekday = date.getUTCDay();
+    if (weekday !== 0 && weekday !== 6) left -= 1;
+  }
   return date.toISOString().slice(0, 10);
 }
 

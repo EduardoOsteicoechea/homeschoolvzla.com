@@ -1,5 +1,5 @@
 @@TITULO Lenguaje — Hablar para ponerse de acuerdo
-@@SUB Día 46 · 5 de diciembre de 2026
+@@SUB Día 46 · 7 de diciembre de 2026
 
 Lo que aprendes hoy: dialogas para resolver una diferencia, no para ganar a gritos. Dialogar es hablar por turnos y escuchar el punto del otro.
 
@@ -52,7 +52,7 @@ Resolver la diferencia es volver a esa frase, no buscar quién habló más fuert
 Si no pueden repetir la misma frase, el juego no sigue. Vuelven al turno: una oración, silencio, la otra oración.
 @@HOJA
 @@TITULO Actividades
-@@SUB Día 46 · 5 de diciembre de 2026 · La respuesta está en la clase.
+@@SUB Día 46 · 7 de diciembre de 2026 · La respuesta está en la clase.
 
 ## Actividades
 1. ¿Qué es dialogar?

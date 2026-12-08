@@ -1,5 +1,5 @@
 @@TITULO IA — Lo que se ve y lo que no
-@@SUB Día 46 · 5 de diciembre de 2026
+@@SUB Día 46 · 7 de diciembre de 2026
 
 Lo que aprendes hoy: dictas qué quieres ver en la imagen y qué no debe salir. Dictar es decirlo para que el agente lo escriba, sin que él agregue piezas.
 
@@ -52,7 +52,7 @@ Un ladrillo de más es tan fallo como un ladrillo de menos. Los dos rompen la ca
 Las letras, aunque sean el número 2, no estaban pedidas. Sin texto quiere decir ninguna letra. La imagen se rechaza y se pide otra vez.
 @@HOJA
 @@TITULO Actividades
-@@SUB Día 46 · 5 de diciembre de 2026 · La respuesta está en la clase.
+@@SUB Día 46 · 7 de diciembre de 2026 · La respuesta está en la clase.
 
 ## Actividades
 1. ¿Qué es dictar?

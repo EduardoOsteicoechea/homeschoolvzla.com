@@ -1,5 +1,5 @@
 @@TITULO Lenguaje — El nombre de la letra y su sonido
-@@SUB Día 47 · 6 de diciembre de 2026
+@@SUB Día 47 · 8 de diciembre de 2026
 
 Lo que aprendes hoy: dices el nombre de cada letra y la usas por su sonido al escribir. El nombre es cómo se llama. El sonido es lo que se oye dentro de la palabra.
 
@@ -52,7 +52,7 @@ Hola lleva hache y la hache no se oye. La escribes igual, y lo dices: esta letra
 Niño lleva eñe y la eñe sí suena. Si la cambias por ene, la palabra ya es otra. El oído te avisa.
 @@HOJA
 @@TITULO Actividades
-@@SUB Día 47 · 6 de diciembre de 2026 · La respuesta está en la clase.
+@@SUB Día 47 · 8 de diciembre de 2026 · La respuesta está en la clase.
 
 ## Actividades
 1. ¿Qué es el nombre de la letra?
