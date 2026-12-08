@@ -136,7 +136,7 @@ jobs:
             -o UserKnownHostsFile="$SSH_KNOWN_HOSTS_PATH" -o StrictHostKeyChecking=yes
             -o ControlMaster=auto -o ControlPath="$SSH_CONTROL_PATH")
           RELEASE="/opt/apps/${APP}/releases/${GITHUB_SHA}"
-          "${SSH[@]}" "${VPS_USER}@${VPS_HOST}" "mkdir -p '${RELEASE}' && cat > '${RELEASE}/api' && chmod +x '${RELEASE}/api' && ln -sfn '${RELEASE}' '/opt/apps/${APP}/current.tmp' && mv -Tf '/opt/apps/${APP}/current.tmp' '/opt/apps/${APP}/current' && sudo systemctl restart '${SERVICE}' && curl --fail --silent --retry 30 --retry-delay 2 --retry-connrefused http://127.0.0.1:${API_PORT}/health" < backend/api
+          "${SSH[@]}" "${VPS_USER}@${VPS_HOST}" "mkdir -p '${RELEASE}' && cat > '${RELEASE}/api.new' && chmod +x '${RELEASE}/api.new' && mv -f '${RELEASE}/api.new' '${RELEASE}/api' && ln -sfn '${RELEASE}' '/opt/apps/${APP}/current.tmp' && mv -Tf '/opt/apps/${APP}/current.tmp' '/opt/apps/${APP}/current' && sudo systemctl restart '${SERVICE}' && curl --fail --silent --retry 30 --retry-delay 2 --retry-connrefused http://127.0.0.1:${API_PORT}/health" < backend/api
 
       - name: Decode Android signing
         id: android-sign
