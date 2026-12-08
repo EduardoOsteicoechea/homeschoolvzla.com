@@ -2,6 +2,9 @@
 .homework/.env
 .homework/inbox/
 
+# Conector eReport. El clon y la clave viven solo en esta máquina.
+.ereport/
+
 # Curso local del niño. Se abre como ventana propia. No va al sitio ni al deploy.
 ai_signature/
 
