@@ -121,6 +121,25 @@ class ShellController(
         return sheets.openPdf(context, student, day, section)
     }
 
+    fun loadComparison(area: String): ComparisonLoad {
+        val safe = runCatching { LocalStore.safeSegment(area) }.getOrNull()
+            ?: return ComparisonLoad(null, "No se pudo abrir esa materia.")
+        val path = "docs/comparison/$safe.json"
+        val remote = runCatching {
+            api.getQuery("/api/eoschool/curriculum/comparison", mapOf("area" to area))
+        }.getOrNull()
+        if (remote != null && remote.ok) {
+            val parsed = ComparisonJson.parse(remote.body)
+            if (parsed != null) {
+                store.importText(path, remote.body)
+                return ComparisonLoad(parsed, "")
+            }
+        }
+        val cached = store.readText(path)?.let { ComparisonJson.parse(it) }
+        if (cached != null) return ComparisonLoad(cached, "Sin respuesta del sitio. Se muestra la copia guardada.")
+        return ComparisonLoad(null, "No se pudo cargar la comparación.")
+    }
+
     fun encolar(): String {
         val report = queue.run()
         if (!report.online) return Copy.QUEUE_OFFLINE

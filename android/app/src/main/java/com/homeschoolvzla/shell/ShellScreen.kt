@@ -60,6 +60,9 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
     var pack by mutableStateOf<UiNode?>(null)
     var packMissing by mutableStateOf(true)
     var backgrounds by mutableStateOf<List<File>>(emptyList())
+    var areaId by mutableStateOf("len")
+    var comparison by mutableStateOf<ComparisonArea?>(null)
+    var comparisonNotice by mutableStateOf("")
     val fields = mutableStateMapOf<String, String>()
 
     init {
@@ -69,7 +72,10 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
                 pack = loaded.root
                 packMissing = loaded.missing
                 val session = withContext(Dispatchers.IO) { controller.restoreSession() }
-                if (session != null) applyLogin(session, clearPassword = false)
+                if (session != null) {
+                    applyLogin(session, clearPassword = false)
+                    if (admin) loadComparison(areaId)
+                }
             }
         }
     }
@@ -79,6 +85,20 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
         val secret = password
         val result = withContext(Dispatchers.IO) { controller.login(mail, secret) }
         applyLogin(result, clearPassword = result is LoginResult.Admin)
+        if (admin) loadComparison(areaId)
+    }
+
+    fun onArea(id: String) = action {
+        if (blocked()) return@action
+        areaId = id
+        loadComparison(id)
+    }
+
+    private suspend fun loadComparison(area: String) {
+        comparisonNotice = "Cargando…"
+        val loaded = withContext(Dispatchers.IO) { controller.loadComparison(area) }
+        comparison = loaded.area
+        comparisonNotice = loaded.notice
     }
 
     fun onRefresh() = action {
@@ -172,6 +192,16 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
 fun ShellScreen(model: ShellViewModel = viewModel()) {
     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            if (model.admin) {
+                ComparisonScreen(
+                    selected = model.areaId,
+                    area = model.comparison,
+                    notice = model.comparisonNotice,
+                    busy = model.busy,
+                    onArea = model::onArea,
+                )
+                return@Surface
+            }
             Column(
                 modifier = Modifier
                     .fillMaxSize()
