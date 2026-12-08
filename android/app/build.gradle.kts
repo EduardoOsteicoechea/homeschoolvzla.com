@@ -17,18 +17,18 @@ android {
     }
 
     val storePath = providers.gradleProperty("HOMESCHOOL_STORE_FILE").orNull
-    val storePassword = providers.gradleProperty("HOMESCHOOL_STORE_PASSWORD").orNull
+    val storePass = providers.gradleProperty("HOMESCHOOL_STORE_PASSWORD").orNull
     val keyAliasName = providers.gradleProperty("HOMESCHOOL_KEY_ALIAS").orNull
-    val keyPasswordValue = providers.gradleProperty("HOMESCHOOL_KEY_PASSWORD").orNull
-    val releaseSigning = !storePath.isNullOrBlank() && !storePassword.isNullOrBlank() && !keyAliasName.isNullOrBlank() && !keyPasswordValue.isNullOrBlank()
+    val keyPass = providers.gradleProperty("HOMESCHOOL_KEY_PASSWORD").orNull
+    val releaseSigning = !storePath.isNullOrBlank() && !storePass.isNullOrBlank() && !keyAliasName.isNullOrBlank() && !keyPass.isNullOrBlank()
 
     signingConfigs {
         if (releaseSigning) {
             create("release") {
                 storeFile = file(storePath!!)
-                storePassword = storePassword
+                storePassword = storePass
                 keyAlias = keyAliasName
-                keyPassword = keyPasswordValue
+                keyPassword = keyPass
             }
         }
     }
