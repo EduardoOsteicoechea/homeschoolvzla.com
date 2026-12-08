@@ -1,0 +1,234 @@
+package com.homeschoolvzla.shell
+
+import okhttp3.Cookie
+import okhttp3.CookieJar
+import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrl
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.Response
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
+import java.util.concurrent.TimeUnit
+
+object ShellConfig {
+    const val BASE_URL = "https://homeschoolvzla.com"
+}
+
+class PersistentCookieJar(private val file: File) : CookieJar {
+    private val cookies = mutableListOf<Cookie>()
+
+    init {
+        load()
+    }
+
+    override fun saveFromResponse(url: HttpUrl, newCookies: List<Cookie>) {
+        synchronized(this) {
+            for (cookie in newCookies) {
+                cookies.removeAll { it.name == cookie.name && it.domain == cookie.domain && it.path == cookie.path }
+                cookies.add(cookie)
+            }
+            persist()
+        }
+    }
+
+    override fun loadForRequest(url: HttpUrl): List<Cookie> {
+        synchronized(this) {
+            val now = System.currentTimeMillis()
+            cookies.removeAll { it.expiresAt < now }
+            return cookies.filter { it.matches(url) }
+        }
+    }
+
+    private fun load() {
+        val text = runCatching { if (file.isFile) file.readText(Charsets.UTF_8) else return }.getOrNull() ?: return
+        val array = runCatching { JSONArray(text) }.getOrNull() ?: return
+        for (i in 0 until array.length()) {
+            val obj = array.optJSONObject(i) ?: continue
+            val cookie = runCatching { cookieFrom(obj) }.getOrNull() ?: continue
+            cookies.add(cookie)
+        }
+    }
+
+    private fun persist() {
+        val array = JSONArray()
+        for (cookie in cookies) {
+            array.put(
+                JSONObject()
+                    .put("name", cookie.name)
+                    .put("value", cookie.value)
+                    .put("domain", cookie.domain)
+                    .put("path", cookie.path)
+                    .put("secure", cookie.secure)
+                    .put("httpOnly", cookie.httpOnly)
+                    .put("hostOnly", cookie.hostOnly)
+                    .put("expiresAt", cookie.expiresAt.toString()),
+            )
+        }
+        file.parentFile?.mkdirs()
+        file.writeText(array.toString(), Charsets.UTF_8)
+    }
+
+    private fun cookieFrom(obj: JSONObject): Cookie {
+        val builder = Cookie.Builder()
+            .name(obj.getString("name"))
+            .value(obj.getString("value"))
+            .path(obj.optString("path", "/"))
+            .expiresAt(expiresAt(obj))
+        val domain = obj.getString("domain")
+        if (obj.optBoolean("hostOnly", true)) builder.hostOnlyDomain(domain) else builder.domain(domain)
+        if (obj.optBoolean("secure", true)) builder.secure()
+        if (obj.optBoolean("httpOnly", true)) builder.httpOnly()
+        return builder.build()
+    }
+
+    private fun expiresAt(obj: JSONObject): Long {
+        return when (val value = obj.opt("expiresAt")) {
+            is Number -> value.toLong()
+            is String -> value.toLongOrNull() ?: Long.MAX_VALUE
+            else -> Long.MAX_VALUE
+        }
+    }
+}
+
+class ShellApi(filesDir: File) {
+    private val base = ShellConfig.BASE_URL.toHttpUrl().also { url ->
+        check(url.isHttps) { "La dirección base tiene que ser https." }
+    }
+    private val jsonType = "application/json; charset=utf-8".toMediaType()
+    private val bytesType = "application/octet-stream".toMediaType()
+    private val client = OkHttpClient.Builder()
+        .cookieJar(PersistentCookieJar(File(filesDir, "session/cookies.json")))
+        .connectTimeout(20, TimeUnit.SECONDS)
+        .readTimeout(60, TimeUnit.SECONDS)
+        .writeTimeout(60, TimeUnit.SECONDS)
+        .followRedirects(false)
+        .followSslRedirects(false)
+        .retryOnConnectionFailure(true)
+        .build()
+
+    fun healthOk(): Boolean {
+        val call = getCall("/health")
+        return call.ok
+    }
+
+    fun get(path: String): HttpResult = getCall(path)
+
+    fun getQuery(path: String, query: Map<String, String>): HttpResult {
+        val builder = base.newBuilder()
+        for (part in path.trim('/').split('/')) {
+            if (part.isNotEmpty()) builder.addPathSegment(part)
+        }
+        for ((key, value) in query) builder.addQueryParameter(key, value)
+        val request = Request.Builder()
+            .url(builder.build())
+            .header("Accept", "application/json")
+            .header("Origin", ShellConfig.BASE_URL)
+            .get()
+            .build()
+        return execute(request)
+    }
+
+    fun postJson(path: String, json: String, csrf: String): HttpResult {
+        val request = Request.Builder()
+            .url(url(path))
+            .header("Origin", ShellConfig.BASE_URL)
+            .header("Referer", ShellConfig.BASE_URL + "/")
+            .header("X-CSRF-Token", csrf)
+            .header("Accept", "application/json")
+            .post(json.toRequestBody(jsonType))
+            .build()
+        return execute(request)
+    }
+
+    fun csrfToken(): String? {
+        val result = get("/api/auth/csrf")
+        if (!result.ok) return null
+        return runCatching { JSONObject(result.body).optString("csrf") }.getOrNull()?.takeIf { it.isNotBlank() }
+    }
+
+    fun replay(store: LocalStore, queueFile: File): Boolean {
+        val job = runCatching { JSONObject(queueFile.readText(Charsets.UTF_8)) }.getOrNull() ?: return false
+        val method = job.optString("method").uppercase()
+        val httpPath = job.optString("path")
+        val localPath = job.optString("localPath")
+        if (method !in setOf("PUT", "POST", "PATCH", "DELETE", "GET")) return false
+        if (!httpPath.startsWith("/") || httpPath.startsWith("//") || httpPath.contains("://")) return false
+        val bytes = store.readBytes(localPath) ?: return false
+        val csrf = if (method == "GET") null else csrfToken()
+        if (csrf.isNullOrBlank() && method != "GET") return false
+        val builder = Request.Builder()
+            .url(url(httpPath))
+            .header("Origin", ShellConfig.BASE_URL)
+            .header("Referer", ShellConfig.BASE_URL + "/")
+            .header("Accept", "application/json")
+        if (!csrf.isNullOrBlank()) builder.header("X-CSRF-Token", csrf)
+        val kind = job.optString("kind")
+        val type = if (kind == "doc") jsonType else bytesType
+        val request = when (method) {
+            "GET" -> builder.get().build()
+            "DELETE" -> builder.delete().build()
+            "PUT" -> builder.put(bytes.toRequestBody(type)).build()
+            "PATCH" -> builder.patch(bytes.toRequestBody(type)).build()
+            else -> builder.post(bytes.toRequestBody(type)).build()
+        }
+        return execute(request).ok
+    }
+
+    private fun getCall(path: String): HttpResult {
+        val request = Request.Builder()
+            .url(url(path))
+            .header("Accept", "application/json")
+            .header("Origin", ShellConfig.BASE_URL)
+            .get()
+            .build()
+        return execute(request)
+    }
+
+    private fun execute(request: Request): HttpResult {
+        return try {
+            client.newCall(request).execute().use { response -> resultOf(response) }
+        } catch (_: Exception) {
+            HttpResult(0, "")
+        }
+    }
+
+    private fun resultOf(response: Response): HttpResult {
+        val body = response.body?.string().orEmpty()
+        return HttpResult(response.code, body)
+    }
+
+    private fun url(pathAndQuery: String): HttpUrl {
+        val raw = pathAndQuery.trim()
+        if (!raw.startsWith("/") || raw.startsWith("//") || raw.contains("://")) {
+            throw IllegalArgumentException("ruta")
+        }
+        return (ShellConfig.BASE_URL.trimEnd('/') + raw).toHttpUrl()
+    }
+}
+
+data class HttpResult(val code: Int, val body: String) {
+    val ok: Boolean get() = code in 200..299
+}
+
+class UploadQueue(private val store: LocalStore, private val api: ShellApi) {
+    fun run(): QueueReport {
+        if (!api.healthOk()) return QueueReport(online = false, sent = 0, failed = 0, pending = store.queueFiles().size)
+        var sent = 0
+        var failed = 0
+        for (file in store.queueFiles()) {
+            val ok = runCatching { api.replay(store, file) }.getOrDefault(false)
+            if (ok) {
+                if (file.delete()) sent += 1 else failed += 1
+            } else {
+                failed += 1
+            }
+        }
+        return QueueReport(online = true, sent = sent, failed = failed, pending = failed)
+    }
+}
+
+data class QueueReport(val online: Boolean, val sent: Int, val failed: Int, val pending: Int)

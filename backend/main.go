@@ -174,6 +174,9 @@ func main() {
 	mux.HandleFunc("POST /api/eoschool/arithpack/days", app.postArithpackDayHandler)
 	mux.HandleFunc("GET /api/eoschool/arithpack/backup", app.getArithpackBackupHandler)
 	mux.HandleFunc("GET /api/eoschool/arithpack/days/{day}/photos/{name}", app.getArithpackPhotoHandler)
+	mux.HandleFunc("GET /api/android/shell", app.getAndroidShellHandler)
+	mux.HandleFunc("GET /api/android/ui", app.getAndroidUIHandler)
+	mux.HandleFunc("PUT /api/android/ui", app.putAndroidUIHandler)
 
 	addr := "127.0.0.1:" + port
 	ln, err := net.Listen("tcp", addr)

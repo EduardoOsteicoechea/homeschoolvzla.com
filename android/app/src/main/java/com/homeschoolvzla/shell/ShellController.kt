@@ -1,0 +1,228 @@
+package com.homeschoolvzla.shell
+
+import android.content.Context
+import org.json.JSONObject
+import java.io.File
+
+class ShellController(
+    private val store: LocalStore,
+    private val api: ShellApi,
+    private val sheets: SheetStore,
+    private val queue: UploadQueue,
+) {
+    fun readPack(): PackView {
+        val text = store.readText("ui/pack.json") ?: return PackView(null, missing = true)
+        return try {
+            PackView(UiPack.parse(text).root, missing = false)
+        } catch (_: PackParseException) {
+            PackView(null, missing = true)
+        }
+    }
+
+    fun login(email: String, password: String): LoginResult {
+        if (email.isBlank() || password.isEmpty()) return LoginResult.Fail(Copy.LOGIN_BLANK)
+        val token = api.csrfToken() ?: return LoginResult.Fail(Copy.LOGIN_FAIL)
+        val body = JSONObject().put("email", email.trim()).put("password", password).toString()
+        val posted = api.postJson("/api/auth/login", body, token)
+        if (!posted.ok) return LoginResult.Fail(Copy.LOGIN_FAIL)
+        val role = runCatching { JSONObject(posted.body).optString("role") }.getOrDefault("")
+        if (role != "admin") return LoginResult.NotAdmin
+        if (!api.healthOk()) return LoginResult.Admin(partial = false, offline = true)
+        val pull = pullCopies()
+        return LoginResult.Admin(partial = pull.partial, offline = false)
+    }
+
+    fun restoreSession(): LoginResult? {
+        if (!api.healthOk()) return null
+        val me = api.get("/api/auth/me")
+        if (!me.ok) return null
+        val role = runCatching { JSONObject(me.body).optString("role") }.getOrDefault("")
+        if (role != "admin") return LoginResult.NotAdmin
+        val pull = pullCopies()
+        return LoginResult.Admin(partial = pull.partial, offline = false)
+    }
+
+    fun refreshPack(): PackRefresh {
+        val current = readPack()
+        if (!api.healthOk()) {
+            return PackRefresh(current.root, current.missing, Copy.PACK_KEPT)
+        }
+        val response = api.get("/api/android/ui")
+        if (!response.ok) {
+            val notice = if (current.missing) Copy.NO_PACK else Copy.PACK_FAIL
+            return PackRefresh(current.root, current.missing, notice)
+        }
+        return try {
+            val envelope = JSONObject(response.body)
+            val remoteVersion = UiPack.versionOf(envelope)
+            val document = envelope.getJSONObject("document")
+            val docVersion = UiPack.versionOf(document)
+            val comparable = remoteVersion.ifBlank { docVersion }
+            val savedVersion = store.readText("ui/pack.json")?.let { UiPack.savedVersion(it) }
+            val normalized = JSONObject()
+                .put("version", comparable)
+                .put("root", document.getJSONObject("root"))
+            val parsed = try {
+                UiPack.parse(normalized.toString())
+            } catch (_: PackParseException) {
+                val notice = if (current.missing) Copy.NO_PACK else Copy.PACK_INVALID
+                return PackRefresh(current.root, current.missing, notice)
+            }
+            val same = comparable.isNotBlank() && savedVersion == comparable && current.root != null
+            if (same) return PackRefresh(current.root, missing = false, Copy.PACK_SAME)
+            store.importText("ui/pack.json", normalized.toString())
+            PackRefresh(parsed.root, missing = false, Copy.PACK_UPDATED)
+        } catch (_: Exception) {
+            val notice = if (current.missing) Copy.NO_PACK else Copy.PACK_FAIL
+            PackRefresh(current.root, current.missing, notice)
+        }
+    }
+
+    fun guardar(fields: Map<String, String>): String {
+        return try {
+            val obj = JSONObject()
+            for ((key, value) in fields) {
+                if (key.isNotBlank()) obj.put(key, value)
+            }
+            store.writeDoc("form", "values", obj.toString())
+            Copy.SAVED
+        } catch (_: Exception) {
+            Copy.SAVE_FAIL
+        }
+    }
+
+    fun abrir(student: String?, day: String?, section: String?): HojaResult {
+        if (student.isNullOrBlank() || day.isNullOrBlank() || section.isNullOrBlank()) {
+            return HojaResult.noop()
+        }
+        return try {
+            if (!api.healthOk()) return localHoja(student, day, section, Copy.SHEET_LOCAL, Copy.SHEET_MISSING)
+            val response = api.getQuery(
+                "/api/eoschool/curriculum/homework",
+                mapOf("studentKey" to student, "planDay" to day, "section" to section),
+            )
+            if (!response.ok) return localHoja(student, day, section, Copy.SHEET_LOCAL, Copy.SHEET_FAIL)
+            val written = sheets.importHomework(student, day, section, response.body)
+            val files = written.ifEmpty { sheets.localBackgrounds(student, day, section) }
+            HojaResult(
+                backgrounds = files,
+                notice = Copy.SHEET_SAVED,
+                pdfReady = sheets.pageFile(student, day, section).isFile,
+                student = student,
+                day = day,
+                section = section,
+            )
+        } catch (_: Exception) {
+            HojaResult(emptyList(), Copy.SHEET_FAIL, pdfReady = false, student = student, day = day, section = section)
+        }
+    }
+
+    fun openPdf(context: Context, student: String, day: String, section: String): PdfOpen {
+        return sheets.openPdf(context, student, day, section)
+    }
+
+    fun encolar(): String {
+        val report = queue.run()
+        if (!report.online) return Copy.QUEUE_OFFLINE
+        if (report.sent == 0 && report.failed == 0) return Copy.QUEUE_EMPTY
+        if (report.failed > 0) return Copy.QUEUE_LEFT
+        return Copy.QUEUE_DONE
+    }
+
+    fun saveImage(id: String, bytes: ByteArray) {
+        sheets.saveImage(id, bytes)
+    }
+
+    private fun pullCopies(): Pull {
+        var partial = false
+        val me = api.get("/api/auth/me")
+        if (!me.ok || !saveUser(me.body)) partial = true
+        val students = api.get("/api/eoschool/curriculum/students")
+        val keys = if (students.ok) {
+            store.importText("docs/students/list.json", students.body)
+            studentKeys(students.body)
+        } else {
+            partial = true
+            emptyList()
+        }
+        val tutors = api.get("/api/eoschool/curriculum/tutors")
+        if (tutors.ok) {
+            store.importText("docs/eoschool_curriculum_tutor_assignments/list.json", tutors.body)
+        } else {
+            partial = true
+        }
+        for (key in keys) {
+            val safe = runCatching { LocalStore.safeSegment(key) }.getOrNull()
+            if (safe == null) {
+                partial = true
+                continue
+            }
+            val progress = api.getQuery(
+                "/api/eoschool/curriculum/progress",
+                mapOf("studentKey" to key),
+            )
+            if (!progress.ok) {
+                partial = true
+                continue
+            }
+            store.importText("docs/eoschool_curriculum_progress/$safe.json", progress.body)
+        }
+        return Pull(partial)
+    }
+
+    private fun saveUser(raw: String): Boolean {
+        val obj = runCatching { JSONObject(raw) }.getOrNull() ?: return false
+        val id = obj.optString("id").ifBlank { obj.optString("email") }
+        val safe = runCatching { LocalStore.safeSegment(id) }.getOrNull() ?: return false
+        store.importText("docs/users/$safe.json", raw)
+        return true
+    }
+
+    private fun studentKeys(raw: String): List<String> {
+        val obj = runCatching { JSONObject(raw) }.getOrNull() ?: return emptyList()
+        val array = obj.optJSONArray("students") ?: return emptyList()
+        val keys = mutableListOf<String>()
+        for (index in 0 until array.length()) {
+            val row = array.optJSONObject(index) ?: continue
+            val key = row.optString("studentKey")
+            if (key.isNotBlank()) keys.add(key)
+        }
+        return keys
+    }
+
+    private fun localHoja(student: String, day: String, section: String, whenFound: String, whenMissing: String): HojaResult {
+        val files = runCatching { sheets.localBackgrounds(student, day, section) }.getOrDefault(emptyList())
+        val pdf = runCatching { sheets.pageFile(student, day, section).isFile }.getOrDefault(false)
+        return if (files.isEmpty() && !pdf) {
+            HojaResult(emptyList(), whenMissing, pdfReady = false, student = student, day = day, section = section)
+        } else {
+            HojaResult(files, whenFound, pdfReady = pdf, student = student, day = day, section = section)
+        }
+    }
+
+}
+
+data class PackView(val root: UiNode?, val missing: Boolean)
+
+data class PackRefresh(val root: UiNode?, val missing: Boolean, val notice: String)
+
+sealed interface LoginResult {
+    data class Fail(val notice: String) : LoginResult
+    data object NotAdmin : LoginResult
+    data class Admin(val partial: Boolean, val offline: Boolean) : LoginResult
+}
+
+data class Pull(val partial: Boolean)
+
+data class HojaResult(
+    val backgrounds: List<File>,
+    val notice: String?,
+    val pdfReady: Boolean,
+    val student: String?,
+    val day: String?,
+    val section: String?,
+) {
+    companion object {
+        fun noop() = HojaResult(emptyList(), null, pdfReady = false, student = null, day = null, section = null)
+    }
+}

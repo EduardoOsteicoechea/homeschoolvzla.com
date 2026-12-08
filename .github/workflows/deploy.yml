@@ -6,6 +6,7 @@ on:
     paths:
       - "frontend/**"
       - "backend/**"
+      - "android/**"
       - ".github/workflows/**"
   workflow_dispatch:
 
@@ -30,15 +31,18 @@ jobs:
           set -euo pipefail
           frontend=false
           backend=false
+          android=false
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             frontend=true
             backend=true
+            android=true
           else
             BEFORE="${{ github.event.before }}"
             AFTER="${{ github.sha }}"
             if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
               frontend=true
               backend=true
+              android=true
             else
               CHANGED="$(git diff --name-only "$BEFORE" "$AFTER" || true)"
               while IFS= read -r f; do
@@ -46,15 +50,17 @@ jobs:
                 case "$f" in
                   frontend/*) frontend=true ;;
                   backend/*) backend=true ;;
+                  android/*) android=true ;;
                 esac
               done <<< "$CHANGED"
             fi
           fi
           echo "frontend=$frontend" >> "$GITHUB_OUTPUT"
           echo "backend=$backend" >> "$GITHUB_OUTPUT"
+          echo "android=$android" >> "$GITHUB_OUTPUT"
 
       - name: Configure SSH
-        if: steps.resolve.outputs.frontend == 'true' || steps.resolve.outputs.backend == 'true'
+        if: steps.resolve.outputs.frontend == 'true' || steps.resolve.outputs.backend == 'true' || steps.resolve.outputs.android == 'true'
         env:
           VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
           VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
@@ -131,6 +137,85 @@ jobs:
             -o ControlMaster=auto -o ControlPath="$SSH_CONTROL_PATH")
           RELEASE="/opt/apps/${APP}/releases/${GITHUB_SHA}"
           "${SSH[@]}" "${VPS_USER}@${VPS_HOST}" "mkdir -p '${RELEASE}' && cat > '${RELEASE}/api' && chmod +x '${RELEASE}/api' && ln -sfn '${RELEASE}' '/opt/apps/${APP}/current.tmp' && mv -Tf '/opt/apps/${APP}/current.tmp' '/opt/apps/${APP}/current' && sudo systemctl restart '${SERVICE}' && curl --fail --silent --retry 30 --retry-delay 2 --retry-connrefused http://127.0.0.1:${API_PORT}/health" < backend/api
+
+      - name: Decode Android signing
+        id: android-sign
+        if: steps.resolve.outputs.android == 'true'
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "${ANDROID_KEYSTORE_BASE64}" ] || [ -z "${ANDROID_KEYSTORE_PASSWORD}" ] || [ -z "${ANDROID_KEY_ALIAS}" ] || [ -z "${ANDROID_KEY_PASSWORD}" ]; then
+            echo "sign=false" >> "$GITHUB_OUTPUT"
+            echo "Android signing secrets are empty; skipping the shell build."
+            exit 0
+          fi
+          python3 - <<'PY'
+          import base64
+          import os
+          from pathlib import Path
+          raw = "".join(os.environ["ANDROID_KEYSTORE_BASE64"].split())
+          data = base64.b64decode(raw)
+          path = Path(os.environ["RUNNER_TEMP"]) / "homeschool-release.keystore"
+          path.write_bytes(data)
+          path.chmod(0o600)
+          with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as out:
+              out.write(f"sign=true\nstore_file={path}\n")
+          PY
+
+      - name: Setup Java
+        if: steps.resolve.outputs.android == 'true' && steps.android-sign.outputs.sign == 'true'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Gradle
+        if: steps.resolve.outputs.android == 'true' && steps.android-sign.outputs.sign == 'true'
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Assemble Android release
+        if: steps.resolve.outputs.android == 'true' && steps.android-sign.outputs.sign == 'true'
+        working-directory: android
+        env:
+          ORG_GRADLE_PROJECT_HOMESCHOOL_STORE_FILE: ${{ steps.android-sign.outputs.store_file }}
+          ORG_GRADLE_PROJECT_HOMESCHOOL_STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ORG_GRADLE_PROJECT_HOMESCHOOL_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ORG_GRADLE_PROJECT_HOMESCHOOL_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          chmod +x ./gradlew
+          ./gradlew assembleRelease --no-daemon
+
+      - name: Upload Android shell
+        if: steps.resolve.outputs.android == 'true' && steps.android-sign.outputs.sign == 'true'
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+        run: |
+          set -euo pipefail
+          if [ -f android/app/build/outputs/apk/release/app-release.apk ]; then
+            apk="android/app/build/outputs/apk/release/app-release.apk"
+          else
+            apk="$(find android -type f -path '*/outputs/apk/release/*.apk' ! -name '*unsigned*' -print -quit)"
+          fi
+          if [ -z "$apk" ]; then
+            echo "Release APK was not produced." >&2
+            exit 1
+          fi
+          SSH=(ssh -i "$SSH_KEY_PATH" -p "$VPS_PORT"
+            -o IdentitiesOnly=yes -o BatchMode=yes -o PreferredAuthentications=publickey
+            -o UserKnownHostsFile="$SSH_KNOWN_HOSTS_PATH" -o StrictHostKeyChecking=yes
+            -o ControlMaster=auto -o ControlPath="$SSH_CONTROL_PATH")
+          SCP=(scp -i "$SSH_KEY_PATH" -P "$VPS_PORT"
+            -o IdentitiesOnly=yes -o BatchMode=yes -o PreferredAuthentications=publickey
+            -o UserKnownHostsFile="$SSH_KNOWN_HOSTS_PATH" -o StrictHostKeyChecking=yes
+            -o ControlMaster=auto -o ControlPath="$SSH_CONTROL_PATH")
+          "${SSH[@]}" "${VPS_USER}@${VPS_HOST}" "mkdir -p '/opt/apps/${APP}/android'"
+          "${SCP[@]}" "$apk" "${VPS_USER}@${VPS_HOST}:/opt/apps/${APP}/android/shell.apk"
 
       - name: Wait for frontend upload
         if: steps.resolve.outputs.frontend == 'true'
