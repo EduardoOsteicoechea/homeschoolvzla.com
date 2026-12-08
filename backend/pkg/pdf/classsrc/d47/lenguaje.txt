@@ -1,55 +1,29 @@
 @@TITULO Lenguaje — El nombre de la letra y su sonido
 @@SUB Día 47 · 8 de diciembre de 2026
 
-Lo que aprendes hoy: dices el nombre de cada letra y la usas por su sonido al escribir. El nombre es cómo se llama. El sonido es lo que se oye dentro de la palabra.
+Lo que aprendes hoy: dices el nombre de la letra y escribes con su sonido.
+Te importa porque si escribes el nombre, barco sale bearco y no se lee.
 
-## Para qué sirve
-Si solo cantas el abecedario, todavía no escribes. La letra tiene que entrar en una palabra y sonar donde le toca.
+## El caso de barco
+Oyes b al inicio de barco. La letra se llama be. Si escribes bearco, pusiste el nombre donde iba el sonido.
 
-Hoy no inventas otro abecedario. Usas el que ya tiene veintiocho letras en español, con la ñ incluida.
+Nombre es cómo se llama la letra. Sonido es lo que se oye dentro de la palabra. El abecedario en español tiene veintiocho letras, y la ñ es una de ellas.
 
-## Nombre y sonido
-La a se llama a y suena a, como en ala. La be se llama be y suena b, como al inicio de barco.
+## Ala, niño y hola
+En ala la letra se llama a y suena a. En niño la letra se llama eñe y suena ñ. No es una ene con un adorno.
 
-Barco empieza por b, no por el nombre be entero. Si escribes bearco, metiste el nombre donde iba el sonido.
+En hola escribes hache y no la oyes. Hache es el nombre de esa letra. La palabra la lleva, aunque no suene.
 
-La eñe se llama eñe y suena ñ, como en niño. No es una ene con un adorno. Es otra letra.
-
-## Una palabra
-Eliges una palabra corta y señalas cada letra. Dices el nombre y luego el sonido.
-
-En mesa: eme suena m, e suena e, ese suena s, a suena a. Junta los sonidos y oyes mesa, no los nombres seguidos.
-
-Si el sonido no arma la palabra, volviste a decir el nombre. Paras y suenas otra vez.
+@@COL
+## Mesa, sin cantar
+En mesa: eme suena m, e suena e, ese suena s, a suena a. Juntas los sonidos y oyes mesa, no los nombres en fila.
 
 El canto del abecedario dice nombres. La escritura usa sonidos. Si cantas be y escribes be al inicio de barco, oyes el nombre y no la palabra.
 
-Suena b, luego a, luego r. Eso es barco. El nombre be se queda para cuando te preguntan cómo se llama la letra.
-@@COL
-## Al escribir
-Escribes la palabra oyendo el sonido, no copiando el canto. Sol empieza por ese, que suena s.
+## Tres primeras letras
+Barco: la primera se llama be y suena b. Sol: la primera se llama ese y suena s. No escribas eseol.
 
-No escribas el nombre de la letra en medio de la palabra. La ce de casa suena, no se escribe ceasa.
-
-La hache se llama hache y en hola no suena. La escribes porque la palabra la lleva, y lo dices: aquí va la hache, aunque no se oiga.
-
-## El orden
-Recitas los nombres en orden una vez: a, be, ce, hasta la zeta. Luego paras y tomas tres palabras.
-
-De cada una dices la primera letra por su nombre y por su sonido. Barco, be, suena b. Sol, ese, suena s. Niño, eñe, suena ñ.
-
-Si mezclas el nombre con el sonido en la misma sílaba, la palabra no se lee. Vuelves a separar: primero cómo se llama, después cómo suena.
-
-## Tres palabras más
-En sol oyes s al inicio. La letra se llama ese. No escribas eseol. En mesa oyes m. La letra se llama eme. No escribas emeesa.
-
-En niño oyes ñ. La letra se llama eñe. Niño no empieza por ene. Si escribes nino, falta el sonido de la eñe.
-
-Dices el nombre, suenas, y recién entonces escribes la palabra. Ese orden no se invierte.
-
-Hola lleva hache y la hache no se oye. La escribes igual, y lo dices: esta letra está y no suena.
-
-Niño lleva eñe y la eñe sí suena. Si la cambias por ene, la palabra ya es otra. El oído te avisa.
+Niño: la primera se llama eñe y suena ñ. Si escribes nino, falta ese sonido. Dices el nombre, suenas, y recién entonces escribes.
 @@HOJA
 @@TITULO Actividades
 @@SUB Día 47 · 8 de diciembre de 2026 · La respuesta está en la clase.

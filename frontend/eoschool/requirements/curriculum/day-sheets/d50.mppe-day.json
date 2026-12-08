@@ -15,6 +15,7 @@
     "len",
     "mat",
     "cie",
+    "eng",
     "ia"
   ],
   "sections": [
@@ -91,6 +92,20 @@
       "activities": [
         "Prepara una exposición sobre observa, describe, identifica y clasifica mezclas homogéneas y heterogéneas, a…:…",
         "Explica en voz alta tu conclusión y por qué crees que es así; dibuja un esquema de apoyo."
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "Arreglar el párrafo",
+      "learning": "Arreglas un párrafo roto: mayúscula, puntos, y un solo animal.",
+      "canDo": "Al terminar puedes entregar el párrafo del gato ya reparado.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 15,
+      "topicShort": "arreglar el párrafo",
+      "activities": [
+        "Repara el párrafo del gato. Dos oraciones. Sin el perro."
       ]
     },
     {

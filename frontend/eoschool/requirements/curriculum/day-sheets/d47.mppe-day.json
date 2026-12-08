@@ -14,6 +14,7 @@
     "len",
     "ide",
     "mat",
+    "eng",
     "ia"
   ],
   "sections": [
@@ -75,6 +76,20 @@
       "activities": [
         "Recorta o dibuja 6 figuras; ordena en tabla: nombre, número de lados, número de vértices.",
         "Elige 2 figuras y explica en una oración qué las hace diferentes."
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "So",
+      "learning": "Unes dos hechos con so, y lo que va después dice lo que pasa por eso.",
+      "canDo": "Al terminar puedes escribir dos oraciones con so sobre un perro y la lluvia.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 15,
+      "topicShort": "so",
+      "activities": [
+        "Escribe dos oraciones con so. Un perro y la lluvia. Nada de because."
       ]
     },
     {

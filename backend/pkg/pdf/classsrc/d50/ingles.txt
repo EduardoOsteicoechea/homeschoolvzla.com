@@ -1,0 +1,71 @@
+@@TITULO Inglés — Arreglar el párrafo roto
+@@SUB Día 50 · 11 de diciembre de 2026
+
+Lo que aprendes hoy: arreglas un párrafo que llegó roto, sin escribir otro desde cero.
+Te importa porque un texto sin mayúscula, sin punto y con otro animal deja de ser un párrafo, y hoy lo reparas sin inventar otra historia.
+
+## Lo que llegó
+the cat sits under the table it is quiet the dog runs
+
+Cat es gato. Sits es se sienta. Under the table es bajo la mesa.
+
+Quiet es callado. Dog es perro. Runs es corre.
+
+Eso no es un párrafo. Empieza en minúscula. No hay puntos.
+
+En el medio cambia de animal. Un párrafo se queda en un solo ser.
+
+## Qué se rompió
+Falta la mayúscula de the. Falta el punto entre la mesa y it. Falta el punto entre quiet y the dog.
+
+It es ello, el gato, y todavía habla del cat. The dog runs se va a otro animal. Esa oración se sale.
+
+@@COL
+## Cómo queda
+The cat sits under the table. It is quiet.
+
+Mayúscula, punto, y it sigue siendo el gato. The dog runs no se pega con and. And quiere decir y, y aquí no salva al perro.
+
+Si agregas una tercera oración, sigue con the cat o con it. No con el perro. Dos oraciones bastan.
+
+## La entrega
+Entregas el párrafo reparado, no una historia nueva. Si escribes sobre el perro, cambiaste de texto.
+
+Lees en voz alta. Oyes dos puntos. Oyes cat.
+
+No oyes dog. La minúscula del inicio ya no está.
+@@HOJA
+@@TITULO Actividades
+@@SUB Día 50 · 11 de diciembre de 2026 · La respuesta está en la clase.
+
+## Actividades
+1. ¿Qué llegó roto?
+____________________________________
+
+2. ¿Qué le falta al inicio de the?
+____________________________________
+
+3. ¿Qué significa quiet?
+____________________________________
+
+4. ¿It habla del gato o del perro?
+____________________________________
+
+5. ¿Por qué the dog runs se sale?
+____________________________________
+
+6. Escribe la primera oración ya reparada.
+____________________________________
+
+7. Escribe la segunda, la del gato callado.
+____________________________________
+
+8. ¿Puedes entregar una historia del perro?
+____________________________________
+
+## Escribe
+El párrafo reparado. Dos oraciones. El gato. Sin el perro.
+____________________________________
+____________________________________
+____________________________________
+____________________________________

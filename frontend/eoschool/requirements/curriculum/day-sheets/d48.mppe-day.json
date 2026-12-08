@@ -14,6 +14,7 @@
     "len",
     "cie",
     "mat",
+    "eng",
     "ia"
   ],
   "sections": [
@@ -75,6 +76,20 @@
       "activities": [
         "Recorta o dibuja 6 figuras; ordena en tabla: nombre, número de lados, número de vértices.",
         "Elige 2 figuras y explica en una oración qué las hace diferentes."
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "Pregunta y respuesta",
+      "learning": "Escribes una pregunta completa y una respuesta completa sobre el mismo perro.",
+      "canDo": "Al terminar puedes escribir dos preguntas y dos respuestas sobre un perro.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 15,
+      "topicShort": "pregunta y respuesta",
+      "activities": [
+        "Escribe dos preguntas y dos respuestas. Un solo perro."
       ]
     },
     {

@@ -134,6 +134,9 @@ var homeworkD46Ciencias string
 //go:embed classsrc/d46/matematica.txt
 var homeworkD46Matematica string
 
+//go:embed classsrc/d46/ingles.txt
+var homeworkD46Ingles string
+
 //go:embed classsrc/d46/ia.txt
 var homeworkD46IA string
 
@@ -149,8 +152,20 @@ var homeworkD47Identidad string
 //go:embed classsrc/d47/matematica.txt
 var homeworkD47Matematica string
 
+//go:embed classsrc/d47/ingles.txt
+var homeworkD47Ingles string
+
 //go:embed classsrc/d47/ia.txt
 var homeworkD47IA string
+
+//go:embed classsrc/d48/ingles.txt
+var homeworkD48Ingles string
+
+//go:embed classsrc/d49/ingles.txt
+var homeworkD49Ingles string
+
+//go:embed classsrc/d50/ingles.txt
+var homeworkD50Ingles string
 
 // HomeworkColumn is one writable half of the landscape sheet, in mm from the top-left.
 type HomeworkColumn struct {
@@ -268,6 +283,7 @@ func homeworkSources(planDay int) map[string]string {
 			"len": homeworkD46Lenguaje,
 			"cie": homeworkD46Ciencias,
 			"mat": homeworkD46Matematica,
+			"eng": homeworkD46Ingles,
 			"ia":  homeworkD46IA,
 		}
 	case 47:
@@ -276,7 +292,20 @@ func homeworkSources(planDay int) map[string]string {
 			"len": homeworkD47Lenguaje,
 			"ide": homeworkD47Identidad,
 			"mat": homeworkD47Matematica,
+			"eng": homeworkD47Ingles,
 			"ia":  homeworkD47IA,
+		}
+	case 48:
+		return map[string]string{
+			"eng": homeworkD48Ingles,
+		}
+	case 49:
+		return map[string]string{
+			"eng": homeworkD49Ingles,
+		}
+	case 50:
+		return map[string]string{
+			"eng": homeworkD50Ingles,
 		}
 	default:
 		return nil
