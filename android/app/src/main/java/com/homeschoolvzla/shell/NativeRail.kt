@@ -1,0 +1,70 @@
+package com.homeschoolvzla.shell
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.dp
+
+@Composable
+fun RailButton(
+    image: ImageVector,
+    label: String,
+    pressed: Boolean = false,
+    enabled: Boolean = true,
+    onClick: () -> Unit,
+) {
+    val mark: @Composable () -> Unit = {
+        Icon(image, contentDescription = label, modifier = Modifier.size(Dimens.icon))
+    }
+    if (pressed) {
+        FilledIconButton(onClick = onClick, enabled = enabled, modifier = Modifier.size(Dimens.button), content = mark)
+    } else {
+        IconButton(onClick = onClick, enabled = enabled, modifier = Modifier.size(Dimens.button), content = mark)
+    }
+}
+
+@Composable
+fun RailMark(
+    label: String,
+    pressed: Boolean,
+    enabled: Boolean = true,
+    onClick: () -> Unit,
+) {
+    val mark: @Composable () -> Unit = {
+        Text(text = label, fontSize = Dimens.textSm)
+    }
+    if (pressed) {
+        FilledIconButton(onClick = onClick, enabled = enabled, modifier = Modifier.size(Dimens.button), content = mark)
+    } else {
+        IconButton(onClick = onClick, enabled = enabled, modifier = Modifier.size(Dimens.button), content = mark)
+    }
+}
+
+@Composable
+fun IconRail(
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(
+        modifier = modifier
+            .width(Dimens.button)
+            .fillMaxHeight()
+            .verticalScroll(rememberScrollState()),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+        content = content,
+    )
+}

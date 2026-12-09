@@ -72,6 +72,8 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
     var areaId by mutableStateOf("len")
     var comparison by mutableStateOf<ComparisonArea?>(null)
     var comparisonNotice by mutableStateOf("")
+    var sheetViewer by mutableStateOf<SheetViewer?>(null)
+    var classCompare by mutableStateOf<ClassCompare?>(null)
     val fields = mutableStateMapOf<String, String>()
 
     init {
@@ -149,6 +151,58 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
         val body = withContext(Dispatchers.IO) { controller.fetch(path, query, local) }
         lists += 1
         notice = if (body.isBlank()) "Sin copia en el teléfono." else "Copia guardada."
+    }
+
+    fun openComparisonSheet(day: Int, section: String, title: String) = action {
+        val local = runCatching { store.docPath("compare_sheet", "${day}_$section") }.getOrDefault("")
+        if (local.isBlank()) return@action
+        val body = withContext(Dispatchers.IO) {
+            controller.fetch(
+                "/api/eoschool/curriculum/comparison/sheet",
+                mapOf("planDay" to day.toString(), "section" to section),
+                local,
+            )
+        }
+        val root = runCatching { org.json.JSONObject(body) }.getOrNull()
+        val pagesJson = root?.optJSONArray("pages")
+        val pages = buildList {
+            if (pagesJson == null) return@buildList
+            for (i in 0 until pagesJson.length()) {
+                val page = pagesJson.optString(i)
+                if (page.isNotBlank()) add(page)
+            }
+        }
+        if (pages.isEmpty()) {
+            sheetViewer = null
+            notice = "No se pudo abrir la hoja."
+        } else {
+            sheetViewer = SheetViewer(title, pages)
+        }
+    }
+
+    fun closeComparisonSheet() {
+        sheetViewer = null
+    }
+
+    fun openClassCompare(day: String, section: String) = action {
+        val title = "Día $day · ${sectionLabel(section)}"
+        val local = runCatching { store.docPath("compare_class", "${day}_$section") }.getOrDefault("")
+        if (local.isBlank()) {
+            classCompare = ClassCompare(title, "Abre una clase primero.")
+            return@action
+        }
+        val body = withContext(Dispatchers.IO) {
+            controller.fetch(
+                "/api/eoschool/curriculum/comparison",
+                mapOf("planDay" to day, "section" to section),
+                local,
+            )
+        }
+        classCompare = ClassCompare(title, compareClassText(body))
+    }
+
+    fun closeClassCompare() {
+        classCompare = null
     }
 
     fun pullSheet(student: String, day: String, section: String) = action {

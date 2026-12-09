@@ -1,120 +1,434 @@
 package com.homeschoolvzla.shell.screens
 
+import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.FilterChip
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.BlurOn
+import androidx.compose.material.icons.filled.Brush
+import androidx.compose.material.icons.filled.CleaningServices
+import androidx.compose.material.icons.filled.Cloud
+import androidx.compose.material.icons.filled.Compare
+import androidx.compose.material.icons.filled.CropFree
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.FactCheck
+import androidx.compose.material.icons.filled.Fullscreen
+import androidx.compose.material.icons.filled.Gesture
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.PanTool
+import androidx.compose.material.icons.filled.Print
+import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material.icons.filled.Save
+import androidx.compose.material.icons.filled.Undo
+import androidx.compose.material.icons.filled.ZoomIn
+import androidx.compose.material.icons.filled.ZoomOut
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.homeschoolvzla.shell.ClassTarget
 import com.homeschoolvzla.shell.Dimens
+import com.homeschoolvzla.shell.RailButton
+import com.homeschoolvzla.shell.RailMark
 import com.homeschoolvzla.shell.ShellViewModel
 import com.homeschoolvzla.shell.sectionLabel
 
+private enum class InkTool { Pan, Draw, Erase }
+
+private enum class InkBrush(val label: String) { Grafito("Grafito"), Aspersor("Aspersor"), Pincel("Pincel"), Pluma("Pluma") }
+
+private data class InkStroke(
+    val points: List<Offset>,
+    val color: Color,
+    val widthMm: Float,
+    val brush: InkBrush,
+)
+
+private val strokeMm = listOf(0.1125f, 0.225f, 0.45f, 0.7f, 1.1f)
+
+private val inkColors = listOf(
+    "#ffffff", "#e8e8e8", "#d1d1d1", "#b9b9b9", "#a2a2a2", "#8b8b8b",
+    "#747474", "#5d5d5d", "#464646", "#2e2e2e", "#171717", "#000000",
+    "#ff0000", "#ff8000", "#ffff00", "#80ff00", "#00ff00", "#00ff80",
+    "#00ffff", "#0080ff", "#0000ff", "#8000ff", "#ff00ff", "#ff0080",
+    "#d10000", "#d16900", "#d1d100", "#69d100", "#00d100", "#00d169",
+    "#00d1d1", "#0069d1", "#0000d1", "#6900d1", "#d100d1", "#d10069",
+    "#a30000", "#a35200", "#a3a300", "#52a300", "#00a300", "#00a352",
+    "#00a3a3", "#0052a3", "#0000a3", "#5200a3", "#a300a3", "#a30052",
+    "#750000", "#753b00", "#757500", "#3b7500", "#007500", "#00753b",
+    "#007575", "#003b75", "#000075", "#3b0075", "#750075", "#75003b",
+    "#470000", "#472400", "#474700", "#244700", "#004700", "#004724",
+    "#004747", "#002447", "#000047", "#240047", "#470047", "#470024",
+)
+
 @Composable
 fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget) {
-    val count = model.sheetCount(target.student, target.day, target.section)
-    var sheet by remember(target) { mutableStateOf(target.sheet.coerceIn(1, count)) }
-    val ink = remember(target, sheet) { mutableStateOf(listOf<List<Offset>>()) }
+    val context = LocalContext.current
+    val count = model.sheetCount(target.student, target.day, target.section).coerceAtLeast(1)
+    var sheet by remember(target) { mutableIntStateOf(target.sheet.coerceIn(1, count)) }
+    val strokes = remember(target, sheet) { mutableStateOf(listOf<InkStroke>()) }
     var canvas by remember(target, sheet) { mutableStateOf(IntSize.Zero) }
+    var tool by remember(target, sheet) { mutableStateOf(if (sheet == 1) InkTool.Pan else InkTool.Draw) }
+    var widthIndex by remember { mutableIntStateOf(1) }
+    var color by remember { mutableStateOf(Color(0xFF444444)) }
+    var brush by remember { mutableStateOf(InkBrush.Grafito) }
+    var scale by remember(target, sheet) { mutableFloatStateOf(1f) }
+    val pan = remember(target, sheet) { mutableStateOf(Offset.Zero) }
+    var dirty by remember(target, sheet) { mutableStateOf(false) }
+    var expanded by remember { mutableStateOf(false) }
+    var activityZoom by remember(target, sheet) { mutableStateOf(false) }
+    var showColor by remember { mutableStateOf(false) }
+    var showBrush by remember { mutableStateOf(false) }
+    var showHistory by remember { mutableStateOf(false) }
+    var showCloud by remember { mutableStateOf(false) }
+    var showGrade by remember { mutableStateOf(false) }
     val background = model.sheetText(target.student, target.day, target.section, sheet, ink = false)
     val words = remember(background) { svgWords(background) }
+    val canInk = sheet > 1
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri != null) model.savePhoto(uri, target.student, target.day, target.section)
     }
-    ScreenBody {
-        Row(horizontalArrangement = Arrangement.spacedBy(Dimens.gap)) {
-            WideButton("Volver", enabled = !model.busy) { model.closeEditor() }
-        }
-        Text(
-            text = "Día ${target.day} · ${sectionLabel(target.section)}",
-            fontSize = Dimens.textLg,
-        )
-        Row(horizontalArrangement = Arrangement.spacedBy(Dimens.gap)) {
-            for (index in 1..count) {
-                FilterChip(selected = sheet == index, onClick = { sheet = index }, label = { Text("$index") })
-            }
-        }
-        if (words.isNotBlank()) {
-            Text(
-                text = words,
-                fontSize = Dimens.textMd,
-                modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
-            )
-        }
-        Canvas(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(240.dp)
-                    .onSizeChanged { canvas = it }
-                    .pointerInput(target, sheet) {
-                        detectDragGestures(
-                            onDragStart = { start -> ink.value = ink.value + listOf(listOf(start)) },
-                            onDrag = { change, _ ->
-                                val current = ink.value
-                                val last = current.lastOrNull()?.plus(change.position) ?: return@detectDragGestures
-                                ink.value = current.dropLast(1) + listOf(last)
-                                change.consume()
-                            },
-                        )
-                    },
-            ) {
-                drawRect(Color.White)
-                for (stroke in ink.value) {
-                    if (stroke.size < 2) continue
-                    val path = Path()
-                    stroke.forEachIndexed { index, point ->
-                        if (index == 0) path.moveTo(point.x, point.y) else path.lineTo(point.x, point.y)
+    Box(modifier = Modifier.fillMaxSize()) {
+        Row(modifier = Modifier.fillMaxSize()) {
+            Column(modifier = Modifier.width(Dimens.button).fillMaxHeight()) {
+                Column(
+                    modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    RailButton(Icons.Filled.Save, "Guardar", pressed = dirty, enabled = !model.busy && dirty && canvas.width > 0) {
+                        model.saveInk(target.student, target.day, target.section, sheet, strokesToSvg(strokes.value, canvas))
+                        dirty = false
                     }
-                    drawPath(path, Color.Black, style = Stroke(width = 4f))
+                    RailButton(Icons.Filled.Cloud, "Progreso de guardado", enabled = !model.busy) { showCloud = true }
+                    RailButton(Icons.Filled.History, "Intentos") { showHistory = true }
+                    RailButton(Icons.Filled.Fullscreen, "Pantalla completa", pressed = expanded) { expanded = !expanded }
+                    RailButton(Icons.Filled.ZoomIn, "Acercar") { scale = (scale * 1.25f).coerceIn(0.25f, 6f) }
+                    RailButton(Icons.Filled.ZoomOut, "Alejar") { scale = (scale * 0.8f).coerceIn(0.25f, 6f) }
+                    RailButton(Icons.Filled.PanTool, "Mover", pressed = tool == InkTool.Pan) { tool = InkTool.Pan }
+                    RailButton(Icons.Filled.Print, "Imprimir", enabled = words.isNotBlank()) {
+                        val send = Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_TEXT, words)
+                        }
+                        context.startActivity(Intent.createChooser(send, "Imprimir"))
+                    }
+                    RailButton(Icons.Filled.FactCheck, "Revisar") { showGrade = true }
+                }
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    RailButton(Icons.Filled.DateRange, "Clases") { model.closeEditor() }
+                    RailButton(Icons.Filled.Compare, "Comparación", pressed = model.classCompare != null, enabled = !model.busy) {
+                        model.openClassCompare(target.day, target.section)
+                    }
+                    for (index in 1..count) {
+                        RailMark("H$index", pressed = sheet == index) {
+                            sheet = index
+                            tool = if (index == 1) InkTool.Pan else InkTool.Draw
+                        }
+                    }
                 }
             }
-        WideButton("Guardar", enabled = !model.busy && ink.value.isNotEmpty() && canvas.width > 0) {
-            model.saveInk(target.student, target.day, target.section, sheet, strokesToSvg(ink.value, canvas))
-            ink.value = emptyList()
+            Column(
+                modifier = Modifier.width(Dimens.button).fillMaxHeight().verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                RailButton(
+                    Icons.Filled.CropFree,
+                    "Zoom de actividad",
+                    pressed = activityZoom,
+                    enabled = canInk,
+                ) {
+                    activityZoom = !activityZoom
+                    scale = if (activityZoom) 2f else 1f
+                }
+                RailButton(Icons.Filled.Edit, "Lápiz", pressed = tool == InkTool.Draw, enabled = canInk) { tool = InkTool.Draw }
+                RailButton(Icons.Filled.Add, "Más grueso", enabled = canInk && widthIndex < strokeMm.lastIndex) {
+                    widthIndex += 1
+                }
+                Text(text = mmLabel(strokeMm[widthIndex]), fontSize = Dimens.textSm)
+                RailButton(Icons.Filled.Remove, "Más fino", enabled = canInk && widthIndex > 0) {
+                    widthIndex -= 1
+                }
+                Box(
+                    modifier = Modifier
+                        .size(Dimens.button)
+                        .clickable { showColor = true },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(Dimens.icon)
+                            .background(color, CircleShape)
+                            .border(1.dp, Color.Black, CircleShape),
+                    )
+                }
+                RailButton(
+                    brushIcon(brush),
+                    brush.label,
+                    pressed = showBrush,
+                    enabled = canInk,
+                ) { showBrush = true }
+                RailButton(Icons.Filled.CleaningServices, "Goma", pressed = tool == InkTool.Erase, enabled = canInk) {
+                    tool = InkTool.Erase
+                }
+                RailButton(Icons.Filled.Undo, "Deshacer", enabled = canInk && strokes.value.isNotEmpty()) {
+                    strokes.value = strokes.value.dropLast(1)
+                    dirty = strokes.value.isNotEmpty()
+                }
+                RailButton(Icons.Filled.Image, "Foto de evidencia", enabled = !model.busy) { picker.launch("image/*") }
+            }
+            Column(modifier = Modifier.weight(1f).fillMaxHeight()) {
+                Text(
+                    text = "Día ${target.day} · ${sectionLabel(target.section)}",
+                    fontSize = Dimens.textSm,
+                    modifier = Modifier.padding(horizontal = Dimens.gap),
+                )
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .onSizeChanged { canvas = it }
+                        .pointerInput(tool, sheet, canInk, scale) {
+                            detectDragGestures(
+                                onDragStart = { start ->
+                                    if (tool != InkTool.Draw || !canInk) return@detectDragGestures
+                                    val point = toSheet(start, pan.value, scale)
+                                    strokes.value = strokes.value + InkStroke(listOf(point), color, strokeMm[widthIndex], brush)
+                                    dirty = true
+                                },
+                                onDrag = { change, drag ->
+                                    when (tool) {
+                                        InkTool.Pan -> pan.value += drag
+                                        InkTool.Draw -> {
+                                            if (!canInk) return@detectDragGestures
+                                            val current = strokes.value
+                                            val last = current.lastOrNull() ?: return@detectDragGestures
+                                            val point = toSheet(change.position, pan.value, scale)
+                                            strokes.value = current.dropLast(1) + last.copy(points = last.points + point)
+                                        }
+                                        InkTool.Erase -> {
+                                            if (!canInk) return@detectDragGestures
+                                            val point = toSheet(change.position, pan.value, scale)
+                                            strokes.value = strokes.value.filterNot { stroke ->
+                                                stroke.points.any { (it - point).getDistance() < 28f }
+                                            }
+                                            dirty = true
+                                        }
+                                    }
+                                    change.consume()
+                                },
+                            )
+                        }
+                        .graphicsLayer {
+                            transformOrigin = TransformOrigin(0f, 0f)
+                            scaleX = scale
+                            scaleY = scale
+                            translationX = pan.value.x
+                            translationY = pan.value.y
+                        },
+                ) {
+                    if (!expanded && words.isNotBlank()) {
+                        Text(
+                            text = words,
+                            fontSize = Dimens.textSm,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .verticalScroll(rememberScrollState())
+                                .padding(Dimens.gap),
+                        )
+                    }
+                    Canvas(modifier = Modifier.fillMaxSize()) {
+                        if (expanded || words.isBlank()) drawRect(Color.White)
+                        for (stroke in strokes.value) drawInk(stroke)
+                    }
+                }
+            }
         }
-        WideButton("Foto de evidencia", enabled = !model.busy) { picker.launch("image/*") }
+        if (showColor) {
+            AlertDialog(
+                onDismissRequest = { showColor = false },
+                confirmButton = { TextButton(onClick = { showColor = false }) { Text("Cerrar") } },
+                title = { Text("Color") },
+                text = {
+                    Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                        inkColors.chunked(12).forEach { line ->
+                            Row {
+                                line.forEach { hex ->
+                                    Box(
+                                        modifier = Modifier
+                                            .size(16.dp)
+                                            .background(hexColor(hex))
+                                            .clickable {
+                                                color = hexColor(hex)
+                                                showColor = false
+                                            },
+                                    )
+                                }
+                            }
+                        }
+                    }
+                },
+            )
+        }
+        if (showBrush) {
+            AlertDialog(
+                onDismissRequest = { showBrush = false },
+                confirmButton = { TextButton(onClick = { showBrush = false }) { Text("Cerrar") } },
+                title = { Text("Pluma") },
+                text = {
+                    Column {
+                        InkBrush.entries.forEach { item ->
+                            TextButton(onClick = {
+                                brush = item
+                                showBrush = false
+                            }) {
+                                Text(item.label)
+                            }
+                        }
+                    }
+                },
+            )
+        }
+        if (showHistory) {
+            NoteDialog("Intentos", "Esta copia es la del teléfono. Al subir, el servidor guarda el intento.") { showHistory = false }
+        }
+        if (showCloud) {
+            NoteDialog(
+                "Progreso de guardado",
+                model.notice.ifBlank { "Sin envíos todavía." },
+            ) { showCloud = false }
+        }
+        if (showGrade) {
+            NoteDialog("Revisar", "La corrección de esta hoja la hace el tutor cuando el envío llega al sitio.") { showGrade = false }
+        }
+        model.classCompare?.let { compare ->
+            NoteDialog(compare.title, compare.body) { model.closeClassCompare() }
+        }
     }
 }
 
-private fun strokesToSvg(strokes: List<List<Offset>>, canvas: IntSize): String {
+@Composable
+private fun NoteDialog(title: String, body: String, onClose: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onClose,
+        confirmButton = { TextButton(onClick = onClose) { Text("Cerrar") } },
+        title = { Text(title) },
+        text = { Text(body, fontSize = Dimens.textMd) },
+    )
+}
+
+private fun toSheet(point: Offset, pan: Offset, scale: Float): Offset {
+    val safe = scale.coerceAtLeast(0.25f)
+    return Offset((point.x - pan.x) / safe, (point.y - pan.y) / safe)
+}
+
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawInk(stroke: InkStroke) {
+    if (stroke.points.size < 2) return
+    val path = Path()
+    stroke.points.forEachIndexed { index, point ->
+        if (index == 0) path.moveTo(point.x, point.y) else path.lineTo(point.x, point.y)
+    }
+    val width = (stroke.widthMm * 18f).coerceAtLeast(1.5f)
+    val alpha = if (stroke.brush == InkBrush.Grafito) 0.75f else 1f
+    val cap = if (stroke.brush == InkBrush.Pluma) StrokeCap.Square else StrokeCap.Round
+    drawPath(path, stroke.color.copy(alpha = alpha), style = Stroke(width = width, cap = cap))
+    if (stroke.brush == InkBrush.Aspersor) {
+        val speck = Path()
+        stroke.points.forEachIndexed { index, point ->
+            val shifted = Offset(point.x + 2f, point.y - 2f)
+            if (index == 0) speck.moveTo(shifted.x, shifted.y) else speck.lineTo(shifted.x, shifted.y)
+        }
+        drawPath(speck, stroke.color.copy(alpha = 0.35f), style = Stroke(width = width * 0.4f, cap = StrokeCap.Round))
+    }
+}
+
+private fun brushIcon(brush: InkBrush) = when (brush) {
+    InkBrush.Grafito -> Icons.Filled.Edit
+    InkBrush.Aspersor -> Icons.Filled.BlurOn
+    InkBrush.Pincel -> Icons.Filled.Brush
+    InkBrush.Pluma -> Icons.Filled.Gesture
+}
+
+private fun mmLabel(mm: Float): String {
+    val text = if (mm >= 1f) "%.1f".format(mm) else "%.4f".format(mm).trimEnd('0').trimEnd('.')
+    return "$text mm"
+}
+
+private fun hexColor(hex: String): Color {
+    val value = hex.removePrefix("#").toLong(16)
+    return Color(0xFF000000 or value)
+}
+
+private fun strokesToSvg(strokes: List<InkStroke>, canvas: IntSize): String {
     val width = canvas.width.coerceAtLeast(1)
     val height = canvas.height.coerceAtLeast(1)
     val builder = StringBuilder()
     builder.append("""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 $width $height">""")
     for (stroke in strokes) {
-        if (stroke.size < 2) continue
+        if (stroke.points.size < 2) continue
         builder.append("<path d=\"")
-        stroke.forEachIndexed { index, point ->
+        stroke.points.forEachIndexed { index, point ->
             val command = if (index == 0) "M" else "L"
             val x = point.x.toInt().coerceIn(0, width)
             val y = point.y.toInt().coerceIn(0, height)
             builder.append(command).append(x).append(' ').append(y).append(' ')
         }
-        builder.append("\" fill=\"none\" stroke=\"#111111\" stroke-width=\"3\"/>")
+        val strokeWidth = (stroke.widthMm * 18f).coerceAtLeast(1.5f).toInt()
+        builder.append("\" fill=\"none\" stroke=\"")
+        builder.append(colorHex(stroke.color))
+        builder.append("\" stroke-width=\"")
+        builder.append(strokeWidth)
+        builder.append("\"/>")
     }
     builder.append("</svg>")
     return builder.toString()
+}
+
+private fun colorHex(color: Color): String {
+    val red = (color.red * 255).toInt().coerceIn(0, 255)
+    val green = (color.green * 255).toInt().coerceIn(0, 255)
+    val blue = (color.blue * 255).toInt().coerceIn(0, 255)
+    return "#%02x%02x%02x".format(red, green, blue)
 }
 
 private fun svgWords(svg: String): String {

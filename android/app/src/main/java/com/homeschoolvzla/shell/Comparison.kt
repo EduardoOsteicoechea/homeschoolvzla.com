@@ -1,25 +1,5 @@
 package com.homeschoolvzla.shell
 
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Card
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import org.json.JSONObject
 
 data class ComparisonPlace(
@@ -31,12 +11,26 @@ data class ComparisonPlace(
     val best: Boolean,
 )
 
+data class ComparisonLesson(
+    val planDay: Int,
+    val section: String,
+    val label: String,
+    val tema: String,
+    val topic: String,
+    val canDo: String,
+    val activities: List<String>,
+    val hasSheet: Boolean,
+)
+
 data class ComparisonRow(
     val id: String,
     val code: String,
     val learning: String,
     val places: List<ComparisonPlace>,
+    val lesson: ComparisonLesson?,
 )
+
+data class SheetViewer(val title: String, val pages: List<String>)
 
 data class ComparisonGroup(
     val id: String,
@@ -98,6 +92,7 @@ object ComparisonJson {
                                 code = row.optString("code"),
                                 learning = row.optString("learning"),
                                 places = places,
+                                lesson = lessonOf(row.optJSONObject("lesson")),
                             ),
                         )
                     }
@@ -120,114 +115,56 @@ object ComparisonJson {
             groups = groups,
         )
     }
-}
 
-@Composable
-fun ComparisonScreen(
-    selected: String,
-    area: ComparisonArea?,
-    notice: String,
-    session: String,
-    busy: Boolean,
-    onArea: (String) -> Unit,
-    onLogout: () -> Unit,
-) {
-    Column(
-        modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(Dimens.space),
-        verticalArrangement = Arrangement.spacedBy(Dimens.gap),
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Text(text = "Comparación de programas", fontSize = Dimens.textTitle, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-            androidx.compose.material3.TextButton(onClick = onLogout, enabled = !busy) {
-                Text(text = Copy.LOGOUT, fontSize = Dimens.textMd)
+    private fun lessonOf(raw: JSONObject?): ComparisonLesson? {
+        if (raw == null) return null
+        val activitiesJson = raw.optJSONArray("activities")
+        val activities = buildList {
+            if (activitiesJson == null) return@buildList
+            for (i in 0 until activitiesJson.length()) {
+                val line = activitiesJson.optString(i)
+                if (line.isNotBlank()) add(line)
             }
         }
-        if (session.isNotBlank()) {
-            Text(text = session, fontSize = Dimens.textSm, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        Text(
-            text = area?.grade?.ifBlank { "3er grado" } ?: "3er grado",
-            fontSize = Dimens.textMd,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        return ComparisonLesson(
+            planDay = raw.optInt("planDay"),
+            section = raw.optString("section"),
+            label = raw.optString("label"),
+            tema = raw.optString("tema"),
+            topic = raw.optString("topic"),
+            canDo = raw.optString("canDo"),
+            activities = activities,
+            hasSheet = raw.optBoolean("hasSheet"),
         )
-        Row(
-            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(Dimens.gap),
-        ) {
-            for ((id, label) in ComparisonAreas.all) {
-                FilterChip(
-                    selected = selected == id,
-                    onClick = { if (!busy) onArea(id) },
-                    enabled = !busy,
-                    label = { Text(text = label, fontSize = Dimens.textSm) },
-                )
-            }
-        }
-        if (notice.isNotEmpty()) {
-            Text(text = notice, fontSize = Dimens.textMd)
-        }
-        if (area == null) return
-        LazyColumn(
-            modifier = Modifier.fillMaxWidth().weight(1f),
-            verticalArrangement = Arrangement.spacedBy(Dimens.space),
-        ) {
-            items(area.groups, key = { it.id.ifBlank { it.title } }) { group ->
-                ComparisonGroupBlock(group)
-            }
-        }
     }
 }
 
-@Composable
-private fun ComparisonGroupBlock(group: ComparisonGroup) {
-    Column(verticalArrangement = Arrangement.spacedBy(Dimens.gap)) {
-        Text(text = group.title, fontSize = Dimens.textLg, fontWeight = FontWeight.Bold)
-        if (group.code.isNotBlank()) {
-            Text(text = group.code, fontSize = Dimens.textSm, color = MaterialTheme.colorScheme.onSurfaceVariant)
+data class ClassCompare(val title: String, val body: String)
+
+fun compareClassText(body: String): String {
+    val root = runCatching { JSONObject(body) }.getOrNull()
+        ?: return "No se pudo cargar la comparación."
+    val places = root.optJSONArray("places")
+    if (places == null || places.length() == 0) return "Sin comparación para esta clase."
+    return buildString {
+        val learning = root.optString("learning")
+        if (learning.isNotBlank()) appendLine(learning)
+        for (index in 0 until places.length()) {
+            val place = places.optJSONObject(index) ?: continue
+            val title = place.optString("title")
+            if (title.isNotBlank()) appendLine(title)
+            val meta = listOf(place.optString("fitLabel"), place.optString("code"))
+                .filter { it.isNotBlank() }
+                .joinToString(" · ")
+            if (meta.isNotBlank()) appendLine(meta)
+            val text = place.optString("text")
+            if (text.isNotBlank()) appendLine(text)
+            appendLine()
         }
-        for (row in group.rows) {
-            Card(modifier = Modifier.fillMaxWidth()) {
-                Column(
-                    modifier = Modifier.padding(Dimens.space),
-                    verticalArrangement = Arrangement.spacedBy(Dimens.gap),
-                ) {
-                    if (row.learning.isNotBlank()) {
-                        Text(text = row.learning, fontSize = Dimens.textMd)
-                    }
-                    for (place in row.places) {
-                        PlaceBlock(place)
-                    }
-                }
-            }
-        }
-    }
+    }.trim().ifBlank { "Sin comparación para esta clase." }
 }
 
-@Composable
-private fun PlaceBlock(place: ComparisonPlace) {
-    Column(verticalArrangement = Arrangement.spacedBy(Dimens.gap)) {
-        Text(
-            text = place.title,
-            fontSize = Dimens.textMd,
-            fontWeight = if (place.best) FontWeight.Bold else FontWeight.Medium,
-        )
-        if (place.stars > 0) {
-            Text(text = stars(place.stars), fontSize = Dimens.textSm)
-        }
-        val meta = listOf(place.fitLabel, place.code).filter { it.isNotBlank() }.joinToString(" · ")
-        if (meta.isNotBlank()) {
-            Text(text = meta, fontSize = Dimens.textSm, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        if (place.text.isNotBlank()) {
-            Text(text = place.text, fontSize = Dimens.textSm)
-        }
-    }
-}
-
-private fun stars(count: Int): String {
+fun starMarks(count: Int): String {
     val filled = count.coerceIn(0, 5)
     return "●".repeat(filled) + "○".repeat(5 - filled)
 }

@@ -113,10 +113,20 @@ fun SignedApp(model: ShellViewModel) {
                         selected = model.areaId,
                         area = model.comparison,
                         notice = model.comparisonNotice,
-                        session = model.sessionLabel,
                         busy = model.busy,
+                        viewer = model.sheetViewer,
                         onArea = model::onArea,
-                        onLogout = model::onLogout,
+                        onOpenSheet = model::openComparisonSheet,
+                        onCloseSheet = model::closeComparisonSheet,
+                        onOpenClass = { day, section ->
+                            val student = model.studentKey
+                            if (student.isBlank()) {
+                                model.notice = "Elige un alumno en Clases."
+                            } else {
+                                model.pullSheet(student, day.toString(), section)
+                                dest = AppDest.Clases
+                            }
+                        },
                     )
                     AppDest.Perfil -> PerfilScreen(model)
                     AppDest.Estudiantes -> EstudiantesScreen(model)
