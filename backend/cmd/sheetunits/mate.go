@@ -48,18 +48,19 @@ func writeMathSample(srcPath, outDir string) {
 	page2 = append(page2, codeRow(2)...)
 	mults := [][2]int{
 		{1234, 121}, {2405, 112}, {3012, 203},
-		{1420, 314}, {2130, 122}, {4013, 111},
+		{1420, 314}, {2130, 122},
 	}
 	const multH = 6 * mateStep
 	const sheetBottom = 206.0
 	pitch := (sheetBottom - mateTop - multH) / 4
-	for i := 0; i < 5; i++ {
-		item := mults[i]
+	for i, item := range mults {
 		page2 = append(page2, multUnit(2, 1, i+1, item[0], item[1], mateTop+float64(i)*pitch))
 	}
-	bottomY := mateTop + 4*pitch
-	page2 = append(page2, multUnit(2, 0, 6, mults[5][0], mults[5][1], bottomY))
-	page2 = append(page2, tableColumn(bottomY)...)
+	lowerY := sheetBottom - multH
+	upperY := lowerY - 4 - multH
+	page2 = append(page2, multUnit(2, 0, 6, 4013, 111, upperY))
+	page2 = append(page2, multUnit(2, 0, 7, 3214, 112, lowerY))
+	page2 = append(page2, tableColumn(upperY)...)
 	thirds := [][2]int{{735, 5}, {612, 3}, {948, 4}, {864, 4}}
 	for i, item := range thirds {
 		page2 = append(page2, longDiv(2, 2, i+1, 14+float64(i)*48, 46, item[0], item[1]))
@@ -115,7 +116,6 @@ func multUnit(sheet, col, n, a, b int, y float64) pdf.SheetUnit {
 	fmt.Fprintf(&body, `<text x="%.2f" y="%.2f" font-size="3.00" font-weight="400" font-family="Helvetica, Arial, sans-serif">×</text>`, cellX(3)+1.5, rowY(1))
 	writeDigits(&body, b, 3, 1)
 	rule(&body, 2)
-	rule(&body, 5)
 	h := 6 * mateStep
 	return placed(fmt.Sprintf("muestra-s%d-mult-%d", sheet, n), "question", sheet, mateCols[col][0], y, mateW, h, body.String())
 }
@@ -176,6 +176,9 @@ func factColumn(side int, facts [][2]int, h, line float64) pdf.SheetUnit {
 	var b strings.Builder
 	for i, fact := range facts {
 		fmt.Fprintf(&b, `<text x="0.40" y="%.2f" font-size="3.00" font-weight="400" font-family="Helvetica, Arial, sans-serif">%d × %d =</text>`, 2.75+float64(i)*line, fact[0], fact[1])
+		if i+1 < len(facts) {
+			fmt.Fprintf(&b, `<line x1="0.40" y1="%.2f" x2="27.40" y2="%.2f" stroke="#000" stroke-width="0.30"/>`, float64(i+1)*line, float64(i+1)*line)
+		}
 	}
 	x := mateCols[0][0] + float64(side)*29.85
 	return placed(fmt.Sprintf("muestra-s2-c1-tabla-%d", side+1), "question", 2, x, mateTop, 28, h, b.String())
