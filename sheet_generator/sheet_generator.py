@@ -14,10 +14,14 @@ Dentro de cada columna, de izquierda a derecha, hay subcolumnas de 3 mm
 hasta que la siguiente ya no cabe. De arriba hacia abajo, cada fila mide
 3 mm y entre fila y fila hay 1 mm de separación. El texto mide lo mismo
 que la fila. Esos cortes van discontinuos, en naranja claro.
+
+La primera fila de cada hoja no lleva clase. Lleva el código de esa
+columna: nivel, semana, día, materia, hoja, columna y fecha.
 """
 
 from __future__ import annotations
 
+import json
 import re
 from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
@@ -251,7 +255,17 @@ TEXT_INSET = Decimal("1")
 # y el descendente usa el milímetro de separación. El cuerpo es el alto de la fila.
 BASELINE = ROW * Decimal("91") / Decimal("100")
 QUESTION_RULES = 2
+# La fila 0 de cada hoja es el código. La clase empieza en la siguiente.
+CONTENT_ROW = 1
 DAY48 = ("biblia", "lenguaje", "ciencias", "matematica", "ingles", "ia")
+SUBJECT_CODE = {
+    "biblia": "bib",
+    "lenguaje": "len",
+    "ciencias": "cie",
+    "matematica": "mat",
+    "ingles": "eng",
+    "ia": "ia",
+}
 FONT_RESOURCES = (
     b"<< /Font << "
     b"/F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica "
@@ -405,11 +419,11 @@ class _ColumnFlow:
         self.cols = columns()
         self.pages: list[list[str]] = [[]]
         self.col = 0
-        self.row = 0
+        self.row = CONTENT_ROW
 
     def _advance(self) -> None:
         self.col += 1
-        self.row = 0
+        self.row = CONTENT_ROW
         if self.col >= len(self.cols):
             self.pages.append([])
             self.col = 0
@@ -489,22 +503,61 @@ class _ColumnFlow:
         self._rule_op()
 
     def gap(self) -> None:
-        if self.row == 0:
+        if self.row <= CONTENT_ROW:
             return
         self.row += 1
         if self.row >= len(self.bands):
             self._advance()
 
     def sheet(self) -> None:
-        if self.pages[-1] or self.col or self.row:
+        if self.pages[-1] or self.col or self.row > CONTENT_ROW:
             self.pages.append([])
             self.col = 0
-            self.row = 0
+            self.row = CONTENT_ROW
+
+
+def _day_record() -> dict:
+    path = (
+        Path(__file__).resolve().parents[1]
+        / "frontend"
+        / "eoschool"
+        / "requirements"
+        / "curriculum"
+        / "day-sheets"
+        / "d48.mppe-day.json"
+    )
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _code_line(font, text: str, left: Decimal, right: Decimal, top: Decimal) -> str:
+    width = right - left - 2 * TEXT_INSET - Decimal("1")
+    lines = _wrap(font, text, width)
+    if len(lines) != 1:
+        raise SystemExit(f"el código no cabe en la primera fila: {text}")
+    x = left + TEXT_INSET
+    y = top + BASELINE
+    return (
+        "BT /F1 "
+        + _pt(ROW)
+        + " Tf "
+        + _pt(x)
+        + " "
+        + _pt(PAGE_H - y)
+        + " Td "
+        + _pdf_literal(text)
+        + " Tj ET"
+    )
 
 
 def _class_streams(name: str) -> list[bytes]:
     font = _measure_font()
     bold = _measure_font(bold=True)
+    record = _day_record()
+    level = str(record["grade"]).split()[0]
+    week = record["week"]
+    day = record["planDay"]
+    date = record["calendarDate"]
+    subject = SUBJECT_CODE[name]
     source = Path(__file__).resolve().parents[1] / "backend" / "pkg" / "pdf" / "classsrc" / "d48" / f"{name}.txt"
     flow = _ColumnFlow()
     for kind, value in _parse_class(source.read_text(encoding="utf-8")):
@@ -524,6 +577,19 @@ def _class_streams(name: str) -> list[bytes]:
         flow.pages.pop()
     if not any(flow.pages):
         raise SystemExit(f"{name} quedó sin texto")
+    top = row_bands()[0][0]
+    for hoja, ops in enumerate(flow.pages, start=1):
+        codes = [
+            _code_line(
+                font,
+                f"{level}.{week}.{day}.{subject}.{hoja}.{column}.{date}",
+                left,
+                right,
+                top,
+            )
+            for column, (left, right) in enumerate(columns(), start=1)
+        ]
+        ops[:0] = codes
     grid = _pdf_stream().encode("ascii")
     ink = b"0 0 0 rg\n"
     return [grid + ink + ("\n".join(ops) + "\n").encode("ascii") for ops in flow.pages]
