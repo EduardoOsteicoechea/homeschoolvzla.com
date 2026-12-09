@@ -253,6 +253,38 @@ class ShellController(
         return "Sin red. Se muestra la copia."
     }
 
+    fun refreshUnits(student: String, day: String, section: String): Boolean {
+        if (day != "49") return false
+        val remote = runCatching {
+            api.getQuery(
+                "/api/eoschool/curriculum/homework/units",
+                mapOf("studentKey" to student, "planDay" to day, "section" to section),
+            )
+        }.getOrNull() ?: return false
+        if (!remote.ok) return false
+        val rows = JSONObject(remote.body).optJSONArray("units") ?: return false
+        var changed = false
+        for (i in 0 until rows.length()) {
+            val row = rows.optJSONObject(i) ?: continue
+            val id = row.optString("id")
+            val rev = row.optInt("rev")
+            val sheet = row.optInt("sheet")
+            if (id.isEmpty() || rev <= sheets.localUnitRev(student, day, section, id)) continue
+            val one = runCatching {
+                api.getQuery(
+                    "/api/eoschool/curriculum/homework/unit",
+                    mapOf("studentKey" to student, "planDay" to day, "section" to section, "id" to id),
+                )
+            }.getOrNull() ?: continue
+            if (!one.ok) continue
+            val svg = JSONObject(one.body).optString("svg")
+            if (svg.isBlank()) continue
+            sheets.replaceUnit(student, day, section, id, sheet, rev, svg)
+            changed = true
+        }
+        return changed
+    }
+
     fun activityQuestions(student: String, day: String, section: String): List<ActivityQuestion> {
         return sheets.activityQuestions(student, day, section)
     }

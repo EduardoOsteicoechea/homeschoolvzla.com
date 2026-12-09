@@ -386,12 +386,16 @@ func (a *App) homeworkView(r *http.Request, user *User, ownerID, studentKey stri
 		if kind != pdf.HomeworkKindActivity || regions == nil {
 			regions = []pdf.HomeworkRegion{}
 		}
-		sheets = append(sheets, map[string]any{
+		sheet := map[string]any{
 			"index":         i + 1,
 			"backgroundSvg": page.SVG,
 			"kind":          kind,
 			"regions":       regions,
-		})
+		}
+		if len(page.Units) > 0 {
+			sheet["units"] = page.Units
+		}
+		sheets = append(sheets, sheet)
 	}
 	sheets = appendPhotoSheets(planDay, section, sheets)
 	inks := []map[string]any{}
@@ -598,28 +602,23 @@ func (a *App) homeworkSheetDetail(r *http.Request, ownerID, studentKey string, p
 	if !ok {
 		return nil
 	}
-	if a.eoschoolCurriculum == nil {
-		return pages
+	if a.eoschoolCurriculum != nil {
+		doc, found, err := a.eoschoolCurriculum.GetWithoutInks(r.Context(), ownerID, studentKey)
+		if err == nil && found {
+			key := eoschoolCurriculumSectionKey(strconv.Itoa(planDay), section)
+			key = "d" + key
+			latest, graded := latestGradedAttempt(doc.HomeworkAttempts[key])
+			if graded {
+				fills := fillsFromAttempt(doc.HomeworkAttempts[key], latest.N)
+				if len(fills) > 0 {
+					if reviewed, ok := pdf.HomeworkReviewPages(planDay, section, fills); ok {
+						pages = reviewed
+					}
+				}
+			}
+		}
 	}
-	doc, found, err := a.eoschoolCurriculum.GetWithoutInks(r.Context(), ownerID, studentKey)
-	if err != nil || !found {
-		return pages
-	}
-	key := eoschoolCurriculumSectionKey(strconv.Itoa(planDay), section)
-	key = "d" + key
-	latest, graded := latestGradedAttempt(doc.HomeworkAttempts[key])
-	if !graded {
-		return pages
-	}
-	fills := fillsFromAttempt(doc.HomeworkAttempts[key], latest.N)
-	if len(fills) == 0 {
-		return pages
-	}
-	reviewed, ok := pdf.HomeworkReviewPages(planDay, section, fills)
-	if !ok {
-		return pages
-	}
-	return reviewed
+	return a.applyStoredUnits(r.Context(), planDay, section, pages)
 }
 
 func (a *App) getHomeworkAttemptsHandler(w http.ResponseWriter, r *http.Request) {

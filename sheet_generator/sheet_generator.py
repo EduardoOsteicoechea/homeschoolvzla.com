@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import json
 import re
+import sys
 from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 
@@ -581,6 +582,14 @@ def write_day48(directory: Path | None = None) -> list[Path]:
     return paths
 
 
+def write_day49() -> None:
+    """Regenera la prueba local del día 49 con el mismo layout que sirve el API."""
+    import subprocess
+
+    backend = Path(__file__).resolve().parents[1] / "backend"
+    subprocess.run(["go", "run", "./cmd/sheetunits"], cwd=backend, check=True)
+
+
 def write(directory: Path | None = None) -> tuple[Path, Path]:
     _check()
     folder = directory or Path(__file__).resolve().parent
@@ -606,6 +615,8 @@ def main() -> None:
     print(pdf_path)
     for day in write_day48():
         print(day)
+    if len(sys.argv) > 1 and sys.argv[1] == "d49":
+        write_day49()
 
 
 if __name__ == "__main__":

@@ -19,6 +19,7 @@ data class ActivityQuestion(
     val y: Float,
     val w: Float,
     val h: Float,
+    val promptH: Float = 0f,
 )
 
 class SheetStore(private val store: LocalStore) {
@@ -105,7 +106,36 @@ class SheetStore(private val store: LocalStore) {
             saveInk(student, day, section, index, svg)
         }
         pdfBytes(obj)?.let { downloadPdf(student, day, section, it) }
+        rememberUnits(student, day, section, sheets)
         return backgrounds
+    }
+
+    fun localUnitRev(student: String, day: String, section: String, id: String): Int {
+        val rows = readUnits(student, day, section) ?: return 0
+        for (i in 0 until rows.length()) {
+            val row = rows.optJSONObject(i) ?: continue
+            if (row.optString("id") == id) return row.optInt("rev")
+        }
+        return 0
+    }
+
+    fun replaceUnit(student: String, day: String, section: String, id: String, sheet: Int, rev: Int, svg: String) {
+        val safe = id.replace(Regex("[^a-zA-Z0-9_-]"), "")
+        if (safe.isEmpty() || !validIndex(sheet)) return
+        store.importText("${dir(student, day, section)}/unit-$safe.svg", svg)
+        val rows = readUnits(student, day, section) ?: JSONArray()
+        var found = false
+        for (i in 0 until rows.length()) {
+            val row = rows.optJSONObject(i) ?: continue
+            if (row.optString("id") == id) {
+                row.put("rev", rev)
+                row.put("svg", svg)
+                found = true
+            }
+        }
+        if (!found) return
+        store.importText("${dir(student, day, section)}/units.json", rows.toString())
+        rebuildSheet(student, day, section, sheet, rows)
     }
 
     fun activityQuestions(student: String, day: String, section: String): List<ActivityQuestion> {
@@ -128,8 +158,9 @@ class SheetStore(private val store: LocalStore) {
                 val y = region.optDouble("y").toFloat()
                 val w = region.optDouble("w").toFloat()
                 val h = region.optDouble("h").toFloat()
+                val prompt = region.optDouble("promptH", 0.0).toFloat()
                 if (!x.isFinite() || !y.isFinite() || !w.isFinite() || !h.isFinite() || w <= 0f || h <= 0f) continue
-                out.add(ActivityQuestion(index, region.optString("id"), x, y, w, h))
+                out.add(ActivityQuestion(index, region.optString("id"), x, y, w, h, if (prompt > 0f) prompt else h))
             }
         }
         return out
@@ -161,6 +192,59 @@ class SheetStore(private val store: LocalStore) {
             meta.put(row)
         }
         store.importText("${dir(student, day, section)}/sheets-meta.json", meta.toString())
+    }
+
+    private fun rememberUnits(student: String, day: String, section: String, sheets: JSONArray) {
+        val rows = JSONArray()
+        for (i in 0 until sheets.length()) {
+            val sheet = sheets.optJSONObject(i) ?: continue
+            val units = sheet.optJSONArray("units") ?: continue
+            val index = intField(sheet, "index", i + 1)
+            for (j in 0 until units.length()) {
+                val unit = units.optJSONObject(j) ?: continue
+                val id = unit.optString("id")
+                val svg = stringField(unit, "svg") ?: continue
+                if (id.isEmpty()) continue
+                val safe = id.replace(Regex("[^a-zA-Z0-9_-]"), "")
+                store.importText("${dir(student, day, section)}/unit-$safe.svg", svg)
+                rows.put(
+                    JSONObject()
+                        .put("id", id)
+                        .put("sheet", index)
+                        .put("x", unit.optDouble("x"))
+                        .put("y", unit.optDouble("y"))
+                        .put("rev", unit.optInt("rev", 1))
+                        .put("svg", svg),
+                )
+            }
+        }
+        if (rows.length() > 0) {
+            store.importText("${dir(student, day, section)}/units.json", rows.toString())
+        }
+    }
+
+    private fun readUnits(student: String, day: String, section: String): JSONArray? {
+        val raw = store.readText("${dir(student, day, section)}/units.json")
+        if (raw.isNullOrBlank()) return null
+        return runCatching { JSONArray(raw) }.getOrNull()
+    }
+
+    private fun rebuildSheet(student: String, day: String, section: String, sheet: Int, rows: JSONArray) {
+        val parts = StringBuilder()
+        for (i in 0 until rows.length()) {
+            val row = rows.optJSONObject(i) ?: continue
+            if (row.optInt("sheet") != sheet) continue
+            val svg = row.optString("svg")
+            val open = svg.indexOf('>')
+            val inner = if (open >= 0) svg.substring(open + 1).replace(Regex("</svg>\\s*$"), "") else ""
+            val id = row.optString("id").replace(Regex("[^a-zA-Z0-9_-]"), "")
+            parts.append("<g id=\"").append(id).append("\" transform=\"translate(")
+                .append(row.optDouble("x")).append(" ").append(row.optDouble("y")).append(")\">")
+                .append(inner).append("</g>")
+        }
+        if (parts.isEmpty()) return
+        val page = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 279.4 215.9\"><rect width=\"279.4\" height=\"215.9\" fill=\"#ffffff\"/>$parts</svg>"
+        saveBackgroundAt(student, day, section, sheet, page)
     }
 
     private fun dir(student: String, day: String, section: String): String {

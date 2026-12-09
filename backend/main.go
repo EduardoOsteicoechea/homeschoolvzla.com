@@ -30,6 +30,9 @@ type App struct {
 	eoschoolCurriculum    EoschoolCurriculumProgressStore
 	homeworkInk           EoschoolHomeworkInkStore
 	homeworkLock          EoschoolHomeworkLockStore
+	sheetUnits            sheetUnitStore
+	unitHub               *unitHub
+	unitQueue             chan unitJob
 	curriculumMaterials   EoschoolCurriculumMaterialsStore
 	curriculumMaterialsFS *eoschoolCurriculumMaterialsFS
 	eoschoolStudentsFS    *eoschoolCurriculumStudentsFS
@@ -64,6 +67,9 @@ func main() {
 		eoschoolCurriculum:    newEoschoolCurriculumProgressStore(store),
 		homeworkInk:           newEoschoolHomeworkInkStore(store),
 		homeworkLock:          newEoschoolHomeworkLockStore(store),
+		sheetUnits:            newSheetUnitStore(store),
+		unitHub:               newUnitHub(),
+		unitQueue:             make(chan unitJob, 32),
 		curriculumMaterials:   newEoschoolCurriculumMaterialsStore(store),
 		curriculumMaterialsFS: newEoschoolCurriculumMaterialsFS(mediaRoot),
 		eoschoolStudentsFS:    newEoschoolCurriculumStudentsFS(mediaRoot),
@@ -153,7 +159,17 @@ func main() {
 	mux.HandleFunc("PUT /api/eoschool/curriculum/review-class-criteria", app.putReviewClassCriteriaHandler)
 	mux.HandleFunc("GET /api/eoschool/curriculum/comparison", app.getEoschoolComparisonHandler)
 	mux.HandleFunc("GET /api/eoschool/curriculum/comparison/sheet", app.getEoschoolComparisonSheetHandler)
+	go func() {
+		for job := range app.unitQueue {
+			app.runSheetUnit(job)
+		}
+	}()
+
 	mux.HandleFunc("GET /api/eoschool/curriculum/homework", app.getEoschoolHomeworkHandler)
+	mux.HandleFunc("PUT /api/eoschool/curriculum/homework/unit", app.putSheetUnitHandler)
+	mux.HandleFunc("GET /api/eoschool/curriculum/homework/unit", app.getSheetUnitHandler)
+	mux.HandleFunc("GET /api/eoschool/curriculum/homework/units", app.getSheetUnitRevsHandler)
+	mux.HandleFunc("GET /api/eoschool/curriculum/homework/units/events", app.sheetUnitEventsHandler)
 	mux.HandleFunc("GET /api/eoschool/curriculum/homework/save", app.getEoschoolHomeworkSaveHandler)
 	mux.HandleFunc("PUT /api/eoschool/curriculum/homework", app.putEoschoolHomeworkHandler)
 	mux.HandleFunc("PUT /api/eoschool/curriculum/homework/time", app.putHomeworkTimeHandler)

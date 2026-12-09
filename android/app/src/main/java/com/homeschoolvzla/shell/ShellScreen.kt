@@ -273,6 +273,11 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
         else regionReading = reading.copy(key = key)
     }
 
+    fun refreshUnits(student: String, day: String, section: String) = action("units") {
+        val changed = withContext(Dispatchers.IO) { controller.refreshUnits(student, day, section) }
+        if (changed) lists += 1
+    }
+
     fun sheetCount(student: String, day: String, section: String): Int {
         lists
         return controller.sheetCount(student, day, section)

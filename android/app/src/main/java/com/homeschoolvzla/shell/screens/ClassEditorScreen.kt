@@ -43,7 +43,6 @@ import androidx.compose.material.icons.filled.CenterFocusStrong
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.Compare
-import androidx.compose.material.icons.filled.CropFree
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Menu
@@ -161,7 +160,6 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
     val pan = remember(target, sheet) { mutableStateOf(Offset.Zero) }
     var dirty by remember(target, sheet) { mutableStateOf(false) }
     var expanded by remember { mutableStateOf(false) }
-    var activityZoom by remember(target) { mutableStateOf(false) }
     var zoomRegion by remember(target) { mutableStateOf<ActivityQuestion?>(null) }
     var showBoard by remember(target) { mutableStateOf(false) }
     var showColor by remember { mutableStateOf(false) }
@@ -173,6 +171,7 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
     val questions = remember(target, model.lists) {
         model.activityQuestions(target.student, target.day, target.section)
     }
+    val armInk = remember { mutableStateOf(true) }
     var immerse by remember(target) { mutableStateOf(false) }
     var immerseAt by remember(target) { mutableIntStateOf(0) }
     val readings = remember(target) { mutableStateMapOf<String, RegionReading>() }
@@ -186,6 +185,9 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
     val dark = isSystemInDarkTheme()
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri != null) model.savePhoto(uri, target.student, target.day, target.section)
+    }
+    LaunchedEffect(target) {
+        model.refreshUnits(target.student, target.day, target.section)
     }
     LaunchedEffect(model.regionReading) {
         val row = model.regionReading ?: return@LaunchedEffect
@@ -209,7 +211,6 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
     fun closeZoom() {
         zoomRegion = null
         immerse = false
-        activityZoom = false
     }
     Row(modifier = Modifier.fillMaxSize()) {
             Column(
@@ -294,20 +295,6 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                 ) {
                     if (immerse) closeZoom() else openQuestion(0)
                 }
-                RailButton(
-                    Icons.Filled.CropFree,
-                    "Zoom de actividad",
-                    pressed = activityZoom,
-                    enabled = questions.isNotEmpty(),
-                ) {
-                    if (activityZoom) {
-                        closeZoom()
-                    } else {
-                        activityZoom = true
-                        showBoard = false
-                        zoomRegion = null
-                    }
-                }
                 RailButton(Icons.Filled.Edit, "Lápiz", pressed = tool == InkTool.Draw, enabled = canInk) {
                     tool = InkTool.Draw
                     Trace.event("tool", "draw")
@@ -380,31 +367,33 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                         pan = pan.value,
                         expanded = expanded,
                         dark = dark,
-                        hits = if (activityZoom && zoomRegion == null) questions.filter { it.sheet == sheet } else emptyList(),
+                        hits = emptyList(),
                         tool = tool,
                         readings = readings,
                         onCanvas = { canvas = it },
-                        onTap = { tap ->
-                            if (activityZoom && zoomRegion == null) {
-                                val point = pagePoint(tap, canvas, scale, pan.value, expanded)
-                                val index = questions.indexOfFirst {
-                                    it.sheet == sheet &&
-                                        point.x >= it.x && point.x <= it.x + it.w &&
-                                        point.y >= it.y && point.y <= it.y + it.h
-                                }
-                                if (index >= 0) openQuestion(index)
-                            }
-                        },
+                        onTap = {},
                         onDragStart = { start ->
-                            if (!activityZoom && tool == InkTool.Draw && canInk) {
-                                Trace.event("gesture", tool.name)
-                                val point = pagePoint(start, canvas, scale, pan.value, expanded)
-                                strokes.value = strokes.value + InkStroke(listOf(point), color, strokeMm[widthIndex], brush)
-                                dirty = true
+                            val point = pagePoint(start, canvas, scale, pan.value, expanded)
+                            val index = questions.indexOfFirst {
+                                val band = if (it.promptH > 0f) it.promptH else it.h
+                                it.sheet == sheet &&
+                                    point.x >= it.x && point.x <= it.x + it.w &&
+                                    point.y >= it.y && point.y <= it.y + band
+                            }
+                            if (index >= 0) {
+                                armInk.value = false
+                                openQuestion(index)
+                            } else {
+                                armInk.value = true
+                                if (tool == InkTool.Draw && canInk) {
+                                    Trace.event("gesture", tool.name)
+                                    strokes.value = strokes.value + InkStroke(listOf(point), color, strokeMm[widthIndex], brush)
+                                    dirty = true
+                                }
                             }
                         },
                         onDrag = { position, drag ->
-                            if (!activityZoom) {
+                            if (armInk.value && zoomRegion == null) {
                                 when (tool) {
                                     InkTool.Pan -> pan.value += drag
                                     InkTool.Draw -> if (canInk) {

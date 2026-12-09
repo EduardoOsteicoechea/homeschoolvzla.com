@@ -279,7 +279,6 @@ const state = {
   draft: null,
   saveTimer: 0,
   inkReady: false,
-  activityZoom: false,
   regionZoom: 1,
   zoomRegion: null,
   immerseOn: false,
@@ -865,8 +864,48 @@ function drawingPhoto(index) {
   return svg.includes("<image") ? svg : "";
 }
 
+function composeUnits(units) {
+  const parts = units.map((unit) => {
+    const svg = String(unit.svg || "");
+    const open = svg.indexOf(">");
+    const inner = open >= 0 ? svg.slice(open + 1).replace(/<\/svg>\s*$/i, "") : "";
+    const id = String(unit.id || "").replace(/[^a-zA-Z0-9_-]/g, "");
+    return `<g id="${id}" transform="translate(${Number(unit.x) || 0} ${Number(unit.y) || 0})">${inner}</g>`;
+  });
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 279.4 215.9"><rect width="279.4" height="215.9" fill="#ffffff"/>${parts.join("")}</svg>`;
+}
+
+let unitSource = null;
+
+function watchUnits() {
+  if (unitSource) {
+    unitSource.close();
+    unitSource = null;
+  }
+  if (planDay !== 49 || !section || !studentKey) return;
+  const query = new URLSearchParams({ planDay: String(planDay), section, studentKey });
+  unitSource = new EventSource(`/api/eoschool/curriculum/homework/units/events?${query}`);
+  unitSource.onmessage = async (event) => {
+    let note = null;
+    try { note = JSON.parse(event.data); } catch { return; }
+    if (!note || note.day !== planDay || note.section !== section || !note.unitId) return;
+    const page = (state.payload?.sheets || []).find((item) => item.index === note.sheet);
+    const row = page?.units?.find((item) => item.id === note.unitId);
+    if (!row || row.rev === note.rev) return;
+    const res = await fetch(`/api/eoschool/curriculum/homework/unit?${query}&id=${encodeURIComponent(note.unitId)}`, { credentials: "include" });
+    if (!res.ok) return;
+    const unit = await res.json();
+    if (!unit?.svg) return;
+    row.svg = unit.svg;
+    row.rev = unit.rev;
+    if (state.sheetIndex === note.sheet) paintBackground();
+  };
+}
+
 function paintBackground() {
-  bg.innerHTML = drawingPhoto(state.sheetIndex) || sheet()?.backgroundSvg || "";
+  const page = sheet();
+  const composed = Array.isArray(page?.units) && page.units.length ? composeUnits(page.units) : "";
+  bg.innerHTML = drawingPhoto(state.sheetIndex) || composed || page?.backgroundSvg || "";
   const svg = bg.querySelector("svg");
   if (svg) {
     svg.setAttribute("width", "100%");
@@ -1881,7 +1920,8 @@ function sheetRegions() {
     const w = Number(region?.w);
     const h = Number(region?.h);
     if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(w) || !Number.isFinite(h) || w <= 0 || h <= 0) continue;
-    out.push({ id: String(region.id || ""), x, y, w, h });
+    const promptH = Number(region?.promptH);
+    out.push({ id: String(region.id || ""), x, y, w, h, promptH: Number.isFinite(promptH) && promptH > 0 ? promptH : h });
   }
   return out;
 }
@@ -1889,13 +1929,13 @@ function sheetRegions() {
 function paintZoomHits() {
   if (!zoomHits) return;
   zoomHits.replaceChildren();
-  if (!state.activityZoom || locked() || !activitySheet()) return;
+  if (locked() || !activitySheet()) return;
   for (const region of sheetRegions()) {
     const rect = document.createElementNS(SVG_NS, "rect");
     rect.setAttribute("x", String(region.x));
     rect.setAttribute("y", String(region.y));
     rect.setAttribute("width", String(region.w));
-    rect.setAttribute("height", String(region.h));
+    rect.setAttribute("height", String(region.promptH || region.h));
     rect.addEventListener("pointerdown", (event) => {
       event.preventDefault();
       event.stopPropagation();
@@ -1931,20 +1971,6 @@ function regionScoreKey(region) {
   if (!region) return "";
   const page = region.sheet || state.sheetIndex;
   return `${planDay}:${section}:${page}:${region.id}`;
-}
-
-function toggleActivityZoom() {
-  if (locked() || !activitySheet()) return;
-  if (state.activityZoom) {
-    closeZoomModal();
-    state.activityZoom = false;
-    paintZoomHits();
-    paintRail();
-    return;
-  }
-  state.activityZoom = true;
-  paintZoomHits();
-  paintRail();
 }
 
 function stepRegionZoom(factor) {
@@ -2419,21 +2445,11 @@ function toggleImmerse() {
 function paintInkRail() {
   if (!inkRail) return;
   const off = locked();
-  const zoomOff = off || !activitySheet();
-  if (zoomOff && state.activityZoom) {
-    closeZoomModal();
-    state.activityZoom = false;
-  }
   inkRail.replaceChildren(
     railButton("Modo inmersivo", toggleImmerse, {
       icon: "center_focus_strong",
       pressed: state.immerseOn,
       disabled: classQuestions().length === 0,
-    }),
-    railButton("Zoom de actividad", toggleActivityZoom, {
-      icon: "crop_free",
-      pressed: state.activityZoom,
-      disabled: zoomOff,
     }),
     railButton("Lápiz", () => setTool("draw"), { icon: "draw", pressed: state.tool === "draw", disabled: off }),
     railButton("Más grueso", () => {
@@ -4412,6 +4428,7 @@ async function showSection(sectionId, sheetIndex) {
     }
     history.replaceState(null, "", sheetUrl(planDay, sectionId, sheetIndex));
     applySheet(sectionId, data, sheetIndex);
+    watchUnits();
     await sheetPainted();
     if (ticket !== viewTicket) return;
     prefetchDay(planDay, sectionId);

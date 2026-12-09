@@ -223,13 +223,15 @@ type HomeworkColumn struct {
 	H float64 `json:"h"`
 }
 
-// HomeworkRegion is one zoom target on an activity sheet, in page millimetres.
+// HomeworkRegion is one question on an activity sheet, in page millimetres.
+// The box covers the question and its answer so the immersive view shows both.
 type HomeworkRegion struct {
 	ID string  `json:"id"`
 	X  float64 `json:"x"`
 	Y  float64 `json:"y"`
 	W  float64 `json:"w"`
-	H  float64 `json:"h"`
+	H       float64 `json:"h"`
+	PromptH float64 `json:"promptH,omitempty"`
 }
 
 const (
@@ -238,11 +240,25 @@ const (
 	HomeworkKindEvidence = "evidencia"
 )
 
-// HomeworkPage is one physical sheet and, on an activity sheet, its zoom rectangles.
+// SheetUnit is one SVG placed on the sheet. Coordinates are millimetres from the top left.
+type SheetUnit struct {
+	ID    string  `json:"id"`
+	Kind  string  `json:"kind"`
+	Sheet int     `json:"sheet"`
+	X     float64 `json:"x"`
+	Y     float64 `json:"y"`
+	W     float64 `json:"w"`
+	H     float64 `json:"h"`
+	Rev   int     `json:"rev"`
+	SVG   string  `json:"svg"`
+}
+
+// HomeworkPage is one physical sheet and, on an activity sheet, its question rectangles.
 type HomeworkPage struct {
 	SVG     string
 	Kind    string
 	Regions []HomeworkRegion
+	Units   []SheetUnit
 }
 
 // HomeworkColumns returns the left and right writing rectangles, under the metadata band.
@@ -414,6 +430,13 @@ func HomeworkSectionPages(planDay int, section string) ([]HomeworkPage, bool) {
 	if text == "" {
 		return nil, false
 	}
+	if planDay == 49 {
+		pages, err := RenderSheetUnits(planDay, section, text)
+		if err != nil || len(pages) == 0 {
+			return nil, false
+		}
+		return pages, true
+	}
 	if section == "mat" {
 		if cut := strings.Index(text, "@@HOJA"); cut >= 0 {
 			text = strings.TrimSpace(text[:cut])
@@ -449,6 +472,13 @@ func HomeworkReviewPages(planDay int, section string, fills []ClassRetryAnswer) 
 	}
 	text, used := applyClassRetryLines(text, fills)
 	text = AppendUnmatchedRetry(text, fills, used)
+	if planDay == 49 {
+		pages, err := RenderSheetUnits(planDay, section, text)
+		if err != nil || len(pages) == 0 {
+			return nil, false
+		}
+		return pages, true
+	}
 	head := homeworkHeadFor(planDay, section)
 	pages, err := renderHomeworkPages(text, head)
 	if err != nil || len(pages) == 0 {
