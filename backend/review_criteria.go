@@ -101,45 +101,46 @@ func emptyCriteria(grade string) reviewCriteriaDoc {
 func starterCriteria(grade string) reviewCriteriaDoc {
 	doc := emptyCriteria(grade)
 	doc.Global = []string{
-		"La respuesta dice el hecho concreto que pide la pregunta. Una idea del mismo tema, sin ese hecho, no cumple.",
-		"Si la clase nombra una persona, un objeto, un número o una acción, la respuesta lo nombra cuando la pregunta lo pide.",
-		"Una frase que serviría para otra pregunta de la misma clase no cumple.",
-		"No inventa datos que la clase no trae.",
+		"La respuesta trae el hecho concreto que la pregunta pide según la clase: quién, qué, cuánto, dónde o cuándo. Hablar del tema sin ese hecho no cumple.",
+		"Palabras como algo, cosa o hacer no reemplazan el nombre ni la acción que da la clase.",
+		"Si la clase trae dos datos parecidos, la respuesta da el que corresponde a esta pregunta, no el vecino.",
+		"Si la pregunta pide por qué o qué significa, da la razón o el sentido que trae la clase. Repetir la palabra no cumple.",
+		"No añade datos que la clase no trae ni cambia los que trae.",
 	}
 	doc.Sections["bib"] = []string{
-		"Nombra el episodio o el pasaje que la pregunta pide, no solo el tema.",
-		"Si se pide quién, qué hizo o qué pasó, la respuesta trae ese dato del relato.",
-		"Una moraleja general no cumple si la pregunta pide el hecho.",
+		"Dice quién actúa en el relato y qué hace, con el personaje o el ser concreto y la acción, como la clase lo cuenta.",
+		"Si en el hecho participan varios, dice lo que hace cada uno. Nombrar solo al grupo no cumple.",
+		"Una moraleja o una enseñanza general no reemplaza el hecho del relato cuando la pregunta pide qué pasó.",
 	}
 	doc.Sections["len"] = []string{
-		"La oración dice quién hace algo y qué hace.",
-		"Usa la palabra o la letra que la clase pide.",
-		"Se lee como frase, no como una lista de palabras sueltas.",
+		"En un cuento, nombra al personaje, dónde está y qué hace en la parte que se pregunta, no solo de qué trata.",
+		"En unas instrucciones, dice los pasos en el orden del texto. Un paso saltado o cambiado de lugar no cumple.",
+		"En un texto informativo, dice la idea principal con el dato que la sostiene, no solo el tema en una palabra.",
 	}
 	doc.Sections["ide"] = []string{
-		"Nombra el hecho, el lugar o la persona que la pregunta pide.",
-		"Distingue el dato de una opinión general.",
-		"Si la clase da una fecha o un nombre, la respuesta lo trae cuando la pregunta lo pide.",
+		"Nombra a la persona, el lugar o el hecho de la clase y dice qué hizo o qué pasó, no solo que fue importante.",
+		"Si pide un orden en el tiempo, pone los hechos o los períodos en la secuencia de la clase.",
+		"Si pide ubicar, da el nombre del lugar en el mapa o el plano: estado, capital, región o punto de referencia.",
 	}
 	doc.Sections["cie"] = []string{
-		"Dice qué se observa o qué cambia, no solo el nombre del tema.",
-		"Separa lo que se vio de lo que se imagina.",
-		"Si se pide una causa, dice la causa y el efecto.",
+		"Dice lo que se observó o se midió en la clase, con el dato, y lo separa de lo que imagina.",
+		"Si pide una causa, nombra qué cambia y qué efecto tiene en el ser vivo o el objeto. Decir que le hace daño, sin cuál, no cumple.",
+		"Si pide las etapas de un ciclo de vida o las partes de algo, nombra cada una con la palabra de la clase y en su orden.",
 	}
 	doc.Sections["mat"] = []string{
-		"El número es el de la cuenta, no uno cercano.",
-		"En una multiplicación larga, cada línea corresponde a su lugar: unidades, decenas, centenas y la suma.",
-		"La respuesta es el resultado pedido, no el procedimiento contado en palabras.",
+		"El resultado es el número exacto de la cuenta. En una multiplicación, cada producto parcial va en su lugar: unidades, decenas, centenas.",
+		"Si la pregunta es de medida, el número lleva su unidad: cm, m, kg, g, l o ml. Sin unidad, no cumple.",
+		"Si lee un gráfico o una tabla, da la cantidad exacta que muestra. Decir más o menos sin el número no cumple.",
 	}
 	doc.Sections["eng"] = []string{
-		"La respuesta está en inglés y responde esa pregunta.",
-		"La oración tiene sujeto y verbo.",
-		"Usa el dato de la clase, no otra historia.",
+		"Responde en inglés lo que la pregunta pide, con el dato de la clase. Una respuesta en español o de otro tema no cumple.",
+		"La oración tiene sujeto y verbo en su lugar, en el tiempo que pide la pregunta: hoy, ayer o mañana.",
+		"Si pide qué significa una palabra, da su sentido en la clase, no una traducción palabra por palabra de la oración.",
 	}
 	doc.Sections["ia"] = []string{
-		"Nombra el criterio y, si se pide, cuántos puntos vale.",
-		"Dice qué se revisa y qué cuenta como cumplido.",
-		"No describe la herramienta en general si la pregunta pide un paso.",
+		"Nombra el criterio que da la clase, con sus palabras, no una idea general sobre la inteligencia artificial.",
+		"Si la clase da puntos, dice cuántos vale cada criterio y el total, con el número exacto.",
+		"Si pide un paso, dice la acción concreta en el orden de la clase: qué se escribe, qué se pide o qué se revisa.",
 	}
 	return doc
 }
