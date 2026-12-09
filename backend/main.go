@@ -181,6 +181,8 @@ func main() {
 	mux.HandleFunc("GET /api/android/shell", app.getAndroidShellHandler)
 	mux.HandleFunc("GET /api/android/ui", app.getAndroidUIHandler)
 	mux.HandleFunc("PUT /api/android/ui", app.putAndroidUIHandler)
+	mux.HandleFunc("POST /api/android/logs", app.postAndroidLogsHandler)
+	mux.HandleFunc("GET /api/v1/android/logs", app.getAndroidLogsHandler)
 
 	addr := "127.0.0.1:" + port
 	ln, err := net.Listen("tcp", addr)

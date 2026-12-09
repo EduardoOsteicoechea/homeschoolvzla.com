@@ -5,6 +5,7 @@ import android.graphics.RectF
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -32,6 +33,8 @@ import androidx.compose.material.icons.filled.Compare
 import androidx.compose.material.icons.filled.CropFree
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.filled.FactCheck
 import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.Gesture
@@ -75,6 +78,7 @@ import com.homeschoolvzla.shell.Dimens
 import com.homeschoolvzla.shell.RailButton
 import com.homeschoolvzla.shell.RailMark
 import com.homeschoolvzla.shell.ShellViewModel
+import com.homeschoolvzla.shell.Trace
 import com.homeschoolvzla.shell.sectionLabel
 
 private enum class InkTool { Pan, Draw, Erase }
@@ -106,13 +110,13 @@ private val inkColors = listOf(
 )
 
 @Composable
-fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget) {
+fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> Unit) {
     val context = LocalContext.current
     val count = model.sheetCount(target.student, target.day, target.section).coerceAtLeast(1)
     var sheet by remember(target) { mutableIntStateOf(target.sheet.coerceIn(1, count)) }
     val strokes = remember(target, sheet) { mutableStateOf(listOf<InkStroke>()) }
     var canvas by remember(target, sheet) { mutableStateOf(IntSize.Zero) }
-    var tool by remember(target, sheet) { mutableStateOf(if (sheet == 1) InkTool.Pan else InkTool.Draw) }
+    var tool by remember(target) { mutableStateOf(InkTool.Draw) }
     var widthIndex by remember { mutableIntStateOf(1) }
     var color by remember { mutableStateOf(Color(0xFF444444)) }
     var brush by remember { mutableStateOf(InkBrush.Grafito) }
@@ -131,13 +135,22 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget) {
     val backgroundSvg = remember(background) { parseSvg(background) }
     val inkSvg = remember(savedInk) { parseSvg(savedInk) }
     val words = remember(background) { svgWords(background) }
-    val canInk = sheet > 1
+    val canInk = true
+    val dark = isSystemInDarkTheme()
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri != null) model.savePhoto(uri, target.student, target.day, target.section)
     }
     Box(modifier = Modifier.fillMaxSize()) {
         Row(modifier = Modifier.fillMaxSize()) {
             Column(modifier = Modifier.width(Dimens.button).fillMaxHeight()) {
+                RailButton(Icons.Filled.Menu, "Menú") {
+                    Trace.event("menu", "open")
+                    onMenu()
+                }
+                RailButton(Icons.Filled.Send, "Enviar logs", enabled = !model.busy) {
+                    Trace.event("logs", "tap")
+                    model.sendLogs()
+                }
                 Column(
                     modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -152,7 +165,10 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget) {
                     RailButton(Icons.Filled.Fullscreen, "Pantalla completa", pressed = expanded) { expanded = !expanded }
                     RailButton(Icons.Filled.ZoomIn, "Acercar") { scale = (scale * 1.25f).coerceIn(0.25f, 6f) }
                     RailButton(Icons.Filled.ZoomOut, "Alejar") { scale = (scale * 0.8f).coerceIn(0.25f, 6f) }
-                    RailButton(Icons.Filled.PanTool, "Mover", pressed = tool == InkTool.Pan) { tool = InkTool.Pan }
+                    RailButton(Icons.Filled.PanTool, "Mover", pressed = tool == InkTool.Pan) {
+                        tool = InkTool.Pan
+                        Trace.event("tool", "pan")
+                    }
                     RailButton(Icons.Filled.Print, "Imprimir", enabled = words.isNotBlank()) {
                         val send = Intent(Intent.ACTION_SEND).apply {
                             type = "text/plain"
@@ -170,7 +186,7 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget) {
                     for (index in 1..count) {
                         RailMark("H$index", pressed = sheet == index) {
                             sheet = index
-                            tool = if (index == 1) InkTool.Pan else InkTool.Draw
+                            Trace.event("page", "$index")
                         }
                     }
                 }
@@ -188,7 +204,10 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget) {
                     activityZoom = !activityZoom
                     scale = if (activityZoom) 2f else 1f
                 }
-                RailButton(Icons.Filled.Edit, "Lápiz", pressed = tool == InkTool.Draw, enabled = canInk) { tool = InkTool.Draw }
+                RailButton(Icons.Filled.Edit, "Lápiz", pressed = tool == InkTool.Draw, enabled = canInk) {
+                    tool = InkTool.Draw
+                    Trace.event("tool", "draw")
+                }
                 RailButton(Icons.Filled.Add, "Más grueso", enabled = canInk && widthIndex < strokeMm.lastIndex) {
                     widthIndex += 1
                 }
@@ -217,6 +236,7 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget) {
                 ) { showBrush = true }
                 RailButton(Icons.Filled.CleaningServices, "Goma", pressed = tool == InkTool.Erase, enabled = canInk) {
                     tool = InkTool.Erase
+                    Trace.event("tool", "erase")
                 }
                 RailButton(Icons.Filled.Undo, "Deshacer", enabled = canInk && strokes.value.isNotEmpty()) {
                     strokes.value = strokes.value.dropLast(1)
@@ -232,6 +252,7 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget) {
                     .pointerInput(tool, sheet, canInk, scale, canvas, expanded) {
                         detectDragGestures(
                             onDragStart = { start ->
+                                Trace.event("gesture", tool.name)
                                 if (tool != InkTool.Draw || !canInk) return@detectDragGestures
                                 val point = pagePoint(start, canvas, scale, pan.value, expanded)
                                 strokes.value = strokes.value + InkStroke(listOf(point), color, strokeMm[widthIndex], brush)
@@ -269,6 +290,20 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget) {
                     drawIntoCanvas { composeCanvas ->
                         val native = composeCanvas.nativeCanvas
                         val view = RectF(frame.left, frame.top, frame.right, frame.bottom)
+                        if (dark) {
+                            val invert = android.graphics.Paint()
+                            invert.colorFilter = android.graphics.ColorMatrixColorFilter(
+                                android.graphics.ColorMatrix(
+                                    floatArrayOf(
+                                        -1f, 0f, 0f, 0f, 255f,
+                                        0f, -1f, 0f, 0f, 255f,
+                                        0f, 0f, -1f, 0f, 255f,
+                                        0f, 0f, 0f, 1f, 0f,
+                                    ),
+                                ),
+                            )
+                            native.saveLayer(view, invert)
+                        }
                         val page = backgroundSvg
                         if (page != null) {
                             runCatching { paintSvg(page, native, view) }
@@ -281,7 +316,9 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget) {
                             native.drawText("Esta hoja no está en el teléfono.", frame.left + frame.width * 0.06f, frame.top + frame.height * 0.2f, paint)
                         }
                         inkSvg?.let { saved -> runCatching { paintSvg(saved, native, view) } }
+                        if (dark) native.restore()
                     }
+                    for (stroke in strokes.value) drawLive(stroke, frame)
                     val border = Stroke(width = 1f)
                     drawRect(
                         Color(0xFFDDDDDD),
@@ -289,7 +326,6 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget) {
                         androidx.compose.ui.geometry.Size(frame.width, frame.height),
                         style = border,
                     )
-                    for (stroke in strokes.value) drawLive(stroke, frame)
                 }
             }
         }

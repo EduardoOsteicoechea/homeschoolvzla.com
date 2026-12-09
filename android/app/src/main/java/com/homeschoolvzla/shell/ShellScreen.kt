@@ -92,7 +92,7 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun onEnter() = action {
+    fun onEnter() = action("enter") {
         val mail = email
         val secret = password
         val result = withContext(Dispatchers.IO) { controller.login(mail, secret) }
@@ -100,7 +100,7 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
         if (signedIn) loadComparison(areaId)
     }
 
-    fun onLogout() = action {
+    fun onLogout() = action("logout") {
         withContext(Dispatchers.IO) { controller.logout() }
         signedIn = false
         sessionLabel = ""
@@ -112,7 +112,7 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
         password = ""
     }
 
-    fun onArea(id: String) = action {
+    fun onArea(id: String) = action("area") {
         if (blocked()) return@action
         areaId = id
         loadComparison(id)
@@ -142,18 +142,18 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
         editor = null
     }
 
-    fun onUpload() = action {
+    fun onUpload() = action("upload") {
         notice = withContext(Dispatchers.IO) { controller.encolar() }
     }
 
-    fun pull(path: String, query: Map<String, String>, local: String) = action {
+    fun pull(path: String, query: Map<String, String>, local: String) = action("pull") {
         if (local.isBlank()) return@action
         val body = withContext(Dispatchers.IO) { controller.fetch(path, query, local) }
         lists += 1
         notice = if (body.isBlank()) "Sin copia en el teléfono." else "Copia guardada."
     }
 
-    fun openComparisonSheet(day: Int, section: String, title: String) = action {
+    fun openComparisonSheet(day: Int, section: String, title: String) = action("compare-sheet") {
         val local = runCatching { store.docPath("compare_sheet", "${day}_$section") }.getOrDefault("")
         if (local.isBlank()) return@action
         val body = withContext(Dispatchers.IO) {
@@ -184,7 +184,7 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
         sheetViewer = null
     }
 
-    fun openClassCompare(day: String, section: String) = action {
+    fun openClassCompare(day: String, section: String) = action("compare") {
         val title = "Día $day · ${sectionLabel(section)}"
         val local = runCatching { store.docPath("compare_class", "${day}_$section") }.getOrDefault("")
         if (local.isBlank()) {
@@ -205,8 +205,9 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
         classCompare = null
     }
 
-    fun pullSheet(student: String, day: String, section: String) = action {
+    fun pullSheet(student: String, day: String, section: String) = action("sheet") {
         notice = withContext(Dispatchers.IO) { controller.downloadHomework(student, day, section) }
+        Trace.event("sheet", "$day $section")
         lists += 1
         editor = ClassTarget(student, day, section, 1)
     }
@@ -221,7 +222,7 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
         return controller.sheetText(student, day, section, index, ink)
     }
 
-    fun saveInk(student: String, day: String, section: String, sheet: Int, svg: String) = action {
+    fun saveInk(student: String, day: String, section: String, sheet: Int, svg: String) = action("ink") {
         val planDay = day.toIntOrNull() ?: return@action
         val folder = "sheets/${LocalStore.safeSegment(student)}/${LocalStore.safeSegment(day)}/${LocalStore.safeSegment(section)}"
         val body = JSONObject()
@@ -238,9 +239,10 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
         }
         lists += 1
         notice = "Guardado en el teléfono. Quedó en la cola."
+        Trace.event("ink", "p$sheet")
     }
 
-    fun savePhoto(uri: android.net.Uri, student: String, day: String, section: String) = action {
+    fun savePhoto(uri: android.net.Uri, student: String, day: String, section: String) = action("photo") {
         val bytes = getApplication<Application>().contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: return@action
         val rel = "media/${UUID.randomUUID()}.webp"
         withContext(Dispatchers.IO) { controller.queuePhoto(rel, bytes, student, day, section) }
@@ -254,7 +256,7 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
         path: String,
         queueLocal: String,
         queueBody: String,
-    ) = action {
+    ) = action("save") {
         withContext(Dispatchers.IO) {
             store.importText(localDoc, docBody)
             controller.queueBody(method, path, queueLocal, queueBody)
@@ -263,14 +265,14 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
         notice = "Guardado en el teléfono. Quedó en la cola."
     }
 
-    fun queue(method: String, path: String, local: String, body: String) = action {
+    fun queue(method: String, path: String, local: String, body: String) = action("queue") {
         if (local.isBlank()) return@action
         withContext(Dispatchers.IO) { controller.queueBody(method, path, local, body) }
         lists += 1
         notice = "Guardado en el teléfono. Quedó en la cola."
     }
 
-    fun createKey(label: String) = action {
+    fun createKey(label: String) = action("key") {
         val body = JSONObject().put("label", label).toString()
         val created = withContext(Dispatchers.IO) {
             if (!api.healthOk()) return@withContext null
@@ -293,7 +295,7 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
         notice = "Sin red. La clave quedó en la cola y solo se muestra al crearla en línea."
     }
 
-    fun pullImage(path: String, query: Map<String, String>, local: String) = action {
+    fun pullImage(path: String, query: Map<String, String>, local: String) = action("image") {
         val ok = withContext(Dispatchers.IO) { controller.fetchBytes(path, query, local) }
         lists += 1
         notice = if (ok) "Imagen guardada." else "Sin red. Se muestra la copia."
@@ -305,7 +307,17 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
         return file.takeIf { it.isFile }
     }
 
-    fun onPackButton(button: UiNode.Button) = action {
+    fun sendLogs() = action("logs") {
+        val lines = Trace.snapshot()
+        if (lines.isEmpty()) {
+            notice = "No hay logs."
+            return@action
+        }
+        val sent = withContext(Dispatchers.IO) { controller.sendLogs(lines) }
+        notice = if (sent) "Logs enviados." else "No se pudieron enviar los logs."
+    }
+
+    fun onPackButton(button: UiNode.Button) = action("pack") {
         if (blocked()) return@action
         when (button.action) {
             PackAction.None -> Unit
@@ -363,13 +375,20 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    private fun action(block: suspend () -> Unit) {
-        if (busy) return
+    private fun action(name: String, block: suspend () -> Unit) {
+        if (busy) {
+            Trace.event(name, "busy")
+            return
+        }
+        Trace.event(name, "start")
         busy = true
         viewModelScope.launch {
             gate.withLock {
                 try {
                     block()
+                    Trace.event(name, "ok")
+                } catch (_: Exception) {
+                    Trace.event(name, "err")
                 } finally {
                     busy = false
                 }

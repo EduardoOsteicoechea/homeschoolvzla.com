@@ -2,19 +2,24 @@ package com.homeschoolvzla.shell
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CloudUpload
+import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.Send
 import androidx.compose.material3.DrawerValue
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -37,7 +42,6 @@ import com.homeschoolvzla.shell.screens.TutoresScreen
 import com.homeschoolvzla.shell.screens.UsuariosScreen
 import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SignedApp(model: ShellViewModel) {
     val drawerState = rememberDrawerState(DrawerValue.Closed)
@@ -67,35 +71,36 @@ fun SignedApp(model: ShellViewModel) {
                         },
                     )
                 }
+                TextButton(onClick = model::onUpload, enabled = !model.busy) {
+                    Text("Subir", fontSize = Dimens.textMd)
+                }
+                TextButton(onClick = model::sendLogs, enabled = !model.busy) {
+                    Text("Enviar logs", fontSize = Dimens.textMd)
+                }
                 TextButton(onClick = model::onLogout, enabled = !model.busy) {
                     Text(Copy.LOGOUT, fontSize = Dimens.textLg)
                 }
             }
         },
     ) {
-        Column(
-            modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing),
-        ) {
-            TopAppBar(
-                title = {
-                    val title = if (dest == AppDest.Clases && model.editor != null) "Clase" else dest.label
-                    Text(title, fontSize = Dimens.textTitle)
-                },
-                navigationIcon = {
-                    TextButton(onClick = { scope.launch { drawerState.open() } }) {
-                        Text("Menú", fontSize = Dimens.textMd)
-                    }
-                },
-                actions = {
-                    TextButton(onClick = model::onUpload, enabled = !model.busy) {
-                        Text("Subir", fontSize = Dimens.textMd)
-                    }
-                },
-            )
+        val openMenu = {
+            Trace.event("menu", "open")
+            scope.launch { drawerState.open() }
+        }
+        Row(modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+            val editing = dest == AppDest.Clases && model.editor != null
+            if (!editing) {
+                Column(modifier = Modifier.width(Dimens.button).fillMaxHeight()) {
+                    RailButton(Icons.Filled.Menu, "Menú", onClick = openMenu)
+                    RailButton(Icons.Filled.CloudUpload, "Subir", enabled = !model.busy, onClick = model::onUpload)
+                    RailButton(Icons.Filled.Send, "Enviar logs", enabled = !model.busy, onClick = model::sendLogs)
+                }
+            }
+            Column(modifier = Modifier.weight(1f).fillMaxHeight()) {
             if (model.notice.isNotEmpty()) {
                 Text(
                     text = model.notice,
-                    modifier = Modifier.padding(horizontal = Dimens.space),
+                    modifier = Modifier.padding(horizontal = Dimens.gap),
                     fontSize = Dimens.textSm,
                 )
             }
@@ -103,7 +108,7 @@ fun SignedApp(model: ShellViewModel) {
                 when (dest) {
                     AppDest.Clases -> {
                         val editor = model.editor
-                        if (editor == null) ClasesScreen(model) else ClassEditorScreen(model, editor)
+                        if (editor == null) ClasesScreen(model) else ClassEditorScreen(model, editor, openMenu)
                     }
                     AppDest.Salidas -> SalidasScreen(model)
                     AppDest.Proyectos -> ProyectosScreen(model)
@@ -134,6 +139,7 @@ fun SignedApp(model: ShellViewModel) {
                     AppDest.Usuarios -> UsuariosScreen(model)
                     AppDest.Claves -> ClavesScreen(model)
                 }
+            }
             }
         }
     }

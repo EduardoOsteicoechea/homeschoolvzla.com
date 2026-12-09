@@ -247,6 +247,16 @@ class ShellController(
         return store.readText(rel).orEmpty()
     }
 
+    fun sendLogs(lines: List<String>): Boolean {
+        if (!api.healthOk()) return false
+        val csrf = api.csrfToken() ?: return false
+        val payload = org.json.JSONArray()
+        for (line in lines.takeLast(400)) payload.put(line.take(200))
+        if (payload.length() == 0) return false
+        val body = org.json.JSONObject().put("lines", payload).toString()
+        return api.postJson("/api/android/logs", body, csrf).ok
+    }
+
     fun encolar(): String {
         val report = queue.run()
         if (!report.online) return Copy.QUEUE_OFFLINE
