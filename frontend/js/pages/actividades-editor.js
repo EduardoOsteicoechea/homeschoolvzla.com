@@ -1546,9 +1546,11 @@ async function reviewTask() {
       index: item.index,
       backgroundSvg: item.backgroundSvg,
     }));
-    for (const item of state.payload.sheets || []) {
-      if (evidenceSheet(item) && !state.reviewSheets.some((row) => row.index === item.index)) {
-        state.reviewSheets.push(item);
+    if (photoNames().length > 0) {
+      for (const item of state.payload.sheets || []) {
+        if (evidenceSheet(item) && !state.reviewSheets.some((row) => row.index === item.index)) {
+          state.reviewSheets.push(item);
+        }
       }
     }
     state.reviewOn = state.reviewSheets.length > 0;
@@ -3521,7 +3523,12 @@ function dayCard(day) {
     const info = known.get(id);
     const saved = new Set(info?.ink || []);
     const count = Number(info?.sheets) || 0;
-    const done = count > 0 && saved.size >= count;
+    const written = count > 0 ? count - 1 : 0;
+    let inked = 0;
+    for (const n of saved) {
+      if (n >= 1 && n <= written) inked += 1;
+    }
+    const done = written > 0 && inked >= written;
     const row = el("div", {
       class: `eoschool-curriculum__subject${done ? " eoschool-curriculum__subject--done" : ""}`,
       "data-curriculum-section": id,
