@@ -219,17 +219,8 @@ button, input, select, textarea {
 }
 
 .site-rail__dock .site-rail__review {
-  align-self: stretch;
-  width: auto;
-  height: auto;
-  min-height: var(--button-size);
-  padding: 0.15rem;
   background: #22c55e;
   color: #14281a;
-  font-size: var(--font-size-xs);
-  line-height: 1.1;
-  white-space: normal;
-  text-align: center;
 }
 
 .site-menu {

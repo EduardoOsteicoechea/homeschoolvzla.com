@@ -2426,13 +2426,14 @@ function paintSheetRail() {
     ),
   );
   if (canLock()) {
-    const label = state.reviewing ? (state.reviewProgress || "…") : "revisar";
+    const progress = state.reviewing ? (state.reviewProgress || "…") : "";
     const button = el("button", {
       type: "button",
       class: "site-rail__review",
-      title: state.payload?.readOnly ? "El intento ya está corregido." : "revisar",
-      "aria-label": "revisar",
-    }, label);
+      title: state.payload?.readOnly ? "El intento ya está corregido." : (progress || "revisar"),
+      "aria-label": progress ? `revisar ${progress}` : "revisar",
+    });
+    button.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "fact_check"));
     button.disabled = state.reviewing || state.payload?.readOnly || !state.payload?.sheets?.length;
     button.addEventListener("click", () => { void reviewTask(); });
     sheetRail.append(button);
