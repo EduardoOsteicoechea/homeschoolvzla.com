@@ -280,6 +280,7 @@ const state = {
   saveTimer: 0,
   inkReady: false,
   activityZoom: false,
+  regionZoom: 1,
   zoomRegion: null,
   immerseOn: false,
   immerseAt: 0,
@@ -443,6 +444,13 @@ function build() {
   ink.addEventListener("pointercancel", onPointerUp);
   buildZoomModal();
   document.addEventListener("keydown", (event) => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "z" && state.zoomRegion) {
+      const tag = document.activeElement?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA") return;
+      event.preventDefault();
+      undoLast();
+      return;
+    }
     if (event.key !== "Escape" || !state.zoomRegion) return;
     event.preventDefault();
     closeZoomModal();
@@ -1939,6 +1947,44 @@ function toggleActivityZoom() {
   paintRail();
 }
 
+function stepRegionZoom(factor) {
+  state.regionZoom = clampZoom((state.regionZoom || 1) * factor);
+  paintRegionZoom(true);
+}
+
+function paintRegionZoom(keep) {
+  const body = zoomModal?.querySelector(".homework-task__zoom-body");
+  const stage = zoomModal?.querySelector(".homework-task__zoom-stage");
+  if (!body || !stage || !zoomInk || !state.zoomRegion) return;
+  const region = state.zoomRegion;
+  const style = getComputedStyle(body);
+  const availW = body.clientWidth - (parseFloat(style.paddingLeft) || 0) - (parseFloat(style.paddingRight) || 0);
+  const availH = body.clientHeight - (parseFloat(style.paddingTop) || 0) - (parseFloat(style.paddingBottom) || 0);
+  if (availW <= 0 || availH <= 0 || region.w <= 0 || region.h <= 0) return;
+  const fit = Math.min(availW / region.w, availH / region.h);
+  const scale = fit * (state.regionZoom || 1);
+  const prevW = Math.max(body.scrollWidth, 1);
+  const prevH = Math.max(body.scrollHeight, 1);
+  const cx = keep ? (body.scrollLeft + body.clientWidth / 2) / prevW : 0.5;
+  const cy = keep ? (body.scrollTop + body.clientHeight / 2) / prevH : 0.5;
+  stage.style.minWidth = `${availW}px`;
+  stage.style.minHeight = `${availH}px`;
+  zoomInk.style.width = `${Math.max(region.w * scale, 1)}px`;
+  zoomInk.style.height = `${Math.max(region.h * scale, 1)}px`;
+  window.requestAnimationFrame(() => {
+    body.scrollLeft = cx * body.scrollWidth - body.clientWidth / 2;
+    body.scrollTop = cy * body.scrollHeight - body.clientHeight / 2;
+    paintZoomScroll();
+  });
+}
+
+function zoomScaleButton(icon, label, factor) {
+  const button = el("button", { type: "button", title: label, "aria-label": label });
+  button.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, icon));
+  button.addEventListener("click", () => stepRegionZoom(factor));
+  return button;
+}
+
 function zoomScrollButton(icon, label, dir) {
   const button = el("button", { type: "button", title: label, "aria-label": label });
   button.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, icon));
@@ -1981,9 +2027,10 @@ function buildZoomModal() {
   const dots = el("div", { class: "homework-task__zoom-dots", role: "group", "aria-label": "Preguntas" });
   const next = el("button", { type: "button", class: "homework-task__zoom-next", "data-zoom": "continuar" }, "continuar");
   next.addEventListener("click", () => stepZoomQuestion());
-  head.append(dots, next, up, down, close);
+  head.append(dots, next, zoomScaleButton("zoom_out", "Alejar", 0.8), zoomScaleButton("zoom_in", "Acercar", 1.25), up, down, close);
   const body = el("div", { class: "homework-task__zoom-body" });
   body.addEventListener("scroll", paintZoomScroll);
+  new ResizeObserver(() => paintRegionZoom(true)).observe(body);
   zoomInk = document.createElementNS(SVG_NS, "svg");
   zoomInk.setAttribute("class", "homework-task__zoom-sheet");
   zoomInk.addEventListener("pointerdown", onPointerDown);
@@ -2003,7 +2050,9 @@ function buildZoomModal() {
     const saved = regionScores.get(regionScoreKey(state.zoomRegion));
     if (saved) openRegionReviewDialog(saved);
   });
-  body.append(zoomScore, zoomInk);
+  const stage = el("div", { class: "homework-task__zoom-stage" });
+  stage.append(zoomInk);
+  body.append(zoomScore, stage);
   zoomReview = el("button", { type: "button", class: "homework-task__zoom-review" }, "revisar");
   zoomReview.addEventListener("click", () => { void reviewRegion(); });
   zoomModal.append(head, body, zoomReview);
@@ -2022,6 +2071,7 @@ function paintZoomInk() {
 }
 
 function fillZoomSheet(region) {
+  state.regionZoom = 1;
   zoomInk.setAttribute("viewBox", `${region.x} ${region.y} ${region.w} ${region.h}`);
   zoomInk.style.aspectRatio = `${region.w} / ${region.h}`;
   const frame = document.createElementNS(SVG_NS, "g");
@@ -2040,7 +2090,7 @@ function fillZoomSheet(region) {
   zoomLive = document.createElementNS(SVG_NS, "g");
   zoomInk.replaceChildren(frame, zoomCommitted, zoomLive);
   paintZoomInk();
-  window.requestAnimationFrame(paintZoomScroll);
+  window.requestAnimationFrame(() => paintRegionZoom(false));
 }
 
 function questionIndex(region) {

@@ -16,6 +16,8 @@ import (
 	"math"
 	"net/http"
 	"os"
+	"regexp"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -240,7 +242,115 @@ func (a *App) gradeTarget(ctx context.Context, target pdf.ReviewTarget, crop []b
 	return item, ""
 }
 
+var longProductRe = regexp.MustCompile(`^(\d{3}) × (\d{3}) =$`)
+
+func longProduct(prompt string) (int, int, bool) {
+	m := longProductRe.FindStringSubmatch(strings.TrimSpace(prompt))
+	if m == nil {
+		return 0, 0, false
+	}
+	a, errA := strconv.Atoi(m[1])
+	b, errB := strconv.Atoi(m[2])
+	if errA != nil || errB != nil {
+		return 0, 0, false
+	}
+	return a, b, true
+}
+
+func (a *App) gradeLongProduct(ctx context.Context, target pdf.ReviewTarget, crop []byte, left, right int, prior []pdf.ClassRetryAnswer) (reviewItem, string) {
+	blank := reviewItem{Prompt: target.Prompt}
+	system := "Copia solo los números escritos a mano. Cuatro líneas. Sin comillas."
+	user := fmt.Sprintf("La cuenta es %d × %d. Es una multiplicación larga. No mires solo el resultado.\nHay tres líneas de productos parciales y después la línea del total.\nLa primera es %d por la cifra de las unidades.\nLa segunda es %d por la cifra de las decenas, corrida un lugar.\nLa tercera es %d por la cifra de las centenas, corrida dos lugares.\nLa última es la suma de esas tres líneas.\nCopia las cuatro líneas en ese orden. En cada línea, solo los dígitos escritos a mano.\nSi una línea no tiene números, escribe VACIO.", left, right, left, left, left)
+	var raw string
+	var err error
+	for try := 0; try < 2; try++ {
+		raw, err = askReview(ctx, "lineas", system, user, crop, 160)
+		if err == nil && strings.TrimSpace(raw) != "" {
+			break
+		}
+	}
+	if err != nil || strings.TrimSpace(raw) == "" {
+		reviewNote(ctx, "lineas", "sin letra")
+		if kept, ok := priorKept(prior, target.Prompt); ok {
+			reviewNote(ctx, "resultado", "se conserva la letra anterior")
+			return kept, ""
+		}
+		return blank, ""
+	}
+	got := productLines(raw)
+	ones := right % 10
+	tens := (right / 10) % 10
+	hundreds := right / 100
+	want := []int{left * ones, left * tens * 10, left * hundreds * 100, left * right}
+	notes := []string{
+		"La primera línea no es la de las unidades.",
+		"La segunda línea no es la de las decenas.",
+		"La tercera línea no es la de las centenas.",
+		"El total no es la suma.",
+	}
+	note := ""
+	for i, line := range got {
+		ok := productLineOK(line, want[i])
+		mark := "no"
+		if ok {
+			mark = "sí"
+		}
+		reviewNote(ctx, "linea", fmt.Sprintf("%d %s %s", i+1, strings.TrimSpace(line), mark))
+		if !ok && note == "" {
+			note = notes[i]
+		}
+	}
+	answer := strings.Join(got, " | ")
+	return reviewItem{Prompt: target.Prompt, Answer: answer, Correct: note == "", Narration: note}, ""
+}
+
+func productLines(raw string) []string {
+	out := make([]string, 0, 4)
+	for _, line := range strings.Split(raw, "\n") {
+		line = strings.TrimSpace(line)
+		if line == "" {
+			continue
+		}
+		out = append(out, line)
+		if len(out) == 4 {
+			break
+		}
+	}
+	for len(out) < 4 {
+		out = append(out, "VACIO")
+	}
+	return out
+}
+
+func productLineOK(got string, want int) bool {
+	if strings.EqualFold(strings.TrimSpace(got), "VACIO") || strings.TrimSpace(got) == "" {
+		return want == 0
+	}
+	var b strings.Builder
+	for _, r := range got {
+		if r >= '0' && r <= '9' {
+			b.WriteRune(r)
+		}
+	}
+	digits := strings.TrimLeft(b.String(), "0")
+	if digits == "" && strings.ContainsAny(got, "0") {
+		digits = "0"
+	}
+	if want == 0 {
+		return digits == "" || digits == "0"
+	}
+	full := strconv.Itoa(want)
+	if digits == full {
+		return true
+	}
+	shifted := strings.TrimRight(full, "0")
+	return shifted != "" && digits == shifted
+}
+
 func (a *App) gradeKnown(ctx context.Context, target pdf.ReviewTarget, crop []byte, reprint bool, prior []pdf.ClassRetryAnswer) (reviewItem, string) {
+	if left, right, ok := longProduct(target.Prompt); ok {
+		return a.gradeLongProduct(ctx, target, crop, left, right, prior)
+	}
 	blank := reviewItem{Prompt: target.Prompt}
 	reviewNote(ctx, "cuenta", target.Kind)
 	system, user := copyPrompt(target, reprint)

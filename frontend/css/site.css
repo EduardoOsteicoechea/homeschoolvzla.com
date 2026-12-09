@@ -5519,8 +5519,15 @@ html[data-theme="dark"] .homework-task__bg:not([data-photo]) {
   flex: 1;
   flex-direction: column;
   min-height: 0;
-  overflow: auto;
+  overflow: scroll;
   padding: var(--space-padding);
+}
+
+.homework-task__zoom-stage {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
 }
 
 .homework-task__zoom-score {
@@ -5569,9 +5576,8 @@ html[data-theme="dark"] .homework-task__bg:not([data-photo]) {
 .homework-task__zoom-sheet {
   display: block;
   flex: 0 0 auto;
-  align-self: stretch;
+  align-self: center;
   width: auto;
-  min-width: 0;
   height: auto;
   touch-action: none;
   background: var(--color-bg);
