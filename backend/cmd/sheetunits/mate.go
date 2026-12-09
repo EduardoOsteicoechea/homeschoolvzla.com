@@ -41,28 +41,32 @@ func writeMathSample(srcPath, outDir string) {
 			fmt.Printf("la explicación se salió de la columna 1: %s\n", unit.ID)
 		}
 	}
-	mults := [][2]int{
-		{1234, 121},
-		{2405, 112},
-		{3012, 203},
-		{1420, 314},
-		{2130, 122},
-		{4013, 111},
-	}
 	page1 := append([]pdf.SheetUnit{}, explain...)
-	for i := 0; i < 3; i++ {
-		page1 = append(page1, multUnit(1, i+1, i+1, mults[i][0], mults[i][1]))
+	page1 = append(page1, shapeColumns()...)
+	mults := [][2]int{
+		{1234, 121}, {2405, 112}, {3012, 203},
+		{1420, 314}, {2130, 122}, {4013, 111},
+		{3214, 112}, {1502, 203}, {2413, 121},
 	}
+	shorts := [][2]int{{84, 4}, {96, 3}, {75, 5}, {48, 6}, {63, 7}, {56, 8}}
 	var page2 []pdf.SheetUnit
 	page2 = append(page2, codeRow(2)...)
-	for i := 0; i < 3; i++ {
-		page2 = append(page2, multUnit(2, i, i+4, mults[i+3][0], mults[i+3][1]))
-		page2 = append(page2, shortDiv(2, i, [][2]int{{84, 4}, {96, 3}, {75, 5}}[i]))
+	slots := []float64{14, 62, 110}
+	for col := 0; col < 3; col++ {
+		for row := 0; row < 3; row++ {
+			n := col*3 + row
+			page2 = append(page2, multUnit(2, col, n+1, mults[n][0], mults[n][1], slots[row]))
+		}
+		page2 = append(page2, miniDiv(2, col, 0, shorts[col*2]))
+		page2 = append(page2, miniDiv(2, col, 1, shorts[col*2+1]))
 	}
-	page2 = append(page2, longDiv(2, 3, 4824, 6))
-	page3 := append(codeRow(3), matchSheet()...)
-	pages := [][]pdf.SheetUnit{page1, page2, page3}
+	page2 = append(page2, tallDiv(2, 14, "3 cifras ÷ 1", 864, 4))
+	page2 = append(page2, tallDiv(2, 110, "4 cifras ÷ 1", 4824, 6))
+	pages := [][]pdf.SheetUnit{page1, page2}
 	dir := filepath.Join(outDir, "matematica-muestra")
+	if err := os.RemoveAll(dir); err != nil {
+		fatal(err)
+	}
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		fatal(err)
 	}
@@ -99,7 +103,7 @@ func placed(id, kind string, sheet int, x, y, w, h float64, body string) pdf.She
 	}
 }
 
-func multUnit(sheet, col, n, a, b int) pdf.SheetUnit {
+func multUnit(sheet, col, n, a, b int, y float64) pdf.SheetUnit {
 	var body strings.Builder
 	fmt.Fprintf(&body, `<text x="1.00" y="2.75" font-size="3.00" font-weight="700" font-family="Helvetica, Arial, sans-serif">%d. 4 × 3</text>`, n)
 	writeDigits(&body, a, 4, 1)
@@ -108,7 +112,7 @@ func multUnit(sheet, col, n, a, b int) pdf.SheetUnit {
 	rule(&body, 3)
 	rule(&body, 6)
 	h := 7 * mateStep
-	return placed(fmt.Sprintf("muestra-s%d-mult-%d", sheet, n), "question", sheet, mateCols[col][0], mateTop, mateW, h, body.String())
+	return placed(fmt.Sprintf("muestra-s%d-mult-%d", sheet, n), "question", sheet, mateCols[col][0], y, mateW, h, body.String())
 }
 
 func writeDigits(b *strings.Builder, n, places, row int) {
@@ -132,70 +136,112 @@ func rule(b *strings.Builder, afterRow int) {
 		cellX(6), y, mateW-1, y)
 }
 
-func shortDiv(sheet, col int, item [2]int) pdf.SheetUnit {
-	body := `<text x="1.00" y="2.75" font-size="3.00" font-weight="700" font-family="Helvetica, Arial, sans-serif">2 cifras ÷ 1</text>` +
-		divisionBlock(item[0], item[1], 10.75, 22)
-	return placed(fmt.Sprintf("muestra-s%d-div-%d", sheet, col+1), "question", sheet, mateCols[col][0], 118, mateW, 36, body)
+func miniDiv(sheet, col, side int, item [2]int) pdf.SheetUnit {
+	body := `<text x="0.50" y="2.75" font-size="2.40" font-weight="700" font-family="Helvetica, Arial, sans-serif">2 ÷ 1</text>` +
+		divisionBlock(item[0], item[1], 8.5, 18, 0.5, 4.2)
+	x := mateCols[col][0] + float64(side)*29.85
+	return placed(fmt.Sprintf("muestra-s%d-c%d-div-%d", sheet, col+1, side+1), "question", sheet, x, 162, 28, 32, body)
 }
 
-func longDiv(sheet, col, dividend, divisor int) pdf.SheetUnit {
-	body := `<text x="1.00" y="2.75" font-size="3.00" font-weight="700" font-family="Helvetica, Arial, sans-serif">4 cifras ÷ 1</text>` +
-		divisionBlock(dividend, divisor, 10.75, 64)
-	return placed(fmt.Sprintf("muestra-s%d-div-4", sheet), "question", sheet, mateCols[col][0], mateTop, mateW, 80, body)
+func tallDiv(sheet int, y float64, title string, dividend, divisor int) pdf.SheetUnit {
+	body := fmt.Sprintf(`<text x="1.00" y="2.75" font-size="3.00" font-weight="700" font-family="Helvetica, Arial, sans-serif">%s</text>`, title) +
+		divisionBlock(dividend, divisor, 10.75, 68, 4, mateDigit)
+	id := "muestra-s2-div3"
+	if dividend > 999 {
+		id = "muestra-s2-div4"
+	}
+	return placed(id, "question", sheet, mateCols[3][0], y, mateW, 86, body)
 }
 
-func divisionBlock(dividend, divisor int, baseline, drop float64) string {
+func divisionBlock(dividend, divisor int, baseline, drop, x0, step float64) string {
 	text := fmt.Sprintf("%d", dividend)
 	var b strings.Builder
-	x := 4.0
-	for _, ch := range text {
-		fmt.Fprintf(&b, `<text x="%.2f" y="%.2f" font-size="3.00" font-weight="400" font-family="Helvetica, Arial, sans-serif">%c</text>`, x, baseline, ch)
-		x += mateDigit
+	x := x0
+	size := 3.0
+	if step < 5 {
+		size = 2.4
 	}
-	barX := x + 1
-	fmt.Fprintf(&b, `<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke="#000" stroke-width="0.30"/>`, barX, baseline-3, barX, baseline+drop)
-	fmt.Fprintf(&b, `<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke="#000" stroke-width="0.30"/>`, barX, baseline+1, barX+18, baseline+1)
-	fmt.Fprintf(&b, `<text x="%.2f" y="%.2f" font-size="3.00" font-weight="400" font-family="Helvetica, Arial, sans-serif">%d</text>`, barX+2, baseline, divisor)
+	for _, ch := range text {
+		fmt.Fprintf(&b, `<text x="%.2f" y="%.2f" font-size="%.2f" font-weight="400" font-family="Helvetica, Arial, sans-serif">%c</text>`, x, baseline, size, ch)
+		x += step
+	}
+	barX := x + 0.6
+	fmt.Fprintf(&b, `<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke="#000" stroke-width="0.30"/>`, barX, baseline-2.6, barX, baseline+drop)
+	fmt.Fprintf(&b, `<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke="#000" stroke-width="0.30"/>`, barX, baseline+0.8, barX+step*2.2, baseline+0.8)
+	fmt.Fprintf(&b, `<text x="%.2f" y="%.2f" font-size="%.2f" font-weight="400" font-family="Helvetica, Arial, sans-serif">%d</text>`, barX+0.8, baseline, size, divisor)
 	return b.String()
 }
 
-func matchSheet() []pdf.SheetUnit {
+func shapeColumns() []pdf.SheetUnit {
+	type pair struct{ left, right, fill string }
+	pairs := []pair{
+		{miniHouse("#d64545"), miniPentagon("#d64545"), "#d64545"},
+		{miniSquare("#3a78c2"), miniRect("#3a78c2"), "#3a78c2"},
+		{miniTri("#e0a31a"), miniTri("#e0a31a"), "#e0a31a"},
+		{miniHex("#2f9a62"), miniHex("#2f9a62"), "#2f9a62"},
+		{miniCircle("#8b919c"), miniOval("#8b919c"), "#8b919c"},
+		{miniOpen("#7a57a8", true), miniOpen("#7a57a8", false), "#7a57a8"},
+	}
 	var out []pdf.SheetUnit
-	for col, pair := range mateCols {
-		side := "Izquierda"
-		if col >= 2 {
-			side = "Derecha"
+	for col := 1; col <= 3; col++ {
+		for row := 0; row < len(pairs); row++ {
+			item := pairs[(row+col*2)%len(pairs)]
+			y := mateTop + float64(row)*31
+			x := mateCols[col][0]
+			out = append(out, placed(fmt.Sprintf("muestra-s1-c%d-r%d-a", col+1, row+1), "question", 1, x, y, 28, 30, item.left))
+			out = append(out, placed(fmt.Sprintf("muestra-s1-c%d-r%d-b", col+1, row+1), "question", 1, x+29.85, y, 28, 30, item.right))
 		}
-		body := fmt.Sprintf(`<text x="1.00" y="2.75" font-size="3.00" font-weight="700" font-family="Helvetica, Arial, sans-serif">%s</text><text x="1.00" y="6.75" font-size="3.00" font-weight="400" font-family="Helvetica, Arial, sans-serif">Une por los mismos lados.</text>`, side)
-		out = append(out, placed(fmt.Sprintf("muestra-s3-side-%d", col+1), "heading", 3, pair[0], mateTop, mateW, 7, body))
-	}
-	shapes := []struct {
-		col  int
-		mark string
-		draw string
-	}{
-		{0, "A", house()},
-		{0, "B", square()},
-		{0, "C", circle()},
-		{1, "D", triangle()},
-		{1, "E", hexagon()},
-		{1, "F", openLeft()},
-		{2, "1", hexagon()},
-		{2, "2", pentagon()},
-		{2, "3", oval()},
-		{3, "4", openRight()},
-		{3, "5", rectangle()},
-		{3, "6", triangle()},
-	}
-	used := map[int]int{}
-	for _, shape := range shapes {
-		slot := used[shape.col]
-		used[shape.col]++
-		y := 26.0 + float64(slot)*58
-		body := fmt.Sprintf(`<text x="1.00" y="3.00" font-size="3.00" font-weight="700" font-family="Helvetica, Arial, sans-serif">%s</text>%s<line x1="8.00" y1="46.00" x2="40.00" y2="46.00" stroke="#000" stroke-width="0.30"/>`, shape.mark, shape.draw)
-		out = append(out, placed(fmt.Sprintf("muestra-s3-fig-%s", shape.mark), "question", 3, mateCols[shape.col][0], y, mateW, 48, body))
 	}
 	return out
+}
+
+func miniHouse(fill string) string {
+	return fmt.Sprintf(`<polygon points="13,2 25,12 25,27 1,27 1,12" fill="%s" stroke="#000" stroke-width="0.30"/>`, fill)
+}
+
+func miniPentagon(fill string) string {
+	return fmt.Sprintf(`<polygon points="13,2 25,10 21,27 5,27 1,10" fill="%s" stroke="#000" stroke-width="0.30"/>`, fill)
+}
+
+func miniSquare(fill string) string {
+	return fmt.Sprintf(`<polygon points="4,5 24,5 24,25 4,25" fill="%s" stroke="#000" stroke-width="0.30"/>`, fill)
+}
+
+func miniRect(fill string) string {
+	return fmt.Sprintf(`<polygon points="1,8 27,8 27,22 1,22" fill="%s" stroke="#000" stroke-width="0.30"/>`, fill)
+}
+
+func miniTri(fill string) string {
+	return fmt.Sprintf(`<polygon points="13,2 26,26 0,26" fill="%s" stroke="#000" stroke-width="0.30"/>`, fill)
+}
+
+func miniHex(fill string) string {
+	return fmt.Sprintf(`<polygon points="13,1 25,8 25,20 13,27 1,20 1,8" fill="%s" stroke="#000" stroke-width="0.30"/>`, fill)
+}
+
+func miniCircle(fill string) string {
+	return fmt.Sprintf(`<circle cx="13" cy="14" r="10" fill="%s" stroke="#000" stroke-width="0.30"/>`, fill)
+}
+
+func miniOval(fill string) string {
+	var b strings.Builder
+	fmt.Fprintf(&b, `<polygon points="`)
+	for i := 0; i < 36; i++ {
+		ang := float64(i) / 36 * 2 * math.Pi
+		if i > 0 {
+			b.WriteByte(' ')
+		}
+		fmt.Fprintf(&b, "%.2f,%.2f", 13+12*math.Cos(ang), 14+7*math.Sin(ang))
+	}
+	fmt.Fprintf(&b, `" fill="%s" stroke="#000" stroke-width="0.30"/>`, fill)
+	return b.String()
+}
+
+func miniOpen(color string, left bool) string {
+	if left {
+		return fmt.Sprintf(`<polyline points="4,26 4,6 24,6 24,16" fill="none" stroke="%s" stroke-width="0.90"/>`, color)
+	}
+	return fmt.Sprintf(`<polyline points="4,6 24,6 24,26 12,26" fill="none" stroke="%s" stroke-width="0.90"/>`, color)
 }
 
 func house() string {

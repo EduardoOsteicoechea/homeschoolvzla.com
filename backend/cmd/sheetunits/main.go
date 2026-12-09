@@ -89,10 +89,13 @@ func pageStream(units []pdf.SheetUnit) string {
 }
 
 var (
-	textTag = regexp.MustCompile(`<text x="([0-9.]+)" y="([0-9.]+)" font-size="([0-9.]+)" font-weight="([0-9]+)"[^>]*>([^<]*)</text>`)
-	lineTag = regexp.MustCompile(`<line x1="([0-9.]+)" y1="([0-9.]+)" x2="([0-9.]+)" y2="([0-9.]+)"`)
-	polyTag = regexp.MustCompile(`<(polygon|polyline) points="([^"]+)"`)
-	circTag = regexp.MustCompile(`<circle cx="([0-9.]+)" cy="([0-9.]+)" r="([0-9.]+)"`)
+	textTag  = regexp.MustCompile(`<text x="([0-9.]+)" y="([0-9.]+)" font-size="([0-9.]+)" font-weight="([0-9]+)"[^>]*>([^<]*)</text>`)
+	lineTag  = regexp.MustCompile(`<line x1="([0-9.]+)" y1="([0-9.]+)" x2="([0-9.]+)" y2="([0-9.]+)"([^>]*)/>`)
+	polyTag  = regexp.MustCompile(`<(polygon|polyline) points="([^"]+)"([^>]*)/>`)
+	circTag  = regexp.MustCompile(`<circle cx="([0-9.]+)" cy="([0-9.]+)" r="([0-9.]+)"([^>]*)/>`)
+	fillAttr = regexp.MustCompile(`fill="#([0-9A-Fa-f]{6})"`)
+	strokeAt = regexp.MustCompile(`stroke="#([0-9A-Fa-f]{6})"`)
+	widthAt  = regexp.MustCompile(`stroke-width="([0-9.]+)"`)
 )
 
 func paintUnit(b *strings.Builder, unit pdf.SheetUnit) {
@@ -104,10 +107,12 @@ func paintUnit(b *strings.Builder, unit pdf.SheetUnit) {
 		if match[4] == "700" {
 			font = "/F2"
 		}
+		b.WriteString("0 0 0 rg\n")
 		fmt.Fprintf(b, "BT %s %.4f Tf 1 0 0 1 %.4f %.4f Tm %s Tj ET\n",
 			font, pt(size), pt(x), pt(215.9-y), pdfLiteral(xmlUnescape(match[5])))
 	}
 	for _, match := range lineTag.FindAllStringSubmatch(unit.SVG, -1) {
+		setInk(b, match[5], false)
 		x1 := unit.X + num(match[1])
 		y1 := unit.Y + num(match[2])
 		x2 := unit.X + num(match[3])
@@ -115,26 +120,60 @@ func paintUnit(b *strings.Builder, unit pdf.SheetUnit) {
 		fmt.Fprintf(b, "%.4f %.4f m %.4f %.4f l S\n", pt(x1), pt(215.9-y1), pt(x2), pt(215.9-y2))
 	}
 	for _, match := range polyTag.FindAllStringSubmatch(unit.SVG, -1) {
-		paintPoly(b, unit, match[2], match[1] == "polygon")
+		filled := setInk(b, match[3], match[1] == "polygon")
+		paintPoly(b, unit, match[2], match[1] == "polygon", filled)
 	}
 	for _, match := range circTag.FindAllStringSubmatch(unit.SVG, -1) {
+		filled := setInk(b, match[4], true)
 		cx := pt(unit.X + num(match[1]))
 		cy := pt(215.9 - (unit.Y + num(match[2])))
-		paintCircle(b, cx, cy, pt(num(match[3])))
+		paintCircle(b, cx, cy, pt(num(match[3])), filled)
 	}
 }
 
-func paintCircle(b *strings.Builder, cx, cy, r float64) {
+func setInk(b *strings.Builder, attrs string, allowFill bool) bool {
+	width := 0.30
+	if m := widthAt.FindStringSubmatch(attrs); m != nil {
+		width = num(m[1])
+	}
+	fmt.Fprintf(b, "%.4f w\n", pt(width))
+	sr, sg, sb := 0.0, 0.0, 0.0
+	if m := strokeAt.FindStringSubmatch(attrs); m != nil {
+		sr, sg, sb = hexRGB(m[1])
+	}
+	fmt.Fprintf(b, "%.3f %.3f %.3f RG\n", sr, sg, sb)
+	if allowFill {
+		if m := fillAttr.FindStringSubmatch(attrs); m != nil {
+			r, g, bl := hexRGB(m[1])
+			fmt.Fprintf(b, "%.3f %.3f %.3f rg\n", r, g, bl)
+			return true
+		}
+	}
+	b.WriteString("0 0 0 rg\n")
+	return false
+}
+
+func hexRGB(hex string) (float64, float64, float64) {
+	var n int
+	fmt.Sscanf(hex, "%06x", &n)
+	return float64(n>>16) / 255, float64((n>>8)&0xff) / 255, float64(n&0xff) / 255
+}
+
+func paintCircle(b *strings.Builder, cx, cy, r float64, filled bool) {
 	k := 0.5522847498 * r
 	fmt.Fprintf(b, "%.4f %.4f m\n", cx+r, cy)
 	fmt.Fprintf(b, "%.4f %.4f %.4f %.4f %.4f %.4f c\n", cx+r, cy+k, cx+k, cy+r, cx, cy+r)
 	fmt.Fprintf(b, "%.4f %.4f %.4f %.4f %.4f %.4f c\n", cx-k, cy+r, cx-r, cy+k, cx-r, cy)
 	fmt.Fprintf(b, "%.4f %.4f %.4f %.4f %.4f %.4f c\n", cx-r, cy-k, cx-k, cy-r, cx, cy-r)
 	fmt.Fprintf(b, "%.4f %.4f %.4f %.4f %.4f %.4f c\n", cx+k, cy-r, cx+r, cy-k, cx+r, cy)
+	if filled {
+		b.WriteString("b\n")
+		return
+	}
 	b.WriteString("h S\n")
 }
 
-func paintPoly(b *strings.Builder, unit pdf.SheetUnit, points string, close bool) {
+func paintPoly(b *strings.Builder, unit pdf.SheetUnit, points string, close, filled bool) {
 	fields := strings.Fields(points)
 	if len(fields) == 0 {
 		return
@@ -151,6 +190,10 @@ func paintPoly(b *strings.Builder, unit pdf.SheetUnit, points string, close bool
 			op = "m"
 		}
 		fmt.Fprintf(b, "%.4f %.4f %s\n", pt(x), pt(215.9-y), op)
+	}
+	if filled {
+		b.WriteString("b\n")
+		return
 	}
 	if close {
 		b.WriteString("h S\n")
