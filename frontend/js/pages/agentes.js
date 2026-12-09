@@ -20,6 +20,7 @@ const state = {
   scope: "global",
   global: [],
   sections: {},
+  classes: [],
 };
 
 function iconButton(label, icon, pressed) {
@@ -68,11 +69,53 @@ async function save() {
   return true;
 }
 
+function paintSpecific(list) {
+  list.replaceChildren();
+  if (!state.classes.length) {
+    const empty = document.createElement("li");
+    empty.textContent = "Todavía no hay criterios de una clase.";
+    list.append(empty);
+    return;
+  }
+  for (const [id, label] of SUBJECTS) {
+    const rows = state.classes.filter((row) => row.section === id);
+    if (!rows.length) continue;
+    const group = document.createElement("li");
+    group.className = "agent-specific";
+    const heading = document.createElement("h3");
+    heading.textContent = label;
+    group.append(heading);
+    for (const row of rows) {
+      const card = document.createElement("article");
+      const day = document.createElement("h4");
+      day.textContent = `Día ${row.day}`;
+      const lines = document.createElement("ol");
+      for (const line of row.lines || []) {
+        const item = document.createElement("li");
+        item.textContent = line;
+        lines.append(item);
+      }
+      card.append(day, lines);
+      group.append(card);
+    }
+    list.append(group);
+  }
+}
+
 function paint(root) {
   const title = root.querySelector("[data-scope-title]");
+  const lede = root.querySelector("[data-scope-lede]");
   const list = root.querySelector("[data-list]");
   const subject = SUBJECTS.find((row) => row[0] === state.scope);
-  if (title) title.textContent = state.scope === "global" ? "Criterios de todas las materias" : `Criterios de ${subject?.[1] || state.scope}`;
+  const specific = state.scope === "specific";
+  if (title) {
+    title.textContent = specific ? "Específicos" : (state.scope === "global" ? "Criterios de todas las materias" : `Criterios de ${subject?.[1] || state.scope}`);
+  }
+  if (lede) {
+    lede.textContent = specific
+      ? "Cada bloque es una materia. Dentro están las clases que tienen criterios propios. Esos criterios se suman solo al pedido de esa actividad."
+      : "Estos criterios se suman al pedido del agente. La nota sale de ellos, no de un juicio aparte.";
+  }
   const level = document.querySelector("[data-level-rail]");
   if (level) level.hidden = false;
   if (level && !level.childElementCount) {
@@ -102,10 +145,16 @@ function paint(root) {
       });
       rail.append(button);
     }
+    const specificButton = iconButton("Específicos", "list_alt", state.scope === "specific");
+    specificButton.addEventListener("click", () => {
+      state.scope = "specific";
+      paint(root);
+    });
+    rail.append(specificButton);
   }
   const add = document.querySelector("[data-add-criterion]");
   if (add) {
-    add.hidden = false;
+    add.hidden = state.scope === "specific";
     if (!add.dataset.bound) {
       add.dataset.bound = "1";
       add.addEventListener("click", () => {
@@ -119,6 +168,11 @@ function paint(root) {
     }
   }
   if (!list) return;
+  list.className = state.scope === "specific" ? "agent-specific-list" : "agent-criteria";
+  if (state.scope === "specific") {
+    paintSpecific(list);
+    return;
+  }
   list.replaceChildren();
   linesFor(state.scope).forEach((line, index) => {
     const item = document.createElement("li");
@@ -171,6 +225,8 @@ onAstroPageLoad("agentes", async () => {
   }
   state.global = res.data.global || [];
   state.sections = res.data.sections || {};
+  const classes = await apiSend("/eoschool/curriculum/review-class-criteria");
+  state.classes = classes.status >= 200 && classes.status < 300 && Array.isArray(classes.data?.classes) ? classes.data.classes : [];
   if (banner instanceof HTMLElement) banner.hidden = true;
   setHidden(gate, true);
   setHidden(authed, false);

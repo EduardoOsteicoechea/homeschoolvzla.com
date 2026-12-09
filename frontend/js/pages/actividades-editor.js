@@ -2025,9 +2025,25 @@ function buildZoomModal() {
   close.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "close"));
   close.addEventListener("click", () => closeZoomModal());
   const dots = el("div", { class: "homework-task__zoom-dots", role: "group", "aria-label": "Preguntas" });
-  const next = el("button", { type: "button", class: "homework-task__zoom-next", "data-zoom": "continuar" }, "continuar");
+  const prev = el("button", {
+    type: "button",
+    class: "homework-task__zoom-prev",
+    "data-zoom": "anterior",
+    title: "Anterior",
+    "aria-label": "Anterior",
+  });
+  prev.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "chevron_left"));
+  prev.addEventListener("click", () => stepZoomBack());
+  const next = el("button", {
+    type: "button",
+    class: "homework-task__zoom-next",
+    "data-zoom": "continuar",
+    title: "continuar",
+    "aria-label": "continuar",
+  });
+  next.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "chevron_right"));
   next.addEventListener("click", () => stepZoomQuestion());
-  head.append(dots, next, zoomScaleButton("zoom_out", "Alejar", 0.8), zoomScaleButton("zoom_in", "Acercar", 1.25), up, down, close);
+  head.append(dots, zoomScaleButton("zoom_out", "Alejar", 0.8), zoomScaleButton("zoom_in", "Acercar", 1.25), up, down, close);
   const body = el("div", { class: "homework-task__zoom-body" });
   body.addEventListener("scroll", paintZoomScroll);
   new ResizeObserver(() => paintRegionZoom(true)).observe(body);
@@ -2053,9 +2069,17 @@ function buildZoomModal() {
   const stage = el("div", { class: "homework-task__zoom-stage" });
   stage.append(zoomInk);
   body.append(zoomScore, stage);
-  zoomReview = el("button", { type: "button", class: "homework-task__zoom-review" }, "revisar");
+  zoomReview = el("button", {
+    type: "button",
+    class: "homework-task__zoom-review",
+    title: "revisar",
+    "aria-label": "revisar",
+  });
+  zoomReview.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "fact_check"));
   zoomReview.addEventListener("click", () => { void reviewRegion(); });
-  zoomModal.append(head, body, zoomReview);
+  const nav = el("div", { class: "homework-task__zoom-nav" });
+  nav.append(prev, zoomReview, next);
+  zoomModal.append(head, body, nav);
   root.append(zoomModal);
 }
 
@@ -2117,7 +2141,8 @@ function paintZoomChrome() {
   if (zoomReview) {
     zoomReview.hidden = !canLock();
     zoomReview.disabled = state.regionReviewing || !state.zoomRegion || Boolean(state.payload?.readOnly);
-    zoomReview.textContent = state.regionReviewing ? "…" : "revisar";
+    zoomReview.title = state.regionReviewing ? "revisando" : "revisar";
+    zoomReview.setAttribute("aria-label", zoomReview.title);
   }
   const questions = state.immerseOn ? classQuestions() : [];
   const dots = zoomModal?.querySelector(".homework-task__zoom-dots");
@@ -2137,11 +2162,20 @@ function paintZoomChrome() {
       return button;
     }));
   }
+  const prev = zoomModal?.querySelector("[data-zoom='anterior']");
+  if (prev) {
+    prev.hidden = questions.length === 0;
+    prev.disabled = state.immerseAt <= 0;
+  }
   const next = zoomModal?.querySelector("[data-zoom='continuar']");
   if (next) {
     const last = !questions.length || state.immerseAt >= questions.length - 1;
     next.hidden = questions.length === 0;
-    next.textContent = last ? "terminar" : "continuar";
+    const label = last ? "terminar" : "continuar";
+    next.title = label;
+    next.setAttribute("aria-label", label);
+    const icon = next.querySelector(".material-symbols-outlined");
+    if (icon) icon.textContent = last ? "check" : "chevron_right";
   }
   if (!zoomScore) return;
   const saved = regionScores.get(regionScoreKey(state.zoomRegion));
@@ -2355,6 +2389,11 @@ function showZoomQuestion(index) {
   paintRail();
 }
 
+function stepZoomBack() {
+  if (!state.immerseOn || state.immerseAt <= 0) return;
+  showZoomQuestion(state.immerseAt - 1);
+}
+
 function stepZoomQuestion() {
   const questions = classQuestions();
   if (!state.immerseOn || !questions.length || state.immerseAt >= questions.length - 1) {
@@ -2473,6 +2512,96 @@ function sheetDock() {
   return dock;
 }
 
+function openClassCriteria() {
+  if (!planDay || !section) return;
+  const host = el("div", { class: "homework-task__modal" });
+  const dialog = el("div", {
+    class: "homework-task__dialog",
+    role: "dialog",
+    "aria-modal": "true",
+    "aria-labelledby": "class-criteria-title",
+  });
+  const head = el("div", { class: "homework-task__dialog-head" });
+  const title = el("p", { class: "homework-task__dialog-title", id: "class-criteria-title" }, "Criterios de esta clase");
+  const close = el("button", { type: "button", title: "Cerrar", "aria-label": "Cerrar" });
+  close.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "close"));
+  const closeHost = () => {
+    document.removeEventListener("keydown", onKey);
+    host.remove();
+  };
+  const onKey = (event) => {
+    if (event.key === "Escape") closeHost();
+  };
+  close.addEventListener("click", closeHost);
+  head.append(title, close);
+  const lede = el("p", { class: "product-dash__card-desc" }, "Valen solo para esta clase. El pedido de esta actividad los suma a los criterios de la materia.");
+  const list = el("ol", { class: "agent-criteria" });
+  const add = railButton("Añadir criterio", () => {
+    lines.push("");
+    paintLines();
+    const fields = list.querySelectorAll("input");
+    fields[fields.length - 1]?.focus();
+  }, { icon: "add" });
+  let lines = [];
+  const persist = () => apiSend("/eoschool/curriculum/review-class-criteria", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      day: planDay,
+      section,
+      lines: lines.map((line) => line.trim()).filter(Boolean),
+    }),
+  }).then((res) => {
+    if (res.status < 200 || res.status >= 300) {
+      showErrorModal({
+        message: res.data?.message || "No se guardaron los criterios de esta clase.",
+        requestId: res.requestId,
+      });
+      return;
+    }
+    lines = Array.isArray(res.data.lines) ? res.data.lines.slice() : [];
+    paintLines();
+  });
+  const paintLines = () => {
+    list.replaceChildren();
+    lines.forEach((line, index) => {
+      const item = el("li");
+      const input = el("input", { type: "text", value: line, maxlength: "400", "aria-label": `Criterio ${index + 1}` });
+      input.addEventListener("change", () => {
+        const value = input.value.trim();
+        if (!value) lines.splice(index, 1);
+        else lines[index] = value;
+        void persist();
+      });
+      const trash = railButton("Quitar criterio", () => {
+        lines.splice(index, 1);
+        void persist();
+      }, { icon: "delete" });
+      item.append(input, trash);
+      list.append(item);
+    });
+  };
+  dialog.append(head, lede, list, add);
+  host.append(dialog);
+  host.addEventListener("click", (event) => {
+    if (event.target === host) closeHost();
+  });
+  document.addEventListener("keydown", onKey);
+  (root || document.body).append(host);
+  close.focus();
+  void apiSend(`/eoschool/curriculum/review-class-criteria?day=${planDay}&section=${encodeURIComponent(section)}`).then((res) => {
+    if (res.status < 200 || res.status >= 300) {
+      showErrorModal({
+        message: res.data?.message || "No se pudieron cargar los criterios de esta clase.",
+        requestId: res.requestId,
+      });
+      return;
+    }
+    lines = Array.isArray(res.data.lines) ? res.data.lines.slice() : [];
+    paintLines();
+  });
+}
+
 function paintSheetRail() {
   if (!sheetRail) return;
   const sheets = state.payload?.sheets || [];
@@ -2486,6 +2615,9 @@ function paintSheetRail() {
       railButton(`Hoja ${item.index}`, () => showSheet(item.index), { mark: `H${item.index}`, pressed: state.sheetIndex === item.index }),
     ),
   );
+  if (canLock() && planDay && section) {
+    sheetRail.append(railButton("Criterios de esta clase", () => { void openClassCriteria(); }, { icon: "smart_toy" }));
+  }
   if (canLock()) {
     const progress = state.reviewing ? (state.reviewProgress || "…") : "";
     const button = el("button", {

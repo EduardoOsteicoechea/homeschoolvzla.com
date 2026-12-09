@@ -149,6 +149,8 @@ func main() {
 	mux.HandleFunc("PUT /api/eoschool/curriculum/activities/record", app.putEoschoolCurriculumActivityRecordHandler)
 	mux.HandleFunc("GET /api/eoschool/curriculum/review-criteria", app.getReviewCriteriaHandler)
 	mux.HandleFunc("PUT /api/eoschool/curriculum/review-criteria", app.putReviewCriteriaHandler)
+	mux.HandleFunc("GET /api/eoschool/curriculum/review-class-criteria", app.getReviewClassCriteriaHandler)
+	mux.HandleFunc("PUT /api/eoschool/curriculum/review-class-criteria", app.putReviewClassCriteriaHandler)
 	mux.HandleFunc("GET /api/eoschool/curriculum/comparison", app.getEoschoolComparisonHandler)
 	mux.HandleFunc("GET /api/eoschool/curriculum/comparison/sheet", app.getEoschoolComparisonSheetHandler)
 	mux.HandleFunc("GET /api/eoschool/curriculum/homework", app.getEoschoolHomeworkHandler)

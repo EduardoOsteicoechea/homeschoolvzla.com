@@ -4,6 +4,7 @@ import android.content.Context
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.toRequestBody
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 
@@ -263,6 +264,26 @@ class ShellController(
     fun putCriteria(json: String): String {
         val csrf = api.csrfToken() ?: return ""
         val res = api.putJson("/api/eoschool/curriculum/review-criteria", json, csrf)
+        return if (res.ok) res.body else ""
+    }
+
+    fun classCriteriaList(): String {
+        val res = api.get("/api/eoschool/curriculum/review-class-criteria")
+        return if (res.ok) res.body else ""
+    }
+
+    fun classCriteria(day: String, section: String): String {
+        val res = api.get("/api/eoschool/curriculum/review-class-criteria?day=$day&section=$section")
+        return if (res.ok) res.body else ""
+    }
+
+    fun putClassCriteria(day: String, section: String, lines: List<String>): String {
+        val csrf = api.csrfToken() ?: return ""
+        val number = day.toIntOrNull() ?: return ""
+        val array = JSONArray()
+        lines.map { it.trim() }.filter { it.isNotEmpty() }.forEach { array.put(it) }
+        val body = JSONObject().put("day", number).put("section", section).put("lines", array).toString()
+        val res = api.putJson("/api/eoschool/curriculum/review-class-criteria", body, csrf)
         return if (res.ok) res.body else ""
     }
 

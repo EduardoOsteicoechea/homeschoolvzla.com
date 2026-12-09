@@ -76,6 +76,8 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
     var classCompare by mutableStateOf<ClassCompare?>(null)
     var regionReading by mutableStateOf<RegionReading?>(null)
     var criteriaText by mutableStateOf("")
+    var classCriteriaList by mutableStateOf("")
+    var oneClassCriteria by mutableStateOf("")
     var regionReviewNote by mutableStateOf("")
     val fields = mutableStateMapOf<String, String>()
 
@@ -220,6 +222,26 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
         else {
             criteriaText = body
             notice = "Criterios guardados."
+        }
+    }
+
+    fun loadClassCriteriaList() = action("class-criteria") {
+        val body = withContext(Dispatchers.IO) { controller.classCriteriaList() }
+        if (body.isBlank()) notice = "No se pudieron cargar los criterios de clase."
+        else classCriteriaList = body
+    }
+
+    fun loadOneClassCriteria(day: String, section: String) = action("class-criterion") {
+        val body = withContext(Dispatchers.IO) { controller.classCriteria(day, section) }
+        oneClassCriteria = if (body.isBlank()) """{"day":$day,"section":"$section","lines":[]}""" else body
+    }
+
+    fun saveOneClassCriteria(day: String, section: String, lines: List<String>) = action("class-criterion-save") {
+        val body = withContext(Dispatchers.IO) { controller.putClassCriteria(day, section, lines) }
+        if (body.isBlank()) notice = "No se guardaron los criterios de esta clase."
+        else {
+            oneClassCriteria = body
+            notice = "Criterios de esta clase guardados."
         }
     }
 

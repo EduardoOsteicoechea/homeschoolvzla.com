@@ -15,6 +15,7 @@ import androidx.compose.material.icons.filled.Abc
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Calculate
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.ListAlt
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Public
@@ -58,6 +59,9 @@ fun AgentesScreen(model: ShellViewModel) {
     var scope by remember { mutableStateOf("global") }
     var drafts by remember { mutableStateOf<List<String>?>(null) }
     LaunchedEffect(Unit) { model.loadCriteria() }
+    LaunchedEffect(scope) {
+        if (scope == "specific") model.loadClassCriteriaList()
+    }
     val doc = remember(model.criteriaText) {
         runCatching { JSONObject(model.criteriaText.ifBlank { """{"grade":"3er-grado","global":[],"sections":{}}""" }) }.getOrNull()
     }
@@ -79,22 +83,33 @@ fun AgentesScreen(model: ShellViewModel) {
                     scope = id
                 }
             }
+            RailButton(Icons.Filled.ListAlt, "Específicos", pressed = scope == "specific") {
+                drafts = null
+                scope = "specific"
+            }
         }
         Column(
             modifier = Modifier.weight(1f).fillMaxHeight().padding(Dimens.space).padding(bottom = Dimens.button),
             verticalArrangement = Arrangement.spacedBy(Dimens.gap),
         ) {
-            val title = if (scope == "global") {
-                "Criterios de todas las materias"
-            } else {
-                "Criterios de ${subjects.find { it.first == scope }?.second ?: scope}"
+            val title = when (scope) {
+                "global" -> "Criterios de todas las materias"
+                "specific" -> "Específicos"
+                else -> "Criterios de ${subjects.find { it.first == scope }?.second ?: scope}"
             }
             Text(title, fontSize = Dimens.textLg)
             Text(
-                "Estos criterios se suman al pedido del agente. La nota sale de ellos, no de un juicio aparte.",
+                if (scope == "specific") {
+                    "Cada bloque es una materia. Dentro están las clases que tienen criterios propios. Esos criterios se suman solo al pedido de esa actividad."
+                } else {
+                    "Estos criterios se suman al pedido del agente. La nota sale de ellos, no de un juicio aparte."
+                },
                 fontSize = Dimens.textMd,
             )
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(Dimens.gap)) {
+            if (scope == "specific") {
+                SpecificList(model.classCriteriaList)
+            }
+            if (scope != "specific") LazyColumn(verticalArrangement = Arrangement.spacedBy(Dimens.gap)) {
                 itemsIndexed(lines, key = { index, _ -> "$scope-$index" }) { index, line ->
                     CriterionRow(
                         index = index,
@@ -117,7 +132,7 @@ fun AgentesScreen(model: ShellViewModel) {
             }
         }
     }
-        FilledIconButton(
+        if (scope != "specific") FilledIconButton(
             onClick = { drafts = lines + "" },
             enabled = !model.busy,
             modifier = Modifier.align(Alignment.BottomEnd).padding(Dimens.space).size(Dimens.button),
@@ -152,6 +167,54 @@ private fun CriterionRow(
         RailButton(Icons.Filled.Delete, "Quitar criterio", enabled = enabled, onClick = onDelete)
     }
 }
+
+@Composable
+private fun SpecificList(raw: String) {
+    val groups = remember(raw) { classGroups(raw) }
+    if (groups.isEmpty()) {
+        Text("Todavía no hay criterios de una clase.", fontSize = Dimens.textMd)
+        return
+    }
+    LazyColumn(
+        modifier = Modifier.weight(1f),
+        verticalArrangement = Arrangement.spacedBy(Dimens.gap),
+    ) {
+        groups.forEach { (label, rows) ->
+            item(key = label) {
+                Text(label, fontSize = Dimens.textMd)
+            }
+            rows.forEach { row ->
+                item(key = "$label-${row.day}") {
+                    Column(verticalArrangement = Arrangement.spacedBy(Dimens.gap)) {
+                        Text("Día ${row.day}", fontSize = Dimens.textSm)
+                        row.lines.forEach { line ->
+                            Text(line, fontSize = Dimens.textMd)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun classGroups(raw: String): List<Pair<String, List<ClassCriterion>>> {
+    val array = runCatching { JSONObject(raw).optJSONArray("classes") }.getOrNull() ?: return emptyList()
+    val rows = buildList {
+        for (i in 0 until array.length()) {
+            val row = array.optJSONObject(i) ?: continue
+            val lines = row.optJSONArray("lines") ?: JSONArray()
+            add(ClassCriterion(row.optInt("day"), row.optString("section"), buildList {
+                for (n in 0 until lines.length()) add(lines.optString(n))
+            }))
+        }
+    }
+    return subjects.mapNotNull { (id, label, _) ->
+        val mine = rows.filter { it.section == id }
+        if (mine.isEmpty()) null else label to mine
+    }
+}
+
+private data class ClassCriterion(val day: Int, val section: String, val lines: List<String>)
 
 private fun criteriaLines(doc: JSONObject?, scope: String): List<String> {
     if (doc == null) return emptyList()

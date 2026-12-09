@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"strconv"
 	"strings"
 	"unicode/utf8"
 
@@ -44,9 +45,18 @@ type reviewCriteriaDoc struct {
 	Sections map[string][]string `bson:"sections"`
 }
 
+type reviewClassCriteriaDoc struct {
+	ID      string   `bson:"_id"`
+	Grade   string   `bson:"grade"`
+	Day     int      `bson:"day"`
+	Section string   `bson:"section"`
+	Lines   []string `bson:"lines"`
+}
+
 type reviewPack struct {
 	global      []string
 	mine        []string
+	classLines  []string
 	theme       string
 	dayHits     int
 	dayMisses   int
@@ -188,7 +198,82 @@ func (a *App) loadReviewCriteria(ctx context.Context, grade string) reviewCriter
 		next[id] = cleanCriteriaList(stored.Sections[id])
 	}
 	stored.Sections = next
+	if sameCriteriaDoc(stored, legacyStarterCriteria(grade)) {
+		fresh := starterCriteria(grade)
+		_ = a.saveReviewCriteria(ctx, fresh)
+		return fresh
+	}
 	return stored
+}
+
+func sameCriteriaDoc(a, b reviewCriteriaDoc) bool {
+	if !sameCriteriaLines(a.Global, b.Global) {
+		return false
+	}
+	for _, id := range reviewCriteriaSections() {
+		if !sameCriteriaLines(a.Sections[id], b.Sections[id]) {
+			return false
+		}
+	}
+	return true
+}
+
+func sameCriteriaLines(a, b []string) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if a[i] != b[i] {
+			return false
+		}
+	}
+	return true
+}
+
+func legacyStarterCriteria(grade string) reviewCriteriaDoc {
+	doc := emptyCriteria(grade)
+	doc.Global = []string{
+		"La respuesta dice el hecho concreto que pide la pregunta. Una idea del mismo tema, sin ese hecho, no cumple.",
+		"Si la clase nombra una persona, un objeto, un número o una acción, la respuesta lo nombra cuando la pregunta lo pide.",
+		"Una frase que serviría para otra pregunta de la misma clase no cumple.",
+		"No inventa datos que la clase no trae.",
+	}
+	doc.Sections["bib"] = []string{
+		"Nombra el episodio o el pasaje que la pregunta pide, no solo el tema.",
+		"Si se pide quién, qué hizo o qué pasó, la respuesta trae ese dato del relato.",
+		"Una moraleja general no cumple si la pregunta pide el hecho.",
+	}
+	doc.Sections["len"] = []string{
+		"La oración dice quién hace algo y qué hace.",
+		"Usa la palabra o la letra que la clase pide.",
+		"Se lee como frase, no como una lista de palabras sueltas.",
+	}
+	doc.Sections["ide"] = []string{
+		"Nombra el hecho, el lugar o la persona que la pregunta pide.",
+		"Distingue el dato de una opinión general.",
+		"Si la clase da una fecha o un nombre, la respuesta lo trae cuando la pregunta lo pide.",
+	}
+	doc.Sections["cie"] = []string{
+		"Dice qué se observa o qué cambia, no solo el nombre del tema.",
+		"Separa lo que se vio de lo que se imagina.",
+		"Si se pide una causa, dice la causa y el efecto.",
+	}
+	doc.Sections["mat"] = []string{
+		"El número es el de la cuenta, no uno cercano.",
+		"En una multiplicación larga, cada línea corresponde a su lugar: unidades, decenas, centenas y la suma.",
+		"La respuesta es el resultado pedido, no el procedimiento contado en palabras.",
+	}
+	doc.Sections["eng"] = []string{
+		"La respuesta está en inglés y responde esa pregunta.",
+		"La oración tiene sujeto y verbo.",
+		"Usa el dato de la clase, no otra historia.",
+	}
+	doc.Sections["ia"] = []string{
+		"Nombra el criterio y, si se pide, cuántos puntos vale.",
+		"Dice qué se revisa y qué cuenta como cumplido.",
+		"No describe la herramienta en general si la pregunta pide un paso.",
+	}
+	return doc
 }
 
 func (a *App) saveReviewCriteria(ctx context.Context, doc reviewCriteriaDoc) error {
@@ -250,6 +335,178 @@ func (a *App) putReviewCriteriaHandler(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, doc.public())
 }
 
+func (a *App) reviewClassCriteriaCollection() *mongo.Collection {
+	if a == nil || a.db == nil {
+		return nil
+	}
+	return a.db.Collection("review_class_criteria")
+}
+
+func classCriteriaKey(day int, section string) (string, bool) {
+	section = strings.TrimSpace(section)
+	if day < 1 || day > 400 {
+		return "", false
+	}
+	known := false
+	for _, id := range reviewCriteriaSections() {
+		if id == section {
+			known = true
+			break
+		}
+	}
+	if !known {
+		return "", false
+	}
+	return fmt.Sprintf("%s:d%d:%s", reviewCriteriaGrade, day, section), true
+}
+
+func (doc reviewClassCriteriaDoc) public() map[string]any {
+	lines := append([]string{}, doc.Lines...)
+	if lines == nil {
+		lines = []string{}
+	}
+	return map[string]any{
+		"day":     doc.Day,
+		"section": doc.Section,
+		"lines":   lines,
+	}
+}
+
+func (a *App) loadClassCriteria(ctx context.Context, day int, section string) []string {
+	id, ok := classCriteriaKey(day, section)
+	if !ok {
+		return nil
+	}
+	coll := a.reviewClassCriteriaCollection()
+	if coll == nil {
+		return nil
+	}
+	var stored reviewClassCriteriaDoc
+	if err := coll.FindOne(ctx, bson.M{"_id": id}).Decode(&stored); err != nil {
+		return nil
+	}
+	return cleanCriteriaList(stored.Lines)
+}
+
+func (a *App) listClassCriteria(ctx context.Context) []reviewClassCriteriaDoc {
+	coll := a.reviewClassCriteriaCollection()
+	if coll == nil {
+		return nil
+	}
+	cur, err := coll.Find(ctx, bson.M{"grade": reviewCriteriaGrade})
+	if err != nil {
+		return nil
+	}
+	defer cur.Close(ctx)
+	var rows []reviewClassCriteriaDoc
+	if err = cur.All(ctx, &rows); err != nil {
+		return nil
+	}
+	order := map[string]int{}
+	for i, id := range reviewCriteriaSections() {
+		order[id] = i
+	}
+	for i := 0; i < len(rows); i++ {
+		rows[i].Lines = cleanCriteriaList(rows[i].Lines)
+	}
+	kept := make([]reviewClassCriteriaDoc, 0, len(rows))
+	for _, row := range rows {
+		if len(row.Lines) == 0 {
+			continue
+		}
+		if _, known := order[row.Section]; !known {
+			continue
+		}
+		kept = append(kept, row)
+	}
+	rows = kept
+	for i := 1; i < len(rows); i++ {
+		row := rows[i]
+		j := i
+		for j > 0 {
+			prev := rows[j-1]
+			if order[prev.Section] < order[row.Section] || (prev.Section == row.Section && prev.Day <= row.Day) {
+				break
+			}
+			rows[j] = prev
+			j--
+		}
+		rows[j] = row
+	}
+	return rows
+}
+
+func (a *App) getReviewClassCriteriaHandler(w http.ResponseWriter, r *http.Request) {
+	if a.requireAdminSession(w, r, false) == nil {
+		return
+	}
+	dayRaw := strings.TrimSpace(r.URL.Query().Get("day"))
+	section := strings.TrimSpace(r.URL.Query().Get("section"))
+	if dayRaw == "" && section == "" {
+		rows := a.listClassCriteria(r.Context())
+		items := make([]map[string]any, 0, len(rows))
+		for _, row := range rows {
+			items = append(items, row.public())
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"classes": items})
+		return
+	}
+	day, err := strconv.Atoi(dayRaw)
+	if err != nil {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	if _, ok := classCriteriaKey(day, section); !ok {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	writeJSON(w, http.StatusOK, reviewClassCriteriaDoc{
+		Day: day, Section: section, Lines: a.loadClassCriteria(r.Context(), day, section),
+	}.public())
+}
+
+func (a *App) putReviewClassCriteriaHandler(w http.ResponseWriter, r *http.Request) {
+	user := a.requireAdminSession(w, r, true)
+	if user == nil {
+		return
+	}
+	var body struct {
+		Day     int      `json:"day"`
+		Section string   `json:"section"`
+		Lines   []string `json:"lines"`
+	}
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20)).Decode(&body); err != nil {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	id, ok := classCriteriaKey(body.Day, body.Section)
+	if !ok {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	coll := a.reviewClassCriteriaCollection()
+	if coll == nil {
+		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+		return
+	}
+	doc := reviewClassCriteriaDoc{
+		ID: id, Grade: reviewCriteriaGrade, Day: body.Day, Section: strings.TrimSpace(body.Section),
+		Lines: cleanCriteriaList(body.Lines),
+	}
+	var err error
+	if len(doc.Lines) == 0 {
+		_, err = coll.DeleteOne(r.Context(), bson.M{"_id": id})
+	} else {
+		_, err = coll.ReplaceOne(r.Context(), bson.M{"_id": id}, doc, options.Replace().SetUpsert(true))
+	}
+	if err != nil {
+		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+		return
+	}
+	a.auditEvent(r, "review_class_criteria", "saved", user.ID)
+	writeJSON(w, http.StatusOK, doc.public())
+}
+
 func countGraded(items []EoschoolActivityItem) (hits, misses int) {
 	for _, item := range items {
 		if item.Correct == nil {
@@ -269,6 +526,7 @@ func (a *App) attachReviewPack(ctx context.Context, ownerID, studentKey string, 
 	criteria := a.loadReviewCriteria(ctx, reviewCriteriaGrade)
 	pack.global = criteria.Global
 	pack.mine = criteria.Sections[section]
+	pack.classLines = a.loadClassCriteria(ctx, planDay, section)
 	if a.eoschoolCurriculum != nil {
 		doc, found, err := a.eoschoolCurriculum.GetWithoutInks(ctx, ownerID, studentKey)
 		if err == nil && found {
@@ -290,7 +548,7 @@ func (a *App) attachReviewPack(ctx context.Context, ownerID, studentKey string, 
 			}
 		}
 	}
-	reviewNote(ctx, "criterios", fmt.Sprintf("%d para todas las materias, %d para esta", len(pack.global), len(pack.mine)))
+	reviewNote(ctx, "criterios", fmt.Sprintf("%d para todas las materias, %d para esta, %d de esta clase", len(pack.global), len(pack.mine), len(pack.classLines)))
 	if pack.theme != "" {
 		reviewNote(ctx, "tema", reviewClip(pack.theme, 180))
 	}
@@ -332,7 +590,9 @@ func (a *App) reviewJudgeUser(ctx context.Context, age int, sheet, question, ans
 	b.WriteString(criteriaBlock("Criterios para todas las materias:", pack.global))
 	b.WriteByte('\n')
 	b.WriteString(criteriaBlock("Criterios de esta materia:", pack.mine))
-	b.WriteString("\nSi las dos listas dicen Ninguno, el único criterio es este: la respuesta dice el hecho concreto que la pregunta pide según la clase. Hablar del mismo tema con una idea vaga no cumple.\n\n")
+	b.WriteByte('\n')
+	b.WriteString(criteriaBlock("Criterios de esta clase:", pack.classLines))
+	b.WriteString("\nSi las tres listas dicen Ninguno, el único criterio es este: la respuesta dice el hecho concreto que la pregunta pide según la clase. Hablar del mismo tema con una idea vaga no cumple.\n\n")
 	b.WriteString("Tema de Homeschool Venezuela:\n")
 	b.WriteString(theme)
 	b.WriteString("\n\nClase:\n")
@@ -346,7 +606,7 @@ func (a *App) reviewJudgeUser(ctx context.Context, age int, sheet, question, ans
 		b.WriteString(reviewClip(strings.TrimSpace(answer), 500))
 	}
 	fmt.Fprintf(&b, "\n\nEstadística. No es un criterio. No sube ni baja la nota.\nMismo día, materias ya revisadas: %d aciertos y %d desaciertos.\nEsta clase, intentos ya revisados: %d aciertos y %d desaciertos.\n\n", pack.dayHits, pack.dayMisses, pack.classHits, pack.classMisses)
-	b.WriteString("Nota:\nCuenta los criterios, los globales y los de esta materia.\nCada criterio vale lo mismo.\nscore es el porcentaje de criterios que la respuesta cumple, de 0 a 100.\nSi un criterio pide un hecho y la respuesta solo lo insinúa, ese criterio no se cumple.\n")
+	b.WriteString("Nota:\nCuenta los criterios, los globales, los de esta materia y los de esta clase.\nCada criterio vale lo mismo.\nscore es el porcentaje de criterios que la respuesta cumple, de 0 a 100.\nSi un criterio pide un hecho y la respuesta solo lo insinúa, ese criterio no se cumple.\n")
 	if drawing {
 		b.WriteString("Mira solo el dibujo para visto.\n")
 	}

@@ -48,12 +48,16 @@ import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Send
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.FactCheck
+import androidx.compose.material.icons.filled.SmartToy
 import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.Gesture
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.PanTool
 import androidx.compose.material.icons.filled.Print
@@ -62,12 +66,13 @@ import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Undo
 import androidx.compose.material.icons.filled.ZoomIn
 import androidx.compose.material.icons.filled.ZoomOut
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -80,6 +85,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.text.TextStyle
+import org.json.JSONObject
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.geometry.Offset
@@ -161,6 +169,7 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
     var showHistory by remember { mutableStateOf(false) }
     var showCloud by remember { mutableStateOf(false) }
     var showGrade by remember { mutableStateOf(false) }
+    var showClassCriteria by remember { mutableStateOf(false) }
     val questions = remember(target, model.lists) {
         model.activityQuestions(target.student, target.day, target.section)
     }
@@ -245,6 +254,9 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                             putExtra(Intent.EXTRA_TEXT, words)
                         }
                         context.startActivity(Intent.createChooser(send, "Imprimir"))
+                    }
+                    if (model.role == "admin" && target.day.isNotBlank() && target.section.isNotBlank()) {
+                        RailButton(Icons.Filled.SmartToy, "Criterios de esta clase") { showClassCriteria = true }
                     }
                     RailButton(Icons.Filled.FactCheck, "Revisar") { showGrade = true }
                 }
@@ -435,6 +447,7 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                         busy = model.busy,
                         onClose = { closeZoom() },
                         onPick = { openQuestion(it) },
+                        onPrev = { if (immerseAt > 0) openQuestion(immerseAt - 1) },
                         onNext = {
                             if (immerseAt >= questions.lastIndex) closeZoom() else openQuestion(immerseAt + 1)
                         },
@@ -571,6 +584,9 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
         if (showGrade) {
             NoteDialog("Revisar", "La corrección de esta hoja la hace el tutor cuando el envío llega al sitio.") { showGrade = false }
         }
+        if (showClassCriteria) {
+            ClassCriteriaDialog(model, target.day, target.section) { showClassCriteria = false }
+        }
             }
         }
 }
@@ -607,6 +623,52 @@ private fun NoteDialog(
                 verticalArrangement = Arrangement.spacedBy(Dimens.gap),
                 content = content,
             )
+        }
+    }
+}
+
+@Composable
+private fun ClassCriteriaDialog(
+    model: ShellViewModel,
+    day: String,
+    section: String,
+    onClose: () -> Unit,
+) {
+    LaunchedEffect(day, section) { model.loadOneClassCriteria(day, section) }
+    val saved = remember(model.oneClassCriteria) {
+        val lines = runCatching { JSONObject(model.oneClassCriteria).optJSONArray("lines") }.getOrNull()
+        buildList {
+            if (lines != null) {
+                for (i in 0 until lines.length()) add(lines.optString(i))
+            }
+        }
+    }
+    var drafts by remember(saved) { mutableStateOf(saved) }
+    NoteDialog("Criterios de esta clase", onClose) {
+        Text(
+            "Valen solo para esta clase. El pedido de esta actividad los suma a los criterios de la materia.",
+            fontSize = Dimens.textMd,
+        )
+        drafts.forEachIndexed { index, line ->
+            var text by remember(saved, index, line) { mutableStateOf(line) }
+            OutlinedTextField(
+                value = text,
+                onValueChange = { text = it },
+                modifier = Modifier.fillMaxWidth().onFocusChanged { focus ->
+                    if (!focus.isFocused && text.trim() != line.trim() && index in drafts.indices) {
+                        val next = drafts.toMutableList()
+                        if (text.isBlank()) next.removeAt(index) else next[index] = text.trim()
+                        drafts = next
+                        model.saveOneClassCriteria(day, section, next)
+                    }
+                },
+                label = { Text("Criterio ${index + 1}", fontSize = Dimens.textSm) },
+                textStyle = TextStyle(fontSize = Dimens.textMd),
+                enabled = !model.busy,
+            )
+        }
+        RailButton(Icons.Filled.Add, "Añadir criterio", enabled = !model.busy) {
+            drafts = drafts + ""
         }
     }
 }
@@ -735,6 +797,7 @@ private fun ZoomPanel(
     busy: Boolean,
     onClose: () -> Unit,
     onPick: (Int) -> Unit,
+    onPrev: () -> Unit,
     onNext: () -> Unit,
     onStrokeStart: (Offset) -> Unit,
     onStrokeTo: (Offset) -> Unit,
@@ -784,9 +847,6 @@ private fun ZoomPanel(
                                 .clickable { onPick(index) },
                         )
                     }
-                }
-                TextButton(onClick = onNext) {
-                    Text(if (immerseAt >= questions.lastIndex) "terminar" else "continuar", fontSize = Dimens.textSm)
                 }
             } else {
                 Spacer(modifier = Modifier.weight(1f))
@@ -872,16 +932,43 @@ private fun ZoomPanel(
                         .padding(horizontal = Dimens.gap),
                 )
             }
-            Button(
-                onClick = onReview,
-                enabled = !busy,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF22C55E),
-                    contentColor = Color(0xFF14281A),
-                ),
-                modifier = Modifier.align(Alignment.BottomEnd).padding(Dimens.gap),
-            ) {
-                Text(if (busy) "…" else "revisar", fontSize = Dimens.textSm)
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(Dimens.gap),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (immerse && questions.isNotEmpty()) {
+                RailButton(
+                    Icons.Filled.KeyboardArrowLeft,
+                    "Anterior",
+                    enabled = immerseAt > 0,
+                    onClick = onPrev,
+                )
+            } else {
+                Spacer(modifier = Modifier.size(Dimens.button))
+            }
+            Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                FilledIconButton(
+                    onClick = onReview,
+                    enabled = !busy,
+                    modifier = Modifier.size(Dimens.button),
+                    colors = IconButtonDefaults.filledIconButtonColors(
+                        containerColor = Color(0xFF22C55E),
+                        contentColor = Color(0xFF14281A),
+                    ),
+                ) {
+                    Icon(Icons.Filled.FactCheck, contentDescription = "revisar")
+                }
+            }
+            if (immerse && questions.isNotEmpty()) {
+                val last = immerseAt >= questions.lastIndex
+                RailButton(
+                    if (last) Icons.Filled.Check else Icons.Filled.KeyboardArrowRight,
+                    if (last) "terminar" else "continuar",
+                    onClick = onNext,
+                )
+            } else {
+                Spacer(modifier = Modifier.size(Dimens.button))
             }
         }
     }
