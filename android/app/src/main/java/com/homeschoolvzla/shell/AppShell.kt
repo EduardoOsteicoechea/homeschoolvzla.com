@@ -83,7 +83,7 @@ fun SignedApp(model: ShellViewModel) {
             }
         },
     ) {
-        val openMenu = {
+        fun openMenu() {
             Trace.event("menu", "open")
             scope.launch { drawerState.open() }
         }
@@ -91,7 +91,7 @@ fun SignedApp(model: ShellViewModel) {
             val editing = dest == AppDest.Clases && model.editor != null
             if (!editing) {
                 Column(modifier = Modifier.width(Dimens.button).fillMaxHeight()) {
-                    RailButton(Icons.Filled.Menu, "Menú", onClick = openMenu)
+                    RailButton(Icons.Filled.Menu, "Menú", onClick = { openMenu() })
                     RailButton(Icons.Filled.CloudUpload, "Subir", enabled = !model.busy, onClick = model::onUpload)
                     RailButton(Icons.Filled.Send, "Enviar logs", enabled = !model.busy, onClick = model::sendLogs)
                 }
@@ -108,7 +108,7 @@ fun SignedApp(model: ShellViewModel) {
                 when (dest) {
                     AppDest.Clases -> {
                         val editor = model.editor
-                        if (editor == null) ClasesScreen(model) else ClassEditorScreen(model, editor, openMenu)
+                        if (editor == null) ClasesScreen(model) else ClassEditorScreen(model, editor, ::openMenu)
                     }
                     AppDest.Salidas -> SalidasScreen(model)
                     AppDest.Proyectos -> ProyectosScreen(model)
