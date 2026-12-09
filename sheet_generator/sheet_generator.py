@@ -453,6 +453,9 @@ def _parse_class(text: str) -> list[tuple[str, str]]:
         if raw.startswith("## "):
             items.append(("heading", raw[3:]))
             continue
+        if raw.startswith("Lo que aprendes hoy:"):
+            items.append(("heading", raw))
+            continue
         if raw.startswith("____"):
             items.append(("rule", ""))
             continue
