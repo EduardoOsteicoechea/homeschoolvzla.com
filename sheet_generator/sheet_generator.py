@@ -18,7 +18,8 @@ que la fila. Esos cortes van discontinuos, en naranja claro.
 La primera fila de cada hoja no lleva clase. Lleva el código de esa
 columna: nivel, semana, día, materia, hoja, columna y fecha. Esa fila
 cierra con un borde negro. Debajo hay una fila en blanco, y el contenido
-empieza en la siguiente, con su propio borde negro arriba.
+empieza en la siguiente, con su propio borde negro arriba. Los bordes
+verticales no cruzan esa franja: empiezan en el borde del contenido.
 """
 
 from __future__ import annotations
@@ -175,6 +176,7 @@ def svg() -> str:
     top = MARGIN
     bottom = PAGE_H - MARGIN
     outer_l, outer_r = g["outer"]
+    code_bottom, content_top = _header_rules()
     lines = [
         ("margin-central", g["central"]),
         ("margin-soft", g["soft_left"] + g["soft_right"]),
@@ -192,19 +194,30 @@ def svg() -> str:
             f'stroke-width="{_mm(STROKE)}" stroke-linecap="butt">'
         ),
         (
-            f'<rect id="margin-outer" x="{_mm(outer_l)}" y="{_mm(top)}" '
-            f'width="{_mm(outer_r - outer_l)}" height="{_mm(bottom - top)}"/>'
+            f'<line id="margin-top" x1="{_mm(outer_l)}" y1="{_mm(top)}" '
+            f'x2="{_mm(outer_r)}" y2="{_mm(top)}"/>'
+        ),
+        (
+            f'<line id="margin-bottom" x1="{_mm(outer_l)}" y1="{_mm(bottom)}" '
+            f'x2="{_mm(outer_r)}" y2="{_mm(bottom)}"/>'
+        ),
+        (
+            f'<line id="margin-left" x1="{_mm(outer_l)}" y1="{_mm(content_top)}" '
+            f'x2="{_mm(outer_l)}" y2="{_mm(bottom)}"/>'
+        ),
+        (
+            f'<line id="margin-right" x1="{_mm(outer_r)}" y1="{_mm(content_top)}" '
+            f'x2="{_mm(outer_r)}" y2="{_mm(bottom)}"/>'
         ),
     ]
     for group_id, coords in lines:
         parts.append(f'<g id="{group_id}">')
         for x in coords:
             parts.append(
-                f'<line x1="{_mm(x)}" y1="{_mm(top)}" x2="{_mm(x)}" y2="{_mm(bottom)}"/>'
+                f'<line x1="{_mm(x)}" y1="{_mm(content_top)}" x2="{_mm(x)}" y2="{_mm(bottom)}"/>'
             )
         parts.append("</g>")
     parts.append("</g>")
-    code_bottom, content_top = _header_rules()
     parts.append(
         f'<g id="grid" fill="none" stroke="{GRID}" '
         f'stroke-width="{_mm(STROKE)}" stroke-linecap="butt" '
@@ -256,13 +269,17 @@ def _pdf_stream() -> str:
         "0 j",
     ]
     x0, x1 = g["outer"]
-    y0 = _pt(PAGE_H - bottom)
-    y1 = _pt(PAGE_H - top)
-    ops.append(f"{_pt(x0)} {y0} {_pt(x1 - x0)} {_pt(bottom - top)} re S")
+    y_bottom = _pt(PAGE_H - bottom)
+    y_top = _pt(PAGE_H - top)
+    code_bottom, content_top = _header_rules()
+    y_content = _pt(PAGE_H - content_top)
+    ops.append(f"{_pt(x0)} {y_top} m {_pt(x1)} {y_top} l S")
+    ops.append(f"{_pt(x0)} {y_bottom} m {_pt(x1)} {y_bottom} l S")
+    ops.append(f"{_pt(x0)} {y_bottom} m {_pt(x0)} {y_content} l S")
+    ops.append(f"{_pt(x1)} {y_bottom} m {_pt(x1)} {y_content} l S")
     for pair in (g["central"], g["soft_left"], g["soft_right"]):
         for x in pair:
-            ops.append(f"{_pt(x)} {y0} m {_pt(x)} {y1} l S")
-    code_bottom, content_top = _header_rules()
+            ops.append(f"{_pt(x)} {y_bottom} m {_pt(x)} {y_content} l S")
     ops.append(f"{GRID_RGB} RG")
     ops.append(f"[{_pt(DASH)} {_pt(GAP)}] 0 d")
     for (left, right), marks in zip(columns(), subcolumn_marks()):
