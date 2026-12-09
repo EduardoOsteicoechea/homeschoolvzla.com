@@ -10,6 +10,8 @@ De afuera hacia adentro, en horizontal:
   ese tramo lleva otro par: 5 mm a la izquierda y 5 mm a la derecha
 
 Eso deja cuatro columnas iguales, separadas por calles de 10 mm.
+Dentro de cada columna, de izquierda a derecha, hay subcolumnas de 5 mm
+hasta que la siguiente ya no cabe. Esos cortes van discontinuos.
 """
 
 from __future__ import annotations
@@ -21,7 +23,10 @@ INCH_MM = Decimal("25.4")
 PAGE_W = Decimal("11") * INCH_MM
 PAGE_H = Decimal("8.5") * INCH_MM
 MARGIN = Decimal("5")
+SUBCOLUMN = Decimal("5")
 STROKE = Decimal("0.1")
+DASH = Decimal("1.2")
+GAP = Decimal("0.6")
 INK = "#000000"
 
 PT_PER_MM = Decimal("72") / INCH_MM
@@ -58,6 +63,30 @@ def guides() -> dict[str, tuple[Decimal, Decimal]]:
     }
 
 
+def columns() -> tuple[tuple[Decimal, Decimal], ...]:
+    """Las cuatro columnas (izquierda, derecha), sin las calles."""
+    g = guides()
+    return (
+        (g["outer"][0], g["soft_left"][0]),
+        (g["soft_left"][1], g["central"][0]),
+        (g["central"][1], g["soft_right"][0]),
+        (g["soft_right"][1], g["outer"][1]),
+    )
+
+
+def subcolumn_marks() -> tuple[tuple[Decimal, ...], ...]:
+    """Cortes verticales cada 5 mm, sin repetir el borde sólido de la columna."""
+    marks = []
+    for left, right in columns():
+        xs = []
+        x = left + SUBCOLUMN
+        while x < right:
+            xs.append(x)
+            x += SUBCOLUMN
+        marks.append(tuple(xs))
+    return tuple(marks)
+
+
 def _check() -> None:
     g = guides()
     xs = [
@@ -73,10 +102,10 @@ def _check() -> None:
     if xs != sorted(xs):
         raise SystemExit("las guías verticales no quedan en orden")
     bands = [xs[i + 1] - xs[i] for i in range(len(xs) - 1)]
-    columns = (bands[0], bands[2], bands[4], bands[6])
+    widths = (bands[0], bands[2], bands[4], bands[6])
     gutters = (bands[1], bands[3], bands[5])
-    if len(set(columns)) != 1 or len(set(gutters)) != 1:
-        raise SystemExit(f"columnas {columns} calles {gutters}")
+    if len(set(widths)) != 1 or len(set(gutters)) != 1:
+        raise SystemExit(f"columnas {widths} calles {gutters}")
     if gutters[0] != MARGIN * 2:
         raise SystemExit(f"la calle no mide {MARGIN * 2} mm")
     content = PAGE_W - MARGIN * 2
@@ -84,6 +113,14 @@ def _check() -> None:
         raise SystemExit("las bandas no cubren el ancho interior")
     if PAGE_W != Decimal("279.4") or PAGE_H != Decimal("215.9"):
         raise SystemExit("la página no es US Letter")
+    for (left, right), marks in zip(columns(), subcolumn_marks()):
+        if not marks or marks[0] != left + SUBCOLUMN:
+            raise SystemExit("la primera subcolumna no mide 5 mm")
+        if any(b - a != SUBCOLUMN for a, b in zip(marks, marks[1:])):
+            raise SystemExit("las subcolumnas no miden 5 mm")
+        remainder = right - marks[-1]
+        if remainder <= 0 or remainder >= SUBCOLUMN:
+            raise SystemExit(f"el resto de la columna no cuadra: {remainder}")
 
 
 def svg() -> str:
@@ -120,6 +157,17 @@ def svg() -> str:
             )
         parts.append("</g>")
     parts.append("</g>")
+    parts.append(
+        f'<g id="subcolumns" fill="none" stroke="{INK}" '
+        f'stroke-width="{_mm(STROKE)}" stroke-linecap="butt" '
+        f'stroke-dasharray="{_mm(DASH)} {_mm(GAP)}">'
+    )
+    for marks in subcolumn_marks():
+        for x in marks:
+            parts.append(
+                f'<line x1="{_mm(x)}" y1="{_mm(top)}" x2="{_mm(x)}" y2="{_mm(bottom)}"/>'
+            )
+    parts.append("</g>")
     parts.append("</svg>")
     return "\n".join(parts) + "\n"
 
@@ -142,6 +190,10 @@ def _pdf_stream() -> str:
     ops.append(f"{_pt(x0)} {y0} {_pt(x1 - x0)} {_pt(bottom - top)} re S")
     for pair in (g["central"], g["soft_left"], g["soft_right"]):
         for x in pair:
+            ops.append(f"{_pt(x)} {y0} m {_pt(x)} {y1} l S")
+    ops.append(f"[{_pt(DASH)} {_pt(GAP)}] 0 d")
+    for marks in subcolumn_marks():
+        for x in marks:
             ops.append(f"{_pt(x)} {y0} m {_pt(x)} {y1} l S")
     return "\n".join(ops) + "\n"
 
@@ -198,6 +250,8 @@ def main() -> None:
     print(f"trazo {_mm(STROKE)} mm {INK}")
     for name, pair in g.items():
         print(f"{name} {_mm(pair[0])} mm, {_mm(pair[1])} mm")
+    marks = subcolumn_marks()
+    print(f"subcolumnas {_mm(SUBCOLUMN)} mm, {len(marks[0])} cortes por columna")
     print(svg_path)
     print(pdf_path)
 
