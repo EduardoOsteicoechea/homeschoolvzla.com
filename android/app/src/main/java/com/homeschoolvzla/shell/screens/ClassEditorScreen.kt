@@ -348,40 +348,43 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                         readings = readings,
                         onCanvas = { canvas = it },
                         onTap = { tap ->
-                            if (!activityZoom || zoomRegion != null) return@onTap
-                            val point = pagePoint(tap, canvas, scale, pan.value, expanded)
-                            val index = questions.indexOfFirst {
-                                it.sheet == sheet &&
-                                    point.x >= it.x && point.x <= it.x + it.w &&
-                                    point.y >= it.y && point.y <= it.y + it.h
+                            if (activityZoom && zoomRegion == null) {
+                                val point = pagePoint(tap, canvas, scale, pan.value, expanded)
+                                val index = questions.indexOfFirst {
+                                    it.sheet == sheet &&
+                                        point.x >= it.x && point.x <= it.x + it.w &&
+                                        point.y >= it.y && point.y <= it.y + it.h
+                                }
+                                if (index >= 0) openQuestion(index)
                             }
-                            if (index >= 0) openQuestion(index)
                         },
                         onDragStart = { start ->
-                            if (activityZoom || tool != InkTool.Draw || !canInk) return@onDragStart
-                            Trace.event("gesture", tool.name)
-                            val point = pagePoint(start, canvas, scale, pan.value, expanded)
-                            strokes.value = strokes.value + InkStroke(listOf(point), color, strokeMm[widthIndex], brush)
-                            dirty = true
+                            if (!activityZoom && tool == InkTool.Draw && canInk) {
+                                Trace.event("gesture", tool.name)
+                                val point = pagePoint(start, canvas, scale, pan.value, expanded)
+                                strokes.value = strokes.value + InkStroke(listOf(point), color, strokeMm[widthIndex], brush)
+                                dirty = true
+                            }
                         },
                         onDrag = { position, drag ->
-                            if (activityZoom) return@onDrag
-                            when (tool) {
-                                InkTool.Pan -> pan.value += drag
-                                InkTool.Draw -> {
-                                    if (!canInk) return@onDrag
-                                    val current = strokes.value
-                                    val last = current.lastOrNull() ?: return@onDrag
-                                    val point = pagePoint(position, canvas, scale, pan.value, expanded)
-                                    strokes.value = current.dropLast(1) + last.copy(points = last.points + point)
-                                }
-                                InkTool.Erase -> {
-                                    if (!canInk) return@onDrag
-                                    val point = pagePoint(position, canvas, scale, pan.value, expanded)
-                                    strokes.value = strokes.value.filterNot { stroke ->
-                                        stroke.points.any { (it - point).getDistance() < 4f }
+                            if (!activityZoom) {
+                                when (tool) {
+                                    InkTool.Pan -> pan.value += drag
+                                    InkTool.Draw -> if (canInk) {
+                                        val current = strokes.value
+                                        val last = current.lastOrNull()
+                                        if (last != null) {
+                                            val point = pagePoint(position, canvas, scale, pan.value, expanded)
+                                            strokes.value = current.dropLast(1) + last.copy(points = last.points + point)
+                                        }
                                     }
-                                    dirty = true
+                                    InkTool.Erase -> if (canInk) {
+                                        val point = pagePoint(position, canvas, scale, pan.value, expanded)
+                                        strokes.value = strokes.value.filterNot { stroke ->
+                                            stroke.points.any { (it - point).getDistance() < 4f }
+                                        }
+                                        dirty = true
+                                    }
                                 }
                             }
                         },
@@ -411,23 +414,27 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                             if (immerseAt >= questions.lastIndex) closeZoom() else openQuestion(immerseAt + 1)
                         },
                         onStrokeStart = { point ->
-                            if (!canInk || tool == InkTool.Pan) return@onStrokeStart
-                            if (tool == InkTool.Erase) return@onStrokeStart
-                            strokes.value = strokes.value + InkStroke(listOf(point), color, strokeMm[widthIndex], brush)
-                            dirty = true
+                            if (canInk && tool == InkTool.Draw) {
+                                strokes.value = strokes.value + InkStroke(listOf(point), color, strokeMm[widthIndex], brush)
+                                dirty = true
+                            }
                         },
                         onStrokeTo = { point ->
-                            if (!canInk || tool != InkTool.Draw) return@onStrokeTo
-                            val current = strokes.value
-                            val last = current.lastOrNull() ?: return@onStrokeTo
-                            strokes.value = current.dropLast(1) + last.copy(points = last.points + point)
+                            if (canInk && tool == InkTool.Draw) {
+                                val current = strokes.value
+                                val last = current.lastOrNull()
+                                if (last != null) {
+                                    strokes.value = current.dropLast(1) + last.copy(points = last.points + point)
+                                }
+                            }
                         },
                         onErase = { point ->
-                            if (!canInk) return@onErase
-                            strokes.value = strokes.value.filterNot { stroke ->
-                                stroke.points.any { (it - point).getDistance() < 4f }
+                            if (canInk && tool == InkTool.Erase) {
+                                strokes.value = strokes.value.filterNot { stroke ->
+                                    stroke.points.any { (it - point).getDistance() < 4f }
+                                }
+                                dirty = true
                             }
-                            dirty = true
                         },
                         onReview = {
                             val png = regionPng(backgroundSvg, inkSvg, strokes.value, region)
