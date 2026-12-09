@@ -409,6 +409,17 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
         return controller.sheetText(student, day, section, index, ink)
     }
 
+    private val ownAnswerUntil = java.util.concurrent.ConcurrentHashMap<String, Long>()
+
+    private fun noteOwnAnswer(sheet: Int, id: String) {
+        ownAnswerUntil["$sheet:$id"] = System.currentTimeMillis() + 12_000
+    }
+
+    private fun ownAnswer(sheet: Int, id: String): Boolean {
+        val until = ownAnswerUntil["$sheet:$id"] ?: return false
+        return System.currentTimeMillis() < until
+    }
+
     fun saveInk(student: String, day: String, section: String, sheet: Int, svg: String) {
         val planDay = day.toIntOrNull() ?: return
         viewModelScope.launch {
@@ -422,9 +433,11 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
                     region.id.isNotBlank() && region.sheet == sheet && svgPaths(svg).any { pathInRegion(it, region) }
                 }
                 if (touched.isEmpty()) {
+                    noteOwnAnswer(sheet, "hoja")
                     controller.sendAnswer(student, planDay, section, sheet, "hoja", next)
                 } else {
                     for (region in touched) {
+                        noteOwnAnswer(sheet, region.id)
                         controller.sendAnswer(student, planDay, section, sheet, region.id, answerDocument(next, region))
                     }
                 }
@@ -442,7 +455,7 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun applyRemoteAnswer(student: String, day: String, section: String, id: String, sheet: Int, rev: Int) {
-        if (id.isBlank() || rev < 1) return
+        if (id.isBlank() || rev < 1 || ownAnswer(sheet, id)) return
         viewModelScope.launch {
             val svg = withContext(Dispatchers.IO) { controller.fetchAnswer(student, day, section, id) }
             if (!svg.contains("<svg")) return@launch

@@ -157,11 +157,6 @@ private class StrokeBoard {
         tick++
     }
 
-    fun dropSaved() {
-        val removed = strokes.removeAll { it.saved }
-        if (removed) tick++
-    }
-
     fun markSaved() {
         for (stroke in strokes) stroke.saved = true
     }
@@ -241,10 +236,6 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
     DisposableEffect(target.student, target.day, target.section) {
         val stop = model.listenAnswers(target.student, target.day, target.section)
         onDispose { stop() }
-    }
-    LaunchedEffect(savedInk) {
-        board.dropSaved()
-        hasInk = board.strokes.isNotEmpty()
     }
     LaunchedEffect(model.regionReading) {
         val row = model.regionReading ?: return@LaunchedEffect

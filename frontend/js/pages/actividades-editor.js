@@ -1,6 +1,6 @@
 import { shellReady } from "/js/app.js";
 import { currentSession } from "/js/lib/auth.js";
-import { apiSend, sendKeepalive } from "/js/lib/api.js";
+import { apiSend, refreshSession, sendKeepalive } from "/js/lib/api.js";
 import { showErrorModal } from "/js/lib/error-modal.js";
 import { clasesPath, routeStudentKey, routeTail } from "/js/lib/routes.js";
 import {
@@ -958,22 +958,20 @@ function regionBox(sheetIndex, id) {
 }
 
 async function applyAnswer(note) {
-  if (note.student && String(note.student).trim().toLowerCase() !== String(studentKey).trim().toLowerCase()) return;
-  if (answerBusy.has(note.unitId) || sentAnswers.get(note.unitId) === note.rev) return;
+  if (sentAnswers.get(note.unitId) === note.rev) return;
+  showAnswerUpdate();
   let svg = String(note.svg || "");
   if (!svg.includes("<path")) {
     const query = new URLSearchParams({ planDay: String(planDay), section, studentKey, id: note.unitId });
     const res = await fetch(`/api/eoschool/curriculum/homework/answer?${query}`, { credentials: "include" });
     if (res.ok) {
       const row = await res.json();
-      if (row?.svg && row.rev === note.rev) svg = row.svg;
+      if (row?.svg && String(row.svg).includes("<path")) svg = row.svg;
     }
   }
-  if (!svg.includes("<path")) {
-    showAnswerUpdate();
-    return;
-  }
+  if (!svg.includes("<path")) return;
   const incoming = layersFromInk(svg).original || [];
+  if (!incoming.length) return;
   const box = regionBox(note.sheet, note.unitId);
   const whole = note.unitId === "hoja";
   const drop = (path) => whole || (path.region && path.region === String(note.unitId)) || (box && pathHitsBox(path, box));
@@ -1000,18 +998,30 @@ async function applyAnswer(note) {
     const layers = write(layersFromInk(saved));
     rememberSheetInk(planDay, section, note.sheet, inkSvgFromLayers(layers));
   }
-  showAnswerUpdate();
 }
 
 function watchUnits() {
   if (unitSource) {
+    unitSource.onerror = null;
     unitSource.close();
     unitSource = null;
   }
   if (planDay < 1 || !section || !studentKey) return;
   const query = new URLSearchParams({ planDay: String(planDay), section, studentKey });
-  unitSource = new EventSource(`/api/eoschool/curriculum/homework/units/events?${query}`);
-  unitSource.onmessage = async (event) => {
+  const source = new EventSource(`/api/eoschool/curriculum/homework/units/events?${query}`);
+  unitSource = source;
+  source.onerror = () => {
+    if (unitSource !== source) return;
+    source.onerror = null;
+    source.close();
+    unitSource = null;
+    window.clearTimeout(watchUnits.timer);
+    watchUnits.timer = window.setTimeout(async () => {
+      try { await refreshSession(); } catch { /* the next open retries */ }
+      if (!unitSource) watchUnits();
+    }, 1500);
+  };
+  source.onmessage = async (event) => {
     let note = null;
     try { note = JSON.parse(event.data); } catch { return; }
     if (!note || Number(note.day) !== Number(planDay) || note.section !== section || !note.unitId) return;

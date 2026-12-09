@@ -162,13 +162,6 @@ func (a *App) mergeAnswerInk(ctx context.Context, owner, student string, planDay
 	})
 }
 
-func answerEventSvg(svg string) string {
-	if len(svg) > 48_000 {
-		return ""
-	}
-	return svg
-}
-
 func validAnswerSVG(raw string) bool {
 	svg := strings.TrimSpace(raw)
 	if svg == "" || len(svg) > answerSVGMaxBytes {
@@ -264,7 +257,6 @@ func (a *App) putAnswerHandler(w http.ResponseWriter, r *http.Request) {
 			Rev:     row.Rev,
 			Kind:    "answer",
 			Student: row.StudentKey,
-			Svg:     answerEventSvg(row.SVG),
 		})
 	}
 	a.auditEvent(r, "curriculum_homework_answer", "ok", user.ID)

@@ -370,17 +370,26 @@ func (a *App) sheetUnitEventsHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.Header().Set("Content-Type", "text/event-stream")
-	w.Header().Set("Cache-Control", "no-cache, no-store")
+	w.Header().Set("Cache-Control", "no-cache, no-store, no-transform")
 	w.Header().Set("Connection", "keep-alive")
 	w.Header().Set("X-Accel-Buffering", "no")
 	ch := a.unitHub.listen()
 	defer a.unitHub.drop(ch)
-	fmt.Fprintf(w, ": ok %s\n\n", strings.Repeat(" ", 8192))
+	if _, err := fmt.Fprintf(w, ": ok %s\n\n", strings.Repeat(" ", 8192)); err != nil {
+		return
+	}
 	flusher.Flush()
+	ping := time.NewTicker(15 * time.Second)
+	defer ping.Stop()
 	for {
 		select {
 		case <-r.Context().Done():
 			return
+		case <-ping.C:
+			if _, err := fmt.Fprintf(w, ": ping\n\n"); err != nil {
+				return
+			}
+			flusher.Flush()
 		case note := <-ch:
 			if note.Day != planDay || note.Section != section {
 				continue
@@ -392,7 +401,9 @@ func (a *App) sheetUnitEventsHandler(w http.ResponseWriter, r *http.Request) {
 			if err != nil {
 				continue
 			}
-			fmt.Fprintf(w, "data: %s\n\n", raw)
+			if _, err := fmt.Fprintf(w, "data: %s\n\n", raw); err != nil {
+				return
+			}
 			flusher.Flush()
 		}
 	}
