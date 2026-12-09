@@ -1,6 +1,7 @@
 package com.homeschoolvzla.shell.screens
 
 import android.content.Intent
+import android.graphics.RectF
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
@@ -56,17 +57,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import com.caverock.androidsvg.SVG
 import com.homeschoolvzla.shell.ClassTarget
 import com.homeschoolvzla.shell.Dimens
 import com.homeschoolvzla.shell.RailButton
@@ -124,6 +126,9 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget) {
     var showCloud by remember { mutableStateOf(false) }
     var showGrade by remember { mutableStateOf(false) }
     val background = model.sheetText(target.student, target.day, target.section, sheet, ink = false)
+    val savedInk = model.sheetText(target.student, target.day, target.section, sheet, ink = true)
+    val backgroundSvg = remember(background) { parseSvg(background) }
+    val inkSvg = remember(savedInk) { parseSvg(savedInk) }
     val words = remember(background) { svgWords(background) }
     val canInk = sheet > 1
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
@@ -136,8 +141,9 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget) {
                     modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    RailButton(Icons.Filled.Save, "Guardar", pressed = dirty, enabled = !model.busy && dirty && canvas.width > 0) {
-                        model.saveInk(target.student, target.day, target.section, sheet, strokesToSvg(strokes.value, canvas))
+                    RailButton(Icons.Filled.Save, "Guardar", pressed = dirty, enabled = !model.busy && dirty) {
+                        model.saveInk(target.student, target.day, target.section, sheet, strokesToSvg(strokes.value))
+                        strokes.value = emptyList()
                         dirty = false
                     }
                     RailButton(Icons.Filled.Cloud, "Progreso de guardado", enabled = !model.busy) { showCloud = true }
@@ -217,70 +223,73 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget) {
                 }
                 RailButton(Icons.Filled.Image, "Foto de evidencia", enabled = !model.busy) { picker.launch("image/*") }
             }
-            Column(modifier = Modifier.weight(1f).fillMaxHeight()) {
-                Text(
-                    text = "Día ${target.day} · ${sectionLabel(target.section)}",
-                    fontSize = Dimens.textSm,
-                    modifier = Modifier.padding(horizontal = Dimens.gap),
-                )
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
-                        .onSizeChanged { canvas = it }
-                        .pointerInput(tool, sheet, canInk, scale) {
-                            detectDragGestures(
-                                onDragStart = { start ->
-                                    if (tool != InkTool.Draw || !canInk) return@detectDragGestures
-                                    val point = toSheet(start, pan.value, scale)
-                                    strokes.value = strokes.value + InkStroke(listOf(point), color, strokeMm[widthIndex], brush)
-                                    dirty = true
-                                },
-                                onDrag = { change, drag ->
-                                    when (tool) {
-                                        InkTool.Pan -> pan.value += drag
-                                        InkTool.Draw -> {
-                                            if (!canInk) return@detectDragGestures
-                                            val current = strokes.value
-                                            val last = current.lastOrNull() ?: return@detectDragGestures
-                                            val point = toSheet(change.position, pan.value, scale)
-                                            strokes.value = current.dropLast(1) + last.copy(points = last.points + point)
-                                        }
-                                        InkTool.Erase -> {
-                                            if (!canInk) return@detectDragGestures
-                                            val point = toSheet(change.position, pan.value, scale)
-                                            strokes.value = strokes.value.filterNot { stroke ->
-                                                stroke.points.any { (it - point).getDistance() < 28f }
-                                            }
-                                            dirty = true
-                                        }
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .onSizeChanged { canvas = it }
+                    .pointerInput(tool, sheet, canInk, scale, canvas, expanded) {
+                        detectDragGestures(
+                            onDragStart = { start ->
+                                if (tool != InkTool.Draw || !canInk) return@detectDragGestures
+                                val point = pagePoint(start, canvas, scale, pan.value, expanded)
+                                strokes.value = strokes.value + InkStroke(listOf(point), color, strokeMm[widthIndex], brush)
+                                dirty = true
+                            },
+                            onDrag = { change, drag ->
+                                when (tool) {
+                                    InkTool.Pan -> pan.value += drag
+                                    InkTool.Draw -> {
+                                        if (!canInk) return@detectDragGestures
+                                        val current = strokes.value
+                                        val last = current.lastOrNull() ?: return@detectDragGestures
+                                        val point = pagePoint(change.position, canvas, scale, pan.value, expanded)
+                                        strokes.value = current.dropLast(1) + last.copy(points = last.points + point)
                                     }
-                                    change.consume()
-                                },
-                            )
-                        }
-                        .graphicsLayer {
-                            transformOrigin = TransformOrigin(0f, 0f)
-                            scaleX = scale
-                            scaleY = scale
-                            translationX = pan.value.x
-                            translationY = pan.value.y
-                        },
-                ) {
-                    if (!expanded && words.isNotBlank()) {
-                        Text(
-                            text = words,
-                            fontSize = Dimens.textSm,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .verticalScroll(rememberScrollState())
-                                .padding(Dimens.gap),
+                                    InkTool.Erase -> {
+                                        if (!canInk) return@detectDragGestures
+                                        val point = pagePoint(change.position, canvas, scale, pan.value, expanded)
+                                        strokes.value = strokes.value.filterNot { stroke ->
+                                            stroke.points.any { (it - point).getDistance() < 4f }
+                                        }
+                                        dirty = true
+                                    }
+                                }
+                                change.consume()
+                            },
                         )
+                    },
+            ) {
+                val missing = "Día ${target.day} · ${sectionLabel(target.section)}"
+                Canvas(modifier = Modifier.fillMaxSize()) {
+                    val frame = sheetFrame(IntSize(size.width.toInt(), size.height.toInt()), scale, pan.value, expanded)
+                    if (frame.width <= 0f) return@Canvas
+                    drawRect(Color.White, Offset(frame.left, frame.top), androidx.compose.ui.geometry.Size(frame.width, frame.height))
+                    drawIntoCanvas { composeCanvas ->
+                        val native = composeCanvas.nativeCanvas
+                        val view = RectF(frame.left, frame.top, frame.right, frame.bottom)
+                        val page = backgroundSvg
+                        if (page != null) {
+                            runCatching { paintSvg(page, native, view) }
+                        } else {
+                            val paint = android.graphics.Paint().apply {
+                                color = android.graphics.Color.DKGRAY
+                                textSize = frame.width / 28f
+                                isAntiAlias = true
+                            }
+                            native.drawText(missing, frame.left + frame.width * 0.06f, frame.top + frame.height * 0.12f, paint)
+                            native.drawText("Esta hoja no está en el teléfono.", frame.left + frame.width * 0.06f, frame.top + frame.height * 0.2f, paint)
+                        }
+                        inkSvg?.let { saved -> runCatching { paintSvg(saved, native, view) } }
                     }
-                    Canvas(modifier = Modifier.fillMaxSize()) {
-                        if (expanded || words.isBlank()) drawRect(Color.White)
-                        for (stroke in strokes.value) drawInk(stroke)
-                    }
+                    val border = Stroke(width = 1f)
+                    drawRect(
+                        Color(0xFFDDDDDD),
+                        Offset(frame.left, frame.top),
+                        androidx.compose.ui.geometry.Size(frame.width, frame.height),
+                        style = border,
+                    )
+                    for (stroke in strokes.value) drawLive(stroke, frame)
                 }
             }
         }
@@ -357,26 +366,68 @@ private fun NoteDialog(title: String, body: String, onClose: () -> Unit) {
     )
 }
 
-private fun toSheet(point: Offset, pan: Offset, scale: Float): Offset {
-    val safe = scale.coerceAtLeast(0.25f)
-    return Offset((point.x - pan.x) / safe, (point.y - pan.y) / safe)
+private const val PAGE_W = 279.4f
+private const val PAGE_H = 215.9f
+
+private fun sheetFrame(stage: IntSize, userScale: Float, pan: Offset, fillWidth: Boolean): Rect {
+    if (stage.width <= 0 || stage.height <= 0) return Rect.Zero
+    val zoom = userScale.coerceIn(0.25f, 6f)
+    val aspect = PAGE_W / PAGE_H
+    var width = stage.width.toFloat()
+    var height = width / aspect
+    if (!fillWidth && height > stage.height) {
+        height = stage.height.toFloat()
+        width = height * aspect
+    }
+    width *= zoom
+    height *= zoom
+    val left = (stage.width - width) / 2f + pan.x
+    val top = (stage.height - height) / 2f + pan.y
+    return Rect(left, top, left + width, top + height)
 }
 
-private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawInk(stroke: InkStroke) {
-    if (stroke.points.size < 2) return
+private fun pagePoint(local: Offset, stage: IntSize, userScale: Float, pan: Offset, fillWidth: Boolean): Offset {
+    val frame = sheetFrame(stage, userScale, pan, fillWidth)
+    if (frame.width <= 0f || frame.height <= 0f) return Offset.Zero
+    return Offset(
+        (local.x - frame.left) / frame.width * PAGE_W,
+        (local.y - frame.top) / frame.height * PAGE_H,
+    )
+}
+
+private fun parseSvg(raw: String): SVG? {
+    if (!raw.contains("<svg")) return null
+    return runCatching { SVG.getFromString(raw) }.getOrNull()
+}
+
+private fun paintSvg(svg: SVG, canvas: android.graphics.Canvas, view: RectF) {
+    svg.setDocumentWidth(view.width())
+    svg.setDocumentHeight(view.height())
+    svg.renderToCanvas(canvas, view)
+}
+
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawLive(stroke: InkStroke, frame: Rect) {
+    if (stroke.points.size < 2 || frame.width <= 0f) return
+    fun placed(point: Offset): Offset {
+        return Offset(
+            frame.left + point.x / PAGE_W * frame.width,
+            frame.top + point.y / PAGE_H * frame.height,
+        )
+    }
     val path = Path()
     stroke.points.forEachIndexed { index, point ->
-        if (index == 0) path.moveTo(point.x, point.y) else path.lineTo(point.x, point.y)
+        val at = placed(point)
+        if (index == 0) path.moveTo(at.x, at.y) else path.lineTo(at.x, at.y)
     }
-    val width = (stroke.widthMm * 18f).coerceAtLeast(1.5f)
+    val width = (stroke.widthMm / PAGE_W * frame.width).coerceAtLeast(1f)
     val alpha = if (stroke.brush == InkBrush.Grafito) 0.75f else 1f
     val cap = if (stroke.brush == InkBrush.Pluma) StrokeCap.Square else StrokeCap.Round
     drawPath(path, stroke.color.copy(alpha = alpha), style = Stroke(width = width, cap = cap))
     if (stroke.brush == InkBrush.Aspersor) {
         val speck = Path()
         stroke.points.forEachIndexed { index, point ->
-            val shifted = Offset(point.x + 2f, point.y - 2f)
-            if (index == 0) speck.moveTo(shifted.x, shifted.y) else speck.lineTo(shifted.x, shifted.y)
+            val at = placed(Offset(point.x + 0.6f, point.y - 0.6f))
+            if (index == 0) speck.moveTo(at.x, at.y) else speck.lineTo(at.x, at.y)
         }
         drawPath(speck, stroke.color.copy(alpha = 0.35f), style = Stroke(width = width * 0.4f, cap = StrokeCap.Round))
     }
@@ -399,25 +450,22 @@ private fun hexColor(hex: String): Color {
     return Color(0xFF000000 or value)
 }
 
-private fun strokesToSvg(strokes: List<InkStroke>, canvas: IntSize): String {
-    val width = canvas.width.coerceAtLeast(1)
-    val height = canvas.height.coerceAtLeast(1)
+private fun strokesToSvg(strokes: List<InkStroke>): String {
     val builder = StringBuilder()
-    builder.append("""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 $width $height">""")
+    builder.append("""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 $PAGE_W $PAGE_H">""")
     for (stroke in strokes) {
         if (stroke.points.size < 2) continue
         builder.append("<path d=\"")
         stroke.points.forEachIndexed { index, point ->
             val command = if (index == 0) "M" else "L"
-            val x = point.x.toInt().coerceIn(0, width)
-            val y = point.y.toInt().coerceIn(0, height)
-            builder.append(command).append(x).append(' ').append(y).append(' ')
+            val x = point.x.coerceIn(0f, PAGE_W)
+            val y = point.y.coerceIn(0f, PAGE_H)
+            builder.append(command).append("%.2f".format(x)).append(' ').append("%.2f".format(y)).append(' ')
         }
-        val strokeWidth = (stroke.widthMm * 18f).coerceAtLeast(1.5f).toInt()
         builder.append("\" fill=\"none\" stroke=\"")
         builder.append(colorHex(stroke.color))
         builder.append("\" stroke-width=\"")
-        builder.append(strokeWidth)
+        builder.append("%.3f".format(stroke.widthMm))
         builder.append("\"/>")
     }
     builder.append("</svg>")

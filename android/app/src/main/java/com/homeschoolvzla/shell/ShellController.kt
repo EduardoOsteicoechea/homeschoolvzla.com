@@ -230,8 +230,11 @@ class ShellController(
             return "Clase guardada en el teléfono."
         }
         val id = "${LocalStore.safeSegment(student)}_${LocalStore.safeSegment(day)}_${LocalStore.safeSegment(section)}"
-        val cached = store.readText(store.docPath("homework_view", id))
-        return if (cached != null) "Sin red. Se muestra la copia." else "No se pudo descargar la clase."
+        val cached = store.readText(store.docPath("homework_view", id)) ?: return "No se pudo descargar la clase."
+        if (sheets.localBackgrounds(student, day, section).isEmpty()) {
+            runCatching { sheets.importHomework(student, day, section, cached) }
+        }
+        return "Sin red. Se muestra la copia."
     }
 
     fun sheetCount(student: String, day: String, section: String): Int {
