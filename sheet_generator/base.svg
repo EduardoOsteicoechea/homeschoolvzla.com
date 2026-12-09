@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="279.40mm" height="215.90mm" viewBox="0 0 279.40 215.90">
+<rect width="279.40" height="215.90" fill="#ffffff"/>
+<g id="margins" fill="none" stroke="#000000" stroke-width="0.10" stroke-linecap="butt">
+<rect id="margin-outer" x="5.00" y="5.00" width="269.40" height="205.90"/>
+<g id="margin-central">
+<line x1="134.70" y1="5.00" x2="134.70" y2="210.90"/>
+<line x1="144.70" y1="5.00" x2="144.70" y2="210.90"/>
+</g>
+<g id="margin-soft">
+<line x1="64.85" y1="5.00" x2="64.85" y2="210.90"/>
+<line x1="74.85" y1="5.00" x2="74.85" y2="210.90"/>
+<line x1="204.55" y1="5.00" x2="204.55" y2="210.90"/>
+<line x1="214.55" y1="5.00" x2="214.55" y2="210.90"/>
+</g>
+</g>
+</svg>
