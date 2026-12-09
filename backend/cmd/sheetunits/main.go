@@ -65,8 +65,17 @@ func main() {
 			fatal(err)
 		}
 		fmt.Printf("%s hojas=%d unidades=%d\n", row.file, len(pages), units)
+		if row.section == "mat" {
+			for i, page := range pages {
+				fmt.Printf("  hoja %d %s regiones=%d\n", i+1, page.Kind, len(page.Regions))
+			}
+			for _, unit := range pages[0].Units {
+				if unit.Kind != "code" && unit.Kind != "question" && unit.X >= 70 {
+					fmt.Printf("  aviso %s salio de la columna 1 x=%.2f\n", unit.ID, unit.X)
+				}
+			}
+		}
 	}
-	writeMathSample(filepath.Join(srcDir, "matematica.txt"), outDir)
 }
 
 func fatal(err error) {

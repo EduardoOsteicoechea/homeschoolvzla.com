@@ -340,6 +340,11 @@ func RenderSheetUnits(planDay int, section, src string) ([]HomeworkPage, error) 
 	if planDay != 49 {
 		return nil, fmt.Errorf("solo el día 49")
 	}
+	if section == "mat" {
+		if cut := strings.Index(src, "\n@@HOJA"); cut >= 0 {
+			src = src[:cut]
+		}
+	}
 	level, week, date := "3er", 10, "2026-12-10"
 	flow := &unitFlow{
 		bands:   unitBands(),
@@ -418,6 +423,9 @@ func RenderSheetUnits(planDay int, section, src string) ([]HomeworkPage, error) 
 		}
 	}
 	closeQuestion()
+	if section == "mat" {
+		flow.attachMathPractice()
+	}
 	for len(flow.pages) > 1 && len(flow.pages[len(flow.pages)-1]) == 0 {
 		flow.pages = flow.pages[:len(flow.pages)-1]
 		flow.regions = flow.regions[:len(flow.regions)-1]

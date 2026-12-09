@@ -37,7 +37,7 @@ func HomeworkReviewTargets(planDay int, section string) ([]ReviewTarget, bool) {
 		if page.Kind != HomeworkKindActivity || len(page.Regions) == 0 {
 			continue
 		}
-		if section == "mat" && i == len(pages)-1 {
+		if section == "mat" && planDay != 49 && i == len(pages)-1 {
 			seed, left, top, right, width, height, divideShort, roundRight, wideDiv := mathPracticeArgs(planDay)
 			cells := arithsheet.PracticeCells(seed, left, top, right, width, height, divideShort, roundRight, wideDiv)
 			for j, region := range page.Regions {
