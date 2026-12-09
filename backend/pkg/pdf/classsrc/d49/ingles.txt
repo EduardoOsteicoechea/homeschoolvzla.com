@@ -2,7 +2,7 @@
 @@SUB Día 49 · 10 de diciembre de 2026
 
 Lo que aprendes hoy: cuentas tres pasos de una mochila, en orden, con first, then y finally.
-Te importa porque si los pasos van sueltos no se sabe cuál va antes, y no es el gato ni el niño de la escuela.
+Esto es importante porque: si los pasos van sueltos no se sabe cuál va antes, y no es el gato ni el niño de la escuela.
 
 ## La mochila
 First I open the bag. Primero abro la mochila. First quiere decir primero.

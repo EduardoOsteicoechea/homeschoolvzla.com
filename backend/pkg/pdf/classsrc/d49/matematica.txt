@@ -2,7 +2,7 @@
 @@SUB Día 49 · 10 de diciembre de 2026
 
 Lo que aprendes hoy: dejas fuera del montón la figura que no es un polígono, y cuentas la casa por el borde.
-Te importa porque ayer solo metías figuras que ya eran polígonos. Hoy decides cuál no entra.
+Esto es importante porque: ayer solo metías figuras que ya eran polígonos. Hoy decides cuál no entra.
 
 ## La casa
 Ves un dibujo como una casa: paredes y un techo. Pasas el dedo solo por el borde de afuera. Cuentas cinco trazos rectos.

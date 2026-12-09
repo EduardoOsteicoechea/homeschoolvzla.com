@@ -22,7 +22,7 @@ El formato de marcas (`## `, `@@COL`, `@@HOJA`, rayas) está en `class-sheet-for
 
 Después de `@@SUB`, y antes del primer `## `, van dos frases.
 
-La primera empieza así: `Lo que aprendes hoy:` y dice el aprendizaje de ese día, en concreto. La segunda dice por qué importa.
+La primera empieza así: `Lo que aprendes hoy:` y dice el aprendizaje de ese día, en concreto. La segunda empieza así: `Esto es importante porque:` y dice por qué importa.
 
 No uses Resumen, Conclusión, Puntos principales ni Aprendizaje clave como título.
 

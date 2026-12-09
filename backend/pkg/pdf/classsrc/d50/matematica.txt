@@ -2,7 +2,7 @@
 @@SUB Día 50 · 11 de diciembre de 2026
 
 Lo que aprendes hoy: cuentas en un minuto cómo nombras un polígono por sus lados.
-Te importa porque la planilla sola no se oye. Hoy lo dices, y la casa y el círculo tienen que caber en ese minuto.
+Esto es importante porque: la planilla sola no se oye. Hoy lo dices, y la casa y el círculo tienen que caber en ese minuto.
 
 ## El orden al decir
 Primero cuentas los trazos del borde. Luego dices el nombre. Tres es triángulo. Cinco es pentágono.

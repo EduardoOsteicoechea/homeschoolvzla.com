@@ -2,7 +2,7 @@
 @@SUB Día 47 · 8 de diciembre de 2026
 
 Lo que aprendes hoy: dices qué hacer cuando faltan piezas de un color.
-Te importa porque si inventas las que no están, el modelo queda falso y no se puede armar.
+Esto es importante porque: si inventas las que no están, el modelo queda falso y no se puede armar.
 
 ## Cuatro azules, dos en la mesa
 El modelo pide cuatro azules de 2 por 4. La mesa tiene dos. Cuatro menos dos son dos. Dices: faltan dos azules de 2 por 4.

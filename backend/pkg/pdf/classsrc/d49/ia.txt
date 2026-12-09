@@ -2,7 +2,7 @@
 @@SUB Día 49 · 10 de diciembre de 2026
 
 Lo que aprendes hoy: dictas una pieza que sí está en la mesa, con tipo, color y cantidad.
-Te importa porque el día 47 la frase era lo que faltaba, y el día 48 la frase era una regla con puntos. Hoy no hay falta ni puntaje. Hay una pieza presente.
+Esto es importante porque: el día 47 la frase era lo que faltaba, y el día 48 la frase era una regla con puntos. Hoy no hay falta ni puntaje. Hay una pieza presente.
 
 ## Un verde
 En la mesa hay un ladrillo verde de 2 por 2. La frase es: un ladrillo verde de 2 por 2.

@@ -2,7 +2,7 @@
 @@SUB Día 47 · 8 de diciembre de 2026
 
 Lo que aprendes hoy: dices el nombre de la letra y escribes con su sonido.
-Te importa porque si escribes el nombre, barco sale bearco y no se lee.
+Esto es importante porque: si escribes el nombre, barco sale bearco y no se lee.
 
 ## El caso de barco
 Oyes b al inicio de barco. La letra se llama be. Si escribes bearco, pusiste el nombre donde iba el sonido.

@@ -2,7 +2,7 @@
 @@SUB Día 47 · 8 de diciembre de 2026
 
 Lo que aprendes hoy: cuentas los lados y luego las esquinas, y los dos números tienen que coincidir.
-Te importa porque un nombre de memoria se cae si el dedo cuenta otra cosa, y ayer bastaba un solo conteo.
+Esto es importante porque: un nombre de memoria se cae si el dedo cuenta otra cosa, y ayer bastaba un solo conteo.
 
 ## El triángulo, dos veces
 Pasas el dedo por el borde y cuentas tres trazos. Luego tocas solo las esquinas y cuentas tres. El nombre triángulo se queda.

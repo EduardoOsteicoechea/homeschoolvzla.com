@@ -2,7 +2,7 @@
 @@SUB Día 48 · 9 de diciembre de 2026
 
 Lo que aprendes hoy: juntas en un mismo montón las figuras con el mismo número de lados.
-Te importa porque ayer comprobaste una figura dos veces. Hoy varias figuras entran en el mismo grupo, y el tamaño no abre otro.
+Esto es importante porque: ayer comprobaste una figura dos veces. Hoy varias figuras entran en el mismo grupo, y el tamaño no abre otro.
 
 ## El grande y el chico
 Tienes un triángulo grande y uno chico. Cuentas los trazos: tres y tres. Los dos van al mismo montón.

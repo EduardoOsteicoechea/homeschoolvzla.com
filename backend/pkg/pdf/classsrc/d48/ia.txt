@@ -2,7 +2,7 @@
 @@SUB Día 48 · 9 de diciembre de 2026
 
 Lo que aprendes hoy: dices una regla que se puede contar y cuántos puntos vale.
-Te importa porque el día 47 parabas si faltaban piezas. Hoy, si están, las compruebas con puntos. Si no están, esa regla vale cero y no las inventas.
+Esto es importante porque: el día 47 parabas si faltaban piezas. Hoy, si están, las compruebas con puntos. Si no están, esa regla vale cero y no las inventas.
 
 ## Cuatro azules
 El modelo pide cuatro azules de 2 por 4 y en la mesa hay cuatro. La regla es: los azules de 2 por 4 son cuatro.
