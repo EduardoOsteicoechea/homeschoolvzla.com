@@ -1462,7 +1462,7 @@ function openReviewDialog(transcript, pdfBase64, filename, attempt, score, items
     link.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
-  dialog.append(head, body, reviewStepsBox(workflow), download);
+  dialog.append(head, body, copyProcessButton(workflow), download);
   host.append(dialog);
   host.addEventListener("click", (event) => {
     if (event.target === host) closeHost();
@@ -2266,34 +2266,6 @@ async function reviewRegion() {
   }
 }
 
-const REVIEW_STEP_LABEL = {
-  pregunta: "Pregunta",
-  recorte: "Recorte",
-  tipo: "Qué hay escrito",
-  copia: "Lectura",
-  nota: "Nota",
-  dibujo: "Dibujo",
-  resultado: "Resultado",
-  comparar: "Comparación",
-  lineas: "Líneas de la cuenta",
-  linea: "Línea",
-  edad: "Edad",
-  criterios: "Criterios",
-  tema: "Tema",
-  estadística: "Lo ya revisado",
-};
-
-function reviewStepDetail(detail) {
-  const quoted = String(detail || "").match(/«([^»]*)»/);
-  if (quoted) return quoted[1];
-  return String(detail || "")
-    .replace(/\d+ms\s+/g, "")
-    .replace(/modelo \S+\s+/g, "")
-    .replace(/fin \S+\s+/g, "")
-    .replace(/HTTP \d+\s*/g, "")
-    .trim();
-}
-
 function kidLines(row) {
   const raw = String(row.cuento || "").trim();
   if (raw) return raw.split(/\n+/).map((line) => line.trim()).filter(Boolean);
@@ -2319,25 +2291,26 @@ function reviewReport(row) {
       el("img", { alt: "El dibujo", src: `data:image/png;base64,${row.image}` }),
     );
   }
-  report.append(kid);
-  const steps = el("section", { class: "homework-task__report-block" });
-  steps.append(el("h2", {}, "Cómo lo miró el agente"));
-  const list = el("ol", { class: "homework-task__report-steps" });
-  const lines = String(row.steps || "").split("\n").map((line) => line.trim()).filter(Boolean);
-  for (const line of lines) {
-    const body = line.replace(/^\d+\.\s*/, "");
-    const split = body.split(/\s{2,}/);
-    const action = split[0] || "";
-    const detail = reviewStepDetail(split.slice(1).join(" ") || (REVIEW_STEP_LABEL[action] ? "" : body));
-    const item = el("li", {});
-    item.append(el("span", { class: "homework-task__report-label" }, REVIEW_STEP_LABEL[action] || action));
-    if (detail) item.append(document.createTextNode(` ${detail}`));
-    list.append(item);
-  }
-  if (!lines.length) list.append(el("li", {}, "No hay pasos guardados de esta revisión."));
-  steps.append(list);
-  report.append(steps);
+  report.append(kid, copyProcessButton(row.steps));
   return report;
+}
+
+function copyProcessButton(text) {
+  const copy = el("button", {
+    type: "button",
+    class: "button homework-task__report-copy",
+    title: "Copiar el proceso completo",
+  }, "Copiar el proceso");
+  copy.addEventListener("click", async () => {
+    const log = String(text || "").trim() || "No hay pasos guardados de esta revisión.";
+    try {
+      await navigator.clipboard.writeText(log);
+      copy.textContent = "Copiado";
+    } catch {
+      copy.textContent = "No se pudo copiar";
+    }
+  });
+  return copy;
 }
 
 function openRegionReviewDialog(row) {
@@ -2362,16 +2335,6 @@ function openRegionReviewDialog(row) {
   });
   root.append(host);
   close.focus();
-}
-
-function reviewStepsBox(text) {
-  const box = el("textarea", {
-    class: "homework-task__steps",
-    readonly: "readonly",
-    "aria-label": "Pasos de la revisión",
-  });
-  box.value = String(text || "");
-  return box;
 }
 
 function closeZoomModal() {

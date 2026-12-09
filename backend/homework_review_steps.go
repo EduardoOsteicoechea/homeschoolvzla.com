@@ -391,7 +391,7 @@ func (a *App) gradeText(ctx context.Context, target pdf.ReviewTarget, sheet stri
 	item := reviewItem{Prompt: target.Prompt, Answer: answer}
 	user := a.reviewJudgeUser(ctx, age, sheet, target.Prompt, answer, false)
 	for try := 0; try < 2; try++ {
-		raw, err := askReview(ctx, "nota", reviewJudgeSystem, user, nil, 480)
+		raw, err := askReview(ctx, "nota", reviewJudgeSystem, user, nil, 720)
 		if err != nil {
 			continue
 		}
@@ -415,7 +415,7 @@ func (a *App) gradeDrawing(ctx context.Context, target pdf.ReviewTarget, crop []
 	image := base64.StdEncoding.EncodeToString(crop)
 	user := a.reviewJudgeUser(ctx, age, sheet, target.Prompt, "", true)
 	for try := 0; try < 2; try++ {
-		raw, err := askReview(ctx, "dibujo", reviewDrawSystem, user, crop, 480)
+		raw, err := askReview(ctx, "dibujo", reviewDrawSystem, user, crop, 720)
 		if err != nil {
 			continue
 		}

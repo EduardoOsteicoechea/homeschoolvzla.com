@@ -65,6 +65,7 @@ import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Undo
 import androidx.compose.material.icons.filled.ZoomIn
 import androidx.compose.material.icons.filled.ZoomOut
+import androidx.compose.material3.Button
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
@@ -85,6 +86,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import org.json.JSONObject
 import androidx.compose.ui.draw.clipToBounds
@@ -526,9 +529,16 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                         }
                     }
                 }
-                if (shown.steps.isNotBlank()) {
-                    Text("Cómo lo miró el agente", fontSize = Dimens.textMd)
-                    Text(readingSteps(shown.steps), fontSize = Dimens.textSm)
+                val clipboard = LocalClipboardManager.current
+                var copied by remember(shown.steps) { mutableStateOf(false) }
+                Button(
+                    onClick = {
+                        val log = shown.steps.trim().ifBlank { "No hay pasos guardados de esta revisión." }
+                        clipboard.setText(AnnotatedString(log))
+                        copied = true
+                    },
+                ) {
+                    Text(if (copied) "Copiado" else "Copiar el proceso", fontSize = Dimens.textMd)
                 }
             }
         }
@@ -991,10 +1001,6 @@ private fun kidLines(row: com.homeschoolvzla.shell.RegionReading): List<String> 
         if (row.correct) "Eso trae el dato que la pregunta pedía."
         else row.narration.trim().ifBlank { "Falta el dato concreto que pide la pregunta." },
     )
-}
-
-private fun readingSteps(raw: String): String {
-    return raw.lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.joinToString("\n")
 }
 
 private fun readingBitmap(image: String): Bitmap? {

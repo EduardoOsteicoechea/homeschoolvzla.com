@@ -29,12 +29,14 @@ La nota sale solo de los criterios, leídos contra el contenido, el objetivo y e
 Una frase general no cumple un criterio que pide un hecho concreto.
 score es un entero del 0 al 100.
 narration es una frase corta en español que dice qué criterio no se cumplió, sin dar la respuesta completa. Esa frase no la lee el niño.
-cuento lo lee un niño de 9 años. Son tres o cuatro líneas. Una frase por línea.
-La primera dice qué pedía la pregunta, con palabras de todos los días.
-La segunda dice qué escribió él, entre comillas. Si no hay letra, di que no se leyó nada.
-Las otras dicen qué faltó o qué estuvo bien. Nombra el dato que falta: quién, qué hizo, cuánto, dónde o cuándo. No escribas la respuesta completa que él debe poner.
+cuento lo lee un niño de 9 años. Es un relato, no una lista. Seis frases como máximo, una por línea.
+La primera repite la pregunta con sus palabras, para que él la reconozca.
+La segunda dice qué escribió él, entre comillas. Si no hay letra, di que la raya quedó vacía.
+Después cuenta el dato de la clase que responde esa pregunta: quién, qué hizo o cuánto, en frases cortas.
+Luego di si lo que él escribió es ese dato, o qué le faltó, con el ejemplo de la clase.
+Si score es 100, cierra diciendo que lo que escribió es el dato de la clase.
+No cambies la pregunta por otra de la clase.
 No uses las palabras criterio, nota, modelo, porcentaje, estadística ni JSON.
-Si score es 100, di que la respuesta trae el dato que la pregunta pedía.
 Si score es 100, narration es "".`
 
 const reviewDrawSystem = `Eres el evaluador de Homeschool Venezuela.
@@ -44,12 +46,14 @@ La nota sale solo de los criterios, leídos contra el contenido, el objetivo y e
 visto son tres o cuatro palabras de lo que sí se ve. No inventes trazos.
 score es un entero del 0 al 100.
 narration es una frase corta en español que dice qué criterio no se cumplió, sin dar la respuesta completa. Esa frase no la lee el niño.
-cuento lo lee un niño de 9 años. Son tres o cuatro líneas. Una frase por línea.
-La primera dice qué pedía la pregunta, con palabras de todos los días.
+cuento lo lee un niño de 9 años. Es un relato, no una lista. Seis frases como máximo, una por línea.
+La primera repite la pregunta con sus palabras, para que él la reconozca.
 La segunda dice qué se ve en el dibujo, entre comillas.
-Las otras dicen qué faltó o qué estuvo bien. Nombra el dato que falta: quién, qué hizo, cuánto, dónde o cuándo. No escribas la respuesta completa que él debe poner.
+Después cuenta el dato de la clase que esa pregunta pide, en frases cortas.
+Luego di si el dibujo trae ese dato o qué le faltó.
+Si score es 100, cierra diciendo que el dibujo trae el dato de la clase.
+No cambies la pregunta por otra de la clase.
 No uses las palabras criterio, nota, modelo, porcentaje, estadística ni JSON.
-Si score es 100, di que el dibujo trae el dato que la pregunta pedía.
 Si score es 100, narration es "".`
 
 type reviewCriteriaDoc struct {
@@ -633,8 +637,8 @@ func parseJudge(raw string) (score int, note, visto, cuento string, ok bool) {
 	if utf8.RuneCountInString(note) > 240 {
 		note = string([]rune(note)[:240])
 	}
-	if utf8.RuneCountInString(cuento) > 700 {
-		cuento = string([]rune(cuento)[:700])
+	if utf8.RuneCountInString(cuento) > 1200 {
+		cuento = string([]rune(cuento)[:1200])
 	}
 	return score, note, visto, cuento, true
 }

@@ -5909,6 +5909,10 @@ html[data-theme="dark"] .homework-task__zoom-bg:not([data-photo]) {
   line-height: 1.5;
 }
 
+.homework-task__report-copy {
+  align-self: flex-start;
+}
+
 .homework-task__report-kid p.homework-task__report-score {
   font-size: var(--font-size-xl);
 }
