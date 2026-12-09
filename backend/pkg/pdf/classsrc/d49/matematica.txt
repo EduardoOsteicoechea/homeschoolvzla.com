@@ -1,0 +1,55 @@
+@@TITULO Matemática — Lo que no entra al montón
+@@SUB Día 49 · 10 de diciembre de 2026
+
+Lo que aprendes hoy: dejas fuera del montón la figura que no es un polígono, y cuentas la casa por el borde.
+Te importa porque ayer solo metías figuras que ya eran polígonos. Hoy decides cuál no entra.
+
+## La casa
+Ves un dibujo como una casa: paredes y un techo. Pasas el dedo solo por el borde de afuera. Cuentas cinco trazos rectos.
+
+Eso es un pentágono. Pentágono es la figura de cinco lados. No es un cuadrado más un triángulo si solo cuentas el borde. La raya de adentro, donde el techo toca la pared, no es un lado de afuera.
+
+## El círculo y la figura abierta
+Un círculo no tiene lado recto. Se queda fuera. Una figura de tres trazos que no cierra también se queda fuera.
+
+Cerrar es volver al punto donde empezaste. Si no cierras, no hay polígono. Ayer el círculo ya se quedaba fuera. Hoy se le suma la figura abierta.
+
+@@COL
+## Cómo lo dices
+La casa entra en el montón de cinco, porque el borde tiene cinco lados. El círculo no entra. La figura abierta no entra.
+
+Si partes la casa en cuadrado y triángulo, contaste rayas de adentro. Vuelve al borde y cuenta otra vez.
+
+## La frase
+Escribes una oración: la casa tiene cinco lados y el círculo no entra al montón.
+
+Sin centímetros. Sin partir la casa. El cinco es el borde, no dos figuras pegadas.
+@@HOJA
+@@TITULO Actividades
+@@SUB Día 49 · 10 de diciembre de 2026 · La respuesta está en la clase.
+
+## Actividades
+1. ¿Cuántos lados tiene la casa si cuentas solo el borde?
+____________________________________
+
+2. ¿Cómo se llama esa figura de cinco?
+____________________________________
+
+3. ¿La raya de adentro del techo cuenta como lado?
+____________________________________
+
+4. ¿El círculo entra al montón?
+____________________________________
+
+5. ¿Qué le falta a la figura abierta?
+____________________________________
+
+6. ¿En qué se diferencia este día del día 48?
+____________________________________
+
+## Escribe
+Una oración: la casa y el círculo, cada uno en su lugar.
+____________________________________
+____________________________________
+____________________________________
+____________________________________

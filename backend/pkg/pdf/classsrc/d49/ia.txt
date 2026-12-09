@@ -1,0 +1,55 @@
+@@TITULO IA — Lo que sí está
+@@SUB Día 49 · 10 de diciembre de 2026
+
+Lo que aprendes hoy: dictas una pieza que sí está en la mesa, con tipo, color y cantidad.
+Te importa porque el día 47 la frase era lo que faltaba, y el día 48 la frase era una regla con puntos. Hoy no hay falta ni puntaje. Hay una pieza presente.
+
+## Un verde
+En la mesa hay un ladrillo verde de 2 por 2. La frase es: un ladrillo verde de 2 por 2.
+
+Tipo es qué pieza es, aquí un ladrillo de 2 por 2. Color es verde. Cantidad es cuántas hay, aquí una. El agente solo escribe esa frase. No agrega otra pieza.
+
+## Lo que no entra
+No escribas faltan. Esa palabra era del día 47. No pongas puntos. Esos eran del día 48.
+
+Si él no dijo los tres datos, paras. No completes tú el color ni el número. Inventar es poner una pieza que él no dijo.
+
+@@COL
+## Una sola
+La frase de hoy lleva una sola pieza. Si hay más en la mesa, no las sumes con "y además".
+
+Además mete otro dato que la frase no pidió. Lees lo que escribiste y cuentas: tipo, color, cantidad. Si oyes un cuarto dato, lo borras.
+
+## El cierre
+Él mira la mesa y cuenta esa pieza otra vez. Si la frase y la mesa coinciden, el inventario de esa pieza quedó.
+
+Inventario es la lista exacta de lo que hay, no de lo que te gustaría. Si no coinciden, no digas listo. Se vuelve a escribir.
+@@HOJA
+@@TITULO Actividades
+@@SUB Día 49 · 10 de diciembre de 2026 · La respuesta está en la clase.
+
+## Actividades
+1. ¿Qué tres datos lleva la frase?
+____________________________________
+
+2. ¿Qué es el tipo?
+____________________________________
+
+3. ¿Qué es la cantidad?
+____________________________________
+
+4. ¿Quién elige la pieza, tú o el agente?
+____________________________________
+
+5. ¿Puedes escribir faltan en esta frase?
+____________________________________
+
+6. ¿Qué es un inventario?
+____________________________________
+
+## Escribe
+La frase de una pieza que sí está: tipo, color y cantidad.
+____________________________________
+____________________________________
+____________________________________
+____________________________________
