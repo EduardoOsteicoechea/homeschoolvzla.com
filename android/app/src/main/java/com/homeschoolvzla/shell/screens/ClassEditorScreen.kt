@@ -1,10 +1,15 @@
 package com.homeschoolvzla.shell.screens
 
+import android.Manifest
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.RectF
+import android.net.Uri
 import android.util.Base64
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.FileProvider
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -17,6 +22,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.runtime.rememberCoroutineScope
@@ -42,6 +48,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CleaningServices
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.CalendarViewWeek
+import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.Compare
 import androidx.compose.material.icons.filled.Draw
@@ -56,6 +63,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.PanTool
 import androidx.compose.material.icons.filled.Print
 import androidx.compose.material.icons.filled.Undo
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
@@ -64,6 +72,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -73,6 +82,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -111,9 +121,12 @@ import com.homeschoolvzla.shell.RailMark
 import com.homeschoolvzla.shell.ShellViewModel
 import com.homeschoolvzla.shell.Trace
 import com.homeschoolvzla.shell.sectionLabel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
 
 private enum class InkTool { Pan, Draw, Erase }
 
@@ -165,7 +178,7 @@ private class StrokeBoard {
     fun fresh(): List<InkStroke> = strokes.filter { !it.saved }
 }
 
-private const val strokeWidthMm = 0.45f
+private const val strokeWidthMm = 0.075f
 
 private val inkColors = listOf(
     "#ffffff", "#e8e8e8", "#d1d1d1", "#b9b9b9", "#a2a2a2", "#8b8b8b",
@@ -218,11 +231,28 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
     val savedInk = remember(target, sheet, model.lists) {
         model.sheetText(target.student, target.day, target.section, sheet, ink = true)
     }
-    val backgroundSvg = remember(background) { parseSvg(background) }
-    val inkSvg = remember(savedInk, dark) { parseSvg(inkForTheme(savedInk, dark)) }
     val words = remember(background) { svgWords(background) }
     val canInk = true
     val penSeen = remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val photoSheet = remember(target, sheet, model.lists) {
+        model.sheetKind(target.student, target.day, target.section, sheet) == "evidencia"
+    }
+    var photoAsk by remember { mutableStateOf(false) }
+    val shot = remember { mutableStateOf<Uri?>(null) }
+    val pickPhoto = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null) model.savePhoto(uri, target.student, target.day, target.section)
+    }
+    val takePhoto = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { saved ->
+        val uri = shot.value
+        if (saved && uri != null) model.savePhoto(uri, target.student, target.day, target.section)
+    }
+    val allowCamera = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (!granted) return@rememberLauncherForActivityResult
+        val uri = newShotUri(context)
+        shot.value = uri
+        takePhoto.launch(uri)
+    }
     var deepSeek by remember { mutableStateOf("") }
     LaunchedEffect(model.role) {
         if (model.role != "admin") return@LaunchedEffect
@@ -326,6 +356,9 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                         }
                         model.publishSheet(target.student, target.day, target.section, sheet, extra)
                     }
+                    RailButton(Icons.Filled.CloudDownload, "Bajar del servidor", enabled = !model.busy) {
+                        model.pullPublished(target.student, target.day, target.section, sheet)
+                    }
                 }
                 Box(
                     modifier = Modifier.weight(1f),
@@ -336,8 +369,6 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                         "Lápiz",
                         pressed = immerse && tool == InkTool.Draw,
                         enabled = questions.isNotEmpty(),
-                        fill = Color(0xFFFF6600),
-                        ink = Color(0xFF2A1200),
                     ) {
                         if (immerse) {
                             tool = InkTool.Draw
@@ -351,21 +382,10 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                     if (target.day.isNotBlank() && target.section.isNotBlank()) {
                         RailButton(Icons.Filled.SmartToy, "Criterios de esta clase") { showClassCriteria = true }
                     }
-                    if (model.role == "admin") {
-                        Text(
-                            text = deepSeek.ifBlank { "…" },
-                            fontSize = Dimens.textSm,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.width(Dimens.button),
-                        )
-                    }
                     RailButton(
                         Icons.Filled.CalendarViewWeek,
                         "Clases",
                         pressed = showBoard,
-                        fill = Color(0xFF00BCD4),
-                        ink = Color(0xFF042F33),
                     ) { showBoard = !showBoard }
                     RailButton(Icons.Filled.Compare, "Comparación", pressed = model.classCompare != null, enabled = !model.busy) {
                         model.openClassCompare(target.day, target.section)
@@ -382,19 +402,30 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                         Icons.Filled.FactCheck,
                         "revisar",
                         enabled = !model.busy && !model.reviewOpen && count > 0,
-                        fill = Color(0xFF22C55E),
-                        ink = Color(0xFF14281A),
                     ) {
                         val indexes = model.activitySheets(target.student, target.day, target.section).ifEmpty { (1..count).toList() }
-                        val pages = mutableListOf<ByteArray>()
-                        for (index in indexes) {
+                        val jobs = indexes.mapNotNull { index ->
                             val bg = model.sheetText(target.student, target.day, target.section, index, false)
-                            if (!bg.contains("<svg")) continue
+                            if (!bg.contains("<svg")) return@mapNotNull null
                             val ink = model.sheetText(target.student, target.day, target.section, index, true)
-                            val live = if (index == sheet) board.strokes else emptyList()
-                            pages.add(sheetPng(bg, ink, live))
+                            val live = if (index == sheet) board.strokes.toList() else emptyList()
+                            Triple(bg, ink, live)
                         }
-                        if (pages.isNotEmpty()) model.reviewClass(target.student, target.day, target.section, pages)
+                        scope.launch {
+                            val pages = withContext(Dispatchers.Default) {
+                                jobs.map { (bg, ink, live) -> sheetPng(bg, ink, live) }
+                            }
+                            if (pages.isNotEmpty()) model.reviewClass(target.student, target.day, target.section, pages)
+                        }
+                    }
+                    if (model.role == "admin") {
+                        Text(
+                            text = deepSeek.ifBlank { "…" },
+                            fontSize = Dimens.textSm,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.width(Dimens.button),
+                        )
                     }
                 }
             }
@@ -423,8 +454,10 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                 } else if (zoomRegion == null) {
                     SheetStage(
                         missing = "Día ${target.day} · ${sectionLabel(target.section)}",
-                        backgroundSvg = backgroundSvg,
-                        inkSvg = inkSvg,
+                        backgroundSvg = background,
+                        inkSvg = savedInk,
+                        photoSheet = photoSheet,
+                        onPhoto = { photoAsk = true },
                         board = board,
                         scale = scale,
                         pan = pan.value,
@@ -492,8 +525,8 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                         immerse = immerse,
                         immerseAt = immerseAt,
                         readings = readings,
-                        background = backgroundSvg,
-                        ink = inkSvg,
+                        background = background,
+                        ink = savedInk,
                         board = board,
                         hasInk = hasInk,
                         tool = tool,
@@ -542,7 +575,9 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                             hasInk = board.strokes.isNotEmpty()
                         },
                         onReview = {
-                            val png = regionPng(background, savedInk, board.strokes, region)
+                            val live = board.strokes.toList()
+                            scope.launch {
+                            val png = withContext(Dispatchers.Default) { regionPng(background, savedInk, live, region) }
                             model.reviewRegion(
                                 target.student,
                                 target.day,
@@ -552,6 +587,7 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                                 png,
                                 questionKey(region),
                             )
+                            }
                         },
                         onScore = { answerKey = questionKey(region) },
                     )
@@ -619,6 +655,27 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                     Text(if (copied) "Copiado" else "Copiar el proceso", fontSize = Dimens.textMd)
                 }
             }
+        }
+        if (photoAsk) {
+            AlertDialog(
+                onDismissRequest = { photoAsk = false },
+                title = { Text("Cargar imagen", fontSize = Dimens.textMd) },
+                text = {
+                    Column {
+                        TextButton(onClick = {
+                            photoAsk = false
+                            pickPhoto.launch("image/*")
+                        }) { Text("Cargar del dispositivo") }
+                        TextButton(onClick = {
+                            photoAsk = false
+                            allowCamera.launch(Manifest.permission.CAMERA)
+                        }) { Text("Tomar foto") }
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { photoAsk = false }) { Text("Cerrar") }
+                },
+            )
         }
         if (model.regionReviewNote.isNotBlank()) {
             NoteDialog("Revisar", model.regionReviewNote) { model.regionReviewNote = "" }
@@ -863,8 +920,8 @@ private fun questionKey(question: ActivityQuestion) = "${question.sheet}:${quest
 @Composable
 private fun SheetStage(
     missing: String,
-    backgroundSvg: SVG?,
-    inkSvg: SVG?,
+    backgroundSvg: String,
+    inkSvg: String,
     board: StrokeBoard,
     scale: Float,
     pan: Offset,
@@ -874,6 +931,8 @@ private fun SheetStage(
     tool: InkTool,
     readings: Map<String, RegionReading>,
     penSeen: MutableState<Boolean>,
+    photoSheet: Boolean,
+    onPhoto: () -> Unit,
     onCanvas: (IntSize) -> Unit,
     onDown: (Offset) -> Unit,
     onSamples: (List<Offset>, Offset) -> Unit,
@@ -881,8 +940,29 @@ private fun SheetStage(
     onUp: () -> Unit,
 ) {
     var stage by remember { mutableStateOf(IntSize.Zero) }
-    val paper = remember(backgroundSvg, inkSvg, dark, stage, scale, pan, expanded, missing) {
-        renderPaper(missing, backgroundSvg, inkSvg, dark, stage, scale, pan, expanded)
+    val paper by produceState<androidx.compose.ui.graphics.ImageBitmap?>(
+        null,
+        backgroundSvg,
+        inkSvg,
+        dark,
+        stage,
+        scale,
+        pan,
+        expanded,
+        missing,
+    ) {
+        value = withContext(Dispatchers.Default) {
+            renderPaper(
+                missing,
+                parseSvg(backgroundSvg),
+                parseSvg(inkForTheme(inkSvg, dark)),
+                dark,
+                stage,
+                scale,
+                pan,
+                expanded,
+            )
+        }
     }
     Box(
         modifier = Modifier
@@ -892,22 +972,30 @@ private fun SheetStage(
                 stage = it
                 onCanvas(it)
             }
-            .pointerInput(tool, scale, pan, expanded) {
-                trackInk(penSeen, onDown, onSamples, onReject, onUp)
+            .pointerInput(tool, scale, pan, expanded, photoSheet) {
+                if (photoSheet) {
+                    detectTapGestures { tap ->
+                        val hit = photoSlotAt(tap, IntSize(size.width.toInt(), size.height.toInt()), scale, pan, expanded)
+                        if (hit >= 0) onPhoto()
+                    }
+                } else {
+                    trackInk(penSeen, onDown, onSamples, onReject, onUp)
+                }
             },
     ) {
         Canvas(modifier = Modifier.fillMaxSize().clipToBounds()) {
             val frame = sheetFrame(IntSize(size.width.toInt(), size.height.toInt()), scale, pan, expanded)
             if (frame.width <= 0f) return@Canvas
-            if (paper != null) {
-                drawImage(paper)
+            val sheet = paper
+            if (sheet != null) {
+                drawImage(sheet)
             } else {
                 drawRect(Color.White, Offset(frame.left, frame.top), androidx.compose.ui.geometry.Size(frame.width, frame.height))
             }
             if (board.tick >= 0) {
                 for (stroke in board.strokes) drawLive(stroke, frame, dark)
             }
-            if (paper == null) {
+            if (sheet == null) {
                 drawRect(
                     Color(0xFFDDDDDD),
                     Offset(frame.left, frame.top),
@@ -947,8 +1035,8 @@ private fun ZoomPanel(
     immerse: Boolean,
     immerseAt: Int,
     readings: Map<String, RegionReading>,
-    background: SVG?,
-    ink: SVG?,
+    background: String,
+    ink: String,
     board: StrokeBoard,
     hasInk: Boolean,
     tool: InkTool,
@@ -1024,8 +1112,6 @@ private fun ZoomPanel(
                 "Lápiz",
                 pressed = tool == InkTool.Draw,
                 enabled = canInk,
-                fill = Color(0xFFFF6600),
-                ink = Color(0xFF2A1200),
             ) {
                 onTool(InkTool.Draw)
             }
@@ -1055,8 +1141,23 @@ private fun ZoomPanel(
                     var regionZoom by remember(region) { mutableFloatStateOf(1f) }
                     val pinchScope = rememberCoroutineScope()
                     var zoomStage by remember(region) { mutableStateOf(IntSize.Zero) }
-                    val zoomPaper = remember(background, ink, dark, region, zoomStage) {
-                        renderZoom(background, ink, dark, region, zoomStage)
+                    val zoomPaper by produceState<androidx.compose.ui.graphics.ImageBitmap?>(
+                        null,
+                        background,
+                        ink,
+                        dark,
+                        region,
+                        zoomStage,
+                    ) {
+                        value = withContext(Dispatchers.Default) {
+                            renderZoom(
+                                parseSvg(background),
+                                parseSvg(inkForTheme(ink, dark)),
+                                dark,
+                                region,
+                                zoomStage,
+                            )
+                        }
                     }
                     Canvas(
                         modifier = Modifier
@@ -1099,8 +1200,9 @@ private fun ZoomPanel(
                             -region.x * sx + PAGE_W * sx,
                             -region.y * sy + PAGE_H * sy,
                         )
-                        if (zoomPaper != null) {
-                            drawImage(zoomPaper)
+                        val raster = zoomPaper
+                        if (raster != null) {
+                            drawImage(raster)
                         } else {
                             drawRect(Color.White)
                         }
@@ -1252,7 +1354,7 @@ private fun regionPng(backgroundRaw: String, inkRaw: String, strokes: List<InkSt
             if (index == 0) path.moveTo(x, y) else path.lineTo(x, y)
         }
         paint.color = paperColor(stroke.color)
-        paint.strokeWidth = (stroke.widthMm.coerceAtLeast(0.4f) * sx).coerceAtLeast(2f)
+        paint.strokeWidth = stroke.widthMm * sx
         canvas.drawPath(path, paint)
     }
     val left = (region.x / PAGE_W * pageW).toInt().coerceIn(0, pageW - 1)
@@ -1293,7 +1395,7 @@ private fun sheetPng(backgroundRaw: String, inkRaw: String, strokes: List<InkStr
             if (index == 0) path.moveTo(x, y) else path.lineTo(x, y)
         }
         paint.color = paperColor(stroke.color)
-        paint.strokeWidth = (stroke.widthMm.coerceAtLeast(0.4f) * sx).coerceAtLeast(2f)
+        paint.strokeWidth = stroke.widthMm * sx
         canvas.drawPath(path, paint)
     }
     val out = java.io.ByteArrayOutputStream()
@@ -1439,6 +1541,44 @@ private fun renderZoom(
     return bitmap.asImageBitmap()
 }
 
+private fun newShotUri(context: android.content.Context): Uri {
+    val dir = File(context.filesDir, "camera").apply { mkdirs() }
+    return FileProvider.getUriForFile(context, "${context.packageName}.files", File(dir, "shot.jpg"))
+}
+
+private data class PhotoSlot(val x: Float, val y: Float, val w: Float, val h: Float)
+
+private fun photoSlots(): List<PhotoSlot> {
+    val margin = 10f
+    val gutter = 20f
+    val colW = (PAGE_W - 2f * margin - gutter) / 2f
+    val leftX = margin
+    val rightX = margin + colW + gutter
+    val bodyTop = 18f
+    val maxY = PAGE_H - 10f
+    val gap = 4f
+    val rows = 3
+    val rowH = (maxY - bodyTop - gap * (rows - 1)) / rows
+    val out = ArrayList<PhotoSlot>(rows * 2)
+    for (x in floatArrayOf(leftX, rightX)) {
+        for (i in 0 until rows) out.add(PhotoSlot(x, bodyTop + i * (rowH + gap), colW, rowH))
+    }
+    return out
+}
+
+private fun photoSlotAt(local: Offset, stage: IntSize, userScale: Float, pan: Offset, fillWidth: Boolean): Int {
+    val frame = sheetFrame(stage, userScale, pan, fillWidth)
+    if (frame.width <= 0f) return -1
+    photoSlots().forEachIndexed { index, slot ->
+        val left = frame.left + slot.x / PAGE_W * frame.width
+        val top = frame.top + slot.y / PAGE_H * frame.height
+        val w = slot.w / PAGE_W * frame.width
+        val h = slot.h / PAGE_H * frame.height
+        if (local.x in left..(left + w) && local.y in top..(top + h)) return index
+    }
+    return -1
+}
+
 private fun sheetFrame(stage: IntSize, userScale: Float, pan: Offset, fillWidth: Boolean): Rect {
     if (stage.width <= 0 || stage.height <= 0) return Rect.Zero
     val zoom = userScale.coerceIn(0.25f, 12f)
@@ -1485,7 +1625,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawLive(stroke: In
             frame.top + point.y / PAGE_H * frame.height,
         )
     }
-    val width = (stroke.widthMm / PAGE_W * frame.width).coerceAtLeast(1f)
+    val width = stroke.widthMm / PAGE_W * frame.width
     if (stroke.points.size == 1) {
         drawCircle(color, radius = width / 2f, center = placed(stroke.points[0]))
         return

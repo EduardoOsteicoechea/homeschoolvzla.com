@@ -178,6 +178,16 @@ class SheetStore(private val store: LocalStore) {
         return out
     }
 
+    fun sheetKind(student: String, day: String, section: String, index: Int): String {
+        val meta = store.readText("${dir(student, day, section)}/sheets-meta.json") ?: return ""
+        val rows = runCatching { JSONArray(meta) }.getOrNull() ?: return ""
+        for (i in 0 until rows.length()) {
+            val sheet = rows.optJSONObject(i) ?: continue
+            if (intField(sheet, "index", i + 1) == index) return sheet.optString("kind")
+        }
+        return ""
+    }
+
     fun activityQuestions(student: String, day: String, section: String): List<ActivityQuestion> {
         val meta = store.readText("${dir(student, day, section)}/sheets-meta.json")
         val rows = if (!meta.isNullOrBlank()) {

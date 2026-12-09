@@ -423,6 +423,10 @@ class ShellController(
         return sheets.localBackgrounds(student, day, section).size.coerceAtLeast(1)
     }
 
+    fun sheetKind(student: String, day: String, section: String, index: Int): String {
+        return sheets.sheetKind(student, day, section, index)
+    }
+
     fun sheetText(student: String, day: String, section: String, index: Int, ink: Boolean): String {
         val name = if (ink) "ink-$index.svg" else "background-$index.svg"
         val rel = "sheets/${LocalStore.safeSegment(student)}/${LocalStore.safeSegment(day)}/${LocalStore.safeSegment(section)}/$name"
@@ -456,6 +460,16 @@ class ShellController(
         queueBody("PUT", "/api/eoschool/curriculum/homework/answer", local, body)
         queue.run()
         return false
+    }
+
+    fun fetchHoja(student: String, day: String, section: String): Pair<Int, String> {
+        val res = api.getQuery(
+            "/api/eoschool/curriculum/homework/answer",
+            mapOf("studentKey" to student, "planDay" to day, "section" to section, "id" to "hoja"),
+        )
+        if (!res.ok) return 0 to ""
+        val obj = runCatching { org.json.JSONObject(res.body) }.getOrNull() ?: return 0 to ""
+        return obj.optInt("sheet") to obj.optString("svg")
     }
 
     fun fetchAnswer(student: String, day: String, section: String, id: String): String {

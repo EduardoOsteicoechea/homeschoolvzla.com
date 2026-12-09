@@ -404,6 +404,11 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
         return controller.sheetCount(student, day, section)
     }
 
+    fun sheetKind(student: String, day: String, section: String, index: Int): String {
+        lists
+        return controller.sheetKind(student, day, section, index)
+    }
+
     fun sheetText(student: String, day: String, section: String, index: Int, ink: Boolean): String {
         lists
         return controller.sheetText(student, day, section, index, ink)
@@ -472,6 +477,28 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
                     delay(4000)
                     if (updateNote == shown) updateNote = ""
                 }
+            }
+        }
+    }
+
+    fun pullPublished(student: String, day: String, section: String, sheet: Int) {
+        viewModelScope.launch {
+            val (remoteSheet, svg) = withContext(Dispatchers.IO) { controller.fetchHoja(student, day, section) }
+            val note = if (!svg.contains("<path") || remoteSheet != sheet) {
+                "El servidor no tiene trazo de esta hoja."
+            } else {
+                withContext(Dispatchers.IO) {
+                    val folder = "sheets/${LocalStore.safeSegment(student)}/${LocalStore.safeSegment(day)}/${LocalStore.safeSegment(section)}"
+                    store.importText("$folder/ink-$sheet.svg", svg)
+                }
+                lists += 1
+                "Bajado del servidor."
+            }
+            updateNote = note
+            val shown = updateNote
+            launch {
+                delay(4000)
+                if (updateNote == shown) updateNote = ""
             }
         }
     }

@@ -43,7 +43,7 @@ import {
   writePayload,
 } from "/js/lib/homework-store.js";
 
-const STROKE_WIDTHS = [0.1125, 0.225, 0.45, 0.7, 1.1];
+const STROKE_WIDTHS = [0.075, 0.225, 0.45, 0.7, 1.1];
 const INK_COLOR = "#444";
 const INK_COLOR_KEY = "hs-ink-color";
 const STROKE_KEY = "hs-stroke-at";
@@ -356,6 +356,7 @@ let saveQueued = false;
 let saveJob = null;
 let savingLocal = false;
 let savingServer = false;
+let loadingServer = false;
 let rail;
 let sheetRail;
 let inkRail;
@@ -414,7 +415,6 @@ function build() {
   stage.prepend(classTreat);
   rail = document.querySelector("[data-site-rail-tools]");
   sheetRail = sheetDock();
-  railBalance();
   clock = el("p", { class: "homework-task__time", hidden: "" });
   clockMark = el("span", {});
   clockPending = el("span", { "data-unsaved-mark": "", hidden: "" }, "Sin guardar");
@@ -735,25 +735,72 @@ function paintPhotoLayer() {
     }
     photosLayer.append(slot);
   });
-  if (locked() || state.reviewOn) return;
-  const upload = el("label", { class: "homework-photo__upload" });
-  upload.append(document.createTextNode("Cargar imagen"));
-  const file = el("input", {
-    class: "homework-photo__file",
-    type: "file",
-    accept: "image/jpeg,image/png,image/webp,image/*",
-    "aria-label": "Cargar imagen",
+  if (locked() || state.reviewOn || photoCount() >= PHOTO_MAX) return;
+  frames.forEach((frame, i) => {
+    if (names[i] || (state.photoPreview && state.photoPreview.index === i)) return;
+    const hit = el("button", {
+      class: "homework-photo__hit",
+      type: "button",
+      title: "Cargar imagen",
+      "aria-label": "Cargar imagen",
+    });
+    hit.style.left = `${frame.x * PHOTO_MM}rem`;
+    hit.style.top = `${frame.y * PHOTO_MM}rem`;
+    hit.style.width = `${frame.w * PHOTO_MM}rem`;
+    hit.style.height = `${frame.h * PHOTO_MM}rem`;
+    hit.addEventListener("click", () => openPhotoPicker());
+    photosLayer.append(hit);
   });
-  file.disabled = photoCount() >= PHOTO_MAX;
-  file.addEventListener("change", () => {
-    const picked = file.files && file.files[0];
-    const copy = picked ? picked.slice(0, picked.size, picked.type || "application/octet-stream") : null;
-    file.value = "";
-    photoGuardUntil = Date.now() + 800;
-    if (copy) void enqueueSheetPhoto(copy);
+}
+
+function openPhotoPicker() {
+  if (locked() || photoCount() >= PHOTO_MAX) return;
+  const host = el("div", { class: "homework-task__modal" });
+  const dialog = el("div", {
+    class: "homework-task__dialog",
+    role: "dialog",
+    "aria-modal": "true",
+    "aria-labelledby": "homework-photo-title",
   });
-  upload.append(file);
-  photosLayer.append(upload);
+  const head = el("div", { class: "homework-task__dialog-head" });
+  const title = el("p", { class: "homework-task__dialog-title", id: "homework-photo-title" }, "Cargar imagen");
+  const close = el("button", { type: "button", title: "Cerrar", "aria-label": "Cerrar" });
+  close.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "close"));
+  const closeHost = () => {
+    document.removeEventListener("keydown", onKey);
+    host.remove();
+  };
+  const onKey = (event) => {
+    if (event.key === "Escape") closeHost();
+  };
+  close.addEventListener("click", closeHost);
+  head.append(title, close);
+  const take = (input) => {
+    input.addEventListener("change", () => {
+      const picked = input.files && input.files[0];
+      const copy = picked ? picked.slice(0, picked.size, picked.type || "application/octet-stream") : null;
+      input.value = "";
+      photoGuardUntil = Date.now() + 800;
+      closeHost();
+      if (copy) void enqueueSheetPhoto(copy);
+    });
+  };
+  const file = el("input", { type: "file", accept: "image/*", hidden: "" });
+  const camera = el("input", { type: "file", accept: "image/*", capture: "environment", hidden: "" });
+  take(file);
+  take(camera);
+  const fromDevice = el("button", { type: "button" }, "Cargar del dispositivo");
+  fromDevice.addEventListener("click", () => file.click());
+  const fromCamera = el("button", { type: "button" }, "Tomar foto");
+  fromCamera.addEventListener("click", () => camera.click());
+  dialog.append(head, fromDevice, fromCamera, file, camera);
+  host.append(dialog);
+  host.addEventListener("click", (event) => {
+    if (event.target === host) closeHost();
+  });
+  document.addEventListener("keydown", onKey);
+  (root || document.body).append(host);
+  fromDevice.focus();
 }
 
 async function reloadSheetPhotos(keepNames) {
@@ -1966,7 +2013,7 @@ async function printSheet() {
 }
 
 function strokeWidth() {
-  return 0.1;
+  return STROKE_WIDTHS[0];
 }
 
 function strokeMmText(mm) {
@@ -2794,7 +2841,6 @@ function sheetDock() {
     gap.dataset.siteRailGap = "";
   }
   siteRail.insertBefore(gap, dock);
-  railBalance();
   return dock;
 }
 
@@ -2809,9 +2855,6 @@ function railBalance() {
       hidden: "",
     });
     node.dataset.siteRailBalance = "";
-    const dock = siteRail.querySelector("[data-site-rail-dock]");
-    if (dock) dock.append(node);
-    else siteRail.append(node);
   }
   return node;
 }
@@ -2998,12 +3041,6 @@ function paintSheetRail() {
     ),
   );
   sheetRail.replaceChildren(...nodes);
-  const balance = railBalance();
-  const ia = nodes[0] && planDay && section ? nodes[0] : null;
-  if (balance) {
-    if (ia && ia.isConnected) ia.after(balance);
-    else sheetRail.prepend(balance);
-  }
   if (state.payload) {
     const progress = state.reviewing ? (state.reviewProgress || "…") : "";
     const button = el("button", {
@@ -3017,6 +3054,8 @@ function paintSheetRail() {
     button.addEventListener("click", () => { void reviewTask(); });
     sheetRail.append(button);
   }
+  const balance = railBalance();
+  if (balance) sheetRail.append(balance);
 }
 
 async function saveToServer() {
@@ -3051,6 +3090,43 @@ async function saveToServer() {
   }
 }
 
+async function loadFromServer() {
+  if (loadingServer || !planDay || !section) return;
+  loadingServer = true;
+  paintRail();
+  try {
+    const query = new URLSearchParams({
+      planDay: String(planDay),
+      section,
+      studentKey,
+      id: "hoja",
+    });
+    const res = await fetch(`/api/eoschool/curriculum/homework/answer?${query}`, { credentials: "include" });
+    if (!res.ok) {
+      showAnswerUpdate("No se pudo bajar.");
+      return;
+    }
+    const row = await res.json();
+    const svg = String(row?.svg || "");
+    if (Number(row?.sheet) !== Number(state.sheetIndex) || !svg.includes("<path")) {
+      showAnswerUpdate("El servidor no tiene trazo de esta hoja.");
+      return;
+    }
+    const incoming = layersFromInk(svg);
+    const next = emptyHomeworkLayers();
+    next.original = incoming.original || [];
+    state.layers = next;
+    state.undo = [];
+    rememberSheetInk(planDay, section, state.sheetIndex, inkSvgFromLayers(next));
+    paintInk();
+    syncInkFlip();
+    showAnswerUpdate("Bajado del servidor.");
+  } finally {
+    loadingServer = false;
+    paintRail();
+  }
+}
+
 function paintRail() {
   paintSheetRail();
   if (!rail) return;
@@ -3067,6 +3143,10 @@ function paintRail() {
     nodes.push(railButton("Guardar en el servidor", () => { void saveToServer(); }, {
       icon: "cloud_upload",
       disabled: savingServer || locked(),
+    }));
+    nodes.push(railButton("Bajar del servidor", () => { void loadFromServer(); }, {
+      icon: "cloud_download",
+      disabled: loadingServer || locked(),
     }));
   }
   if (state.reviewOn || state.savedView) {

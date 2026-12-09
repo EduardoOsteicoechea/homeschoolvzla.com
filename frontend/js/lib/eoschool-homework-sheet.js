@@ -337,7 +337,7 @@ function pathsFromInk(svg) {
       continue;
     }
     if (!/^[ML0-9\s.,-]+$/.test(drawn) || points.length < 2) continue;
-    const inkWidth = width > 0.2 ? width : INK_WIDTH;
+    const inkWidth = Number.isFinite(width) && width > 0 ? width : INK_WIDTH;
     out.push({ d: drawn, width: inkWidth, color, opacity, points, theme, region });
   }
   return out;

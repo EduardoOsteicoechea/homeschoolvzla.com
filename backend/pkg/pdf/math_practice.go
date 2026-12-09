@@ -56,20 +56,20 @@ func (f *unitFlow) mathPractice() ([]SheetUnit, []HomeworkRegion) {
 	}
 	const multH = 6 * mathStep
 	pitch := (mathBottom - mathTop - multH) / 4
+	fourthY := mathTop + 3*pitch
+	fifthY := mathTop + 4*pitch
+	facts, factRegions := f.tableColumn(fourthY)
+	units = append(units, facts...)
+	regions = append(regions, factRegions...)
+	leftA := f.multUnit(0, 4013, 111, fourthY)
+	leftB := f.multUnit(0, 3214, 112, fifthY)
+	units = append(units, leftA, leftB)
+	regions = append(regions, practiceBox(leftA, 10), practiceBox(leftB, 10))
 	for i, item := range mults {
 		unit := f.multUnit(1, item[0], item[1], mathTop+float64(i)*pitch)
 		units = append(units, unit)
 		regions = append(regions, practiceBox(unit, 10))
 	}
-	fourthY := mathTop + 3*pitch
-	fifthY := mathTop + 4*pitch
-	leftA := f.multUnit(0, 4013, 111, fourthY)
-	leftB := f.multUnit(0, 3214, 112, fifthY)
-	units = append(units, leftA, leftB)
-	regions = append(regions, practiceBox(leftA, 10), practiceBox(leftB, 10))
-	facts, factRegions := f.tableColumn(fourthY)
-	units = append(units, facts...)
-	regions = append(regions, factRegions...)
 	thirds := [][2]int{{735, 5}, {612, 3}, {948, 4}, {864, 4}}
 	for i, item := range thirds {
 		unit := f.longDiv(2, 14+float64(i)*48, 46, item[0], item[1])
