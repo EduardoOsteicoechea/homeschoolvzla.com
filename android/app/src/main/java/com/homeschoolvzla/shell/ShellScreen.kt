@@ -200,18 +200,18 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
                 local,
             )
         }
-        classCompare = ClassCompare(title, compareClassText(body))
+        classCompare = classCompareFrom(title, body)
     }
 
     fun closeClassCompare() {
         classCompare = null
     }
 
-    fun pullSheet(student: String, day: String, section: String) = action("sheet") {
+    fun pullSheet(student: String, day: String, section: String, sheet: Int = 1) = action("sheet") {
         notice = withContext(Dispatchers.IO) { controller.downloadHomework(student, day, section) }
         Trace.event("sheet", "$day $section")
         lists += 1
-        editor = ClassTarget(student, day, section, 1)
+        editor = ClassTarget(student, day, section, sheet.coerceAtLeast(1))
     }
 
     fun activityQuestions(student: String, day: String, section: String): List<ActivityQuestion> {

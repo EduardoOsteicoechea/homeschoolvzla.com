@@ -15,13 +15,17 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -47,6 +51,8 @@ import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.Gesture
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.PanTool
 import androidx.compose.material.icons.filled.Print
 import androidx.compose.material.icons.filled.Remove
@@ -55,6 +61,9 @@ import androidx.compose.material.icons.filled.Undo
 import androidx.compose.material.icons.filled.ZoomIn
 import androidx.compose.material.icons.filled.ZoomOut
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -65,17 +74,18 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.pointer.pointerInput
@@ -85,6 +95,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.caverock.androidsvg.SVG
 import com.homeschoolvzla.shell.ActivityQuestion
+import com.homeschoolvzla.shell.ClassCompareOverlay
 import com.homeschoolvzla.shell.ClassTarget
 import com.homeschoolvzla.shell.RegionReading
 import com.homeschoolvzla.shell.Dimens
@@ -93,6 +104,7 @@ import com.homeschoolvzla.shell.RailMark
 import com.homeschoolvzla.shell.ShellViewModel
 import com.homeschoolvzla.shell.Trace
 import com.homeschoolvzla.shell.sectionLabel
+import kotlinx.coroutines.launch
 
 private enum class InkTool { Pan, Draw, Erase }
 
@@ -137,7 +149,9 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
     val pan = remember(target, sheet) { mutableStateOf(Offset.Zero) }
     var dirty by remember(target, sheet) { mutableStateOf(false) }
     var expanded by remember { mutableStateOf(false) }
-    var activityZoom by remember(target, sheet) { mutableStateOf(false) }
+    var activityZoom by remember(target) { mutableStateOf(false) }
+    var zoomRegion by remember(target) { mutableStateOf<ActivityQuestion?>(null) }
+    var showBoard by remember(target) { mutableStateOf(false) }
     var showColor by remember { mutableStateOf(false) }
     var showBrush by remember { mutableStateOf(false) }
     var showHistory by remember { mutableStateOf(false) }
@@ -150,7 +164,6 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
     var immerseAt by remember(target) { mutableIntStateOf(0) }
     val readings = remember(target) { mutableStateMapOf<String, RegionReading>() }
     var answerKey by remember(target) { mutableStateOf<String?>(null) }
-    val question = questions.getOrNull(immerseAt)
     val background = model.sheetText(target.student, target.day, target.section, sheet, ink = false)
     val savedInk = model.sheetText(target.student, target.day, target.section, sheet, ink = true)
     val backgroundSvg = remember(background) { parseSvg(background) }
@@ -167,13 +180,6 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
         answerKey = row.key
         model.regionReading = null
     }
-    LaunchedEffect(immerse, immerseAt, sheet, canvas, expanded) {
-        val current = questions.getOrNull(immerseAt)
-        if (!immerse || current == null || current.sheet != sheet) return@LaunchedEffect
-        val next = focusOn(current, canvas, expanded) ?: return@LaunchedEffect
-        scale = next.first
-        pan.value = next.second
-    }
     fun openQuestion(index: Int) {
         val next = questions.getOrNull(index) ?: return
         if (dirty && sheet != next.sheet) {
@@ -181,8 +187,16 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
             strokes.value = emptyList()
             dirty = false
         }
+        immerse = true
         immerseAt = index
+        zoomRegion = next
+        showBoard = false
         if (sheet != next.sheet) sheet = next.sheet
+    }
+    fun closeZoom() {
+        zoomRegion = null
+        immerse = false
+        activityZoom = false
     }
     Box(modifier = Modifier.fillMaxSize()) {
         Row(modifier = Modifier.fillMaxSize()) {
@@ -223,13 +237,15 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                     RailButton(Icons.Filled.FactCheck, "Revisar") { showGrade = true }
                 }
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    RailButton(Icons.Filled.DateRange, "Clases") { model.closeEditor() }
+                    RailButton(Icons.Filled.DateRange, "Clases", pressed = showBoard) { showBoard = !showBoard }
                     RailButton(Icons.Filled.Compare, "Comparación", pressed = model.classCompare != null, enabled = !model.busy) {
                         model.openClassCompare(target.day, target.section)
                     }
                     for (index in 1..count) {
                         RailMark("H$index", pressed = sheet == index) {
                             sheet = index
+                            zoomRegion = null
+                            immerse = false
                             Trace.event("page", "$index")
                         }
                     }
@@ -245,21 +261,21 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                     pressed = immerse,
                     enabled = questions.isNotEmpty(),
                 ) {
-                    if (immerse) {
-                        immerse = false
-                    } else {
-                        immerse = true
-                        openQuestion(0)
-                    }
+                    if (immerse) closeZoom() else openQuestion(0)
                 }
                 RailButton(
                     Icons.Filled.CropFree,
                     "Zoom de actividad",
                     pressed = activityZoom,
-                    enabled = canInk,
+                    enabled = questions.isNotEmpty(),
                 ) {
-                    activityZoom = !activityZoom
-                    scale = if (activityZoom) 2f else 1f
+                    if (activityZoom) {
+                        closeZoom()
+                    } else {
+                        activityZoom = true
+                        showBoard = false
+                        zoomRegion = null
+                    }
                 }
                 RailButton(Icons.Filled.Edit, "Lápiz", pressed = tool == InkTool.Draw, enabled = canInk) {
                     tool = InkTool.Draw
@@ -301,175 +317,149 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                 }
                 RailButton(Icons.Filled.Image, "Foto de evidencia", enabled = !model.busy) { picker.launch("image/*") }
             }
-            Column(modifier = Modifier.weight(1f).fillMaxHeight()) {
-            if (immerse) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(Dimens.gap),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Dimens.gap),
-                ) {
-                    Row(
-                        modifier = Modifier.weight(1f).horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(Dimens.gap),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        questions.forEachIndexed { index, item ->
-                            val saved = readings[questionKey(item)]
-                            val fill = when {
-                                saved == null -> Color.Transparent
-                                saved.correct -> Color(0xFF22C55E)
-                                else -> Color(0xFFB91C1C)
+            Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
+                if (showBoard) {
+                    ClassBoard(
+                        model = model,
+                        student = target.student,
+                        initialWeek = ((target.day.toIntOrNull() ?: 1) + 4) / 5,
+                        onClose = { showBoard = false },
+                        onOpen = { day, section, page ->
+                            showBoard = false
+                            if (day == target.day && section == target.section) {
+                                sheet = page.coerceIn(1, count)
+                            } else {
+                                model.pullSheet(target.student, day, section, page)
                             }
-                            Box(
-                                modifier = Modifier
-                                    .size(Dimens.gap)
-                                    .border(
-                                        1.dp,
-                                        if (index == immerseAt) Color.Black else Color.Gray,
-                                        CircleShape,
-                                    )
-                                    .background(fill, CircleShape)
-                                    .clickable { openQuestion(index) },
-                            )
-                        }
-                    }
-                    TextButton(onClick = { immerse = false }) {
-                        androidx.compose.material3.Icon(Icons.Filled.Close, contentDescription = "Cerrar")
-                    }
-                }
-            }
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
-                    .onSizeChanged { canvas = it }
-                    .pointerInput(tool, sheet, canInk, scale, canvas, expanded, immerse, immerseAt) {
-                        fun clip(point: Offset): Offset {
-                            val current = questions.getOrNull(immerseAt)
-                            if (!immerse || current == null || current.sheet != sheet) return point
-                            return Offset(
-                                point.x.coerceIn(current.x, current.x + current.w),
-                                point.y.coerceIn(current.y, current.y + current.h),
-                            )
-                        }
-                        detectDragGestures(
-                            onDragStart = { start ->
-                                Trace.event("gesture", tool.name)
-                                if (tool != InkTool.Draw || !canInk) return@detectDragGestures
-                                val point = clip(pagePoint(start, canvas, scale, pan.value, expanded))
-                                strokes.value = strokes.value + InkStroke(listOf(point), color, strokeMm[widthIndex], brush)
-                                dirty = true
-                            },
-                            onDrag = { change, drag ->
-                                when (tool) {
-                                    InkTool.Pan -> pan.value += drag
-                                    InkTool.Draw -> {
-                                        if (!canInk) return@detectDragGestures
-                                        val current = strokes.value
-                                        val last = current.lastOrNull() ?: return@detectDragGestures
-                                        val point = clip(pagePoint(change.position, canvas, scale, pan.value, expanded))
-                                        strokes.value = current.dropLast(1) + last.copy(points = last.points + point)
-                                    }
-                                    InkTool.Erase -> {
-                                        if (!canInk) return@detectDragGestures
-                                        val point = clip(pagePoint(change.position, canvas, scale, pan.value, expanded))
-                                        strokes.value = strokes.value.filterNot { stroke ->
-                                            stroke.points.any { (it - point).getDistance() < 4f }
-                                        }
-                                        dirty = true
-                                    }
+                        },
+                    )
+                } else {
+                    SheetStage(
+                        missing = "Día ${target.day} · ${sectionLabel(target.section)}",
+                        backgroundSvg = backgroundSvg,
+                        inkSvg = inkSvg,
+                        strokes = strokes.value,
+                        scale = scale,
+                        pan = pan.value,
+                        expanded = expanded,
+                        dark = dark,
+                        hits = if (activityZoom && zoomRegion == null) questions.filter { it.sheet == sheet } else emptyList(),
+                        tool = tool,
+                        readings = readings,
+                        onCanvas = { canvas = it },
+                        onTap = { tap ->
+                            if (!activityZoom || zoomRegion != null) return@onTap
+                            val point = pagePoint(tap, canvas, scale, pan.value, expanded)
+                            val index = questions.indexOfFirst {
+                                it.sheet == sheet &&
+                                    point.x >= it.x && point.x <= it.x + it.w &&
+                                    point.y >= it.y && point.y <= it.y + it.h
+                            }
+                            if (index >= 0) openQuestion(index)
+                        },
+                        onDragStart = { start ->
+                            if (activityZoom || tool != InkTool.Draw || !canInk) return@onDragStart
+                            Trace.event("gesture", tool.name)
+                            val point = pagePoint(start, canvas, scale, pan.value, expanded)
+                            strokes.value = strokes.value + InkStroke(listOf(point), color, strokeMm[widthIndex], brush)
+                            dirty = true
+                        },
+                        onDrag = { position, drag ->
+                            if (activityZoom) return@onDrag
+                            when (tool) {
+                                InkTool.Pan -> pan.value += drag
+                                InkTool.Draw -> {
+                                    if (!canInk) return@onDrag
+                                    val current = strokes.value
+                                    val last = current.lastOrNull() ?: return@onDrag
+                                    val point = pagePoint(position, canvas, scale, pan.value, expanded)
+                                    strokes.value = current.dropLast(1) + last.copy(points = last.points + point)
                                 }
-                                change.consume()
-                            },
-                        )
-                    },
-            ) {
-                val missing = "Día ${target.day} · ${sectionLabel(target.section)}"
-                Canvas(modifier = Modifier.fillMaxSize()) {
-                    val frame = sheetFrame(IntSize(size.width.toInt(), size.height.toInt()), scale, pan.value, expanded)
-                    if (frame.width <= 0f) return@Canvas
-                    val hole = question?.takeIf { immerse && it.sheet == sheet }
-                    val cropLeft = if (hole != null) frame.left + hole.x / PAGE_W * frame.width else frame.left
-                    val cropTop = if (hole != null) frame.top + hole.y / PAGE_H * frame.height else frame.top
-                    val cropW = if (hole != null) hole.w / PAGE_W * frame.width else frame.width
-                    val cropH = if (hole != null) hole.h / PAGE_H * frame.height else frame.height
-                    clipRect(cropLeft, cropTop, cropLeft + cropW, cropTop + cropH) {
-                    drawRect(Color.White, Offset(frame.left, frame.top), androidx.compose.ui.geometry.Size(frame.width, frame.height))
-                    drawIntoCanvas { composeCanvas ->
-                        val native = composeCanvas.nativeCanvas
-                        val view = RectF(frame.left, frame.top, frame.right, frame.bottom)
-                        if (dark) {
-                            val invert = android.graphics.Paint()
-                            invert.colorFilter = android.graphics.ColorMatrixColorFilter(
-                                android.graphics.ColorMatrix(
-                                    floatArrayOf(
-                                        -1f, 0f, 0f, 0f, 255f,
-                                        0f, -1f, 0f, 0f, 255f,
-                                        0f, 0f, -1f, 0f, 255f,
-                                        0f, 0f, 0f, 1f, 0f,
-                                    ),
-                                ),
-                            )
-                            native.saveLayer(view, invert)
-                        }
-                        val page = backgroundSvg
-                        if (page != null) {
-                            runCatching { paintSvg(page, native, view) }
-                        } else {
-                            val paint = android.graphics.Paint()
-                            paint.setColor(android.graphics.Color.DKGRAY)
-                            paint.textSize = frame.width / 28f
-                            paint.isAntiAlias = true
-                            native.drawText(missing, frame.left + frame.width * 0.06f, frame.top + frame.height * 0.12f, paint)
-                            native.drawText("Esta hoja no está en el teléfono.", frame.left + frame.width * 0.06f, frame.top + frame.height * 0.2f, paint)
-                        }
-                        inkSvg?.let { saved -> runCatching { paintSvg(saved, native, view) } }
-                        if (dark) native.restore()
-                    }
-                    for (stroke in strokes.value) drawLive(stroke, frame)
-                    }
-                    val border = Stroke(width = 1f)
-                    drawRect(
-                        Color(0xFFDDDDDD),
-                        Offset(cropLeft, cropTop),
-                        androidx.compose.ui.geometry.Size(cropW, cropH),
-                        style = border,
+                                InkTool.Erase -> {
+                                    if (!canInk) return@onDrag
+                                    val point = pagePoint(position, canvas, scale, pan.value, expanded)
+                                    strokes.value = strokes.value.filterNot { stroke ->
+                                        stroke.points.any { (it - point).getDistance() < 4f }
+                                    }
+                                    dirty = true
+                                }
+                            }
+                        },
                     )
                 }
-            }
-            if (immerse && question != null) {
-                val saved = readings[questionKey(question)]
-                val last = immerseAt >= questions.lastIndex
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(Dimens.gap),
-                    horizontalArrangement = Arrangement.spacedBy(Dimens.gap),
-                ) {
-                    TextButton(
-                        onClick = {
-                            val png = regionPng(backgroundSvg, inkSvg, strokes.value, question)
+                val region = zoomRegion
+                if (!showBoard && region != null) {
+                    ZoomPanel(
+                        region = region,
+                        questions = questions,
+                        immerse = immerse,
+                        immerseAt = immerseAt,
+                        readings = readings,
+                        background = backgroundSvg,
+                        ink = inkSvg,
+                        strokes = strokes.value,
+                        tool = tool,
+                        inkColor = color,
+                        widthMm = strokeMm[widthIndex],
+                        brush = brush,
+                        canInk = canInk,
+                        dark = dark,
+                        busy = model.busy,
+                        onClose = { closeZoom() },
+                        onPick = { openQuestion(it) },
+                        onNext = {
+                            if (immerseAt >= questions.lastIndex) closeZoom() else openQuestion(immerseAt + 1)
+                        },
+                        onStrokeStart = { point ->
+                            if (!canInk || tool == InkTool.Pan) return@onStrokeStart
+                            if (tool == InkTool.Erase) return@onStrokeStart
+                            strokes.value = strokes.value + InkStroke(listOf(point), color, strokeMm[widthIndex], brush)
+                            dirty = true
+                        },
+                        onStrokeTo = { point ->
+                            if (!canInk || tool != InkTool.Draw) return@onStrokeTo
+                            val current = strokes.value
+                            val last = current.lastOrNull() ?: return@onStrokeTo
+                            strokes.value = current.dropLast(1) + last.copy(points = last.points + point)
+                        },
+                        onErase = { point ->
+                            if (!canInk) return@onErase
+                            strokes.value = strokes.value.filterNot { stroke ->
+                                stroke.points.any { (it - point).getDistance() < 4f }
+                            }
+                            dirty = true
+                        },
+                        onReview = {
+                            val png = regionPng(backgroundSvg, inkSvg, strokes.value, region)
                             model.reviewRegion(
                                 target.student,
                                 target.day,
                                 target.section,
-                                question.sheet.toString(),
-                                question.id,
+                                region.sheet.toString(),
+                                region.id,
                                 png,
-                                questionKey(question),
+                                questionKey(region),
                             )
                         },
-                        enabled = !model.busy,
-                    ) { Text(if (model.busy) "…" else "revisar") }
-                    TextButton(
-                        onClick = { answerKey = questionKey(question) },
-                        enabled = saved != null,
-                    ) { Text("respuesta") }
-                    TextButton(
-                        onClick = {
-                            if (last) immerse = false else openQuestion(immerseAt + 1)
-                        },
-                    ) { Text(if (last) "terminar" else "continuar") }
+                        onScore = { answerKey = questionKey(region) },
+                    )
                 }
-            }
+                model.classCompare?.let { compare ->
+                    ClassCompareOverlay(
+                        compare = compare,
+                        busy = model.busy,
+                        onClose = { model.closeClassCompare() },
+                        onOpenClass = { day, section ->
+                            model.closeClassCompare()
+                            showBoard = false
+                            if (day.toString() == target.day && section == target.section) {
+                                sheet = 1
+                            } else {
+                                model.pullSheet(target.student, day.toString(), section, 1)
+                            }
+                        },
+                    )
+                }
             }
         }
         val shown = answerKey?.let { readings[it] }
@@ -553,9 +543,6 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
         if (showGrade) {
             NoteDialog("Revisar", "La corrección de esta hoja la hace el tutor cuando el envío llega al sitio.") { showGrade = false }
         }
-        model.classCompare?.let { compare ->
-            NoteDialog(compare.title, compare.body) { model.closeClassCompare() }
-        }
     }
 }
 
@@ -571,16 +558,283 @@ private fun NoteDialog(title: String, body: String, onClose: () -> Unit) {
 
 private fun questionKey(question: ActivityQuestion) = "${question.sheet}:${question.id}"
 
-private fun focusOn(question: ActivityQuestion, stage: IntSize, fillWidth: Boolean): Pair<Float, Offset>? {
-    if (stage.width <= 0 || stage.height <= 0) return null
-    val fit = sheetFrame(stage, 1f, Offset.Zero, fillWidth)
-    val regionW = (question.w / PAGE_W * fit.width).coerceAtLeast(1f)
-    val regionH = (question.h / PAGE_H * fit.height).coerceAtLeast(1f)
-    val next = minOf(stage.width / regionW, stage.height / regionH).coerceIn(1f, 12f)
-    val framed = sheetFrame(stage, next, Offset.Zero, fillWidth)
-    val cx = framed.left + (question.x + question.w / 2f) / PAGE_W * framed.width
-    val cy = framed.top + (question.y + question.h / 2f) / PAGE_H * framed.height
-    return next to Offset(stage.width / 2f - cx, stage.height / 2f - cy)
+@Composable
+private fun SheetStage(
+    missing: String,
+    backgroundSvg: SVG?,
+    inkSvg: SVG?,
+    strokes: List<InkStroke>,
+    scale: Float,
+    pan: Offset,
+    expanded: Boolean,
+    dark: Boolean,
+    hits: List<ActivityQuestion>,
+    tool: InkTool,
+    readings: Map<String, RegionReading>,
+    onCanvas: (IntSize) -> Unit,
+    onTap: (Offset) -> Unit,
+    onDragStart: (Offset) -> Unit,
+    onDrag: (Offset, Offset) -> Unit,
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .onSizeChanged { onCanvas(it) }
+            .pointerInput(hits.isNotEmpty(), tool, scale, pan, expanded) {
+                if (hits.isNotEmpty()) {
+                    detectTapGestures { onTap(it) }
+                } else {
+                    detectDragGestures(
+                        onDragStart = { onDragStart(it) },
+                        onDrag = { change, drag ->
+                            onDrag(change.position, drag)
+                            change.consume()
+                        },
+                    )
+                }
+            },
+    ) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val frame = sheetFrame(IntSize(size.width.toInt(), size.height.toInt()), scale, pan, expanded)
+            if (frame.width <= 0f) return@Canvas
+            drawRect(Color.White, Offset(frame.left, frame.top), androidx.compose.ui.geometry.Size(frame.width, frame.height))
+            drawIntoCanvas { composeCanvas ->
+                val native = composeCanvas.nativeCanvas
+                val view = RectF(frame.left, frame.top, frame.right, frame.bottom)
+                if (dark) {
+                    val invert = android.graphics.Paint()
+                    invert.colorFilter = android.graphics.ColorMatrixColorFilter(
+                        android.graphics.ColorMatrix(
+                            floatArrayOf(
+                                -1f, 0f, 0f, 0f, 255f,
+                                0f, -1f, 0f, 0f, 255f,
+                                0f, 0f, -1f, 0f, 255f,
+                                0f, 0f, 0f, 1f, 0f,
+                            ),
+                        ),
+                    )
+                    native.saveLayer(view, invert)
+                }
+                if (backgroundSvg != null) {
+                    runCatching { paintSvg(backgroundSvg, native, view) }
+                } else {
+                    val paint = android.graphics.Paint()
+                    paint.setColor(android.graphics.Color.DKGRAY)
+                    paint.textSize = frame.width / 28f
+                    paint.isAntiAlias = true
+                    native.drawText(missing, frame.left + frame.width * 0.06f, frame.top + frame.height * 0.12f, paint)
+                    native.drawText("Esta hoja no está en el teléfono.", frame.left + frame.width * 0.06f, frame.top + frame.height * 0.2f, paint)
+                }
+                inkSvg?.let { saved -> runCatching { paintSvg(saved, native, view) } }
+                if (dark) native.restore()
+            }
+            for (stroke in strokes) drawLive(stroke, frame)
+            drawRect(
+                Color(0xFFDDDDDD),
+                Offset(frame.left, frame.top),
+                androidx.compose.ui.geometry.Size(frame.width, frame.height),
+                style = Stroke(width = 1f),
+            )
+            val dash = PathEffect.dashPathEffect(floatArrayOf(8f, 6f), 0f)
+            for (hit in hits) {
+                val left = frame.left + hit.x / PAGE_W * frame.width
+                val top = frame.top + hit.y / PAGE_H * frame.height
+                val w = hit.w / PAGE_W * frame.width
+                val h = hit.h / PAGE_H * frame.height
+                drawRect(
+                    Color.Black,
+                    Offset(left, top),
+                    androidx.compose.ui.geometry.Size(w, h),
+                    style = Stroke(width = 2f, pathEffect = dash),
+                )
+                val saved = readings[questionKey(hit)]
+                if (saved != null) {
+                    drawRect(
+                        if (saved.correct) Color(0xFF22C55E) else Color(0xFFB91C1C),
+                        Offset(left + w - 28f, top),
+                        androidx.compose.ui.geometry.Size(28f, 16f),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ZoomPanel(
+    region: ActivityQuestion,
+    questions: List<ActivityQuestion>,
+    immerse: Boolean,
+    immerseAt: Int,
+    readings: Map<String, RegionReading>,
+    background: SVG?,
+    ink: SVG?,
+    strokes: List<InkStroke>,
+    tool: InkTool,
+    inkColor: Color,
+    widthMm: Float,
+    brush: InkBrush,
+    canInk: Boolean,
+    dark: Boolean,
+    busy: Boolean,
+    onClose: () -> Unit,
+    onPick: (Int) -> Unit,
+    onNext: () -> Unit,
+    onStrokeStart: (Offset) -> Unit,
+    onStrokeTo: (Offset) -> Unit,
+    onErase: (Offset) -> Unit,
+    onReview: () -> Unit,
+    onScore: () -> Unit,
+) {
+    val scroll = rememberScrollState()
+    val scope = rememberCoroutineScope()
+    val saved = readings[questionKey(region)]
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.surface)
+            .border(1.dp, MaterialTheme.colorScheme.outline),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(Dimens.gap),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Dimens.gap),
+        ) {
+            if (immerse && questions.isNotEmpty()) {
+                Row(
+                    modifier = Modifier.weight(1f).horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(Dimens.gap),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    questions.forEachIndexed { index, item ->
+                        val mark = readings[questionKey(item)]
+                        val fill = when {
+                            mark == null && index == immerseAt -> MaterialTheme.colorScheme.onSurface
+                            mark == null -> Color.Transparent
+                            mark?.correct == true -> Color(0xFF22C55E)
+                            else -> Color(0xFFB91C1C)
+                        }
+                        Box(
+                            modifier = Modifier
+                                .size(Dimens.gap)
+                                .border(
+                                    1.dp,
+                                    if (index == immerseAt) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline,
+                                    CircleShape,
+                                )
+                                .background(fill, CircleShape)
+                                .clickable { onPick(index) },
+                        )
+                    }
+                }
+                TextButton(onClick = onNext) {
+                    Text(if (immerseAt >= questions.lastIndex) "terminar" else "continuar", fontSize = Dimens.textSm)
+                }
+            } else {
+                Spacer(modifier = Modifier.weight(1f))
+            }
+            RailButton(Icons.Filled.KeyboardArrowUp, "Subir un poco", enabled = scroll.value > 0) {
+                scope.launch { scroll.scrollTo((scroll.value - (scroll.maxValue * 0.35f).toInt()).coerceAtLeast(0)) }
+            }
+            RailButton(Icons.Filled.KeyboardArrowDown, "Bajar un poco", enabled = scroll.value < scroll.maxValue) {
+                scope.launch { scroll.scrollTo((scroll.value + (scroll.maxValue * 0.35f).toInt()).coerceAtMost(scroll.maxValue)) }
+            }
+            RailButton(Icons.Filled.Close, "Cerrar", onClick = onClose)
+        }
+        Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+            Column(
+                modifier = Modifier.fillMaxSize().verticalScroll(scroll).padding(Dimens.space),
+            ) {
+                BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                    val boxH = if (region.w > 0f) maxWidth * (region.h / region.w) else maxWidth
+                    Canvas(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(boxH)
+                            .pointerInput(tool, inkColor, widthMm, brush, canInk, region) {
+                                detectDragGestures(
+                                    onDragStart = { start ->
+                                        if (!canInk || tool == InkTool.Pan) return@detectDragGestures
+                                        val point = regionPoint(start, size, region)
+                                        if (tool == InkTool.Erase) onErase(point) else onStrokeStart(point)
+                                    },
+                                    onDrag = { change, _ ->
+                                        if (!canInk || tool == InkTool.Pan) return@detectDragGestures
+                                        val point = regionPoint(change.position, size, region)
+                                        if (tool == InkTool.Erase) onErase(point) else onStrokeTo(point)
+                                        change.consume()
+                                    },
+                                )
+                            },
+                    ) {
+                        drawRect(Color.White)
+                        val sx = if (region.w > 0f) size.width / region.w else 1f
+                        val sy = if (region.h > 0f) size.height / region.h else 1f
+                        val page = Rect(
+                            -region.x * sx,
+                            -region.y * sy,
+                            -region.x * sx + PAGE_W * sx,
+                            -region.y * sy + PAGE_H * sy,
+                        )
+                        drawIntoCanvas { composeCanvas ->
+                            val native = composeCanvas.nativeCanvas
+                            val view = RectF(page.left, page.top, page.right, page.bottom)
+                            if (dark) {
+                                val invert = android.graphics.Paint()
+                                invert.colorFilter = android.graphics.ColorMatrixColorFilter(
+                                    android.graphics.ColorMatrix(
+                                        floatArrayOf(
+                                            -1f, 0f, 0f, 0f, 255f,
+                                            0f, -1f, 0f, 0f, 255f,
+                                            0f, 0f, -1f, 0f, 255f,
+                                            0f, 0f, 0f, 1f, 0f,
+                                        ),
+                                    ),
+                                )
+                                native.saveLayer(view, invert)
+                            }
+                            if (background != null) runCatching { paintSvg(background, native, view) }
+                            ink?.let { savedInk -> runCatching { paintSvg(savedInk, native, view) } }
+                            if (dark) native.restore()
+                        }
+                        for (stroke in strokes) drawLive(stroke, page)
+                    }
+                }
+            }
+            if (saved != null) {
+                Text(
+                    text = saved.score.toString(),
+                    color = if (saved.correct) Color(0xFF14281A) else Color.White,
+                    fontSize = Dimens.textSm,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(Dimens.gap)
+                        .background(if (saved.correct) Color(0xFF22C55E) else Color(0xFFB91C1C))
+                        .clickable(onClick = onScore)
+                        .padding(horizontal = Dimens.gap),
+                )
+            }
+            Button(
+                onClick = onReview,
+                enabled = !busy,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFF22C55E),
+                    contentColor = Color(0xFF14281A),
+                ),
+                modifier = Modifier.align(Alignment.BottomEnd).padding(Dimens.gap),
+            ) {
+                Text(if (busy) "…" else "revisar", fontSize = Dimens.textSm)
+            }
+        }
+    }
+}
+
+private fun regionPoint(local: Offset, stage: IntSize, region: ActivityQuestion): Offset {
+    if (stage.width <= 0 || stage.height <= 0) return Offset(region.x, region.y)
+    return Offset(
+        (region.x + local.x / stage.width * region.w).coerceIn(region.x, region.x + region.w),
+        (region.y + local.y / stage.height * region.h).coerceIn(region.y, region.y + region.h),
+    )
 }
 
 private fun readingText(row: RegionReading): String {

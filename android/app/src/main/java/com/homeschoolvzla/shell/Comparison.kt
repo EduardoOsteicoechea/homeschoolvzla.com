@@ -116,6 +116,35 @@ object ComparisonJson {
         )
     }
 
+    fun parseClass(raw: String): ComparisonRow? {
+        val root = runCatching { JSONObject(raw) }.getOrNull() ?: return null
+        val placesJson = root.optJSONArray("places") ?: return null
+        if (placesJson.length() == 0) return null
+        val places = buildList {
+            for (index in 0 until placesJson.length()) {
+                val place = placesJson.optJSONObject(index) ?: continue
+                add(
+                    ComparisonPlace(
+                        title = place.optString("title"),
+                        text = place.optString("text"),
+                        code = place.optString("code"),
+                        fitLabel = place.optString("fitLabel"),
+                        stars = place.optInt("stars"),
+                        best = place.optBoolean("best"),
+                    ),
+                )
+            }
+        }
+        if (places.isEmpty()) return null
+        return ComparisonRow(
+            id = root.optString("id"),
+            code = root.optString("code"),
+            learning = root.optString("learning"),
+            places = places,
+            lesson = lessonOf(root.optJSONObject("lesson")),
+        )
+    }
+
     private fun lessonOf(raw: JSONObject?): ComparisonLesson? {
         if (raw == null) return null
         val activitiesJson = raw.optJSONArray("activities")
@@ -139,7 +168,26 @@ object ComparisonJson {
     }
 }
 
-data class ClassCompare(val title: String, val body: String)
+data class ClassCompare(
+    val title: String,
+    val note: String,
+    val unitTitle: String = "",
+    val unitCode: String = "",
+    val row: ComparisonRow? = null,
+)
+
+fun classCompareFrom(title: String, body: String): ClassCompare {
+    val root = runCatching { JSONObject(body) }.getOrNull()
+        ?: return ClassCompare(title, "No se pudo cargar la comparación.")
+    val row = ComparisonJson.parseClass(body) ?: return ClassCompare(title, "Sin comparación para esta clase.")
+    return ClassCompare(
+        title = title,
+        note = "",
+        unitTitle = root.optString("unitTitle"),
+        unitCode = root.optString("unitCode"),
+        row = row,
+    )
+}
 
 fun compareClassText(body: String): String {
     val root = runCatching { JSONObject(body) }.getOrNull()

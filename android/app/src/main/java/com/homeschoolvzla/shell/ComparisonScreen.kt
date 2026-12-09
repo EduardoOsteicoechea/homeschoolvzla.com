@@ -1,12 +1,19 @@
 package com.homeschoolvzla.shell
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -26,10 +33,13 @@ import androidx.compose.material.icons.filled.PanTool
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.Science
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material.icons.filled.ZoomIn
 import androidx.compose.material.icons.filled.ZoomOut
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -43,7 +53,10 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalClipboardManager
@@ -247,16 +260,22 @@ private fun RowCard(
     onOpenSheet: (Int, String, String) -> Unit,
     onOpenClass: (Int, String) -> Unit,
 ) {
-    Card(modifier = Modifier.fillMaxWidth().padding(bottom = Dimens.gap)) {
-        Column(
-            modifier = Modifier.padding(Dimens.space),
-            verticalArrangement = Arrangement.spacedBy(Dimens.gap),
-        ) {
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(bottom = Dimens.gap),
+        verticalArrangement = Arrangement.spacedBy(Dimens.gap),
+    ) {
             if (row.code.isNotBlank()) CodeLine(row.code)
             if (row.learning.isNotBlank()) Text(text = row.learning, fontSize = Dimens.textMd)
-            for (place in row.places) PlaceCard(place)
-            LessonCard(row.lesson, busy, onOpenSheet, onOpenClass)
-        }
+            for (place in row.places) {
+                Card(shape = RoundedCornerShape(Dimens.radius)) {
+                    PlaceCard(place, Modifier.padding(Dimens.space))
+                }
+            }
+            Card(shape = RoundedCornerShape(Dimens.radius)) {
+                Column(modifier = Modifier.padding(Dimens.space)) {
+                    LessonCard(row.lesson, busy, onOpenSheet, onOpenClass)
+                }
+            }
     }
 }
 
@@ -287,19 +306,30 @@ private fun CodeLine(code: String) {
 }
 
 @Composable
-private fun PlaceCard(place: ComparisonPlace) {
-    Column(verticalArrangement = Arrangement.spacedBy(Dimens.gap)) {
+private fun PlaceCard(place: ComparisonPlace, modifier: Modifier = Modifier) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Dimens.gap)) {
         Text(
             text = place.title,
             fontSize = Dimens.textMd,
             fontWeight = if (place.best) FontWeight.Bold else FontWeight.Medium,
         )
-        if (place.stars > 0) Text(text = starMarks(place.stars), fontSize = Dimens.textSm)
-        val meta = listOf(place.fitLabel, place.code).filter { it.isNotBlank() }.joinToString(" · ")
-        if (meta.isNotBlank()) {
-            Text(text = meta, fontSize = Dimens.textSm, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (place.code.isNotBlank()) {
+            Text(text = place.code, fontSize = Dimens.textSm, color = MaterialTheme.colorScheme.primary)
         }
         if (place.text.isNotBlank()) Text(text = place.text, fontSize = Dimens.textSm)
+        if (place.fitLabel.isNotBlank()) {
+            Text(text = place.fitLabel, fontSize = Dimens.textSm, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+            repeat(5) { slot ->
+                Icon(
+                    imageVector = if (slot < place.stars) Icons.Filled.Star else Icons.Filled.StarBorder,
+                    contentDescription = null,
+                    tint = if (slot < place.stars) Color(0xFFEAB308) else MaterialTheme.colorScheme.outline,
+                    modifier = Modifier.size(Dimens.gap * 2),
+                )
+            }
+        }
     }
 }
 
@@ -387,6 +417,54 @@ private fun SheetDialog(viewer: SheetViewer, onClose: () -> Unit) {
                             scaleY = scale
                         },
                 )
+            }
+        }
+    }
+}
+
+@Composable
+fun ClassCompareOverlay(
+    compare: ClassCompare,
+    busy: Boolean,
+    onClose: () -> Unit,
+    onOpenClass: (Int, String) -> Unit,
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background.copy(alpha = 0.72f))
+            .clickable(onClick = onClose),
+        contentAlignment = Alignment.Center,
+    ) {
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(Dimens.space)
+                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = {}),
+            shape = RoundedCornerShape(Dimens.radius),
+            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        ) {
+            Column(
+                modifier = Modifier.padding(Dimens.space),
+                verticalArrangement = Arrangement.spacedBy(Dimens.gap),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(text = compare.title, fontSize = Dimens.textMd, modifier = Modifier.weight(1f))
+                    RailButton(Icons.Filled.Close, "Cerrar", onClick = onClose)
+                }
+                val row = compare.row
+                if (row == null) {
+                    Text(text = compare.note, fontSize = Dimens.textMd)
+                } else {
+                    Column(
+                        modifier = Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(Dimens.gap),
+                    ) {
+                        val unit = listOf(compare.unitTitle, compare.unitCode).filter { it.isNotBlank() }.joinToString(" · ")
+                        if (unit.isNotBlank()) Text(text = unit, fontSize = Dimens.textSm, fontWeight = FontWeight.Bold)
+                        RowCard(row, busy, onOpenSheet = { _, _, _ -> }, onOpenClass = onOpenClass)
+                    }
+                }
             }
         }
     }
