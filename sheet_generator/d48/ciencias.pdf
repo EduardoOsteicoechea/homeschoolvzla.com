@@ -6,7 +6,7 @@ endobj
 << /Type /Pages /Count 2 /Kids [3 0 R 5 0 R] >>
 endobj
 3 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 792.000000 612.000000] /Contents 4 0 R /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >> >> >> >>
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 792.000000 612.000000] /Contents 4 0 R /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >> /F2 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >> >> >> >>
 endobj
 4 0 obj
 << /Length 216106 >>
@@ -4307,15 +4307,15 @@ stream
 611.007874 28.062992 m 774.992126 28.062992 l S
 611.007874 19.559055 m 774.992126 19.559055 l S
 0 0 0 rg
-BT /F1 8.503937 Tf 19.842520 587.253543 Td (Ciencias \227 El colador) Tj ET
-BT /F1 8.503937 Tf 19.842520 575.914961 Td (D\355a 48 \267 9 de diciembre de 2026) Tj ET
+BT /F2 8.503937 Tf 19.842520 587.253543 Td (Ciencias \227 El colador) Tj ET
+BT /F2 8.503937 Tf 19.842520 575.914961 Td (D\355a 48 \267 9 de diciembre de 2026) Tj ET
 BT /F1 8.503937 Tf 19.842520 553.237795 Td (Lo que aprendes hoy: pasas dos) Tj ET
 BT /F1 8.503937 Tf 19.842520 541.899213 Td (mezclas por un colador, fotograf\355as lo) Tj ET
 BT /F1 8.503937 Tf 19.842520 530.560630 Td (que queda y anotas lo que aprendiste.) Tj ET
 BT /F1 8.503937 Tf 19.842520 519.222047 Td (Te importa porque el d\355a 46 solo miraste) Tj ET
 BT /F1 8.503937 Tf 19.842520 507.883465 Td (los vasos. Hoy compruebas si puedes) Tj ET
 BT /F1 8.503937 Tf 19.842520 496.544882 Td (separar lo que juntaste.) Tj ET
-BT /F1 8.503937 Tf 19.842520 473.867717 Td (El arroz que se ve) Tj ET
+BT /F2 8.503937 Tf 19.842520 473.867717 Td (El arroz que se ve) Tj ET
 BT /F1 8.503937 Tf 19.842520 462.529134 Td (Echas agua en un vaso y una cucharada) Tj ET
 BT /F1 8.503937 Tf 19.842520 451.190551 Td (de arroz. Revuelves y paras. El arroz) Tj ET
 BT /F1 8.503937 Tf 19.842520 439.851969 Td (sigue ah\355, grano por grano.) Tj ET
@@ -4324,7 +4324,7 @@ BT /F1 8.503937 Tf 19.842520 405.836220 Td (se ven distintas. Hetero quiere deci
 BT /F1 8.503937 Tf 19.842520 394.497638 Td (distinto. El d\355a 46 el aceite tambi\351n se) Tj ET
 BT /F1 8.503937 Tf 19.842520 383.159055 Td (ve\355a aparte. Hoy no es aceite. Es arroz,) Tj ET
 BT /F1 8.503937 Tf 19.842520 371.820472 Td (y lo vas a sacar.) Tj ET
-BT /F1 8.503937 Tf 19.842520 349.143307 Td (La sal que no se ve) Tj ET
+BT /F2 8.503937 Tf 19.842520 349.143307 Td (La sal que no se ve) Tj ET
 BT /F1 8.503937 Tf 19.842520 337.804724 Td (En otro vaso echas agua y una pizca de) Tj ET
 BT /F1 8.503937 Tf 19.842520 326.466142 Td (sal. Revuelves hasta que no queden) Tj ET
 BT /F1 8.503937 Tf 19.842520 315.127559 Td (granos. El vaso se ve igual en todas) Tj ET
@@ -4333,7 +4333,7 @@ BT /F1 8.503937 Tf 19.842520 281.111811 Td (Esa mezcla es homog\351nea: las part
 BT /F1 8.503937 Tf 19.842520 269.773228 Td (se ven iguales. Homo quiere decir igual.) Tj ET
 BT /F1 8.503937 Tf 19.842520 258.434646 Td (La sal sigue en el agua. No la ves, y el) Tj ET
 BT /F1 8.503937 Tf 19.842520 247.096063 Td (sabor la delata.) Tj ET
-BT /F1 8.503937 Tf 19.842520 224.418898 Td (El mismo colador) Tj ET
+BT /F2 8.503937 Tf 19.842520 224.418898 Td (El mismo colador) Tj ET
 BT /F1 8.503937 Tf 19.842520 213.080315 Td (Un colador es el utensilio de la cocina) Tj ET
 BT /F1 8.503937 Tf 19.842520 201.741732 Td (que deja pasar el agua y detiene el) Tj ET
 BT /F1 8.503937 Tf 19.842520 190.403150 Td (grano. Un adulto sujeta el vaso al volcar.) Tj ET
@@ -4341,13 +4341,13 @@ BT /F1 8.503937 Tf 19.842520 167.725984 Td (Pasa el vaso de arroz. El arroz se q
 BT /F1 8.503937 Tf 19.842520 156.387402 Td (en el colador y el agua cae. Pasa el) Tj ET
 BT /F1 8.503937 Tf 19.842520 145.048819 Td (vaso de sal. El colador no atrapa granos,) Tj ET
 BT /F1 8.503937 Tf 19.842520 133.710236 Td (y el agua que cay\363 sigue salada.) Tj ET
-BT /F1 8.503937 Tf 19.842520 111.033071 Td (Las fotos y la nota) Tj ET
+BT /F2 8.503937 Tf 19.842520 111.033071 Td (Las fotos y la nota) Tj ET
 BT /F1 8.503937 Tf 19.842520 99.694488 Td (Sacas cuatro fotos, en este orden, en la) Tj ET
 BT /F1 8.503937 Tf 19.842520 88.355906 Td (hoja de fotos.) Tj ET
 BT /F1 8.503937 Tf 19.842520 65.678740 Td (Primero, el vaso de arroz antes de colar.) Tj ET
 BT /F1 8.503937 Tf 19.842520 54.340157 Td (Segundo, el vaso de sal ya revuelto.) Tj ET
-BT /F1 8.503937 Tf 19.842520 43.001575 Td (Tercero, el arroz en el colador.) Tj ET
-BT /F1 8.503937 Tf 19.842520 31.662992 Td (Cuarto, el agua de sal despu\351s de colar.) Tj ET
+BT /F1 8.503937 Tf 19.842520 43.001575 Td (Tercero, el arroz en el colador. Cuarto,) Tj ET
+BT /F1 8.503937 Tf 19.842520 31.662992 Td (el agua de sal despu\351s de colar.) Tj ET
 BT /F1 8.503937 Tf 217.842520 587.253543 Td (Anotas dos aprendizajes. Aprendizaje es) Tj ET
 BT /F1 8.503937 Tf 217.842520 575.914961 Td (lo que ahora sabes porque lo viste. El) Tj ET
 BT /F1 8.503937 Tf 217.842520 564.576378 Td (arroz se pudo sacar porque se ve\355a. La) Tj ET
@@ -4356,7 +4356,7 @@ BT /F1 8.503937 Tf 217.842520 541.899213 Td (esa agua.) Tj ET
 endstream
 endobj
 5 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 792.000000 612.000000] /Contents 6 0 R /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >> >> >> >>
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 792.000000 612.000000] /Contents 6 0 R /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >> /F2 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >> >> >> >>
 endobj
 6 0 obj
 << /Length 214719 >>
@@ -8657,10 +8657,10 @@ stream
 611.007874 28.062992 m 774.992126 28.062992 l S
 611.007874 19.559055 m 774.992126 19.559055 l S
 0 0 0 rg
-BT /F1 8.503937 Tf 19.842520 587.253543 Td (Actividades) Tj ET
-BT /F1 8.503937 Tf 19.842520 575.914961 Td (D\355a 48 \267 9 de diciembre de 2026 \267 La) Tj ET
-BT /F1 8.503937 Tf 19.842520 564.576378 Td (respuesta est\341 en la clase.) Tj ET
-BT /F1 8.503937 Tf 19.842520 541.899213 Td (Actividades) Tj ET
+BT /F2 8.503937 Tf 19.842520 587.253543 Td (Actividades) Tj ET
+BT /F2 8.503937 Tf 19.842520 575.914961 Td (D\355a 48 \267 9 de diciembre de 2026 \267 La) Tj ET
+BT /F2 8.503937 Tf 19.842520 564.576378 Td (respuesta est\341 en la clase.) Tj ET
+BT /F2 8.503937 Tf 19.842520 541.899213 Td (Actividades) Tj ET
 BT /F1 8.503937 Tf 19.842520 530.560630 Td (1. \277Qu\351 mezcla se ve distinta, el arroz o) Tj ET
 BT /F1 8.503937 Tf 19.842520 519.222047 Td (la sal?) Tj ET
 [] 0 d 0 0 0 RG 0.850394 w 19.842520 507.883465 m 178.157480 507.883465 l S
@@ -8681,7 +8681,7 @@ BT /F1 8.503937 Tf 19.842520 292.450394 Td (6. \277En qu\351 se diferencia este 
 BT /F1 8.503937 Tf 19.842520 281.111811 Td (46?) Tj ET
 [] 0 d 0 0 0 RG 0.850394 w 19.842520 269.773228 m 178.157480 269.773228 l S
 [] 0 d 0 0 0 RG 0.850394 w 19.842520 258.434646 m 178.157480 258.434646 l S
-BT /F1 8.503937 Tf 19.842520 235.757480 Td (Escribe) Tj ET
+BT /F2 8.503937 Tf 19.842520 235.757480 Td (Escribe) Tj ET
 BT /F1 8.503937 Tf 19.842520 224.418898 Td (Dos aprendizajes, uno por rengl\363n. Las) Tj ET
 BT /F1 8.503937 Tf 19.842520 213.080315 Td (cuatro fotos van en la hoja de fotos, en) Tj ET
 BT /F1 8.503937 Tf 19.842520 201.741732 Td (el orden de la clase.) Tj ET
@@ -8697,10 +8697,10 @@ xref
 0000000009 00000 n 
 0000000058 00000 n 
 0000000121 00000 n 
-0000000337 00000 n 
-0000216496 00000 n 
-0000216712 00000 n 
+0000000428 00000 n 
+0000216587 00000 n 
+0000216894 00000 n 
 trailer << /Size 7 /Root 1 0 R >>
 startxref
-431484
+431666
 %%EOF

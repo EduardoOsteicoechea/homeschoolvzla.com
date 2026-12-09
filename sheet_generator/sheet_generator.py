@@ -253,8 +253,12 @@ BASELINE = ROW * Decimal("91") / Decimal("100")
 QUESTION_RULES = 2
 DAY48 = ("biblia", "lenguaje", "ciencias", "matematica", "ingles", "ia")
 FONT_RESOURCES = (
-    b"<< /Font << /F1 << /Type /Font /Subtype /Type1 "
-    b"/BaseFont /Helvetica /Encoding /WinAnsiEncoding >> >> >>"
+    b"<< /Font << "
+    b"/F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica "
+    b"/Encoding /WinAnsiEncoding >> "
+    b"/F2 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold "
+    b"/Encoding /WinAnsiEncoding >> "
+    b">> >>"
 )
 
 
@@ -309,10 +313,11 @@ def pdf() -> bytes:
     return _pdf_document([_pdf_stream().encode("ascii")], b"<< >>")
 
 
-def _measure_font():
+def _measure_font(bold: bool = False):
     from PIL import ImageFont
 
-    return ImageFont.truetype(r"C:\Windows\Fonts\arial.ttf", 100)
+    path = r"C:\Windows\Fonts\arialbd.ttf" if bold else r"C:\Windows\Fonts\arial.ttf"
+    return ImageFont.truetype(path, 100)
 
 
 def _text_width_mm(font, text: str) -> Decimal:
@@ -349,6 +354,14 @@ def _pdf_literal(text: str) -> str:
     return "(" + "".join(parts) + ")"
 
 
+def _append_paragraph(items: list[tuple[str, str]], raw: str) -> None:
+    """El punto y seguido sigue en el mismo párrafo. El punto y aparte es la línea en blanco."""
+    if items and items[-1][0] == "text":
+        items[-1] = ("text", items[-1][1] + " " + raw)
+        return
+    items.append(("text", raw))
+
+
 def _parse_class(text: str) -> list[tuple[str, str]]:
     items: list[tuple[str, str]] = []
     lines = text.splitlines()
@@ -366,13 +379,13 @@ def _parse_class(text: str) -> list[tuple[str, str]]:
             items.append(("sheet", ""))
             continue
         if raw.startswith("@@TITULO "):
-            items.append(("text", raw[9:]))
+            items.append(("heading", raw[9:]))
             continue
         if raw.startswith("@@SUB "):
-            items.append(("text", raw[6:]))
+            items.append(("heading", raw[6:]))
             continue
         if raw.startswith("## "):
-            items.append(("text", raw[3:]))
+            items.append(("heading", raw[3:]))
             continue
         if raw.startswith("____"):
             items.append(("rule", ""))
@@ -382,7 +395,7 @@ def _parse_class(text: str) -> list[tuple[str, str]]:
             while index < len(lines) and lines[index].strip().startswith("____"):
                 index += 1
             continue
-        items.append(("text", raw))
+        _append_paragraph(items, raw)
     return items
 
 
@@ -406,12 +419,14 @@ class _ColumnFlow:
         top, _bottom = self.bands[self.row]
         return left, right, top
 
-    def _text_op(self, text: str) -> None:
+    def _text_op(self, text: str, face: str = "/F1") -> None:
         left, right, top = self._slot()
         x = left + TEXT_INSET
         y = top + BASELINE
         self.pages[-1].append(
-            "BT /F1 "
+            "BT "
+            + face
+            + " "
             + _pt(ROW)
             + " Tf "
             + _pt(x)
@@ -454,9 +469,12 @@ class _ColumnFlow:
         left, right = self.cols[self.col]
         return right - left - 2 * TEXT_INSET - Decimal("1")
 
-    def text(self, font, value: str) -> None:
+    def text(self, font, value: str, face: str = "/F1") -> None:
         for line in _wrap(font, value, self._width()):
-            self._text_op(line)
+            self._text_op(line, face)
+
+    def heading(self, font, value: str) -> None:
+        self.text(font, value, "/F2")
 
     def question(self, font, value: str) -> None:
         width = self._width()
@@ -486,6 +504,7 @@ class _ColumnFlow:
 
 def _class_streams(name: str) -> list[bytes]:
     font = _measure_font()
+    bold = _measure_font(bold=True)
     source = Path(__file__).resolve().parents[1] / "backend" / "pkg" / "pdf" / "classsrc" / "d48" / f"{name}.txt"
     flow = _ColumnFlow()
     for kind, value in _parse_class(source.read_text(encoding="utf-8")):
@@ -493,6 +512,8 @@ def _class_streams(name: str) -> list[bytes]:
             flow.sheet()
         elif kind == "gap":
             flow.gap()
+        elif kind == "heading":
+            flow.heading(bold, value)
         elif kind == "question":
             flow.question(font, value)
         elif kind == "rule":
