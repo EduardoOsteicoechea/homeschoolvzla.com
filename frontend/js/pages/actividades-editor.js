@@ -1277,6 +1277,7 @@ function railButton(title, onClick, opts = {}) {
   }
   if (opts.pressed !== undefined) button.setAttribute("aria-pressed", String(opts.pressed));
   if (opts.ink) button.dataset.ink = opts.ink;
+  if (opts.className) button.classList.add(opts.className);
   button.disabled = Boolean(opts.disabled);
   button.addEventListener("click", onClick);
   return button;
@@ -2422,7 +2423,7 @@ function paintZoomChrome() {
   if (zoomTools) {
     const off = locked();
     zoomTools.replaceChildren(
-      railButton("Lápiz", () => setTool("draw"), { icon: "draw", pressed: state.tool === "draw", disabled: off }),
+      railButton("Lápiz", () => setTool("draw"), { icon: "draw", className: "site-rail__pencil", pressed: state.tool === "draw", disabled: off }),
       colorButton(),
       railButton("Goma", () => setTool("erase"), { icon: "ink_eraser", ink: "erase", pressed: state.tool === "erase", disabled: off }),
       railButton("Deshacer", undoLast, { icon: "undo", disabled: off || state.undo.length === 0 }),
@@ -2944,7 +2945,11 @@ function paintSheetRail() {
   if (!sheetRail) return;
   const sheets = state.payload?.sheets || [];
   sheetRail.replaceChildren(
-    railButton("Clases", () => openLastPlace(), { icon: "calendar_view_week", pressed: modal ? !modal.hidden : false }),
+    railButton("Clases", () => openLastPlace(), {
+      icon: "calendar_view_week",
+      className: "site-rail__classes",
+      pressed: modal ? !modal.hidden : false,
+    }),
     railButton("Comparación", () => { void openCompare(); }, {
       icon: "compare",
       pressed: compareModal ? !compareModal.hidden : false,
@@ -2985,6 +2990,7 @@ function paintRail() {
     }),
     railButton("Lápiz", openPencil, {
       icon: "draw",
+      className: "site-rail__pencil",
       pressed: state.immerseOn && state.tool === "draw",
       disabled: classQuestions().length === 0,
     }),

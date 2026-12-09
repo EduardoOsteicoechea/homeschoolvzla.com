@@ -293,6 +293,8 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                         "Lápiz",
                         pressed = immerse && tool == InkTool.Draw,
                         enabled = questions.isNotEmpty(),
+                        fill = Color(0xFFFF6600),
+                        ink = Color(0xFF2A1200),
                     ) {
                         if (immerse) {
                             tool = InkTool.Draw
@@ -315,7 +317,13 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                             modifier = Modifier.width(Dimens.button),
                         )
                     }
-                    RailButton(Icons.Filled.DateRange, "Clases", pressed = showBoard) { showBoard = !showBoard }
+                    RailButton(
+                        Icons.Filled.DateRange,
+                        "Clases",
+                        pressed = showBoard,
+                        fill = Color(0xFF00BCD4),
+                        ink = Color(0xFF042F33),
+                    ) { showBoard = !showBoard }
                     RailButton(Icons.Filled.Compare, "Comparación", pressed = model.classCompare != null, enabled = !model.busy) {
                         model.openClassCompare(target.day, target.section)
                     }
@@ -960,7 +968,14 @@ private fun ZoomPanel(
             } else {
                 Spacer(modifier = Modifier.weight(1f))
             }
-            RailButton(Icons.Filled.Edit, "Lápiz", pressed = tool == InkTool.Draw, enabled = canInk) {
+            RailButton(
+                Icons.Filled.Edit,
+                "Lápiz",
+                pressed = tool == InkTool.Draw,
+                enabled = canInk,
+                fill = Color(0xFFFF6600),
+                ink = Color(0xFF2A1200),
+            ) {
                 onTool(InkTool.Draw)
             }
             Box(

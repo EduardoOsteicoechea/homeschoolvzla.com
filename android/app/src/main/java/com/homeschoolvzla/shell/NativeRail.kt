@@ -14,6 +14,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,6 +32,8 @@ fun RailButton(
     pressed: Boolean = false,
     enabled: Boolean = true,
     tint: Color = Color.Unspecified,
+    fill: Color = Color.Unspecified,
+    ink: Color = Color.Unspecified,
     onClick: () -> Unit,
 ) {
     val mark: @Composable () -> Unit = {
@@ -40,7 +43,18 @@ fun RailButton(
             Icon(image, contentDescription = label, modifier = Modifier.size(Dimens.icon), tint = tint)
         }
     }
-    if (pressed) {
+    if (fill != Color.Unspecified) {
+        FilledIconButton(
+            onClick = onClick,
+            enabled = enabled,
+            modifier = Modifier.size(Dimens.button),
+            colors = IconButtonDefaults.filledIconButtonColors(
+                containerColor = fill,
+                contentColor = if (ink == Color.Unspecified) Color.Black else ink,
+            ),
+            content = mark,
+        )
+    } else if (pressed) {
         FilledIconButton(onClick = onClick, enabled = enabled, modifier = Modifier.size(Dimens.button), content = mark)
     } else {
         IconButton(onClick = onClick, enabled = enabled, modifier = Modifier.size(Dimens.button), content = mark)

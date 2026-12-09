@@ -250,6 +250,20 @@ button, input, select, textarea {
   color: #14281a;
 }
 
+.site-rail button.site-rail__classes,
+.site-rail button.site-rail__classes[aria-pressed="true"] {
+  background: #00bcd4;
+  color: #042f33;
+}
+
+.site-rail button.site-rail__pencil,
+.site-rail button.site-rail__pencil[aria-pressed="true"],
+.homework-task__zoom-tools button.site-rail__pencil,
+.homework-task__zoom-tools button.site-rail__pencil[aria-pressed="true"] {
+  background: #ff6600;
+  color: #2a1200;
+}
+
 .site-menu {
   position: fixed;
   z-index: var(--z-modal);
