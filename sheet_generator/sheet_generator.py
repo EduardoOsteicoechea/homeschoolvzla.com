@@ -10,10 +10,10 @@ De afuera hacia adentro, en horizontal:
   ese tramo lleva otro par: 6 mm a la izquierda y 6 mm a la derecha
 
 Eso deja cuatro columnas iguales, separadas por calles de 12 mm.
-Dentro de cada columna, de izquierda a derecha, hay subcolumnas de 6 mm
+Dentro de cada columna, de izquierda a derecha, hay subcolumnas de 4 mm
 hasta que la siguiente ya no cabe. De arriba hacia abajo, cada fila mide
-6 mm y entre fila y fila hay 1 mm de separación. Esos cortes van
-discontinuos, en naranja claro.
+4 mm y entre fila y fila hay 1 mm de separación. El texto mide lo mismo
+que la fila. Esos cortes van discontinuos, en naranja claro.
 """
 
 from __future__ import annotations
@@ -26,8 +26,8 @@ INCH_MM = Decimal("25.4")
 PAGE_W = Decimal("11") * INCH_MM
 PAGE_H = Decimal("8.5") * INCH_MM
 MARGIN = Decimal("6")
-SUBCOLUMN = Decimal("6")
-ROW = Decimal("6")
+SUBCOLUMN = Decimal("4")
+ROW = Decimal("4")
 ROW_GAP = Decimal("1")
 STROKE = Decimal("0.1")
 DASH = Decimal("1.2")
@@ -81,7 +81,7 @@ def columns() -> tuple[tuple[Decimal, Decimal], ...]:
 
 
 def _steps(start: Decimal, end: Decimal) -> tuple[Decimal, ...]:
-    """Cortes cada 6 mm desde start, sin caer sobre end."""
+    """Cortes cada SUBCOLUMN desde start, sin caer sobre end."""
     marks = []
     cursor = start + SUBCOLUMN
     while cursor < end:
@@ -91,12 +91,12 @@ def _steps(start: Decimal, end: Decimal) -> tuple[Decimal, ...]:
 
 
 def subcolumn_marks() -> tuple[tuple[Decimal, ...], ...]:
-    """Cortes verticales cada 6 mm, sin repetir el borde sólido de la columna."""
+    """Cortes verticales cada SUBCOLUMN, sin repetir el borde sólido de la columna."""
     return tuple(_steps(left, right) for left, right in columns())
 
 
 def row_bands() -> tuple[tuple[Decimal, Decimal], ...]:
-    """Filas de 6 mm, con 1 mm de separación entre una y la siguiente."""
+    """Filas de ROW, con ROW_GAP de separación entre una y la siguiente."""
     top = MARGIN
     bottom = PAGE_H - MARGIN
     bands = []
@@ -135,9 +135,9 @@ def _check() -> None:
         raise SystemExit("la página no es US Letter")
     for (left, right), marks in zip(columns(), subcolumn_marks()):
         if not marks or marks[0] != left + SUBCOLUMN:
-            raise SystemExit("la primera subcolumna no mide 6 mm")
+            raise SystemExit(f"la primera subcolumna no mide {SUBCOLUMN} mm")
         if any(b - a != SUBCOLUMN for a, b in zip(marks, marks[1:])):
-            raise SystemExit("las subcolumnas no miden 6 mm")
+            raise SystemExit(f"las subcolumnas no miden {SUBCOLUMN} mm")
         remainder = right - marks[-1]
         if remainder <= 0 or remainder >= SUBCOLUMN:
             raise SystemExit(f"el resto de la columna no cuadra: {remainder}")
@@ -145,10 +145,10 @@ def _check() -> None:
     top = MARGIN
     bottom = PAGE_H - MARGIN
     if not bands or bands[0][0] != top or bands[0][1] - bands[0][0] != ROW:
-        raise SystemExit("la primera fila no mide 6 mm")
+        raise SystemExit(f"la primera fila no mide {ROW} mm")
     for (a0, a1), (b0, b1) in zip(bands, bands[1:]):
         if a1 - a0 != ROW or b0 - a1 != ROW_GAP:
-            raise SystemExit("las filas no quedan a 6 mm con 1 mm de separación")
+            raise SystemExit(f"las filas no quedan a {ROW} mm con {ROW_GAP} mm de separación")
     row_rest = bottom - bands[-1][1]
     if row_rest < 0 or row_rest >= ROW + ROW_GAP:
         raise SystemExit(f"el resto de las filas no cuadra: {row_rest}")
@@ -247,8 +247,8 @@ def _pdf_stream() -> str:
 INK_RGB = "0 0 0"
 GRID_RGB = "0.964706 0.698039 0.419608"
 TEXT_INSET = Decimal("1")
-# Arial a 6 mm: el ascendente es 0,91 em. La línea de base queda dentro de la fila
-# y el descendente usa el milímetro de separación.
+# Arial: el ascendente es 0,91 em. La línea de base queda dentro de la fila
+# y el descendente usa el milímetro de separación. El cuerpo es el alto de la fila.
 BASELINE = ROW * Decimal("91") / Decimal("100")
 QUESTION_RULES = 2
 DAY48 = ("biblia", "lenguaje", "ciencias", "matematica", "ingles", "ia")
