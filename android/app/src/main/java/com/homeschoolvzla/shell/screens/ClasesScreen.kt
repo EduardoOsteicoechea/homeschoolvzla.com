@@ -1,21 +1,24 @@
 package com.homeschoolvzla.shell.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -164,16 +167,17 @@ fun ClassBoard(
             return
         }
         val first = (week - 1) * 5 + 1
-        LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(Dimens.gap),
-            verticalArrangement = Arrangement.spacedBy(Dimens.gap),
+        Row(
+            modifier = Modifier.fillMaxSize().horizontalScroll(rememberScrollState()).padding(Dimens.gap),
+            horizontalArrangement = Arrangement.spacedBy(Dimens.gap),
         ) {
-            items((first until first + 5).toList()) { day ->
+            for (day in first until first + 5) {
                 DayCard(
                     day = day,
                     row = byDay[day],
                     enabled = !model.busy,
                     onOpen = onOpen,
+                    modifier = Modifier.width(200.dp).fillMaxHeight(),
                 )
             }
         }
@@ -186,15 +190,16 @@ private fun DayCard(
     row: JSONObject?,
     enabled: Boolean,
     onOpen: (day: String, section: String, page: Int) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val passed = schoolDate(day) < todayStamp()
     Surface(
-        modifier = Modifier.fillMaxWidth().alpha(if (passed) 0.55f else 1f),
+        modifier = modifier.alpha(if (passed) 0.55f else 1f),
         shape = RoundedCornerShape(Dimens.radius),
         border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
     ) {
         Column(
-            modifier = Modifier.padding(Dimens.gap),
+            modifier = Modifier.fillMaxHeight().verticalScroll(rememberScrollState()).padding(Dimens.gap),
             verticalArrangement = Arrangement.spacedBy(Dimens.gap),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {

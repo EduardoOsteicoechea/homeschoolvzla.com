@@ -3,6 +3,7 @@ package com.homeschoolvzla.shell
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -264,18 +265,30 @@ private fun RowCard(
         modifier = Modifier.fillMaxWidth().padding(bottom = Dimens.gap),
         verticalArrangement = Arrangement.spacedBy(Dimens.gap),
     ) {
-            if (row.code.isNotBlank()) CodeLine(row.code)
-            if (row.learning.isNotBlank()) Text(text = row.learning, fontSize = Dimens.textMd)
-            for (place in row.places) {
-                Card(shape = RoundedCornerShape(Dimens.radius)) {
-                    PlaceCard(place, Modifier.padding(Dimens.space))
+        if (row.code.isNotBlank()) CodeLine(row.code)
+        if (row.learning.isNotBlank()) Text(text = row.learning, fontSize = Dimens.textMd)
+        val ours = row.places.filter { it.title == "Homeschool Venezuela" }
+        val countries = row.places.filter { it.title != "Homeschool Venezuela" }
+        Row(
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(Dimens.gap),
+        ) {
+            for (place in countries) {
+                Card(modifier = Modifier.width(168.dp), shape = RoundedCornerShape(Dimens.radius)) {
+                    PlaceCard(place, Modifier.padding(Dimens.gap))
                 }
             }
-            Card(shape = RoundedCornerShape(Dimens.radius)) {
-                Column(modifier = Modifier.padding(Dimens.space)) {
+            for (place in ours) {
+                Card(modifier = Modifier.width(168.dp), shape = RoundedCornerShape(Dimens.radius)) {
+                    PlaceCard(place, Modifier.padding(Dimens.gap))
+                }
+            }
+            Card(modifier = Modifier.width(180.dp), shape = RoundedCornerShape(Dimens.radius)) {
+                Column(modifier = Modifier.padding(Dimens.gap)) {
                     LessonCard(row.lesson, busy, onOpenSheet, onOpenClass)
                 }
             }
+        }
     }
 }
 

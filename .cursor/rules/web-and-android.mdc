@@ -1,0 +1,20 @@
+---
+description: Cada cambio de la app se hace en la web y en Android, con controles nativos en el teléfono
+alwaysApply: true
+---
+
+# Web y Android juntos
+
+Un cambio de la app (clases, editor, comparación, sesión, barras, hojas) se planifica, se evalúa y se programa en la web y en Android en el mismo turno. Cada lado usa su tecnología.
+
+- Web: HTML, CSS y JS en `frontend/`.
+- Android: Kotlin y Compose en `android/`. Controles nativos de Material (`IconButton`, `Row`, `Card`, `Button`). La hoja de clase no va en un WebView.
+
+Si la web muestra una fila, Android muestra esa misma fila. En el teléfono la fila se desplaza de lado cuando no cabe. No se apila en columna para “ahorrar” ancho.
+
+```text
+❌ BAD: la semana de cinco días en un LazyColumn, o las tarjetas de comparación una debajo de otra
+✅ GOOD: cinco días en un Row con el mismo peso; la comparación en un Row horizontal
+```
+
+No copies el DOM de la web dentro de la app ni el layout de Compose dentro del CSS. La conducta y el orden de los controles sí coinciden.
