@@ -8,6 +8,7 @@ object Dimens {
     val gap = 8.dp
     val control = 40.dp
     val button = 40.dp
+    val rail = button + gap * 3 + 1.dp
     val icon = 24.dp
     val radius = 4.dp
     val textSm = 12.sp

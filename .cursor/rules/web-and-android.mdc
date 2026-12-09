@@ -12,6 +12,8 @@ Un cambio de la app (clases, editor, comparación, sesión, barras, hojas) se pl
 
 Si la web muestra una fila, Android muestra esa misma fila. En el teléfono la fila se desplaza de lado cuando no cabe. No se apila en columna para “ahorrar” ancho.
 
+Las barras laterales quedan fijas, con el mismo ancho de la web, y no cambian cuando hay zoom. El acercar y los modales viven solo en el panel principal, separados 1 rem de sus bordes. No hay un panel detrás que tape o bloquee las barras.
+
 ```text
 ❌ BAD: la semana de cinco días en un LazyColumn, o las tarjetas de comparación una debajo de otra
 ✅ GOOD: cinco días en un Row con el mismo peso; la comparación en un Row horizontal

@@ -1,12 +1,7 @@
 package com.homeschoolvzla.shell
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -57,6 +52,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
@@ -64,7 +61,6 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
 import kotlinx.coroutines.delay
 
 private val subjectIcons = mapOf(
@@ -104,7 +100,13 @@ fun ComparisonScreen(
                 )
             }
         }
-        BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxHeight()) {
+        BoxWithConstraints(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxHeight()
+                .zIndex(0f)
+                .clipToBounds(),
+        ) {
             val wide = maxWidth > 520.dp
             if (wide) {
                 Row(modifier = Modifier.fillMaxSize()) {
@@ -149,10 +151,10 @@ fun ComparisonScreen(
                     )
                 }
             }
+            if (viewer != null) {
+                SheetDialog(viewer, onCloseSheet)
+            }
         }
-    }
-    if (viewer != null) {
-        SheetDialog(viewer, onCloseSheet)
     }
 }
 
@@ -388,8 +390,15 @@ private fun SheetDialog(viewer: SheetViewer, onClose: () -> Unit) {
     var panMode by remember(viewer) { mutableStateOf(false) }
     val index = page.coerceIn(0, viewer.pages.lastIndex)
     val words = remember(viewer, index) { svgWords(viewer.pages[index]) }
-    Dialog(onDismissRequest = onClose) {
-        Surface(modifier = Modifier.fillMaxSize().padding(Dimens.space)) {
+    Surface(
+        modifier = Modifier
+            .padding(Dimens.space)
+            .fillMaxSize()
+            .clipToBounds(),
+        shape = RoundedCornerShape(Dimens.radius),
+        color = MaterialTheme.colorScheme.surface,
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+    ) {
             Column(verticalArrangement = Arrangement.spacedBy(Dimens.gap)) {
                 Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                     Text(text = viewer.title, fontSize = Dimens.textLg, modifier = Modifier.weight(1f))
@@ -432,7 +441,6 @@ private fun SheetDialog(viewer: SheetViewer, onClose: () -> Unit) {
                 )
             }
         }
-    }
 }
 
 @Composable
@@ -442,21 +450,14 @@ fun ClassCompareOverlay(
     onClose: () -> Unit,
     onOpenClass: (Int, String) -> Unit,
 ) {
-    Box(
+    Surface(
         modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background.copy(alpha = 0.72f))
-            .clickable(onClick = onClose),
-        contentAlignment = Alignment.Center,
+            .padding(Dimens.space)
+            .fillMaxSize(),
+        shape = RoundedCornerShape(Dimens.radius),
+        color = MaterialTheme.colorScheme.surface,
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
     ) {
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(Dimens.space)
-                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = {}),
-            shape = RoundedCornerShape(Dimens.radius),
-            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-        ) {
             Column(
                 modifier = Modifier.padding(Dimens.space),
                 verticalArrangement = Arrangement.spacedBy(Dimens.gap),
@@ -480,7 +481,6 @@ fun ClassCompareOverlay(
                 }
             }
         }
-    }
 }
 
 private fun svgWords(svg: String): String {

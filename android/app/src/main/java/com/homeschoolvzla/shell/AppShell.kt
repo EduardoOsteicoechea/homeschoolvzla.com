@@ -1,5 +1,7 @@
 package com.homeschoolvzla.shell
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -28,7 +30,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import com.homeschoolvzla.shell.screens.AgentesScreen
 import com.homeschoolvzla.shell.screens.ClasesScreen
 import com.homeschoolvzla.shell.screens.ClavesScreen
@@ -91,7 +96,15 @@ fun SignedApp(model: ShellViewModel) {
         Row(modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
             val editing = dest == AppDest.Clases && model.editor != null
             if (!editing) {
-                Column(modifier = Modifier.width(Dimens.button).fillMaxHeight()) {
+                Column(
+                    modifier = Modifier
+                        .width(Dimens.rail)
+                        .fillMaxHeight()
+                        .zIndex(2f)
+                        .background(MaterialTheme.colorScheme.background)
+                        .border(1.dp, MaterialTheme.colorScheme.outline)
+                        .padding(Dimens.gap),
+                ) {
                     RailButton(Icons.Filled.Menu, "Menú", onClick = { openMenu() })
                     RailButton(Icons.Filled.CloudUpload, "Subir", enabled = !model.busy, onClick = model::onUpload)
                     RailButton(Icons.Filled.Send, "Enviar logs", enabled = !model.busy, onClick = model::sendLogs)

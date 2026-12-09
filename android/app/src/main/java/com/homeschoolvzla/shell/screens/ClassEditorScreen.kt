@@ -7,6 +7,7 @@ import android.graphics.RectF
 import android.util.Base64
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.horizontalScroll
@@ -31,6 +32,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -60,10 +62,10 @@ import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Undo
 import androidx.compose.material.icons.filled.ZoomIn
 import androidx.compose.material.icons.filled.ZoomOut
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -78,6 +80,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
@@ -198,9 +202,17 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
         immerse = false
         activityZoom = false
     }
-    Box(modifier = Modifier.fillMaxSize()) {
-        Row(modifier = Modifier.fillMaxSize()) {
-            Column(modifier = Modifier.width(Dimens.button).fillMaxHeight()) {
+    Row(modifier = Modifier.fillMaxSize()) {
+            Column(
+                modifier = Modifier
+                    .width(Dimens.rail)
+                    .fillMaxHeight()
+                    .zIndex(2f)
+                    .background(MaterialTheme.colorScheme.background)
+                    .border(1.dp, MaterialTheme.colorScheme.outline)
+                    .padding(Dimens.gap),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
                 RailButton(Icons.Filled.Menu, "Menú") {
                     Trace.event("menu", "open")
                     onMenu()
@@ -252,7 +264,14 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                 }
             }
             Column(
-                modifier = Modifier.width(Dimens.button).fillMaxHeight().verticalScroll(rememberScrollState()),
+                modifier = Modifier
+                    .width(Dimens.rail)
+                    .fillMaxHeight()
+                    .zIndex(2f)
+                    .background(MaterialTheme.colorScheme.background)
+                    .border(1.dp, MaterialTheme.colorScheme.outline)
+                    .padding(Dimens.gap)
+                    .verticalScroll(rememberScrollState()),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 RailButton(
@@ -317,7 +336,13 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                 }
                 RailButton(Icons.Filled.Image, "Foto de evidencia", enabled = !model.busy) { picker.launch("image/*") }
             }
-            Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .zIndex(0f)
+                    .clipToBounds(),
+            ) {
                 if (showBoard) {
                     ClassBoard(
                         model = model,
@@ -467,94 +492,72 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                         },
                     )
                 }
-            }
-        }
         val shown = answerKey?.let { readings[it] }
         if (shown != null) {
-            AlertDialog(
-                onDismissRequest = { answerKey = null },
-                confirmButton = { TextButton(onClick = { answerKey = null }) { Text("Cerrar") } },
-                title = { Text("Revisión por IA", fontSize = Dimens.textLg) },
-                text = {
-                    Column(
-                        modifier = Modifier.verticalScroll(rememberScrollState()),
-                        verticalArrangement = Arrangement.spacedBy(Dimens.gap),
-                    ) {
-                        Text("${shown.score} de 100", fontSize = Dimens.textTitle)
-                        Text("Qué se preguntó", fontSize = Dimens.textMd)
-                        Text(shown.prompt.ifBlank { "Sin pregunta." }, fontSize = Dimens.textMd)
-                        Text("Qué escribió", fontSize = Dimens.textMd)
-                        Text(shown.answer.trim().ifBlank { "No se leyó letra." }, fontSize = Dimens.textMd)
-                        Text("Según los criterios", fontSize = Dimens.textMd)
-                        Text(
-                            if (shown.correct) "Cumple todos los criterios de esta clase."
-                            else shown.narration.ifBlank { "No cumple los criterios de esta clase." },
-                            fontSize = Dimens.textMd,
-                        )
-                        val bitmap = remember(shown.image) { readingBitmap(shown.image) }
-                        if (bitmap != null) {
-                            Text("Dibujo", fontSize = Dimens.textMd)
-                            Image(
-                                bitmap = bitmap.asImageBitmap(),
-                                contentDescription = "Recorte del dibujo",
-                                modifier = Modifier.fillMaxWidth(),
-                            )
-                        }
-                        if (shown.steps.isNotBlank()) {
-                            Text("Cómo se revisó", fontSize = Dimens.textMd)
-                            Text(readingSteps(shown.steps), fontSize = Dimens.textSm)
-                        }
-                    }
-                },
-            )
+            NoteDialog("Revisión por IA", onClose = { answerKey = null }) {
+                Text("${shown.score} de 100", fontSize = Dimens.textTitle)
+                Text("Qué se preguntó", fontSize = Dimens.textMd)
+                Text(shown.prompt.ifBlank { "Sin pregunta." }, fontSize = Dimens.textMd)
+                Text("Qué escribió", fontSize = Dimens.textMd)
+                Text(shown.answer.trim().ifBlank { "No se leyó letra." }, fontSize = Dimens.textMd)
+                Text("Según los criterios", fontSize = Dimens.textMd)
+                Text(
+                    if (shown.correct) "Cumple todos los criterios de esta clase."
+                    else shown.narration.ifBlank { "No cumple los criterios de esta clase." },
+                    fontSize = Dimens.textMd,
+                )
+                val bitmap = remember(shown.image) { readingBitmap(shown.image) }
+                if (bitmap != null) {
+                    Text("Dibujo", fontSize = Dimens.textMd)
+                    Image(
+                        bitmap = bitmap.asImageBitmap(),
+                        contentDescription = "Recorte del dibujo",
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+                if (shown.steps.isNotBlank()) {
+                    Text("Cómo se revisó", fontSize = Dimens.textMd)
+                    Text(readingSteps(shown.steps), fontSize = Dimens.textSm)
+                }
+            }
         }
         if (model.regionReviewNote.isNotBlank()) {
             NoteDialog("Revisar", model.regionReviewNote) { model.regionReviewNote = "" }
         }
         if (showColor) {
-            AlertDialog(
-                onDismissRequest = { showColor = false },
-                confirmButton = { TextButton(onClick = { showColor = false }) { Text("Cerrar") } },
-                title = { Text("Color") },
-                text = {
-                    Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-                        inkColors.chunked(12).forEach { line ->
-                            Row {
-                                line.forEach { hex ->
-                                    Box(
-                                        modifier = Modifier
-                                            .size(16.dp)
-                                            .background(hexColor(hex))
-                                            .clickable {
-                                                color = hexColor(hex)
-                                                showColor = false
-                                            },
-                                    )
-                                }
-                            }
+            NoteDialog("Color", onClose = { showColor = false }) {
+                inkColors.chunked(12).forEach { line ->
+                    Row {
+                        line.forEach { hex ->
+                            Box(
+                                modifier = Modifier
+                                    .size(16.dp)
+                                    .background(hexColor(hex))
+                                    .clickable {
+                                        color = hexColor(hex)
+                                        showColor = false
+                                    },
+                            )
                         }
                     }
-                },
-            )
+                }
+            }
         }
         if (showBrush) {
-            AlertDialog(
-                onDismissRequest = { showBrush = false },
-                confirmButton = { TextButton(onClick = { showBrush = false }) { Text("Cerrar") } },
-                title = { Text("Pluma") },
-                text = {
-                    Column {
-                        InkBrush.entries.forEach { item ->
-                            TextButton(onClick = {
+            NoteDialog("Pluma", onClose = { showBrush = false }) {
+                InkBrush.entries.forEach { item ->
+                    Text(
+                        text = item.label,
+                        fontSize = Dimens.textMd,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
                                 brush = item
                                 showBrush = false
-                            }) {
-                                Text(item.label)
-                            }
-                        }
-                    }
-                },
-            )
+                            },
+                    )
+                }
+            }
         }
         if (showHistory) {
             NoteDialog("Intentos", "Esta copia es la del teléfono. Al subir, el servidor guarda el intento.") { showHistory = false }
@@ -568,17 +571,44 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
         if (showGrade) {
             NoteDialog("Revisar", "La corrección de esta hoja la hace el tutor cuando el envío llega al sitio.") { showGrade = false }
         }
-    }
+            }
+        }
 }
 
 @Composable
 private fun NoteDialog(title: String, body: String, onClose: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onClose,
-        confirmButton = { TextButton(onClick = onClose) { Text("Cerrar") } },
-        title = { Text(title) },
-        text = { Text(body, fontSize = Dimens.textMd) },
-    )
+    NoteDialog(title, onClose) {
+        Text(body, fontSize = Dimens.textMd)
+    }
+}
+
+@Composable
+private fun NoteDialog(
+    title: String,
+    onClose: () -> Unit,
+    content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit,
+) {
+    Surface(
+        modifier = Modifier.padding(Dimens.space).fillMaxSize(),
+        shape = RoundedCornerShape(Dimens.radius),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+    ) {
+        Column(
+            modifier = Modifier.padding(Dimens.space),
+            verticalArrangement = Arrangement.spacedBy(Dimens.gap),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(text = title, fontSize = Dimens.textLg, modifier = Modifier.weight(1f))
+                RailButton(Icons.Filled.Close, "Cerrar", onClick = onClose)
+            }
+            Column(
+                modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(Dimens.gap),
+                content = content,
+            )
+        }
+    }
 }
 
 private fun questionKey(question: ActivityQuestion) = "${question.sheet}:${question.id}"
@@ -604,6 +634,7 @@ private fun SheetStage(
     Box(
         modifier = Modifier
             .fillMaxSize()
+            .clipToBounds()
             .onSizeChanged { onCanvas(it) }
             .pointerInput(hits.isNotEmpty(), tool, scale, pan, expanded) {
                 if (hits.isNotEmpty()) {
@@ -619,7 +650,7 @@ private fun SheetStage(
                 }
             },
     ) {
-        Canvas(modifier = Modifier.fillMaxSize()) {
+        Canvas(modifier = Modifier.fillMaxSize().clipToBounds()) {
             val frame = sheetFrame(IntSize(size.width.toInt(), size.height.toInt()), scale, pan, expanded)
             if (frame.width <= 0f) return@Canvas
             drawRect(Color.White, Offset(frame.left, frame.top), androidx.compose.ui.geometry.Size(frame.width, frame.height))
@@ -716,7 +747,9 @@ private fun ZoomPanel(
     val saved = readings[questionKey(region)]
     Column(
         modifier = Modifier
+            .padding(Dimens.space)
             .fillMaxSize()
+            .clipToBounds()
             .background(MaterialTheme.colorScheme.surface)
             .border(1.dp, MaterialTheme.colorScheme.outline),
     ) {
