@@ -56,11 +56,11 @@ func writeMathSample(srcPath, outDir string) {
 	for i, item := range mults {
 		page2 = append(page2, multUnit(2, 1, i+1, item[0], item[1], mateTop+float64(i)*pitch))
 	}
-	lowerY := sheetBottom - multH
-	upperY := lowerY - 4 - multH
-	page2 = append(page2, multUnit(2, 0, 6, 4013, 111, upperY))
-	page2 = append(page2, multUnit(2, 0, 7, 3214, 112, lowerY))
-	page2 = append(page2, tableColumn(upperY)...)
+	fourthY := mateTop + 3*pitch
+	fifthY := mateTop + 4*pitch
+	page2 = append(page2, multUnit(2, 0, 6, 4013, 111, fourthY))
+	page2 = append(page2, multUnit(2, 0, 7, 3214, 112, fifthY))
+	page2 = append(page2, tableColumn(fourthY)...)
 	thirds := [][2]int{{735, 5}, {612, 3}, {948, 4}, {864, 4}}
 	for i, item := range thirds {
 		page2 = append(page2, longDiv(2, 2, i+1, 14+float64(i)*48, 46, item[0], item[1]))
