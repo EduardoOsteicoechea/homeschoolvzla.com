@@ -1,10 +1,14 @@
 package pdf
 
 import (
+	"html"
+	"regexp"
 	"strings"
 
 	"github.com/EduardoOsteicoechea/homeschoolvzla.com/backend/pkg/arithsheet"
 )
+
+var svgTextMark = regexp.MustCompile(`(?s)<text\b[^>]*>(.*?)</text>`)
 
 // ReviewTarget is one crop the review reads. Page is 1-based.
 // Kind is "number" or "name" when Expected is already known.
@@ -56,7 +60,10 @@ func HomeworkReviewTargets(planDay int, section string) ([]ReviewTarget, bool) {
 			continue
 		}
 		for _, region := range page.Regions {
-			prompt := activityPrompt(text, region.ID)
+			prompt := unitQuestion(page, region.ID)
+			if strings.TrimSpace(prompt) == "" {
+				prompt = activityPrompt(text, region.ID)
+			}
 			if strings.TrimSpace(prompt) == "" {
 				prompt = "Respuesta"
 			}
@@ -69,6 +76,32 @@ func HomeworkReviewTargets(planDay int, section string) ([]ReviewTarget, bool) {
 		}
 	}
 	return out, true
+}
+
+func unitQuestion(page HomeworkPage, id string) string {
+	id = strings.TrimSpace(id)
+	if id == "" {
+		return ""
+	}
+	for _, unit := range page.Units {
+		if unit.ID != id {
+			continue
+		}
+		return svgPlain(unit.SVG)
+	}
+	return ""
+}
+
+func svgPlain(svg string) string {
+	found := svgTextMark.FindAllStringSubmatch(svg, -1)
+	parts := make([]string, 0, len(found))
+	for _, match := range found {
+		line := strings.TrimSpace(html.UnescapeString(match[1]))
+		if line != "" {
+			parts = append(parts, line)
+		}
+	}
+	return strings.Join(parts, " ")
 }
 
 func activityPrompt(src, id string) string {

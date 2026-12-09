@@ -541,9 +541,9 @@ func (a *App) reviewJudgeUser(ctx context.Context, age int, sheet, question, ans
 	b.WriteString(theme)
 	b.WriteString("\n\nClase:\n")
 	b.WriteString(strings.TrimSpace(classText))
-	b.WriteString("\n\nPregunta:\n")
+	b.WriteString("\n\nPregunta de este recuadro:\n")
 	b.WriteString(strings.TrimSpace(question))
-	b.WriteString("\n\nRespuesta del niño:\n")
+	b.WriteString("\nEsta es la única pregunta. No la cambies por otra de la clase. La clase solo dice el dato que esta pregunta pide.\n\nRespuesta del niño:\n")
 	if strings.TrimSpace(answer) == "" {
 		b.WriteString("No se leyó una respuesta.")
 	} else {
