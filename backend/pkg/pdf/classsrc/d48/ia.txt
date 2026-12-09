@@ -1,0 +1,55 @@
+@@TITULO IA — El criterio y los puntos
+@@SUB Día 48 · 9 de diciembre de 2026
+
+Lo que aprendes hoy: dices una regla que se puede contar y cuántos puntos vale.
+Te importa porque el día 47 parabas si faltaban piezas. Hoy, si están, las compruebas con puntos. Si no están, esa regla vale cero y no las inventas.
+
+## Cuatro azules
+El modelo pide cuatro azules de 2 por 4 y en la mesa hay cuatro. La regla es: los azules de 2 por 4 son cuatro.
+
+Esa regla es un criterio. Criterio es la comprobación que se puede contar. Si el número coincide, vale 2 puntos. Si no coincide, vale 0. Los puntos los dices tú. El agente no los elige.
+
+## Lo que no es criterio
+"Se ve bien" no es un criterio. No se puede contar. No le pongas puntos.
+
+Un segundo criterio: el color es azul, no un rojo pintado. También vale 2 puntos. Pintar no cumple. El día 47 la frase era la falta. Hoy la frase es la regla y su puntaje.
+
+@@COL
+## Cómo lo dices
+Una frase para la regla y otra para los puntos. Los azules de 2 por 4 son cuatro. Esa regla vale 2 puntos si coinciden, y 0 si no.
+
+El agente escribe esas dos frases y no agrega un criterio suyo. Si él pone "se ve bien, 5 puntos", lo paras. Eso no se puede contar.
+
+## Cero, sin inventar
+Si en la mesa hay dos y el modelo pide cuatro, el criterio del número vale 0. No pintas las que faltan para subir el puntaje.
+
+Listo no es un criterio con puntos altos. Listo quiere decir que cada regla que dijiste ya se contó. Una regla en cero deja el modelo sin ese punto.
+@@HOJA
+@@TITULO Actividades
+@@SUB Día 48 · 9 de diciembre de 2026 · La respuesta está en la clase.
+
+## Actividades
+1. ¿Qué es un criterio?
+____________________________________
+
+2. ¿Cuántos puntos vale el número si coincide?
+____________________________________
+
+3. ¿Cuántos puntos vale si no coincide?
+____________________________________
+
+4. ¿Por qué "se ve bien" no vale puntos?
+____________________________________
+
+5. ¿Quién elige los puntos, tú o el agente?
+____________________________________
+
+6. Si faltan azules, ¿inventas piezas para subir el puntaje?
+____________________________________
+
+## Escribe
+Una regla y sus puntos. Dos frases.
+____________________________________
+____________________________________
+____________________________________
+____________________________________

@@ -1,0 +1,55 @@
+@@TITULO Matemática — El montón del mismo número
+@@SUB Día 48 · 9 de diciembre de 2026
+
+Lo que aprendes hoy: juntas en un mismo montón las figuras con el mismo número de lados.
+Te importa porque ayer comprobaste una figura dos veces. Hoy varias figuras entran en el mismo grupo, y el tamaño no abre otro.
+
+## El grande y el chico
+Tienes un triángulo grande y uno chico. Cuentas los trazos: tres y tres. Los dos van al mismo montón.
+
+Lado es cada trazo recto. Montón es el grupo de las figuras con el mismo número. El tamaño no parte el montón.
+
+## El cuatro
+Un cuadrado y un rectángulo tienen cuatro lados cada uno. Van juntos. No se separan porque uno se vea más largo.
+
+Cuadrilátero es el nombre del montón de cuatro. Ayer el cuatro se comprobaba en las esquinas de una sola figura. Hoy el cuatro junta a las dos.
+
+@@COL
+## El que no entra
+Un círculo no tiene trazos rectos. No entra en ningún montón. Círculo es la curva cerrada.
+
+Polígono es la figura cerrada de lados rectos. Si después de contar te sale un lado de más, no cambies de montón para que cuadre. Vuelve a pasar el dedo.
+
+## La frase
+Cierras con una frase: el triángulo grande y el chico están en el montón de tres. El cuadrado y el rectángulo, en el de cuatro.
+
+No escribas centímetros. El tres es tres trazos, no tres centímetros. El círculo se nombra aparte, fuera de los montones.
+@@HOJA
+@@TITULO Actividades
+@@SUB Día 48 · 9 de diciembre de 2026 · La respuesta está en la clase.
+
+## Actividades
+1. ¿A qué montón van el triángulo grande y el chico?
+____________________________________
+
+2. ¿El tamaño abre otro montón?
+____________________________________
+
+3. ¿El cuadrado y el rectángulo van juntos?
+____________________________________
+
+4. ¿Por qué el círculo no entra?
+____________________________________
+
+5. ¿En qué se diferencia este día del día 47?
+____________________________________
+
+6. ¿El tres del triángulo es tres centímetros?
+____________________________________
+
+## Escribe
+Una frase con los dos montones: el de tres y el de cuatro.
+____________________________________
+____________________________________
+____________________________________
+____________________________________
