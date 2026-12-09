@@ -119,6 +119,7 @@ function mountSiteChrome() {
   const tools = document.createElement("div");
   tools.dataset.siteRailTools = "";
   scroll.append(menuButton, tools);
+  mountEreportBug(scroll);
   const dock = document.createElement("div");
   dock.className = "site-rail__dock";
   dock.dataset.siteRailDock = "";
@@ -231,6 +232,64 @@ function mountSiteChrome() {
 
   document.body.prepend(rail);
   document.body.append(modal);
+}
+
+function loadScript(src) {
+  const found = document.querySelector(`script[src="${src}"]`);
+  if (found) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = src;
+    script.async = true;
+    script.onload = () => resolve();
+    script.onerror = () => reject(new Error("ereport"));
+    document.head.append(script);
+  });
+}
+
+async function mountEreportBug(scroll) {
+  let response;
+  try {
+    response = await fetch("/api/ereport/embed", {
+      credentials: "include",
+      headers: { Accept: "application/json" },
+    });
+  } catch {
+    return;
+  }
+  if (!response.ok) return;
+  let data;
+  try {
+    data = await response.json();
+  } catch {
+    return;
+  }
+  if (!data?.enabled || !data.token || !data.orgId || !data.reportId) return;
+  const base = String(data.baseUrl || "https://eduardoos.com").replace(/\/$/, "");
+  try {
+    await loadScript(`${base}/ereport/embed.js`);
+  } catch {
+    return;
+  }
+  if (!window.EduardoOSEreport?.mount) return;
+  const slot = document.createElement("div");
+  slot.dataset.ereportBug = "";
+  scroll.insertBefore(slot, scroll.firstChild);
+  try {
+    window.EduardoOSEreport.mount({
+      token: data.token,
+      orgId: data.orgId,
+      reportId: data.reportId,
+      sectionId: data.sectionId || "",
+      groupId: data.groupId || "",
+      menuSelector: "[data-ereport-bug]",
+      ariaLabel: "Reportar un problema",
+      ui: { mode: "bug-icon-only", showConfigure: false },
+      baseUrl: base,
+    });
+  } catch {
+    slot.remove();
+  }
 }
 
 function bindLogout() {

@@ -156,6 +156,37 @@ button, input, select, textarea {
   justify-content: flex-end;
 }
 
+.site-rail [data-ereport-bug] {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+}
+
+.site-rail [data-ereport-bug]:empty {
+  display: none;
+}
+
+.site-rail .eos-ereport-embed-controls,
+.site-rail .eos-ereport-embed-bug-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--button-size);
+  height: var(--button-size);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-text);
+}
+
+.site-rail .eos-ereport-embed-bug-svg {
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
+
 .site-rail__scroll {
   display: flex;
   flex: 0 1 auto;

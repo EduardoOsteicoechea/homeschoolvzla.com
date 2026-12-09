@@ -105,6 +105,7 @@ func main() {
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /health", app.health)
+	mux.HandleFunc("GET /api/ereport/embed", app.getEreportEmbedHandler)
 	mux.HandleFunc("GET /api/auth/csrf", app.csrfHandler)
 	mux.HandleFunc("POST /api/auth/login", app.login)
 	mux.HandleFunc("POST /api/client-event", app.postClientEvent)
