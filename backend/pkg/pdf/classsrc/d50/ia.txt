@@ -1,0 +1,55 @@
+@@TITULO IA — Un dato de la página
+@@SUB Día 50 · 11 de diciembre de 2026
+
+Lo que aprendes hoy: eliges un solo dato que la página ya muestra, y lo dices.
+Te importa porque el día 49 dictabas una pieza de la mesa. Hoy no miras la mesa para inventar. Lees la página y eliges uno de los datos que están escritos.
+
+## La línea
+La página dice: dos ladrillos verdes de 2 por 2. Puedes elegir el color, o la cantidad, o el tipo. Uno solo.
+
+Dato es uno de esos tres. Tipo es qué pieza es. Color es verde. Cantidad es dos. Si dices los tres, ya no elegiste uno.
+
+## Lo que no agregas
+No agregues un rojo que la página no muestra. No escribas faltan. Esa palabra era del día 47. No pongas puntos. Esos eran del día 48.
+
+El agente lee el dato y lo repite. Si él agrega otra pieza, lo paras. Inventar es poner lo que la página no tiene.
+
+@@COL
+## Cómo lo dices
+Señalas la línea. Dices, por ejemplo: la cantidad es dos. O: el color es verde. Una frase, un dato.
+
+Si la página no muestra ese dato, no lo dices. Vuelves a leer. La frase tiene que poder señalarse con el dedo en la página.
+
+## El cierre
+Lees tu frase y la línea. Si coinciden en ese dato, quedó. Si tu frase trae un segundo dato, borras uno.
+
+No digas listo si el dato no está en la página. Listo es que el dato elegido sí está escrito ahí.
+@@HOJA
+@@TITULO Actividades
+@@SUB Día 50 · 11 de diciembre de 2026 · La respuesta está en la clase.
+
+## Actividades
+1. ¿De dónde sale el dato, de la mesa o de la página?
+____________________________________
+
+2. ¿Cuántos datos eliges?
+____________________________________
+
+3. ¿Qué es la cantidad en la línea de ejemplo?
+____________________________________
+
+4. ¿Puedes agregar un rojo que la página no muestra?
+____________________________________
+
+5. ¿Puedes escribir faltan?
+____________________________________
+
+6. ¿Qué hace el agente si agrega otra pieza?
+____________________________________
+
+## Escribe
+Una frase con un solo dato de la línea: dos ladrillos verdes de 2 por 2.
+____________________________________
+____________________________________
+____________________________________
+____________________________________

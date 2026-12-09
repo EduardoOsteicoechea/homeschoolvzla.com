@@ -206,7 +206,7 @@ func (a *App) portfolioSheetCatalog(_ context.Context, _ string, doc *EoschoolCu
 	from, to := semesterDayRange(semester)
 	refs := make([]portfolioSheetRef, 0)
 	for day := from; day <= to; day++ {
-		refs = append(refs, portfolioDaySheets(day)...)
+		refs = append(refs, portfolioDaySheets(day, doc)...)
 	}
 	sortPortfolioSheets(refs)
 	items := make([]portfolioSheetItem, 0, len(refs))
@@ -222,7 +222,7 @@ func (a *App) portfolioSheetCatalog(_ context.Context, _ string, doc *EoschoolCu
 	return items, nil
 }
 
-func portfolioDaySheets(day int) []portfolioSheetRef {
+func portfolioDaySheets(day int, doc *EoschoolCurriculumProgressDoc) []portfolioSheetRef {
 	refs := make([]portfolioSheetRef, 0)
 	for _, section := range pdf.HomeworkSectionIDs(day) {
 		pages, ok := pdf.HomeworkSectionPages(day, section)
@@ -232,11 +232,16 @@ func portfolioDaySheets(day int) []portfolioSheetRef {
 		for i := range pages {
 			refs = append(refs, portfolioSheetRef{Day: day, Section: section, Sheet: i + 1})
 		}
-		if section == "cie" || section == "ia" {
+		if doc != nil && homeworkEvidenceSheet(day, section, len(pages)+1) && len(homeworkPhotoNamesFrom(*doc, day, section)) > 0 {
 			refs = append(refs, portfolioSheetRef{Day: day, Section: section, Sheet: len(pages) + 1})
 		}
 	}
 	return refs
+}
+
+func homeworkEvidenceSheet(day int, section string, sheet int) bool {
+	pages, ok := pdf.HomeworkSectionPages(day, section)
+	return ok && len(pages) > 0 && sheet == len(pages)+1
 }
 
 func (a *App) portfolioSheetWebP(ctx context.Context, ownerID, studentKey string, doc *EoschoolCurriculumProgressDoc, ref portfolioSheetRef) ([]byte, error) {
@@ -244,6 +249,9 @@ func (a *App) portfolioSheetWebP(ctx context.Context, ownerID, studentKey string
 	pageCount := 0
 	if ok {
 		pageCount = len(pages)
+	}
+	if homeworkEvidenceSheet(ref.Day, ref.Section, ref.Sheet) && (doc == nil || len(homeworkPhotoNamesFrom(*doc, ref.Day, ref.Section)) == 0) {
+		return nil, os.ErrNotExist
 	}
 	if a.s3media != nil && ref.Day >= s3MediaFromPlanDay && ref.Sheet >= 1 && ref.Sheet <= pageCount {
 		key, err := portfolioSheetKey(ownerID, studentKey, doc, ref)
@@ -257,14 +265,32 @@ func (a *App) portfolioSheetWebP(ctx context.Context, ownerID, studentKey string
 			}
 		}
 	}
-	return a.rasterPortfolioSheet(ctx, ownerID, studentKey, ref, pages)
+	body, err := a.rasterPortfolioSheet(ctx, ownerID, studentKey, ref, pages)
+	if err != nil || !homeworkEvidenceSheet(ref.Day, ref.Section, ref.Sheet) || doc == nil {
+		return body, err
+	}
+	names := homeworkPhotoNamesFrom(*doc, ref.Day, ref.Section)
+	if len(names) == 0 {
+		return nil, os.ErrNotExist
+	}
+	photos := make([][]byte, 0, len(names))
+	dayID := "d" + strconv.Itoa(ref.Day)
+	for _, name := range names {
+		data, readErr := a.readClassPhoto(ctx, ownerID, studentKey, dayID, ref.Section, name, classPhotoObjectKey(*doc, name))
+		if readErr != nil || len(data) == 0 {
+			photos = append(photos, nil)
+			continue
+		}
+		photos = append(photos, data)
+	}
+	return composeEvidenceWebP(body, photos)
 }
 
 func (a *App) rasterPortfolioSheet(ctx context.Context, ownerID, studentKey string, ref portfolioSheetRef, pages []pdf.HomeworkPage) ([]byte, error) {
 	bg := ""
 	if ref.Sheet >= 1 && ref.Sheet <= len(pages) {
 		bg = pages[ref.Sheet-1].SVG
-	} else if (ref.Section == "cie" || ref.Section == "ia") && ref.Sheet == len(pages)+1 {
+	} else if homeworkEvidenceSheet(ref.Day, ref.Section, ref.Sheet) {
 		bg = pdf.HomeworkPhotoSVG(ref.Day, ref.Section, ref.Sheet)
 	}
 	if strings.TrimSpace(bg) == "" {
@@ -307,7 +333,7 @@ func validPortfolioSheet(day, sheet int, section string) bool {
 	if sheet <= len(pages) {
 		return true
 	}
-	return (section == "cie" || section == "ia") && sheet == len(pages)+1
+	return homeworkEvidenceSheet(day, section, sheet)
 }
 
 func portfolioWeek(day int) int {

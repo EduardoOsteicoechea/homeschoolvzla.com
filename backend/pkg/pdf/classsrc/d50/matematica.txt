@@ -1,0 +1,59 @@
+@@TITULO Matemática — Un minuto con el borde
+@@SUB Día 50 · 11 de diciembre de 2026
+
+Lo que aprendes hoy: cuentas en un minuto cómo nombras un polígono por sus lados.
+Te importa porque la planilla sola no se oye. Hoy lo dices, y la casa y el círculo tienen que caber en ese minuto.
+
+## El orden al decir
+Primero cuentas los trazos del borde. Luego dices el nombre. Tres es triángulo. Cinco es pentágono.
+
+Lado es el trazo recto. Vértice es la esquina. Si los dos números no coinciden, no cambias el nombre.
+
+Buscas el trazo que saltaste. El día 47 ya lo comprobó en una figura. Hoy lo dices, no lo escribes en tabla.
+
+## La casa y el círculo
+La casa, contada por afuera, tiene cinco lados. Entra en el montón de cinco. No la partes en cuadrado y triángulo.
+
+El círculo no entra. No tiene lado recto. El tamaño no abre otro montón: el triángulo grande y el chico van juntos.
+
+@@COL
+## Lo que no dices
+No dices centímetros. El cinco no es cinco centímetros. No lees la planilla de productos. Esa hoja es otra.
+
+Si dices solo que es una figura, no nombraste. Falta el número de lados.
+
+El día 47 comprobaba una figura. El día 48 hacía montones. Hoy lo cuentas en voz alta.
+
+## El minuto
+Hablas en este orden: el conteo, el nombre, la casa, el círculo. Paras. Si te pasas a sumar, volviste al perímetro.
+
+Perímetro era la suma de los lados. Hoy no sumas. Cuentas y nombras.
+@@HOJA
+@@TITULO Actividades
+@@SUB Día 50 · 11 de diciembre de 2026 · La respuesta está en la clase.
+
+## Actividades
+1. ¿Qué cuentas primero, el nombre o los trazos?
+____________________________________
+
+2. ¿Cuántos lados tiene la casa por afuera?
+____________________________________
+
+3. ¿El círculo entra al montón?
+____________________________________
+
+4. ¿El tamaño abre otro montón?
+____________________________________
+
+5. ¿El cinco es cinco centímetros?
+____________________________________
+
+6. ¿Hoy sumas el perímetro?
+____________________________________
+
+## Escribe
+Cuatro frases cortas: el conteo, el nombre, la casa y el círculo.
+____________________________________
+____________________________________
+____________________________________
+____________________________________

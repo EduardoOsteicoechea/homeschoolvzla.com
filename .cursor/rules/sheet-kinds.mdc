@@ -10,7 +10,7 @@ Cada hoja que abre el niño es de un solo tipo. El tipo viaja en `kind` junto co
 
 - **clase.** La primera hoja. El texto anterior a `@@HOJA`. No lleva recuadros de zoom. El botón de zoom queda apagado.
 - **actividad.** Lo que sigue a `@@HOJA`, y en matemática la planilla que el render agrega después de la clase. Solo aquí se generan los recuadros. El zoom se enciende en esta hoja.
-- **evidencia.** La hoja donde van las fotos. Hoy es la de ciencias y la de IA. Sin recuadros. El zoom queda apagado. No agregues esa hoja a las demás materias.
+- **evidencia.** La última hoja de cada clase. Tiene seis lugares para fotos. Sin recuadros. El zoom queda apagado. Si la clase no tiene fotos, esa hoja no se imprime y no se guarda.
 
 ## Al cambiar una hoja de actividad
 

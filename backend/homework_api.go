@@ -247,7 +247,11 @@ func (a *App) sheetsForAttempt(r *http.Request, ownerID, studentKey string, plan
 			"svg":           inks[index],
 		})
 	}
-	sheets = appendPhotoSheets(planDay, section, sheets)
+	photos := []string{}
+	if doc != nil {
+		photos = homeworkPhotoNamesFrom(*doc, planDay, section)
+	}
+	sheets = appendStoredPhotoSheets(planDay, section, sheets, photos)
 	return sheets, true
 }
 

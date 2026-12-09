@@ -35,7 +35,7 @@ func homeworkSheetCount(planDay int, section string) int {
 	if ok {
 		count = len(pages)
 	}
-	if count > 0 && (section == "cie" || section == "ia") {
+	if count > 0 {
 		count++
 	}
 	homeworkSheetCounts.Store(key, count)
@@ -53,7 +53,7 @@ func homeworkSheetKind(planDay int, section string, sheet int) string {
 		}
 		return pdf.HomeworkKindClass
 	}
-	if (section == "cie" || section == "ia") && sheet == len(pages)+1 {
+	if sheet == len(pages)+1 {
 		return pdf.HomeworkKindEvidence
 	}
 	return ""
@@ -325,7 +325,7 @@ func (a *App) postEoschoolHomeworkLockHandler(w http.ResponseWriter, r *http.Req
 }
 
 func homeworkPhotoNamesFrom(doc EoschoolCurriculumProgressDoc, planDay int, section string) []string {
-	if section != "cie" && section != "ia" {
+	if !eoschoolCurriculumSectionIDs[section] {
 		return []string{}
 	}
 	key := eoschoolCurriculumSectionKey("d"+strconv.Itoa(planDay), section)
@@ -340,7 +340,7 @@ func homeworkPhotoNamesFrom(doc EoschoolCurriculumProgressDoc, planDay int, sect
 }
 
 func (a *App) homeworkPhotoNames(ctx context.Context, ownerID, studentKey string, planDay int, section string) []string {
-	if section != "cie" && section != "ia" || a.eoschoolCurriculum == nil {
+	if !eoschoolCurriculumSectionIDs[section] || a.eoschoolCurriculum == nil {
 		return []string{}
 	}
 	doc, found, err := a.eoschoolCurriculum.GetWithoutInks(ctx, ownerID, studentKey)
@@ -351,7 +351,7 @@ func (a *App) homeworkPhotoNames(ctx context.Context, ownerID, studentKey string
 }
 
 func appendPhotoSheets(planDay int, section string, sheets []map[string]any) []map[string]any {
-	if (section != "cie" && section != "ia") || len(sheets) == 0 {
+	if !eoschoolCurriculumSectionIDs[section] || len(sheets) == 0 {
 		return sheets
 	}
 	start := len(sheets)
@@ -361,6 +361,16 @@ func appendPhotoSheets(planDay int, section string, sheets []map[string]any) []m
 		"kind":          pdf.HomeworkKindEvidence,
 		"regions":       []pdf.HomeworkRegion{},
 	})
+}
+
+// appendStoredPhotoSheets keeps the image sheet only when the class has photos.
+// An empty sheet stays in the editor so the child can load images, and it is
+// left out of reprint, review, and any stored copy.
+func appendStoredPhotoSheets(planDay int, section string, sheets []map[string]any, photos []string) []map[string]any {
+	if len(photos) == 0 {
+		return sheets
+	}
+	return appendPhotoSheets(planDay, section, sheets)
 }
 
 func (a *App) homeworkView(r *http.Request, user *User, ownerID, studentKey string, planDay int, section string) (map[string]any, error) {
@@ -704,7 +714,7 @@ func (a *App) getHomeworkAttemptsHandler(w http.ResponseWriter, r *http.Request)
 		for i, svg := range pages {
 			sheets = append(sheets, map[string]any{"index": i + 1, "backgroundSvg": svg})
 		}
-		sheets = appendPhotoSheets(planDay, section, sheets)
+		sheets = appendStoredPhotoSheets(planDay, section, sheets, names)
 		out["kind"] = kind
 		out["photos"] = names
 		out["sheets"] = sheets

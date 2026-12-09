@@ -20,6 +20,7 @@ import (
 	"github.com/gen2brain/webp"
 	"github.com/srwiley/oksvg"
 	"github.com/srwiley/rasterx"
+	xdraw "golang.org/x/image/draw"
 	"golang.org/x/image/font"
 	"golang.org/x/image/font/opentype"
 	"golang.org/x/image/math/fixed"
@@ -142,6 +143,9 @@ func (a *App) writeHomeworkSheet(ctx context.Context, ownerID, studentKey string
 		return "", nil
 	}
 	pages, ok := pdf.HomeworkSectionSVGs(planDay, section)
+	if ok && sheet == len(pages)+1 {
+		return "", nil
+	}
 	if !ok || sheet < 1 || sheet > len(pages) {
 		return "", fmt.Errorf("sheet %d", sheet)
 	}
@@ -232,6 +236,70 @@ func rasterHomeworkWebP(svg string) ([]byte, error) {
 		return nil, err
 	}
 	return buf.Bytes(), nil
+}
+
+func composeEvidenceWebP(sheet []byte, photos [][]byte) ([]byte, error) {
+	src, err := webp.Decode(bytes.NewReader(sheet))
+	if err != nil {
+		return nil, err
+	}
+	dst := image.NewRGBA(src.Bounds())
+	draw.Draw(dst, dst.Bounds(), src, image.Point{}, draw.Src)
+	frames := pdf.HomeworkPhotoFrames()
+	if dst.Bounds().Dx() < 1 || dst.Bounds().Dy() < 1 {
+		return nil, io.ErrUnexpectedEOF
+	}
+	sx := float64(dst.Bounds().Dx()) / pdf.HomeworkPageWidthMm
+	sy := float64(dst.Bounds().Dy()) / pdf.HomeworkPageHeightMm
+	const pad = 1.5
+	for i, photo := range photos {
+		if i >= len(frames) || len(photo) == 0 {
+			continue
+		}
+		pic, decErr := webp.Decode(bytes.NewReader(photo))
+		if decErr != nil {
+			continue
+		}
+		frame := frames[i]
+		box := image.Rect(
+			int((frame[0]+pad)*sx),
+			int((frame[1]+pad)*sy),
+			int((frame[0]+frame[2]-pad)*sx),
+			int((frame[1]+frame[3]-pad)*sy),
+		)
+		if box.Dx() < 1 || box.Dy() < 1 {
+			continue
+		}
+		xdraw.BiLinear.Scale(dst, fitPhotoRect(pic.Bounds(), box), pic, pic.Bounds(), xdraw.Over, nil)
+	}
+	var buf bytes.Buffer
+	if err = webp.Encode(&buf, dst, webp.Options{Quality: homeworkSheetWebpQuality}); err != nil {
+		return nil, err
+	}
+	return buf.Bytes(), nil
+}
+
+func fitPhotoRect(src, box image.Rectangle) image.Rectangle {
+	sw, sh := src.Dx(), src.Dy()
+	bw, bh := box.Dx(), box.Dy()
+	if sw < 1 || sh < 1 || bw < 1 || bh < 1 {
+		return box
+	}
+	scale := float64(bw) / float64(sw)
+	if float64(sh)*scale > float64(bh) {
+		scale = float64(bh) / float64(sh)
+	}
+	w := int(float64(sw)*scale + 0.5)
+	h := int(float64(sh)*scale + 0.5)
+	if w < 1 {
+		w = 1
+	}
+	if h < 1 {
+		h = 1
+	}
+	x := box.Min.X + (bw-w)/2
+	y := box.Min.Y + (bh-h)/2
+	return image.Rect(x, y, x+w, y+h)
 }
 
 var sheetFaces struct {

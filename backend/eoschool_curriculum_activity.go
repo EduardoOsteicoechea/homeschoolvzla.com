@@ -402,10 +402,7 @@ func dropEoschoolActivityPhoto(row *EoschoolCurriculumProgressDoc, key, name str
 }
 
 func activityPhotoLimit(sectionOrKey string) int {
-	if sectionOrKey == "cie" || sectionOrKey == "ia" || strings.HasSuffix(sectionOrKey, ":cie") || strings.HasSuffix(sectionOrKey, ":ia") {
-		return sheetPhotoMax
-	}
-	return eoschoolActivityPhotoMax
+	return sheetPhotoMax
 }
 
 func eoschoolActivityPhotoNames(doc EoschoolCurriculumProgressDoc, key string) []string {

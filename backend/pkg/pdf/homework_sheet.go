@@ -158,14 +158,62 @@ var homeworkD47Ingles string
 //go:embed classsrc/d47/ia.txt
 var homeworkD47IA string
 
+//go:embed classsrc/d48/biblia.txt
+var homeworkD48Biblia string
+
+//go:embed classsrc/d48/lenguaje.txt
+var homeworkD48Lenguaje string
+
+//go:embed classsrc/d48/ciencias.txt
+var homeworkD48Ciencias string
+
+//go:embed classsrc/d48/matematica.txt
+var homeworkD48Matematica string
+
 //go:embed classsrc/d48/ingles.txt
 var homeworkD48Ingles string
+
+//go:embed classsrc/d48/ia.txt
+var homeworkD48IA string
+
+//go:embed classsrc/d49/biblia.txt
+var homeworkD49Biblia string
+
+//go:embed classsrc/d49/lenguaje.txt
+var homeworkD49Lenguaje string
+
+//go:embed classsrc/d49/identidad.txt
+var homeworkD49Identidad string
+
+//go:embed classsrc/d49/matematica.txt
+var homeworkD49Matematica string
 
 //go:embed classsrc/d49/ingles.txt
 var homeworkD49Ingles string
 
+//go:embed classsrc/d49/ia.txt
+var homeworkD49IA string
+
+//go:embed classsrc/d50/biblia.txt
+var homeworkD50Biblia string
+
+//go:embed classsrc/d50/identidad.txt
+var homeworkD50Identidad string
+
+//go:embed classsrc/d50/lenguaje.txt
+var homeworkD50Lenguaje string
+
+//go:embed classsrc/d50/matematica.txt
+var homeworkD50Matematica string
+
+//go:embed classsrc/d50/ciencias.txt
+var homeworkD50Ciencias string
+
 //go:embed classsrc/d50/ingles.txt
 var homeworkD50Ingles string
+
+//go:embed classsrc/d50/ia.txt
+var homeworkD50IA string
 
 // HomeworkColumn is one writable half of the landscape sheet, in mm from the top-left.
 type HomeworkColumn struct {
@@ -297,15 +345,31 @@ func homeworkSources(planDay int) map[string]string {
 		}
 	case 48:
 		return map[string]string{
+			"bib": homeworkD48Biblia,
+			"len": homeworkD48Lenguaje,
+			"cie": homeworkD48Ciencias,
+			"mat": homeworkD48Matematica,
 			"eng": homeworkD48Ingles,
+			"ia":  homeworkD48IA,
 		}
 	case 49:
 		return map[string]string{
+			"bib": homeworkD49Biblia,
+			"len": homeworkD49Lenguaje,
+			"ide": homeworkD49Identidad,
+			"mat": homeworkD49Matematica,
 			"eng": homeworkD49Ingles,
+			"ia":  homeworkD49IA,
 		}
 	case 50:
 		return map[string]string{
+			"bib": homeworkD50Biblia,
+			"ide": homeworkD50Identidad,
+			"len": homeworkD50Lenguaje,
+			"mat": homeworkD50Matematica,
+			"cie": homeworkD50Ciencias,
 			"eng": homeworkD50Ingles,
+			"ia":  homeworkD50IA,
 		}
 	default:
 		return nil
@@ -909,6 +973,11 @@ func HomeworkPhotoSVG(planDay int, section string, page int) string {
 
 // homeworkPhotoFrames is three rows on each page of the sheet. The left page
 // takes the first three photos and the right page the next three.
+// HomeworkPhotoFrames is the six photo slots, in millimetres, left column then right.
+func HomeworkPhotoFrames() [][4]float64 {
+	return homeworkPhotoFrames()
+}
+
 func homeworkPhotoFrames() [][4]float64 {
 	colW, maxY, leftX, rightX := homeworkGeom()
 	bodyY := homeworkBodyTopMm - homeworkPadMm
