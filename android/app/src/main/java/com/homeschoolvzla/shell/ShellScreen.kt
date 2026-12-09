@@ -25,6 +25,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -42,7 +43,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import org.json.JSONObject
 import java.io.File
+import java.util.UUID
 
 class ShellViewModel(app: Application) : AndroidViewModel(app) {
     private val store = LocalStore(app.filesDir)
@@ -56,7 +59,12 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
     var notice by mutableStateOf("")
     var signedIn by mutableStateOf(false)
     var sessionLabel by mutableStateOf("")
+    var role by mutableStateOf("")
     var roleKnown by mutableStateOf(false)
+    var lists by mutableIntStateOf(0)
+    var studentKey by mutableStateOf("")
+    var editor by mutableStateOf<ClassTarget?>(null)
+    var freshToken by mutableStateOf("")
     var busy by mutableStateOf(false)
     var pack by mutableStateOf<UiNode?>(null)
     var packMissing by mutableStateOf(true)
@@ -67,11 +75,12 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
     val fields = mutableStateMapOf<String, String>()
 
     init {
+        when (val cached = controller.peekSaved()) {
+            is LoginResult.Session -> applyLogin(cached, clearPassword = false)
+            else -> Unit
+        }
         viewModelScope.launch {
             gate.withLock {
-                val loaded = withContext(Dispatchers.IO) { controller.readPack() }
-                pack = loaded.root
-                packMissing = loaded.missing
                 val session = withContext(Dispatchers.IO) { controller.restoreSession() }
                 if (session != null) {
                     applyLogin(session, clearPassword = false)
@@ -93,6 +102,8 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
         withContext(Dispatchers.IO) { controller.logout() }
         signedIn = false
         sessionLabel = ""
+        role = ""
+        editor = null
         comparison = null
         comparisonNotice = ""
         notice = ""
@@ -112,9 +123,132 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
         comparisonNotice = loaded.notice
     }
 
-    fun onRefresh() = action {
-        if (blocked()) return@action
-        applyPack(withContext(Dispatchers.IO) { controller.refreshPack() })
+    fun text(path: String): String {
+        lists
+        return store.readText(path).orEmpty()
+    }
+
+    fun doc(collection: String, id: String): String {
+        return runCatching { store.docPath(collection, id) }.getOrDefault("")
+    }
+
+    fun chooseStudent(key: String) {
+        studentKey = key
+    }
+
+    fun closeEditor() {
+        editor = null
+    }
+
+    fun onUpload() = action {
+        notice = withContext(Dispatchers.IO) { controller.encolar() }
+    }
+
+    fun pull(path: String, query: Map<String, String>, local: String) = action {
+        if (local.isBlank()) return@action
+        val body = withContext(Dispatchers.IO) { controller.fetch(path, query, local) }
+        lists += 1
+        notice = if (body.isBlank()) "Sin copia en el teléfono." else "Copia guardada."
+    }
+
+    fun pullSheet(student: String, day: String, section: String) = action {
+        notice = withContext(Dispatchers.IO) { controller.downloadHomework(student, day, section) }
+        lists += 1
+        editor = ClassTarget(student, day, section, 1)
+    }
+
+    fun sheetCount(student: String, day: String, section: String): Int {
+        lists
+        return controller.sheetCount(student, day, section)
+    }
+
+    fun sheetText(student: String, day: String, section: String, index: Int, ink: Boolean): String {
+        lists
+        return controller.sheetText(student, day, section, index, ink)
+    }
+
+    fun saveInk(student: String, day: String, section: String, sheet: Int, svg: String) = action {
+        val planDay = day.toIntOrNull() ?: return@action
+        val folder = "sheets/${LocalStore.safeSegment(student)}/${LocalStore.safeSegment(day)}/${LocalStore.safeSegment(section)}"
+        val body = JSONObject()
+            .put("studentKey", student)
+            .put("planDay", planDay)
+            .put("section", section)
+            .put("sheet", sheet)
+            .put("svg", svg)
+            .toString()
+        val queued = "docs/homework_put/${LocalStore.safeSegment(student)}_${LocalStore.safeSegment(day)}_${LocalStore.safeSegment(section)}_$sheet.json"
+        withContext(Dispatchers.IO) {
+            store.importText("$folder/ink-$sheet.svg", svg)
+            controller.queueBody("PUT", "/api/eoschool/curriculum/homework", queued, body)
+        }
+        lists += 1
+        notice = "Guardado en el teléfono. Quedó en la cola."
+    }
+
+    fun savePhoto(uri: android.net.Uri, student: String, day: String, section: String) = action {
+        val bytes = getApplication<Application>().contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: return@action
+        val rel = "media/${UUID.randomUUID()}.webp"
+        withContext(Dispatchers.IO) { controller.queuePhoto(rel, bytes, student, day, section) }
+        notice = "Foto guardada. Quedó en la cola."
+    }
+
+    fun saveLocalAndQueue(
+        localDoc: String,
+        docBody: String,
+        method: String,
+        path: String,
+        queueLocal: String,
+        queueBody: String,
+    ) = action {
+        withContext(Dispatchers.IO) {
+            store.importText(localDoc, docBody)
+            controller.queueBody(method, path, queueLocal, queueBody)
+        }
+        lists += 1
+        notice = "Guardado en el teléfono. Quedó en la cola."
+    }
+
+    fun queue(method: String, path: String, local: String, body: String) = action {
+        if (local.isBlank()) return@action
+        withContext(Dispatchers.IO) { controller.queueBody(method, path, local, body) }
+        lists += 1
+        notice = "Guardado en el teléfono. Quedó en la cola."
+    }
+
+    fun createKey(label: String) = action {
+        val body = JSONObject().put("label", label).toString()
+        val created = withContext(Dispatchers.IO) {
+            if (!api.healthOk()) return@withContext null
+            val csrf = api.csrfToken() ?: return@withContext null
+            api.postJson("/api/auth/api-keys", body, csrf)
+        }
+        if (created != null && created.ok) {
+            freshToken = runCatching { JSONObject(created.body).optString("token") }.getOrDefault("")
+            notice = "Clave creada."
+            val listed = withContext(Dispatchers.IO) {
+                controller.fetch("/api/auth/api-keys", emptyMap(), doc("keys", "list"))
+            }
+            if (listed.isNotBlank()) lists += 1
+            return@action
+        }
+        withContext(Dispatchers.IO) {
+            controller.queueBody("POST", "/api/auth/api-keys", "docs/keys/create.json", body)
+        }
+        freshToken = ""
+        notice = "Sin red. La clave quedó en la cola y solo se muestra al crearla en línea."
+    }
+
+    fun pullImage(path: String, query: Map<String, String>, local: String) = action {
+        val ok = withContext(Dispatchers.IO) { controller.fetchBytes(path, query, local) }
+        lists += 1
+        notice = if (ok) "Imagen guardada." else "Sin red. Se muestra la copia."
+    }
+
+    fun imageFile(local: String): File? {
+        lists
+        val file = runCatching { store.file(local) }.getOrNull() ?: return null
+        return file.takeIf { it.isFile }
     }
 
     fun onPackButton(button: UiNode.Button) = action {
@@ -144,6 +278,7 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
             is LoginResult.Session -> {
                 signedIn = true
                 roleKnown = true
+                role = result.role
                 sessionLabel = listOf(result.email, roleLabel(result.role)).filter { it.isNotBlank() }.joinToString(" · ")
                 if (clearPassword) password = ""
                 notice = when {
@@ -194,15 +329,7 @@ fun ShellScreen(model: ShellViewModel = viewModel()) {
     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             if (model.signedIn) {
-                ComparisonScreen(
-                    selected = model.areaId,
-                    area = model.comparison,
-                    notice = model.comparisonNotice,
-                    session = model.sessionLabel,
-                    busy = model.busy,
-                    onArea = model::onArea,
-                    onLogout = model::onLogout,
-                )
+                SignedApp(model)
                 return@Surface
             }
             Column(
@@ -229,26 +356,8 @@ fun ShellScreen(model: ShellViewModel = viewModel()) {
                     keyboard = KeyboardType.Password,
                 )
                 ShellButton(Copy.ENTER, enabled = !model.busy, onClick = model::onEnter)
-                ShellButton(Copy.REFRESH, enabled = !model.busy, onClick = model::onRefresh)
                 if (model.notice.isNotEmpty()) {
                     Text(text = model.notice, fontSize = Dimens.textMd)
-                }
-                if (model.roleKnown && !model.signedIn && model.notice != Copy.ADMIN_ONLY) {
-                    Text(text = Copy.ADMIN_ONLY, fontSize = Dimens.textLg)
-                }
-                val node = model.pack
-                if (node == null || model.packMissing) {
-                    Text(text = Copy.NO_PACK, fontSize = Dimens.textLg)
-                } else {
-                    PackContent(
-                        node = node,
-                        fields = model.fields,
-                        enabled = !model.busy,
-                        onButton = model::onPackButton,
-                    )
-                }
-                model.backgrounds.forEach { file ->
-                    LocalFilePreview(file)
                 }
             }
         }

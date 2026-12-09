@@ -30,6 +30,8 @@ class ShellController(
         return sessionFrom(live, pull.partial, offline = false) ?: LoginResult.Fail(Copy.LOGIN_FAIL)
     }
 
+    fun peekSaved(): LoginResult? = savedSession()
+
     fun restoreSession(): LoginResult? {
         val live = currentProfile()
         if (live != null) {
@@ -168,6 +170,78 @@ class ShellController(
         val cached = store.readText(path)?.let { ComparisonJson.parse(it) }
         if (cached != null) return ComparisonLoad(cached, "Sin respuesta del sitio. Se muestra la copia guardada.")
         return ComparisonLoad(null, "No se pudo cargar la comparación.")
+    }
+
+    fun fetch(path: String, query: Map<String, String>, local: String): String {
+        val remote = runCatching {
+            if (query.isEmpty()) api.get(path) else api.getQuery(path, query)
+        }.getOrNull()
+        if (remote != null && remote.ok && remote.body.isNotBlank()) {
+            store.importText(local, remote.body)
+            return remote.body
+        }
+        return store.readText(local).orEmpty()
+    }
+
+    fun fetchBytes(path: String, query: Map<String, String>, local: String): Boolean {
+        val bytes = runCatching { api.getBytes(path, query) }.getOrNull()
+        if (bytes != null && bytes.isNotEmpty()) {
+            store.importBytes(local, bytes)
+            return true
+        }
+        return store.readBytes(local) != null
+    }
+
+    fun queueBody(method: String, httpPath: String, local: String, body: String) {
+        store.importText(local, body)
+        store.queueJob(
+            JSONObject()
+                .put("kind", "doc")
+                .put("method", method)
+                .put("path", httpPath)
+                .put("localPath", local),
+        )
+    }
+
+    fun queuePhoto(local: String, bytes: ByteArray, student: String, day: String, section: String) {
+        store.importBytes(local, bytes)
+        val dayId = if (day.startsWith("d")) day else "d$day"
+        store.queueJob(
+            JSONObject()
+                .put("kind", "photo")
+                .put("method", "POST")
+                .put("path", "/api/eoschool/curriculum/activities/photo")
+                .put("localPath", local)
+                .put("studentKey", student)
+                .put("dayId", dayId)
+                .put("sectionId", section),
+        )
+    }
+
+    fun downloadHomework(student: String, day: String, section: String): String {
+        val remote = runCatching {
+            api.getQuery(
+                "/api/eoschool/curriculum/homework",
+                mapOf("studentKey" to student, "planDay" to day, "section" to section),
+            )
+        }.getOrNull()
+        if (remote != null && remote.ok) {
+            sheets.importHomework(student, day, section, remote.body)
+            return "Clase guardada en el teléfono."
+        }
+        val id = "${LocalStore.safeSegment(student)}_${LocalStore.safeSegment(day)}_${LocalStore.safeSegment(section)}"
+        val cached = store.readText(store.docPath("homework_view", id))
+        return if (cached != null) "Sin red. Se muestra la copia." else "No se pudo descargar la clase."
+    }
+
+    fun sheetCount(student: String, day: String, section: String): Int {
+        return sheets.localBackgrounds(student, day, section).size.coerceAtLeast(1)
+    }
+
+    fun sheetText(student: String, day: String, section: String, index: Int, ink: Boolean): String {
+        val name = if (ink) "ink-$index.svg" else "background-$index.svg"
+        val rel = "sheets/${LocalStore.safeSegment(student)}/${LocalStore.safeSegment(day)}/${LocalStore.safeSegment(section)}/$name"
+        return store.readText(rel).orEmpty()
     }
 
     fun encolar(): String {

@@ -5,6 +5,7 @@ import okhttp3.CookieJar
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.MultipartBody
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -140,6 +141,27 @@ class ShellApi(filesDir: File) {
         return execute(request)
     }
 
+    fun getBytes(path: String, query: Map<String, String>): ByteArray? {
+        val builder = base.newBuilder()
+        for (part in path.trim('/').split('/')) {
+            if (part.isNotEmpty()) builder.addPathSegment(part)
+        }
+        for ((key, value) in query) builder.addQueryParameter(key, value)
+        val request = Request.Builder()
+            .url(builder.build())
+            .header("Accept", "*/*")
+            .header("Origin", ShellConfig.BASE_URL)
+            .get()
+            .build()
+        return try {
+            client.newCall(request).execute().use { response ->
+                if (!response.isSuccessful) null else response.body?.bytes()
+            }
+        } catch (_: Exception) {
+            null
+        }
+    }
+
     fun postJson(path: String, json: String, csrf: String): HttpResult {
         val request = Request.Builder()
             .url(url(path))
@@ -184,6 +206,16 @@ class ShellApi(filesDir: File) {
             .header("Accept", "application/json")
         if (!csrf.isNullOrBlank()) builder.header("X-CSRF-Token", csrf)
         val kind = job.optString("kind")
+        if (kind == "photo") {
+            val multipart = MultipartBody.Builder()
+                .setType(MultipartBody.FORM)
+                .addFormDataPart("studentKey", job.optString("studentKey"))
+                .addFormDataPart("dayId", job.optString("dayId"))
+                .addFormDataPart("sectionId", job.optString("sectionId"))
+                .addFormDataPart("photo", "photo.webp", bytes.toRequestBody("image/webp".toMediaType()))
+                .build()
+            return execute(builder.post(multipart).build()).ok
+        }
         val type = if (kind == "doc") jsonType else bytesType
         val request = when (method) {
             "GET" -> builder.get().build()

@@ -63,6 +63,11 @@ class LocalStore(private val root: File) {
         return "docs/${safeCollection(collection)}/${safeSegment(id)}.json"
     }
 
+    fun queueJob(payload: JSONObject) {
+        val id = UUID.randomUUID().toString()
+        writeExact("queue/$id.json", payload.toString().toByteArray(Charsets.UTF_8))
+    }
+
     private fun enqueue(kind: String, localPath: String, method: String, httpPath: String) {
         val id = UUID.randomUUID().toString()
         val payload = JSONObject()
