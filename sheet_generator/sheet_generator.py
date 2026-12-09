@@ -4,13 +4,13 @@ El trazo va centrado en la coordenada del margen: negro #000, 0,1 mm.
 
 De afuera hacia adentro, en horizontal:
 
-- margen exterior a 5 mm del borde (también arriba y abajo)
-- en la mitad exacta de la hoja, una línea 5 mm a la izquierda y otra 5 mm a la derecha
+- margen exterior a 6 mm del borde (también arriba y abajo)
+- en la mitad exacta de la hoja, una línea 6 mm a la izquierda y otra 6 mm a la derecha
 - en el espacio que queda entre el margen exterior y ese par central, el centro de
-  ese tramo lleva otro par: 5 mm a la izquierda y 5 mm a la derecha
+  ese tramo lleva otro par: 6 mm a la izquierda y 6 mm a la derecha
 
-Eso deja cuatro columnas iguales, separadas por calles de 10 mm.
-Dentro de cada columna, de izquierda a derecha, hay subcolumnas de 5 mm
+Eso deja cuatro columnas iguales, separadas por calles de 12 mm.
+Dentro de cada columna, de izquierda a derecha, hay subcolumnas de 6 mm
 hasta que la siguiente ya no cabe. De arriba hacia abajo, el mismo paso
 forma las filas. Esos cortes van discontinuos, en naranja claro.
 """
@@ -23,8 +23,8 @@ from pathlib import Path
 INCH_MM = Decimal("25.4")
 PAGE_W = Decimal("11") * INCH_MM
 PAGE_H = Decimal("8.5") * INCH_MM
-MARGIN = Decimal("5")
-SUBCOLUMN = Decimal("5")
+MARGIN = Decimal("6")
+SUBCOLUMN = Decimal("6")
 STROKE = Decimal("0.1")
 DASH = Decimal("1.2")
 GAP = Decimal("0.6")
@@ -77,7 +77,7 @@ def columns() -> tuple[tuple[Decimal, Decimal], ...]:
 
 
 def _steps(start: Decimal, end: Decimal) -> tuple[Decimal, ...]:
-    """Cortes cada 5 mm desde start, sin caer sobre end."""
+    """Cortes cada 6 mm desde start, sin caer sobre end."""
     marks = []
     cursor = start + SUBCOLUMN
     while cursor < end:
@@ -87,12 +87,12 @@ def _steps(start: Decimal, end: Decimal) -> tuple[Decimal, ...]:
 
 
 def subcolumn_marks() -> tuple[tuple[Decimal, ...], ...]:
-    """Cortes verticales cada 5 mm, sin repetir el borde sólido de la columna."""
+    """Cortes verticales cada 6 mm, sin repetir el borde sólido de la columna."""
     return tuple(_steps(left, right) for left, right in columns())
 
 
 def row_marks() -> tuple[Decimal, ...]:
-    """Cortes horizontales cada 5 mm, de arriba hacia abajo."""
+    """Cortes horizontales cada 6 mm, de arriba hacia abajo."""
     return _steps(MARGIN, PAGE_H - MARGIN)
 
 
@@ -124,9 +124,9 @@ def _check() -> None:
         raise SystemExit("la página no es US Letter")
     for (left, right), marks in zip(columns(), subcolumn_marks()):
         if not marks or marks[0] != left + SUBCOLUMN:
-            raise SystemExit("la primera subcolumna no mide 5 mm")
+            raise SystemExit("la primera subcolumna no mide 6 mm")
         if any(b - a != SUBCOLUMN for a, b in zip(marks, marks[1:])):
-            raise SystemExit("las subcolumnas no miden 5 mm")
+            raise SystemExit("las subcolumnas no miden 6 mm")
         remainder = right - marks[-1]
         if remainder <= 0 or remainder >= SUBCOLUMN:
             raise SystemExit(f"el resto de la columna no cuadra: {remainder}")
@@ -134,9 +134,9 @@ def _check() -> None:
     top = MARGIN
     bottom = PAGE_H - MARGIN
     if not rows or rows[0] != top + SUBCOLUMN:
-        raise SystemExit("la primera fila no mide 5 mm")
+        raise SystemExit("la primera fila no mide 6 mm")
     if any(b - a != SUBCOLUMN for a, b in zip(rows, rows[1:])):
-        raise SystemExit("las filas no miden 5 mm")
+        raise SystemExit("las filas no miden 6 mm")
     row_rest = bottom - rows[-1]
     if row_rest <= 0 or row_rest >= SUBCOLUMN:
         raise SystemExit(f"el resto de las filas no cuadra: {row_rest}")
