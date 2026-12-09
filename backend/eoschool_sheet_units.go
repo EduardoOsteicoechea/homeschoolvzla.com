@@ -133,6 +133,7 @@ type unitNote struct {
 	Rev     int    `json:"rev"`
 	Kind    string `json:"kind,omitempty"`
 	Student string `json:"student,omitempty"`
+	Svg     string `json:"svg,omitempty"`
 }
 
 type unitHub struct {
@@ -145,7 +146,7 @@ func newUnitHub() *unitHub {
 }
 
 func (h *unitHub) listen() chan unitNote {
-	ch := make(chan unitNote, 8)
+	ch := make(chan unitNote, 32)
 	h.mu.Lock()
 	h.subs[ch] = struct{}{}
 	h.mu.Unlock()
@@ -369,11 +370,12 @@ func (a *App) sheetUnitEventsHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.Header().Set("Content-Type", "text/event-stream")
-	w.Header().Set("Cache-Control", "no-store")
+	w.Header().Set("Cache-Control", "no-cache, no-store")
 	w.Header().Set("Connection", "keep-alive")
+	w.Header().Set("X-Accel-Buffering", "no")
 	ch := a.unitHub.listen()
 	defer a.unitHub.drop(ch)
-	fmt.Fprintf(w, ": ok\n\n")
+	fmt.Fprintf(w, ": ok %s\n\n", strings.Repeat(" ", 8192))
 	flusher.Flush()
 	for {
 		select {

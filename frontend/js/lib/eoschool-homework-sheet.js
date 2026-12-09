@@ -227,9 +227,10 @@ function shapeMarkup(shape, path) {
     ? ` data-stamp="1"`
     : ` data-brush="${path.brush || ""}" data-width="${path.width}" data-spine="${spineAttr(path.points)}"`;
   const theme = path.theme === "dark" ? "dark" : "light";
+  const region = path.region ? ` data-region="${String(path.region).replace(/"/g, "")}"` : "";
   const fillOpacity = shape.fill === "none" ? 1 : shape.opacity;
   const strokeOpacityValue = shape.stroke === "none" ? 1 : shape.opacity;
-  return `<path d="${shape.d}" fill="${shape.fill}" fill-opacity="${fillOpacity}" stroke="${shape.stroke}" stroke-opacity="${strokeOpacityValue}" stroke-width="${shape.width || 0}" stroke-linecap="round" stroke-linejoin="round" data-theme="${theme}"${mark}/>`;
+  return `<path d="${shape.d}" fill="${shape.fill}" fill-opacity="${fillOpacity}" stroke="${shape.stroke}" stroke-opacity="${strokeOpacityValue}" stroke-width="${shape.width || 0}" stroke-linecap="round" stroke-linejoin="round" data-theme="${theme}"${region}${mark}/>`;
 }
 function inkSvgFromLayers(layers) {
   const groups = HOMEWORK_LAYER_IDS.map((id) => {
@@ -309,9 +310,10 @@ function pathsFromInk(svg) {
       ? /(?:\sfill-opacity|^fill-opacity)="([^"]+)"/
       : /(?:\sstroke-opacity|^stroke-opacity)="([^"]+)"/).exec(` ${attrs}`)?.[1]);
     const theme = /data-theme="dark"/.test(attrs) ? "dark" : "light";
+    const region = /data-region="([^"]*)"/.exec(attrs)?.[1] || "";
     if (/data-stamp="1"/.test(attrs) && brush && spine.length >= 2) continue;
     if (brush && spine.length >= 2) {
-      out.push({ d: pathFromPoints(spine), width, color, opacity, brush, points: spine, theme });
+      out.push({ d: pathFromPoints(spine), width, color, opacity, brush, points: spine, theme, region });
       continue;
     }
     const d = /(?:\sd|^d)="([^"]+)"/.exec(` ${attrs}`)?.[1] ?? "";
@@ -329,11 +331,12 @@ function pathsFromInk(svg) {
         points,
         baked: true,
         theme,
+        region,
       });
       continue;
     }
     if (!/^[ML0-9\s.,-]+$/.test(d) || points.length < 2) continue;
-    out.push({ d, width, color, opacity, points, theme });
+    out.push({ d, width, color, opacity, points, theme, region });
   }
   return out;
 }

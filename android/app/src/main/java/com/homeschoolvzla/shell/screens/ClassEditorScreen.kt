@@ -5,8 +5,6 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.RectF
 import android.util.Base64
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -47,13 +45,11 @@ import androidx.compose.material.icons.filled.Compare
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.FactCheck
 import androidx.compose.material.icons.filled.SmartToy
 import androidx.compose.material.icons.filled.Rule
 import androidx.compose.material.icons.filled.Fullscreen
-import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.PanTool
@@ -174,13 +170,13 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
     var immerseAt by remember(target) { mutableIntStateOf(0) }
     val readings = remember(target) { mutableStateMapOf<String, RegionReading>() }
     var answerKey by remember(target) { mutableStateOf<String?>(null) }
+    val dark = isSystemInDarkTheme()
     val background = model.sheetText(target.student, target.day, target.section, sheet, ink = false)
     val savedInk = model.sheetText(target.student, target.day, target.section, sheet, ink = true)
     val backgroundSvg = remember(background) { parseSvg(background) }
-    val inkSvg = remember(savedInk) { parseSvg(savedInk) }
+    val inkSvg = remember(savedInk, dark) { parseSvg(inkForTheme(savedInk, dark)) }
     val words = remember(background) { svgWords(background) }
     val canInk = true
-    val dark = isSystemInDarkTheme()
     val penSeen = remember { mutableStateOf(false) }
     var deepSeek by remember { mutableStateOf("") }
     LaunchedEffect(model.role) {
@@ -189,9 +185,6 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
             deepSeek = model.readDeepSeekBalance()
             delay(45_000)
         }
-    }
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
-        if (uri != null) model.savePhoto(uri, target.student, target.day, target.section)
     }
     LaunchedEffect(target) {
         model.refreshUnits(target.student, target.day, target.section)
@@ -210,7 +203,7 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
         val next = questions.getOrNull(index) ?: return
         val opening = !immerse
         if (dirty && tool == InkTool.Draw && strokes.value.isNotEmpty() && sheet != next.sheet) {
-            model.saveInk(target.student, target.day, target.section, sheet, strokesToSvg(strokes.value, questions, sheet, dark))
+            model.saveInk(target.student, target.day, target.section, sheet, strokesToSvg(strokes.value, questions, sheet))
             strokes.value = emptyList()
             dirty = false
         }
@@ -227,7 +220,7 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
     }
     fun keepStroke() {
         if (!dirty || tool != InkTool.Draw || strokes.value.isEmpty()) return
-        model.saveInk(target.student, target.day, target.section, sheet, strokesToSvg(strokes.value, questions, sheet, dark))
+        model.saveInk(target.student, target.day, target.section, sheet, strokesToSvg(strokes.value, questions, sheet))
         strokes.value = emptyList()
         dirty = false
     }
@@ -263,10 +256,6 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                     modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    RailButton(Icons.Filled.Send, "Enviar logs", enabled = !model.busy) {
-                        Trace.event("logs", "tap")
-                        model.sendLogs()
-                    }
                     RailButton(Icons.Filled.Fullscreen, "Pantalla completa", pressed = expanded) { expanded = !expanded }
                     RailButton(Icons.Filled.PanTool, "Mover", pressed = tool == InkTool.Pan) {
                         tool = InkTool.Pan
@@ -282,7 +271,6 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                     if (target.day.isNotBlank() && target.section.isNotBlank()) {
                         RailButton(Icons.Filled.Rule, "Criterios generales") { showGeneralCriteria = true }
                     }
-                    RailButton(Icons.Filled.Image, "Foto de evidencia", enabled = !model.busy) { picker.launch("image/*") }
                 }
                 Box(
                     modifier = Modifier.weight(1f),
@@ -334,6 +322,24 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                             immerse = false
                             Trace.event("page", "$index")
                         }
+                    }
+                    RailButton(
+                        Icons.Filled.FactCheck,
+                        "revisar",
+                        enabled = !model.busy && !model.reviewOpen && count > 0,
+                        fill = Color(0xFF22C55E),
+                        ink = Color(0xFF14281A),
+                    ) {
+                        val indexes = model.activitySheets(target.student, target.day, target.section).ifEmpty { (1..count).toList() }
+                        val pages = mutableListOf<ByteArray>()
+                        for (index in indexes) {
+                            val bg = model.sheetText(target.student, target.day, target.section, index, false)
+                            if (!bg.contains("<svg")) continue
+                            val ink = model.sheetText(target.student, target.day, target.section, index, true)
+                            val live = if (index == sheet) strokes.value else emptyList()
+                            pages.add(sheetPng(bg, ink, live))
+                        }
+                        if (pages.isNotEmpty()) model.reviewClass(target.student, target.day, target.section, pages)
                     }
                 }
             }
@@ -646,7 +652,7 @@ private fun ReviewProgressOverlay(model: com.homeschoolvzla.shell.ShellViewModel
                 modifier = Modifier.padding(Dimens.space),
                 verticalArrangement = Arrangement.spacedBy(Dimens.gap),
             ) {
-                Text("Revisando la pregunta", fontSize = Dimens.textLg)
+                Text(model.reviewTitle, fontSize = Dimens.textLg)
                 Text(model.reviewStep, fontSize = Dimens.textMd)
                 Text(
                     "En este paso desde hace ${model.reviewWait} s",
@@ -856,7 +862,7 @@ private fun SheetStage(
             } else {
                 drawRect(Color.White, Offset(frame.left, frame.top), androidx.compose.ui.geometry.Size(frame.width, frame.height))
             }
-            for (stroke in strokes) drawLive(stroke, frame)
+            for (stroke in strokes) drawLive(stroke, frame, dark)
             if (paper == null) {
                 drawRect(
                     Color(0xFFDDDDDD),
@@ -1054,7 +1060,7 @@ private fun ZoomPanel(
                         } else {
                             drawRect(Color.White)
                         }
-                        for (stroke in strokes) drawLive(stroke, page)
+                        for (stroke in strokes) drawLive(stroke, page, dark)
                     }
                 }
             }
@@ -1211,6 +1217,41 @@ private fun regionPng(backgroundRaw: String, inkRaw: String, strokes: List<InkSt
     val out = java.io.ByteArrayOutputStream()
     crop.compress(Bitmap.CompressFormat.PNG, 100, out)
     if (crop !== page) crop.recycle()
+    page.recycle()
+    return out.toByteArray()
+}
+
+private fun sheetPng(backgroundRaw: String, inkRaw: String, strokes: List<InkStroke>): ByteArray {
+    val pageW = 1600
+    val pageH = (PAGE_H / PAGE_W * pageW).toInt().coerceAtLeast(1)
+    val page = Bitmap.createBitmap(pageW, pageH, Bitmap.Config.ARGB_8888)
+    val canvas = android.graphics.Canvas(page)
+    canvas.drawColor(android.graphics.Color.WHITE)
+    val view = RectF(0f, 0f, pageW.toFloat(), pageH.toFloat())
+    parseSvg(backgroundRaw)?.let { runCatching { paintSvg(it, canvas, view) } }
+    parseSvg(inkForPaper(inkRaw))?.let { runCatching { paintSvg(it, canvas, view) } }
+    val paint = android.graphics.Paint().apply {
+        style = android.graphics.Paint.Style.STROKE
+        strokeCap = android.graphics.Paint.Cap.ROUND
+        strokeJoin = android.graphics.Paint.Join.ROUND
+        isAntiAlias = true
+    }
+    val sx = pageW / PAGE_W
+    for (stroke in strokes) {
+        if (stroke.points.isEmpty()) continue
+        val points = if (stroke.points.size == 1) listOf(stroke.points[0], stroke.points[0] + Offset(0.4f, 0f)) else stroke.points
+        val path = android.graphics.Path()
+        points.forEachIndexed { index, point ->
+            val x = point.x / PAGE_W * pageW
+            val y = point.y / PAGE_H * pageH
+            if (index == 0) path.moveTo(x, y) else path.lineTo(x, y)
+        }
+        paint.color = paperColor(stroke.color)
+        paint.strokeWidth = (stroke.widthMm.coerceAtLeast(0.4f) * sx).coerceAtLeast(2f)
+        canvas.drawPath(path, paint)
+    }
+    val out = java.io.ByteArrayOutputStream()
+    page.compress(Bitmap.CompressFormat.PNG, 100, out)
     page.recycle()
     return out.toByteArray()
 }
@@ -1388,8 +1429,9 @@ private fun paintSvg(svg: SVG, canvas: android.graphics.Canvas, view: RectF) {
     svg.renderToCanvas(canvas, view)
 }
 
-private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawLive(stroke: InkStroke, frame: Rect) {
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawLive(stroke: InkStroke, frame: Rect, dark: Boolean) {
     if (stroke.points.isEmpty() || frame.width <= 0f) return
+    val color = seenColor(stroke.color, dark)
     fun placed(point: Offset): Offset {
         return Offset(
             frame.left + point.x / PAGE_W * frame.width,
@@ -1398,7 +1440,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawLive(stroke: In
     }
     val width = (stroke.widthMm / PAGE_W * frame.width).coerceAtLeast(1f)
     if (stroke.points.size == 1) {
-        drawCircle(stroke.color, radius = width / 2f, center = placed(stroke.points[0]))
+        drawCircle(color, radius = width / 2f, center = placed(stroke.points[0]))
         return
     }
     val path = Path()
@@ -1406,7 +1448,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawLive(stroke: In
         val at = placed(point)
         if (index == 0) path.moveTo(at.x, at.y) else path.lineTo(at.x, at.y)
     }
-    drawPath(path, stroke.color, style = Stroke(width = width, cap = StrokeCap.Round))
+    drawPath(path, color, style = Stroke(width = width, cap = StrokeCap.Round))
 }
 
 private fun hexColor(hex: String): Color {
@@ -1414,8 +1456,7 @@ private fun hexColor(hex: String): Color {
     return Color(0xFF000000 or value)
 }
 
-private fun strokesToSvg(strokes: List<InkStroke>, questions: List<ActivityQuestion>, sheet: Int, dark: Boolean): String {
-    val theme = if (dark) "dark" else "light"
+private fun strokesToSvg(strokes: List<InkStroke>, questions: List<ActivityQuestion>, sheet: Int): String {
     val builder = StringBuilder()
     builder.append("""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 $PAGE_W $PAGE_H">""")
     for (stroke in strokes) {
@@ -1439,7 +1480,7 @@ private fun strokesToSvg(strokes: List<InkStroke>, questions: List<ActivityQuest
         builder.append("%.3f".format(stroke.widthMm))
         builder.append("\" stroke-linecap=\"round\" stroke-linejoin=\"round\"")
         if (region != null && region.id.isNotBlank()) builder.append(" data-region=\"").append(region.id).append('"')
-        builder.append(" data-theme=\"").append(theme).append("\"/>")
+        builder.append(" data-theme=\"").append(inkThemeOf(stroke.color)).append("\"/>")
     }
     builder.append("</svg>")
     return builder.toString()
@@ -1450,6 +1491,48 @@ private fun colorHex(color: Color): String {
     val green = (color.green * 255).toInt().coerceIn(0, 255)
     val blue = (color.blue * 255).toInt().coerceIn(0, 255)
     return "#%02x%02x%02x".format(red, green, blue)
+}
+
+private fun inkThemeOf(color: Color): String {
+    val lum = 0.299f * color.red + 0.587f * color.green + 0.114f * color.blue
+    return if (lum >= 0.6f) "dark" else "light"
+}
+
+private fun flipChannel(red: Float, green: Float, blue: Float): Color {
+    val ir = 1f - red
+    val ig = 1f - green
+    val ib = 1f - blue
+    val rr = (-0.574f * ir + 1.430f * ig + 0.144f * ib).coerceIn(0f, 1f)
+    val gg = (0.426f * ir + 0.430f * ig + 0.144f * ib).coerceIn(0f, 1f)
+    val bb = (0.426f * ir + 1.430f * ig - 0.856f * ib).coerceIn(0f, 1f)
+    return Color(rr, gg, bb, 1f)
+}
+
+private fun seenColor(color: Color, dark: Boolean): Color {
+    val now = if (dark) "dark" else "light"
+    return if (inkThemeOf(color) == now) color else flipChannel(color.red, color.green, color.blue)
+}
+
+private fun flipHex(hex: String): String {
+    val raw = hex.removePrefix("#")
+    val wide = if (raw.length == 3) raw.map { "$it$it" }.joinToString("") else raw
+    val value = wide.toLongOrNull(16) ?: return "#$raw"
+    val red = ((value shr 16) and 255) / 255f
+    val green = ((value shr 8) and 255) / 255f
+    val blue = (value and 255) / 255f
+    return colorHex(flipChannel(red, green, blue))
+}
+
+private fun inkForTheme(svg: String, dark: Boolean): String {
+    if (!svg.contains("data-theme=")) return svg
+    val now = if (dark) "dark" else "light"
+    return Regex("<path\\b[^>]*?/?>").replace(svg) { match ->
+        val path = match.value
+        val theme = Regex("""data-theme="(dark|light)"""").find(path)?.groupValues?.get(1) ?: return@replace path
+        if (theme == now) path else Regex("""stroke="#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})"""").replace(path) { stroke ->
+            "stroke=\"${flipHex(stroke.groupValues[1])}\""
+        }
+    }
 }
 
 private fun svgWords(svg: String): String {

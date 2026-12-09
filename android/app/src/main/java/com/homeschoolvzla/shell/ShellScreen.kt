@@ -82,6 +82,7 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
     var oneClassCriteria by mutableStateOf("")
     var regionReviewNote by mutableStateOf("")
     var reviewOpen by mutableStateOf(false)
+    var reviewTitle by mutableStateOf("Revisando la pregunta")
     var reviewStep by mutableStateOf("Preparando la pregunta")
     var reviewDone by mutableIntStateOf(0)
     var reviewTotal by mutableIntStateOf(1)
@@ -261,6 +262,61 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
         editor = ClassTarget(student, day, section, sheet.coerceAtLeast(1))
     }
 
+    fun activitySheets(student: String, day: String, section: String): List<Int> {
+        lists
+        return controller.activitySheets(student, day, section)
+    }
+
+    fun reviewClass(student: String, day: String, section: String, pages: List<ByteArray>) = action("class-review") {
+        if (pages.isEmpty()) return@action
+        reviewStop = false
+        reviewJob = ""
+        reviewDone = 0
+        reviewTotal = pages.size
+        reviewTitle = "Revisando la clase"
+        reviewStep = "Armando las hojas"
+        reviewWait = 0
+        reviewOpen = true
+        try {
+            val id = withContext(Dispatchers.IO) { controller.startClassReview(student, day, section, pages) }
+            if (reviewStop) return@action
+            if (id.isNullOrBlank()) {
+                reviewOpen = false
+                regionReviewNote = "No se pudo revisar la clase."
+                return@action
+            }
+            reviewJob = id
+            while (!reviewStop) {
+                delay(1500)
+                if (reviewStop) break
+                val status = withContext(Dispatchers.IO) { controller.reviewStatus(id) } ?: continue
+                val step = status.optString("step")
+                if (step.isNotBlank()) reviewStep = step
+                reviewDone = status.optInt("done")
+                reviewTotal = status.optInt("total").coerceAtLeast(1)
+                when (status.optString("status")) {
+                    "done" -> {
+                        reviewOpen = false
+                        val score = status.optString("score")
+                        regionReviewNote = if (score.isBlank()) "La clase quedó revisada." else "Nota $score"
+                        return@action
+                    }
+                    "error" -> {
+                        reviewOpen = false
+                        regionReviewNote = status.optString("message").ifBlank { "No se pudo revisar la clase." }
+                        return@action
+                    }
+                    "cancelled" -> {
+                        reviewOpen = false
+                        return@action
+                    }
+                }
+            }
+        } finally {
+            if (reviewStop) reviewOpen = false
+        }
+    }
+
     fun activityQuestions(student: String, day: String, section: String): List<ActivityQuestion> {
         lists
         return controller.activityQuestions(student, day, section)
@@ -279,6 +335,7 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
         reviewJob = ""
         reviewDone = 0
         reviewTotal = 1
+        reviewTitle = "Revisando la pregunta"
         reviewStep = "Preparando la pregunta"
         reviewWait = 0
         reviewOpen = true
@@ -364,8 +421,12 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
                 val touched = controller.activityQuestions(student, day, section).filter { region ->
                     region.id.isNotBlank() && region.sheet == sheet && svgPaths(svg).any { pathInRegion(it, region) }
                 }
-                for (region in touched) {
-                    controller.sendAnswer(student, planDay, section, sheet, region.id, answerDocument(next, region))
+                if (touched.isEmpty()) {
+                    controller.sendAnswer(student, planDay, section, sheet, "hoja", next)
+                } else {
+                    for (region in touched) {
+                        controller.sendAnswer(student, planDay, section, sheet, region.id, answerDocument(next, region))
+                    }
                 }
             }
             lists += 1
@@ -385,6 +446,23 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             val svg = withContext(Dispatchers.IO) { controller.fetchAnswer(student, day, section, id) }
             if (!svg.contains("<svg")) return@launch
+            if (id == "hoja") {
+                val changed = withContext(Dispatchers.IO) {
+                    val folder = "sheets/${LocalStore.safeSegment(student)}/${LocalStore.safeSegment(day)}/${LocalStore.safeSegment(section)}"
+                    val current = store.readText("$folder/ink-$sheet.svg").orEmpty()
+                    if (current == svg) return@withContext false
+                    store.importText("$folder/ink-$sheet.svg", svg)
+                    true
+                }
+                if (!changed) return@launch
+                updateNote = "update available"
+                lists += 1
+                launch {
+                    delay(4000)
+                    if (updateNote == "update available") updateNote = ""
+                }
+                return@launch
+            }
             val region = controller.activityQuestions(student, day, section).firstOrNull { it.id == id && it.sheet == sheet } ?: return@launch
             val changed = withContext(Dispatchers.IO) {
                 val folder = "sheets/${LocalStore.safeSegment(student)}/${LocalStore.safeSegment(day)}/${LocalStore.safeSegment(section)}"

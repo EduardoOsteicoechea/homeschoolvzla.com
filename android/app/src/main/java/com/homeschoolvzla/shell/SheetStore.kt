@@ -166,6 +166,18 @@ class SheetStore(private val store: LocalStore) {
         rebuildSheet(student, day, section, sheet, rows)
     }
 
+    fun activitySheets(student: String, day: String, section: String): List<Int> {
+        val meta = store.readText("${dir(student, day, section)}/sheets-meta.json") ?: return emptyList()
+        val rows = runCatching { JSONArray(meta) }.getOrNull() ?: return emptyList()
+        val out = mutableListOf<Int>()
+        for (i in 0 until rows.length()) {
+            val sheet = rows.optJSONObject(i) ?: continue
+            if (sheet.optString("kind") != "actividad") continue
+            out.add(intField(sheet, "index", i + 1))
+        }
+        return out
+    }
+
     fun activityQuestions(student: String, day: String, section: String): List<ActivityQuestion> {
         val meta = store.readText("${dir(student, day, section)}/sheets-meta.json")
         val rows = if (!meta.isNullOrBlank()) {

@@ -345,6 +345,25 @@ class ShellController(
         return if (res.ok) res.body else ""
     }
 
+    fun activitySheets(student: String, day: String, section: String): List<Int> {
+        return sheets.activitySheets(student, day, section)
+    }
+
+    fun startClassReview(student: String, day: String, section: String, pages: List<ByteArray>): String? {
+        val csrf = api.csrfToken() ?: return null
+        val body = MultipartBody.Builder().setType(MultipartBody.FORM)
+            .addFormDataPart("studentKey", student)
+            .addFormDataPart("planDay", day)
+            .addFormDataPart("section", section)
+        pages.forEachIndexed { index, bytes ->
+            body.addFormDataPart("images", "hoja-${index + 1}.png", bytes.toRequestBody("image/png".toMediaType()))
+        }
+        val res = api.postMultipart("/api/eoschool/curriculum/homework/review", csrf, body.build())
+        if (!res.ok) return null
+        val id = runCatching { JSONObject(res.body).optString("id") }.getOrNull().orEmpty()
+        return id.ifBlank { null }
+    }
+
     fun startRegionReview(
         student: String,
         day: String,

@@ -960,26 +960,44 @@ function regionBox(sheetIndex, id) {
 async function applyAnswer(note) {
   if (note.student && note.student !== studentKey) return;
   if (answerBusy.has(note.unitId) || sentAnswers.get(note.unitId) === note.rev) return;
-  const query = new URLSearchParams({ planDay: String(planDay), section, studentKey, id: note.unitId });
-  const res = await fetch(`/api/eoschool/curriculum/homework/answer?${query}`, { credentials: "include" });
-  if (!res.ok) return;
-  const row = await res.json();
-  if (!row?.svg || row.rev !== note.rev) return;
+  let svg = String(note.svg || "");
+  if (!svg.includes("<path")) {
+    const query = new URLSearchParams({ planDay: String(planDay), section, studentKey, id: note.unitId });
+    const res = await fetch(`/api/eoschool/curriculum/homework/answer?${query}`, { credentials: "include" });
+    if (res.ok) {
+      const row = await res.json();
+      if (row?.svg && row.rev === note.rev) svg = row.svg;
+    }
+  }
+  if (!svg.includes("<path")) {
+    showAnswerUpdate();
+    return;
+  }
+  const incoming = layersFromInk(svg).original || [];
   const box = regionBox(note.sheet, note.unitId);
-  if (!box) return;
-  const incoming = layersFromInk(row.svg).original || [];
+  const whole = note.unitId === "hoja";
+  const drop = (path) => whole || (path.region && path.region === String(note.unitId)) || (box && pathHitsBox(path, box));
+  const write = (layers) => {
+    if (whole) {
+      layers.original = incoming;
+      for (const id of HOMEWORK_LAYER_IDS) {
+        if (id !== "original") layers[id] = [];
+      }
+      return layers;
+    }
+    for (const id of HOMEWORK_LAYER_IDS) layers[id] = (layers[id] || []).filter((path) => !drop(path));
+    layers.original.push(...incoming);
+    return layers;
+  };
   if (note.sheet === state.sheetIndex && !state.savedView) {
-    const next = cloneLayers(state.layers);
-    for (const id of HOMEWORK_LAYER_IDS) next[id] = (next[id] || []).filter((path) => !pathHitsBox(path, box));
-    next.original.push(...incoming);
+    const next = write(cloneLayers(state.layers));
     state.layers = next;
     rememberSheetInk(planDay, section, note.sheet, inkSvgFromLayers(next));
     paintInk();
+    syncInkFlip();
   } else {
     const saved = readLocalInk(planDay, section, note.sheet) || (state.payload?.inks || []).find((item) => item.index === note.sheet)?.svg || "";
-    const layers = layersFromInk(saved);
-    for (const id of HOMEWORK_LAYER_IDS) layers[id] = (layers[id] || []).filter((path) => !pathHitsBox(path, box));
-    layers.original.push(...incoming);
+    const layers = write(layersFromInk(saved));
     rememberSheetInk(planDay, section, note.sheet, inkSvgFromLayers(layers));
   }
   showAnswerUpdate();
@@ -996,7 +1014,7 @@ function watchUnits() {
   unitSource.onmessage = async (event) => {
     let note = null;
     try { note = JSON.parse(event.data); } catch { return; }
-    if (!note || note.day !== planDay || note.section !== section || !note.unitId) return;
+    if (!note || Number(note.day) !== Number(planDay) || note.section !== section || !note.unitId) return;
     if (note.kind === "answer") {
       await applyAnswer(note);
       return;
@@ -2759,6 +2777,12 @@ function sheetDock() {
     dock.dataset.siteRailDock = "";
     siteRail.append(dock);
   }
+  let gap = siteRail.querySelector("[data-site-rail-gap]");
+  if (!gap) {
+    gap = el("div", { class: "site-rail__gap" });
+    gap.dataset.siteRailGap = "";
+  }
+  siteRail.insertBefore(gap, dock);
   railBalance();
   return dock;
 }
@@ -2775,7 +2799,7 @@ function railBalance() {
     });
     node.dataset.siteRailBalance = "";
     const dock = siteRail.querySelector("[data-site-rail-dock]");
-    if (dock) siteRail.insertBefore(node, dock);
+    if (dock) dock.append(node);
     else siteRail.append(node);
   }
   return node;
@@ -2944,7 +2968,11 @@ function openClassCriteria() {
 function paintSheetRail() {
   if (!sheetRail) return;
   const sheets = state.payload?.sheets || [];
-  sheetRail.replaceChildren(
+  const nodes = [];
+  if (planDay && section) {
+    nodes.push(railButton("Criterios de esta clase", () => { void openClassCriteria(); }, { icon: "smart_toy" }));
+  }
+  nodes.push(
     railButton("Clases", () => openLastPlace(), {
       icon: "calendar_view_week",
       className: "site-rail__classes",
@@ -2958,11 +2986,12 @@ function paintSheetRail() {
       railButton(`Hoja ${item.index}`, () => showSheet(item.index), { mark: `H${item.index}`, pressed: state.sheetIndex === item.index }),
     ),
   );
-  if (planDay && section) {
-    sheetRail.append(
-      railButton("Criterios generales", () => { void openGeneralCriteria(); }, { icon: "rule" }),
-      railButton("Criterios de esta clase", () => { void openClassCriteria(); }, { icon: "smart_toy" }),
-    );
+  sheetRail.replaceChildren(...nodes);
+  const balance = railBalance();
+  const ia = nodes[0] && planDay && section ? nodes[0] : null;
+  if (balance) {
+    if (ia && ia.isConnected) ia.after(balance);
+    else sheetRail.prepend(balance);
   }
   if (state.payload) {
     const progress = state.reviewing ? (state.reviewProgress || "…") : "";
@@ -2988,15 +3017,12 @@ function paintRail() {
       icon: document.fullscreenElement ? "fullscreen_exit" : "fullscreen",
       pressed: Boolean(document.fullscreenElement),
     }),
-    railButton("Lápiz", openPencil, {
-      icon: "draw",
-      className: "site-rail__pencil",
-      pressed: state.immerseOn && state.tool === "draw",
-      disabled: classQuestions().length === 0,
-    }),
     railButton("Mover", () => setTool("pan"), { icon: "pan_tool", pressed: state.tool === "pan" }),
     railButton("Imprimir", printSheet, { icon: "print", disabled: emptyEvidenceSheet() }),
   ];
+  if (planDay && section) {
+    nodes.push(railButton("Criterios generales", () => { void openGeneralCriteria(); }, { icon: "rule" }));
+  }
   if (state.reviewOn || state.savedView) {
     nodes.push(railButton("Tarea del niño", () => {
       state.reviewOn = false;
@@ -3008,6 +3034,15 @@ function paintRail() {
     }, { icon: "draw" }));
   }
   rail.replaceChildren(...nodes);
+  const gap = document.querySelector("[data-site-rail-gap]");
+  if (gap) {
+    gap.replaceChildren(railButton("Lápiz", openPencil, {
+      icon: "draw",
+      className: "site-rail__pencil",
+      pressed: state.immerseOn && state.tool === "draw",
+      disabled: classQuestions().length === 0,
+    }));
+  }
 }
 
 function toggleFullscreen() {

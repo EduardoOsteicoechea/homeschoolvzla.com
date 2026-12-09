@@ -152,17 +152,18 @@ button, input, select, textarea {
   overflow: hidden;
 }
 
-.site-rail:has(.site-rail__dock:not(:empty)) {
-  justify-content: flex-end;
-}
-
-.site-rail:has([data-site-rail-balance]:not([hidden])) {
-  justify-content: flex-start;
+.site-rail__gap {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  min-height: 0;
 }
 
 .site-rail__balance {
   display: flex;
-  flex: 1 1 auto;
+  flex: 0 0 auto;
   align-items: center;
   justify-content: center;
   margin: 0;
@@ -177,10 +178,6 @@ button, input, select, textarea {
 
 .site-rail__balance[hidden] {
   display: none;
-}
-
-.site-rail:has([data-site-rail-balance]:not([hidden])) .site-rail__dock {
-  flex: 0 0 auto;
 }
 
 .site-rail [data-ereport-bug] {
@@ -230,10 +227,10 @@ button, input, select, textarea {
 
 .site-rail__dock {
   display: flex;
-  flex: 1 0 auto;
+  flex: 0 0 auto;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: flex-start;
   align-self: stretch;
   gap: var(--rail-gap);
   min-height: min-content;

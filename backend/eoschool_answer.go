@@ -105,6 +105,63 @@ func newAnswerStore(store DataStore) answerStore {
 	return newMemoryAnswers()
 }
 
+var inkPathTag = regexp.MustCompile(`(?i)<path\b[^>]*/?>`)
+
+func mergeAnswerIntoSheet(current, regionID, answer string) string {
+	if regionID == "hoja" {
+		return strings.TrimSpace(answer)
+	}
+	body := strings.TrimSpace(current)
+	if !strings.HasPrefix(strings.ToLower(body), "<svg") {
+		body = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 279.4 215.9"></svg>`
+	}
+	mark := `data-region="` + regionID + `"`
+	kept := inkPathTag.ReplaceAllStringFunc(body, func(path string) string {
+		if strings.Contains(path, mark) {
+			return ""
+		}
+		return path
+	})
+	extra := strings.Join(inkPathTag.FindAllString(answer, -1), "")
+	if extra == "" {
+		return kept
+	}
+	closeAt := strings.LastIndex(strings.ToLower(kept), "</svg>")
+	if closeAt < 0 {
+		return kept
+	}
+	return kept[:closeAt] + extra + kept[closeAt:]
+}
+
+func (a *App) mergeAnswerInk(ctx context.Context, owner, student string, planDay int, section string, sheet int, regionID, answer string) {
+	if a.homeworkInk == nil || !validHomeworkInkSVG(answer) {
+		return
+	}
+	rows, err := a.homeworkInk.List(ctx, owner, student, planDay, section)
+	if err != nil {
+		return
+	}
+	current := ""
+	for _, row := range rows {
+		if row.SheetIndex == sheet {
+			current = row.SVG
+			break
+		}
+	}
+	merged := mergeAnswerIntoSheet(current, regionID, answer)
+	if !validHomeworkInkSVG(merged) {
+		return
+	}
+	_, _ = a.homeworkInk.Upsert(ctx, EoschoolHomeworkInk{
+		OwnerUserID: owner,
+		StudentKey:  student,
+		PlanDay:     planDay,
+		SectionID:   section,
+		SheetIndex:  sheet,
+		SVG:         merged,
+	})
+}
+
 func validAnswerSVG(raw string) bool {
 	svg := strings.TrimSpace(raw)
 	if svg == "" || len(svg) > answerSVGMaxBytes {
@@ -190,6 +247,7 @@ func (a *App) putAnswerHandler(w http.ResponseWriter, r *http.Request) {
 		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
 		return
 	}
+	a.mergeAnswerInk(r.Context(), ownerID, studentKey, body.PlanDay, section, body.Sheet, id, row.SVG)
 	if a.unitHub != nil {
 		a.unitHub.publish(unitNote{
 			Day:     row.PlanDay,
@@ -199,6 +257,7 @@ func (a *App) putAnswerHandler(w http.ResponseWriter, r *http.Request) {
 			Rev:     row.Rev,
 			Kind:    "answer",
 			Student: row.StudentKey,
+			Svg:     row.SVG,
 		})
 	}
 	a.auditEvent(r, "curriculum_homework_answer", "ok", user.ID)
