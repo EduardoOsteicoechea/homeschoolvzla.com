@@ -53,13 +53,10 @@ import androidx.compose.material.icons.filled.SmartToy
 import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Image
-import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.PanTool
 import androidx.compose.material.icons.filled.Print
-import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Undo
 import androidx.compose.material.icons.filled.ZoomIn
@@ -81,7 +78,6 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -133,7 +129,7 @@ private data class InkStroke(
     val brush: InkBrush,
 )
 
-private val strokeMm = listOf(0.1125f, 0.225f, 0.45f, 0.7f, 1.1f)
+private const val strokeWidthMm = 0.1f
 
 private val inkColors = listOf(
     "#ffffff", "#e8e8e8", "#d1d1d1", "#b9b9b9", "#a2a2a2", "#8b8b8b",
@@ -158,7 +154,6 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
     val strokes = remember(target, sheet) { mutableStateOf(listOf<InkStroke>()) }
     var canvas by remember(target, sheet) { mutableStateOf(IntSize.Zero) }
     var tool by remember(target) { mutableStateOf(InkTool.Draw) }
-    var widthIndex by remember { mutableIntStateOf(1) }
     var color by remember { mutableStateOf(Color(0xFF444444)) }
     var brush by remember { mutableStateOf(InkBrush.Grafito) }
     var scale by remember(target, sheet) { mutableFloatStateOf(1f) }
@@ -170,7 +165,6 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
     var showColor by remember { mutableStateOf(false) }
     var showHistory by remember { mutableStateOf(false) }
     var showCloud by remember { mutableStateOf(false) }
-    var showGrade by remember { mutableStateOf(false) }
     var showClassCriteria by remember { mutableStateOf(false) }
     val questions = remember(target, model.lists) {
         model.activityQuestions(target.student, target.day, target.section)
@@ -274,7 +268,6 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                     if (model.role == "admin" && target.day.isNotBlank() && target.section.isNotBlank()) {
                         RailButton(Icons.Filled.SmartToy, "Criterios de esta clase") { showClassCriteria = true }
                     }
-                    RailButton(Icons.Filled.FactCheck, "Revisar") { showGrade = true }
                 }
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     RailButton(Icons.Filled.DateRange, "Clases", pressed = showBoard) { showBoard = !showBoard }
@@ -316,13 +309,6 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                 RailButton(Icons.Filled.Edit, "Lápiz", pressed = tool == InkTool.Draw, enabled = canInk) {
                     tool = InkTool.Draw
                     Trace.event("tool", "draw")
-                }
-                RailButton(Icons.Filled.Add, "Más grueso", enabled = canInk && widthIndex < strokeMm.lastIndex) {
-                    widthIndex += 1
-                }
-                Text(text = mmLabel(strokeMm[widthIndex]), fontSize = Dimens.textSm)
-                RailButton(Icons.Filled.Remove, "Más fino", enabled = canInk && widthIndex > 0) {
-                    widthIndex -= 1
                 }
                 Box(
                     modifier = Modifier
@@ -409,7 +395,7 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                                 armInk.value = true
                                 if (tool == InkTool.Draw && canInk) {
                                     Trace.event("gesture", tool.name)
-                                    strokes.value = strokes.value + InkStroke(listOf(point), color, strokeMm[widthIndex], brush)
+                                    strokes.value = strokes.value + InkStroke(listOf(point), color, strokeWidthMm, brush)
                                     dirty = true
                                 } else if (tool == InkTool.Erase && canInk) {
                                     strokes.value = strokes.value.filterNot { stroke ->
@@ -465,7 +451,7 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                         strokes = strokes.value,
                         tool = tool,
                         inkColor = color,
-                        widthMm = strokeMm[widthIndex],
+                        widthMm = strokeWidthMm,
                         brush = brush,
                         canInk = canInk,
                         dark = dark,
@@ -479,7 +465,7 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                         },
                         onStrokeStart = { point ->
                             if (canInk && tool == InkTool.Draw) {
-                                strokes.value = strokes.value + InkStroke(listOf(point), color, strokeMm[widthIndex], brush)
+                                strokes.value = strokes.value + InkStroke(listOf(point), color, strokeWidthMm, brush)
                                 dirty = true
                             }
                         },
@@ -611,9 +597,6 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                 "Progreso de guardado",
                 model.notice.ifBlank { "Sin envíos todavía." },
             ) { showCloud = false }
-        }
-        if (showGrade) {
-            NoteDialog("Revisar", "La corrección de esta hoja la hace el tutor cuando el envío llega al sitio.") { showGrade = false }
         }
         if (showClassCriteria) {
             ClassCriteriaDialog(model, target.day, target.section) { showClassCriteria = false }
@@ -813,7 +796,6 @@ private fun ZoomPanel(
     onScore: () -> Unit,
 ) {
     val scroll = rememberScrollState()
-    val scope = rememberCoroutineScope()
     val saved = readings[questionKey(region)]
     Column(
         modifier = Modifier
@@ -857,12 +839,6 @@ private fun ZoomPanel(
                 }
             } else {
                 Spacer(modifier = Modifier.weight(1f))
-            }
-            RailButton(Icons.Filled.KeyboardArrowUp, "Subir un poco", enabled = scroll.value > 0) {
-                scope.launch { scroll.scrollTo((scroll.value - (scroll.maxValue * 0.35f).toInt()).coerceAtLeast(0)) }
-            }
-            RailButton(Icons.Filled.KeyboardArrowDown, "Bajar un poco", enabled = scroll.value < scroll.maxValue) {
-                scope.launch { scroll.scrollTo((scroll.value + (scroll.maxValue * 0.35f).toInt()).coerceAtMost(scroll.maxValue)) }
             }
             RailButton(Icons.Filled.Close, "Cerrar", onClick = onClose)
         }
@@ -1233,11 +1209,6 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawLive(stroke: In
         if (index == 0) path.moveTo(at.x, at.y) else path.lineTo(at.x, at.y)
     }
     drawPath(path, stroke.color, style = Stroke(width = width, cap = StrokeCap.Round))
-}
-
-private fun mmLabel(mm: Float): String {
-    val text = if (mm >= 1f) "%.1f".format(mm) else "%.4f".format(mm).trimEnd('0').trimEnd('.')
-    return "$text mm"
 }
 
 private fun hexColor(hex: String): Color {

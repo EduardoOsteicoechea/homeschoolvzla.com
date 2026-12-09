@@ -1720,7 +1720,7 @@ async function printSheet() {
 }
 
 function strokeWidth() {
-  return STROKE_WIDTHS[state.strokeAt] ?? STROKE_WIDTHS[0];
+  return 0.1;
 }
 
 function strokeMmText(mm) {
@@ -2039,10 +2039,6 @@ function paintZoomScroll() {
 function buildZoomModal() {
   zoomModal = el("div", { class: "homework-task__zoom", hidden: "" });
   const head = el("div", { class: "homework-task__zoom-head" });
-  const up = zoomScrollButton("keyboard_arrow_up", "Subir un poco", -1);
-  up.setAttribute("data-zoom-scroll", "-1");
-  const down = zoomScrollButton("keyboard_arrow_down", "Bajar un poco", 1);
-  down.setAttribute("data-zoom-scroll", "1");
   const close = el("button", {
     type: "button",
     class: "homework-task__zoom-close",
@@ -2070,7 +2066,7 @@ function buildZoomModal() {
   });
   next.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "chevron_right"));
   next.addEventListener("click", () => stepZoomQuestion());
-  head.append(dots, zoomScaleButton("zoom_out", "Alejar", 0.8), zoomScaleButton("zoom_in", "Acercar", 1.25), up, down, close);
+  head.append(dots, zoomScaleButton("zoom_out", "Alejar", 0.8), zoomScaleButton("zoom_in", "Acercar", 1.25), close);
   const body = el("div", { class: "homework-task__zoom-body" });
   body.addEventListener("scroll", paintZoomScroll);
   new ResizeObserver(() => paintRegionZoom(true)).observe(body);
@@ -2422,17 +2418,6 @@ function paintInkRail() {
       disabled: classQuestions().length === 0,
     }),
     railButton("Lápiz", () => setTool("draw"), { icon: "draw", pressed: state.tool === "draw", disabled: off }),
-    railButton("Más grueso", () => {
-      state.strokeAt = Math.min(STROKE_WIDTHS.length - 1, state.strokeAt + 1);
-      rememberStroke();
-      setTool("draw");
-    }, { icon: "add", disabled: off || state.strokeAt >= STROKE_WIDTHS.length - 1 }),
-    strokeGauge(),
-    railButton("Más fino", () => {
-      state.strokeAt = Math.max(0, state.strokeAt - 1);
-      rememberStroke();
-      setTool("draw");
-    }, { icon: "remove", disabled: off || state.strokeAt <= 0 }),
     colorButton(),
     railButton("Goma", () => setTool("erase"), { icon: "ink_eraser", ink: "erase", pressed: state.tool === "erase", disabled: off }),
     railButton("Deshacer", undoLast, { icon: "undo", disabled: off || state.undo.length === 0 }),
@@ -2632,7 +2617,6 @@ function paintRail() {
   paintInkRail();
   paintSheetRail();
   if (!rail) return;
-  const off = locked();
   const unsaved = Boolean(planDay && section && sectionDirty(planDay, section));
   const nodes = [
     railButton("Guardar", () => { void saveLocalNow(); }, { icon: "save", pressed: unsaved, disabled: savingLocal }),
@@ -2650,21 +2634,15 @@ function paintRail() {
     railButton("Mover", () => setTool("pan"), { icon: "pan_tool", pressed: state.tool === "pan" }),
     railButton("Imprimir", printSheet, { icon: "print", disabled: emptyEvidenceSheet() }),
   ];
-  if (canLock() && !off) nodes.push(railButton("Corregir", () => void setLocked(true), { icon: "lock" }));
-  if (canLock() && off && !state.payload?.readOnly && !state.savedView) nodes.push(railButton("Habilitar", () => void setLocked(false), { icon: "lock_open" }));
-  if (canGrade() && state.payload?.sheets?.length) {
-    nodes.push(railButton(state.reviewOn || state.savedView ? "Tarea del niño" : "Nota", () => {
-      if (state.reviewOn || state.savedView) {
-        state.reviewOn = false;
-        state.reviewSheets = null;
-        state.savedView = null;
-        paintBackground();
-        paintInk();
-        paintRail();
-        return;
-      }
-      openTutorGrade();
-    }, { icon: state.reviewOn || state.savedView ? "draw" : "grading", disabled: state.reviewing }));
+  if (state.reviewOn || state.savedView) {
+    nodes.push(railButton("Tarea del niño", () => {
+      state.reviewOn = false;
+      state.reviewSheets = null;
+      state.savedView = null;
+      paintBackground();
+      paintInk();
+      paintRail();
+    }, { icon: "draw" }));
   }
   rail.replaceChildren(...nodes);
 }
