@@ -10,9 +10,9 @@ De afuera hacia adentro, en horizontal:
   ese tramo lleva otro par: 6 mm a la izquierda y 6 mm a la derecha
 
 Eso deja cuatro columnas iguales, separadas por calles de 12 mm.
-Dentro de cada columna, de izquierda a derecha, hay subcolumnas de 4 mm
+Dentro de cada columna, de izquierda a derecha, hay subcolumnas de 3 mm
 hasta que la siguiente ya no cabe. De arriba hacia abajo, cada fila mide
-4 mm y entre fila y fila hay 1 mm de separación. El texto mide lo mismo
+3 mm y entre fila y fila hay 1 mm de separación. El texto mide lo mismo
 que la fila. Esos cortes van discontinuos, en naranja claro.
 """
 
@@ -26,8 +26,8 @@ INCH_MM = Decimal("25.4")
 PAGE_W = Decimal("11") * INCH_MM
 PAGE_H = Decimal("8.5") * INCH_MM
 MARGIN = Decimal("6")
-SUBCOLUMN = Decimal("4")
-ROW = Decimal("4")
+SUBCOLUMN = Decimal("3")
+ROW = Decimal("3")
 ROW_GAP = Decimal("1")
 STROKE = Decimal("0.1")
 DASH = Decimal("1.2")
