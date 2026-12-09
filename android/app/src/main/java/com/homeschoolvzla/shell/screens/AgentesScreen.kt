@@ -3,6 +3,7 @@ package com.homeschoolvzla.shell.screens
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -169,7 +170,7 @@ private fun CriterionRow(
 }
 
 @Composable
-private fun SpecificList(raw: String) {
+private fun ColumnScope.SpecificList(raw: String) {
     val groups = remember(raw) { classGroups(raw) }
     if (groups.isEmpty()) {
         Text("Todavía no hay criterios de una clase.", fontSize = Dimens.textMd)
