@@ -50,6 +50,7 @@ import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.FactCheck
 import androidx.compose.material.icons.filled.SmartToy
+import androidx.compose.material.icons.filled.Rule
 import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.KeyboardArrowLeft
@@ -165,6 +166,7 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
     var showColor by remember { mutableStateOf(false) }
     var showCloud by remember { mutableStateOf(false) }
     var showClassCriteria by remember { mutableStateOf(false) }
+    var showGeneralCriteria by remember { mutableStateOf(false) }
     val questions = remember(target, model.lists) {
         model.activityQuestions(target.student, target.day, target.section)
     }
@@ -263,7 +265,8 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                         }
                         context.startActivity(Intent.createChooser(send, "Imprimir"))
                     }
-                    if (model.role == "admin" && target.day.isNotBlank() && target.section.isNotBlank()) {
+                    if (target.day.isNotBlank() && target.section.isNotBlank()) {
+                        RailButton(Icons.Filled.Rule, "Criterios generales") { showGeneralCriteria = true }
                         RailButton(Icons.Filled.SmartToy, "Criterios de esta clase") { showClassCriteria = true }
                     }
                 }
@@ -599,6 +602,9 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
         if (showClassCriteria) {
             ClassCriteriaDialog(model, target.day, target.section) { showClassCriteria = false }
         }
+        if (showGeneralCriteria) {
+            GeneralCriteriaDialog(model, target.section) { showGeneralCriteria = false }
+        }
             }
         }
 }
@@ -657,11 +663,8 @@ private fun ClassCriteriaDialog(
     }
     var drafts by remember(saved) { mutableStateOf(saved) }
     NoteDialog("Criterios de esta clase", onClose) {
-        Text(
-            "Valen solo para esta clase. El pedido de esta actividad los suma a los criterios de la materia.",
-            fontSize = Dimens.textMd,
-        )
-        drafts.forEachIndexed { index, line ->
+        if (model.role != "admin") ReadOnlyCriteria(saved)
+        else drafts.forEachIndexed { index, line ->
             var text by remember(saved, index, line) { mutableStateOf(line) }
             OutlinedTextField(
                 value = text,
@@ -679,9 +682,65 @@ private fun ClassCriteriaDialog(
                 enabled = !model.busy,
             )
         }
-        RailButton(Icons.Filled.Add, "Añadir criterio", enabled = !model.busy) {
-            drafts = drafts + ""
+        if (model.role == "admin") {
+            RailButton(Icons.Filled.Add, "Añadir criterio", enabled = !model.busy) {
+                drafts = drafts + ""
+            }
         }
+    }
+}
+
+@Composable
+private fun ReadOnlyCriteria(lines: List<String>) {
+    if (lines.isEmpty()) {
+        Text("Ninguno.", fontSize = Dimens.textMd)
+        return
+    }
+    lines.forEach { line -> Text(line, fontSize = Dimens.textMd) }
+}
+
+@Composable
+private fun GeneralCriteriaDialog(
+    model: ShellViewModel,
+    section: String,
+    onClose: () -> Unit,
+) {
+    LaunchedEffect(Unit) { model.loadCriteria() }
+    val doc = remember(model.criteriaText) {
+        runCatching { JSONObject(model.criteriaText) }.getOrNull()
+    }
+    NoteDialog("Criterios generales", onClose) {
+        listOf("global" to "Todas las materias", section to sectionLabel(section)).forEach { (scope, label) ->
+            Text(label, fontSize = Dimens.textLg)
+            val saved = criteriaLines(doc, scope)
+            if (model.role != "admin") ReadOnlyCriteria(saved) else EditableGeneralCriteria(model, doc, scope, saved)
+        }
+    }
+}
+
+@Composable
+private fun EditableGeneralCriteria(model: ShellViewModel, doc: JSONObject?, scope: String, saved: List<String>) {
+    var drafts by remember(saved) { mutableStateOf(saved) }
+    drafts.forEachIndexed { index, line ->
+        var text by remember(saved, index, line) { mutableStateOf(line) }
+        OutlinedTextField(
+            value = text,
+            onValueChange = { text = it },
+            modifier = Modifier.fillMaxWidth().onFocusChanged { focus ->
+                if (!focus.isFocused && text.trim() != line.trim() && index in drafts.indices) {
+                    val next = drafts.toMutableList()
+                    if (text.isBlank()) next.removeAt(index) else next[index] = text.trim()
+                    drafts = next
+                    saveLines(model, doc, scope, next)
+                }
+            },
+            label = { Text("Criterio ${index + 1}", fontSize = Dimens.textSm) },
+            textStyle = TextStyle(fontSize = Dimens.textMd),
+            enabled = !model.busy && doc != null,
+        )
+    }
+    RailButton(Icons.Filled.Add, "Añadir criterio", enabled = !model.busy && doc != null) {
+        drafts = drafts + ""
     }
 }
 

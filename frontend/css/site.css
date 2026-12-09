@@ -6088,6 +6088,13 @@ body[data-page="agentes"] main {
   min-width: 0;
 }
 
+.agent-criteria p {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--font-size-sm);
+}
+
 .agent-criteria button {
   display: flex;
   flex: 0 0 auto;

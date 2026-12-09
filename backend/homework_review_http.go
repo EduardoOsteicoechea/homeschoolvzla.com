@@ -62,10 +62,6 @@ func (a *App) getHomeworkReviewHandler(w http.ResponseWriter, r *http.Request) {
 		a.writeSafeError(w, r, http.StatusUnauthorized, "unauthorized")
 		return
 	}
-	if user.Role != roleAdmin {
-		a.writeSafeError(w, r, http.StatusForbidden, "forbidden")
-		return
-	}
 	job := lookupReviewJob(strings.TrimSpace(r.URL.Query().Get("id")), user.ID)
 	if job == nil {
 		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
@@ -207,10 +203,6 @@ func (a *App) reviewRequest(w http.ResponseWriter, r *http.Request) (int, string
 	studentKey := normalizeEoschoolCurriculumStudentKey(r.FormValue("studentKey"))
 	user, ownerID, ok := a.requireEoschoolCurriculumOwner(w, r, studentKey)
 	if !ok {
-		return 0, "", "", nil, "", false
-	}
-	if user.Role != roleAdmin {
-		a.writeSafeError(w, r, http.StatusForbidden, "forbidden")
 		return 0, "", "", nil, "", false
 	}
 	return planDay, section, studentKey, user, ownerID, true

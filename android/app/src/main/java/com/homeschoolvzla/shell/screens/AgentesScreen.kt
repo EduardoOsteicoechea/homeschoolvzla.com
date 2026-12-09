@@ -203,7 +203,7 @@ private fun classGroups(raw: String): List<Pair<String, List<ClassCriterion>>> {
 
 private data class ClassCriterion(val day: Int, val section: String, val lines: List<String>)
 
-private fun criteriaLines(doc: JSONObject?, scope: String): List<String> {
+internal fun criteriaLines(doc: JSONObject?, scope: String): List<String> {
     if (doc == null) return emptyList()
     val array = if (scope == "global") doc.optJSONArray("global") else doc.optJSONObject("sections")?.optJSONArray(scope)
     if (array == null) return emptyList()
@@ -212,7 +212,7 @@ private fun criteriaLines(doc: JSONObject?, scope: String): List<String> {
     }
 }
 
-private fun saveLines(model: ShellViewModel, doc: JSONObject?, scope: String, lines: List<String>) {
+internal fun saveLines(model: ShellViewModel, doc: JSONObject?, scope: String, lines: List<String>) {
     val base = doc ?: JSONObject().put("grade", "3er-grado").put("global", JSONArray()).put("sections", JSONObject())
     val clean = JSONArray()
     lines.map { it.trim() }.filter { it.isNotEmpty() }.forEach { clean.put(it) }

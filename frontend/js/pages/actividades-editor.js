@@ -1627,7 +1627,7 @@ function applyReviewResult(data) {
 }
 
 async function reviewTask() {
-  if (!canLock() || state.reviewing || state.payload?.readOnly || !state.payload?.sheets?.length) return;
+  if (state.reviewing || state.payload?.readOnly || !state.payload?.sheets?.length) return;
   state.reviewing = true;
   state.reviewProgress = "…";
   paintSheetRail();
@@ -2165,7 +2165,7 @@ function openZoom(region) {
 
 function paintZoomChrome() {
   if (zoomReview) {
-    zoomReview.hidden = !canLock();
+    zoomReview.hidden = !state.payload;
     zoomReview.disabled = state.regionReviewing || !state.zoomRegion || Boolean(state.payload?.readOnly);
     zoomReview.title = state.regionReviewing ? "revisando" : "revisar";
     zoomReview.setAttribute("aria-label", zoomReview.title);
@@ -2216,7 +2216,7 @@ function paintZoomChrome() {
 
 async function reviewRegion() {
   const region = state.zoomRegion;
-  if (!canLock() || !region || state.regionReviewing || state.payload?.readOnly) return;
+  if (!region || state.regionReviewing || state.payload?.readOnly) return;
   state.regionReviewing = true;
   paintZoomChrome();
   try {
@@ -2495,17 +2495,16 @@ function sheetDock() {
   return dock;
 }
 
-function openClassCriteria() {
-  if (!planDay || !section) return;
+function criteriaDialog(id, heading) {
   const host = el("div", { class: "homework-task__modal" });
   const dialog = el("div", {
     class: "homework-task__dialog",
     role: "dialog",
     "aria-modal": "true",
-    "aria-labelledby": "class-criteria-title",
+    "aria-labelledby": id,
   });
   const head = el("div", { class: "homework-task__dialog-head" });
-  const title = el("p", { class: "homework-task__dialog-title", id: "class-criteria-title" }, "Criterios de esta clase");
+  const title = el("p", { class: "homework-task__dialog-title", id }, heading);
   const close = el("button", { type: "button", title: "Cerrar", "aria-label": "Cerrar" });
   close.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "close"));
   const closeHost = () => {
@@ -2517,15 +2516,111 @@ function openClassCriteria() {
   };
   close.addEventListener("click", closeHost);
   head.append(title, close);
-  const lede = el("p", { class: "product-dash__card-desc" }, "Valen solo para esta clase. El pedido de esta actividad los suma a los criterios de la materia.");
-  const list = el("ol", { class: "agent-criteria" });
-  const add = railButton("Añadir criterio", () => {
-    lines.push("");
-    paintLines();
+  dialog.append(head);
+  host.append(dialog);
+  host.addEventListener("click", (event) => {
+    if (event.target === host) closeHost();
+  });
+  document.addEventListener("keydown", onKey);
+  (root || document.body).append(host);
+  close.focus();
+  return dialog;
+}
+
+function paintCriteriaLines(list, lines, persist) {
+  list.replaceChildren();
+  if (!persist) {
+    for (const line of lines.length ? lines : ["Ninguno."]) {
+      const item = el("li");
+      item.append(el("p", {}, line));
+      list.append(item);
+    }
+    return;
+  }
+  lines.forEach((line, index) => {
+    const item = el("li");
+    const input = el("input", { type: "text", value: line, maxlength: "400", "aria-label": `Criterio ${index + 1}` });
+    input.addEventListener("change", () => {
+      const value = input.value.trim();
+      if (!value) lines.splice(index, 1);
+      else lines[index] = value;
+      void persist();
+    });
+    const trash = railButton("Quitar criterio", () => {
+      lines.splice(index, 1);
+      void persist();
+    }, { icon: "delete" });
+    item.append(input, trash);
+    list.append(item);
+  });
+}
+
+function addCriterionButton(list, lines, repaint) {
+  return railButton("Añadir criterio", () => {
+    const rows = lines();
+    if (!rows) return;
+    rows.push("");
+    repaint();
     const fields = list.querySelectorAll("input");
     fields[fields.length - 1]?.focus();
   }, { icon: "add" });
+}
+
+function openGeneralCriteria() {
+  if (!section) return;
+  const editable = canLock();
+  const label = SUBJECTS.find((row) => row[0] === section)?.[1] || section;
+  const dialog = criteriaDialog("general-criteria-title", "Criterios generales");
+  let doc = null;
+  const lists = [
+    { heading: "Todas las materias", list: el("ol", { class: "agent-criteria" }), lines: () => doc.global },
+    { heading: label, list: el("ol", { class: "agent-criteria" }), lines: () => doc.sections[section] },
+  ];
+  const persist = () => apiSend("/eoschool/curriculum/review-criteria", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      grade: doc.grade,
+      global: doc.global.map((line) => line.trim()).filter(Boolean),
+      sections: Object.fromEntries(Object.entries(doc.sections).map(([id, rows]) => [id, rows.map((line) => line.trim()).filter(Boolean)])),
+    }),
+  }).then((res) => {
+    if (res.status < 200 || res.status >= 300) {
+      showErrorModal({ message: res.data?.message || "No se guardaron los criterios generales.", requestId: res.requestId });
+      return;
+    }
+    load(res.data);
+  });
+  const paint = () => {
+    for (const row of lists) paintCriteriaLines(row.list, row.lines(), editable ? persist : null);
+  };
+  const load = (data) => {
+    const sections = {};
+    for (const [id, rows] of Object.entries(data?.sections || {})) sections[id] = Array.isArray(rows) ? rows.slice() : [];
+    if (!sections[section]) sections[section] = [];
+    doc = { grade: data?.grade, global: Array.isArray(data?.global) ? data.global.slice() : [], sections };
+    paint();
+  };
+  for (const row of lists) {
+    dialog.append(el("p", { class: "homework-task__dialog-title" }, row.heading), row.list);
+    if (editable) dialog.append(addCriterionButton(row.list, () => doc && row.lines(), paint));
+  }
+  void apiSend(`/eoschool/curriculum/review-criteria?grade=${CURRICULUM_LEVEL}`).then((res) => {
+    if (res.status < 200 || res.status >= 300) {
+      showErrorModal({ message: res.data?.message || "No se pudieron cargar los criterios generales.", requestId: res.requestId });
+      return;
+    }
+    load(res.data);
+  });
+}
+
+function openClassCriteria() {
+  if (!planDay || !section) return;
+  const editable = canLock();
+  const dialog = criteriaDialog("class-criteria-title", "Criterios de esta clase");
+  const list = el("ol", { class: "agent-criteria" });
   let lines = [];
+  const paintLines = () => paintCriteriaLines(list, lines, editable ? persist : null);
   const persist = () => apiSend("/eoschool/curriculum/review-class-criteria", {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
@@ -2545,33 +2640,8 @@ function openClassCriteria() {
     lines = Array.isArray(res.data.lines) ? res.data.lines.slice() : [];
     paintLines();
   });
-  const paintLines = () => {
-    list.replaceChildren();
-    lines.forEach((line, index) => {
-      const item = el("li");
-      const input = el("input", { type: "text", value: line, maxlength: "400", "aria-label": `Criterio ${index + 1}` });
-      input.addEventListener("change", () => {
-        const value = input.value.trim();
-        if (!value) lines.splice(index, 1);
-        else lines[index] = value;
-        void persist();
-      });
-      const trash = railButton("Quitar criterio", () => {
-        lines.splice(index, 1);
-        void persist();
-      }, { icon: "delete" });
-      item.append(input, trash);
-      list.append(item);
-    });
-  };
-  dialog.append(head, lede, list, add);
-  host.append(dialog);
-  host.addEventListener("click", (event) => {
-    if (event.target === host) closeHost();
-  });
-  document.addEventListener("keydown", onKey);
-  (root || document.body).append(host);
-  close.focus();
+  dialog.append(list);
+  if (editable) dialog.append(addCriterionButton(list, () => lines, paintLines));
   void apiSend(`/eoschool/curriculum/review-class-criteria?day=${planDay}&section=${encodeURIComponent(section)}`).then((res) => {
     if (res.status < 200 || res.status >= 300) {
       showErrorModal({
@@ -2598,10 +2668,13 @@ function paintSheetRail() {
       railButton(`Hoja ${item.index}`, () => showSheet(item.index), { mark: `H${item.index}`, pressed: state.sheetIndex === item.index }),
     ),
   );
-  if (canLock() && planDay && section) {
-    sheetRail.append(railButton("Criterios de esta clase", () => { void openClassCriteria(); }, { icon: "smart_toy" }));
+  if (planDay && section) {
+    sheetRail.append(
+      railButton("Criterios generales", () => { void openGeneralCriteria(); }, { icon: "rule" }),
+      railButton("Criterios de esta clase", () => { void openClassCriteria(); }, { icon: "smart_toy" }),
+    );
   }
-  if (canLock()) {
+  if (state.payload) {
     const progress = state.reviewing ? (state.reviewProgress || "…") : "";
     const button = el("button", {
       type: "button",
