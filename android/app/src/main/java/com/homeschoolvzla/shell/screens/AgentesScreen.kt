@@ -93,20 +93,6 @@ fun AgentesScreen(model: ShellViewModel) {
             modifier = Modifier.weight(1f).fillMaxHeight().padding(Dimens.space).padding(bottom = Dimens.button),
             verticalArrangement = Arrangement.spacedBy(Dimens.gap),
         ) {
-            val title = when (scope) {
-                "global" -> "Criterios de todas las materias"
-                "specific" -> "Específicos"
-                else -> "Criterios de ${subjects.find { it.first == scope }?.second ?: scope}"
-            }
-            Text(title, fontSize = Dimens.textLg)
-            Text(
-                if (scope == "specific") {
-                    "Cada bloque es una materia. Dentro están las clases que tienen criterios propios. Esos criterios se suman solo al pedido de esa actividad."
-                } else {
-                    "Estos criterios se suman al pedido del agente. La nota sale de ellos, no de un juicio aparte."
-                },
-                fontSize = Dimens.textMd,
-            )
             if (scope == "specific") {
                 SpecificList(model.classCriteriaList)
             }

@@ -103,19 +103,8 @@ function paintSpecific(list) {
 }
 
 function paint(root) {
-  const title = root.querySelector("[data-scope-title]");
-  const lede = root.querySelector("[data-scope-lede]");
   const list = root.querySelector("[data-list]");
-  const subject = SUBJECTS.find((row) => row[0] === state.scope);
   const specific = state.scope === "specific";
-  if (title) {
-    title.textContent = specific ? "Específicos" : (state.scope === "global" ? "Criterios de todas las materias" : `Criterios de ${subject?.[1] || state.scope}`);
-  }
-  if (lede) {
-    lede.textContent = specific
-      ? "Cada bloque es una materia. Dentro están las clases que tienen criterios propios. Esos criterios se suman solo al pedido de esa actividad."
-      : "Estos criterios se suman al pedido del agente. La nota sale de ellos, no de un juicio aparte.";
-  }
   const level = document.querySelector("[data-level-rail]");
   if (level) level.hidden = false;
   if (level && !level.childElementCount) {
