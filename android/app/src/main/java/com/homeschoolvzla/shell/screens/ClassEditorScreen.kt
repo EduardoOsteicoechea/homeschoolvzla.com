@@ -41,9 +41,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CleaningServices
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.CalendarViewWeek
+import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.Compare
-import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Draw
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.FactCheck
@@ -317,13 +318,21 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                     if (target.day.isNotBlank() && target.section.isNotBlank()) {
                         RailButton(Icons.Filled.Rule, "Criterios generales") { showGeneralCriteria = true }
                     }
+                    RailButton(Icons.Filled.CloudUpload, "Guardar en el servidor", enabled = !model.busy) {
+                        val extra = strokesToSvg(board.fresh(), questions, sheet)
+                        if (board.fresh().isNotEmpty()) {
+                            board.markSaved()
+                            dirty = false
+                        }
+                        model.publishSheet(target.student, target.day, target.section, sheet, extra)
+                    }
                 }
                 Box(
                     modifier = Modifier.weight(1f),
                     contentAlignment = Alignment.Center,
                 ) {
                     RailButton(
-                        Icons.Filled.Edit,
+                        Icons.Filled.Draw,
                         "Lápiz",
                         pressed = immerse && tool == InkTool.Draw,
                         enabled = questions.isNotEmpty(),
@@ -352,7 +361,7 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                         )
                     }
                     RailButton(
-                        Icons.Filled.DateRange,
+                        Icons.Filled.CalendarViewWeek,
                         "Clases",
                         pressed = showBoard,
                         fill = Color(0xFF00BCD4),
@@ -1011,7 +1020,7 @@ private fun ZoomPanel(
                 Spacer(modifier = Modifier.weight(1f))
             }
             RailButton(
-                Icons.Filled.Edit,
+                Icons.Filled.Draw,
                 "Lápiz",
                 pressed = tool == InkTool.Draw,
                 enabled = canInk,

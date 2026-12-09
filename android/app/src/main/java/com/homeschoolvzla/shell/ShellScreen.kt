@@ -448,6 +448,34 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    fun publishSheet(student: String, day: String, section: String, sheet: Int, addition: String) {
+        val planDay = day.toIntOrNull() ?: return
+        viewModelScope.launch {
+            gate.withLock {
+                val sent = withContext(Dispatchers.IO) {
+                    val folder = "sheets/${LocalStore.safeSegment(student)}/${LocalStore.safeSegment(day)}/${LocalStore.safeSegment(section)}"
+                    val current = store.readText("$folder/ink-$sheet.svg").orEmpty()
+                    val next = if (addition.contains("<path")) mergeInk(current, addition) else current
+                    if (next != current) store.importText("$folder/ink-$sheet.svg", next)
+                    if (!next.contains("<path")) return@withContext 0
+                    noteOwnAnswer(sheet, "hoja")
+                    if (controller.sendAnswer(student, planDay, section, sheet, "hoja", next)) 1 else 2
+                }
+                lists += 1
+                updateNote = when (sent) {
+                    1 -> "Guardado en el servidor."
+                    2 -> "Quedó en la cola."
+                    else -> "Esta hoja no tiene trazo para guardar."
+                }
+                val shown = updateNote
+                launch {
+                    delay(4000)
+                    if (updateNote == shown) updateNote = ""
+                }
+            }
+        }
+    }
+
     fun listenAnswers(student: String, day: String, section: String): () -> Unit {
         return controller.listenAnswers(student, day, section) { id, sheet, rev ->
             viewModelScope.launch { applyRemoteAnswer(student, day, section, id, sheet, rev) }

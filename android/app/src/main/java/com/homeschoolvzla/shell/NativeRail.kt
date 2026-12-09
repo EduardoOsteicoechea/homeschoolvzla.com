@@ -54,10 +54,19 @@ fun RailButton(
             ),
             content = mark,
         )
-    } else if (pressed) {
-        FilledIconButton(onClick = onClick, enabled = enabled, modifier = Modifier.size(Dimens.button), content = mark)
     } else {
-        IconButton(onClick = onClick, enabled = enabled, modifier = Modifier.size(Dimens.button), content = mark)
+        IconButton(onClick = onClick, enabled = enabled, modifier = Modifier.size(Dimens.button)) {
+            val color = when {
+                tint != Color.Unspecified -> tint
+                pressed -> MaterialTheme.colorScheme.primary
+                else -> Color.Unspecified
+            }
+            if (color == Color.Unspecified) {
+                Icon(image, contentDescription = label, modifier = Modifier.size(Dimens.icon))
+            } else {
+                Icon(image, contentDescription = label, modifier = Modifier.size(Dimens.icon), tint = color)
+            }
+        }
     }
 }
 
@@ -68,13 +77,12 @@ fun RailMark(
     enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
-    val mark: @Composable () -> Unit = {
-        Text(text = label, fontSize = Dimens.textSm)
-    }
-    if (pressed) {
-        FilledIconButton(onClick = onClick, enabled = enabled, modifier = Modifier.size(Dimens.button), content = mark)
-    } else {
-        IconButton(onClick = onClick, enabled = enabled, modifier = Modifier.size(Dimens.button), content = mark)
+    IconButton(onClick = onClick, enabled = enabled, modifier = Modifier.size(Dimens.button)) {
+        Text(
+            text = label,
+            fontSize = Dimens.textSm,
+            color = if (pressed) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onBackground,
+        )
     }
 }
 

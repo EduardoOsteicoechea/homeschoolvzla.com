@@ -439,7 +439,7 @@ class ShellController(
         return api.postJson("/api/android/logs", body, csrf).ok
     }
 
-    fun sendAnswer(student: String, day: Int, section: String, sheet: Int, id: String, svg: String) {
+    fun sendAnswer(student: String, day: Int, section: String, sheet: Int, id: String, svg: String): Boolean {
         val body = JSONObject()
             .put("studentKey", student)
             .put("planDay", day)
@@ -451,10 +451,11 @@ class ShellController(
         val local = "docs/answer_put/${LocalStore.safeSegment(student)}_${day}_${LocalStore.safeSegment(section)}_${LocalStore.safeSegment(id)}.json"
         val csrf = api.csrfToken()
         if (csrf != null && api.putJson("/api/eoschool/curriculum/homework/answer", body, csrf).ok) {
-            return
+            return true
         }
         queueBody("PUT", "/api/eoschool/curriculum/homework/answer", local, body)
         queue.run()
+        return false
     }
 
     fun fetchAnswer(student: String, day: String, section: String, id: String): String {

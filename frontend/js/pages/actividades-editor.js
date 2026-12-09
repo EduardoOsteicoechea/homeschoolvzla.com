@@ -355,6 +355,7 @@ let zoomCommitted = null;
 let saveQueued = false;
 let saveJob = null;
 let savingLocal = false;
+let savingServer = false;
 let rail;
 let sheetRail;
 let inkRail;
@@ -932,15 +933,15 @@ async function putAnswer(region) {
   }
 }
 
-function showAnswerUpdate() {
+function showAnswerUpdate(message = "update available") {
   if (!stage) return;
   let node = stage.querySelector("[data-answer-update]");
   if (!node) {
-    node = el("p", { class: "homework-task__update", "data-answer-update": "" }, "update available");
+    node = el("p", { class: "homework-task__update", "data-answer-update": "" }, message);
     stage.prepend(node);
   }
   node.hidden = false;
-  node.textContent = "update available";
+  node.textContent = message;
   window.clearTimeout(showAnswerUpdate.timer);
   showAnswerUpdate.timer = window.setTimeout(() => { node.hidden = true; }, 4000);
 }
@@ -3018,8 +3019,39 @@ function paintSheetRail() {
   }
 }
 
+async function saveToServer() {
+  if (savingServer || !planDay || !section || locked()) return;
+  commitDraft();
+  const svg = inkSvgFromLayers(state.layers);
+  if (!String(svg).includes("<path")) return;
+  savingServer = true;
+  paintRail();
+  try {
+    const res = await apiSend("/eoschool/curriculum/homework/answer", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        studentKey,
+        planDay,
+        section,
+        sheet: state.sheetIndex,
+        id: "hoja",
+        svg,
+      }),
+    });
+    if (res.status >= 200 && res.status < 300 && Number.isFinite(res.data?.rev)) {
+      sentAnswers.set("hoja", res.data.rev);
+      showAnswerUpdate("Guardado en el servidor.");
+    } else {
+      showAnswerUpdate("No se pudo guardar.");
+    }
+  } finally {
+    savingServer = false;
+    paintRail();
+  }
+}
+
 function paintRail() {
-  paintInkRail();
   paintSheetRail();
   if (!rail) return;
   const nodes = [
@@ -3032,6 +3064,10 @@ function paintRail() {
   ];
   if (planDay && section) {
     nodes.push(railButton("Criterios generales", () => { void openGeneralCriteria(); }, { icon: "rule" }));
+    nodes.push(railButton("Guardar en el servidor", () => { void saveToServer(); }, {
+      icon: "cloud_upload",
+      disabled: savingServer || locked(),
+    }));
   }
   if (state.reviewOn || state.savedView) {
     nodes.push(railButton("Tarea del niño", () => {
@@ -3053,6 +3089,7 @@ function paintRail() {
       disabled: classQuestions().length === 0,
     }));
   }
+  paintInkRail();
 }
 
 function toggleFullscreen() {

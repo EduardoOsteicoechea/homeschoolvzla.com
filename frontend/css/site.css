@@ -137,8 +137,8 @@ button, input, select, textarea {
 }
 
 .site-rail button[aria-pressed="true"] {
-  background: var(--color-text);
-  color: var(--color-bg);
+  background: transparent;
+  color: var(--color-accent);
 }
 
 .site-rail button:disabled {
@@ -5504,7 +5504,8 @@ html[data-theme="dark"] .homework-task__bg:not([data-photo]) {
 }
 
 .homework-task__zoom-tools button[aria-pressed="true"] {
-  background: var(--color-surface);
+  background: transparent;
+  color: var(--color-accent);
 }
 
 .homework-task__zoom-dots {
