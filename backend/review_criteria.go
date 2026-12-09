@@ -29,12 +29,13 @@ La nota sale solo de los criterios, leídos contra el contenido, el objetivo y e
 Una frase general no cumple un criterio que pide un hecho concreto.
 score es un entero del 0 al 100.
 narration es una frase corta en español que dice qué criterio no se cumplió, sin dar la respuesta completa. Esa frase no la lee el niño.
-cuento lo lee un niño de 9 años. Es un relato, no una lista. Seis frases como máximo, una por línea.
-La primera repite la pregunta con sus palabras, para que él la reconozca.
+cuento lo lee un niño de 10 años. Es una narración que le explica la pregunta, no una lista ni un parte.
+Seis frases como máximo, una por línea, en orden.
+La primera dice la pregunta con palabras de todos los días, para que él sepa de cuál se habla.
 La segunda dice qué escribió él, entre comillas. Si no hay letra, di que la raya quedó vacía.
-Después cuenta el dato de la clase que responde esa pregunta: quién, qué hizo o cuánto, en frases cortas.
-Luego di si lo que él escribió es ese dato, o qué le faltó, con el ejemplo de la clase.
-Si score es 100, cierra diciendo que lo que escribió es el dato de la clase.
+Después explica el dato de la clase que responde esa pregunta: quién es, qué hizo, cuánto hay, dónde o cuándo, con una frase que se entiende sola.
+Luego di si lo que él escribió es ese dato. Si falta algo, explica qué falta y pon el ejemplo que trae la clase.
+Si score es 100, cierra contando que lo que escribió es justo el dato de la clase.
 No cambies la pregunta por otra de la clase.
 No uses las palabras criterio, nota, modelo, porcentaje, estadística ni JSON.
 Si score es 100, narration es "".`
@@ -46,12 +47,13 @@ La nota sale solo de los criterios, leídos contra el contenido, el objetivo y e
 visto son tres o cuatro palabras de lo que sí se ve. No inventes trazos.
 score es un entero del 0 al 100.
 narration es una frase corta en español que dice qué criterio no se cumplió, sin dar la respuesta completa. Esa frase no la lee el niño.
-cuento lo lee un niño de 9 años. Es un relato, no una lista. Seis frases como máximo, una por línea.
-La primera repite la pregunta con sus palabras, para que él la reconozca.
+cuento lo lee un niño de 10 años. Es una narración que le explica la pregunta, no una lista ni un parte.
+Seis frases como máximo, una por línea, en orden.
+La primera dice la pregunta con palabras de todos los días, para que él sepa de cuál se habla.
 La segunda dice qué se ve en el dibujo, entre comillas.
-Después cuenta el dato de la clase que esa pregunta pide, en frases cortas.
-Luego di si el dibujo trae ese dato o qué le faltó.
-Si score es 100, cierra diciendo que el dibujo trae el dato de la clase.
+Después explica el dato de la clase que esa pregunta pide, con una frase que se entiende sola.
+Luego di si el dibujo trae ese dato. Si falta algo, explica qué falta y pon el ejemplo que trae la clase.
+Si score es 100, cierra contando que el dibujo trae el dato de la clase.
 No cambies la pregunta por otra de la clase.
 No uses las palabras criterio, nota, modelo, porcentaje, estadística ni JSON.
 Si score es 100, narration es "".`
@@ -233,8 +235,16 @@ func (a *App) saveReviewCriteria(ctx context.Context, doc reviewCriteriaDoc) err
 	return err
 }
 
+func (a *App) requireCriteriaReader(w http.ResponseWriter, r *http.Request) bool {
+	if a.sessionUser(r) == nil {
+		a.writeSafeError(w, r, http.StatusUnauthorized, "unauthorized")
+		return false
+	}
+	return true
+}
+
 func (a *App) getReviewCriteriaHandler(w http.ResponseWriter, r *http.Request) {
-	if a.requireAdminSession(w, r, false) == nil {
+	if !a.requireCriteriaReader(w, r) {
 		return
 	}
 	grade := strings.TrimSpace(r.URL.Query().Get("grade"))
@@ -385,7 +395,7 @@ func (a *App) listClassCriteria(ctx context.Context) []reviewClassCriteriaDoc {
 }
 
 func (a *App) getReviewClassCriteriaHandler(w http.ResponseWriter, r *http.Request) {
-	if a.requireAdminSession(w, r, false) == nil {
+	if !a.requireCriteriaReader(w, r) {
 		return
 	}
 	dayRaw := strings.TrimSpace(r.URL.Query().Get("day"))
@@ -575,20 +585,20 @@ func kidReviewStory(prompt, answer, note string, score int) string {
 		ask = "esta pregunta"
 	}
 	var b strings.Builder
-	fmt.Fprintf(&b, "La pregunta pedía esto: %s\n", ask)
+	fmt.Fprintf(&b, "La pregunta era esta: %s\n", ask)
 	wrote := strings.TrimSpace(answer)
 	if wrote == "" {
-		b.WriteString("No se leyó lo que escribiste.\n")
+		b.WriteString("La raya quedó vacía. No se leyó lo que escribiste.\n")
 	} else {
-		fmt.Fprintf(&b, "Tú escribiste: «%s».\n", wrote)
+		fmt.Fprintf(&b, "Tú escribiste «%s».\n", wrote)
 	}
 	if score == 100 {
-		b.WriteString("Eso trae el dato que la pregunta pedía.")
+		b.WriteString("Lo que escribiste es el dato que la clase pide en esa pregunta.")
 		return b.String()
 	}
 	miss := strings.TrimSpace(note)
 	if miss == "" {
-		miss = "Falta el dato concreto que pide la pregunta."
+		miss = "Falta el hecho que la clase cuenta para esta pregunta. Vuelve a leer esa parte y escribe ese dato."
 	}
 	b.WriteString(miss)
 	return b.String()

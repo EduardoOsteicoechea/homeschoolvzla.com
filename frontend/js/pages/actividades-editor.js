@@ -1435,16 +1435,13 @@ function openReviewDialog(transcript, pdfBase64, filename, attempt, score, items
   const body = el("div", { class: "homework-task__transcript" });
   if (Array.isArray(items) && items.length) {
     for (const item of items) {
-      const block = el("div", {});
-      const wrote = String(item.answer || "").trim();
-      const lines = [
-        String(item.prompt || ""),
-        wrote ? `Escribió: ${wrote}.` : "No se leyó letra.",
-        item.correct ? "Quedó bien." : String(item.narration || ""),
-      ];
-      block.append(el("p", {}, lines.filter(Boolean).join("\n")));
+      const block = el("article", { class: "homework-task__transcript-item" });
+      const ask = el("p", { class: "homework-task__transcript-ask" });
+      ask.append(el("strong", {}, String(item.prompt || "").trim() || "Pregunta"));
+      block.append(ask);
+      for (const line of reviewStoryLines(item)) block.append(el("p", {}, line));
       if (item.image) {
-        block.append(el("img", { alt: "Recorte del dibujo", src: `data:image/png;base64,${item.image}` }));
+        block.append(el("img", { alt: "El dibujo", src: `data:image/png;base64,${item.image}` }));
       }
       body.append(block);
     }
@@ -1470,6 +1467,26 @@ function openReviewDialog(transcript, pdfBase64, filename, attempt, score, items
   });
   root.append(host);
   close.focus();
+}
+
+function reviewStoryLines(item) {
+  const ask = String(item.prompt || "").trim();
+  const raw = String(item.cuento || "").trim();
+  const lines = raw
+    ? raw.split(/\n+/).map((line) => line.trim()).filter(Boolean)
+    : [];
+  if (lines.length) {
+    return lines.filter((line) => line !== ask);
+  }
+  const wrote = String(item.answer || "").trim();
+  const story = [
+    wrote
+      ? `Tú escribiste «${wrote}».`
+      : "La raya quedó vacía. No se leyó lo que escribiste.",
+  ];
+  if (item.correct) story.push("Lo que escribiste es el dato que la clase pide en esa pregunta.");
+  else story.push(String(item.narration || "").trim() || "Falta el hecho que la clase cuenta para esta pregunta. Vuelve a leer esa parte y escribe ese dato.");
+  return story;
 }
 
 function closeTutorGrade() {

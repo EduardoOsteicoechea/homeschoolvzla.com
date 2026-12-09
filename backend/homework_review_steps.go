@@ -815,11 +815,20 @@ func reviewPublicItems(read reviewRead, images []string) []map[string]any {
 	fills := reviewFills(read)
 	out := make([]map[string]any, 0, len(fills))
 	for i, fill := range fills {
+		item := reviewItem{}
+		if i < len(read.Items) {
+			item = read.Items[i]
+		}
+		score := item.Score
+		if score == 0 && fill.Correct {
+			score = 100
+		}
 		row := map[string]any{
 			"prompt":    fill.Prompt,
 			"answer":    fill.Answer,
 			"correct":   fill.Correct,
 			"narration": fill.Narration,
+			"cuento":    reviewCuento(item, fill.Prompt, fill.Answer, fill.Narration, score),
 		}
 		if i < len(images) && images[i] != "" {
 			row["image"] = images[i]

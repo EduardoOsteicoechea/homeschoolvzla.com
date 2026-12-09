@@ -84,6 +84,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import org.json.JSONObject
 import androidx.compose.ui.draw.clipToBounds
@@ -530,13 +531,16 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                 ) {
                     Column(
                         modifier = Modifier.padding(Dimens.space),
-                        verticalArrangement = Arrangement.spacedBy(Dimens.gap),
+                        verticalArrangement = Arrangement.spacedBy(Dimens.space),
                     ) {
                         Text("Te quedó en ${shown.score} de 100", fontSize = Dimens.textTitle)
                         Text(
                             "100 quiere decir que está todo lo que la pregunta pide.",
                             fontSize = Dimens.textLg,
                         )
+                        if (shown.prompt.isNotBlank()) {
+                            Text(shown.prompt, fontSize = Dimens.textLg, fontWeight = FontWeight.Bold)
+                        }
                         kidLines(shown).forEach { line ->
                             Text(line, fontSize = Dimens.textLg)
                         }
@@ -953,15 +957,16 @@ private fun regionPoint(local: Offset, stage: IntSize, region: ActivityQuestion)
 }
 
 private fun kidLines(row: com.homeschoolvzla.shell.RegionReading): List<String> {
+    val ask = row.prompt.trim()
     val raw = row.cuento.trim()
-    if (raw.isNotEmpty()) return raw.lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.toList()
-    val ask = row.prompt.trim().ifBlank { "esta pregunta" }
+    if (raw.isNotEmpty()) {
+        return raw.lineSequence().map { it.trim() }.filter { it.isNotEmpty() && it != ask }.toList()
+    }
     val wrote = row.answer.trim()
     return listOf(
-        "La pregunta pedía esto: $ask",
-        if (wrote.isEmpty()) "No se leyó lo que escribiste." else "Tú escribiste: «$wrote».",
-        if (row.correct) "Eso trae el dato que la pregunta pedía."
-        else row.narration.trim().ifBlank { "Falta el dato concreto que pide la pregunta." },
+        if (wrote.isEmpty()) "La raya quedó vacía. No se leyó lo que escribiste." else "Tú escribiste «$wrote».",
+        if (row.correct) "Lo que escribiste es el dato que la clase pide en esa pregunta."
+        else row.narration.trim().ifBlank { "Falta el hecho que la clase cuenta para esta pregunta. Vuelve a leer esa parte y escribe ese dato." },
     )
 }
 

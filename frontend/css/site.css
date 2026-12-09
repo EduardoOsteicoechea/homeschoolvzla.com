@@ -6219,12 +6219,25 @@ body[data-page="agentes"] main {
 }
 
 .homework-task__transcript {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-padding);
   margin: 0;
   max-height: 20rem;
   overflow: auto;
-  white-space: pre-wrap;
   font-family: var(--font-family);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-md);
+  line-height: 1.5;
+}
+
+.homework-task__transcript-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rail-gap);
+}
+
+.homework-task__transcript-ask {
+  font-weight: 700;
 }
 
 .homework-task__transcript p {
