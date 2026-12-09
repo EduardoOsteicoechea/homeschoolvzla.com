@@ -43,28 +43,24 @@ func writeMathSample(srcPath, outDir string) {
 	}
 	page1 := append([]pdf.SheetUnit{}, explain...)
 	page1 = append(page1, shapeColumns()...)
+	var page2 []pdf.SheetUnit
+	page2 = append(page2, codeRow(2)...)
+	page2 = append(page2, tableColumn()...)
 	mults := [][2]int{
 		{1234, 121}, {2405, 112}, {3012, 203},
 		{1420, 314}, {2130, 122}, {4013, 111},
 	}
-	shorts := [][2]int{{84, 4}, {96, 3}, {75, 5}, {48, 6}}
-	var page2 []pdf.SheetUnit
-	page2 = append(page2, codeRow(2)...)
-	slots := []float64{14, 62, 110}
-	for col := 0; col < 2; col++ {
-		for row := 0; row < 3; row++ {
-			n := col*3 + row
-			page2 = append(page2, multUnit(2, col, n+1, mults[n][0], mults[n][1], slots[row]))
-		}
-		page2 = append(page2, miniDiv(2, col, 0, shorts[col*2]))
-		page2 = append(page2, miniDiv(2, col, 1, shorts[col*2+1]))
+	for i, item := range mults {
+		page2 = append(page2, multUnit(2, 1, i+1, item[0], item[1], 14+float64(i)*32))
 	}
-	thirds := [][2]int{{735, 5}, {612, 3}, {948, 4}}
+	thirds := [][2]int{{735, 5}, {612, 3}, {948, 4}, {864, 4}}
 	for i, item := range thirds {
-		page2 = append(page2, longDiv(2, 2, i+1, 14+float64(i)*64, 60, "3 cifras ÷ 1", item[0], item[1]))
+		page2 = append(page2, longDiv(2, 2, i+1, 14+float64(i)*48, 46, "3 cifras ÷ 1", item[0], item[1]))
 	}
-	page2 = append(page2, longDiv(2, 3, 1, 14, 86, "3 cifras ÷ 1", 864, 4))
-	page2 = append(page2, longDiv(2, 3, 2, 110, 86, "4 cifras ÷ 1", 4824, 6))
+	fourths := [][2]int{{4824, 6}, {3612, 3}, {5082, 6}}
+	for i, item := range fourths {
+		page2 = append(page2, longDiv(2, 3, i+1, 14+float64(i)*64, 62, "4 cifras ÷ 1", item[0], item[1]))
+	}
 	pages := [][]pdf.SheetUnit{page1, page2}
 	dir := filepath.Join(outDir, "matematica-muestra")
 	if err := os.RemoveAll(dir); err != nil {
@@ -139,11 +135,27 @@ func rule(b *strings.Builder, afterRow int) {
 		cellX(6), y, mateW-1, y)
 }
 
-func miniDiv(sheet, col, side int, item [2]int) pdf.SheetUnit {
-	body := `<text x="0.50" y="2.75" font-size="2.40" font-weight="700" font-family="Helvetica, Arial, sans-serif">2 ÷ 1</text>` +
-		divisionBlock(item[0], item[1], 8.5, 0.5, 4.2)
-	x := mateCols[col][0] + float64(side)*29.85
-	return placed(fmt.Sprintf("muestra-s%d-c%d-div-%d", sheet, col+1, side+1), "question", sheet, x, 162, 28, 32, body)
+func tableColumn() []pdf.SheetUnit {
+	var out []pdf.SheetUnit
+	out = append(out, tableStack(0, []int{6, 7, 8, 9}, 48)...)
+	out = append(out, tableStack(1, []int{10, 11, 12}, 64)...)
+	return out
+}
+
+func tableStack(side int, tables []int, block float64) []pdf.SheetUnit {
+	line := (block - 6) / 12
+	x := mateCols[0][0] + float64(side)*29.85
+	var out []pdf.SheetUnit
+	for i, n := range tables {
+		var b strings.Builder
+		fmt.Fprintf(&b, `<text x="0.40" y="2.60" font-size="2.40" font-weight="700" font-family="Helvetica, Arial, sans-serif">Tabla del %d</text>`, n)
+		for k := 1; k <= 12; k++ {
+			fmt.Fprintf(&b, `<text x="0.40" y="%.2f" font-size="2.40" font-weight="400" font-family="Helvetica, Arial, sans-serif">%d × %d =</text>`, 4+float64(k)*line, n, k)
+		}
+		y := mateTop + float64(i)*block
+		out = append(out, placed(fmt.Sprintf("muestra-s2-c1-tabla-%d", n), "question", 2, x, y, 28, block-1.2, b.String()))
+	}
+	return out
 }
 
 func longDiv(sheet, col, n int, y, h float64, title string, dividend, divisor int) pdf.SheetUnit {
