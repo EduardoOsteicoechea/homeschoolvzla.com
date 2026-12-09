@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/base64"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -67,8 +68,8 @@ func (a *App) getHomeworkReviewHandler(w http.ResponseWriter, r *http.Request) {
 		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
 		return
 	}
-	status, message, done, total, body := job.snapshot()
-	out := map[string]any{"id": job.id, "status": status, "done": done, "total": total}
+	status, message, step, done, total, body := job.snapshot()
+	out := map[string]any{"id": job.id, "status": status, "done": done, "total": total, "step": step}
 	if status == "error" {
 		out["message"] = message
 	}
@@ -114,16 +115,56 @@ func (a *App) postHomeworkReviewRegionHandler(w http.ResponseWriter, r *http.Req
 		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
 		return
 	}
-	ctx, cancel := context.WithTimeout(r.Context(), 70*time.Second)
+	job := newReviewJob(user.ID)
+	bg := r.Clone(context.Background())
+	go a.runRegionJob(bg, job, user, ownerID, studentKey, planDay, section, page, regionID, target, crop)
+	writeJSON(w, http.StatusAccepted, map[string]any{
+		"id": job.id, "status": "running", "done": 0, "total": 1,
+	})
+}
+
+func (a *App) postHomeworkReviewCancelHandler(w http.ResponseWriter, r *http.Request) {
+	if !a.requireUnsafe(w, r) {
+		return
+	}
+	user := a.sessionUser(r)
+	if user == nil {
+		a.writeSafeError(w, r, http.StatusUnauthorized, "unauthorized")
+		return
+	}
+	var body struct {
+		ID string `json:"id"`
+	}
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096)).Decode(&body); err != nil || strings.TrimSpace(body.ID) == "" {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	job := lookupReviewJob(strings.TrimSpace(body.ID), user.ID)
+	if job == nil {
+		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
+		return
+	}
+	job.stop()
+	writeJSON(w, http.StatusOK, map[string]any{"id": job.id, "status": "cancelled"})
+}
+
+func (a *App) runRegionJob(r *http.Request, job *reviewJob, user *User, ownerID, studentKey string, planDay int, section string, page int, regionID string, target pdf.ReviewTarget, crop []byte) {
+	ctx, cancel := context.WithTimeout(context.Background(), 4*time.Minute)
+	job.bind(cancel)
 	defer cancel()
+	job.setProgress(0, 1)
 	trace := newReviewTrace("pregunta", planDay, section, page, regionID, target.Prompt)
 	ctx = withReviewTrace(ctx, trace)
+	ctx = withReviewJob(ctx, job)
 	defer keepReviewTrace(trace)
 	ctx = a.attachReviewPack(ctx, ownerID, studentKey, planDay, section)
 	_, _, age := a.reviewContext(ctx, ownerID, studentKey, planDay, section)
 	sheet, _ := pdf.ReviewSheetText(planDay, section)
 	reviewNote(ctx, "edad", strconv.Itoa(age))
 	item, image := a.gradeTarget(ctx, target, crop, sheet, age, false, nil)
+	if ctx.Err() != nil {
+		return
+	}
 	fills := reviewFills(reviewRead{Items: []reviewItem{item}})
 	fill := fills[0]
 	score := item.Score
@@ -151,7 +192,7 @@ func (a *App) postHomeworkReviewRegionHandler(w http.ResponseWriter, r *http.Req
 	if image != "" {
 		out["image"] = image
 	}
-	writeJSON(w, http.StatusOK, out)
+	job.finish(out)
 }
 
 func (a *App) getDeepSeekBalanceHandler(w http.ResponseWriter, r *http.Request) {

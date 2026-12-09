@@ -329,14 +329,14 @@ class ShellController(
         return if (res.ok) res.body else ""
     }
 
-    fun reviewRegion(
+    fun startRegionReview(
         student: String,
         day: String,
         section: String,
         page: String,
         region: String,
         png: ByteArray,
-    ): RegionReading? {
+    ): String? {
         val csrf = api.csrfToken() ?: return null
         val body = MultipartBody.Builder()
             .setType(MultipartBody.FORM)
@@ -349,11 +349,30 @@ class ShellController(
             .build()
         val res = api.postMultipart("/api/eoschool/curriculum/homework/review-region", csrf, body)
         if (!res.ok) return null
-        val obj = runCatching { JSONObject(res.body) }.getOrNull() ?: return null
+        val id = runCatching { JSONObject(res.body).optString("id") }.getOrNull().orEmpty()
+        return id.ifBlank { null }
+    }
+
+    fun reviewStatus(id: String): JSONObject? {
+        val res = api.get("/api/eoschool/curriculum/homework/review?id=$id")
+        if (!res.ok) return null
+        return runCatching { JSONObject(res.body) }.getOrNull()
+    }
+
+    fun cancelReview(id: String) {
+        val csrf = api.csrfToken() ?: return
+        api.postJson(
+            "/api/eoschool/curriculum/homework/review-cancel",
+            JSONObject().put("id", id).toString(),
+            csrf,
+        )
+    }
+
+    fun regionReading(obj: JSONObject, key: String): RegionReading {
         val correct = obj.optBoolean("correct")
         val score = if (obj.has("score")) obj.optInt("score") else if (correct) 100 else 0
         return RegionReading(
-            key = "$page:$region",
+            key = key,
             prompt = obj.optString("prompt"),
             answer = obj.optString("answer"),
             correct = correct,

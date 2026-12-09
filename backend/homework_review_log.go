@@ -78,6 +78,71 @@ func reviewNote(ctx context.Context, action, detail string) {
 		return
 	}
 	trace.add(action, detail)
+	if job := reviewJobFrom(ctx); job != nil {
+		job.setStep(trace.lastLine())
+	}
+}
+
+func (trace *reviewTrace) lastLine() string {
+	if trace == nil {
+		return ""
+	}
+	trace.mu.Lock()
+	defer trace.mu.Unlock()
+	if len(trace.Steps) == 0 {
+		return ""
+	}
+	step := trace.Steps[len(trace.Steps)-1]
+	title := reviewStepTitle(step.Action)
+	detail := strings.TrimSpace(step.Detail)
+	runes := []rune(detail)
+	if len(runes) > 180 {
+		detail = string(runes[:180])
+	}
+	if detail == "" {
+		return title
+	}
+	return title + ". " + detail
+}
+
+func reviewStepTitle(action string) string {
+	switch action {
+	case "pregunta":
+		return "Pregunta"
+	case "recorte":
+		return "Recorte"
+	case "edad":
+		return "Edad"
+	case "criterios":
+		return "Criterios"
+	case "tema":
+		return "Tema"
+	case "estadística":
+		return "Estadística"
+	case "tipo":
+		return "Tipo"
+	case "copia":
+		return "Lectura"
+	case "lineas":
+		return "Líneas"
+	case "linea":
+		return "Línea"
+	case "cuenta":
+		return "Cuenta"
+	case "comparar":
+		return "Comparación"
+	case "nota":
+		return "Nota"
+	case "dibujo":
+		return "Dibujo"
+	case "resultado":
+		return "Resultado"
+	default:
+		if action == "" {
+			return "Paso"
+		}
+		return action
+	}
 }
 
 func (trace *reviewTrace) add(action, detail string) {

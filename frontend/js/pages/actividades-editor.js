@@ -1626,10 +1626,123 @@ function applyReviewResult(data) {
   openReviewDialog(data.transcript, data.pdf_base64, data.filename, data.attempt, data.score, data.items, data.workflow);
 }
 
+let reviewWatch = null;
+
+function openReviewProgress(title) {
+  closeReviewProgress();
+  const host = el("div", {
+    class: "homework-review-progress",
+    role: "dialog",
+    "aria-modal": "true",
+    "aria-labelledby": "homework-review-progress-title",
+  });
+  const box = el("div", { class: "homework-task__dialog" });
+  const step = el("p", { class: "homework-review-progress__step" }, "Preparando la revisión");
+  const waitLine = el("p", { class: "homework-review-progress__wait" }, "En este paso desde hace 0 s");
+  const track = el("div", { class: "homework-review-progress__track" });
+  const fill = el("div", { class: "homework-review-progress__fill" });
+  track.append(fill);
+  const count = el("p", { class: "homework-review-progress__count" }, "");
+  const cancel = el("button", { type: "button", class: "button" }, "Cancelar");
+  box.append(
+    el("p", { class: "homework-task__dialog-title", id: "homework-review-progress-title" }, title),
+    step,
+    waitLine,
+    track,
+    count,
+    cancel,
+  );
+  host.append(box);
+  root.append(host);
+  reviewWatch = { host, step, waitLine, fill, count, cancelled: false, stepText: "", stepAt: Date.now(), id: "" };
+  cancel.addEventListener("click", () => { void cancelReviewWatch(); });
+  reviewWatch.timer = window.setInterval(paintReviewWait, 1000);
+}
+
+function paintReviewProgress(done, total, step) {
+  const watch = reviewWatch;
+  if (!watch || watch.cancelled) return;
+  const text = String(step || "").trim() || "Preparando la revisión";
+  if (text !== watch.stepText) {
+    watch.stepText = text;
+    watch.stepAt = Date.now();
+    watch.step.textContent = text;
+  }
+  const ratio = total > 0 ? Math.max(0, Math.min(1, done / total)) : 0;
+  watch.fill.style.transform = `scaleX(${ratio})`;
+  watch.count.textContent = total > 0 ? `${done} de ${total}` : "";
+  paintReviewWait();
+}
+
+function paintReviewWait() {
+  const watch = reviewWatch;
+  if (!watch) return;
+  const seconds = Math.max(0, Math.round((Date.now() - watch.stepAt) / 1000));
+  watch.waitLine.textContent = `En este paso desde hace ${seconds} s`;
+}
+
+function closeReviewProgress() {
+  const watch = reviewWatch;
+  if (!watch) return;
+  window.clearInterval(watch.timer);
+  watch.host.remove();
+  reviewWatch = null;
+}
+
+function reviewStopped() {
+  return !reviewWatch || reviewWatch.cancelled;
+}
+
+async function cancelReviewWatch() {
+  const watch = reviewWatch;
+  if (!watch || watch.cancelled) return;
+  watch.cancelled = true;
+  const id = watch.id;
+  if (id) {
+    await apiSend("/eoschool/curriculum/homework/review-cancel", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id }),
+    }, { timeoutMs: 15000 });
+  }
+  if (reviewWatch === watch) closeReviewProgress();
+}
+
+async function watchReview(id) {
+  if (reviewWatch) reviewWatch.id = id;
+  for (let n = 0; n < 450; n += 1) {
+    if (reviewStopped()) return { cancelled: true };
+    await wait(1500);
+    if (reviewStopped()) return { cancelled: true };
+    const st = await apiSend(
+      `/eoschool/curriculum/homework/review?id=${encodeURIComponent(id)}`,
+      { method: "GET" },
+      { timeoutMs: 20000 },
+    );
+    if (reviewStopped()) return { cancelled: true };
+    if (st.status < 200 || st.status >= 300) {
+      return { error: st.data?.message || "La revisión se interrumpió.", requestId: st.requestId };
+    }
+    const done = Number(st.data.done) || 0;
+    const total = Number(st.data.total) || 0;
+    paintReviewProgress(done, total, st.data.step);
+    state.reviewProgress = total > 0 ? `${done}/${total}` : "…";
+    paintSheetRail();
+    if (st.data.status === "cancelled") return { cancelled: true };
+    if (st.data.status === "error") {
+      return { error: st.data.message || "No se pudo revisar.", requestId: st.requestId };
+    }
+    if (st.data.status === "done") return { data: st.data };
+  }
+  return { error: "La revisión tardó demasiado." };
+}
+
 async function reviewTask() {
   if (state.reviewing || state.payload?.readOnly || !state.payload?.sheets?.length) return;
   state.reviewing = true;
   state.reviewProgress = "…";
+  openReviewProgress("Revisando la clase");
+  paintReviewProgress(0, 0, "Armando las hojas");
   paintSheetRail();
   try {
     const fd = new FormData();
@@ -1642,12 +1755,15 @@ async function reviewTask() {
       const blob = await rasterSvg(svg);
       fd.append("images", blob, `hoja-${item.index}.png`);
     }
+    if (reviewStopped()) return;
     const res = await apiSend(
       "/eoschool/curriculum/homework/review",
       { method: "POST", body: fd },
       { timeoutMs: 60000 },
     );
+    if (reviewStopped()) return;
     if (res.status < 200 || res.status >= 300) {
+      closeReviewProgress();
       showErrorModal({
         message: res.data?.message || "No se pudo revisar la tarea.",
         requestId: res.requestId,
@@ -1656,40 +1772,23 @@ async function reviewTask() {
     }
     const id = res.data?.id;
     if (!id) {
+      closeReviewProgress();
       showErrorModal({ message: "No se pudo revisar la tarea.", requestId: res.requestId });
       return;
     }
-    for (let n = 0; n < 450; n += 1) {
-      await wait(2000);
-      const st = await apiSend(
-        `/eoschool/curriculum/homework/review?id=${encodeURIComponent(id)}`,
-        { method: "GET" },
-        { timeoutMs: 20000 },
-      );
-      if (st.status < 200 || st.status >= 300) {
-        showErrorModal({
-          message: st.data?.message || "La revisión se interrumpió. Pulsa revisar otra vez.",
-          requestId: st.requestId,
-        });
-        return;
-      }
-      const done = Number(st.data.done) || 0;
-      const total = Number(st.data.total) || 0;
-      state.reviewProgress = total > 0 ? `${done}/${total}` : "…";
-      paintSheetRail();
-      if (st.data.status === "error") {
-        showErrorModal({ message: st.data.message || "No se pudo revisar la tarea.", requestId: st.requestId });
-        return;
-      }
-      if (st.data.status === "done") {
-        applyReviewResult(st.data);
-        return;
-      }
+    const watched = await watchReview(id);
+    if (watched.cancelled || reviewStopped()) return;
+    closeReviewProgress();
+    if (watched.error) {
+      showErrorModal({ message: watched.error, requestId: watched.requestId });
+      return;
     }
-    showErrorModal({ message: "La revisión tardó demasiado. Pulsa revisar otra vez.", local: true });
+    applyReviewResult(watched.data);
   } catch (err) {
+    closeReviewProgress();
     showErrorModal({ message: err instanceof Error ? err.message : "No se pudo revisar la tarea." });
   } finally {
+    closeReviewProgress();
     state.reviewing = false;
     state.reviewProgress = "";
     paintRail();
@@ -2218,11 +2317,14 @@ async function reviewRegion() {
   const region = state.zoomRegion;
   if (!region || state.regionReviewing || state.payload?.readOnly) return;
   state.regionReviewing = true;
+  openReviewProgress("Revisando la pregunta");
+  paintReviewProgress(0, 1, "Preparando la pregunta");
   paintZoomChrome();
   try {
     const item = sheet();
     const svg = composedSheetSvg(item?.backgroundSvg || "", inkForSheet(state.sheetIndex));
     const blob = await rasterSvg(svg, region);
+    if (reviewStopped()) return;
     const fd = new FormData();
     fd.append("studentKey", studentKey);
     fd.append("planDay", String(planDay));
@@ -2233,33 +2335,51 @@ async function reviewRegion() {
     const res = await apiSend(
       "/eoschool/curriculum/homework/review-region",
       { method: "POST", body: fd },
-      { timeoutMs: 90000 },
+      { timeoutMs: 60000 },
     );
+    if (reviewStopped()) return;
     if (res.status < 200 || res.status >= 300) {
+      closeReviewProgress();
       showErrorModal({
         message: res.data?.message || "No se pudo revisar la pregunta.",
         requestId: res.requestId,
       });
       return;
     }
-    const score = Number(res.data.score);
+    const id = res.data?.id;
+    if (!id) {
+      closeReviewProgress();
+      showErrorModal({ message: "No se pudo revisar la pregunta.", requestId: res.requestId });
+      return;
+    }
+    const watched = await watchReview(id);
+    if (watched.cancelled || reviewStopped()) return;
+    closeReviewProgress();
+    if (watched.error) {
+      showErrorModal({ message: watched.error, requestId: watched.requestId });
+      return;
+    }
+    const data = watched.data || {};
+    const score = Number(data.score);
     const row = {
-      prompt: res.data.prompt || "",
-      answer: res.data.answer || "",
-      correct: Boolean(res.data.correct),
-      narration: res.data.narration || "",
-      cuento: res.data.cuento || "",
-      score: Number.isInteger(score) ? score : (res.data.correct ? 100 : 0),
-      image: res.data.image || "",
-      steps: res.data.workflow || "",
+      prompt: data.prompt || "",
+      answer: data.answer || "",
+      correct: Boolean(data.correct),
+      narration: data.narration || "",
+      cuento: data.cuento || "",
+      score: Number.isInteger(score) ? score : (data.correct ? 100 : 0),
+      image: data.image || "",
+      steps: data.workflow || "",
     };
     regionScores.set(regionScoreKey(region), row);
     paintZoomHits();
     paintZoomChrome();
     openRegionReviewDialog(row);
   } catch (err) {
+    closeReviewProgress();
     showErrorModal({ message: err instanceof Error ? err.message : "No se pudo revisar la pregunta." });
   } finally {
+    closeReviewProgress();
     state.regionReviewing = false;
     paintZoomChrome();
     ensureDeepSeekBalance(true);

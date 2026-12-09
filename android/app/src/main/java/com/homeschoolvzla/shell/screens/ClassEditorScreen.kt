@@ -222,6 +222,7 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
         zoomRegion = null
         immerse = false
     }
+    Box(modifier = Modifier.fillMaxSize()) {
     Row(modifier = Modifier.fillMaxSize()) {
             Column(
                 modifier = Modifier
@@ -607,6 +608,71 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
         }
             }
         }
+        if (model.reviewOpen) {
+            ReviewProgressOverlay(model)
+        }
+    }
+}
+
+@Composable
+private fun ReviewProgressOverlay(model: com.homeschoolvzla.shell.ShellViewModel) {
+    LaunchedEffect(model.reviewOpen, model.reviewStep) {
+        model.reviewWait = 0
+        while (model.reviewOpen) {
+            delay(1000)
+            if (model.reviewOpen) model.reviewWait += 1
+        }
+    }
+    val fraction = if (model.reviewTotal > 0) {
+        (model.reviewDone.toFloat() / model.reviewTotal.toFloat()).coerceIn(0f, 1f)
+    } else {
+        0f
+    }
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .zIndex(40f)
+            .background(Color.Black.copy(alpha = 0.45f))
+            .clickable(enabled = true, onClick = {}),
+        contentAlignment = Alignment.Center,
+    ) {
+        Surface(
+            modifier = Modifier.padding(Dimens.space).fillMaxWidth(),
+            shape = RoundedCornerShape(Dimens.radius),
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        ) {
+            Column(
+                modifier = Modifier.padding(Dimens.space),
+                verticalArrangement = Arrangement.spacedBy(Dimens.gap),
+            ) {
+                Text("Revisando la pregunta", fontSize = Dimens.textLg)
+                Text(model.reviewStep, fontSize = Dimens.textMd)
+                Text(
+                    "En este paso desde hace ${model.reviewWait} s",
+                    fontSize = Dimens.textSm,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(8.dp)
+                        .background(MaterialTheme.colorScheme.outline, RoundedCornerShape(Dimens.radius)),
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxHeight()
+                            .fillMaxWidth(fraction)
+                            .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(Dimens.radius)),
+                    )
+                }
+                Text("${model.reviewDone} de ${model.reviewTotal}", fontSize = Dimens.textSm)
+                Button(onClick = { model.cancelReview() }) {
+                    Text("Cancelar", fontSize = Dimens.textMd)
+                }
+            }
+        }
+    }
 }
 
 @Composable

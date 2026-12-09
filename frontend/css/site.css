@@ -6274,6 +6274,48 @@ body[data-page="agentes"] main {
   resize: vertical;
 }
 
+.homework-review-progress {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-modal) + 1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--color-bg) 35%, transparent);
+}
+
+.homework-review-progress__step,
+.homework-review-progress__wait,
+.homework-review-progress__count {
+  margin: 0;
+}
+
+.homework-review-progress__step {
+  font-size: var(--font-size-md);
+}
+
+.homework-review-progress__wait,
+.homework-review-progress__count {
+  color: var(--color-muted);
+  font-size: var(--font-size-sm);
+}
+
+.homework-review-progress__track {
+  width: calc(var(--modal-width) - (var(--space-padding) * 2));
+  height: var(--rail-gap);
+  overflow: hidden;
+  border-radius: var(--border-radius);
+  background: var(--color-border);
+}
+
+.homework-review-progress__fill {
+  width: calc(var(--modal-width) - (var(--space-padding) * 2));
+  height: var(--rail-gap);
+  background: var(--color-ok);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
 .homework-task__dialog-title {
   flex: 1;
   margin: 0;

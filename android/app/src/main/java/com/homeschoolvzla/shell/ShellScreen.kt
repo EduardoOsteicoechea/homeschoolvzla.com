@@ -39,6 +39,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -79,6 +80,13 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
     var classCriteriaList by mutableStateOf("")
     var oneClassCriteria by mutableStateOf("")
     var regionReviewNote by mutableStateOf("")
+    var reviewOpen by mutableStateOf(false)
+    var reviewStep by mutableStateOf("Preparando la pregunta")
+    var reviewDone by mutableIntStateOf(0)
+    var reviewTotal by mutableIntStateOf(1)
+    var reviewWait by mutableIntStateOf(0)
+    private var reviewStop = false
+    private var reviewJob = ""
     val fields = mutableStateMapOf<String, String>()
 
     init {
@@ -266,11 +274,60 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
         png: ByteArray,
         key: String,
     ) = action("region-review") {
-        val reading = withContext(Dispatchers.IO) {
-            controller.reviewRegion(student, day, section, page, region, png)
+        reviewStop = false
+        reviewJob = ""
+        reviewDone = 0
+        reviewTotal = 1
+        reviewStep = "Preparando la pregunta"
+        reviewWait = 0
+        reviewOpen = true
+        try {
+            val id = withContext(Dispatchers.IO) {
+                controller.startRegionReview(student, day, section, page, region, png)
+            }
+            if (reviewStop) return@action
+            if (id.isNullOrBlank()) {
+                reviewOpen = false
+                regionReviewNote = "No se pudo revisar la pregunta."
+                return@action
+            }
+            reviewJob = id
+            while (!reviewStop) {
+                delay(1500)
+                if (reviewStop) break
+                val status = withContext(Dispatchers.IO) { controller.reviewStatus(id) } ?: continue
+                val step = status.optString("step")
+                if (step.isNotBlank()) reviewStep = step
+                reviewDone = status.optInt("done")
+                reviewTotal = status.optInt("total").coerceAtLeast(1)
+                when (status.optString("status")) {
+                    "done" -> {
+                        regionReading = controller.regionReading(status, key)
+                        reviewOpen = false
+                        return@action
+                    }
+                    "error" -> {
+                        reviewOpen = false
+                        regionReviewNote = status.optString("message").ifBlank { "No se pudo revisar la pregunta." }
+                        return@action
+                    }
+                    "cancelled" -> {
+                        reviewOpen = false
+                        return@action
+                    }
+                }
+            }
+        } finally {
+            if (reviewStop) reviewOpen = false
         }
-        if (reading == null) regionReviewNote = "No se pudo revisar la pregunta."
-        else regionReading = reading.copy(key = key)
+    }
+
+    fun cancelReview() {
+        val id = reviewJob
+        reviewStop = true
+        reviewOpen = false
+        if (id.isBlank()) return
+        viewModelScope.launch(Dispatchers.IO) { controller.cancelReview(id) }
     }
 
     suspend fun readDeepSeekBalance(): String = withContext(Dispatchers.IO) { controller.deepSeekBalance() }

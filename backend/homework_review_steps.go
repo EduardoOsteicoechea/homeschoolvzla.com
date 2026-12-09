@@ -41,9 +41,25 @@ type reviewJob struct {
 	status  string
 	done    int
 	total   int
+	step    string
 	message string
 	body    map[string]any
 	at      time.Time
+	cancel  context.CancelFunc
+}
+
+type reviewJobKey struct{}
+
+func withReviewJob(ctx context.Context, job *reviewJob) context.Context {
+	if job == nil {
+		return ctx
+	}
+	return context.WithValue(ctx, reviewJobKey{}, job)
+}
+
+func reviewJobFrom(ctx context.Context) *reviewJob {
+	job, _ := ctx.Value(reviewJobKey{}).(*reviewJob)
+	return job
 }
 
 var (
@@ -95,46 +111,95 @@ func lookupReviewJob(id, userID string) *reviewJob {
 
 func (job *reviewJob) setProgress(done, total int) {
 	job.mu.Lock()
-	job.done = done
-	job.total = total
+	if job.status == "running" {
+		job.done = done
+		job.total = total
+	}
 	job.mu.Unlock()
+}
+
+func (job *reviewJob) setStep(line string) {
+	job.mu.Lock()
+	if job.status == "running" {
+		job.step = line
+	}
+	job.mu.Unlock()
+}
+
+func (job *reviewJob) bind(cancel context.CancelFunc) {
+	job.mu.Lock()
+	job.cancel = cancel
+	stopped := job.status == "cancelled"
+	job.mu.Unlock()
+	if stopped {
+		cancel()
+	}
+}
+
+func (job *reviewJob) stop() {
+	job.mu.Lock()
+	cancel := job.cancel
+	if job.status == "running" {
+		job.status = "cancelled"
+		job.message = "Cancelada."
+	}
+	job.mu.Unlock()
+	if cancel != nil {
+		cancel()
+	}
 }
 
 func (job *reviewJob) finish(body map[string]any) {
 	job.mu.Lock()
+	defer job.mu.Unlock()
+	if job.status != "running" {
+		return
+	}
 	job.status = "done"
 	job.body = body
-	job.done = job.total
-	job.mu.Unlock()
+	if job.total > 0 {
+		job.done = job.total
+	}
 }
 
 func (job *reviewJob) fail(message string) {
 	job.mu.Lock()
+	defer job.mu.Unlock()
+	if job.status != "running" {
+		return
+	}
 	job.status = "error"
 	job.message = message
-	job.mu.Unlock()
 }
 
-func (job *reviewJob) snapshot() (status, message string, done, total int, body map[string]any) {
+func (job *reviewJob) snapshot() (status, message, step string, done, total int, body map[string]any) {
 	job.mu.Lock()
 	defer job.mu.Unlock()
-	return job.status, job.message, job.done, job.total, job.body
+	return job.status, job.message, job.step, job.done, job.total, job.body
 }
 
 func (a *App) runReviewJob(r *http.Request, job *reviewJob, user *User, ownerID, studentKey string, planDay int, section string, pages map[int][]byte) {
 	ctx, cancel := context.WithTimeout(context.Background(), reviewJobTimeout)
+	job.bind(cancel)
 	defer cancel()
 	trace := newReviewTrace("hoja", planDay, section, 0, "", "")
 	ctx = withReviewTrace(ctx, trace)
+	ctx = withReviewJob(ctx, job)
 	defer keepReviewTrace(trace)
 	read, images, err := a.gradeSheet(ctx, r, ownerID, studentKey, planDay, section, pages, job)
 	if err != nil {
+		if errors.Is(err, errReviewCancelled) || ctx.Err() != nil {
+			return
+		}
 		if errors.Is(err, errReviewEmpty) {
 			job.fail("La hoja no tiene escritura para revisar.")
 			return
 		}
 		job.fail("No se pudo leer la escritura. Intenta de nuevo.")
 		a.auditEvent(r, "homework_review", "vision_failed", user.ID)
+		return
+	}
+	if ctx.Err() != nil {
 		return
 	}
 	body, err := a.storeHomeworkReview(r, user, ownerID, studentKey, planDay, section, read, pages)
@@ -167,6 +232,9 @@ func (a *App) gradeSheet(ctx context.Context, r *http.Request, ownerID, studentK
 	items := make([]reviewItem, 0, len(targets))
 	images := make([]string, 0, len(targets))
 	for i, target := range targets {
+		if ctx.Err() != nil {
+			return reviewRead{}, nil, errReviewCancelled
+		}
 		page := pages[target.Page]
 		reviewNote(ctx, "pregunta", fmt.Sprintf("%d/%d hoja %d %s", i+1, len(targets), target.Page, target.Prompt))
 		var crop []byte
@@ -839,6 +907,7 @@ func reviewPublicItems(read reviewRead, images []string) []map[string]any {
 }
 
 var errReviewEmpty = errors.New("empty review")
+var errReviewCancelled = errors.New("review cancelled")
 
 func deepSeekModel() string {
 	model := strings.TrimSpace(os.Getenv("DEEPSEEK_VISION_MODEL"))
