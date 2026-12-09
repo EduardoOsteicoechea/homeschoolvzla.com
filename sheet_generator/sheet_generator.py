@@ -16,7 +16,9 @@ hasta que la siguiente ya no cabe. De arriba hacia abajo, cada fila mide
 que la fila. Esos cortes van discontinuos, en naranja claro.
 
 La primera fila de cada hoja no lleva clase. Lleva el código de esa
-columna: nivel, semana, día, materia, hoja, columna y fecha.
+columna: nivel, semana, día, materia, hoja, columna y fecha. Esa fila
+cierra con un borde negro. Debajo hay una fila en blanco, y el contenido
+empieza en la siguiente, con su propio borde negro arriba.
 """
 
 from __future__ import annotations
@@ -158,6 +160,16 @@ def _check() -> None:
         raise SystemExit(f"el resto de las filas no cuadra: {row_rest}")
 
 
+def _header_rules() -> tuple[Decimal, Decimal]:
+    """Borde bajo el código y borde sobre el contenido, en mm desde arriba."""
+    bands = row_bands()
+    if bands[BLANK_ROW][0] <= bands[CODE_ROW][1]:
+        raise SystemExit("la fila en blanco no queda debajo del código")
+    if bands[CONTENT_ROW][0] <= bands[BLANK_ROW][1]:
+        raise SystemExit("el contenido no queda debajo de la fila en blanco")
+    return bands[CODE_ROW][1], bands[CONTENT_ROW][0]
+
+
 def svg() -> str:
     g = guides()
     top = MARGIN
@@ -192,6 +204,7 @@ def svg() -> str:
             )
         parts.append("</g>")
     parts.append("</g>")
+    code_bottom, content_top = _header_rules()
     parts.append(
         f'<g id="grid" fill="none" stroke="{GRID}" '
         f'stroke-width="{_mm(STROKE)}" stroke-linecap="butt" '
@@ -203,13 +216,28 @@ def svg() -> str:
                 parts.append(
                     f'<line x1="{_mm(x)}" y1="{_mm(top_y)}" x2="{_mm(x)}" y2="{_mm(bot_y)}"/>'
                 )
-            if top_y != top:
+            if top_y != top and top_y != content_top:
                 parts.append(
                     f'<line x1="{_mm(left)}" y1="{_mm(top_y)}" x2="{_mm(right)}" y2="{_mm(top_y)}"/>'
                 )
-            parts.append(
-                f'<line x1="{_mm(left)}" y1="{_mm(bot_y)}" x2="{_mm(right)}" y2="{_mm(bot_y)}"/>'
-            )
+            if bot_y != code_bottom:
+                parts.append(
+                    f'<line x1="{_mm(left)}" y1="{_mm(bot_y)}" x2="{_mm(right)}" y2="{_mm(bot_y)}"/>'
+                )
+    parts.append("</g>")
+    parts.append(
+        f'<g id="header-rules" fill="none" stroke="{INK}" '
+        f'stroke-width="{_mm(STROKE)}" stroke-linecap="butt">'
+    )
+    for left, right in columns():
+        parts.append(
+            f'<line x1="{_mm(left)}" y1="{_mm(code_bottom)}" '
+            f'x2="{_mm(right)}" y2="{_mm(code_bottom)}"/>'
+        )
+        parts.append(
+            f'<line x1="{_mm(left)}" y1="{_mm(content_top)}" '
+            f'x2="{_mm(right)}" y2="{_mm(content_top)}"/>'
+        )
     parts.append("</g>")
     parts.append("</svg>")
     return "\n".join(parts) + "\n"
@@ -234,6 +262,7 @@ def _pdf_stream() -> str:
     for pair in (g["central"], g["soft_left"], g["soft_right"]):
         for x in pair:
             ops.append(f"{_pt(x)} {y0} m {_pt(x)} {y1} l S")
+    code_bottom, content_top = _header_rules()
     ops.append(f"{GRID_RGB} RG")
     ops.append(f"[{_pt(DASH)} {_pt(GAP)}] 0 d")
     for (left, right), marks in zip(columns(), subcolumn_marks()):
@@ -242,9 +271,17 @@ def _pdf_stream() -> str:
             y_lo = _pt(PAGE_H - bot_y)
             for x in marks:
                 ops.append(f"{_pt(x)} {y_lo} m {_pt(x)} {y_hi} l S")
-            if top_y != top:
+            if top_y != top and top_y != content_top:
                 ops.append(f"{_pt(left)} {y_hi} m {_pt(right)} {y_hi} l S")
-            ops.append(f"{_pt(left)} {y_lo} m {_pt(right)} {y_lo} l S")
+            if bot_y != code_bottom:
+                ops.append(f"{_pt(left)} {y_lo} m {_pt(right)} {y_lo} l S")
+    ops.append("[] 0 d")
+    ops.append(f"{INK_RGB} RG")
+    ops.append(f"{_pt(STROKE)} w")
+    for left, right in columns():
+        for y in (code_bottom, content_top):
+            rule = _pt(PAGE_H - y)
+            ops.append(f"{_pt(left)} {rule} m {_pt(right)} {rule} l S")
     return "\n".join(ops) + "\n"
 
 
@@ -255,8 +292,10 @@ TEXT_INSET = Decimal("1")
 # y el descendente usa el milímetro de separación. El cuerpo es el alto de la fila.
 BASELINE = ROW * Decimal("91") / Decimal("100")
 QUESTION_RULES = 2
-# La fila 0 de cada hoja es el código. La clase empieza en la siguiente.
-CONTENT_ROW = 1
+# Fila 0: código. Fila 1: en blanco. La clase empieza en la fila 2.
+CODE_ROW = 0
+BLANK_ROW = 1
+CONTENT_ROW = 2
 DAY48 = ("biblia", "lenguaje", "ciencias", "matematica", "ingles", "ia")
 SUBJECT_CODE = {
     "biblia": "bib",
@@ -392,11 +431,7 @@ def _parse_class(text: str) -> list[tuple[str, str]]:
         if raw == "@@HOJA":
             items.append(("sheet", ""))
             continue
-        if raw.startswith("@@TITULO "):
-            items.append(("heading", raw[9:]))
-            continue
-        if raw.startswith("@@SUB "):
-            items.append(("heading", raw[6:]))
+        if raw.startswith("@@TITULO ") or raw.startswith("@@SUB "):
             continue
         if raw.startswith("## "):
             items.append(("heading", raw[3:]))
