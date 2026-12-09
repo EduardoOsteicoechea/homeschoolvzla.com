@@ -46,14 +46,20 @@ func writeMathSample(srcPath, outDir string) {
 	page1 = append(page1, shapeColumns()...)
 	var page2 []pdf.SheetUnit
 	page2 = append(page2, codeRow(2)...)
-	page2 = append(page2, tableColumn()...)
 	mults := [][2]int{
 		{1234, 121}, {2405, 112}, {3012, 203},
 		{1420, 314}, {2130, 122}, {4013, 111},
 	}
-	for i, item := range mults {
-		page2 = append(page2, multUnit(2, 1, i+1, item[0], item[1], 14+float64(i)*32))
+	const multH = 6 * mateStep
+	const sheetBottom = 206.0
+	pitch := (sheetBottom - mateTop - multH) / 4
+	for i := 0; i < 5; i++ {
+		item := mults[i]
+		page2 = append(page2, multUnit(2, 1, i+1, item[0], item[1], mateTop+float64(i)*pitch))
 	}
+	bottomY := mateTop + 4*pitch
+	page2 = append(page2, multUnit(2, 0, 6, mults[5][0], mults[5][1], bottomY))
+	page2 = append(page2, tableColumn(bottomY)...)
 	thirds := [][2]int{{735, 5}, {612, 3}, {948, 4}, {864, 4}}
 	for i, item := range thirds {
 		page2 = append(page2, longDiv(2, 2, i+1, 14+float64(i)*48, 46, item[0], item[1]))
@@ -135,7 +141,7 @@ func rule(b *strings.Builder, afterRow int) {
 		cellX(6), y, mateW-1, y)
 }
 
-func tableColumn() []pdf.SheetUnit {
+func tableColumn(bottomY float64) []pdf.SheetUnit {
 	facts := make([][2]int, 0, 84)
 	for n := 6; n <= 12; n++ {
 		for k := 1; k <= 12; k++ {
@@ -154,18 +160,22 @@ func tableColumn() []pdf.SheetUnit {
 		}
 		facts[i], facts[j] = facts[j], facts[i]
 	}
+	const line = 4.0
+	h := bottomY - mateTop - 2
+	rows := int((h - 2.75) / line)
+	if rows > len(facts)/2 {
+		rows = len(facts) / 2
+	}
 	return []pdf.SheetUnit{
-		factColumn(0, facts[:42]),
-		factColumn(1, facts[42:]),
+		factColumn(0, facts[:rows], h, line),
+		factColumn(1, facts[rows:rows*2], h, line),
 	}
 }
 
-func factColumn(side int, facts [][2]int) pdf.SheetUnit {
-	const h = 192.0
-	line := (h - 4) / float64(len(facts))
+func factColumn(side int, facts [][2]int, h, line float64) pdf.SheetUnit {
 	var b strings.Builder
 	for i, fact := range facts {
-		fmt.Fprintf(&b, `<text x="0.40" y="%.2f" font-size="2.40" font-weight="400" font-family="Helvetica, Arial, sans-serif">%d × %d =</text>`, 2.6+float64(i)*line, fact[0], fact[1])
+		fmt.Fprintf(&b, `<text x="0.40" y="%.2f" font-size="3.00" font-weight="400" font-family="Helvetica, Arial, sans-serif">%d × %d =</text>`, 2.75+float64(i)*line, fact[0], fact[1])
 	}
 	x := mateCols[0][0] + float64(side)*29.85
 	return placed(fmt.Sprintf("muestra-s2-c1-tabla-%d", side+1), "question", 2, x, mateTop, 28, h, b.String())
