@@ -403,10 +403,7 @@ function build() {
   classTreat = el("p", { class: "eoschool-curriculum-treat__kept", hidden: "" });
   stage.prepend(classTreat);
   rail = document.querySelector("[data-site-rail-tools]");
-  if (!sheetRail) {
-    sheetRail = el("aside", { class: "homework-sheet-rail", "aria-label": "Clase" });
-    document.body.append(sheetRail);
-  }
+  sheetRail = sheetDock();
   if (!inkRail) {
     inkRail = el("aside", { class: "homework-ink-rail", "aria-label": "Dibujo" });
     document.body.append(inkRail);
@@ -1567,7 +1564,12 @@ async function reviewTask() {
   }
 }
 
+function emptyEvidenceSheet() {
+  return evidenceSheet(sheet()) && photoCount() === 0;
+}
+
 async function printSheet() {
+  if (emptyEvidenceSheet()) return;
   let background = sheet()?.backgroundSvg || "";
   if (evidenceSheet(sheet())) {
     background = svgWithPhotoData(background, await photoDataURLs(photosOnSheet(sheet())));
@@ -1981,6 +1983,27 @@ async function saveLocalNow() {
   }
 }
 
+function sheetDock() {
+  const siteRail = document.querySelector("[data-site-rail]");
+  if (!siteRail) return null;
+  let scroll = siteRail.querySelector(".site-rail__scroll");
+  if (!scroll) {
+    scroll = el("div", { class: "site-rail__scroll" });
+    const menu = siteRail.querySelector("[data-site-menu]");
+    const tools = siteRail.querySelector("[data-site-rail-tools]");
+    if (menu) scroll.append(menu);
+    if (tools) scroll.append(tools);
+    siteRail.prepend(scroll);
+  }
+  let dock = siteRail.querySelector("[data-site-rail-dock]");
+  if (!dock) {
+    dock = el("div", { class: "site-rail__dock", role: "group", "aria-label": "Clase" });
+    dock.dataset.siteRailDock = "";
+    siteRail.append(dock);
+  }
+  return dock;
+}
+
 function paintSheetRail() {
   if (!sheetRail) return;
   const sheets = state.payload?.sheets || [];
@@ -2016,7 +2039,7 @@ function paintRail() {
     railButton("Acercar", () => stepZoom(1.25), { icon: "zoom_in" }),
     railButton("Alejar", () => stepZoom(0.8), { icon: "zoom_out" }),
     railButton("Mover", () => setTool("pan"), { icon: "pan_tool", pressed: state.tool === "pan" }),
-    railButton("Imprimir", printSheet, { icon: "print" }),
+    railButton("Imprimir", printSheet, { icon: "print", disabled: emptyEvidenceSheet() }),
   ];
   if (canLock() && !off) nodes.push(railButton("Corregir", () => void setLocked(true), { icon: "lock" }));
   if (canLock() && off && !state.payload?.readOnly && !state.savedView) nodes.push(railButton("Habilitar", () => void setLocked(false), { icon: "lock_open" }));

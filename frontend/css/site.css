@@ -146,6 +146,47 @@ button, input, select, textarea {
   cursor: default;
 }
 
+.site-rail:has(.site-rail__scroll) {
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.site-rail:has(.site-rail__dock:not(:empty)) {
+  justify-content: flex-end;
+}
+
+.site-rail__scroll {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  align-items: center;
+  align-self: stretch;
+  gap: var(--rail-gap);
+  min-height: 0;
+  padding: var(--rail-gap);
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.site-rail__dock {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  align-self: stretch;
+  gap: var(--rail-gap);
+  min-height: min-content;
+  padding: var(--rail-gap);
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+.site-rail__dock:empty {
+  display: none;
+}
+
 .site-menu {
   position: fixed;
   z-index: var(--z-modal);
@@ -4980,17 +5021,17 @@ body[data-page="actividades"] [data-step] > button {
 /* homework task */
 body[data-page="actividades-editor"] main,
 body[data-page="clases"] main {
-  margin-left: calc((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 3);
+  margin-left: calc((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 2);
   margin-right: 0;
   padding: 0;
 }
 
-.homework-sheet-rail,
 .homework-ink-rail {
   position: fixed;
   z-index: 20;
   top: 0;
   bottom: 0;
+  left: calc(var(--button-size) + (var(--rail-gap) * 3) + var(--border-width));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -5004,15 +5045,6 @@ body[data-page="clases"] main {
   background: var(--color-bg);
 }
 
-.homework-sheet-rail {
-  left: calc(var(--button-size) + (var(--rail-gap) * 3) + var(--border-width));
-}
-
-.homework-ink-rail {
-  left: calc((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 2);
-}
-
-.homework-sheet-rail button,
 .homework-ink-rail button {
   flex: 0 0 auto;
   display: flex;
@@ -5028,19 +5060,16 @@ body[data-page="clases"] main {
   cursor: pointer;
 }
 
-.homework-sheet-rail .material-symbols-outlined,
 .homework-ink-rail .material-symbols-outlined {
   font-size: var(--icon-size);
   line-height: 1;
 }
 
-.homework-sheet-rail button[aria-pressed="true"],
 .homework-ink-rail button[aria-pressed="true"] {
   background: var(--color-text);
   color: var(--color-bg);
 }
 
-.homework-sheet-rail button:disabled,
 .homework-ink-rail button:disabled {
   opacity: 0.4;
   cursor: default;
@@ -5063,7 +5092,7 @@ body[data-page="clases"] main {
   top: 0;
   right: 0;
   bottom: 0;
-  left: calc((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 3);
+  left: calc((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 2);
   display: flex;
   flex-direction: row;
   background: var(--color-bg);
@@ -5324,7 +5353,7 @@ html[data-theme="dark"] .homework-task__bg:not([data-photo]) {
   top: 2rem;
   right: 2rem;
   bottom: 2rem;
-  left: calc((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 3 + 2rem);
+  left: calc((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 2 + 2rem);
   display: flex;
   flex-direction: column;
   background: var(--color-surface);
@@ -5639,7 +5668,7 @@ html[data-theme="dark"] .homework-task__zoom-bg:not([data-photo]) {
   top: 0;
   right: 0;
   bottom: 0;
-  left: calc((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 3);
+  left: calc((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 2);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -5939,7 +5968,6 @@ html[data-theme="dark"] .homework-task__zoom-bg:not([data-photo]) {
 @media print {
   .site-rail,
   .site-menu,
-  .homework-sheet-rail,
   .homework-ink-rail,
   .homework-task__rail,
   .homework-task__modal {

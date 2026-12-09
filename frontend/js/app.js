@@ -108,9 +108,17 @@ function mountSiteChrome() {
   icon.setAttribute("aria-hidden", "true");
   icon.textContent = "menu";
   menuButton.append(icon);
+  const scroll = document.createElement("div");
+  scroll.className = "site-rail__scroll";
   const tools = document.createElement("div");
   tools.dataset.siteRailTools = "";
-  rail.append(menuButton, tools);
+  scroll.append(menuButton, tools);
+  const dock = document.createElement("div");
+  dock.className = "site-rail__dock";
+  dock.dataset.siteRailDock = "";
+  dock.setAttribute("role", "group");
+  dock.setAttribute("aria-label", "Clase");
+  rail.append(scroll, dock);
 
   const modal = document.createElement("div");
   modal.className = "site-menu";
