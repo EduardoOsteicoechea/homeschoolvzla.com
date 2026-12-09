@@ -131,6 +131,8 @@ type unitNote struct {
 	Sheet   int    `json:"sheet"`
 	UnitID  string `json:"unitId"`
 	Rev     int    `json:"rev"`
+	Kind    string `json:"kind,omitempty"`
+	Student string `json:"student,omitempty"`
 }
 
 type unitHub struct {
@@ -357,7 +359,7 @@ func (a *App) sheetUnitEventsHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	planDay, err := strconv.Atoi(strings.TrimSpace(r.URL.Query().Get("planDay")))
 	section := strings.TrimSpace(r.URL.Query().Get("section"))
-	if err != nil || planDay != 49 || !eoschoolCurriculumSectionIDs[section] || a.unitHub == nil {
+	if err != nil || planDay < 1 || planDay > 200 || !eoschoolCurriculumSectionIDs[section] || a.unitHub == nil {
 		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
 		return
 	}
@@ -379,6 +381,9 @@ func (a *App) sheetUnitEventsHandler(w http.ResponseWriter, r *http.Request) {
 			return
 		case note := <-ch:
 			if note.Day != planDay || note.Section != section {
+				continue
+			}
+			if note.Student != "" && note.Student != studentKey {
 				continue
 			}
 			raw, err := json.Marshal(note)

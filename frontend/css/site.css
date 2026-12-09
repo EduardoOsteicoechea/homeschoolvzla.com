@@ -5199,6 +5199,24 @@ body[data-page="clases"] main {
   overflow: hidden;
 }
 
+.homework-task__update {
+  position: absolute;
+  top: var(--rail-gap);
+  left: var(--rail-gap);
+  z-index: 3;
+  margin: 0;
+  padding: var(--control-padding-block) var(--control-padding-inline);
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--border-radius);
+  font-size: var(--font-size-sm);
+}
+
+.homework-task__update[hidden] {
+  display: none;
+}
+
 .homework-task__loading {
   position: absolute;
   inset: 0;

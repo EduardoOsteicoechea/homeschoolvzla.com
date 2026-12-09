@@ -58,6 +58,7 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
     var email by mutableStateOf("")
     var password by mutableStateOf("")
     var notice by mutableStateOf("")
+    var updateNote by mutableStateOf("")
     var signedIn by mutableStateOf(false)
     var sessionLabel by mutableStateOf("")
     var role by mutableStateOf("")
@@ -359,19 +360,45 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
             withContext(Dispatchers.IO) {
                 val current = store.readText("$folder/ink-$sheet.svg").orEmpty()
                 val next = mergeInk(current, svg)
-                val body = JSONObject()
-                    .put("studentKey", student)
-                    .put("planDay", planDay)
-                    .put("section", section)
-                    .put("sheet", sheet)
-                    .put("svg", next)
-                    .toString()
-                val queued = "docs/homework_put/${LocalStore.safeSegment(student)}_${LocalStore.safeSegment(day)}_${LocalStore.safeSegment(section)}_$sheet.json"
                 store.importText("$folder/ink-$sheet.svg", next)
-                controller.queueBody("PUT", "/api/eoschool/curriculum/homework", queued, body)
+                val touched = controller.activityQuestions(student, day, section).filter { region ->
+                    region.id.isNotBlank() && region.sheet == sheet && svgPaths(svg).any { pathInRegion(it, region) }
+                }
+                for (region in touched) {
+                    controller.sendAnswer(student, planDay, section, sheet, region.id, answerDocument(next, region))
+                }
             }
             lists += 1
             Trace.event("ink", "p$sheet")
+            }
+        }
+    }
+
+    fun listenAnswers(student: String, day: String, section: String): () -> Unit {
+        return controller.listenAnswers(student, day, section) { id, sheet, rev ->
+            viewModelScope.launch { applyRemoteAnswer(student, day, section, id, sheet, rev) }
+        }
+    }
+
+    private fun applyRemoteAnswer(student: String, day: String, section: String, id: String, sheet: Int, rev: Int) {
+        if (id.isBlank() || rev < 1) return
+        viewModelScope.launch {
+            val svg = withContext(Dispatchers.IO) { controller.fetchAnswer(student, day, section, id) }
+            if (!svg.contains("<svg")) return@launch
+            val region = controller.activityQuestions(student, day, section).firstOrNull { it.id == id && it.sheet == sheet } ?: return@launch
+            val changed = withContext(Dispatchers.IO) {
+                val folder = "sheets/${LocalStore.safeSegment(student)}/${LocalStore.safeSegment(day)}/${LocalStore.safeSegment(section)}"
+                val current = store.readText("$folder/ink-$sheet.svg").orEmpty()
+                if (svgPaths(current).filter { pathInRegion(it, region) } == svgPaths(svg)) return@withContext false
+                store.importText("$folder/ink-$sheet.svg", replaceRegionInk(current, region, svg))
+                true
+            }
+            if (!changed) return@launch
+            updateNote = "update available"
+            lists += 1
+            launch {
+                delay(4000)
+                if (updateNote == "update available") updateNote = ""
             }
         }
     }
@@ -515,6 +542,42 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
             }
             PackAction.Encolar -> notice = withContext(Dispatchers.IO) { controller.encolar() }
         }
+    }
+
+    private fun svgPaths(svg: String): List<String> {
+        return Regex("<path\\b[^>]*/?>").findAll(svg).map { it.value }.toList()
+    }
+
+    private fun pathHits(path: String, region: ActivityQuestion): Boolean {
+        val drawn = Regex("""\bd="([^"]*)"""").find(path)?.groupValues?.get(1) ?: return false
+        val nums = Regex("-?\\d+(?:\\.\\d+)?").findAll(drawn).map { it.value.toFloat() }.toList()
+        var index = 0
+        while (index + 1 < nums.size) {
+            val x = nums[index]
+            val y = nums[index + 1]
+            if (x >= region.x && x <= region.x + region.w && y >= region.y && y <= region.y + region.h) return true
+            index += 2
+        }
+        return false
+    }
+
+    private fun pathInRegion(path: String, region: ActivityQuestion): Boolean {
+        val marked = Regex("""data-region="([^"]*)"""").find(path)?.groupValues?.get(1)
+        if (marked != null) return marked == region.id
+        return pathHits(path, region)
+    }
+
+    private fun pageSvg(paths: List<String>): String {
+        return """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 279.4 215.9">""" + paths.joinToString("") + "</svg>"
+    }
+
+    private fun answerDocument(ink: String, region: ActivityQuestion): String {
+        return pageSvg(svgPaths(ink).filter { pathInRegion(it, region) })
+    }
+
+    private fun replaceRegionInk(current: String, region: ActivityQuestion, answer: String): String {
+        val kept = svgPaths(current).filter { !pathInRegion(it, region) }
+        return pageSvg(kept + svgPaths(answer))
     }
 
     private fun mergeInk(current: String, addition: String): String {

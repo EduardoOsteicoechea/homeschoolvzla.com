@@ -111,13 +111,6 @@ fun SignedApp(model: ShellViewModel) {
                 }
             }
             Column(modifier = Modifier.weight(1f).fillMaxHeight()) {
-            if (model.notice.isNotEmpty() && model.notice != "Guardado en el teléfono. Quedó en la cola.") {
-                Text(
-                    text = model.notice,
-                    modifier = Modifier.padding(horizontal = Dimens.gap),
-                    fontSize = Dimens.textSm,
-                )
-            }
             Box(modifier = Modifier.weight(1f)) {
                 when (dest) {
                     AppDest.Clases -> {

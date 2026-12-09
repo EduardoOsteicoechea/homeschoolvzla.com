@@ -68,6 +68,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
@@ -195,6 +196,10 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
     LaunchedEffect(target) {
         model.refreshUnits(target.student, target.day, target.section)
     }
+    DisposableEffect(target.student, target.day, target.section) {
+        val stop = model.listenAnswers(target.student, target.day, target.section)
+        onDispose { stop() }
+    }
     LaunchedEffect(model.regionReading) {
         val row = model.regionReading ?: return@LaunchedEffect
         readings[row.key] = row
@@ -205,7 +210,7 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
         val next = questions.getOrNull(index) ?: return
         val opening = !immerse
         if (dirty && tool == InkTool.Draw && strokes.value.isNotEmpty() && sheet != next.sheet) {
-            model.saveInk(target.student, target.day, target.section, sheet, strokesToSvg(strokes.value))
+            model.saveInk(target.student, target.day, target.section, sheet, strokesToSvg(strokes.value, questions, sheet, dark))
             strokes.value = emptyList()
             dirty = false
         }
@@ -222,11 +227,23 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
     }
     fun keepStroke() {
         if (!dirty || tool != InkTool.Draw || strokes.value.isEmpty()) return
-        model.saveInk(target.student, target.day, target.section, sheet, strokesToSvg(strokes.value))
+        model.saveInk(target.student, target.day, target.section, sheet, strokesToSvg(strokes.value, questions, sheet, dark))
         strokes.value = emptyList()
         dirty = false
     }
     Box(modifier = Modifier.fillMaxSize()) {
+    if (model.updateNote.isNotEmpty()) {
+        Text(
+            text = model.updateNote,
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .zIndex(3f)
+                .padding(Dimens.gap)
+                .background(MaterialTheme.colorScheme.surface),
+            fontSize = Dimens.textSm,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+    }
     Row(modifier = Modifier.fillMaxSize()) {
             Column(
                 modifier = Modifier
@@ -242,28 +259,15 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                     Trace.event("menu", "open")
                     onMenu()
                 }
-                RailButton(Icons.Filled.Send, "Enviar logs", enabled = !model.busy) {
-                    Trace.event("logs", "tap")
-                    model.sendLogs()
-                }
                 Column(
-                    modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
+                    modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    RailButton(Icons.Filled.Fullscreen, "Pantalla completa", pressed = expanded) { expanded = !expanded }
-                    RailButton(
-                        Icons.Filled.Edit,
-                        "Lápiz",
-                        pressed = immerse && tool == InkTool.Draw,
-                        enabled = questions.isNotEmpty(),
-                    ) {
-                        if (immerse) {
-                            tool = InkTool.Draw
-                            Trace.event("tool", "draw")
-                        } else {
-                            openQuestion(0)
-                        }
+                    RailButton(Icons.Filled.Send, "Enviar logs", enabled = !model.busy) {
+                        Trace.event("logs", "tap")
+                        model.sendLogs()
                     }
+                    RailButton(Icons.Filled.Fullscreen, "Pantalla completa", pressed = expanded) { expanded = !expanded }
                     RailButton(Icons.Filled.PanTool, "Mover", pressed = tool == InkTool.Pan) {
                         tool = InkTool.Pan
                         Trace.event("tool", "pan")
@@ -277,20 +281,40 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                     }
                     if (target.day.isNotBlank() && target.section.isNotBlank()) {
                         RailButton(Icons.Filled.Rule, "Criterios generales") { showGeneralCriteria = true }
-                        RailButton(Icons.Filled.SmartToy, "Criterios de esta clase") { showClassCriteria = true }
                     }
                     RailButton(Icons.Filled.Image, "Foto de evidencia", enabled = !model.busy) { picker.launch("image/*") }
                 }
-                if (model.role == "admin") {
-                    Text(
-                        text = deepSeek.ifBlank { "…" },
-                        fontSize = Dimens.textSm,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.width(Dimens.button),
-                    )
+                Box(
+                    modifier = Modifier.weight(1f),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    RailButton(
+                        Icons.Filled.Edit,
+                        "Lápiz",
+                        pressed = immerse && tool == InkTool.Draw,
+                        enabled = questions.isNotEmpty(),
+                    ) {
+                        if (immerse) {
+                            tool = InkTool.Draw
+                            Trace.event("tool", "draw")
+                        } else {
+                            openQuestion(0)
+                        }
+                    }
                 }
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    if (target.day.isNotBlank() && target.section.isNotBlank()) {
+                        RailButton(Icons.Filled.SmartToy, "Criterios de esta clase") { showClassCriteria = true }
+                    }
+                    if (model.role == "admin") {
+                        Text(
+                            text = deepSeek.ifBlank { "…" },
+                            fontSize = Dimens.textSm,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.width(Dimens.button),
+                        )
+                    }
                     RailButton(Icons.Filled.DateRange, "Clases", pressed = showBoard) { showBoard = !showBoard }
                     RailButton(Icons.Filled.Compare, "Comparación", pressed = model.classCompare != null, enabled = !model.busy) {
                         model.openClassCompare(target.day, target.section)
@@ -1277,8 +1301,8 @@ private fun renderPaper(
         native.drawText(missing, frame.left + frame.width * 0.06f, frame.top + frame.height * 0.12f, paint)
         native.drawText("Esta hoja no está en el teléfono.", frame.left + frame.width * 0.06f, frame.top + frame.height * 0.2f, paint)
     }
-    inkSvg?.let { saved -> runCatching { paintSvg(saved, native, view) } }
     if (dark) native.restore()
+    inkSvg?.let { saved -> runCatching { paintSvg(saved, native, view) } }
     val edge = android.graphics.Paint()
     edge.style = android.graphics.Paint.Style.STROKE
     edge.color = android.graphics.Color.parseColor("#DDDDDD")
@@ -1307,8 +1331,8 @@ private fun renderZoom(
         native.saveLayer(view, invert)
     }
     if (background != null) runCatching { paintSvg(background, native, view) }
-    ink?.let { saved -> runCatching { paintSvg(saved, native, view) } }
     if (dark) native.restore()
+    ink?.let { saved -> runCatching { paintSvg(saved, native, view) } }
     return bitmap.asImageBitmap()
 }
 
@@ -1375,12 +1399,18 @@ private fun hexColor(hex: String): Color {
     return Color(0xFF000000 or value)
 }
 
-private fun strokesToSvg(strokes: List<InkStroke>): String {
+private fun strokesToSvg(strokes: List<InkStroke>, questions: List<ActivityQuestion>, sheet: Int, dark: Boolean): String {
+    val theme = if (dark) "dark" else "light"
     val builder = StringBuilder()
     builder.append("""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 $PAGE_W $PAGE_H">""")
     for (stroke in strokes) {
         val points = if (stroke.points.size == 1) listOf(stroke.points[0], stroke.points[0] + Offset(0.02f, 0f)) else stroke.points
         if (points.size < 2) continue
+        val region = questions.firstOrNull { item ->
+            item.sheet == sheet && points.any { point ->
+                point.x >= item.x && point.x <= item.x + item.w && point.y >= item.y && point.y <= item.y + item.h
+            }
+        }
         builder.append("<path d=\"")
         points.forEachIndexed { index, point ->
             val command = if (index == 0) "M" else "L"
@@ -1392,7 +1422,9 @@ private fun strokesToSvg(strokes: List<InkStroke>): String {
         builder.append(colorHex(stroke.color))
         builder.append("\" stroke-width=\"")
         builder.append("%.3f".format(stroke.widthMm))
-        builder.append("\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>")
+        builder.append("\" stroke-linecap=\"round\" stroke-linejoin=\"round\"")
+        if (region != null && region.id.isNotBlank()) builder.append(" data-region=\"").append(region.id).append('"')
+        builder.append(" data-theme=\"").append(theme).append("\"/>")
     }
     builder.append("</svg>")
     return builder.toString()

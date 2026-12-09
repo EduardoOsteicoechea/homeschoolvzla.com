@@ -875,19 +875,133 @@ function composeUnits(units) {
 }
 
 let unitSource = null;
+const sentAnswers = new Map();
+const answerBusy = new Set();
+
+function pathHitsBox(path, box) {
+  return (path.points || []).some((point) => point.x >= box.x && point.x <= box.x + box.w && point.y >= box.y && point.y <= box.y + box.h);
+}
+
+function answerMarkup(region) {
+  const paths = [];
+  for (const id of HOMEWORK_LAYER_IDS) {
+    for (const path of state.layers[id] || []) {
+      if (pathHitsBox(path, region)) paths.push(path);
+    }
+  }
+  const body = paths.map((path) => {
+    const d = String(path.d || pathFromPoints(path.points || [])).replace(/"/g, "");
+    const color = String(path.color || "#444444").replace(/"/g, "");
+    const width = Number(path.width) > 0 ? Number(path.width) : 0.45;
+    const theme = path.theme === "dark" ? "dark" : "light";
+    const regionId = String(region.id).replace(/"/g, "");
+    return `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" data-region="${regionId}" data-theme="${theme}"/>`;
+  }).join("");
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${HOMEWORK_PAGE_W} ${HOMEWORK_PAGE_H}">${body}</svg>`;
+}
+
+function publishTouched(points) {
+  if (!planDay || !section || locked()) return;
+  const hits = (points || []).filter((point) => Number.isFinite(point?.x) && Number.isFinite(point?.y));
+  if (!hits.length) return;
+  for (const region of sheetRegions()) {
+    if (!region.id) continue;
+    const inside = hits.some((point) => point.x >= region.x && point.x <= region.x + region.w && point.y >= region.y && point.y <= region.y + region.h);
+    if (inside) void putAnswer(region);
+  }
+}
+
+async function putAnswer(region) {
+  answerBusy.add(region.id);
+  try {
+    const res = await apiSend("/eoschool/curriculum/homework/answer", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        studentKey,
+        planDay,
+        section,
+        sheet: state.sheetIndex,
+        id: region.id,
+        svg: answerMarkup(region),
+      }),
+    });
+    if (res.status >= 200 && res.status < 300 && Number.isFinite(res.data?.rev)) sentAnswers.set(region.id, res.data.rev);
+  } finally {
+    window.setTimeout(() => answerBusy.delete(region.id), 1500);
+  }
+}
+
+function showAnswerUpdate() {
+  if (!stage) return;
+  let node = stage.querySelector("[data-answer-update]");
+  if (!node) {
+    node = el("p", { class: "homework-task__update", "data-answer-update": "" }, "update available");
+    stage.prepend(node);
+  }
+  node.hidden = false;
+  node.textContent = "update available";
+  window.clearTimeout(showAnswerUpdate.timer);
+  showAnswerUpdate.timer = window.setTimeout(() => { node.hidden = true; }, 4000);
+}
+
+function regionBox(sheetIndex, id) {
+  const page = (state.payload?.sheets || []).find((item) => item.index === sheetIndex);
+  const region = (page?.regions || []).find((item) => String(item?.id || "") === String(id));
+  if (!region) return null;
+  const x = Number(region.x);
+  const y = Number(region.y);
+  const w = Number(region.w);
+  const h = Number(region.h);
+  if (![x, y, w, h].every(Number.isFinite) || w <= 0 || h <= 0) return null;
+  return { id: String(id), x, y, w, h };
+}
+
+async function applyAnswer(note) {
+  if (note.student && note.student !== studentKey) return;
+  if (answerBusy.has(note.unitId) || sentAnswers.get(note.unitId) === note.rev) return;
+  const query = new URLSearchParams({ planDay: String(planDay), section, studentKey, id: note.unitId });
+  const res = await fetch(`/api/eoschool/curriculum/homework/answer?${query}`, { credentials: "include" });
+  if (!res.ok) return;
+  const row = await res.json();
+  if (!row?.svg || row.rev !== note.rev) return;
+  const box = regionBox(note.sheet, note.unitId);
+  if (!box) return;
+  const incoming = layersFromInk(row.svg).original || [];
+  if (note.sheet === state.sheetIndex && !state.savedView) {
+    const next = cloneLayers(state.layers);
+    for (const id of HOMEWORK_LAYER_IDS) next[id] = (next[id] || []).filter((path) => !pathHitsBox(path, box));
+    next.original.push(...incoming);
+    state.layers = next;
+    rememberSheetInk(planDay, section, note.sheet, inkSvgFromLayers(next));
+    paintInk();
+  } else {
+    const saved = readLocalInk(planDay, section, note.sheet) || (state.payload?.inks || []).find((item) => item.index === note.sheet)?.svg || "";
+    const layers = layersFromInk(saved);
+    for (const id of HOMEWORK_LAYER_IDS) layers[id] = (layers[id] || []).filter((path) => !pathHitsBox(path, box));
+    layers.original.push(...incoming);
+    rememberSheetInk(planDay, section, note.sheet, inkSvgFromLayers(layers));
+  }
+  showAnswerUpdate();
+}
 
 function watchUnits() {
   if (unitSource) {
     unitSource.close();
     unitSource = null;
   }
-  if (planDay !== 49 || !section || !studentKey) return;
+  if (planDay < 1 || !section || !studentKey) return;
   const query = new URLSearchParams({ planDay: String(planDay), section, studentKey });
   unitSource = new EventSource(`/api/eoschool/curriculum/homework/units/events?${query}`);
   unitSource.onmessage = async (event) => {
     let note = null;
     try { note = JSON.parse(event.data); } catch { return; }
     if (!note || note.day !== planDay || note.section !== section || !note.unitId) return;
+    if (note.kind === "answer") {
+      await applyAnswer(note);
+      return;
+    }
+    if (planDay !== 49) return;
     const page = (state.payload?.sheets || []).find((item) => item.index === note.sheet);
     const row = page?.units?.find((item) => item.id === note.unitId);
     if (!row || row.rev === note.rev) return;
@@ -3949,6 +4063,7 @@ function onPointerUp(event) {
     );
     remember(next);
     paintInk();
+    publishTouched(current.points);
     return;
   }
   const runs = clipStroke(current.points);
@@ -3967,6 +4082,7 @@ function onPointerUp(event) {
   appendCommitted(added);
   remember(next);
   paintZoomInk();
+  publishTouched(current.points);
 }
 
 function commitDraft() {

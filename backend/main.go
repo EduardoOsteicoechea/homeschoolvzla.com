@@ -31,6 +31,7 @@ type App struct {
 	homeworkInk           EoschoolHomeworkInkStore
 	homeworkLock          EoschoolHomeworkLockStore
 	sheetUnits            sheetUnitStore
+	answerInk             answerStore
 	unitHub               *unitHub
 	unitQueue             chan unitJob
 	curriculumMaterials   EoschoolCurriculumMaterialsStore
@@ -68,6 +69,7 @@ func main() {
 		homeworkInk:           newEoschoolHomeworkInkStore(store),
 		homeworkLock:          newEoschoolHomeworkLockStore(store),
 		sheetUnits:            newSheetUnitStore(store),
+		answerInk:             newAnswerStore(store),
 		unitHub:               newUnitHub(),
 		unitQueue:             make(chan unitJob, 32),
 		curriculumMaterials:   newEoschoolCurriculumMaterialsStore(store),
@@ -170,6 +172,8 @@ func main() {
 	mux.HandleFunc("GET /api/eoschool/curriculum/homework/unit", app.getSheetUnitHandler)
 	mux.HandleFunc("GET /api/eoschool/curriculum/homework/units", app.getSheetUnitRevsHandler)
 	mux.HandleFunc("GET /api/eoschool/curriculum/homework/units/events", app.sheetUnitEventsHandler)
+	mux.HandleFunc("PUT /api/eoschool/curriculum/homework/answer", app.putAnswerHandler)
+	mux.HandleFunc("GET /api/eoschool/curriculum/homework/answer", app.getAnswerHandler)
 	mux.HandleFunc("GET /api/eoschool/curriculum/homework/save", app.getEoschoolHomeworkSaveHandler)
 	mux.HandleFunc("PUT /api/eoschool/curriculum/homework", app.putEoschoolHomeworkHandler)
 	mux.HandleFunc("PUT /api/eoschool/curriculum/homework/time", app.putHomeworkTimeHandler)

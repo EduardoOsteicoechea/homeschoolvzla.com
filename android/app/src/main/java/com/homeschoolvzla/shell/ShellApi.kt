@@ -1,5 +1,6 @@
 package com.homeschoolvzla.shell
 
+import okhttp3.Call
 import okhttp3.Cookie
 import okhttp3.CookieJar
 import okhttp3.HttpUrl
@@ -118,6 +119,16 @@ class ShellApi(filesDir: File) {
         .followSslRedirects(false)
         .retryOnConnectionFailure(true)
         .build()
+
+    fun openEvents(pathAndQuery: String): Call {
+        val request = Request.Builder()
+            .url(url(pathAndQuery))
+            .header("Accept", "text/event-stream")
+            .header("Origin", ShellConfig.BASE_URL)
+            .get()
+            .build()
+        return client.newBuilder().readTimeout(0, TimeUnit.MILLISECONDS).build().newCall(request)
+    }
 
     fun healthOk(): Boolean {
         val call = getCall("/health")

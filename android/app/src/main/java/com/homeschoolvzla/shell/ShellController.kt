@@ -420,6 +420,80 @@ class ShellController(
         return api.postJson("/api/android/logs", body, csrf).ok
     }
 
+    fun sendAnswer(student: String, day: Int, section: String, sheet: Int, id: String, svg: String) {
+        val body = JSONObject()
+            .put("studentKey", student)
+            .put("planDay", day)
+            .put("section", section)
+            .put("sheet", sheet)
+            .put("id", id)
+            .put("svg", svg)
+            .toString()
+        val local = "docs/answer_put/${LocalStore.safeSegment(student)}_${day}_${LocalStore.safeSegment(section)}_${LocalStore.safeSegment(id)}.json"
+        val csrf = api.csrfToken()
+        if (csrf != null && api.putJson("/api/eoschool/curriculum/homework/answer", body, csrf).ok) {
+            return
+        }
+        queueBody("PUT", "/api/eoschool/curriculum/homework/answer", local, body)
+        queue.run()
+    }
+
+    fun fetchAnswer(student: String, day: String, section: String, id: String): String {
+        val res = api.getQuery(
+            "/api/eoschool/curriculum/homework/answer",
+            mapOf("studentKey" to student, "planDay" to day, "section" to section, "id" to id),
+        )
+        if (!res.ok) return ""
+        return runCatching { JSONObject(res.body).optString("svg") }.getOrDefault("")
+    }
+
+    fun listenAnswers(student: String, day: String, section: String, onNote: (String, Int, Int) -> Unit): () -> Unit {
+        val planDay = day.toIntOrNull() ?: return {}
+        val stop = java.util.concurrent.atomic.AtomicBoolean(false)
+        val current = java.util.concurrent.atomic.AtomicReference<okhttp3.Call>()
+        val worker = Thread {
+            val query = "/api/eoschool/curriculum/homework/units/events?studentKey=" +
+                java.net.URLEncoder.encode(student, "UTF-8") +
+                "&planDay=$planDay&section=" +
+                java.net.URLEncoder.encode(section, "UTF-8")
+            while (!stop.get()) {
+                runCatching { queue.run() }
+                val call = api.openEvents(query)
+                current.set(call)
+                try {
+                    call.execute().use { response ->
+                        if (!response.isSuccessful) return@use
+                        val reader = response.body?.charStream()?.buffered() ?: return@use
+                        while (!stop.get()) {
+                            val line = reader.readLine() ?: break
+                            if (!line.startsWith("data:")) continue
+                            val note = runCatching { JSONObject(line.removePrefix("data:").trim()) }.getOrNull() ?: continue
+                            if (note.optString("kind") != "answer") continue
+                            val id = note.optString("unitId")
+                            if (id.isBlank()) continue
+                            onNote(id, note.optInt("sheet"), note.optInt("rev"))
+                        }
+                    }
+                } catch (_: Exception) {
+                }
+                if (stop.get()) break
+                try {
+                    Thread.sleep(2000)
+                } catch (_: InterruptedException) {
+                    break
+                }
+            }
+        }
+        worker.isDaemon = true
+        worker.name = "answer-events"
+        worker.start()
+        return {
+            stop.set(true)
+            current.get()?.cancel()
+            worker.interrupt()
+        }
+    }
+
     fun encolar(): String {
         val report = queue.run()
         if (!report.online) return Copy.QUEUE_OFFLINE
