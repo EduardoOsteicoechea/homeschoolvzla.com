@@ -351,24 +351,76 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
         return controller.sheetText(student, day, section, index, ink)
     }
 
-    fun saveInk(student: String, day: String, section: String, sheet: Int, svg: String) = action("ink") {
-        val planDay = day.toIntOrNull() ?: return@action
-        val folder = "sheets/${LocalStore.safeSegment(student)}/${LocalStore.safeSegment(day)}/${LocalStore.safeSegment(section)}"
-        val body = JSONObject()
-            .put("studentKey", student)
-            .put("planDay", planDay)
-            .put("section", section)
-            .put("sheet", sheet)
-            .put("svg", svg)
-            .toString()
-        val queued = "docs/homework_put/${LocalStore.safeSegment(student)}_${LocalStore.safeSegment(day)}_${LocalStore.safeSegment(section)}_$sheet.json"
+    fun saveInk(student: String, day: String, section: String, sheet: Int, svg: String) {
+        val planDay = day.toIntOrNull() ?: return
+        viewModelScope.launch {
+            gate.withLock {
+            val folder = "sheets/${LocalStore.safeSegment(student)}/${LocalStore.safeSegment(day)}/${LocalStore.safeSegment(section)}"
+            withContext(Dispatchers.IO) {
+                val current = store.readText("$folder/ink-$sheet.svg").orEmpty()
+                val next = mergeInk(current, svg)
+                val body = JSONObject()
+                    .put("studentKey", student)
+                    .put("planDay", planDay)
+                    .put("section", section)
+                    .put("sheet", sheet)
+                    .put("svg", next)
+                    .toString()
+                val queued = "docs/homework_put/${LocalStore.safeSegment(student)}_${LocalStore.safeSegment(day)}_${LocalStore.safeSegment(section)}_$sheet.json"
+                store.importText("$folder/ink-$sheet.svg", next)
+                controller.queueBody("PUT", "/api/eoschool/curriculum/homework", queued, body)
+            }
+            lists += 1
+            Trace.event("ink", "p$sheet")
+            }
+        }
+    }
+
+    var confirmBase by mutableStateOf(false)
+    private var pendingBase: List<Pair<String, String>>? = null
+    private var pendingStudent = ""
+
+    fun askBase(student: String, pairs: List<Pair<String, String>>, catalogInked: Boolean = false) {
+        if (student.isBlank() || pairs.isEmpty()) {
+            notice = "Este alcance todavía no tiene clases."
+            return
+        }
+        viewModelScope.launch {
+            val inked = catalogInked || withContext(Dispatchers.IO) {
+                pairs.any { (day, section) -> controller.localInk(student, day, section) }
+            }
+            if (inked) {
+                pendingStudent = student
+                pendingBase = pairs
+                confirmBase = true
+            } else {
+                writeBase(student, pairs)
+            }
+        }
+    }
+
+    fun confirmBaseDownload() {
+        val pairs = pendingBase ?: return
+        val student = pendingStudent
+        confirmBase = false
+        pendingBase = null
+        writeBase(student, pairs)
+    }
+
+    fun cancelBaseDownload() {
+        confirmBase = false
+        pendingBase = null
+    }
+
+    private fun writeBase(student: String, pairs: List<Pair<String, String>>) = action("base") {
+        var wrote = 0
         withContext(Dispatchers.IO) {
-            store.importText("$folder/ink-$sheet.svg", svg)
-            controller.queueBody("PUT", "/api/eoschool/curriculum/homework", queued, body)
+            for ((day, section) in pairs) {
+                if (controller.refreshBackground(student, day, section)) wrote += 1
+            }
         }
         lists += 1
-        notice = "Guardado en el teléfono. Quedó en la cola."
-        Trace.event("ink", "p$sheet")
+        notice = if (wrote > 0) "PDF base actualizado." else "No se pudo actualizar el PDF base."
     }
 
     fun savePhoto(uri: android.net.Uri, student: String, day: String, section: String) = action("photo") {
@@ -463,6 +515,14 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
             }
             PackAction.Encolar -> notice = withContext(Dispatchers.IO) { controller.encolar() }
         }
+    }
+
+    private fun mergeInk(current: String, addition: String): String {
+        val paths = Regex("<path\\b[^>]*/?>").findAll(addition).joinToString("") { it.value }
+        if (paths.isEmpty()) return if (current.isNotBlank()) current else addition
+        val close = current.lastIndexOf("</svg>")
+        if (close < 0) return addition
+        return current.substring(0, close) + paths + current.substring(close)
     }
 
     private fun blocked(): Boolean = !signedIn

@@ -358,10 +358,12 @@ let savingLocal = false;
 let rail;
 let sheetRail;
 let inkRail;
+let zoomTools;
 let modal;
 let modalBody;
 let modalTitle;
 let modalBack;
+let modalDownload;
 let colorModal;
 let colorWheel;
 let colorValue;
@@ -411,10 +413,7 @@ function build() {
   stage.prepend(classTreat);
   rail = document.querySelector("[data-site-rail-tools]");
   sheetRail = sheetDock();
-  if (!inkRail) {
-    inkRail = el("aside", { class: "homework-ink-rail", "aria-label": "Dibujo" });
-    document.body.append(inkRail);
-  }
+  railBalance();
   clock = el("p", { class: "homework-task__time", hidden: "" });
   clockMark = el("span", {});
   clockPending = el("span", { "data-unsaved-mark": "", hidden: "" }, "Sin guardar");
@@ -1243,8 +1242,9 @@ function paintColorUi() {
 }
 
 function syncSwatch() {
-  const swatch = rail?.querySelector(".homework-task__swatch");
-  if (swatch) swatch.style.background = state.inkColor;
+  document.querySelectorAll(".homework-task__swatch").forEach((swatch) => {
+    swatch.style.background = state.inkColor;
+  });
 }
 
 function setInkFromHsv(arm) {
@@ -2121,6 +2121,34 @@ function zoomScrollButton(icon, label, dir) {
   return button;
 }
 
+function bindZoomPinch(body) {
+  const fingers = new Map();
+  let pinch = null;
+  const place = (event) => fingers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+  body.addEventListener("pointerdown", (event) => {
+    place(event);
+    if (fingers.size === 2) {
+      const [a, b] = [...fingers.values()];
+      pinch = { dist: Math.hypot(a.x - b.x, a.y - b.y) || 1, zoom: state.regionZoom || 1 };
+    }
+  });
+  body.addEventListener("pointermove", (event) => {
+    if (!fingers.has(event.pointerId)) return;
+    place(event);
+    if (fingers.size < 2 || !pinch?.dist) return;
+    const [a, b] = [...fingers.values()];
+    const dist = Math.hypot(a.x - b.x, a.y - b.y);
+    state.regionZoom = clampZoom(pinch.zoom * (dist / pinch.dist));
+    paintRegionZoom(true);
+  });
+  const drop = (event) => {
+    fingers.delete(event.pointerId);
+    if (fingers.size < 2) pinch = null;
+  };
+  body.addEventListener("pointerup", drop);
+  body.addEventListener("pointercancel", drop);
+}
+
 function scrollZoom(dir) {
   const body = zoomModal?.querySelector(".homework-task__zoom-body");
   if (!body) return;
@@ -2150,6 +2178,7 @@ function buildZoomModal() {
   close.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "close"));
   close.addEventListener("click", () => closeZoomModal());
   const dots = el("div", { class: "homework-task__zoom-dots", role: "group", "aria-label": "Preguntas" });
+  zoomTools = el("div", { class: "homework-task__zoom-tools" });
   const prev = el("button", {
     type: "button",
     class: "homework-task__zoom-prev",
@@ -2168,9 +2197,15 @@ function buildZoomModal() {
   });
   next.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "chevron_right"));
   next.addEventListener("click", () => stepZoomQuestion());
-  head.append(dots, zoomScaleButton("zoom_out", "Alejar", 0.8), zoomScaleButton("zoom_in", "Acercar", 1.25), close);
+  head.append(dots, zoomTools, close);
   const body = el("div", { class: "homework-task__zoom-body" });
   body.addEventListener("scroll", paintZoomScroll);
+  body.addEventListener("wheel", (event) => {
+    if (!state.zoomRegion) return;
+    event.preventDefault();
+    stepRegionZoom(event.deltaY > 0 ? 0.9 : 1.1);
+  }, { passive: false });
+  bindZoomPinch(body);
   new ResizeObserver(() => paintRegionZoom(true)).observe(body);
   zoomInk = document.createElementNS(SVG_NS, "svg");
   zoomInk.setAttribute("class", "homework-task__zoom-sheet");
@@ -2270,6 +2305,15 @@ function paintZoomChrome() {
     zoomReview.setAttribute("aria-label", zoomReview.title);
   }
   const questions = state.immerseOn ? classQuestions() : [];
+  if (zoomTools) {
+    const off = locked();
+    zoomTools.replaceChildren(
+      railButton("Lápiz", () => setTool("draw"), { icon: "draw", pressed: state.tool === "draw", disabled: off }),
+      colorButton(),
+      railButton("Goma", () => setTool("erase"), { icon: "ink_eraser", ink: "erase", pressed: state.tool === "erase", disabled: off }),
+      railButton("Deshacer", undoLast, { icon: "undo", disabled: off || state.undo.length === 0 }),
+    );
+  }
   const dots = zoomModal?.querySelector(".homework-task__zoom-dots");
   if (dots) {
     dots.hidden = questions.length === 0;
@@ -2526,37 +2570,25 @@ function toggleImmerse() {
   showZoomQuestion(0);
 }
 
-function paintInkRail() {
-  if (!inkRail) return;
-  const off = locked();
-  let tools = inkRail.querySelector(".homework-ink-rail__tools");
-  if (!tools) {
-    tools = el("div", { class: "homework-ink-rail__tools" });
-    inkRail.replaceChildren(tools);
+function openPencil() {
+  if (!classQuestions().length) return;
+  if (state.immerseOn && zoomModal && !zoomModal.hidden) {
+    setTool("draw");
+    return;
   }
-  tools.replaceChildren(
-    railButton("Modo inmersivo", toggleImmerse, {
-      icon: "center_focus_strong",
-      pressed: state.immerseOn,
-      disabled: classQuestions().length === 0,
-    }),
-    railButton("Lápiz", () => setTool("draw"), { icon: "draw", pressed: state.tool === "draw", disabled: off }),
-    colorButton(),
-    railButton("Goma", () => setTool("erase"), { icon: "ink_eraser", ink: "erase", pressed: state.tool === "erase", disabled: off }),
-    railButton("Deshacer", undoLast, { icon: "undo", disabled: off || state.undo.length === 0 }),
-  );
-  let balance = inkRail.querySelector(".homework-ink-rail__balance");
+  showZoomQuestion(0);
+}
+
+function paintInkRail() {
+  const balance = railBalance();
+  if (!balance) return;
   if (canLock()) {
-    if (!balance) {
-      balance = el("p", {
-        class: "homework-ink-rail__balance",
-        title: "Saldo DeepSeek",
-      }, deepSeekBalanceText || "…");
-      inkRail.append(balance);
-    }
+    balance.hidden = false;
+    balance.textContent = deepSeekBalanceText || "…";
     ensureDeepSeekBalance(false);
-  } else if (balance) {
-    balance.remove();
+  } else {
+    balance.hidden = true;
+    balance.textContent = "";
   }
 }
 
@@ -2574,8 +2606,8 @@ function ensureDeepSeekBalance(force) {
     deepSeekBalanceText = res.status >= 200 && res.status < 300 && total
       ? `${total} ${currency}`.trim()
       : "—";
-    const node = inkRail?.querySelector(".homework-ink-rail__balance");
-    if (node) node.textContent = deepSeekBalanceText;
+    const node = document.querySelector("[data-site-rail-balance]");
+    if (node && !node.hidden) node.textContent = deepSeekBalanceText;
   });
 }
 
@@ -2612,7 +2644,26 @@ function sheetDock() {
     dock.dataset.siteRailDock = "";
     siteRail.append(dock);
   }
+  railBalance();
   return dock;
+}
+
+function railBalance() {
+  const siteRail = document.querySelector("[data-site-rail]");
+  if (!siteRail) return null;
+  let node = siteRail.querySelector("[data-site-rail-balance]");
+  if (!node) {
+    node = el("p", {
+      class: "site-rail__balance",
+      title: "Saldo DeepSeek",
+      hidden: "",
+    });
+    node.dataset.siteRailBalance = "";
+    const dock = siteRail.querySelector("[data-site-rail-dock]");
+    if (dock) siteRail.insertBefore(node, dock);
+    else siteRail.append(node);
+  }
+  return node;
 }
 
 function criteriaDialog(id, heading) {
@@ -2813,19 +2864,16 @@ function paintRail() {
   paintInkRail();
   paintSheetRail();
   if (!rail) return;
-  const unsaved = Boolean(planDay && section && sectionDirty(planDay, section));
   const nodes = [
-    railButton("Guardar", () => { void saveLocalNow(); }, { icon: "save", pressed: unsaved, disabled: savingLocal }),
-    railButton("Progreso de guardado", () => openSaveProgress(), {
-      icon: "cloud_sync",
-      pressed: saveProgressModal ? !saveProgressModal.hidden : false,
-    }),
     railButton(document.fullscreenElement ? "Salir de pantalla completa" : "Pantalla completa", toggleFullscreen, {
       icon: document.fullscreenElement ? "fullscreen_exit" : "fullscreen",
       pressed: Boolean(document.fullscreenElement),
     }),
-    railButton("Acercar", () => stepZoom(1.25), { icon: "zoom_in" }),
-    railButton("Alejar", () => stepZoom(0.8), { icon: "zoom_out" }),
+    railButton("Lápiz", openPencil, {
+      icon: "draw",
+      pressed: state.immerseOn && state.tool === "draw",
+      disabled: classQuestions().length === 0,
+    }),
     railButton("Mover", () => setTool("pan"), { icon: "pan_tool", pressed: state.tool === "pan" }),
     railButton("Imprimir", printSheet, { icon: "print", disabled: emptyEvidenceSheet() }),
   ];
@@ -2856,9 +2904,11 @@ function setTool(tool) {
   state.drawPointer = null;
   state.drawKind = "";
   state.panFrom = null;
+  state.zoomDrag = null;
   stopSpray();
   clearLive();
   paintRail();
+  paintZoomChrome();
 }
 
 function undoLast() {
@@ -2868,6 +2918,7 @@ function undoLast() {
   scheduleSave(prev, state.sheetIndex);
   paintInk();
   paintRail();
+  paintZoomChrome();
 }
 
 const payloadMemory = new Map();
@@ -3750,7 +3801,7 @@ function scheduleSave(next, index, cleared = false) {
 }
 
 function syncUndoButton() {
-  const button = inkRail?.querySelector('[aria-label="Deshacer"]');
+  const button = zoomModal?.querySelector('[aria-label="Deshacer"]');
   if (button) button.disabled = locked() || state.undo.length === 0;
 }
 
@@ -3800,13 +3851,13 @@ function onZoomSheet(event) {
 }
 
 function onPointerDown(event) {
-  if (onZoomSheet(event)) {
+  if (onZoomSheet(event) && state.tool === "pan") {
     event.preventDefault();
-    if (state.tool === "pan") {
-      state.tool = "draw";
-      paintRail();
-    }
+    state.zoomDrag = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    zoomInk.setPointerCapture(event.pointerId);
+    return;
   }
+  if (onZoomSheet(event)) event.preventDefault();
   if (!state.inkReady || locked() || !writingTool() || evidenceSheet(sheet())) return;
   if (state.tool === "draw") {
     if (event.pointerType === "pen") state.penSeen = true;
@@ -3845,6 +3896,16 @@ function onPointerDown(event) {
 }
 
 function onPointerMove(event) {
+  if (state.zoomDrag && event.pointerId === state.zoomDrag.id) {
+    const body = zoomModal?.querySelector(".homework-task__zoom-body");
+    if (body) {
+      body.scrollLeft -= event.clientX - state.zoomDrag.x;
+      body.scrollTop -= event.clientY - state.zoomDrag.y;
+    }
+    state.zoomDrag.x = event.clientX;
+    state.zoomDrag.y = event.clientY;
+    return;
+  }
   if (onZoomSheet(event)) event.preventDefault();
   if (!writingTool()) {
     state.draft = null;
@@ -3858,6 +3919,10 @@ function onPointerMove(event) {
 }
 
 function onPointerUp(event) {
+  if (state.zoomDrag && event.pointerId === state.zoomDrag.id) {
+    state.zoomDrag = null;
+    return;
+  }
   if (state.tool === "draw" && (restingFinger(event) || event.pointerId !== state.drawPointer)) return;
   state.drawPointer = null;
   state.drawKind = "";
@@ -4100,6 +4165,7 @@ async function openStudents() {
   state.modalWeek = 0;
   modal.hidden = false;
   modalTitle.textContent = "Estudiante";
+  if (modalDownload) modalDownload.hidden = true;
   setBack("", true);
   modalBody.className = "homework-task__levels";
   modalBody.replaceChildren(el("p", { class: "homework-task__empty" }, "Cargando"));
@@ -4138,11 +4204,79 @@ function chooseStudent(key) {
   openLevels();
 }
 
+function classPairs(days) {
+  const pairs = [];
+  for (const day of days) {
+    for (const item of dayRow(day)?.sections || []) {
+      if (item?.id) pairs.push({ day, section: item.id, ink: item.ink });
+    }
+  }
+  return pairs;
+}
+
+function pairHasInk(pair) {
+  if (Array.isArray(pair.ink) && pair.ink.length > 0) return true;
+  return memoryHasInk(pair.day, pair.section);
+}
+
+async function downloadBase(days) {
+  await loadCatalog().catch(() => {});
+  const pairs = classPairs(days);
+  if (!pairs.length) {
+    showErrorModal({ message: "Este alcance todavía no tiene clases.", local: true });
+    return;
+  }
+  if (pairs.some(pairHasInk) && !window.confirm("Esta clase ya tiene respuestas. Actualizar el PDF base puede descuadrarlas.")) return;
+  for (const pair of pairs) {
+    const result = await fetchHomework(pair.day, pair.section, { fresh: true });
+    if (result.status < 200 || result.status >= 300 || !Array.isArray(result.data?.sheets)) continue;
+    applyBasePdf(pair.day, pair.section, result.data);
+  }
+}
+
+function applyBasePdf(day, sectionId, server) {
+  const sheets = (server.sheets || []).map((item) => ({
+    index: item.index,
+    backgroundSvg: item.backgroundSvg || "",
+    kind: item.kind || "",
+    regions: Array.isArray(item.regions) ? item.regions : [],
+    units: item.units,
+  }));
+  if (!sheets.length) return;
+  const key = homeworkSheetKey(studentKey, day, sectionId);
+  const local = payloadMemory.get(key);
+  if (local) rememberPayload(day, sectionId, { ...local, sheets });
+  sheetCache.delete(sheetKey(day, sectionId));
+  if (day === planDay && sectionId === section && state.payload) {
+    state.payload = { ...state.payload, sheets };
+    paintBackground();
+    paintZoomHits();
+  }
+}
+
+async function downloadWeek(week) {
+  const number = Number(week);
+  if (!(number >= 1)) return;
+  const first = (number - 1) * 5 + 1;
+  await downloadBase([0, 1, 2, 3, 4].map((index) => first + index));
+}
+
+async function downloadLevel() {
+  if ((nivel || CURRICULUM_LEVEL) !== CURRICULUM_LEVEL) {
+    showErrorModal({ message: "Este nivel todavía no tiene clases.", local: true });
+    return;
+  }
+  await loadCatalog().catch(() => {});
+  const days = (state.days || []).map((item) => Number(item.planDay)).filter((day) => day >= 1);
+  await downloadBase(days);
+}
+
 function openLevels() {
   modalStep = "levels";
   state.modalWeek = 0;
   modal.hidden = false;
   modalTitle.textContent = "Nivel";
+  if (modalDownload) modalDownload.hidden = true;
   setBack("Estudiante", false);
   modalBody.className = "homework-task__levels";
   modalBody.replaceChildren(
@@ -4155,6 +4289,11 @@ function openLevels() {
       });
       return button;
     }),
+    (() => {
+      const download = el("button", { type: "button" }, "Descargar 3er grado");
+      download.addEventListener("click", () => { void downloadLevel(); });
+      return download;
+    })(),
   );
   paintRail();
 }
@@ -4164,6 +4303,7 @@ function openWeeks() {
   state.modalWeek = 0;
   modal.hidden = false;
   modalTitle.textContent = "Semanas";
+  if (modalDownload) modalDownload.hidden = true;
   setBack("Nivel", !seesClassFilters());
   modalBody.className = "homework-task__weeks";
   const current = savedWeek();
@@ -4254,6 +4394,7 @@ async function showWeek(week) {
   state.modalWeek = week;
   modal.hidden = false;
   modalTitle.textContent = `L${levelTitle()} - S${week}`;
+  if (modalDownload) modalDownload.hidden = false;
   setBack("Semanas", false);
   modalBody.className = "homework-task__days";
   if ((nivel || CURRICULUM_LEVEL) !== CURRICULUM_LEVEL) {
@@ -4292,7 +4433,15 @@ function dayCard(day) {
     title: `Día ${day}`,
     "aria-label": `Día ${day}`,
   }, String(day));
-  head.append(el("p", { class: "homework-task__day-date" }, dayDate(day)), bubble);
+  const downloadDay = el("button", {
+    type: "button",
+    class: "homework-task__day-download",
+    title: "Descargar el día",
+    "aria-label": `Descargar el día ${day}`,
+  });
+  downloadDay.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "cloud_download"));
+  downloadDay.addEventListener("click", () => { void downloadBase([day]); });
+  head.append(el("p", { class: "homework-task__day-date" }, dayDate(day)), downloadDay, bubble);
   body.append(head);
   const sections = dayRow(day)?.sections || [];
   const known = new Map(sections.map((item) => [item.id, item]));
@@ -4702,10 +4851,18 @@ function buildModal() {
     else if (seesClassFilters()) void openStudents();
   });
   modalTitle = el("p", { class: "homework-task__dialog-title", id: "homework-week-title" }, "Semanas");
+  modalDownload = el("button", {
+    type: "button",
+    title: "Descargar la semana",
+    "aria-label": "Descargar la semana",
+    hidden: "",
+  });
+  modalDownload.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "cloud_download"));
+  modalDownload.addEventListener("click", () => { void downloadWeek(state.modalWeek); });
   const close = el("button", { type: "button", title: "Cerrar", "aria-label": "Cerrar" });
   close.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "close"));
   close.addEventListener("click", closeModal);
-  head.append(modalBack, modalTitle, close);
+  head.append(modalBack, modalTitle, modalDownload, close);
   modalBody = el("div", { class: "homework-task__weeks" });
   dialog.append(head, modalBody);
   modal.append(dialog);

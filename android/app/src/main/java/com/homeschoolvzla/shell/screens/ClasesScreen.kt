@@ -32,9 +32,11 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Science
 import androidx.compose.material.icons.filled.SmartToy
 import androidx.compose.material.icons.filled.Translate
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -129,7 +131,32 @@ fun ClassBoard(
                     model.doc("homework", student),
                 )
             }
+            if (week == 0) {
+                RailButton(Icons.Filled.CloudDownload, "Descargar 3er grado", enabled = !model.busy && student.isNotBlank()) {
+                    val scope = classPairs(byDay, byDay.keys.toList())
+                    model.askBase(student, scope.first, scope.second)
+                }
+            } else {
+                val first = (week - 1) * 5 + 1
+                RailButton(Icons.Filled.CloudDownload, "Descargar la semana", enabled = !model.busy && student.isNotBlank()) {
+                    val scope = classPairs(byDay, (first until first + 5).toList())
+                    model.askBase(student, scope.first, scope.second)
+                }
+            }
             if (onClose != null) RailButton(Icons.Filled.Close, "Cerrar", onClick = onClose)
+        }
+        if (model.confirmBase) {
+            AlertDialog(
+                onDismissRequest = { model.cancelBaseDownload() },
+                title = { Text("Actualizar el PDF", fontSize = Dimens.textMd) },
+                text = { Text("Esta clase ya tiene respuestas. Actualizar el PDF base puede descuadrarlas.", fontSize = Dimens.textSm) },
+                confirmButton = {
+                    TextButton(onClick = { model.confirmBaseDownload() }) { Text("Actualizar") }
+                },
+                dismissButton = {
+                    TextButton(onClick = { model.cancelBaseDownload() }) { Text("Cancelar") }
+                },
+            )
         }
         if (student.isBlank()) {
             Text(
@@ -177,6 +204,10 @@ fun ClassBoard(
                     row = byDay[day],
                     enabled = !model.busy,
                     onOpen = onOpen,
+                    onDownload = {
+                        val scope = classPairs(byDay, listOf(day))
+                        model.askBase(student, scope.first, scope.second)
+                    },
                     modifier = Modifier.width(200.dp).fillMaxHeight(),
                 )
             }
@@ -190,6 +221,7 @@ private fun DayCard(
     row: JSONObject?,
     enabled: Boolean,
     onOpen: (day: String, section: String, page: Int) -> Unit,
+    onDownload: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val passed = schoolDate(day) < todayStamp()
@@ -210,6 +242,7 @@ private fun DayCard(
                     modifier = Modifier.weight(1f),
                 )
                 Text(text = day.toString(), fontSize = Dimens.textMd, fontWeight = FontWeight.Bold)
+                RailButton(Icons.Filled.CloudDownload, "Descargar el día", enabled = enabled, onClick = onDownload)
             }
             val known = sectionMap(row)
             if (known.isEmpty()) {
@@ -280,6 +313,18 @@ private fun SubjectRow(
             Text(text = sectionLabel(id), fontSize = Dimens.textSm, modifier = Modifier.weight(1f))
         }
     }
+}
+
+private fun classPairs(byDay: Map<Int, JSONObject>, days: List<Int>): Pair<List<Pair<String, String>>, Boolean> {
+    val pairs = mutableListOf<Pair<String, String>>()
+    var inked = false
+    for (day in days) {
+        for ((id, section) in sectionMap(byDay[day])) {
+            pairs.add(day.toString() to id)
+            if (inkSet(section).isNotEmpty()) inked = true
+        }
+    }
+    return pairs to inked
 }
 
 private fun sectionMap(row: JSONObject?): Map<String, JSONObject> {

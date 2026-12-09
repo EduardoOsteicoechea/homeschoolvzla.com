@@ -232,10 +232,6 @@ func (a *App) sheetsForAttempt(r *http.Request, ownerID, studentKey string, plan
 			inks[snap.Index] = snap.SVG
 		}
 	default:
-		fills := fillsBeforeAttempt(list, n)
-		if reviewed, ok := pdf.HomeworkReviewSVGs(planDay, section, fills); ok && len(fills) > 0 {
-			pages = reviewed
-		}
 		for _, snap := range inksForAttempt(list, n) {
 			inks[snap.Index] = snap.SVG
 		}

@@ -110,6 +110,34 @@ class SheetStore(private val store: LocalStore) {
         return backgrounds
     }
 
+    fun importBackground(student: String, day: String, section: String, rawJson: String): List<File> {
+        val viewId = "${LocalStore.safeSegment(student)}_${LocalStore.safeSegment(day)}_${LocalStore.safeSegment(section)}"
+        store.importText(store.docPath("homework_view", viewId), rawJson)
+        val obj = JSONObject(rawJson)
+        val backgrounds = mutableListOf<File>()
+        val sheets = obj.optJSONArray("sheets") ?: JSONArray()
+        writeSheetMeta(student, day, section, sheets)
+        for (i in 0 until sheets.length()) {
+            val sheet = sheets.optJSONObject(i) ?: continue
+            val svg = stringField(sheet, "backgroundSvg") ?: continue
+            val index = intField(sheet, "index", i + 1)
+            if (!validIndex(index)) continue
+            val file = saveBackgroundAt(student, day, section, index, svg)
+            backgrounds.add(file)
+            if (backgrounds.size == 1) saveBackground(student, day, section, svg)
+        }
+        pdfBytes(obj)?.let { downloadPdf(student, day, section, it) }
+        rememberUnits(student, day, section, sheets)
+        return backgrounds
+    }
+
+    fun hasLocalInk(student: String, day: String, section: String): Boolean {
+        val folder = runCatching { store.file(dir(student, day, section)) }.getOrNull() ?: return false
+        if (!folder.isDirectory) return false
+        val files = folder.listFiles { file -> file.isFile && file.name.matches(Regex("ink-\\d+\\.svg")) }.orEmpty()
+        return files.any { file -> runCatching { file.readText().contains("<path") }.getOrDefault(false) }
+    }
+
     fun localUnitRev(student: String, day: String, section: String, id: String): Int {
         val rows = readUnits(student, day, section) ?: return 0
         for (i in 0 until rows.length()) {

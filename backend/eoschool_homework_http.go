@@ -602,22 +602,6 @@ func (a *App) homeworkSheetDetail(r *http.Request, ownerID, studentKey string, p
 	if !ok {
 		return nil
 	}
-	if a.eoschoolCurriculum != nil {
-		doc, found, err := a.eoschoolCurriculum.GetWithoutInks(r.Context(), ownerID, studentKey)
-		if err == nil && found {
-			key := eoschoolCurriculumSectionKey(strconv.Itoa(planDay), section)
-			key = "d" + key
-			latest, graded := latestGradedAttempt(doc.HomeworkAttempts[key])
-			if graded {
-				fills := fillsFromAttempt(doc.HomeworkAttempts[key], latest.N)
-				if len(fills) > 0 {
-					if reviewed, ok := pdf.HomeworkReviewPages(planDay, section, fills); ok {
-						pages = reviewed
-					}
-				}
-			}
-		}
-	}
 	return a.applyStoredUnits(r.Context(), planDay, section, pages)
 }
 
@@ -689,17 +673,9 @@ func (a *App) getHomeworkAttemptsHandler(w http.ResponseWriter, r *http.Request)
 			writeErr(w, r, http.StatusNotFound, "not_found", "Ese intento no está.")
 			return
 		}
-		var pages []string
-		var ok bool
+		pages, ok := pdf.HomeworkSectionSVGs(planDay, section)
 		if kind == "reprint" {
-			pages, ok = pdf.HomeworkReviewSVGs(planDay, section, fills)
-		} else if n > 1 {
-			pages, ok = pdf.HomeworkReviewSVGs(planDay, section, fillsBeforeAttempt(attempts, n))
-			if !ok {
-				pages, ok = pdf.HomeworkSectionSVGs(planDay, section)
-			}
-		} else {
-			pages, ok = pdf.HomeworkSectionSVGs(planDay, section)
+			kind = "drawing"
 		}
 		if !ok || len(pages) == 0 {
 			a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
@@ -718,8 +694,8 @@ func (a *App) getHomeworkAttemptsHandler(w http.ResponseWriter, r *http.Request)
 		out["photos"] = names
 		out["sheets"] = sheets
 		if kind == "drawing" {
-			saved := inksForAttempt(attempts, n)
-			if n == 1 && len(saved) == 0 {
+			saved := inksForAttempt(attempts, sourceN)
+			if sourceN == 1 && len(saved) == 0 {
 				saved = a.keepAttemptDrawing(r.Context(), ownerID, studentKey, planDay, section)
 			}
 			out["inks"] = saved

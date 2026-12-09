@@ -19,6 +19,8 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -39,9 +41,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CleaningServices
-import androidx.compose.material.icons.filled.CenterFocusStrong
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.Compare
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Edit
@@ -57,10 +57,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.PanTool
 import androidx.compose.material.icons.filled.Print
-import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Undo
-import androidx.compose.material.icons.filled.ZoomIn
-import androidx.compose.material.icons.filled.ZoomOut
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
@@ -206,7 +203,7 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
     fun openQuestion(index: Int) {
         val next = questions.getOrNull(index) ?: return
         val opening = !immerse
-        if (dirty && sheet != next.sheet) {
+        if (dirty && tool == InkTool.Draw && strokes.value.isNotEmpty() && sheet != next.sheet) {
             model.saveInk(target.student, target.day, target.section, sheet, strokesToSvg(strokes.value))
             strokes.value = emptyList()
             dirty = false
@@ -221,6 +218,12 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
     fun closeZoom() {
         zoomRegion = null
         immerse = false
+    }
+    fun keepStroke() {
+        if (!dirty || tool != InkTool.Draw || strokes.value.isEmpty()) return
+        model.saveInk(target.student, target.day, target.section, sheet, strokesToSvg(strokes.value))
+        strokes.value = emptyList()
+        dirty = false
     }
     Box(modifier = Modifier.fillMaxSize()) {
     Row(modifier = Modifier.fillMaxSize()) {
@@ -246,15 +249,20 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                     modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    RailButton(Icons.Filled.Save, "Guardar", pressed = dirty, enabled = !model.busy && dirty) {
-                        model.saveInk(target.student, target.day, target.section, sheet, strokesToSvg(strokes.value))
-                        strokes.value = emptyList()
-                        dirty = false
-                    }
-                    RailButton(Icons.Filled.Cloud, "Progreso de guardado", enabled = !model.busy) { showCloud = true }
                     RailButton(Icons.Filled.Fullscreen, "Pantalla completa", pressed = expanded) { expanded = !expanded }
-                    RailButton(Icons.Filled.ZoomIn, "Acercar") { scale = (scale * 1.25f).coerceIn(0.25f, 6f) }
-                    RailButton(Icons.Filled.ZoomOut, "Alejar") { scale = (scale * 0.8f).coerceIn(0.25f, 6f) }
+                    RailButton(
+                        Icons.Filled.Edit,
+                        "Lápiz",
+                        pressed = immerse && tool == InkTool.Draw,
+                        enabled = questions.isNotEmpty(),
+                    ) {
+                        if (immerse) {
+                            tool = InkTool.Draw
+                            Trace.event("tool", "draw")
+                        } else {
+                            openQuestion(0)
+                        }
+                    }
                     RailButton(Icons.Filled.PanTool, "Mover", pressed = tool == InkTool.Pan) {
                         tool = InkTool.Pan
                         Trace.event("tool", "pan")
@@ -270,6 +278,16 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                         RailButton(Icons.Filled.Rule, "Criterios generales") { showGeneralCriteria = true }
                         RailButton(Icons.Filled.SmartToy, "Criterios de esta clase") { showClassCriteria = true }
                     }
+                    RailButton(Icons.Filled.Image, "Foto de evidencia", enabled = !model.busy) { picker.launch("image/*") }
+                }
+                if (model.role == "admin") {
+                    Text(
+                        text = deepSeek.ifBlank { "…" },
+                        fontSize = Dimens.textSm,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.width(Dimens.button),
+                    )
                 }
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     RailButton(Icons.Filled.DateRange, "Clases", pressed = showBoard) { showBoard = !showBoard }
@@ -285,65 +303,6 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                         }
                     }
                 }
-            }
-            Column(
-                modifier = Modifier
-                    .width(Dimens.rail)
-                    .fillMaxHeight()
-                    .zIndex(2f)
-                    .background(MaterialTheme.colorScheme.background)
-                    .border(1.dp, MaterialTheme.colorScheme.outline)
-                    .padding(Dimens.gap),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-              Column(
-                modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
-                horizontalAlignment = Alignment.CenterHorizontally,
-              ) {
-                RailButton(
-                    Icons.Filled.CenterFocusStrong,
-                    "Modo inmersivo",
-                    pressed = immerse,
-                    enabled = questions.isNotEmpty(),
-                ) {
-                    if (immerse) closeZoom() else openQuestion(0)
-                }
-                RailButton(Icons.Filled.Edit, "Lápiz", pressed = tool == InkTool.Draw, enabled = canInk) {
-                    tool = InkTool.Draw
-                    Trace.event("tool", "draw")
-                }
-                Box(
-                    modifier = Modifier
-                        .size(Dimens.button)
-                        .clickable { showColor = true },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(Dimens.icon)
-                            .background(color, CircleShape)
-                            .border(1.dp, Color.Black, CircleShape),
-                    )
-                }
-                RailButton(Icons.Filled.CleaningServices, "Goma", pressed = tool == InkTool.Erase, enabled = canInk, tint = Color(0xFFB91C1C)) {
-                    tool = InkTool.Erase
-                    Trace.event("tool", "erase")
-                }
-                RailButton(Icons.Filled.Undo, "Deshacer", enabled = canInk && strokes.value.isNotEmpty()) {
-                    strokes.value = strokes.value.dropLast(1)
-                    dirty = strokes.value.isNotEmpty()
-                }
-                RailButton(Icons.Filled.Image, "Foto de evidencia", enabled = !model.busy) { picker.launch("image/*") }
-              }
-              if (model.role == "admin") {
-                Text(
-                    text = deepSeek.ifBlank { "…" },
-                    fontSize = Dimens.textSm,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.width(Dimens.button),
-                )
-              }
             }
             Box(
                 modifier = Modifier
@@ -438,6 +397,7 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                                 strokes.value = strokes.value.dropLast(1)
                             }
                         },
+                        onUp = { keepStroke() },
                     )
                 }
                 val region = zoomRegion
@@ -492,6 +452,13 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                             if (tool == InkTool.Draw && strokes.value.isNotEmpty()) {
                                 strokes.value = strokes.value.dropLast(1)
                             }
+                        },
+                        onUp = { keepStroke() },
+                        onTool = { tool = it },
+                        onColor = { showColor = true },
+                        onUndo = {
+                            strokes.value = strokes.value.dropLast(1)
+                            dirty = strokes.value.isNotEmpty()
                         },
                         onReview = {
                             val png = regionPng(background, savedInk, strokes.value, region)
@@ -830,6 +797,7 @@ private fun SheetStage(
     onDown: (Offset) -> Unit,
     onSamples: (List<Offset>, Offset) -> Unit,
     onReject: () -> Unit,
+    onUp: () -> Unit,
 ) {
     var stage by remember { mutableStateOf(IntSize.Zero) }
     val paper = remember(backgroundSvg, inkSvg, dark, stage, scale, pan, expanded, missing) {
@@ -844,7 +812,7 @@ private fun SheetStage(
                 onCanvas(it)
             }
             .pointerInput(tool, scale, pan, expanded) {
-                trackInk(penSeen, onDown, onSamples, onReject)
+                trackInk(penSeen, onDown, onSamples, onReject, onUp)
             },
     ) {
         Canvas(modifier = Modifier.fillMaxSize().clipToBounds()) {
@@ -915,6 +883,10 @@ private fun ZoomPanel(
     onStrokeTo: (Offset) -> Unit,
     onErase: (Offset) -> Unit,
     onReject: () -> Unit,
+    onUp: () -> Unit,
+    onTool: (InkTool) -> Unit,
+    onColor: () -> Unit,
+    onUndo: () -> Unit,
     onReview: () -> Unit,
     onScore: () -> Unit,
 ) {
@@ -963,6 +935,24 @@ private fun ZoomPanel(
             } else {
                 Spacer(modifier = Modifier.weight(1f))
             }
+            RailButton(Icons.Filled.Edit, "Lápiz", pressed = tool == InkTool.Draw, enabled = canInk) {
+                onTool(InkTool.Draw)
+            }
+            Box(
+                modifier = Modifier.size(Dimens.button).clickable(onClick = onColor),
+                contentAlignment = Alignment.Center,
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(Dimens.icon)
+                        .background(inkColor, CircleShape)
+                        .border(1.dp, Color.Black, CircleShape),
+                )
+            }
+            RailButton(Icons.Filled.CleaningServices, "Goma", pressed = tool == InkTool.Erase, enabled = canInk, tint = Color(0xFFB91C1C)) {
+                onTool(InkTool.Erase)
+            }
+            RailButton(Icons.Filled.Undo, "Deshacer", enabled = canInk && strokes.isNotEmpty(), onClick = onUndo)
             RailButton(Icons.Filled.Close, "Cerrar", onClick = onClose)
         }
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
@@ -971,6 +961,8 @@ private fun ZoomPanel(
             ) {
                 BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
                     val boxH = if (region.w > 0f) maxWidth * (region.h / region.w) else maxWidth
+                    var regionZoom by remember(region) { mutableFloatStateOf(1f) }
+                    val pinchScope = rememberCoroutineScope()
                     var zoomStage by remember(region) { mutableStateOf(IntSize.Zero) }
                     val zoomPaper = remember(background, ink, dark, region, zoomStage) {
                         renderZoom(background, ink, dark, region, zoomStage)
@@ -978,27 +970,35 @@ private fun ZoomPanel(
                     Canvas(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(boxH)
+                            .height(boxH * regionZoom)
                             .onSizeChanged { zoomStage = it }
                             .pointerInput(tool, canInk, region) {
-                                trackInk(
-                                    penSeen,
-                                    onDown = { start ->
-                                        if (canInk && tool != InkTool.Pan) {
-                                            val point = regionPoint(start, size, region)
-                                            if (tool == InkTool.Erase) onErase(point) else onStrokeStart(point)
-                                        }
-                                    },
-                                    onSamples = { samples, _ ->
-                                        if (canInk && tool != InkTool.Pan) {
-                                            for (sample in samples) {
-                                                val point = regionPoint(sample, size, region)
-                                                if (tool == InkTool.Erase) onErase(point) else onStrokeTo(point)
+                                if (tool == InkTool.Pan) {
+                                    detectTransformGestures { _, panChange, zoomChange, _ ->
+                                        regionZoom = (regionZoom * zoomChange).coerceIn(1f, 6f)
+                                        pinchScope.launch { scroll.scrollBy(-panChange.y) }
+                                    }
+                                } else {
+                                    trackInk(
+                                        penSeen,
+                                        onDown = { start ->
+                                            if (canInk) {
+                                                val point = regionPoint(start, size, region)
+                                                if (tool == InkTool.Erase) onErase(point) else onStrokeStart(point)
                                             }
-                                        }
-                                    },
-                                    onReject = onReject,
-                                )
+                                        },
+                                        onSamples = { samples, _ ->
+                                            if (canInk) {
+                                                for (sample in samples) {
+                                                    val point = regionPoint(sample, size, region)
+                                                    if (tool == InkTool.Erase) onErase(point) else onStrokeTo(point)
+                                                }
+                                            }
+                                        },
+                                        onReject = onReject,
+                                        onUp = onUp,
+                                    )
+                                }
                             },
                     ) {
                         val sx = if (region.w > 0f) size.width / region.w else 1f
@@ -1184,6 +1184,7 @@ private suspend fun androidx.compose.ui.input.pointer.PointerInputScope.trackInk
     onDown: (Offset) -> Unit,
     onSamples: (List<Offset>, Offset) -> Unit,
     onReject: () -> Unit,
+    onUp: () -> Unit = {},
 ) {
     awaitEachGesture {
         val first = awaitFirstDown(requireUnconsumed = false)
@@ -1213,7 +1214,10 @@ private suspend fun androidx.compose.ui.input.pointer.PointerInputScope.trackInk
                 change.consume()
                 break
             }
-            if (!change.pressed) break
+            if (!change.pressed) {
+                onUp()
+                break
+            }
             val samples = ArrayList<Offset>(change.historical.size + 1)
             for (past in change.historical) samples.add(past.position)
             samples.add(change.position)

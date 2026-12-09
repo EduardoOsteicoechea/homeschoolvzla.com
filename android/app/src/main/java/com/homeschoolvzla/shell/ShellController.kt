@@ -243,6 +243,22 @@ class ShellController(
         )
     }
 
+    fun localInk(student: String, day: String, section: String): Boolean {
+        return sheets.hasLocalInk(student, day, section)
+    }
+
+    fun refreshBackground(student: String, day: String, section: String): Boolean {
+        val remote = runCatching {
+            api.getQuery(
+                "/api/eoschool/curriculum/homework",
+                mapOf("studentKey" to student, "planDay" to day, "section" to section),
+            )
+        }.getOrNull() ?: return false
+        if (!remote.ok) return false
+        sheets.importBackground(student, day, section, remote.body)
+        return true
+    }
+
     fun downloadHomework(student: String, day: String, section: String): String {
         val remote = runCatching {
             api.getQuery(
