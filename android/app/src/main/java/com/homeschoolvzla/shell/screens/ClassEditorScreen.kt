@@ -119,13 +119,57 @@ private enum class InkTool { Pan, Draw, Erase }
 private enum class InkBrush(val label: String) { Grafito("Grafito"), Aspersor("Aspersor"), Pincel("Pincel"), Pluma("Pluma") }
 
 private data class InkStroke(
-    val points: List<Offset>,
+    val points: MutableList<Offset>,
     val color: Color,
     val widthMm: Float,
     val brush: InkBrush,
+    var saved: Boolean = false,
 )
 
-private const val strokeWidthMm = 0.1f
+private class StrokeBoard {
+    val strokes = ArrayList<InkStroke>()
+    var tick by mutableIntStateOf(0)
+        private set
+
+    fun add(stroke: InkStroke) {
+        strokes.add(stroke)
+        tick++
+    }
+
+    fun append(points: List<Offset>) {
+        val last = strokes.lastOrNull() ?: return
+        if (points.isEmpty()) return
+        last.points.addAll(points)
+        tick++
+    }
+
+    fun erase(points: List<Offset>) {
+        if (points.isEmpty()) return
+        val removed = strokes.removeAll { stroke ->
+            stroke.points.any { at -> points.any { (at - it).getDistance() < 4f } }
+        }
+        if (removed) tick++
+    }
+
+    fun dropLast() {
+        if (strokes.isEmpty()) return
+        strokes.removeAt(strokes.lastIndex)
+        tick++
+    }
+
+    fun dropSaved() {
+        val removed = strokes.removeAll { it.saved }
+        if (removed) tick++
+    }
+
+    fun markSaved() {
+        for (stroke in strokes) stroke.saved = true
+    }
+
+    fun fresh(): List<InkStroke> = strokes.filter { !it.saved }
+}
+
+private const val strokeWidthMm = 0.45f
 
 private val inkColors = listOf(
     "#ffffff", "#e8e8e8", "#d1d1d1", "#b9b9b9", "#a2a2a2", "#8b8b8b",
@@ -147,7 +191,8 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
     val context = LocalContext.current
     val count = model.sheetCount(target.student, target.day, target.section).coerceAtLeast(1)
     var sheet by remember(target) { mutableIntStateOf(target.sheet.coerceIn(1, count)) }
-    val strokes = remember(target, sheet) { mutableStateOf(listOf<InkStroke>()) }
+    val board = remember(target, sheet) { StrokeBoard() }
+    var hasInk by remember(target, sheet) { mutableStateOf(false) }
     var canvas by remember(target, sheet) { mutableStateOf(IntSize.Zero) }
     var tool by remember(target) { mutableStateOf(InkTool.Draw) }
     var color by remember { mutableStateOf(Color(0xFF444444)) }
@@ -171,8 +216,12 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
     val readings = remember(target) { mutableStateMapOf<String, RegionReading>() }
     var answerKey by remember(target) { mutableStateOf<String?>(null) }
     val dark = isSystemInDarkTheme()
-    val background = model.sheetText(target.student, target.day, target.section, sheet, ink = false)
-    val savedInk = model.sheetText(target.student, target.day, target.section, sheet, ink = true)
+    val background = remember(target, sheet, model.lists) {
+        model.sheetText(target.student, target.day, target.section, sheet, ink = false)
+    }
+    val savedInk = remember(target, sheet, model.lists) {
+        model.sheetText(target.student, target.day, target.section, sheet, ink = true)
+    }
     val backgroundSvg = remember(background) { parseSvg(background) }
     val inkSvg = remember(savedInk, dark) { parseSvg(inkForTheme(savedInk, dark)) }
     val words = remember(background) { svgWords(background) }
@@ -193,6 +242,10 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
         val stop = model.listenAnswers(target.student, target.day, target.section)
         onDispose { stop() }
     }
+    LaunchedEffect(savedInk) {
+        board.dropSaved()
+        hasInk = board.strokes.isNotEmpty()
+    }
     LaunchedEffect(model.regionReading) {
         val row = model.regionReading ?: return@LaunchedEffect
         readings[row.key] = row
@@ -202,9 +255,10 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
     fun openQuestion(index: Int) {
         val next = questions.getOrNull(index) ?: return
         val opening = !immerse
-        if (dirty && tool == InkTool.Draw && strokes.value.isNotEmpty() && sheet != next.sheet) {
-            model.saveInk(target.student, target.day, target.section, sheet, strokesToSvg(strokes.value, questions, sheet))
-            strokes.value = emptyList()
+        val leaving = board.fresh()
+        if (dirty && tool == InkTool.Draw && leaving.isNotEmpty() && sheet != next.sheet) {
+            model.saveInk(target.student, target.day, target.section, sheet, strokesToSvg(leaving, questions, sheet))
+            board.markSaved()
             dirty = false
         }
         immerse = true
@@ -219,9 +273,10 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
         immerse = false
     }
     fun keepStroke() {
-        if (!dirty || tool != InkTool.Draw || strokes.value.isEmpty()) return
-        model.saveInk(target.student, target.day, target.section, sheet, strokesToSvg(strokes.value, questions, sheet))
-        strokes.value = emptyList()
+        val fresh = board.fresh()
+        if (!dirty || tool != InkTool.Draw || fresh.isEmpty()) return
+        model.saveInk(target.student, target.day, target.section, sheet, strokesToSvg(fresh, questions, sheet))
+        board.markSaved()
         dirty = false
     }
     Box(modifier = Modifier.fillMaxSize()) {
@@ -336,7 +391,7 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                             val bg = model.sheetText(target.student, target.day, target.section, index, false)
                             if (!bg.contains("<svg")) continue
                             val ink = model.sheetText(target.student, target.day, target.section, index, true)
-                            val live = if (index == sheet) strokes.value else emptyList()
+                            val live = if (index == sheet) board.strokes else emptyList()
                             pages.add(sheetPng(bg, ink, live))
                         }
                         if (pages.isNotEmpty()) model.reviewClass(target.student, target.day, target.section, pages)
@@ -365,12 +420,12 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                             }
                         },
                     )
-                } else {
+                } else if (zoomRegion == null) {
                     SheetStage(
                         missing = "Día ${target.day} · ${sectionLabel(target.section)}",
                         backgroundSvg = backgroundSvg,
                         inkSvg = inkSvg,
-                        strokes = strokes.value,
+                        board = board,
                         scale = scale,
                         pan = pan.value,
                         expanded = expanded,
@@ -395,13 +450,13 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                                 armInk.value = true
                                 if (tool == InkTool.Draw && canInk) {
                                     Trace.event("gesture", tool.name)
-                                    strokes.value = strokes.value + InkStroke(listOf(point), color, strokeWidthMm, brush)
+                                    board.add(InkStroke(mutableListOf(point), color, strokeWidthMm, brush))
                                     dirty = true
+                                    hasInk = true
                                 } else if (tool == InkTool.Erase && canInk) {
-                                    strokes.value = strokes.value.filterNot { stroke ->
-                                        stroke.points.any { (it - point).getDistance() < 4f }
-                                    }
+                                    board.erase(listOf(point))
                                     dirty = true
+                                    hasInk = board.strokes.isNotEmpty()
                                 }
                             }
                         },
@@ -410,30 +465,20 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                                 when (tool) {
                                     InkTool.Pan -> pan.value += drag
                                     InkTool.Draw -> if (canInk) {
-                                        val current = strokes.value
-                                        val last = current.lastOrNull()
-                                        if (last != null) {
-                                            val mapped = samples.map { pagePoint(it, canvas, scale, pan.value, expanded) }
-                                            strokes.value = current.dropLast(1) + last.copy(points = last.points + mapped)
-                                        }
+                                        board.append(samples.map { pagePoint(it, canvas, scale, pan.value, expanded) })
                                     }
                                     InkTool.Erase -> if (canInk) {
-                                        var next = strokes.value
-                                        for (sample in samples) {
-                                            val point = pagePoint(sample, canvas, scale, pan.value, expanded)
-                                            next = next.filterNot { stroke ->
-                                                stroke.points.any { (it - point).getDistance() < 4f }
-                                            }
-                                        }
-                                        strokes.value = next
+                                        board.erase(samples.map { pagePoint(it, canvas, scale, pan.value, expanded) })
                                         dirty = true
+                                        hasInk = board.strokes.isNotEmpty()
                                     }
                                 }
                             }
                         },
                         onReject = {
-                            if (tool == InkTool.Draw && strokes.value.isNotEmpty()) {
-                                strokes.value = strokes.value.dropLast(1)
+                            if (tool == InkTool.Draw) {
+                                board.dropLast()
+                                hasInk = board.strokes.isNotEmpty()
                             }
                         },
                         onUp = { keepStroke() },
@@ -449,7 +494,8 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                         readings = readings,
                         background = backgroundSvg,
                         ink = inkSvg,
-                        strokes = strokes.value,
+                        board = board,
+                        hasInk = hasInk,
                         tool = tool,
                         inkColor = color,
                         widthMm = strokeWidthMm,
@@ -466,41 +512,37 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                         },
                         onStrokeStart = { point ->
                             if (canInk && tool == InkTool.Draw) {
-                                strokes.value = strokes.value + InkStroke(listOf(point), color, strokeWidthMm, brush)
+                                board.add(InkStroke(mutableListOf(point), color, strokeWidthMm, brush))
                                 dirty = true
+                                hasInk = true
                             }
                         },
-                        onStrokeTo = { point ->
-                            if (canInk && tool == InkTool.Draw) {
-                                val current = strokes.value
-                                val last = current.lastOrNull()
-                                if (last != null) {
-                                    strokes.value = current.dropLast(1) + last.copy(points = last.points + point)
-                                }
-                            }
+                        onStrokeTo = { points ->
+                            if (canInk && tool == InkTool.Draw) board.append(points)
                         },
-                        onErase = { point ->
+                        onErase = { points ->
                             if (canInk && tool == InkTool.Erase) {
-                                strokes.value = strokes.value.filterNot { stroke ->
-                                    stroke.points.any { (it - point).getDistance() < 4f }
-                                }
+                                board.erase(points)
                                 dirty = true
+                                hasInk = board.strokes.isNotEmpty()
                             }
                         },
                         onReject = {
-                            if (tool == InkTool.Draw && strokes.value.isNotEmpty()) {
-                                strokes.value = strokes.value.dropLast(1)
+                            if (tool == InkTool.Draw) {
+                                board.dropLast()
+                                hasInk = board.strokes.isNotEmpty()
                             }
                         },
                         onUp = { keepStroke() },
                         onTool = { tool = it },
                         onColor = { showColor = true },
                         onUndo = {
-                            strokes.value = strokes.value.dropLast(1)
-                            dirty = strokes.value.isNotEmpty()
+                            board.dropLast()
+                            dirty = board.fresh().isNotEmpty()
+                            hasInk = board.strokes.isNotEmpty()
                         },
                         onReview = {
-                            val png = regionPng(background, savedInk, strokes.value, region)
+                            val png = regionPng(background, savedInk, board.strokes, region)
                             model.reviewRegion(
                                 target.student,
                                 target.day,
@@ -823,7 +865,7 @@ private fun SheetStage(
     missing: String,
     backgroundSvg: SVG?,
     inkSvg: SVG?,
-    strokes: List<InkStroke>,
+    board: StrokeBoard,
     scale: Float,
     pan: Offset,
     expanded: Boolean,
@@ -862,7 +904,9 @@ private fun SheetStage(
             } else {
                 drawRect(Color.White, Offset(frame.left, frame.top), androidx.compose.ui.geometry.Size(frame.width, frame.height))
             }
-            for (stroke in strokes) drawLive(stroke, frame, dark)
+            if (board.tick >= 0) {
+                for (stroke in board.strokes) drawLive(stroke, frame, dark)
+            }
             if (paper == null) {
                 drawRect(
                     Color(0xFFDDDDDD),
@@ -905,7 +949,8 @@ private fun ZoomPanel(
     readings: Map<String, RegionReading>,
     background: SVG?,
     ink: SVG?,
-    strokes: List<InkStroke>,
+    board: StrokeBoard,
+    hasInk: Boolean,
     tool: InkTool,
     inkColor: Color,
     widthMm: Float,
@@ -919,8 +964,8 @@ private fun ZoomPanel(
     onPrev: () -> Unit,
     onNext: () -> Unit,
     onStrokeStart: (Offset) -> Unit,
-    onStrokeTo: (Offset) -> Unit,
-    onErase: (Offset) -> Unit,
+    onStrokeTo: (List<Offset>) -> Unit,
+    onErase: (List<Offset>) -> Unit,
     onReject: () -> Unit,
     onUp: () -> Unit,
     onTool: (InkTool) -> Unit,
@@ -998,12 +1043,12 @@ private fun ZoomPanel(
             RailButton(Icons.Filled.CleaningServices, "Goma", pressed = tool == InkTool.Erase, enabled = canInk, tint = Color(0xFFB91C1C)) {
                 onTool(InkTool.Erase)
             }
-            RailButton(Icons.Filled.Undo, "Deshacer", enabled = canInk && strokes.isNotEmpty(), onClick = onUndo)
+            RailButton(Icons.Filled.Undo, "Deshacer", enabled = canInk && hasInk, onClick = onUndo)
             RailButton(Icons.Filled.Close, "Cerrar", onClick = onClose)
         }
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
             Column(
-                modifier = Modifier.fillMaxSize().verticalScroll(scroll).padding(Dimens.space),
+                modifier = Modifier.fillMaxSize().verticalScroll(scroll, enabled = tool == InkTool.Pan).padding(Dimens.space),
             ) {
                 BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
                     val boxH = if (region.w > 0f) maxWidth * (region.h / region.w) else maxWidth
@@ -1030,15 +1075,14 @@ private fun ZoomPanel(
                                         onDown = { start ->
                                             if (canInk) {
                                                 val point = regionPoint(start, size, region)
-                                                if (tool == InkTool.Erase) onErase(point) else onStrokeStart(point)
+                                                if (tool == InkTool.Erase) onErase(listOf(point)) else onStrokeStart(point)
                                             }
                                         },
                                         onSamples = { samples, _ ->
-                                            if (canInk) {
-                                                for (sample in samples) {
-                                                    val point = regionPoint(sample, size, region)
-                                                    if (tool == InkTool.Erase) onErase(point) else onStrokeTo(point)
-                                                }
+                                            if (canInk && samples.isNotEmpty()) {
+                                                val points = ArrayList<Offset>(samples.size)
+                                                for (sample in samples) points.add(regionPoint(sample, size, region))
+                                                if (tool == InkTool.Erase) onErase(points) else onStrokeTo(points)
                                             }
                                         },
                                         onReject = onReject,
@@ -1060,7 +1104,9 @@ private fun ZoomPanel(
                         } else {
                             drawRect(Color.White)
                         }
-                        for (stroke in strokes) drawLive(stroke, page, dark)
+                        if (board.tick >= 0) {
+                            for (stroke in board.strokes) drawLive(stroke, page, dark)
+                        }
                     }
                 }
             }
@@ -1277,6 +1323,7 @@ private suspend fun androidx.compose.ui.input.pointer.PointerInputScope.trackInk
         }
         val fromTouch = first.type == PointerType.Touch
         onDown(first.position)
+        first.consume()
         var previous = first.position
         val pointer = first.id
         while (true) {
@@ -1472,12 +1519,12 @@ private fun strokesToSvg(strokes: List<InkStroke>, questions: List<ActivityQuest
             val command = if (index == 0) "M" else "L"
             val x = point.x.coerceIn(0f, PAGE_W)
             val y = point.y.coerceIn(0f, PAGE_H)
-            builder.append(command).append("%.2f".format(x)).append(' ').append("%.2f".format(y)).append(' ')
+            builder.append(command).append(String.format(java.util.Locale.US, "%.2f", x)).append(' ').append(String.format(java.util.Locale.US, "%.2f", y)).append(' ')
         }
         builder.append("\" fill=\"none\" stroke=\"")
         builder.append(colorHex(stroke.color))
         builder.append("\" stroke-width=\"")
-        builder.append("%.3f".format(stroke.widthMm))
+        builder.append(String.format(java.util.Locale.US, "%.3f", stroke.widthMm))
         builder.append("\" stroke-linecap=\"round\" stroke-linejoin=\"round\"")
         if (region != null && region.id.isNotBlank()) builder.append(" data-region=\"").append(region.id).append('"')
         builder.append(" data-theme=\"").append(inkThemeOf(stroke.color)).append("\"/>")

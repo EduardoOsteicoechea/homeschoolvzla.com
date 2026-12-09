@@ -958,7 +958,7 @@ function regionBox(sheetIndex, id) {
 }
 
 async function applyAnswer(note) {
-  if (note.student && note.student !== studentKey) return;
+  if (note.student && String(note.student).trim().toLowerCase() !== String(studentKey).trim().toLowerCase()) return;
   if (answerBusy.has(note.unitId) || sentAnswers.get(note.unitId) === note.rev) return;
   let svg = String(note.svg || "");
   if (!svg.includes("<path")) {
@@ -989,7 +989,7 @@ async function applyAnswer(note) {
     layers.original.push(...incoming);
     return layers;
   };
-  if (note.sheet === state.sheetIndex && !state.savedView) {
+  if (Number(note.sheet) === Number(state.sheetIndex) && !state.savedView) {
     const next = write(cloneLayers(state.layers));
     state.layers = next;
     rememberSheetInk(planDay, section, note.sheet, inkSvgFromLayers(next));

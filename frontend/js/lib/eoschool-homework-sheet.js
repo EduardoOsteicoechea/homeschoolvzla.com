@@ -318,7 +318,8 @@ function pathsFromInk(svg) {
     }
     const d = /(?:\sd|^d)="([^"]+)"/.exec(` ${attrs}`)?.[1] ?? "";
     if (!d) continue;
-    const points = pointsFromPath(d);
+    const drawn = d.includes(".") ? d : d.replace(/(\d),(\d{2})(?=\s|[ML]|$)/g, "$1.$2");
+    const points = pointsFromPath(drawn);
     const stroke = strokeValue || "none";
     if (fill !== "none" || /[ZA]/i.test(d)) {
       out.push({
@@ -335,8 +336,9 @@ function pathsFromInk(svg) {
       });
       continue;
     }
-    if (!/^[ML0-9\s.,-]+$/.test(d) || points.length < 2) continue;
-    out.push({ d, width, color, opacity, points, theme, region });
+    if (!/^[ML0-9\s.,-]+$/.test(drawn) || points.length < 2) continue;
+    const inkWidth = width > 0.2 ? width : INK_WIDTH;
+    out.push({ d: drawn, width: inkWidth, color, opacity, points, theme, region });
   }
   return out;
 }
