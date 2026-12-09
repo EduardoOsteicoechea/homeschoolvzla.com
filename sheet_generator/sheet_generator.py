@@ -11,12 +11,14 @@ De afuera hacia adentro, en horizontal:
 
 Eso deja cuatro columnas iguales, separadas por calles de 12 mm.
 Dentro de cada columna, de izquierda a derecha, hay subcolumnas de 6 mm
-hasta que la siguiente ya no cabe. De arriba hacia abajo, el mismo paso
-forma las filas. Esos cortes van discontinuos, en naranja claro.
+hasta que la siguiente ya no cabe. De arriba hacia abajo, cada fila mide
+6 mm y entre fila y fila hay 1 mm de separación. Esos cortes van
+discontinuos, en naranja claro.
 """
 
 from __future__ import annotations
 
+import re
 from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 
@@ -25,6 +27,8 @@ PAGE_W = Decimal("11") * INCH_MM
 PAGE_H = Decimal("8.5") * INCH_MM
 MARGIN = Decimal("6")
 SUBCOLUMN = Decimal("6")
+ROW = Decimal("6")
+ROW_GAP = Decimal("1")
 STROKE = Decimal("0.1")
 DASH = Decimal("1.2")
 GAP = Decimal("0.6")
@@ -91,9 +95,16 @@ def subcolumn_marks() -> tuple[tuple[Decimal, ...], ...]:
     return tuple(_steps(left, right) for left, right in columns())
 
 
-def row_marks() -> tuple[Decimal, ...]:
-    """Cortes horizontales cada 6 mm, de arriba hacia abajo."""
-    return _steps(MARGIN, PAGE_H - MARGIN)
+def row_bands() -> tuple[tuple[Decimal, Decimal], ...]:
+    """Filas de 6 mm, con 1 mm de separación entre una y la siguiente."""
+    top = MARGIN
+    bottom = PAGE_H - MARGIN
+    bands = []
+    y = top
+    while y + ROW <= bottom:
+        bands.append((y, y + ROW))
+        y += ROW + ROW_GAP
+    return tuple(bands)
 
 
 def _check() -> None:
@@ -130,15 +141,16 @@ def _check() -> None:
         remainder = right - marks[-1]
         if remainder <= 0 or remainder >= SUBCOLUMN:
             raise SystemExit(f"el resto de la columna no cuadra: {remainder}")
-    rows = row_marks()
+    bands = row_bands()
     top = MARGIN
     bottom = PAGE_H - MARGIN
-    if not rows or rows[0] != top + SUBCOLUMN:
+    if not bands or bands[0][0] != top or bands[0][1] - bands[0][0] != ROW:
         raise SystemExit("la primera fila no mide 6 mm")
-    if any(b - a != SUBCOLUMN for a, b in zip(rows, rows[1:])):
-        raise SystemExit("las filas no miden 6 mm")
-    row_rest = bottom - rows[-1]
-    if row_rest <= 0 or row_rest >= SUBCOLUMN:
+    for (a0, a1), (b0, b1) in zip(bands, bands[1:]):
+        if a1 - a0 != ROW or b0 - a1 != ROW_GAP:
+            raise SystemExit("las filas no quedan a 6 mm con 1 mm de separación")
+    row_rest = bottom - bands[-1][1]
+    if row_rest < 0 or row_rest >= ROW + ROW_GAP:
         raise SystemExit(f"el resto de las filas no cuadra: {row_rest}")
 
 
@@ -182,13 +194,17 @@ def svg() -> str:
         f'stroke-dasharray="{_mm(DASH)} {_mm(GAP)}">'
     )
     for (left, right), marks in zip(columns(), subcolumn_marks()):
-        for x in marks:
+        for top_y, bot_y in row_bands():
+            for x in marks:
+                parts.append(
+                    f'<line x1="{_mm(x)}" y1="{_mm(top_y)}" x2="{_mm(x)}" y2="{_mm(bot_y)}"/>'
+                )
+            if top_y != top:
+                parts.append(
+                    f'<line x1="{_mm(left)}" y1="{_mm(top_y)}" x2="{_mm(right)}" y2="{_mm(top_y)}"/>'
+                )
             parts.append(
-                f'<line x1="{_mm(x)}" y1="{_mm(top)}" x2="{_mm(x)}" y2="{_mm(bottom)}"/>'
-            )
-        for y in row_marks():
-            parts.append(
-                f'<line x1="{_mm(left)}" y1="{_mm(y)}" x2="{_mm(right)}" y2="{_mm(y)}"/>'
+                f'<line x1="{_mm(left)}" y1="{_mm(bot_y)}" x2="{_mm(right)}" y2="{_mm(bot_y)}"/>'
             )
     parts.append("</g>")
     parts.append("</svg>")
@@ -217,30 +233,59 @@ def _pdf_stream() -> str:
     ops.append(f"{GRID_RGB} RG")
     ops.append(f"[{_pt(DASH)} {_pt(GAP)}] 0 d")
     for (left, right), marks in zip(columns(), subcolumn_marks()):
-        for x in marks:
-            ops.append(f"{_pt(x)} {y0} m {_pt(x)} {y1} l S")
-        for y in row_marks():
-            yp = _pt(PAGE_H - y)
-            ops.append(f"{_pt(left)} {yp} m {_pt(right)} {yp} l S")
+        for top_y, bot_y in row_bands():
+            y_hi = _pt(PAGE_H - top_y)
+            y_lo = _pt(PAGE_H - bot_y)
+            for x in marks:
+                ops.append(f"{_pt(x)} {y_lo} m {_pt(x)} {y_hi} l S")
+            if top_y != top:
+                ops.append(f"{_pt(left)} {y_hi} m {_pt(right)} {y_hi} l S")
+            ops.append(f"{_pt(left)} {y_lo} m {_pt(right)} {y_lo} l S")
     return "\n".join(ops) + "\n"
 
 
 INK_RGB = "0 0 0"
 GRID_RGB = "0.964706 0.698039 0.419608"
+TEXT_INSET = Decimal("1")
+# Arial a 6 mm: el ascendente es 0,91 em. La línea de base queda dentro de la fila
+# y el descendente usa el milímetro de separación.
+BASELINE = ROW * Decimal("91") / Decimal("100")
+QUESTION_RULES = 2
+DAY48 = ("biblia", "lenguaje", "ciencias", "matematica", "ingles", "ia")
+FONT_RESOURCES = (
+    b"<< /Font << /F1 << /Type /Font /Subtype /Type1 "
+    b"/BaseFont /Helvetica /Encoding /WinAnsiEncoding >> >> >>"
+)
 
 
-def pdf() -> bytes:
-    stream = _pdf_stream().encode("ascii")
-    objects = [
+def _pdf_document(streams: list[bytes], resources: bytes) -> bytes:
+    kids = [3 + 2 * i for i in range(len(streams))]
+    objects: list[bytes] = [
         b"<< /Type /Catalog /Pages 2 0 R >>",
-        b"<< /Type /Pages /Count 1 /Kids [3 0 R] >>",
         (
+            b"<< /Type /Pages /Count "
+            + str(len(streams)).encode("ascii")
+            + b" /Kids ["
+            + b" ".join(f"{n} 0 R".encode("ascii") for n in kids)
+            + b"] >>"
+        ),
+    ]
+    for index, stream in enumerate(streams):
+        objects.append(
             b"<< /Type /Page /Parent 2 0 R "
             + f"/MediaBox [0 0 {_pt(PAGE_W)} {_pt(PAGE_H)}] ".encode("ascii")
-            + b"/Contents 4 0 R /Resources << >> >>"
-        ),
-        b"<< /Length " + str(len(stream)).encode("ascii") + b" >>\nstream\n" + stream + b"endstream",
-    ]
+            + f"/Contents {4 + 2 * index} 0 R ".encode("ascii")
+            + b"/Resources "
+            + resources
+            + b" >>"
+        )
+        objects.append(
+            b"<< /Length "
+            + str(len(stream)).encode("ascii")
+            + b" >>\nstream\n"
+            + stream
+            + b"endstream"
+        )
     out = bytearray(b"%PDF-1.4\n")
     offsets = [0]
     for index, body in enumerate(objects, start=1):
@@ -258,6 +303,221 @@ def pdf() -> bytes:
         f"startxref\n{xref}\n%%EOF\n"
     ).encode("ascii")
     return bytes(out)
+
+
+def pdf() -> bytes:
+    return _pdf_document([_pdf_stream().encode("ascii")], b"<< >>")
+
+
+def _measure_font():
+    from PIL import ImageFont
+
+    return ImageFont.truetype(r"C:\Windows\Fonts\arial.ttf", 100)
+
+
+def _text_width_mm(font, text: str) -> Decimal:
+    return Decimal(str(font.getlength(text))) * ROW / Decimal(100)
+
+
+def _wrap(font, text: str, width: Decimal) -> list[str]:
+    words = text.split()
+    if not words:
+        return []
+    lines: list[str] = []
+    current = words[0]
+    for word in words[1:]:
+        trial = f"{current} {word}"
+        if _text_width_mm(font, trial) <= width:
+            current = trial
+        else:
+            lines.append(current)
+            current = word
+    lines.append(current)
+    return lines
+
+
+def _pdf_literal(text: str) -> str:
+    raw = text.encode("cp1252")
+    parts: list[str] = []
+    for byte in raw:
+        if byte in (40, 41, 92):
+            parts.append("\\" + chr(byte))
+        elif 32 <= byte < 127:
+            parts.append(chr(byte))
+        else:
+            parts.append(f"\\{byte:03o}")
+    return "(" + "".join(parts) + ")"
+
+
+def _parse_class(text: str) -> list[tuple[str, str]]:
+    items: list[tuple[str, str]] = []
+    lines = text.splitlines()
+    index = 0
+    while index < len(lines):
+        raw = lines[index].strip()
+        index += 1
+        if raw == "@@COL":
+            continue
+        if not raw:
+            if not items or items[-1][0] != "gap":
+                items.append(("gap", ""))
+            continue
+        if raw == "@@HOJA":
+            items.append(("sheet", ""))
+            continue
+        if raw.startswith("@@TITULO "):
+            items.append(("text", raw[9:]))
+            continue
+        if raw.startswith("@@SUB "):
+            items.append(("text", raw[6:]))
+            continue
+        if raw.startswith("## "):
+            items.append(("text", raw[3:]))
+            continue
+        if raw.startswith("____"):
+            items.append(("rule", ""))
+            continue
+        if re.match(r"^\d+\.\s", raw):
+            items.append(("question", raw))
+            while index < len(lines) and lines[index].strip().startswith("____"):
+                index += 1
+            continue
+        items.append(("text", raw))
+    return items
+
+
+class _ColumnFlow:
+    def __init__(self) -> None:
+        self.bands = row_bands()
+        self.cols = columns()
+        self.pages: list[list[str]] = [[]]
+        self.col = 0
+        self.row = 0
+
+    def _advance(self) -> None:
+        self.col += 1
+        self.row = 0
+        if self.col >= len(self.cols):
+            self.pages.append([])
+            self.col = 0
+
+    def _slot(self) -> tuple[Decimal, Decimal, Decimal]:
+        left, right = self.cols[self.col]
+        top, _bottom = self.bands[self.row]
+        return left, right, top
+
+    def _text_op(self, text: str) -> None:
+        left, right, top = self._slot()
+        x = left + TEXT_INSET
+        y = top + BASELINE
+        self.pages[-1].append(
+            "BT /F1 "
+            + _pt(ROW)
+            + " Tf "
+            + _pt(x)
+            + " "
+            + _pt(PAGE_H - y)
+            + " Td "
+            + _pdf_literal(text)
+            + " Tj ET"
+        )
+        self.row += 1
+        if self.row >= len(self.bands):
+            self._advance()
+
+    def _rule_op(self) -> None:
+        left, right, top = self._slot()
+        y = top + BASELINE
+        self.pages[-1].append(
+            "[] 0 d 0 0 0 RG "
+            + _pt(Decimal("0.3"))
+            + " w "
+            + _pt(left + TEXT_INSET)
+            + " "
+            + _pt(PAGE_H - y)
+            + " m "
+            + _pt(right - TEXT_INSET)
+            + " "
+            + _pt(PAGE_H - y)
+            + " l S"
+        )
+        self.row += 1
+        if self.row >= len(self.bands):
+            self._advance()
+
+    def _reserve(self, count: int) -> None:
+        if count <= len(self.bands) and self.row + count > len(self.bands):
+            self._advance()
+
+    def _width(self) -> Decimal:
+        # 1 mm de margen extra: Helvetica puede medir un poco más que Arial.
+        left, right = self.cols[self.col]
+        return right - left - 2 * TEXT_INSET - Decimal("1")
+
+    def text(self, font, value: str) -> None:
+        for line in _wrap(font, value, self._width()):
+            self._text_op(line)
+
+    def question(self, font, value: str) -> None:
+        width = self._width()
+        lines = _wrap(font, value, width)
+        self._reserve(len(lines) + QUESTION_RULES)
+        for line in lines:
+            self._text_op(line)
+        for _ in range(QUESTION_RULES):
+            self._rule_op()
+
+    def rule(self) -> None:
+        self._rule_op()
+
+    def gap(self) -> None:
+        if self.row == 0:
+            return
+        self.row += 1
+        if self.row >= len(self.bands):
+            self._advance()
+
+    def sheet(self) -> None:
+        if self.pages[-1] or self.col or self.row:
+            self.pages.append([])
+            self.col = 0
+            self.row = 0
+
+
+def _day48_streams() -> list[bytes]:
+    font = _measure_font()
+    root = Path(__file__).resolve().parents[1]
+    source = root / "backend" / "pkg" / "pdf" / "classsrc" / "d48"
+    flow = _ColumnFlow()
+    for name in DAY48:
+        flow.sheet()
+        for kind, value in _parse_class((source / f"{name}.txt").read_text(encoding="utf-8")):
+            if kind == "sheet":
+                flow.sheet()
+            elif kind == "gap":
+                flow.gap()
+            elif kind == "question":
+                flow.question(font, value)
+            elif kind == "rule":
+                flow.rule()
+            else:
+                flow.text(font, value)
+    while flow.pages and not flow.pages[-1] and len(flow.pages) > 1:
+        flow.pages.pop()
+    streams = []
+    grid = _pdf_stream().encode("ascii")
+    for ops in flow.pages:
+        body = grid + ("\n".join(ops) + "\n").encode("ascii")
+        streams.append(body)
+    return streams
+
+
+def write_day48(directory: Path | None = None) -> Path:
+    folder = directory or Path(__file__).resolve().parent
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / "d48.pdf"
+    path.write_bytes(_pdf_document(_day48_streams(), FONT_RESOURCES))
+    return path
 
 
 def write(directory: Path | None = None) -> tuple[Path, Path]:
@@ -280,9 +540,11 @@ def main() -> None:
         print(f"{name} {_mm(pair[0])} mm, {_mm(pair[1])} mm")
     marks = subcolumn_marks()
     print(f"subcolumnas {_mm(SUBCOLUMN)} mm, {len(marks[0])} cortes por columna")
-    print(f"filas {_mm(SUBCOLUMN)} mm, {len(row_marks())} cortes")
+    print(f"filas {_mm(ROW)} mm, separacion {_mm(ROW_GAP)} mm, {len(row_bands())} filas")
+    day = write_day48()
     print(svg_path)
     print(pdf_path)
+    print(day)
 
 
 if __name__ == "__main__":
