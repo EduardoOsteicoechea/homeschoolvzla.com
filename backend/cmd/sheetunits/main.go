@@ -66,6 +66,7 @@ func main() {
 		}
 		fmt.Printf("%s hojas=%d unidades=%d\n", row.file, len(pages), units)
 	}
+	writeMathSample(filepath.Join(srcDir, "matematica.txt"), outDir)
 }
 
 func fatal(err error) {
@@ -90,6 +91,8 @@ func pageStream(units []pdf.SheetUnit) string {
 var (
 	textTag = regexp.MustCompile(`<text x="([0-9.]+)" y="([0-9.]+)" font-size="([0-9.]+)" font-weight="([0-9]+)"[^>]*>([^<]*)</text>`)
 	lineTag = regexp.MustCompile(`<line x1="([0-9.]+)" y1="([0-9.]+)" x2="([0-9.]+)" y2="([0-9.]+)"`)
+	polyTag = regexp.MustCompile(`<(polygon|polyline) points="([^"]+)"`)
+	circTag = regexp.MustCompile(`<circle cx="([0-9.]+)" cy="([0-9.]+)" r="([0-9.]+)"`)
 )
 
 func paintUnit(b *strings.Builder, unit pdf.SheetUnit) {
@@ -111,6 +114,49 @@ func paintUnit(b *strings.Builder, unit pdf.SheetUnit) {
 		y2 := unit.Y + num(match[4])
 		fmt.Fprintf(b, "%.4f %.4f m %.4f %.4f l S\n", pt(x1), pt(215.9-y1), pt(x2), pt(215.9-y2))
 	}
+	for _, match := range polyTag.FindAllStringSubmatch(unit.SVG, -1) {
+		paintPoly(b, unit, match[2], match[1] == "polygon")
+	}
+	for _, match := range circTag.FindAllStringSubmatch(unit.SVG, -1) {
+		cx := pt(unit.X + num(match[1]))
+		cy := pt(215.9 - (unit.Y + num(match[2])))
+		paintCircle(b, cx, cy, pt(num(match[3])))
+	}
+}
+
+func paintCircle(b *strings.Builder, cx, cy, r float64) {
+	k := 0.5522847498 * r
+	fmt.Fprintf(b, "%.4f %.4f m\n", cx+r, cy)
+	fmt.Fprintf(b, "%.4f %.4f %.4f %.4f %.4f %.4f c\n", cx+r, cy+k, cx+k, cy+r, cx, cy+r)
+	fmt.Fprintf(b, "%.4f %.4f %.4f %.4f %.4f %.4f c\n", cx-k, cy+r, cx-r, cy+k, cx-r, cy)
+	fmt.Fprintf(b, "%.4f %.4f %.4f %.4f %.4f %.4f c\n", cx-r, cy-k, cx-k, cy-r, cx, cy-r)
+	fmt.Fprintf(b, "%.4f %.4f %.4f %.4f %.4f %.4f c\n", cx+k, cy-r, cx+r, cy-k, cx+r, cy)
+	b.WriteString("h S\n")
+}
+
+func paintPoly(b *strings.Builder, unit pdf.SheetUnit, points string, close bool) {
+	fields := strings.Fields(points)
+	if len(fields) == 0 {
+		return
+	}
+	for i, field := range fields {
+		xy := strings.Split(field, ",")
+		if len(xy) != 2 {
+			continue
+		}
+		x := unit.X + num(xy[0])
+		y := unit.Y + num(xy[1])
+		op := "l"
+		if i == 0 {
+			op = "m"
+		}
+		fmt.Fprintf(b, "%.4f %.4f %s\n", pt(x), pt(215.9-y), op)
+	}
+	if close {
+		b.WriteString("h S\n")
+		return
+	}
+	b.WriteString("S\n")
 }
 
 func num(s string) float64 {
