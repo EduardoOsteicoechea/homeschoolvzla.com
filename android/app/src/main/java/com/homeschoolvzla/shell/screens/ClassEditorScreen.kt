@@ -15,6 +15,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
@@ -1046,6 +1047,7 @@ private fun regionPng(background: SVG?, ink: SVG?, strokes: List<InkStroke>, reg
 private const val PAGE_W = 279.4f
 private const val PAGE_H = 215.9f
 
+@OptIn(ExperimentalFoundationApi::class)
 private suspend fun androidx.compose.ui.input.pointer.PointerInputScope.trackInk(
     penSeen: MutableState<Boolean>,
     onDown: (Offset) -> Unit,
