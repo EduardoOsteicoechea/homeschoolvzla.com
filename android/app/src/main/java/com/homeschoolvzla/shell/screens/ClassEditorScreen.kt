@@ -62,6 +62,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
@@ -272,11 +273,10 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget) {
                         if (page != null) {
                             runCatching { paintSvg(page, native, view) }
                         } else {
-                            val paint = android.graphics.Paint().apply {
-                                color = android.graphics.Color.DKGRAY
-                                textSize = frame.width / 28f
-                                isAntiAlias = true
-                            }
+                            val paint = android.graphics.Paint()
+                            paint.setColor(android.graphics.Color.DKGRAY)
+                            paint.textSize = frame.width / 28f
+                            paint.isAntiAlias = true
                             native.drawText(missing, frame.left + frame.width * 0.06f, frame.top + frame.height * 0.12f, paint)
                             native.drawText("Esta hoja no está en el teléfono.", frame.left + frame.width * 0.06f, frame.top + frame.height * 0.2f, paint)
                         }
