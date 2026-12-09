@@ -17,8 +17,9 @@ import (
 
 const (
 	reviewCriteriaGrade = "3er-grado"
-	reviewCriteriaMax   = 24
-	reviewCriteriaRunes = 400
+	reviewCriteriaMax      = 24
+	reviewCriteriaRunes    = 400
+	reviewCriteriaRevision = 2
 )
 
 const reviewJudgeSystem = `Eres el evaluador de Homeschool Venezuela.
@@ -53,6 +54,7 @@ Si score es 100, narration es "".`
 
 type reviewCriteriaDoc struct {
 	ID       string              `bson:"_id"`
+	Revision int                 `bson:"revision"`
 	Global   []string            `bson:"global"`
 	Sections map[string][]string `bson:"sections"`
 }
@@ -117,7 +119,7 @@ func emptyCriteria(grade string) reviewCriteriaDoc {
 	for _, id := range reviewCriteriaSections() {
 		sections[id] = []string{}
 	}
-	return reviewCriteriaDoc{ID: grade, Global: []string{}, Sections: sections}
+	return reviewCriteriaDoc{ID: grade, Revision: reviewCriteriaRevision, Global: []string{}, Sections: sections}
 }
 
 func starterCriteria(grade string) reviewCriteriaDoc {
@@ -203,41 +205,19 @@ func (a *App) loadReviewCriteria(ctx context.Context, grade string) reviewCriter
 	if err != nil {
 		return starterCriteria(grade)
 	}
-	stored.ID = grade
-	stored.Global = cleanCriteriaList(stored.Global)
-	next := map[string][]string{}
-	for _, id := range reviewCriteriaSections() {
-		next[id] = cleanCriteriaList(stored.Sections[id])
-	}
-	stored.Sections = next
-	if !usesCurrentCriteria(stored) && !criteriaEmpty(stored) {
-		fresh := starterCriteria(grade)
-		_ = a.saveReviewCriteria(ctx, fresh)
-		return fresh
-	}
-	return stored
-}
-
-func usesCurrentCriteria(doc reviewCriteriaDoc) bool {
-	mark := starterCriteria(doc.ID).Global[0]
-	for _, line := range doc.Global {
-		if line == mark {
-			return true
+	if stored.Revision >= reviewCriteriaRevision {
+		stored.ID = grade
+		stored.Global = cleanCriteriaList(stored.Global)
+		next := map[string][]string{}
+		for _, id := range reviewCriteriaSections() {
+			next[id] = cleanCriteriaList(stored.Sections[id])
 		}
+		stored.Sections = next
+		return stored
 	}
-	return false
-}
-
-func criteriaEmpty(doc reviewCriteriaDoc) bool {
-	if len(doc.Global) > 0 {
-		return false
-	}
-	for _, id := range reviewCriteriaSections() {
-		if len(doc.Sections[id]) > 0 {
-			return false
-		}
-	}
-	return true
+	fresh := starterCriteria(grade)
+	_ = a.saveReviewCriteria(ctx, fresh)
+	return fresh
 }
 
 func (a *App) saveReviewCriteria(ctx context.Context, doc reviewCriteriaDoc) error {
