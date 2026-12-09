@@ -160,7 +160,7 @@ func tableColumn(bottomY float64) []pdf.SheetUnit {
 		}
 		facts[i], facts[j] = facts[j], facts[i]
 	}
-	const line = 4.0
+	const line = 8.0
 	h := bottomY - mateTop - 2
 	rows := int((h - 2.75) / line)
 	if rows > len(facts)/2 {
@@ -177,7 +177,8 @@ func factColumn(side int, facts [][2]int, h, line float64) pdf.SheetUnit {
 	for i, fact := range facts {
 		fmt.Fprintf(&b, `<text x="0.40" y="%.2f" font-size="3.00" font-weight="400" font-family="Helvetica, Arial, sans-serif">%d × %d =</text>`, 2.75+float64(i)*line, fact[0], fact[1])
 		if i+1 < len(facts) {
-			fmt.Fprintf(&b, `<line x1="0.40" y1="%.2f" x2="27.40" y2="%.2f" stroke="#000" stroke-width="0.30"/>`, float64(i+1)*line, float64(i+1)*line)
+			y := 4 + float64(i)*line
+			fmt.Fprintf(&b, `<line x1="0.40" y1="%.2f" x2="27.40" y2="%.2f" stroke="#000" stroke-width="0.30"/>`, y, y)
 		}
 	}
 	x := mateCols[0][0] + float64(side)*29.85
