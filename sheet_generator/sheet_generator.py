@@ -484,40 +484,39 @@ class _ColumnFlow:
             self.row = 0
 
 
-def _day48_streams() -> list[bytes]:
+def _class_streams(name: str) -> list[bytes]:
     font = _measure_font()
-    root = Path(__file__).resolve().parents[1]
-    source = root / "backend" / "pkg" / "pdf" / "classsrc" / "d48"
+    source = Path(__file__).resolve().parents[1] / "backend" / "pkg" / "pdf" / "classsrc" / "d48" / f"{name}.txt"
     flow = _ColumnFlow()
-    for name in DAY48:
-        flow.sheet()
-        for kind, value in _parse_class((source / f"{name}.txt").read_text(encoding="utf-8")):
-            if kind == "sheet":
-                flow.sheet()
-            elif kind == "gap":
-                flow.gap()
-            elif kind == "question":
-                flow.question(font, value)
-            elif kind == "rule":
-                flow.rule()
-            else:
-                flow.text(font, value)
+    for kind, value in _parse_class(source.read_text(encoding="utf-8")):
+        if kind == "sheet":
+            flow.sheet()
+        elif kind == "gap":
+            flow.gap()
+        elif kind == "question":
+            flow.question(font, value)
+        elif kind == "rule":
+            flow.rule()
+        else:
+            flow.text(font, value)
     while flow.pages and not flow.pages[-1] and len(flow.pages) > 1:
         flow.pages.pop()
-    streams = []
+    if not any(flow.pages):
+        raise SystemExit(f"{name} quedó sin texto")
     grid = _pdf_stream().encode("ascii")
-    for ops in flow.pages:
-        body = grid + ("\n".join(ops) + "\n").encode("ascii")
-        streams.append(body)
-    return streams
+    ink = b"0 0 0 rg\n"
+    return [grid + ink + ("\n".join(ops) + "\n").encode("ascii") for ops in flow.pages]
 
 
-def write_day48(directory: Path | None = None) -> Path:
-    folder = directory or Path(__file__).resolve().parent
+def write_day48(directory: Path | None = None) -> list[Path]:
+    folder = (directory or Path(__file__).resolve().parent) / "d48"
     folder.mkdir(parents=True, exist_ok=True)
-    path = folder / "d48.pdf"
-    path.write_bytes(_pdf_document(_day48_streams(), FONT_RESOURCES))
-    return path
+    paths = []
+    for name in DAY48:
+        path = folder / f"{name}.pdf"
+        path.write_bytes(_pdf_document(_class_streams(name), FONT_RESOURCES))
+        paths.append(path)
+    return paths
 
 
 def write(directory: Path | None = None) -> tuple[Path, Path]:
@@ -541,10 +540,10 @@ def main() -> None:
     marks = subcolumn_marks()
     print(f"subcolumnas {_mm(SUBCOLUMN)} mm, {len(marks[0])} cortes por columna")
     print(f"filas {_mm(ROW)} mm, separacion {_mm(ROW_GAP)} mm, {len(row_bands())} filas")
-    day = write_day48()
     print(svg_path)
     print(pdf_path)
-    print(day)
+    for day in write_day48():
+        print(day)
 
 
 if __name__ == "__main__":
