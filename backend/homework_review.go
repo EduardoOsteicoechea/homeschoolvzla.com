@@ -30,6 +30,7 @@ type reviewItem struct {
 	Correct   bool   `json:"correct"`
 	Narration string `json:"narration"`
 	Score     int    `json:"score,omitempty"`
+	Cuento    string `json:"cuento,omitempty"`
 }
 
 type reviewRead struct {

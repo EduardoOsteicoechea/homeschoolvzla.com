@@ -391,17 +391,18 @@ func (a *App) gradeText(ctx context.Context, target pdf.ReviewTarget, sheet stri
 	item := reviewItem{Prompt: target.Prompt, Answer: answer}
 	user := a.reviewJudgeUser(ctx, age, sheet, target.Prompt, answer, false)
 	for try := 0; try < 2; try++ {
-		raw, err := askReview(ctx, "nota", reviewJudgeSystem, user, nil, 240)
+		raw, err := askReview(ctx, "nota", reviewJudgeSystem, user, nil, 480)
 		if err != nil {
 			continue
 		}
-		score, note, _, parsed := parseJudge(raw)
+		score, note, _, cuento, parsed := parseJudge(raw)
 		if !parsed {
 			continue
 		}
 		item.Score = score
 		item.Correct = score == 100
 		item.Narration = note
+		item.Cuento = cuento
 		reviewNote(ctx, "nota", fmt.Sprintf("%d %s", score, note))
 		return item
 	}
@@ -414,11 +415,11 @@ func (a *App) gradeDrawing(ctx context.Context, target pdf.ReviewTarget, crop []
 	image := base64.StdEncoding.EncodeToString(crop)
 	user := a.reviewJudgeUser(ctx, age, sheet, target.Prompt, "", true)
 	for try := 0; try < 2; try++ {
-		raw, err := askReview(ctx, "dibujo", reviewDrawSystem, user, crop, 240)
+		raw, err := askReview(ctx, "dibujo", reviewDrawSystem, user, crop, 480)
 		if err != nil {
 			continue
 		}
-		score, note, visto, parsed := parseJudge(raw)
+		score, note, visto, cuento, parsed := parseJudge(raw)
 		if !parsed {
 			continue
 		}
@@ -426,6 +427,7 @@ func (a *App) gradeDrawing(ctx context.Context, target pdf.ReviewTarget, crop []
 		item.Score = score
 		item.Correct = score == 100
 		item.Narration = note
+		item.Cuento = cuento
 		reviewNote(ctx, "dibujo", fmt.Sprintf("%d %s", score, visto))
 		return item, image
 	}

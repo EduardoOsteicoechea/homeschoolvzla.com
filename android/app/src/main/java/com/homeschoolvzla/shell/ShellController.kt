@@ -17,6 +17,7 @@ data class RegionReading(
     val score: Int,
     val image: String,
     val steps: String = "",
+    val cuento: String = "",
 )
 
 class ShellController(
@@ -319,6 +320,7 @@ class ShellController(
             score = score,
             image = obj.optString("image"),
             steps = obj.optString("workflow"),
+            cuento = obj.optString("cuento"),
         )
     }
 

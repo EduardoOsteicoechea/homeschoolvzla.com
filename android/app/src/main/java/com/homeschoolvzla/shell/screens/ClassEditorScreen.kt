@@ -508,28 +508,37 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
         val shown = answerKey?.let { readings[it] }
         if (shown != null) {
             NoteDialog("Revisión por IA", onClose = { answerKey = null }) {
-                Text("${shown.score} de 100", fontSize = Dimens.textTitle)
-                Text("Qué se preguntó", fontSize = Dimens.textMd)
-                Text(shown.prompt.ifBlank { "Sin pregunta." }, fontSize = Dimens.textMd)
-                Text("Qué escribió", fontSize = Dimens.textMd)
-                Text(shown.answer.trim().ifBlank { "No se leyó letra." }, fontSize = Dimens.textMd)
-                Text("Según los criterios", fontSize = Dimens.textMd)
-                Text(
-                    if (shown.correct) "Cumple todos los criterios de esta clase."
-                    else shown.narration.ifBlank { "No cumple los criterios de esta clase." },
-                    fontSize = Dimens.textMd,
-                )
-                val bitmap = remember(shown.image) { readingBitmap(shown.image) }
-                if (bitmap != null) {
-                    Text("Dibujo", fontSize = Dimens.textMd)
-                    Image(
-                        bitmap = bitmap.asImageBitmap(),
-                        contentDescription = "Recorte del dibujo",
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(Dimens.radius),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                ) {
+                    Column(
+                        modifier = Modifier.padding(Dimens.space),
+                        verticalArrangement = Arrangement.spacedBy(Dimens.gap),
+                    ) {
+                        Text("Te quedó en ${shown.score} de 100", fontSize = Dimens.textTitle)
+                        Text(
+                            "100 quiere decir que está todo lo que la pregunta pide.",
+                            fontSize = Dimens.textLg,
+                        )
+                        kidLines(shown).forEach { line ->
+                            Text(line, fontSize = Dimens.textLg)
+                        }
+                        val bitmap = remember(shown.image) { readingBitmap(shown.image) }
+                        if (bitmap != null) {
+                            Text("Este es el dibujo que se miró.", fontSize = Dimens.textLg)
+                            Image(
+                                bitmap = bitmap.asImageBitmap(),
+                                contentDescription = "El dibujo",
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+                    }
                 }
                 if (shown.steps.isNotBlank()) {
-                    Text("Cómo se revisó", fontSize = Dimens.textMd)
+                    Text("Cómo lo miró el agente", fontSize = Dimens.textMd)
                     Text(readingSteps(shown.steps), fontSize = Dimens.textSm)
                 }
             }
@@ -979,6 +988,19 @@ private fun regionPoint(local: Offset, stage: IntSize, region: ActivityQuestion)
     return Offset(
         (region.x + local.x / stage.width * region.w).coerceIn(region.x, region.x + region.w),
         (region.y + local.y / stage.height * region.h).coerceIn(region.y, region.y + region.h),
+    )
+}
+
+private fun kidLines(row: com.homeschoolvzla.shell.RegionReading): List<String> {
+    val raw = row.cuento.trim()
+    if (raw.isNotEmpty()) return raw.lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.toList()
+    val ask = row.prompt.trim().ifBlank { "esta pregunta" }
+    val wrote = row.answer.trim()
+    return listOf(
+        "La pregunta pedía esto: $ask",
+        if (wrote.isEmpty()) "No se leyó lo que escribiste." else "Tú escribiste: «$wrote».",
+        if (row.correct) "Eso trae el dato que la pregunta pedía."
+        else row.narration.trim().ifBlank { "Falta el dato concreto que pide la pregunta." },
     )
 }
 

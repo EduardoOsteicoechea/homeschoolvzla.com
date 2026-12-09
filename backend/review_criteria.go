@@ -22,21 +22,33 @@ const (
 )
 
 const reviewJudgeSystem = `Eres el evaluador de Homeschool Venezuela.
-Devuelves solo este JSON, sin markdown y sin texto alrededor: {"score":0,"narration":""}
+Devuelves solo este JSON, sin markdown y sin texto alrededor: {"score":0,"narration":"","cuento":""}
 Suspende tu juicio propio.
 La nota sale solo de los criterios, leídos contra el contenido, el objetivo y el aprendizaje de la clase.
 Una frase general no cumple un criterio que pide un hecho concreto.
 score es un entero del 0 al 100.
-narration es una frase corta en español que dice qué criterio no se cumplió, sin dar la respuesta completa.
+narration es una frase corta en español que dice qué criterio no se cumplió, sin dar la respuesta completa. Esa frase no la lee el niño.
+cuento lo lee un niño de 9 años. Son tres o cuatro líneas. Una frase por línea.
+La primera dice qué pedía la pregunta, con palabras de todos los días.
+La segunda dice qué escribió él, entre comillas. Si no hay letra, di que no se leyó nada.
+Las otras dicen qué faltó o qué estuvo bien. Nombra el dato que falta: quién, qué hizo, cuánto, dónde o cuándo. No escribas la respuesta completa que él debe poner.
+No uses las palabras criterio, nota, modelo, porcentaje, estadística ni JSON.
+Si score es 100, di que la respuesta trae el dato que la pregunta pedía.
 Si score es 100, narration es "".`
 
 const reviewDrawSystem = `Eres el evaluador de Homeschool Venezuela.
-Devuelves solo este JSON, sin markdown y sin texto alrededor: {"score":0,"narration":"","visto":""}
+Devuelves solo este JSON, sin markdown y sin texto alrededor: {"score":0,"narration":"","visto":"","cuento":""}
 Suspende tu juicio propio.
 La nota sale solo de los criterios, leídos contra el contenido, el objetivo y el aprendizaje de la clase.
 visto son tres o cuatro palabras de lo que sí se ve. No inventes trazos.
 score es un entero del 0 al 100.
-narration es una frase corta en español que dice qué criterio no se cumplió, sin dar la respuesta completa.
+narration es una frase corta en español que dice qué criterio no se cumplió, sin dar la respuesta completa. Esa frase no la lee el niño.
+cuento lo lee un niño de 9 años. Son tres o cuatro líneas. Una frase por línea.
+La primera dice qué pedía la pregunta, con palabras de todos los días.
+La segunda dice qué se ve en el dibujo, entre comillas.
+Las otras dicen qué faltó o qué estuvo bien. Nombra el dato que falta: quién, qué hizo, cuánto, dónde o cuándo. No escribas la respuesta completa que él debe poner.
+No uses las palabras criterio, nota, modelo, porcentaje, estadística ni JSON.
+Si score es 100, di que el dibujo trae el dato que la pregunta pedía.
 Si score es 100, narration es "".`
 
 type reviewCriteriaDoc struct {
@@ -198,7 +210,7 @@ func (a *App) loadReviewCriteria(ctx context.Context, grade string) reviewCriter
 		next[id] = cleanCriteriaList(stored.Sections[id])
 	}
 	stored.Sections = next
-	if sameCriteriaDoc(stored, legacyStarterCriteria(grade)) {
+	if !usesCurrentCriteria(stored) && !criteriaEmpty(stored) {
 		fresh := starterCriteria(grade)
 		_ = a.saveReviewCriteria(ctx, fresh)
 		return fresh
@@ -206,74 +218,26 @@ func (a *App) loadReviewCriteria(ctx context.Context, grade string) reviewCriter
 	return stored
 }
 
-func sameCriteriaDoc(a, b reviewCriteriaDoc) bool {
-	if !sameCriteriaLines(a.Global, b.Global) {
+func usesCurrentCriteria(doc reviewCriteriaDoc) bool {
+	mark := starterCriteria(doc.ID).Global[0]
+	for _, line := range doc.Global {
+		if line == mark {
+			return true
+		}
+	}
+	return false
+}
+
+func criteriaEmpty(doc reviewCriteriaDoc) bool {
+	if len(doc.Global) > 0 {
 		return false
 	}
 	for _, id := range reviewCriteriaSections() {
-		if !sameCriteriaLines(a.Sections[id], b.Sections[id]) {
+		if len(doc.Sections[id]) > 0 {
 			return false
 		}
 	}
 	return true
-}
-
-func sameCriteriaLines(a, b []string) bool {
-	if len(a) != len(b) {
-		return false
-	}
-	for i := range a {
-		if a[i] != b[i] {
-			return false
-		}
-	}
-	return true
-}
-
-func legacyStarterCriteria(grade string) reviewCriteriaDoc {
-	doc := emptyCriteria(grade)
-	doc.Global = []string{
-		"La respuesta dice el hecho concreto que pide la pregunta. Una idea del mismo tema, sin ese hecho, no cumple.",
-		"Si la clase nombra una persona, un objeto, un número o una acción, la respuesta lo nombra cuando la pregunta lo pide.",
-		"Una frase que serviría para otra pregunta de la misma clase no cumple.",
-		"No inventa datos que la clase no trae.",
-	}
-	doc.Sections["bib"] = []string{
-		"Nombra el episodio o el pasaje que la pregunta pide, no solo el tema.",
-		"Si se pide quién, qué hizo o qué pasó, la respuesta trae ese dato del relato.",
-		"Una moraleja general no cumple si la pregunta pide el hecho.",
-	}
-	doc.Sections["len"] = []string{
-		"La oración dice quién hace algo y qué hace.",
-		"Usa la palabra o la letra que la clase pide.",
-		"Se lee como frase, no como una lista de palabras sueltas.",
-	}
-	doc.Sections["ide"] = []string{
-		"Nombra el hecho, el lugar o la persona que la pregunta pide.",
-		"Distingue el dato de una opinión general.",
-		"Si la clase da una fecha o un nombre, la respuesta lo trae cuando la pregunta lo pide.",
-	}
-	doc.Sections["cie"] = []string{
-		"Dice qué se observa o qué cambia, no solo el nombre del tema.",
-		"Separa lo que se vio de lo que se imagina.",
-		"Si se pide una causa, dice la causa y el efecto.",
-	}
-	doc.Sections["mat"] = []string{
-		"El número es el de la cuenta, no uno cercano.",
-		"En una multiplicación larga, cada línea corresponde a su lugar: unidades, decenas, centenas y la suma.",
-		"La respuesta es el resultado pedido, no el procedimiento contado en palabras.",
-	}
-	doc.Sections["eng"] = []string{
-		"La respuesta está en inglés y responde esa pregunta.",
-		"La oración tiene sujeto y verbo.",
-		"Usa el dato de la clase, no otra historia.",
-	}
-	doc.Sections["ia"] = []string{
-		"Nombra el criterio y, si se pide, cuántos puntos vale.",
-		"Dice qué se revisa y qué cuenta como cumplido.",
-		"No describe la herramienta en general si la pregunta pide un paso.",
-	}
-	return doc
 }
 
 func (a *App) saveReviewCriteria(ctx context.Context, doc reviewCriteriaDoc) error {
@@ -613,7 +577,40 @@ func (a *App) reviewJudgeUser(ctx context.Context, age int, sheet, question, ans
 	return b.String()
 }
 
-func parseJudge(raw string) (score int, note, visto string, ok bool) {
+func reviewCuento(item reviewItem, prompt, answer, note string, score int) string {
+	story := strings.TrimSpace(item.Cuento)
+	if story != "" {
+		return story
+	}
+	return kidReviewStory(prompt, answer, note, score)
+}
+
+func kidReviewStory(prompt, answer, note string, score int) string {
+	ask := strings.TrimSpace(prompt)
+	if ask == "" {
+		ask = "esta pregunta"
+	}
+	var b strings.Builder
+	fmt.Fprintf(&b, "La pregunta pedía esto: %s\n", ask)
+	wrote := strings.TrimSpace(answer)
+	if wrote == "" {
+		b.WriteString("No se leyó lo que escribiste.\n")
+	} else {
+		fmt.Fprintf(&b, "Tú escribiste: «%s».\n", wrote)
+	}
+	if score == 100 {
+		b.WriteString("Eso trae el dato que la pregunta pedía.")
+		return b.String()
+	}
+	miss := strings.TrimSpace(note)
+	if miss == "" {
+		miss = "Falta el dato concreto que pide la pregunta."
+	}
+	b.WriteString(miss)
+	return b.String()
+}
+
+func parseJudge(raw string) (score int, note, visto, cuento string, ok bool) {
 	text := strings.TrimSpace(raw)
 	if m := reviewJSONFence.FindStringSubmatch(text); len(m) == 2 {
 		text = strings.TrimSpace(m[1])
@@ -621,16 +618,17 @@ func parseJudge(raw string) (score int, note, visto string, ok bool) {
 	start := strings.Index(text, "{")
 	end := strings.LastIndex(text, "}")
 	if start < 0 || end <= start {
-		return 0, "", "", false
+		return 0, "", "", "", false
 	}
 	var bit struct {
 		Score     *int   `json:"score"`
 		Correct   bool   `json:"correct"`
 		Narration string `json:"narration"`
 		Visto     string `json:"visto"`
+		Cuento    string `json:"cuento"`
 	}
 	if err := json.Unmarshal([]byte(text[start:end+1]), &bit); err != nil {
-		return 0, "", "", false
+		return 0, "", "", "", false
 	}
 	if bit.Score != nil {
 		score = *bit.Score
@@ -645,6 +643,7 @@ func parseJudge(raw string) (score int, note, visto string, ok bool) {
 	}
 	note = strings.TrimSpace(bit.Narration)
 	visto = strings.TrimSpace(bit.Visto)
+	cuento = strings.TrimSpace(bit.Cuento)
 	if score == 100 {
 		note = ""
 	}
@@ -654,7 +653,10 @@ func parseJudge(raw string) (score int, note, visto string, ok bool) {
 	if utf8.RuneCountInString(note) > 240 {
 		note = string([]rune(note)[:240])
 	}
-	return score, note, visto, true
+	if utf8.RuneCountInString(cuento) > 700 {
+		cuento = string([]rune(cuento)[:700])
+	}
+	return score, note, visto, cuento, true
 }
 
 func classTheme(planDay int, section string) string {

@@ -146,6 +146,7 @@ func (a *App) postHomeworkReviewRegionHandler(w http.ResponseWriter, r *http.Req
 		"answer":    fill.Answer,
 		"correct":   fill.Correct,
 		"narration": fill.Narration,
+		"cuento":    reviewCuento(item, fill.Prompt, fill.Answer, fill.Narration, score),
 		"score":     score,
 		"age":       age,
 		"workflow":  trace.text(),

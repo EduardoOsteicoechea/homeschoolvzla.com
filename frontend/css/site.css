@@ -5895,6 +5895,36 @@ html[data-theme="dark"] .homework-task__zoom-bg:not([data-photo]) {
   color: var(--color-muted);
 }
 
+.homework-task__report-kid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rail-gap);
+  min-width: 0;
+  padding: var(--space-padding);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--border-radius);
+  background: var(--color-surface);
+}
+
+.homework-task__report-kid p {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  line-height: 1.5;
+}
+
+.homework-task__report-kid p.homework-task__report-score {
+  font-size: var(--font-size-xl);
+}
+
+.homework-task__report-kid img {
+  display: block;
+  max-width: 16rem;
+  height: auto;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--border-radius);
+  background: var(--color-bg);
+}
+
 .homework-task__report-block {
   display: flex;
   flex-direction: column;

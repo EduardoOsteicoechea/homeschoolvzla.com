@@ -2222,6 +2222,7 @@ async function reviewRegion() {
       answer: res.data.answer || "",
       correct: Boolean(res.data.correct),
       narration: res.data.narration || "",
+      cuento: res.data.cuento || "",
       score: Number.isInteger(score) ? score : (res.data.correct ? 100 : 0),
       image: res.data.image || "",
       steps: res.data.workflow || "",
@@ -2267,31 +2268,34 @@ function reviewStepDetail(detail) {
     .trim();
 }
 
+function kidLines(row) {
+  const raw = String(row.cuento || "").trim();
+  if (raw) return raw.split(/\n+/).map((line) => line.trim()).filter(Boolean);
+  const ask = String(row.prompt || "").trim() || "esta pregunta";
+  const wrote = String(row.answer || "").trim();
+  const lines = [`La pregunta pedía esto: ${ask}`];
+  lines.push(wrote ? `Tú escribiste: «${wrote}».` : "No se leyó lo que escribiste.");
+  if (row.correct) lines.push("Eso trae el dato que la pregunta pedía.");
+  else lines.push(String(row.narration || "").trim() || "Falta el dato concreto que pide la pregunta.");
+  return lines;
+}
+
 function reviewReport(row) {
   const report = el("div", { class: "homework-task__report" });
+  const kid = el("section", { class: "homework-task__report-kid" });
   const score = el("p", { class: "homework-task__report-score" });
-  score.append(el("span", {}, String(row.score ?? 0)), el("span", { class: "homework-task__report-of" }, " de 100"));
-  report.append(score);
-  const blocks = [
-    ["Qué se preguntó", row.prompt || ""],
-    ["Qué escribió", String(row.answer || "").trim() || "No se leyó letra."],
-    ["Según los criterios", row.correct ? "Cumple todos los criterios de esta clase." : (row.narration || "No cumple los criterios de esta clase.")],
-  ];
-  for (const [label, text] of blocks) {
-    const section = el("section", { class: "homework-task__report-block" });
-    section.append(el("h2", {}, label), el("p", {}, text));
-    report.append(section);
-  }
+  score.append(el("span", {}, `Te quedó en ${row.score ?? 0}`), el("span", { class: "homework-task__report-of" }, " de 100"));
+  kid.append(score, el("p", {}, "100 quiere decir que está todo lo que la pregunta pide."));
+  for (const line of kidLines(row)) kid.append(el("p", {}, line));
   if (row.image) {
-    const section = el("section", { class: "homework-task__report-block" });
-    section.append(
-      el("h2", {}, "Dibujo"),
-      el("img", { alt: "Recorte del dibujo", src: `data:image/png;base64,${row.image}` }),
+    kid.append(
+      el("p", {}, "Este es el dibujo que se miró."),
+      el("img", { alt: "El dibujo", src: `data:image/png;base64,${row.image}` }),
     );
-    report.append(section);
   }
+  report.append(kid);
   const steps = el("section", { class: "homework-task__report-block" });
-  steps.append(el("h2", {}, "Cómo se revisó"));
+  steps.append(el("h2", {}, "Cómo lo miró el agente"));
   const list = el("ol", { class: "homework-task__report-steps" });
   const lines = String(row.steps || "").split("\n").map((line) => line.trim()).filter(Boolean);
   for (const line of lines) {
