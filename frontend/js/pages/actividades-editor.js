@@ -281,6 +281,9 @@ const state = {
   inkReady: false,
   activityZoom: false,
   zoomRegion: null,
+  immerseOn: false,
+  immerseAt: 0,
+  immerseRegion: null,
   reviewing: false,
   reviewProgress: "",
   regionReviewing: false,
@@ -350,6 +353,10 @@ const regionScores = new Map();
 let zoomInk = null;
 let zoomLive = null;
 let zoomCommitted = null;
+let immerseModal = null;
+let immerseInk = null;
+let immerseLive = null;
+let immerseCommitted = null;
 let saveQueued = false;
 let saveJob = null;
 let savingLocal = false;
@@ -440,8 +447,15 @@ function build() {
   ink.addEventListener("pointerup", onPointerUp);
   ink.addEventListener("pointercancel", onPointerUp);
   buildZoomModal();
+  buildImmerseModal();
   document.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape" || !state.zoomRegion) return;
+    if (event.key !== "Escape") return;
+    if (state.immerseOn) {
+      event.preventDefault();
+      closeImmerse();
+      return;
+    }
+    if (!state.zoomRegion) return;
     event.preventDefault();
     closeZoomModal();
   });
@@ -958,6 +972,7 @@ function paintInk() {
     }
   } finally {
     paintZoomInk();
+    paintImmerseInk();
   }
 }
 
@@ -979,6 +994,7 @@ function clearLive() {
   livePath = null;
   inkLive?.replaceChildren();
   zoomLive?.replaceChildren();
+  immerseLive?.replaceChildren();
 }
 
 function scheduleLive() {
@@ -987,6 +1003,7 @@ function scheduleLive() {
 }
 
 function drawTarget() {
+  if (state.immerseOn && immerseInk) return immerseInk;
   return state.zoomRegion && zoomInk ? zoomInk : ink;
 }
 
@@ -1004,7 +1021,7 @@ function pointFromClient(clientX, clientY) {
     x: box[0] + ((clientX - inkRect.left) / inkRect.width) * box[2],
     y: box[1] + ((clientY - inkRect.top) / inkRect.height) * box[3],
   };
-  const region = state.zoomRegion;
+  const region = state.immerseOn && state.immerseRegion ? state.immerseRegion : state.zoomRegion;
   if (!region) return point;
   return {
     x: Math.min(region.x + region.w, Math.max(region.x, point.x)),
@@ -1098,6 +1115,7 @@ function paintLivePath() {
   });
   paintShapeList(inkLive, shapes);
   paintShapeList(zoomLive, shapes);
+  paintShapeList(immerseLive, shapes);
 }
 
 function paintFrame() {
@@ -1336,10 +1354,10 @@ function rasterSvg(svg, crop) {
       let width = 1200;
       let height = Math.round((width * HOMEWORK_PAGE_H) / HOMEWORK_PAGE_W);
       if (crop && Number(crop.w) > 0 && Number(crop.h) > 0) {
-        width = 640;
+        width = 1600;
         height = Math.max(1, Math.round(width * crop.h / crop.w));
-        if (height > 640) {
-          height = 640;
+        if (height > 1600) {
+          height = 1600;
           width = Math.max(1, Math.round(height * crop.w / crop.h));
         }
       }
@@ -1919,7 +1937,8 @@ function paintZoomHits() {
 
 function regionScoreKey(region) {
   if (!region) return "";
-  return `${planDay}:${section}:${state.sheetIndex}:${region.id}`;
+  const page = region.sheet || state.sheetIndex;
+  return `${planDay}:${section}:${page}:${region.id}`;
 }
 
 function toggleActivityZoom() {
@@ -1986,7 +2005,17 @@ function buildZoomModal() {
   zoomInk.addEventListener("pointercancel", onPointerUp);
   zoomInk.addEventListener("selectstart", (event) => event.preventDefault());
   zoomInk.addEventListener("dragstart", (event) => event.preventDefault());
-  zoomScore = el("span", { class: "homework-task__zoom-score", hidden: "" });
+  zoomScore = el("button", {
+    type: "button",
+    class: "homework-task__zoom-score",
+    hidden: "",
+    title: "Revisión por IA",
+    "aria-label": "Ver la revisión por IA",
+  });
+  zoomScore.addEventListener("click", () => {
+    const saved = regionScores.get(regionScoreKey(state.zoomRegion));
+    if (saved) openRegionReviewDialog(saved);
+  });
   body.append(zoomScore, zoomInk);
   zoomReview = el("button", { type: "button", class: "homework-task__zoom-review" }, "revisar");
   zoomReview.addEventListener("click", () => { void reviewRegion(); });
@@ -2053,10 +2082,11 @@ function paintZoomChrome() {
 }
 
 async function reviewRegion() {
-  const region = state.zoomRegion;
+  const region = state.immerseOn && state.immerseRegion ? state.immerseRegion : state.zoomRegion;
   if (!canLock() || !region || state.regionReviewing || state.payload?.readOnly) return;
   state.regionReviewing = true;
   paintZoomChrome();
+  paintImmerseChrome();
   try {
     const item = sheet();
     const svg = composedSheetSvg(item?.backgroundSvg || "", inkForSheet(state.sheetIndex));
@@ -2065,7 +2095,7 @@ async function reviewRegion() {
     fd.append("studentKey", studentKey);
     fd.append("planDay", String(planDay));
     fd.append("section", section);
-    fd.append("page", String(state.sheetIndex));
+    fd.append("page", String(region.sheet || state.sheetIndex));
     fd.append("region", region.id || "");
     fd.append("image", blob, "pregunta.png");
     const res = await apiSend(
@@ -2099,19 +2129,21 @@ async function reviewRegion() {
   } finally {
     state.regionReviewing = false;
     paintZoomChrome();
+    paintImmerseChrome();
+    ensureDeepSeekBalance(true);
   }
 }
 
 function openRegionReviewDialog(row) {
-  const host = el("div", { class: "homework-task__modal" });
+  const host = el("div", { class: "homework-task__modal homework-task__modal--report" });
   const dialog = el("div", {
-    class: "homework-task__dialog",
+    class: "homework-task__dialog homework-task__dialog--report",
     role: "dialog",
     "aria-modal": "true",
     "aria-labelledby": "homework-region-title",
   });
   const head = el("div", { class: "homework-task__dialog-head" });
-  const title = el("p", { class: "homework-task__dialog-title", id: "homework-region-title" }, `Pregunta · ${row.score}`);
+  const title = el("p", { class: "homework-task__dialog-title", id: "homework-region-title" }, `Revisión por IA · ${row.score}`);
   const close = el("button", { type: "button", title: "Cerrar", "aria-label": "Cerrar" });
   close.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "close"));
   const closeHost = () => host.remove();
@@ -2156,6 +2188,230 @@ function closeZoomModal() {
   paintInk();
 }
 
+function classQuestions() {
+  const sheets = state.payload?.sheets || [];
+  const out = [];
+  for (const item of sheets) {
+    if (item?.kind !== "actividad" || !Array.isArray(item.regions)) continue;
+    for (const region of item.regions) {
+      const x = Number(region?.x);
+      const y = Number(region?.y);
+      const w = Number(region?.w);
+      const h = Number(region?.h);
+      if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(w) || !Number.isFinite(h) || w <= 0 || h <= 0) continue;
+      out.push({ sheet: item.index, id: String(region.id || ""), x, y, w, h });
+    }
+  }
+  return out;
+}
+
+function svgNode(tag) {
+  return document.createElementNS(SVG_NS, tag);
+}
+
+function pageRect(node, x, y, w, h) {
+  node.setAttribute("x", String(x));
+  node.setAttribute("y", String(y));
+  node.setAttribute("width", String(w));
+  node.setAttribute("height", String(h));
+}
+
+function paintImmerseInk() {
+  if (!state.immerseOn || !immerseCommitted) return;
+  const nodes = [];
+  for (const id of HOMEWORK_LAYER_IDS) {
+    for (const path of state.layers[id] || []) {
+      for (const shape of brushShapes(path)) nodes.push(shapeNode(shape, path));
+    }
+  }
+  immerseCommitted.replaceChildren(...nodes);
+}
+
+function fillImmerseSheet(region) {
+  if (!immerseInk || !region) return;
+  immerseInk.setAttribute("viewBox", `0 0 ${HOMEWORK_PAGE_W} ${HOMEWORK_PAGE_H}`);
+  const frame = svgNode("g");
+  frame.setAttribute("class", "homework-task__zoom-bg");
+  if (bg?.dataset.photo === "true") frame.dataset.photo = "true";
+  const source = bg?.querySelector("svg");
+  if (source) {
+    const copy = source.cloneNode(true);
+    copy.setAttribute("x", "0");
+    copy.setAttribute("y", "0");
+    copy.setAttribute("width", String(HOMEWORK_PAGE_W));
+    copy.setAttribute("height", String(HOMEWORK_PAGE_H));
+    frame.append(copy);
+  }
+  immerseCommitted = svgNode("g");
+  immerseLive = svgNode("g");
+  const veil = svgNode("g");
+  veil.setAttribute("pointer-events", "none");
+  const mask = svgNode("mask");
+  mask.setAttribute("id", "homework-immerse-hole");
+  const show = svgNode("rect");
+  pageRect(show, 0, 0, HOMEWORK_PAGE_W, HOMEWORK_PAGE_H);
+  show.setAttribute("fill", "#ffffff");
+  const hole = svgNode("rect");
+  pageRect(hole, region.x, region.y, region.w, region.h);
+  hole.setAttribute("fill", "#000000");
+  mask.append(show, hole);
+  const shade = svgNode("rect");
+  pageRect(shade, 0, 0, HOMEWORK_PAGE_W, HOMEWORK_PAGE_H);
+  shade.setAttribute("fill", "#000000");
+  shade.setAttribute("fill-opacity", "0.45");
+  shade.setAttribute("mask", "url(#homework-immerse-hole)");
+  const mark = svgNode("rect");
+  pageRect(mark, region.x, region.y, region.w, region.h);
+  mark.setAttribute("fill", "none");
+  mark.setAttribute("class", "homework-task__immerse-box");
+  veil.append(mask, shade, mark);
+  immerseInk.replaceChildren(frame, immerseCommitted, immerseLive, veil);
+  paintImmerseInk();
+}
+
+function scrollImmerseTo(region) {
+  const body = immerseModal?.querySelector(".homework-task__immerse-body");
+  if (!body || !immerseInk || !region) return;
+  const width = immerseInk.clientWidth;
+  const height = immerseInk.clientHeight;
+  if (!width || !height) return;
+  const left = (region.x / HOMEWORK_PAGE_W) * width;
+  const top = (region.y / HOMEWORK_PAGE_H) * height;
+  const boxW = (region.w / HOMEWORK_PAGE_W) * width;
+  const boxH = (region.h / HOMEWORK_PAGE_H) * height;
+  body.scrollTo({
+    left: Math.max(0, left - (body.clientWidth - boxW) / 2),
+    top: Math.max(0, top - (body.clientHeight - boxH) / 2),
+  });
+}
+
+function paintImmerseChrome() {
+  if (!immerseModal) return;
+  const questions = classQuestions();
+  const dots = immerseModal.querySelector(".homework-task__immerse-dots");
+  if (dots) {
+    dots.replaceChildren(...questions.map((q, index) => {
+      const saved = regionScores.get(regionScoreKey(q));
+      const button = el("button", {
+        type: "button",
+        class: "homework-task__immerse-dot",
+        title: `Pregunta ${index + 1}`,
+        "aria-label": `Pregunta ${index + 1}`,
+      });
+      if (index === state.immerseAt) button.setAttribute("aria-current", "true");
+      if (saved && Number.isInteger(saved.score)) button.dataset.mark = saved.correct ? "ok" : "bad";
+      button.addEventListener("click", () => showImmerseAt(index));
+      return button;
+    }));
+  }
+  const review = immerseModal.querySelector("[data-immerse='revisar']");
+  const answer = immerseModal.querySelector("[data-immerse='respuesta']");
+  const next = immerseModal.querySelector("[data-immerse='continuar']");
+  const q = questions[state.immerseAt];
+  const saved = q ? regionScores.get(regionScoreKey(q)) : null;
+  if (review) {
+    review.hidden = !canLock();
+    review.disabled = state.regionReviewing || !q || Boolean(state.payload?.readOnly);
+    review.textContent = state.regionReviewing ? "…" : "revisar";
+  }
+  if (answer) answer.disabled = !saved;
+  if (next) {
+    const last = !questions.length || state.immerseAt >= questions.length - 1;
+    next.textContent = last ? "terminar" : "continuar";
+  }
+}
+
+function showImmerseAt(index) {
+  const questions = classQuestions();
+  if (!state.immerseOn || !questions.length) return;
+  const at = Math.min(Math.max(index, 0), questions.length - 1);
+  state.immerseAt = at;
+  const q = questions[at];
+  state.immerseRegion = q;
+  if (q.sheet !== state.sheetIndex) showSheet(q.sheet, { keepImmerse: true });
+  fillImmerseSheet(q);
+  paintImmerseChrome();
+  window.requestAnimationFrame(() => scrollImmerseTo(q));
+}
+
+function openImmerseAnswer() {
+  const q = state.immerseRegion;
+  if (!q) return;
+  const saved = regionScores.get(regionScoreKey(q));
+  if (!saved) return;
+  openRegionReviewDialog(saved);
+}
+
+function stepImmerse() {
+  const questions = classQuestions();
+  if (!questions.length || state.immerseAt >= questions.length - 1) {
+    closeImmerse();
+    return;
+  }
+  showImmerseAt(state.immerseAt + 1);
+}
+
+function toggleImmerse() {
+  if (state.immerseOn) {
+    closeImmerse();
+    return;
+  }
+  if (!classQuestions().length || !immerseModal) return;
+  if (state.zoomRegion) closeZoomModal();
+  state.immerseOn = true;
+  immerseModal.hidden = false;
+  showImmerseAt(0);
+  paintRail();
+}
+
+function closeImmerse() {
+  if (!state.immerseOn) return;
+  if (state.draft) commitDraft();
+  state.immerseOn = false;
+  state.immerseRegion = null;
+  immerseLive = null;
+  immerseCommitted = null;
+  if (immerseInk) immerseInk.replaceChildren();
+  if (immerseModal) immerseModal.hidden = true;
+  paintInk();
+  paintRail();
+}
+
+function buildImmerseModal() {
+  immerseModal = el("div", { class: "homework-task__immerse", hidden: "" });
+  const head = el("div", { class: "homework-task__immerse-head" });
+  const dots = el("div", { class: "homework-task__immerse-dots", role: "tablist", "aria-label": "Preguntas" });
+  const close = el("button", {
+    type: "button",
+    class: "homework-task__zoom-close",
+    title: "Cerrar",
+    "aria-label": "Cerrar",
+  });
+  close.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "close"));
+  close.addEventListener("click", () => closeImmerse());
+  head.append(dots, close);
+  const body = el("div", { class: "homework-task__immerse-body" });
+  immerseInk = svgNode("svg");
+  immerseInk.setAttribute("class", "homework-task__immerse-sheet");
+  immerseInk.addEventListener("pointerdown", onPointerDown);
+  immerseInk.addEventListener("pointermove", onPointerMove);
+  immerseInk.addEventListener("pointerup", onPointerUp);
+  immerseInk.addEventListener("pointercancel", onPointerUp);
+  immerseInk.addEventListener("selectstart", (event) => event.preventDefault());
+  immerseInk.addEventListener("dragstart", (event) => event.preventDefault());
+  body.append(immerseInk);
+  const actions = el("div", { class: "homework-task__immerse-actions" });
+  const review = el("button", { type: "button", class: "homework-task__zoom-review", "data-immerse": "revisar" }, "revisar");
+  review.addEventListener("click", () => { void reviewRegion(); });
+  const answer = el("button", { type: "button", "data-immerse": "respuesta" }, "respuesta");
+  answer.addEventListener("click", () => openImmerseAnswer());
+  const next = el("button", { type: "button", "data-immerse": "continuar" }, "continuar");
+  next.addEventListener("click", () => stepImmerse());
+  actions.append(review, answer, next);
+  immerseModal.append(head, body, actions);
+  root.append(immerseModal);
+}
+
 function paintInkRail() {
   if (!inkRail) return;
   const off = locked();
@@ -2165,6 +2421,11 @@ function paintInkRail() {
     state.activityZoom = false;
   }
   inkRail.replaceChildren(
+    railButton("Modo inmersivo", toggleImmerse, {
+      icon: "center_focus_strong",
+      pressed: state.immerseOn,
+      disabled: classQuestions().length === 0,
+    }),
     railButton("Zoom de actividad", toggleActivityZoom, {
       icon: "crop_free",
       pressed: state.activityZoom,
@@ -2187,6 +2448,32 @@ function paintInkRail() {
     railButton("Goma", () => setTool("erase"), { icon: "ink_eraser", pressed: state.tool === "erase", disabled: off }),
     railButton("Deshacer", undoLast, { icon: "undo", disabled: off || state.undo.length === 0 }),
   );
+  if (canLock()) {
+    inkRail.append(el("p", {
+      class: "homework-ink-rail__balance",
+      title: "Saldo DeepSeek",
+    }, deepSeekBalanceText || "…"));
+    ensureDeepSeekBalance(false);
+  }
+}
+
+let deepSeekBalanceText = "";
+let deepSeekBalanceAt = 0;
+
+function ensureDeepSeekBalance(force) {
+  if (!canLock()) return;
+  const now = Date.now();
+  if (!force && deepSeekBalanceText && now - deepSeekBalanceAt < 45000) return;
+  deepSeekBalanceAt = now;
+  void apiSend("/eoschool/curriculum/homework/deepseek-balance").then((res) => {
+    const total = String(res.data?.total || "").trim();
+    const currency = String(res.data?.currency || "").trim();
+    deepSeekBalanceText = res.status >= 200 && res.status < 300 && total
+      ? `${total} ${currency}`.trim()
+      : "—";
+    const node = inkRail?.querySelector(".homework-ink-rail__balance");
+    if (node) node.textContent = deepSeekBalanceText;
+  });
 }
 
 async function saveLocalNow() {
@@ -3247,7 +3534,7 @@ function stopSpray() {
 }
 
 function onZoomSheet(event) {
-  return event.currentTarget === zoomInk;
+  return event.currentTarget === zoomInk || event.currentTarget === immerseInk;
 }
 
 function onPointerDown(event) {
@@ -3353,6 +3640,7 @@ function onPointerUp(event) {
   appendCommitted(added);
   remember(next);
   paintZoomInk();
+  paintImmerseInk();
 }
 
 function commitDraft() {
@@ -3365,7 +3653,8 @@ function commitDraft() {
   onPointerUp({ pointerId: state.drawPointer });
 }
 
-function showSheet(index) {
+function showSheet(index, opts = {}) {
+  if (state.immerseOn && !opts.keepImmerse) closeImmerse();
   if (state.zoomRegion) closeZoomModal();
   if (state.savedView) {
     state.sheetIndex = index;

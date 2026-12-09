@@ -47,7 +47,15 @@ type reviewJob struct {
 var (
 	reviewJobMu sync.Mutex
 	reviewJobs  = map[string]*reviewJob{}
+	balanceMu   sync.Mutex
+	balanceSnap deepSeekBalanceSnap
 )
+
+type deepSeekBalanceSnap struct {
+	at   time.Time
+	body map[string]any
+	err  error
+}
 
 func newReviewJob(userID string) *reviewJob {
 	buf := make([]byte, 16)
@@ -382,14 +390,17 @@ func askReview(ctx context.Context, action, system, prompt string, img []byte, t
 	if tokens < 8 {
 		tokens = 8
 	}
+	model := deepSeekModel()
 	payload := map[string]any{
-		"model": deepSeekModel(),
+		"model": model,
 		"messages": []map[string]any{
 			{"role": "system", "content": system},
 			{"role": "user", "content": content},
 		},
-		"max_tokens":  tokens,
-		"temperature": 0,
+		"max_tokens":       tokens,
+		"temperature":      0,
+		"thinking":         map[string]string{"type": "disabled"},
+		"reasoning_effort": "none",
 	}
 	body, err := json.Marshal(payload)
 	if err != nil {
@@ -417,22 +428,34 @@ func askReview(ctx context.Context, action, system, prompt string, img []byte, t
 		return "", fmt.Errorf("vision status")
 	}
 	var parsed struct {
+		Model   string `json:"model"`
 		Choices []struct {
+			Finish  string `json:"finish_reason"`
 			Message struct {
-				Content string `json:"content"`
+				Content   string `json:"content"`
+				Reasoning string `json:"reasoning_content"`
 			} `json:"message"`
 		} `json:"choices"`
 	}
 	if err = json.Unmarshal(raw, &parsed); err != nil || len(parsed.Choices) == 0 {
-		reviewNote(ctx, action, fmt.Sprintf("%dms HTTP %d respuesta vacía", ms, resp.StatusCode))
+		reviewNote(ctx, action, fmt.Sprintf("%dms modelo %s HTTP %d respuesta vacía", ms, model, resp.StatusCode))
 		return "", fmt.Errorf("vision empty")
 	}
-	text := strings.TrimSpace(parsed.Choices[0].Message.Content)
+	choice := parsed.Choices[0]
+	served := strings.TrimSpace(parsed.Model)
+	if served == "" {
+		served = model
+	}
+	text := strings.TrimSpace(choice.Message.Content)
 	if text == "" {
-		reviewNote(ctx, action, fmt.Sprintf("%dms HTTP %d respuesta vacía", ms, resp.StatusCode))
+		extra := "contenido vacío"
+		if strings.TrimSpace(choice.Message.Reasoning) != "" {
+			extra = "contenido vacío, el razonamiento se comió la respuesta"
+		}
+		reviewNote(ctx, action, fmt.Sprintf("%dms modelo %s fin %s %s", ms, served, choice.Finish, extra))
 		return "", fmt.Errorf("vision empty")
 	}
-	reviewNote(ctx, action, fmt.Sprintf("%dms HTTP %d «%s»", ms, resp.StatusCode, reviewClip(text, reviewLogRunes)))
+	reviewNote(ctx, action, fmt.Sprintf("%dms modelo %s fin %s «%s»", ms, served, choice.Finish, reviewClip(text, reviewLogRunes)))
 	return text, nil
 }
 
@@ -721,6 +744,68 @@ func deepSeekModel() string {
 		return "deepseek-flash"
 	}
 	return model
+}
+
+func deepSeekBalance(ctx context.Context) (map[string]any, error) {
+	balanceMu.Lock()
+	if !balanceSnap.at.IsZero() && time.Since(balanceSnap.at) < 45*time.Second {
+		body, err := balanceSnap.body, balanceSnap.err
+		balanceMu.Unlock()
+		return body, err
+	}
+	balanceMu.Unlock()
+	body, err := fetchDeepSeekBalance(ctx)
+	balanceMu.Lock()
+	balanceSnap = deepSeekBalanceSnap{at: time.Now(), body: body, err: err}
+	balanceMu.Unlock()
+	return body, err
+}
+
+func fetchDeepSeekBalance(ctx context.Context) (map[string]any, error) {
+	key := strings.TrimSpace(os.Getenv("DEEPSEEK_API_KEY"))
+	if key == "" {
+		return nil, fmt.Errorf("vision")
+	}
+	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)
+	defer cancel()
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, deepSeekBase()+"/user/balance", nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("Authorization", "Bearer "+key)
+	req.Header.Set("Accept", "application/json")
+	client := &http.Client{Timeout: 15 * time.Second}
+	resp, err := client.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+	raw, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		return nil, fmt.Errorf("balance status")
+	}
+	var parsed struct {
+		IsAvailable  bool `json:"is_available"`
+		BalanceInfos []struct {
+			Currency     string `json:"currency"`
+			TotalBalance string `json:"total_balance"`
+		} `json:"balance_infos"`
+	}
+	if err = json.Unmarshal(raw, &parsed); err != nil || len(parsed.BalanceInfos) == 0 {
+		return nil, fmt.Errorf("balance empty")
+	}
+	pick := parsed.BalanceInfos[0]
+	for _, item := range parsed.BalanceInfos {
+		if strings.EqualFold(item.Currency, "USD") {
+			pick = item
+			break
+		}
+	}
+	return map[string]any{
+		"available": parsed.IsAvailable,
+		"currency":  pick.Currency,
+		"total":     pick.TotalBalance,
+	}, nil
 }
 
 func deepSeekBase() string {

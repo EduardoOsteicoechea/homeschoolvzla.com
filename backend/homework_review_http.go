@@ -150,6 +150,24 @@ func (a *App) postHomeworkReviewRegionHandler(w http.ResponseWriter, r *http.Req
 	writeJSON(w, http.StatusOK, out)
 }
 
+func (a *App) getDeepSeekBalanceHandler(w http.ResponseWriter, r *http.Request) {
+	user := a.sessionUser(r)
+	if user == nil {
+		a.writeSafeError(w, r, http.StatusUnauthorized, "unauthorized")
+		return
+	}
+	if user.Role != roleAdmin {
+		a.writeSafeError(w, r, http.StatusForbidden, "forbidden")
+		return
+	}
+	body, err := deepSeekBalance(r.Context())
+	if err != nil {
+		writeJSON(w, http.StatusOK, map[string]any{"available": false})
+		return
+	}
+	writeJSON(w, http.StatusOK, body)
+}
+
 func (a *App) getHomeworkReviewLogHandler(w http.ResponseWriter, r *http.Request) {
 	if a.homeworkAPIUser(w, r) == nil {
 		return
