@@ -283,7 +283,6 @@ const state = {
   zoomRegion: null,
   immerseOn: false,
   immerseAt: 0,
-  immerseRegion: null,
   reviewing: false,
   reviewProgress: "",
   regionReviewing: false,
@@ -353,10 +352,6 @@ const regionScores = new Map();
 let zoomInk = null;
 let zoomLive = null;
 let zoomCommitted = null;
-let immerseModal = null;
-let immerseInk = null;
-let immerseLive = null;
-let immerseCommitted = null;
 let saveQueued = false;
 let saveJob = null;
 let savingLocal = false;
@@ -447,15 +442,8 @@ function build() {
   ink.addEventListener("pointerup", onPointerUp);
   ink.addEventListener("pointercancel", onPointerUp);
   buildZoomModal();
-  buildImmerseModal();
   document.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape") return;
-    if (state.immerseOn) {
-      event.preventDefault();
-      closeImmerse();
-      return;
-    }
-    if (!state.zoomRegion) return;
+    if (event.key !== "Escape" || !state.zoomRegion) return;
     event.preventDefault();
     closeZoomModal();
   });
@@ -972,7 +960,6 @@ function paintInk() {
     }
   } finally {
     paintZoomInk();
-    paintImmerseInk();
   }
 }
 
@@ -994,7 +981,6 @@ function clearLive() {
   livePath = null;
   inkLive?.replaceChildren();
   zoomLive?.replaceChildren();
-  immerseLive?.replaceChildren();
 }
 
 function scheduleLive() {
@@ -1003,7 +989,6 @@ function scheduleLive() {
 }
 
 function drawTarget() {
-  if (state.immerseOn && immerseInk) return immerseInk;
   return state.zoomRegion && zoomInk ? zoomInk : ink;
 }
 
@@ -1021,7 +1006,7 @@ function pointFromClient(clientX, clientY) {
     x: box[0] + ((clientX - inkRect.left) / inkRect.width) * box[2],
     y: box[1] + ((clientY - inkRect.top) / inkRect.height) * box[3],
   };
-  const region = state.immerseOn && state.immerseRegion ? state.immerseRegion : state.zoomRegion;
+  const region = state.zoomRegion;
   if (!region) return point;
   return {
     x: Math.min(region.x + region.w, Math.max(region.x, point.x)),
@@ -1115,7 +1100,6 @@ function paintLivePath() {
   });
   paintShapeList(inkLive, shapes);
   paintShapeList(zoomLive, shapes);
-  paintShapeList(immerseLive, shapes);
 }
 
 function paintFrame() {
@@ -1994,7 +1978,10 @@ function buildZoomModal() {
   });
   close.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "close"));
   close.addEventListener("click", () => closeZoomModal());
-  head.append(up, down, close);
+  const dots = el("div", { class: "homework-task__zoom-dots", role: "group", "aria-label": "Preguntas" });
+  const next = el("button", { type: "button", class: "homework-task__zoom-next", "data-zoom": "continuar" }, "continuar");
+  next.addEventListener("click", () => stepZoomQuestion());
+  head.append(dots, next, up, down, close);
   const body = el("div", { class: "homework-task__zoom-body" });
   body.addEventListener("scroll", paintZoomScroll);
   zoomInk = document.createElementNS(SVG_NS, "svg");
@@ -2056,8 +2043,20 @@ function fillZoomSheet(region) {
   window.requestAnimationFrame(paintZoomScroll);
 }
 
+function questionIndex(region) {
+  if (!region) return -1;
+  const page = region.sheet || state.sheetIndex;
+  return classQuestions().findIndex((item) => item.sheet === page && item.id === region.id);
+}
+
 function openZoom(region) {
   if (!zoomModal || !region) return;
+  const at = questionIndex(region);
+  if (at >= 0) {
+    showZoomQuestion(at);
+    return;
+  }
+  state.immerseOn = false;
   state.zoomRegion = region;
   fillZoomSheet(region);
   paintZoomChrome();
@@ -2067,8 +2066,32 @@ function openZoom(region) {
 function paintZoomChrome() {
   if (zoomReview) {
     zoomReview.hidden = !canLock();
-    zoomReview.disabled = state.regionReviewing || !state.zoomRegion;
+    zoomReview.disabled = state.regionReviewing || !state.zoomRegion || Boolean(state.payload?.readOnly);
     zoomReview.textContent = state.regionReviewing ? "…" : "revisar";
+  }
+  const questions = state.immerseOn ? classQuestions() : [];
+  const dots = zoomModal?.querySelector(".homework-task__zoom-dots");
+  if (dots) {
+    dots.hidden = questions.length === 0;
+    dots.replaceChildren(...questions.map((q, index) => {
+      const saved = regionScores.get(regionScoreKey(q));
+      const button = el("button", {
+        type: "button",
+        class: "homework-task__zoom-dot",
+        title: `Pregunta ${index + 1}`,
+        "aria-label": `Pregunta ${index + 1}`,
+      });
+      if (index === state.immerseAt) button.setAttribute("aria-current", "true");
+      if (saved && Number.isInteger(saved.score)) button.dataset.mark = saved.correct ? "ok" : "bad";
+      button.addEventListener("click", () => showZoomQuestion(index));
+      return button;
+    }));
+  }
+  const next = zoomModal?.querySelector("[data-zoom='continuar']");
+  if (next) {
+    const last = !questions.length || state.immerseAt >= questions.length - 1;
+    next.hidden = questions.length === 0;
+    next.textContent = last ? "terminar" : "continuar";
   }
   if (!zoomScore) return;
   const saved = regionScores.get(regionScoreKey(state.zoomRegion));
@@ -2082,11 +2105,10 @@ function paintZoomChrome() {
 }
 
 async function reviewRegion() {
-  const region = state.immerseOn && state.immerseRegion ? state.immerseRegion : state.zoomRegion;
+  const region = state.zoomRegion;
   if (!canLock() || !region || state.regionReviewing || state.payload?.readOnly) return;
   state.regionReviewing = true;
   paintZoomChrome();
-  paintImmerseChrome();
   try {
     const item = sheet();
     const svg = composedSheetSvg(item?.backgroundSvg || "", inkForSheet(state.sheetIndex));
@@ -2129,7 +2151,6 @@ async function reviewRegion() {
   } finally {
     state.regionReviewing = false;
     paintZoomChrome();
-    paintImmerseChrome();
     ensureDeepSeekBalance(true);
   }
 }
@@ -2180,12 +2201,15 @@ function reviewStepsBox(text) {
 
 function closeZoomModal() {
   if (state.draft) commitDraft();
+  const refresh = state.immerseOn;
   state.zoomRegion = null;
+  state.immerseOn = false;
   zoomLive = null;
   zoomCommitted = null;
   if (zoomInk) zoomInk.replaceChildren();
   if (zoomModal) zoomModal.hidden = true;
   paintInk();
+  if (refresh) paintRail();
 }
 
 function classQuestions() {
@@ -2205,217 +2229,37 @@ function classQuestions() {
   return out;
 }
 
-function svgNode(tag) {
-  return document.createElementNS(SVG_NS, tag);
-}
-
-function pageRect(node, x, y, w, h) {
-  node.setAttribute("x", String(x));
-  node.setAttribute("y", String(y));
-  node.setAttribute("width", String(w));
-  node.setAttribute("height", String(h));
-}
-
-function paintImmerseInk() {
-  if (!state.immerseOn || !immerseCommitted) return;
-  const nodes = [];
-  for (const id of HOMEWORK_LAYER_IDS) {
-    for (const path of state.layers[id] || []) {
-      for (const shape of brushShapes(path)) nodes.push(shapeNode(shape, path));
-    }
-  }
-  immerseCommitted.replaceChildren(...nodes);
-}
-
-function fillImmerseSheet(region) {
-  if (!immerseInk || !region) return;
-  immerseInk.setAttribute("viewBox", `0 0 ${HOMEWORK_PAGE_W} ${HOMEWORK_PAGE_H}`);
-  const frame = svgNode("g");
-  frame.setAttribute("class", "homework-task__zoom-bg");
-  if (bg?.dataset.photo === "true") frame.dataset.photo = "true";
-  const source = bg?.querySelector("svg");
-  if (source) {
-    const copy = source.cloneNode(true);
-    copy.setAttribute("x", "0");
-    copy.setAttribute("y", "0");
-    copy.setAttribute("width", String(HOMEWORK_PAGE_W));
-    copy.setAttribute("height", String(HOMEWORK_PAGE_H));
-    frame.append(copy);
-  }
-  immerseCommitted = svgNode("g");
-  immerseLive = svgNode("g");
-  const veil = svgNode("g");
-  veil.setAttribute("pointer-events", "none");
-  const mask = svgNode("mask");
-  mask.setAttribute("id", "homework-immerse-hole");
-  const show = svgNode("rect");
-  pageRect(show, 0, 0, HOMEWORK_PAGE_W, HOMEWORK_PAGE_H);
-  show.setAttribute("fill", "#ffffff");
-  const hole = svgNode("rect");
-  pageRect(hole, region.x, region.y, region.w, region.h);
-  hole.setAttribute("fill", "#000000");
-  mask.append(show, hole);
-  const shade = svgNode("rect");
-  pageRect(shade, 0, 0, HOMEWORK_PAGE_W, HOMEWORK_PAGE_H);
-  shade.setAttribute("fill", "#000000");
-  shade.setAttribute("fill-opacity", "0.45");
-  shade.setAttribute("mask", "url(#homework-immerse-hole)");
-  const mark = svgNode("rect");
-  pageRect(mark, region.x, region.y, region.w, region.h);
-  mark.setAttribute("fill", "none");
-  mark.setAttribute("stroke", "currentColor");
-  mark.setAttribute("stroke-width", "0.6");
-  mark.setAttribute("vector-effect", "non-scaling-stroke");
-  mark.setAttribute("class", "homework-task__immerse-box");
-  veil.append(mask, shade, mark);
-  immerseInk.replaceChildren(frame, immerseCommitted, immerseLive, veil);
-  paintImmerseInk();
-}
-
-function scrollImmerseTo(region, retry) {
-  const body = immerseModal?.querySelector(".homework-task__immerse-body");
-  if (!body || !immerseInk || !region) return;
-  const width = immerseInk.clientWidth;
-  const height = immerseInk.clientHeight;
-  if (!width || !height) {
-    if (!retry) window.requestAnimationFrame(() => scrollImmerseTo(region, true));
-    return;
-  }
-  const left = (region.x / HOMEWORK_PAGE_W) * width;
-  const top = (region.y / HOMEWORK_PAGE_H) * height;
-  const boxW = (region.w / HOMEWORK_PAGE_W) * width;
-  const boxH = (region.h / HOMEWORK_PAGE_H) * height;
-  body.scrollTo({
-    left: Math.max(0, left - (body.clientWidth - boxW) / 2),
-    top: Math.max(0, top - (body.clientHeight - boxH) / 2),
-  });
-}
-
-function paintImmerseChrome() {
-  if (!immerseModal) return;
+function showZoomQuestion(index) {
   const questions = classQuestions();
-  const dots = immerseModal.querySelector(".homework-task__immerse-dots");
-  if (dots) {
-    dots.replaceChildren(...questions.map((q, index) => {
-      const saved = regionScores.get(regionScoreKey(q));
-      const button = el("button", {
-        type: "button",
-        class: "homework-task__immerse-dot",
-        title: `Pregunta ${index + 1}`,
-        "aria-label": `Pregunta ${index + 1}`,
-      });
-      if (index === state.immerseAt) button.setAttribute("aria-current", "true");
-      if (saved && Number.isInteger(saved.score)) button.dataset.mark = saved.correct ? "ok" : "bad";
-      button.addEventListener("click", () => showImmerseAt(index));
-      return button;
-    }));
-  }
-  const review = immerseModal.querySelector("[data-immerse='revisar']");
-  const answer = immerseModal.querySelector("[data-immerse='respuesta']");
-  const next = immerseModal.querySelector("[data-immerse='continuar']");
-  const q = questions[state.immerseAt];
-  const saved = q ? regionScores.get(regionScoreKey(q)) : null;
-  if (review) {
-    review.hidden = !canLock();
-    review.disabled = state.regionReviewing || !q || Boolean(state.payload?.readOnly);
-    review.textContent = state.regionReviewing ? "…" : "revisar";
-  }
-  if (answer) answer.disabled = !saved;
-  if (next) {
-    const last = !questions.length || state.immerseAt >= questions.length - 1;
-    next.textContent = last ? "terminar" : "continuar";
-  }
-}
-
-function showImmerseAt(index) {
-  const questions = classQuestions();
-  if (!state.immerseOn || !questions.length) return;
+  if (!questions.length || !zoomModal) return;
   const at = Math.min(Math.max(index, 0), questions.length - 1);
+  state.immerseOn = true;
   state.immerseAt = at;
   const q = questions[at];
-  state.immerseRegion = q;
-  if (q.sheet !== state.sheetIndex) showSheet(q.sheet, { keepImmerse: true });
-  fillImmerseSheet(q);
-  paintImmerseChrome();
-  window.requestAnimationFrame(() => scrollImmerseTo(q));
+  state.zoomRegion = q;
+  if (q.sheet !== state.sheetIndex) showSheet(q.sheet, { keepZoom: true });
+  fillZoomSheet(q);
+  paintZoomChrome();
+  zoomModal.hidden = false;
+  paintRail();
 }
 
-function openImmerseAnswer() {
-  const q = state.immerseRegion;
-  if (!q) return;
-  const saved = regionScores.get(regionScoreKey(q));
-  if (!saved) return;
-  openRegionReviewDialog(saved);
-}
-
-function stepImmerse() {
+function stepZoomQuestion() {
   const questions = classQuestions();
-  if (!questions.length || state.immerseAt >= questions.length - 1) {
-    closeImmerse();
+  if (!state.immerseOn || !questions.length || state.immerseAt >= questions.length - 1) {
+    closeZoomModal();
     return;
   }
-  showImmerseAt(state.immerseAt + 1);
+  showZoomQuestion(state.immerseAt + 1);
 }
 
 function toggleImmerse() {
   if (state.immerseOn) {
-    closeImmerse();
+    closeZoomModal();
     return;
   }
-  if (!classQuestions().length || !immerseModal) return;
-  if (state.zoomRegion) closeZoomModal();
-  state.immerseOn = true;
-  immerseModal.hidden = false;
-  showImmerseAt(0);
-  paintRail();
-}
-
-function closeImmerse() {
-  if (!state.immerseOn) return;
-  if (state.draft) commitDraft();
-  state.immerseOn = false;
-  state.immerseRegion = null;
-  immerseLive = null;
-  immerseCommitted = null;
-  if (immerseInk) immerseInk.replaceChildren();
-  if (immerseModal) immerseModal.hidden = true;
-  paintInk();
-  paintRail();
-}
-
-function buildImmerseModal() {
-  immerseModal = el("div", { class: "homework-task__immerse", hidden: "" });
-  const head = el("div", { class: "homework-task__immerse-head" });
-  const dots = el("div", { class: "homework-task__immerse-dots", role: "group", "aria-label": "Preguntas" });
-  const close = el("button", {
-    type: "button",
-    class: "homework-task__zoom-close",
-    title: "Cerrar",
-    "aria-label": "Cerrar",
-  });
-  close.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "close"));
-  close.addEventListener("click", () => closeImmerse());
-  head.append(dots, close);
-  const body = el("div", { class: "homework-task__immerse-body" });
-  immerseInk = svgNode("svg");
-  immerseInk.setAttribute("class", "homework-task__immerse-sheet");
-  immerseInk.addEventListener("pointerdown", onPointerDown);
-  immerseInk.addEventListener("pointermove", onPointerMove);
-  immerseInk.addEventListener("pointerup", onPointerUp);
-  immerseInk.addEventListener("pointercancel", onPointerUp);
-  immerseInk.addEventListener("selectstart", (event) => event.preventDefault());
-  immerseInk.addEventListener("dragstart", (event) => event.preventDefault());
-  body.append(immerseInk);
-  const actions = el("div", { class: "homework-task__immerse-actions" });
-  const review = el("button", { type: "button", class: "homework-task__zoom-review", "data-immerse": "revisar" }, "revisar");
-  review.addEventListener("click", () => { void reviewRegion(); });
-  const answer = el("button", { type: "button", "data-immerse": "respuesta" }, "respuesta");
-  answer.addEventListener("click", () => openImmerseAnswer());
-  const next = el("button", { type: "button", "data-immerse": "continuar" }, "continuar");
-  next.addEventListener("click", () => stepImmerse());
-  actions.append(review, answer, next);
-  immerseModal.append(head, body, actions);
-  root.append(immerseModal);
+  if (!classQuestions().length) return;
+  showZoomQuestion(0);
 }
 
 function paintInkRail() {
@@ -3540,7 +3384,7 @@ function stopSpray() {
 }
 
 function onZoomSheet(event) {
-  return event.currentTarget === zoomInk || event.currentTarget === immerseInk;
+  return event.currentTarget === zoomInk;
 }
 
 function onPointerDown(event) {
@@ -3646,7 +3490,6 @@ function onPointerUp(event) {
   appendCommitted(added);
   remember(next);
   paintZoomInk();
-  paintImmerseInk();
 }
 
 function commitDraft() {
@@ -3660,8 +3503,7 @@ function commitDraft() {
 }
 
 function showSheet(index, opts = {}) {
-  if (state.immerseOn && !opts.keepImmerse) closeImmerse();
-  if (state.zoomRegion) closeZoomModal();
+  if (state.zoomRegion && !opts.keepZoom) closeZoomModal();
   if (state.savedView) {
     state.sheetIndex = index;
     rememberSheet(planDay, section, index);

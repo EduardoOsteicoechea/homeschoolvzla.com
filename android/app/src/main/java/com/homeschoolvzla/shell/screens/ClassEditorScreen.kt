@@ -321,7 +321,7 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                             }
                             Box(
                                 modifier = Modifier
-                                    .size(Dimens.gap * 2)
+                                    .size(Dimens.gap)
                                     .border(
                                         1.dp,
                                         if (index == immerseAt) Color.Black else Color.Gray,
@@ -387,6 +387,12 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                 Canvas(modifier = Modifier.fillMaxSize()) {
                     val frame = sheetFrame(IntSize(size.width.toInt(), size.height.toInt()), scale, pan.value, expanded)
                     if (frame.width <= 0f) return@Canvas
+                    val hole = question?.takeIf { immerse && it.sheet == sheet }
+                    val cropLeft = if (hole != null) frame.left + hole.x / PAGE_W * frame.width else frame.left
+                    val cropTop = if (hole != null) frame.top + hole.y / PAGE_H * frame.height else frame.top
+                    val cropW = if (hole != null) hole.w / PAGE_W * frame.width else frame.width
+                    val cropH = if (hole != null) hole.h / PAGE_H * frame.height else frame.height
+                    clipRect(cropLeft, cropTop, cropLeft + cropW, cropTop + cropH) {
                     drawRect(Color.White, Offset(frame.left, frame.top), androidx.compose.ui.geometry.Size(frame.width, frame.height))
                     drawIntoCanvas { composeCanvas ->
                         val native = composeCanvas.nativeCanvas
@@ -420,35 +426,12 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                         if (dark) native.restore()
                     }
                     for (stroke in strokes.value) drawLive(stroke, frame)
-                    val active = question
-                    if (immerse && active != null && active.sheet == sheet) {
-                        val left = frame.left + active.x / PAGE_W * frame.width
-                        val top = frame.top + active.y / PAGE_H * frame.height
-                        val rw = active.w / PAGE_W * frame.width
-                        val rh = active.h / PAGE_H * frame.height
-                        val shade = Color.Black.copy(alpha = 0.45f)
-                        val sheetSize = androidx.compose.ui.geometry.Size(frame.width, frame.height)
-                        if (top > frame.top) {
-                            drawRect(shade, Offset(frame.left, frame.top), androidx.compose.ui.geometry.Size(sheetSize.width, top - frame.top))
-                        }
-                        val below = frame.bottom - (top + rh)
-                        if (below > 0f) {
-                            drawRect(shade, Offset(frame.left, top + rh), androidx.compose.ui.geometry.Size(sheetSize.width, below))
-                        }
-                        if (left > frame.left) {
-                            drawRect(shade, Offset(frame.left, top), androidx.compose.ui.geometry.Size(left - frame.left, rh))
-                        }
-                        val rightGap = frame.right - (left + rw)
-                        if (rightGap > 0f) {
-                            drawRect(shade, Offset(left + rw, top), androidx.compose.ui.geometry.Size(rightGap, rh))
-                        }
-                        drawRect(Color.Black, Offset(left, top), androidx.compose.ui.geometry.Size(rw, rh), style = Stroke(width = 2f))
                     }
                     val border = Stroke(width = 1f)
                     drawRect(
                         Color(0xFFDDDDDD),
-                        Offset(frame.left, frame.top),
-                        androidx.compose.ui.geometry.Size(frame.width, frame.height),
+                        Offset(cropLeft, cropTop),
+                        androidx.compose.ui.geometry.Size(cropW, cropH),
                         style = border,
                     )
                 }
@@ -590,8 +573,9 @@ private fun questionKey(question: ActivityQuestion) = "${question.sheet}:${quest
 private fun focusOn(question: ActivityQuestion, stage: IntSize, fillWidth: Boolean): Pair<Float, Offset>? {
     if (stage.width <= 0 || stage.height <= 0) return null
     val fit = sheetFrame(stage, 1f, Offset.Zero, fillWidth)
-    val regionW = question.w / PAGE_W * fit.width
-    val next = if (regionW <= 1f) 1f else (stage.width * 0.72f / regionW).coerceIn(1f, 4f)
+    val regionW = (question.w / PAGE_W * fit.width).coerceAtLeast(1f)
+    val regionH = (question.h / PAGE_H * fit.height).coerceAtLeast(1f)
+    val next = minOf(stage.width / regionW, stage.height / regionH).coerceIn(1f, 12f)
     val framed = sheetFrame(stage, next, Offset.Zero, fillWidth)
     val cx = framed.left + (question.x + question.w / 2f) / PAGE_W * framed.width
     val cy = framed.top + (question.y + question.h / 2f) / PAGE_H * framed.height
@@ -662,7 +646,7 @@ private const val PAGE_H = 215.9f
 
 private fun sheetFrame(stage: IntSize, userScale: Float, pan: Offset, fillWidth: Boolean): Rect {
     if (stage.width <= 0 || stage.height <= 0) return Rect.Zero
-    val zoom = userScale.coerceIn(0.25f, 6f)
+    val zoom = userScale.coerceIn(0.25f, 12f)
     val aspect = PAGE_W / PAGE_H
     var width = stage.width.toFloat()
     var height = width / aspect
