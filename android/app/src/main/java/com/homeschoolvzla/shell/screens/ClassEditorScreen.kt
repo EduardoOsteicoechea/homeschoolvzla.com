@@ -494,7 +494,7 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                             }
                         },
                         onReview = {
-                            val png = regionPng(backgroundSvg, inkSvg, strokes.value, region)
+                            val png = regionPng(background, savedInk, strokes.value, region)
                             model.reviewRegion(
                                 target.student,
                                 target.day,
@@ -1101,43 +1101,73 @@ private fun readingBitmap(image: String): Bitmap? {
     return BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
 }
 
-private fun regionPng(background: SVG?, ink: SVG?, strokes: List<InkStroke>, region: ActivityQuestion): ByteArray {
-    val scale = 4f
-    val pageW = (PAGE_W * scale).toInt().coerceAtLeast(1)
-    val pageH = (PAGE_H * scale).toInt().coerceAtLeast(1)
+private fun inkLuminance(red: Float, green: Float, blue: Float): Float {
+    return 0.2126f * red + 0.7152f * green + 0.0722f * blue
+}
+
+private fun paperChannel(value: Float, light: Boolean): Int {
+    val channel = if (light) 1f - value else value
+    return (channel * 255f).toInt().coerceIn(0, 255)
+}
+
+private fun paperColor(color: Color): Int {
+    val light = inkLuminance(color.red, color.green, color.blue) >= 0.6f
+    return android.graphics.Color.argb(
+        (color.alpha * 255f).toInt().coerceIn(0, 255),
+        paperChannel(color.red, light),
+        paperChannel(color.green, light),
+        paperChannel(color.blue, light),
+    )
+}
+
+private fun inkForPaper(svg: String): String {
+    if (!svg.contains("stroke=")) return svg
+    return Regex("""stroke="(#[0-9a-fA-F]{6})"""").replace(svg) { match ->
+        val hex = match.groupValues[1]
+        val color = hexColor(hex)
+        val light = inkLuminance(color.red, color.green, color.blue) >= 0.6f
+        if (!light) match.value else "stroke=\"#${"%02x".format(paperChannel(color.red, true))}${"%02x".format(paperChannel(color.green, true))}${"%02x".format(paperChannel(color.blue, true))}\""
+    }
+}
+
+private fun regionPng(backgroundRaw: String, inkRaw: String, strokes: List<InkStroke>, region: ActivityQuestion): ByteArray {
+    val pageW = 1600
+    val pageH = (PAGE_H / PAGE_W * pageW).toInt().coerceAtLeast(1)
     val page = Bitmap.createBitmap(pageW, pageH, Bitmap.Config.ARGB_8888)
     val canvas = android.graphics.Canvas(page)
     canvas.drawColor(android.graphics.Color.WHITE)
     val view = RectF(0f, 0f, pageW.toFloat(), pageH.toFloat())
-    background?.let { runCatching { paintSvg(it, canvas, view) } }
-    ink?.let { runCatching { paintSvg(it, canvas, view) } }
+    parseSvg(backgroundRaw)?.let { runCatching { paintSvg(it, canvas, view) } }
+    parseSvg(inkForPaper(inkRaw))?.let { runCatching { paintSvg(it, canvas, view) } }
     val paint = android.graphics.Paint().apply {
         style = android.graphics.Paint.Style.STROKE
         strokeCap = android.graphics.Paint.Cap.ROUND
+        strokeJoin = android.graphics.Paint.Join.ROUND
         isAntiAlias = true
     }
+    val sx = pageW / PAGE_W
     for (stroke in strokes) {
-        if (stroke.points.size < 2) continue
+        if (stroke.points.isEmpty()) continue
+        val points = if (stroke.points.size == 1) {
+            listOf(stroke.points[0], stroke.points[0] + Offset(0.4f, 0f))
+        } else {
+            stroke.points
+        }
         val path = android.graphics.Path()
-        stroke.points.forEachIndexed { index, point ->
+        points.forEachIndexed { index, point ->
             val x = point.x / PAGE_W * pageW
             val y = point.y / PAGE_H * pageH
             if (index == 0) path.moveTo(x, y) else path.lineTo(x, y)
         }
-        paint.color = android.graphics.Color.argb(
-            (stroke.color.alpha * 255).toInt().coerceIn(0, 255),
-            (stroke.color.red * 255).toInt().coerceIn(0, 255),
-            (stroke.color.green * 255).toInt().coerceIn(0, 255),
-            (stroke.color.blue * 255).toInt().coerceIn(0, 255),
-        )
-        paint.strokeWidth = (stroke.widthMm / PAGE_W * pageW).coerceAtLeast(1f)
+        paint.color = paperColor(stroke.color)
+        paint.strokeWidth = (stroke.widthMm.coerceAtLeast(0.4f) * sx).coerceAtLeast(2f)
         canvas.drawPath(path, paint)
     }
     val left = (region.x / PAGE_W * pageW).toInt().coerceIn(0, pageW - 1)
     val top = (region.y / PAGE_H * pageH).toInt().coerceIn(0, pageH - 1)
-    val width = (region.w / PAGE_W * pageW).toInt().coerceAtLeast(1).coerceAtMost(pageW - left)
-    val height = (region.h / PAGE_H * pageH).toInt().coerceAtLeast(1).coerceAtMost(pageH - top)
-    val crop = Bitmap.createBitmap(page, left, top, width, height)
+    val cropW = (region.w / PAGE_W * pageW).toInt().coerceAtLeast(1).coerceAtMost(pageW - left)
+    val cropH = (region.h / PAGE_H * pageH).toInt().coerceAtLeast(1).coerceAtMost(pageH - top)
+    val crop = Bitmap.createBitmap(page, left, top, cropW, cropH)
     val out = java.io.ByteArrayOutputStream()
     crop.compress(Bitmap.CompressFormat.PNG, 100, out)
     if (crop !== page) crop.recycle()

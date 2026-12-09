@@ -12,8 +12,8 @@ android {
         applicationId = "com.homeschoolvzla.shell"
         minSdk = 26
         targetSdk = 35
-        versionCode = 11
-        versionName = "2.0"
+        versionCode = 12
+        versionName = "2.1"
     }
 
     val storePath = providers.gradleProperty("HOMESCHOOL_STORE_FILE").orNull

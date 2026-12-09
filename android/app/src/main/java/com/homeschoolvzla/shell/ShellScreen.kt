@@ -302,7 +302,11 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
                 reviewTotal = status.optInt("total").coerceAtLeast(1)
                 when (status.optString("status")) {
                     "done" -> {
-                        regionReading = controller.regionReading(status, key)
+                        val reading = controller.regionReading(status, key)
+                        val shot = reading.image.ifBlank {
+                            android.util.Base64.encodeToString(png, android.util.Base64.NO_WRAP)
+                        }
+                        regionReading = reading.copy(image = shot)
                         reviewOpen = false
                         return@action
                     }
