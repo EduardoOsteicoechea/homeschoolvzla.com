@@ -12,6 +12,15 @@ import java.io.File
 
 enum class PdfOpen { Missing, Opened, NoApp }
 
+data class ActivityQuestion(
+    val sheet: Int,
+    val id: String,
+    val x: Float,
+    val y: Float,
+    val w: Float,
+    val h: Float,
+)
+
 class SheetStore(private val store: LocalStore) {
     fun downloadPdf(student: String, day: String, section: String, bytes: ByteArray): File {
         val rel = "${dir(student, day, section)}/page.pdf"
@@ -77,6 +86,7 @@ class SheetStore(private val store: LocalStore) {
         val obj = JSONObject(rawJson)
         val backgrounds = mutableListOf<File>()
         val sheets = obj.optJSONArray("sheets") ?: JSONArray()
+        writeSheetMeta(student, day, section, sheets)
         for (i in 0 until sheets.length()) {
             val sheet = sheets.optJSONObject(i) ?: continue
             val svg = stringField(sheet, "backgroundSvg") ?: continue
@@ -98,6 +108,33 @@ class SheetStore(private val store: LocalStore) {
         return backgrounds
     }
 
+    fun activityQuestions(student: String, day: String, section: String): List<ActivityQuestion> {
+        val meta = store.readText("${dir(student, day, section)}/sheets-meta.json")
+        val rows = if (!meta.isNullOrBlank()) {
+            runCatching { JSONArray(meta) }.getOrNull()
+        } else {
+            val raw = store.readText(store.docPath("homework_view", viewId(student, day, section)))
+            if (raw.isNullOrBlank()) null else runCatching { JSONObject(raw).optJSONArray("sheets") }.getOrNull()
+        } ?: return emptyList()
+        val out = mutableListOf<ActivityQuestion>()
+        for (i in 0 until rows.length()) {
+            val sheet = rows.optJSONObject(i) ?: continue
+            if (sheet.optString("kind") != "actividad") continue
+            val index = intField(sheet, "index", i + 1)
+            val regions = sheet.optJSONArray("regions") ?: continue
+            for (j in 0 until regions.length()) {
+                val region = regions.optJSONObject(j) ?: continue
+                val x = region.optDouble("x").toFloat()
+                val y = region.optDouble("y").toFloat()
+                val w = region.optDouble("w").toFloat()
+                val h = region.optDouble("h").toFloat()
+                if (!x.isFinite() || !y.isFinite() || !w.isFinite() || !h.isFinite() || w <= 0f || h <= 0f) continue
+                out.add(ActivityQuestion(index, region.optString("id"), x, y, w, h))
+            }
+        }
+        return out
+    }
+
     fun localBackgrounds(student: String, day: String, section: String): List<File> {
         val folder = runCatching { store.file(dir(student, day, section)) }.getOrNull() ?: return emptyList()
         if (!folder.isDirectory) return emptyList()
@@ -107,6 +144,23 @@ class SheetStore(private val store: LocalStore) {
         if (indexed.isNotEmpty()) return indexed
         val plain = File(folder, "background.svg")
         return if (plain.isFile) listOf(plain) else emptyList()
+    }
+
+    private fun viewId(student: String, day: String, section: String): String {
+        return "${LocalStore.safeSegment(student)}_${LocalStore.safeSegment(day)}_${LocalStore.safeSegment(section)}"
+    }
+
+    private fun writeSheetMeta(student: String, day: String, section: String, sheets: JSONArray) {
+        val meta = JSONArray()
+        for (i in 0 until sheets.length()) {
+            val sheet = sheets.optJSONObject(i) ?: continue
+            val row = JSONObject()
+            row.put("index", intField(sheet, "index", i + 1))
+            row.put("kind", sheet.optString("kind"))
+            row.put("regions", sheet.optJSONArray("regions") ?: JSONArray())
+            meta.put(row)
+        }
+        store.importText("${dir(student, day, section)}/sheets-meta.json", meta.toString())
     }
 
     private fun dir(student: String, day: String, section: String): String {

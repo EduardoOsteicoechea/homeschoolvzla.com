@@ -1,10 +1,15 @@
 package com.homeschoolvzla.shell.screens
 
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.RectF
+import android.util.Base64
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -28,6 +33,8 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.BlurOn
 import androidx.compose.material.icons.filled.Brush
 import androidx.compose.material.icons.filled.CleaningServices
+import androidx.compose.material.icons.filled.CenterFocusStrong
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.Compare
 import androidx.compose.material.icons.filled.CropFree
@@ -51,7 +58,9 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -62,6 +71,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -73,7 +83,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.caverock.androidsvg.SVG
+import com.homeschoolvzla.shell.ActivityQuestion
 import com.homeschoolvzla.shell.ClassTarget
+import com.homeschoolvzla.shell.RegionReading
 import com.homeschoolvzla.shell.Dimens
 import com.homeschoolvzla.shell.RailButton
 import com.homeschoolvzla.shell.RailMark
@@ -130,6 +142,14 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
     var showHistory by remember { mutableStateOf(false) }
     var showCloud by remember { mutableStateOf(false) }
     var showGrade by remember { mutableStateOf(false) }
+    val questions = remember(target, model.lists) {
+        model.activityQuestions(target.student, target.day, target.section)
+    }
+    var immerse by remember(target) { mutableStateOf(false) }
+    var immerseAt by remember(target) { mutableIntStateOf(0) }
+    val readings = remember(target) { mutableStateMapOf<String, RegionReading>() }
+    var answerKey by remember(target) { mutableStateOf<String?>(null) }
+    val question = questions.getOrNull(immerseAt)
     val background = model.sheetText(target.student, target.day, target.section, sheet, ink = false)
     val savedInk = model.sheetText(target.student, target.day, target.section, sheet, ink = true)
     val backgroundSvg = remember(background) { parseSvg(background) }
@@ -139,6 +159,29 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
     val dark = isSystemInDarkTheme()
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri != null) model.savePhoto(uri, target.student, target.day, target.section)
+    }
+    LaunchedEffect(model.regionReading) {
+        val row = model.regionReading ?: return@LaunchedEffect
+        readings[row.key] = row
+        answerKey = row.key
+        model.regionReading = null
+    }
+    LaunchedEffect(immerse, immerseAt, sheet, canvas, expanded) {
+        val current = questions.getOrNull(immerseAt)
+        if (!immerse || current == null || current.sheet != sheet) return@LaunchedEffect
+        val next = focusOn(current, canvas, expanded) ?: return@LaunchedEffect
+        scale = next.first
+        pan.value = next.second
+    }
+    fun openQuestion(index: Int) {
+        val next = questions.getOrNull(index) ?: return
+        if (dirty && sheet != next.sheet) {
+            model.saveInk(target.student, target.day, target.section, sheet, strokesToSvg(strokes.value))
+            strokes.value = emptyList()
+            dirty = false
+        }
+        immerseAt = index
+        if (sheet != next.sheet) sheet = next.sheet
     }
     Box(modifier = Modifier.fillMaxSize()) {
         Row(modifier = Modifier.fillMaxSize()) {
@@ -196,6 +239,19 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 RailButton(
+                    Icons.Filled.CenterFocusStrong,
+                    "Modo inmersivo",
+                    pressed = immerse,
+                    enabled = questions.isNotEmpty(),
+                ) {
+                    if (immerse) {
+                        immerse = false
+                    } else {
+                        immerse = true
+                        openQuestion(0)
+                    }
+                }
+                RailButton(
                     Icons.Filled.CropFree,
                     "Zoom de actividad",
                     pressed = activityZoom,
@@ -244,17 +300,62 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                 }
                 RailButton(Icons.Filled.Image, "Foto de evidencia", enabled = !model.busy) { picker.launch("image/*") }
             }
+            Column(modifier = Modifier.weight(1f).fillMaxHeight()) {
+            if (immerse) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(Dimens.gap),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Dimens.gap),
+                ) {
+                    Row(
+                        modifier = Modifier.weight(1f).horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(Dimens.gap),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        questions.forEachIndexed { index, item ->
+                            val saved = readings[questionKey(item)]
+                            val fill = when {
+                                saved == null -> Color.Transparent
+                                saved.correct -> Color(0xFF22C55E)
+                                else -> Color(0xFFB91C1C)
+                            }
+                            Box(
+                                modifier = Modifier
+                                    .size(Dimens.gap * 2)
+                                    .border(
+                                        1.dp,
+                                        if (index == immerseAt) Color.Black else Color.Gray,
+                                        CircleShape,
+                                    )
+                                    .background(fill, CircleShape)
+                                    .clickable { openQuestion(index) },
+                            )
+                        }
+                    }
+                    TextButton(onClick = { immerse = false }) {
+                        androidx.compose.material3.Icon(Icons.Filled.Close, contentDescription = "Cerrar")
+                    }
+                }
+            }
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .fillMaxHeight()
+                    .fillMaxWidth()
                     .onSizeChanged { canvas = it }
-                    .pointerInput(tool, sheet, canInk, scale, canvas, expanded) {
+                    .pointerInput(tool, sheet, canInk, scale, canvas, expanded, immerse, immerseAt) {
+                        fun clip(point: Offset): Offset {
+                            val current = questions.getOrNull(immerseAt)
+                            if (!immerse || current == null || current.sheet != sheet) return point
+                            return Offset(
+                                point.x.coerceIn(current.x, current.x + current.w),
+                                point.y.coerceIn(current.y, current.y + current.h),
+                            )
+                        }
                         detectDragGestures(
                             onDragStart = { start ->
                                 Trace.event("gesture", tool.name)
                                 if (tool != InkTool.Draw || !canInk) return@detectDragGestures
-                                val point = pagePoint(start, canvas, scale, pan.value, expanded)
+                                val point = clip(pagePoint(start, canvas, scale, pan.value, expanded))
                                 strokes.value = strokes.value + InkStroke(listOf(point), color, strokeMm[widthIndex], brush)
                                 dirty = true
                             },
@@ -265,12 +366,12 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                                         if (!canInk) return@detectDragGestures
                                         val current = strokes.value
                                         val last = current.lastOrNull() ?: return@detectDragGestures
-                                        val point = pagePoint(change.position, canvas, scale, pan.value, expanded)
+                                        val point = clip(pagePoint(change.position, canvas, scale, pan.value, expanded))
                                         strokes.value = current.dropLast(1) + last.copy(points = last.points + point)
                                     }
                                     InkTool.Erase -> {
                                         if (!canInk) return@detectDragGestures
-                                        val point = pagePoint(change.position, canvas, scale, pan.value, expanded)
+                                        val point = clip(pagePoint(change.position, canvas, scale, pan.value, expanded))
                                         strokes.value = strokes.value.filterNot { stroke ->
                                             stroke.points.any { (it - point).getDistance() < 4f }
                                         }
@@ -319,6 +420,30 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                         if (dark) native.restore()
                     }
                     for (stroke in strokes.value) drawLive(stroke, frame)
+                    val active = question
+                    if (immerse && active != null && active.sheet == sheet) {
+                        val left = frame.left + active.x / PAGE_W * frame.width
+                        val top = frame.top + active.y / PAGE_H * frame.height
+                        val rw = active.w / PAGE_W * frame.width
+                        val rh = active.h / PAGE_H * frame.height
+                        val shade = Color.Black.copy(alpha = 0.45f)
+                        val sheetSize = androidx.compose.ui.geometry.Size(frame.width, frame.height)
+                        if (top > frame.top) {
+                            drawRect(shade, Offset(frame.left, frame.top), androidx.compose.ui.geometry.Size(sheetSize.width, top - frame.top))
+                        }
+                        val below = frame.bottom - (top + rh)
+                        if (below > 0f) {
+                            drawRect(shade, Offset(frame.left, top + rh), androidx.compose.ui.geometry.Size(sheetSize.width, below))
+                        }
+                        if (left > frame.left) {
+                            drawRect(shade, Offset(frame.left, top), androidx.compose.ui.geometry.Size(left - frame.left, rh))
+                        }
+                        val rightGap = frame.right - (left + rw)
+                        if (rightGap > 0f) {
+                            drawRect(shade, Offset(left + rw, top), androidx.compose.ui.geometry.Size(rightGap, rh))
+                        }
+                        drawRect(Color.Black, Offset(left, top), androidx.compose.ui.geometry.Size(rw, rh), style = Stroke(width = 2f))
+                    }
                     val border = Stroke(width = 1f)
                     drawRect(
                         Color(0xFFDDDDDD),
@@ -328,6 +453,64 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                     )
                 }
             }
+            if (immerse && question != null) {
+                val saved = readings[questionKey(question)]
+                val last = immerseAt >= questions.lastIndex
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(Dimens.gap),
+                    horizontalArrangement = Arrangement.spacedBy(Dimens.gap),
+                ) {
+                    TextButton(
+                        onClick = {
+                            val png = regionPng(backgroundSvg, inkSvg, strokes.value, question)
+                            model.reviewRegion(
+                                target.student,
+                                target.day,
+                                target.section,
+                                question.sheet.toString(),
+                                question.id,
+                                png,
+                                questionKey(question),
+                            )
+                        },
+                        enabled = !model.busy,
+                    ) { Text(if (model.busy) "…" else "revisar") }
+                    TextButton(
+                        onClick = { answerKey = questionKey(question) },
+                        enabled = saved != null,
+                    ) { Text("respuesta") }
+                    TextButton(
+                        onClick = {
+                            if (last) immerse = false else openQuestion(immerseAt + 1)
+                        },
+                    ) { Text(if (last) "terminar" else "continuar") }
+                }
+            }
+            }
+        }
+        val shown = answerKey?.let { readings[it] }
+        if (shown != null) {
+            AlertDialog(
+                onDismissRequest = { answerKey = null },
+                confirmButton = { TextButton(onClick = { answerKey = null }) { Text("Cerrar") } },
+                title = { Text("Revisión por IA · ${shown.score}") },
+                text = {
+                    Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                        Text(readingText(shown), fontSize = Dimens.textMd)
+                        val bitmap = remember(shown.image) { readingBitmap(shown.image) }
+                        if (bitmap != null) {
+                            Image(
+                                bitmap = bitmap.asImageBitmap(),
+                                contentDescription = "Recorte del dibujo",
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+                    }
+                },
+            )
+        }
+        if (model.regionReviewNote.isNotBlank()) {
+            NoteDialog("Revisar", model.regionReviewNote) { model.regionReviewNote = "" }
         }
         if (showColor) {
             AlertDialog(
@@ -400,6 +583,78 @@ private fun NoteDialog(title: String, body: String, onClose: () -> Unit) {
         title = { Text(title) },
         text = { Text(body, fontSize = Dimens.textMd) },
     )
+}
+
+private fun questionKey(question: ActivityQuestion) = "${question.sheet}:${question.id}"
+
+private fun focusOn(question: ActivityQuestion, stage: IntSize, fillWidth: Boolean): Pair<Float, Offset>? {
+    if (stage.width <= 0 || stage.height <= 0) return null
+    val fit = sheetFrame(stage, 1f, Offset.Zero, fillWidth)
+    val regionW = question.w / PAGE_W * fit.width
+    val next = if (regionW <= 1f) 1f else (stage.width * 0.72f / regionW).coerceIn(1f, 4f)
+    val framed = sheetFrame(stage, next, Offset.Zero, fillWidth)
+    val cx = framed.left + (question.x + question.w / 2f) / PAGE_W * framed.width
+    val cy = framed.top + (question.y + question.h / 2f) / PAGE_H * framed.height
+    return next to Offset(stage.width / 2f - cx, stage.height / 2f - cy)
+}
+
+private fun readingText(row: RegionReading): String {
+    val wrote = row.answer.trim()
+    return listOf(
+        row.prompt,
+        if (wrote.isNotEmpty()) "Escribió: $wrote." else "No se leyó letra.",
+        if (row.correct) "Quedó bien." else row.narration,
+    ).filter { it.isNotBlank() }.joinToString("\n")
+}
+
+private fun readingBitmap(image: String): Bitmap? {
+    if (image.isBlank()) return null
+    val bytes = runCatching { Base64.decode(image, Base64.DEFAULT) }.getOrNull() ?: return null
+    return BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+}
+
+private fun regionPng(background: SVG?, ink: SVG?, strokes: List<InkStroke>, region: ActivityQuestion): ByteArray {
+    val scale = 4f
+    val pageW = (PAGE_W * scale).toInt().coerceAtLeast(1)
+    val pageH = (PAGE_H * scale).toInt().coerceAtLeast(1)
+    val page = Bitmap.createBitmap(pageW, pageH, Bitmap.Config.ARGB_8888)
+    val canvas = android.graphics.Canvas(page)
+    canvas.drawColor(android.graphics.Color.WHITE)
+    val view = RectF(0f, 0f, pageW.toFloat(), pageH.toFloat())
+    background?.let { runCatching { paintSvg(it, canvas, view) } }
+    ink?.let { runCatching { paintSvg(it, canvas, view) } }
+    val paint = android.graphics.Paint().apply {
+        style = android.graphics.Paint.Style.STROKE
+        strokeCap = android.graphics.Paint.Cap.ROUND
+        isAntiAlias = true
+    }
+    for (stroke in strokes) {
+        if (stroke.points.size < 2) continue
+        val path = android.graphics.Path()
+        stroke.points.forEachIndexed { index, point ->
+            val x = point.x / PAGE_W * pageW
+            val y = point.y / PAGE_H * pageH
+            if (index == 0) path.moveTo(x, y) else path.lineTo(x, y)
+        }
+        paint.color = android.graphics.Color.argb(
+            (stroke.color.alpha * 255).toInt().coerceIn(0, 255),
+            (stroke.color.red * 255).toInt().coerceIn(0, 255),
+            (stroke.color.green * 255).toInt().coerceIn(0, 255),
+            (stroke.color.blue * 255).toInt().coerceIn(0, 255),
+        )
+        paint.strokeWidth = (stroke.widthMm / PAGE_W * pageW).coerceAtLeast(1f)
+        canvas.drawPath(path, paint)
+    }
+    val left = (region.x / PAGE_W * pageW).toInt().coerceIn(0, pageW - 1)
+    val top = (region.y / PAGE_H * pageH).toInt().coerceIn(0, pageH - 1)
+    val width = (region.w / PAGE_W * pageW).toInt().coerceAtLeast(1).coerceAtMost(pageW - left)
+    val height = (region.h / PAGE_H * pageH).toInt().coerceAtLeast(1).coerceAtMost(pageH - top)
+    val crop = Bitmap.createBitmap(page, left, top, width, height)
+    val out = java.io.ByteArrayOutputStream()
+    crop.compress(Bitmap.CompressFormat.PNG, 100, out)
+    if (crop !== page) crop.recycle()
+    page.recycle()
+    return out.toByteArray()
 }
 
 private const val PAGE_W = 279.4f

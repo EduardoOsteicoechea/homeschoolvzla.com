@@ -2263,18 +2263,24 @@ function fillImmerseSheet(region) {
   const mark = svgNode("rect");
   pageRect(mark, region.x, region.y, region.w, region.h);
   mark.setAttribute("fill", "none");
+  mark.setAttribute("stroke", "currentColor");
+  mark.setAttribute("stroke-width", "0.6");
+  mark.setAttribute("vector-effect", "non-scaling-stroke");
   mark.setAttribute("class", "homework-task__immerse-box");
   veil.append(mask, shade, mark);
   immerseInk.replaceChildren(frame, immerseCommitted, immerseLive, veil);
   paintImmerseInk();
 }
 
-function scrollImmerseTo(region) {
+function scrollImmerseTo(region, retry) {
   const body = immerseModal?.querySelector(".homework-task__immerse-body");
   if (!body || !immerseInk || !region) return;
   const width = immerseInk.clientWidth;
   const height = immerseInk.clientHeight;
-  if (!width || !height) return;
+  if (!width || !height) {
+    if (!retry) window.requestAnimationFrame(() => scrollImmerseTo(region, true));
+    return;
+  }
   const left = (region.x / HOMEWORK_PAGE_W) * width;
   const top = (region.y / HOMEWORK_PAGE_H) * height;
   const boxW = (region.w / HOMEWORK_PAGE_W) * width;
@@ -2380,7 +2386,7 @@ function closeImmerse() {
 function buildImmerseModal() {
   immerseModal = el("div", { class: "homework-task__immerse", hidden: "" });
   const head = el("div", { class: "homework-task__immerse-head" });
-  const dots = el("div", { class: "homework-task__immerse-dots", role: "tablist", "aria-label": "Preguntas" });
+  const dots = el("div", { class: "homework-task__immerse-dots", role: "group", "aria-label": "Preguntas" });
   const close = el("button", {
     type: "button",
     class: "homework-task__zoom-close",

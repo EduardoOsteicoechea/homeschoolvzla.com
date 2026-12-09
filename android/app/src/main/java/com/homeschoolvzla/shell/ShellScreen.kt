@@ -74,6 +74,8 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
     var comparisonNotice by mutableStateOf("")
     var sheetViewer by mutableStateOf<SheetViewer?>(null)
     var classCompare by mutableStateOf<ClassCompare?>(null)
+    var regionReading by mutableStateOf<RegionReading?>(null)
+    var regionReviewNote by mutableStateOf("")
     val fields = mutableStateMapOf<String, String>()
 
     init {
@@ -210,6 +212,27 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
         Trace.event("sheet", "$day $section")
         lists += 1
         editor = ClassTarget(student, day, section, 1)
+    }
+
+    fun activityQuestions(student: String, day: String, section: String): List<ActivityQuestion> {
+        lists
+        return controller.activityQuestions(student, day, section)
+    }
+
+    fun reviewRegion(
+        student: String,
+        day: String,
+        section: String,
+        page: String,
+        region: String,
+        png: ByteArray,
+        key: String,
+    ) = action("region-review") {
+        val reading = withContext(Dispatchers.IO) {
+            controller.reviewRegion(student, day, section, page, region, png)
+        }
+        if (reading == null) regionReviewNote = "No se pudo revisar la pregunta."
+        else regionReading = reading.copy(key = key)
     }
 
     fun sheetCount(student: String, day: String, section: String): Int {

@@ -1,8 +1,21 @@
 package com.homeschoolvzla.shell
 
 import android.content.Context
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.MultipartBody
+import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
 import java.io.File
+
+data class RegionReading(
+    val key: String,
+    val prompt: String,
+    val answer: String,
+    val correct: Boolean,
+    val narration: String,
+    val score: Int,
+    val image: String,
+)
 
 class ShellController(
     private val store: LocalStore,
@@ -235,6 +248,44 @@ class ShellController(
             runCatching { sheets.importHomework(student, day, section, cached) }
         }
         return "Sin red. Se muestra la copia."
+    }
+
+    fun activityQuestions(student: String, day: String, section: String): List<ActivityQuestion> {
+        return sheets.activityQuestions(student, day, section)
+    }
+
+    fun reviewRegion(
+        student: String,
+        day: String,
+        section: String,
+        page: String,
+        region: String,
+        png: ByteArray,
+    ): RegionReading? {
+        val csrf = api.csrfToken() ?: return null
+        val body = MultipartBody.Builder()
+            .setType(MultipartBody.FORM)
+            .addFormDataPart("studentKey", student)
+            .addFormDataPart("planDay", day)
+            .addFormDataPart("section", section)
+            .addFormDataPart("page", page)
+            .addFormDataPart("region", region)
+            .addFormDataPart("image", "pregunta.png", png.toRequestBody("image/png".toMediaType()))
+            .build()
+        val res = api.postMultipart("/api/eoschool/curriculum/homework/review-region", csrf, body)
+        if (!res.ok) return null
+        val obj = runCatching { JSONObject(res.body) }.getOrNull() ?: return null
+        val correct = obj.optBoolean("correct")
+        val score = if (obj.has("score")) obj.optInt("score") else if (correct) 100 else 0
+        return RegionReading(
+            key = "$page:$region",
+            prompt = obj.optString("prompt"),
+            answer = obj.optString("answer"),
+            correct = correct,
+            narration = obj.optString("narration"),
+            score = score,
+            image = obj.optString("image"),
+        )
     }
 
     fun sheetCount(student: String, day: String, section: String): Int {

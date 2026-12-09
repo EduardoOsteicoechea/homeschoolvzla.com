@@ -174,6 +174,18 @@ class ShellApi(filesDir: File) {
         return execute(request)
     }
 
+    fun postMultipart(path: String, csrf: String, body: MultipartBody): HttpResult {
+        val request = Request.Builder()
+            .url(url(path))
+            .header("Origin", ShellConfig.BASE_URL)
+            .header("Referer", ShellConfig.BASE_URL + "/")
+            .header("X-CSRF-Token", csrf)
+            .header("Accept", "application/json")
+            .post(body)
+            .build()
+        return execute(request)
+    }
+
     fun refresh(): Boolean {
         val csrf = csrfToken() ?: return false
         return postJson("/api/auth/refresh", "{}", csrf).ok
