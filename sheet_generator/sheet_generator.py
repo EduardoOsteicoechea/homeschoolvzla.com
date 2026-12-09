@@ -1,6 +1,7 @@
 """Hoja base US Letter apaisada.
 
-El trazo va centrado en la coordenada del margen: negro #000, 0,1 mm.
+La cuadrícula es el único trazo: naranja claro, discontinuo, 0,1 mm.
+Los márgenes negros no se dibujan. Sus coordenadas solo parten la hoja.
 
 De afuera hacia adentro, en horizontal:
 
@@ -16,10 +17,8 @@ hasta que la siguiente ya no cabe. De arriba hacia abajo, cada fila mide
 que la fila. Esos cortes van discontinuos, en naranja claro.
 
 La primera fila de cada hoja no lleva clase. Lleva el código de esa
-columna: nivel, semana, día, materia, hoja, columna y fecha. Esa fila
-cierra con un borde negro. Debajo hay una fila en blanco, y el contenido
-empieza en la siguiente, con su propio borde negro arriba. Los bordes
-verticales no cruzan esa franja: empiezan en el borde del contenido.
+columna: nivel, semana, día, materia, hoja, columna y fecha. Debajo hay
+una fila en blanco, y el contenido empieza en la siguiente.
 """
 
 from __future__ import annotations
@@ -39,7 +38,6 @@ ROW_GAP = Decimal("1")
 STROKE = Decimal("0.1")
 DASH = Decimal("1.2")
 GAP = Decimal("0.6")
-INK = "#000000"
 GRID = "#F6B26B"
 
 PT_PER_MM = Decimal("72") / INCH_MM
@@ -159,6 +157,7 @@ def _check() -> None:
     row_rest = bottom - bands[-1][1]
     if row_rest < 0 or row_rest >= ROW + ROW_GAP:
         raise SystemExit(f"el resto de las filas no cuadra: {row_rest}")
+    _header_rules()
 
 
 def _header_rules() -> tuple[Decimal, Decimal]:
@@ -172,15 +171,6 @@ def _header_rules() -> tuple[Decimal, Decimal]:
 
 
 def svg() -> str:
-    g = guides()
-    top = MARGIN
-    bottom = PAGE_H - MARGIN
-    outer_l, outer_r = g["outer"]
-    code_bottom, content_top = _header_rules()
-    lines = [
-        ("margin-central", g["central"]),
-        ("margin-soft", g["soft_left"] + g["soft_right"]),
-    ]
     parts = [
         '<?xml version="1.0" encoding="UTF-8"?>',
         (
@@ -190,119 +180,49 @@ def svg() -> str:
         ),
         f'<rect width="{_mm(PAGE_W)}" height="{_mm(PAGE_H)}" fill="#ffffff"/>',
         (
-            f'<g id="margins" fill="none" stroke="{INK}" '
-            f'stroke-width="{_mm(STROKE)}" stroke-linecap="butt">'
-        ),
-        (
-            f'<line id="margin-top" x1="{_mm(outer_l)}" y1="{_mm(top)}" '
-            f'x2="{_mm(outer_r)}" y2="{_mm(top)}"/>'
-        ),
-        (
-            f'<line id="margin-bottom" x1="{_mm(outer_l)}" y1="{_mm(bottom)}" '
-            f'x2="{_mm(outer_r)}" y2="{_mm(bottom)}"/>'
-        ),
-        (
-            f'<line id="margin-left" x1="{_mm(outer_l)}" y1="{_mm(content_top)}" '
-            f'x2="{_mm(outer_l)}" y2="{_mm(bottom)}"/>'
-        ),
-        (
-            f'<line id="margin-right" x1="{_mm(outer_r)}" y1="{_mm(content_top)}" '
-            f'x2="{_mm(outer_r)}" y2="{_mm(bottom)}"/>'
+            f'<g id="grid" fill="none" stroke="{GRID}" '
+            f'stroke-width="{_mm(STROKE)}" stroke-linecap="butt" '
+            f'stroke-dasharray="{_mm(DASH)} {_mm(GAP)}">'
         ),
     ]
-    for group_id, coords in lines:
-        parts.append(f'<g id="{group_id}">')
-        for x in coords:
-            parts.append(
-                f'<line x1="{_mm(x)}" y1="{_mm(content_top)}" x2="{_mm(x)}" y2="{_mm(bottom)}"/>'
-            )
-        parts.append("</g>")
-    parts.append("</g>")
-    parts.append(
-        f'<g id="grid" fill="none" stroke="{GRID}" '
-        f'stroke-width="{_mm(STROKE)}" stroke-linecap="butt" '
-        f'stroke-dasharray="{_mm(DASH)} {_mm(GAP)}">'
-    )
     for (left, right), marks in zip(columns(), subcolumn_marks()):
         for top_y, bot_y in row_bands():
             for x in marks:
                 parts.append(
                     f'<line x1="{_mm(x)}" y1="{_mm(top_y)}" x2="{_mm(x)}" y2="{_mm(bot_y)}"/>'
                 )
-            if top_y != top and top_y != content_top:
-                parts.append(
-                    f'<line x1="{_mm(left)}" y1="{_mm(top_y)}" x2="{_mm(right)}" y2="{_mm(top_y)}"/>'
-                )
-            if bot_y != code_bottom:
-                parts.append(
-                    f'<line x1="{_mm(left)}" y1="{_mm(bot_y)}" x2="{_mm(right)}" y2="{_mm(bot_y)}"/>'
-                )
-    parts.append("</g>")
-    parts.append(
-        f'<g id="header-rules" fill="none" stroke="{INK}" '
-        f'stroke-width="{_mm(STROKE)}" stroke-linecap="butt">'
-    )
-    for left, right in columns():
-        parts.append(
-            f'<line x1="{_mm(left)}" y1="{_mm(code_bottom)}" '
-            f'x2="{_mm(right)}" y2="{_mm(code_bottom)}"/>'
-        )
-        parts.append(
-            f'<line x1="{_mm(left)}" y1="{_mm(content_top)}" '
-            f'x2="{_mm(right)}" y2="{_mm(content_top)}"/>'
-        )
+            parts.append(
+                f'<line x1="{_mm(left)}" y1="{_mm(top_y)}" x2="{_mm(right)}" y2="{_mm(top_y)}"/>'
+            )
+            parts.append(
+                f'<line x1="{_mm(left)}" y1="{_mm(bot_y)}" x2="{_mm(right)}" y2="{_mm(bot_y)}"/>'
+            )
     parts.append("</g>")
     parts.append("</svg>")
     return "\n".join(parts) + "\n"
 
 
 def _pdf_stream() -> str:
-    g = guides()
-    top = MARGIN
-    bottom = PAGE_H - MARGIN
     ops = [
         "1 1 1 rg",
         f"0 0 {_pt(PAGE_W)} {_pt(PAGE_H)} re f",
-        f"{INK_RGB} RG",
-        f"{_pt(STROKE)} w",
         "0 J",
         "0 j",
+        f"{GRID_RGB} RG",
+        f"{_pt(STROKE)} w",
+        f"[{_pt(DASH)} {_pt(GAP)}] 0 d",
     ]
-    x0, x1 = g["outer"]
-    y_bottom = _pt(PAGE_H - bottom)
-    y_top = _pt(PAGE_H - top)
-    code_bottom, content_top = _header_rules()
-    y_content = _pt(PAGE_H - content_top)
-    ops.append(f"{_pt(x0)} {y_top} m {_pt(x1)} {y_top} l S")
-    ops.append(f"{_pt(x0)} {y_bottom} m {_pt(x1)} {y_bottom} l S")
-    ops.append(f"{_pt(x0)} {y_bottom} m {_pt(x0)} {y_content} l S")
-    ops.append(f"{_pt(x1)} {y_bottom} m {_pt(x1)} {y_content} l S")
-    for pair in (g["central"], g["soft_left"], g["soft_right"]):
-        for x in pair:
-            ops.append(f"{_pt(x)} {y_bottom} m {_pt(x)} {y_content} l S")
-    ops.append(f"{GRID_RGB} RG")
-    ops.append(f"[{_pt(DASH)} {_pt(GAP)}] 0 d")
     for (left, right), marks in zip(columns(), subcolumn_marks()):
         for top_y, bot_y in row_bands():
             y_hi = _pt(PAGE_H - top_y)
             y_lo = _pt(PAGE_H - bot_y)
             for x in marks:
                 ops.append(f"{_pt(x)} {y_lo} m {_pt(x)} {y_hi} l S")
-            if top_y != top and top_y != content_top:
-                ops.append(f"{_pt(left)} {y_hi} m {_pt(right)} {y_hi} l S")
-            if bot_y != code_bottom:
-                ops.append(f"{_pt(left)} {y_lo} m {_pt(right)} {y_lo} l S")
-    ops.append("[] 0 d")
-    ops.append(f"{INK_RGB} RG")
-    ops.append(f"{_pt(STROKE)} w")
-    for left, right in columns():
-        for y in (code_bottom, content_top):
-            rule = _pt(PAGE_H - y)
-            ops.append(f"{_pt(left)} {rule} m {_pt(right)} {rule} l S")
+            ops.append(f"{_pt(left)} {y_hi} m {_pt(right)} {y_hi} l S")
+            ops.append(f"{_pt(left)} {y_lo} m {_pt(right)} {y_lo} l S")
     return "\n".join(ops) + "\n"
 
 
-INK_RGB = "0 0 0"
 GRID_RGB = "0.964706 0.698039 0.419608"
 TEXT_INSET = Decimal("1")
 # Arial: el ascendente es 0,91 em. La línea de base queda dentro de la fila
@@ -676,7 +596,7 @@ def main() -> None:
     svg_path, pdf_path = write()
     g = guides()
     print(f"pagina {_mm(PAGE_W)} x {_mm(PAGE_H)} mm")
-    print(f"trazo {_mm(STROKE)} mm margenes {INK} reticula {GRID}")
+    print(f"trazo {_mm(STROKE)} mm reticula {GRID}")
     for name, pair in g.items():
         print(f"{name} {_mm(pair[0])} mm, {_mm(pair[1])} mm")
     marks = subcolumn_marks()
