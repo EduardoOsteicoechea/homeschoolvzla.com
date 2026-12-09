@@ -1,4 +1,4 @@
-const CACHE = "hs-shell-v13";
+const CACHE = "hs-shell-v14";
 const SHELL = [
   "/css/site.css",
   "/js/app.js",

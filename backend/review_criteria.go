@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"strings"
@@ -97,6 +98,52 @@ func emptyCriteria(grade string) reviewCriteriaDoc {
 	return reviewCriteriaDoc{ID: grade, Global: []string{}, Sections: sections}
 }
 
+func starterCriteria(grade string) reviewCriteriaDoc {
+	doc := emptyCriteria(grade)
+	doc.Global = []string{
+		"La respuesta dice el hecho concreto que pide la pregunta. Una idea del mismo tema, sin ese hecho, no cumple.",
+		"Si la clase nombra una persona, un objeto, un número o una acción, la respuesta lo nombra cuando la pregunta lo pide.",
+		"Una frase que serviría para otra pregunta de la misma clase no cumple.",
+		"No inventa datos que la clase no trae.",
+	}
+	doc.Sections["bib"] = []string{
+		"Nombra el episodio o el pasaje que la pregunta pide, no solo el tema.",
+		"Si se pide quién, qué hizo o qué pasó, la respuesta trae ese dato del relato.",
+		"Una moraleja general no cumple si la pregunta pide el hecho.",
+	}
+	doc.Sections["len"] = []string{
+		"La oración dice quién hace algo y qué hace.",
+		"Usa la palabra o la letra que la clase pide.",
+		"Se lee como frase, no como una lista de palabras sueltas.",
+	}
+	doc.Sections["ide"] = []string{
+		"Nombra el hecho, el lugar o la persona que la pregunta pide.",
+		"Distingue el dato de una opinión general.",
+		"Si la clase da una fecha o un nombre, la respuesta lo trae cuando la pregunta lo pide.",
+	}
+	doc.Sections["cie"] = []string{
+		"Dice qué se observa o qué cambia, no solo el nombre del tema.",
+		"Separa lo que se vio de lo que se imagina.",
+		"Si se pide una causa, dice la causa y el efecto.",
+	}
+	doc.Sections["mat"] = []string{
+		"El número es el de la cuenta, no uno cercano.",
+		"En una multiplicación larga, cada línea corresponde a su lugar: unidades, decenas, centenas y la suma.",
+		"La respuesta es el resultado pedido, no el procedimiento contado en palabras.",
+	}
+	doc.Sections["eng"] = []string{
+		"La respuesta está en inglés y responde esa pregunta.",
+		"La oración tiene sujeto y verbo.",
+		"Usa el dato de la clase, no otra historia.",
+	}
+	doc.Sections["ia"] = []string{
+		"Nombra el criterio y, si se pide, cuántos puntos vale.",
+		"Dice qué se revisa y qué cuenta como cumplido.",
+		"No describe la herramienta en general si la pregunta pide un paso.",
+	}
+	return doc
+}
+
 func (doc reviewCriteriaDoc) public() map[string]any {
 	sections := map[string][]string{}
 	for _, id := range reviewCriteriaSections() {
@@ -118,15 +165,20 @@ func (doc reviewCriteriaDoc) public() map[string]any {
 }
 
 func (a *App) loadReviewCriteria(ctx context.Context, grade string) reviewCriteriaDoc {
-	doc := emptyCriteria(grade)
+	doc := starterCriteria(grade)
 	coll := a.reviewCriteriaCollection()
 	if coll == nil {
 		return doc
 	}
 	var stored reviewCriteriaDoc
 	err := coll.FindOne(ctx, bson.M{"_id": grade}).Decode(&stored)
-	if err != nil {
+	if errors.Is(err, mongo.ErrNoDocuments) {
+		doc = starterCriteria(grade)
+		_ = a.saveReviewCriteria(ctx, doc)
 		return doc
+	}
+	if err != nil {
+		return starterCriteria(grade)
 	}
 	stored.ID = grade
 	stored.Global = cleanCriteriaList(stored.Global)

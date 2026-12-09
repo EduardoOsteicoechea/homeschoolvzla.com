@@ -5916,6 +5916,30 @@ html[data-theme="dark"] .homework-task__zoom-bg:not([data-photo]) {
 
 body[data-page="agentes"] main {
   margin-left: calc((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 3);
+  padding-bottom: calc(var(--button-size) + var(--space-padding) + var(--space-padding));
+}
+
+.agent-add {
+  position: fixed;
+  z-index: var(--z-activity);
+  right: var(--space-padding);
+  bottom: var(--space-padding);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--button-size);
+  height: var(--button-size);
+  padding: 0;
+  border: 0;
+  border-radius: var(--border-radius);
+  background: var(--color-text);
+  color: var(--color-bg);
+  cursor: pointer;
+}
+
+.agent-add .material-symbols-outlined {
+  font-size: var(--icon-size);
+  color: var(--color-bg);
 }
 
 .agent-rail {

@@ -1,11 +1,13 @@
 package com.homeschoolvzla.shell.screens
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
@@ -19,6 +21,8 @@ import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Science
 import androidx.compose.material.icons.filled.SmartToy
 import androidx.compose.material.icons.filled.Translate
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,6 +31,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.text.TextStyle
@@ -58,6 +63,7 @@ fun AgentesScreen(model: ShellViewModel) {
     }
     val saved = criteriaLines(doc, scope)
     val lines = drafts ?: saved
+    Box(modifier = Modifier.fillMaxSize()) {
     Row(modifier = Modifier.fillMaxSize()) {
         IconRail {
             RailMark("3er", pressed = true, onClick = {})
@@ -73,12 +79,9 @@ fun AgentesScreen(model: ShellViewModel) {
                     scope = id
                 }
             }
-            RailButton(Icons.Filled.Add, "Añadir criterio", enabled = !model.busy) {
-                drafts = lines + ""
-            }
         }
         Column(
-            modifier = Modifier.weight(1f).fillMaxHeight().padding(Dimens.space),
+            modifier = Modifier.weight(1f).fillMaxHeight().padding(Dimens.space).padding(bottom = Dimens.button),
             verticalArrangement = Arrangement.spacedBy(Dimens.gap),
         ) {
             val title = if (scope == "global") {
@@ -112,6 +115,14 @@ fun AgentesScreen(model: ShellViewModel) {
                     )
                 }
             }
+        }
+    }
+        FilledIconButton(
+            onClick = { drafts = lines + "" },
+            enabled = !model.busy,
+            modifier = Modifier.align(Alignment.BottomEnd).padding(Dimens.space).size(Dimens.button),
+        ) {
+            Icon(Icons.Filled.Add, contentDescription = "Añadir criterio")
         }
     }
 }

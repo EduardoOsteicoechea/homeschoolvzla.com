@@ -102,16 +102,21 @@ function paint(root) {
       });
       rail.append(button);
     }
-    const add = iconButton("Añadir criterio", "add", false);
-    add.addEventListener("click", () => {
-      const next = linesFor(state.scope).slice();
-      next.push("");
-      setLines(state.scope, next);
-      paint(root);
-      const fields = list?.querySelectorAll("input");
-      fields?.[fields.length - 1]?.focus();
-    });
-    rail.append(add);
+  }
+  const add = document.querySelector("[data-add-criterion]");
+  if (add) {
+    add.hidden = false;
+    if (!add.dataset.bound) {
+      add.dataset.bound = "1";
+      add.addEventListener("click", () => {
+        const next = linesFor(state.scope).slice();
+        next.push("");
+        setLines(state.scope, next);
+        paint(root);
+        const fields = root.querySelector("[data-list]")?.querySelectorAll("input");
+        fields?.[fields.length - 1]?.focus();
+      });
+    }
   }
   if (!list) return;
   list.replaceChildren();
