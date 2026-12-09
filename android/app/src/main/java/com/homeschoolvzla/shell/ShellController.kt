@@ -48,6 +48,15 @@ class ShellController(
 
     fun peekSaved(): LoginResult? = savedSession()
 
+    fun deepSeekBalance(): String {
+        val result = api.get("/api/eoschool/curriculum/homework/deepseek-balance")
+        if (!result.ok) return "—"
+        val obj = runCatching { JSONObject(result.body) }.getOrNull() ?: return "—"
+        val total = obj.optString("total").trim()
+        if (total.isEmpty()) return "—"
+        return listOf(total, obj.optString("currency").trim()).filter { it.isNotEmpty() }.joinToString(" ")
+    }
+
     fun restoreSession(): LoginResult? {
         val live = currentProfile()
         if (live != null) {

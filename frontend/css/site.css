@@ -5122,13 +5122,34 @@ body[data-page="clases"] main {
   width: var(--button-size);
 }
 
+.homework-ink-rail__tools {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--rail-gap);
+  min-height: 0;
+  width: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
 .homework-ink-rail__balance {
-  margin-top: auto;
+  flex: 0 0 auto;
   width: var(--button-size);
   font-size: var(--font-size-xs);
   line-height: 1.1;
   text-align: center;
   color: var(--color-muted);
+}
+
+.homework-ink-rail button[data-ink="erase"] {
+  color: var(--color-err);
+}
+
+.homework-ink-rail button[data-ink="erase"][aria-pressed="true"] {
+  background: var(--color-err);
+  color: var(--color-bg);
 }
 
 .homework-task {

@@ -1163,6 +1163,7 @@ function railButton(title, onClick, opts = {}) {
     button.append(document.createTextNode(opts.mark || ""));
   }
   if (opts.pressed !== undefined) button.setAttribute("aria-pressed", String(opts.pressed));
+  if (opts.ink) button.dataset.ink = opts.ink;
   button.disabled = Boolean(opts.disabled);
   button.addEventListener("click", onClick);
   return button;
@@ -2370,6 +2371,7 @@ function classQuestions() {
 function showZoomQuestion(index) {
   const questions = classQuestions();
   if (!questions.length || !zoomModal) return;
+  if (!state.immerseOn) setTool("draw");
   const at = Math.min(Math.max(index, 0), questions.length - 1);
   state.immerseOn = true;
   state.immerseAt = at;
@@ -2408,7 +2410,12 @@ function toggleImmerse() {
 function paintInkRail() {
   if (!inkRail) return;
   const off = locked();
-  inkRail.replaceChildren(
+  let tools = inkRail.querySelector(".homework-ink-rail__tools");
+  if (!tools) {
+    tools = el("div", { class: "homework-ink-rail__tools" });
+    inkRail.replaceChildren(tools);
+  }
+  tools.replaceChildren(
     railButton("Modo inmersivo", toggleImmerse, {
       icon: "center_focus_strong",
       pressed: state.immerseOn,
@@ -2427,16 +2434,21 @@ function paintInkRail() {
       setTool("draw");
     }, { icon: "remove", disabled: off || state.strokeAt <= 0 }),
     colorButton(),
-    brushButton(),
-    railButton("Goma", () => setTool("erase"), { icon: "ink_eraser", pressed: state.tool === "erase", disabled: off }),
+    railButton("Goma", () => setTool("erase"), { icon: "ink_eraser", ink: "erase", pressed: state.tool === "erase", disabled: off }),
     railButton("Deshacer", undoLast, { icon: "undo", disabled: off || state.undo.length === 0 }),
   );
+  let balance = inkRail.querySelector(".homework-ink-rail__balance");
   if (canLock()) {
-    inkRail.append(el("p", {
-      class: "homework-ink-rail__balance",
-      title: "Saldo DeepSeek",
-    }, deepSeekBalanceText || "…"));
+    if (!balance) {
+      balance = el("p", {
+        class: "homework-ink-rail__balance",
+        title: "Saldo DeepSeek",
+      }, deepSeekBalanceText || "…");
+      inkRail.append(balance);
+    }
     ensureDeepSeekBalance(false);
+  } else if (balance) {
+    balance.remove();
   }
 }
 

@@ -19,6 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
@@ -29,10 +30,15 @@ fun RailButton(
     label: String,
     pressed: Boolean = false,
     enabled: Boolean = true,
+    tint: Color = Color.Unspecified,
     onClick: () -> Unit,
 ) {
     val mark: @Composable () -> Unit = {
-        Icon(image, contentDescription = label, modifier = Modifier.size(Dimens.icon))
+        if (tint == Color.Unspecified) {
+            Icon(image, contentDescription = label, modifier = Modifier.size(Dimens.icon))
+        } else {
+            Icon(image, contentDescription = label, modifier = Modifier.size(Dimens.icon), tint = tint)
+        }
     }
     if (pressed) {
         FilledIconButton(onClick = onClick, enabled = enabled, modifier = Modifier.size(Dimens.button), content = mark)

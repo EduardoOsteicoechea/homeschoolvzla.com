@@ -15,8 +15,8 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -36,8 +36,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.BlurOn
-import androidx.compose.material.icons.filled.Brush
 import androidx.compose.material.icons.filled.CleaningServices
 import androidx.compose.material.icons.filled.CenterFocusStrong
 import androidx.compose.material.icons.filled.Close
@@ -51,7 +49,6 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.FactCheck
 import androidx.compose.material.icons.filled.SmartToy
 import androidx.compose.material.icons.filled.Fullscreen
-import androidx.compose.material.icons.filled.Gesture
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -75,6 +72,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableFloatStateOf
@@ -89,6 +87,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
 import org.json.JSONObject
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.zIndex
@@ -100,8 +99,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
-import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
@@ -118,6 +116,8 @@ import com.homeschoolvzla.shell.RailMark
 import com.homeschoolvzla.shell.ShellViewModel
 import com.homeschoolvzla.shell.Trace
 import com.homeschoolvzla.shell.sectionLabel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 private enum class InkTool { Pan, Draw, Erase }
@@ -166,7 +166,6 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
     var zoomRegion by remember(target) { mutableStateOf<ActivityQuestion?>(null) }
     var showBoard by remember(target) { mutableStateOf(false) }
     var showColor by remember { mutableStateOf(false) }
-    var showBrush by remember { mutableStateOf(false) }
     var showHistory by remember { mutableStateOf(false) }
     var showCloud by remember { mutableStateOf(false) }
     var showGrade by remember { mutableStateOf(false) }
@@ -186,6 +185,15 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
     val words = remember(background) { svgWords(background) }
     val canInk = true
     val dark = isSystemInDarkTheme()
+    val penSeen = remember { mutableStateOf(false) }
+    var deepSeek by remember { mutableStateOf("") }
+    LaunchedEffect(model.role) {
+        if (model.role != "admin") return@LaunchedEffect
+        while (isActive) {
+            deepSeek = model.readDeepSeekBalance()
+            delay(45_000)
+        }
+    }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri != null) model.savePhoto(uri, target.student, target.day, target.section)
     }
@@ -200,6 +208,7 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
     }
     fun openQuestion(index: Int) {
         val next = questions.getOrNull(index) ?: return
+        val opening = !immerse
         if (dirty && sheet != next.sheet) {
             model.saveInk(target.student, target.day, target.section, sheet, strokesToSvg(strokes.value))
             strokes.value = emptyList()
@@ -209,6 +218,7 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
         immerseAt = index
         zoomRegion = next
         showBoard = false
+        if (opening) tool = InkTool.Draw
         if (sheet != next.sheet) sheet = next.sheet
     }
     fun closeZoom() {
@@ -286,10 +296,13 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                     .zIndex(2f)
                     .background(MaterialTheme.colorScheme.background)
                     .border(1.dp, MaterialTheme.colorScheme.outline)
-                    .padding(Dimens.gap)
-                    .verticalScroll(rememberScrollState()),
+                    .padding(Dimens.gap),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
+              Column(
+                modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally,
+              ) {
                 RailButton(
                     Icons.Filled.CenterFocusStrong,
                     "Modo inmersivo",
@@ -322,13 +335,7 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                             .border(1.dp, Color.Black, CircleShape),
                     )
                 }
-                RailButton(
-                    brushIcon(brush),
-                    brush.label,
-                    pressed = showBrush,
-                    enabled = canInk,
-                ) { showBrush = true }
-                RailButton(Icons.Filled.CleaningServices, "Goma", pressed = tool == InkTool.Erase, enabled = canInk) {
+                RailButton(Icons.Filled.CleaningServices, "Goma", pressed = tool == InkTool.Erase, enabled = canInk, tint = Color(0xFFB91C1C)) {
                     tool = InkTool.Erase
                     Trace.event("tool", "erase")
                 }
@@ -337,6 +344,16 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                     dirty = strokes.value.isNotEmpty()
                 }
                 RailButton(Icons.Filled.Image, "Foto de evidencia", enabled = !model.busy) { picker.launch("image/*") }
+              }
+              if (model.role == "admin") {
+                Text(
+                    text = deepSeek.ifBlank { "…" },
+                    fontSize = Dimens.textSm,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.width(Dimens.button),
+                )
+              }
             }
             Box(
                 modifier = Modifier
@@ -373,9 +390,9 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                         hits = emptyList(),
                         tool = tool,
                         readings = readings,
+                        penSeen = penSeen,
                         onCanvas = { canvas = it },
-                        onTap = {},
-                        onDragStart = { start ->
+                        onDown = { start ->
                             val point = pagePoint(start, canvas, scale, pan.value, expanded)
                             val index = questions.indexOfFirst {
                                 val band = if (it.promptH > 0f) it.promptH else it.h
@@ -392,10 +409,15 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                                     Trace.event("gesture", tool.name)
                                     strokes.value = strokes.value + InkStroke(listOf(point), color, strokeMm[widthIndex], brush)
                                     dirty = true
+                                } else if (tool == InkTool.Erase && canInk) {
+                                    strokes.value = strokes.value.filterNot { stroke ->
+                                        stroke.points.any { (it - point).getDistance() < 4f }
+                                    }
+                                    dirty = true
                                 }
                             }
                         },
-                        onDrag = { position, drag ->
+                        onSamples = { samples, drag ->
                             if (armInk.value && zoomRegion == null) {
                                 when (tool) {
                                     InkTool.Pan -> pan.value += drag
@@ -403,18 +425,27 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                                         val current = strokes.value
                                         val last = current.lastOrNull()
                                         if (last != null) {
-                                            val point = pagePoint(position, canvas, scale, pan.value, expanded)
-                                            strokes.value = current.dropLast(1) + last.copy(points = last.points + point)
+                                            val mapped = samples.map { pagePoint(it, canvas, scale, pan.value, expanded) }
+                                            strokes.value = current.dropLast(1) + last.copy(points = last.points + mapped)
                                         }
                                     }
                                     InkTool.Erase -> if (canInk) {
-                                        val point = pagePoint(position, canvas, scale, pan.value, expanded)
-                                        strokes.value = strokes.value.filterNot { stroke ->
-                                            stroke.points.any { (it - point).getDistance() < 4f }
+                                        var next = strokes.value
+                                        for (sample in samples) {
+                                            val point = pagePoint(sample, canvas, scale, pan.value, expanded)
+                                            next = next.filterNot { stroke ->
+                                                stroke.points.any { (it - point).getDistance() < 4f }
+                                            }
                                         }
+                                        strokes.value = next
                                         dirty = true
                                     }
                                 }
+                            }
+                        },
+                        onReject = {
+                            if (tool == InkTool.Draw && strokes.value.isNotEmpty()) {
+                                strokes.value = strokes.value.dropLast(1)
                             }
                         },
                     )
@@ -436,6 +467,7 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                         brush = brush,
                         canInk = canInk,
                         dark = dark,
+                        penSeen = penSeen,
                         busy = model.busy,
                         onClose = { closeZoom() },
                         onPick = { openQuestion(it) },
@@ -464,6 +496,11 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                                     stroke.points.any { (it - point).getDistance() < 4f }
                                 }
                                 dirty = true
+                            }
+                        },
+                        onReject = {
+                            if (tool == InkTool.Draw && strokes.value.isNotEmpty()) {
+                                strokes.value = strokes.value.dropLast(1)
                             }
                         },
                         onReview = {
@@ -561,22 +598,6 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                             )
                         }
                     }
-                }
-            }
-        }
-        if (showBrush) {
-            NoteDialog("Pluma", onClose = { showBrush = false }) {
-                InkBrush.entries.forEach { item ->
-                    Text(
-                        text = item.label,
-                        fontSize = Dimens.textMd,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable {
-                                brush = item
-                                showBrush = false
-                            },
-                    )
                 }
             }
         }
@@ -696,71 +717,45 @@ private fun SheetStage(
     hits: List<ActivityQuestion>,
     tool: InkTool,
     readings: Map<String, RegionReading>,
+    penSeen: MutableState<Boolean>,
     onCanvas: (IntSize) -> Unit,
-    onTap: (Offset) -> Unit,
-    onDragStart: (Offset) -> Unit,
-    onDrag: (Offset, Offset) -> Unit,
+    onDown: (Offset) -> Unit,
+    onSamples: (List<Offset>, Offset) -> Unit,
+    onReject: () -> Unit,
 ) {
+    var stage by remember { mutableStateOf(IntSize.Zero) }
+    val paper = remember(backgroundSvg, inkSvg, dark, stage, scale, pan, expanded, missing) {
+        renderPaper(missing, backgroundSvg, inkSvg, dark, stage, scale, pan, expanded)
+    }
     Box(
         modifier = Modifier
             .fillMaxSize()
             .clipToBounds()
-            .onSizeChanged { onCanvas(it) }
-            .pointerInput(hits.isNotEmpty(), tool, scale, pan, expanded) {
-                if (hits.isNotEmpty()) {
-                    detectTapGestures { onTap(it) }
-                } else {
-                    detectDragGestures(
-                        onDragStart = { onDragStart(it) },
-                        onDrag = { change, drag ->
-                            onDrag(change.position, drag)
-                            change.consume()
-                        },
-                    )
-                }
+            .onSizeChanged {
+                stage = it
+                onCanvas(it)
+            }
+            .pointerInput(tool, scale, pan, expanded) {
+                trackInk(penSeen, onDown, onSamples, onReject)
             },
     ) {
         Canvas(modifier = Modifier.fillMaxSize().clipToBounds()) {
             val frame = sheetFrame(IntSize(size.width.toInt(), size.height.toInt()), scale, pan, expanded)
             if (frame.width <= 0f) return@Canvas
-            drawRect(Color.White, Offset(frame.left, frame.top), androidx.compose.ui.geometry.Size(frame.width, frame.height))
-            drawIntoCanvas { composeCanvas ->
-                val native = composeCanvas.nativeCanvas
-                val view = RectF(frame.left, frame.top, frame.right, frame.bottom)
-                if (dark) {
-                    val invert = android.graphics.Paint()
-                    invert.colorFilter = android.graphics.ColorMatrixColorFilter(
-                        android.graphics.ColorMatrix(
-                            floatArrayOf(
-                                -1f, 0f, 0f, 0f, 255f,
-                                0f, -1f, 0f, 0f, 255f,
-                                0f, 0f, -1f, 0f, 255f,
-                                0f, 0f, 0f, 1f, 0f,
-                            ),
-                        ),
-                    )
-                    native.saveLayer(view, invert)
-                }
-                if (backgroundSvg != null) {
-                    runCatching { paintSvg(backgroundSvg, native, view) }
-                } else {
-                    val paint = android.graphics.Paint()
-                    paint.setColor(android.graphics.Color.DKGRAY)
-                    paint.textSize = frame.width / 28f
-                    paint.isAntiAlias = true
-                    native.drawText(missing, frame.left + frame.width * 0.06f, frame.top + frame.height * 0.12f, paint)
-                    native.drawText("Esta hoja no está en el teléfono.", frame.left + frame.width * 0.06f, frame.top + frame.height * 0.2f, paint)
-                }
-                inkSvg?.let { saved -> runCatching { paintSvg(saved, native, view) } }
-                if (dark) native.restore()
+            if (paper != null) {
+                drawImage(paper)
+            } else {
+                drawRect(Color.White, Offset(frame.left, frame.top), androidx.compose.ui.geometry.Size(frame.width, frame.height))
             }
             for (stroke in strokes) drawLive(stroke, frame)
-            drawRect(
-                Color(0xFFDDDDDD),
-                Offset(frame.left, frame.top),
-                androidx.compose.ui.geometry.Size(frame.width, frame.height),
-                style = Stroke(width = 1f),
-            )
+            if (paper == null) {
+                drawRect(
+                    Color(0xFFDDDDDD),
+                    Offset(frame.left, frame.top),
+                    androidx.compose.ui.geometry.Size(frame.width, frame.height),
+                    style = Stroke(width = 1f),
+                )
+            }
             val dash = PathEffect.dashPathEffect(floatArrayOf(8f, 6f), 0f)
             for (hit in hits) {
                 val left = frame.left + hit.x / PAGE_W * frame.width
@@ -802,6 +797,7 @@ private fun ZoomPanel(
     brush: InkBrush,
     canInk: Boolean,
     dark: Boolean,
+    penSeen: MutableState<Boolean>,
     busy: Boolean,
     onClose: () -> Unit,
     onPick: (Int) -> Unit,
@@ -810,6 +806,7 @@ private fun ZoomPanel(
     onStrokeStart: (Offset) -> Unit,
     onStrokeTo: (Offset) -> Unit,
     onErase: (Offset) -> Unit,
+    onReject: () -> Unit,
     onReview: () -> Unit,
     onScore: () -> Unit,
 ) {
@@ -873,27 +870,36 @@ private fun ZoomPanel(
             ) {
                 BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
                     val boxH = if (region.w > 0f) maxWidth * (region.h / region.w) else maxWidth
+                    var zoomStage by remember(region) { mutableStateOf(IntSize.Zero) }
+                    val zoomPaper = remember(background, ink, dark, region, zoomStage) {
+                        renderZoom(background, ink, dark, region, zoomStage)
+                    }
                     Canvas(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(boxH)
-                            .pointerInput(tool, inkColor, widthMm, brush, canInk, region) {
-                                detectDragGestures(
-                                    onDragStart = { start ->
-                                        if (!canInk || tool == InkTool.Pan) return@detectDragGestures
-                                        val point = regionPoint(start, size, region)
-                                        if (tool == InkTool.Erase) onErase(point) else onStrokeStart(point)
+                            .onSizeChanged { zoomStage = it }
+                            .pointerInput(tool, canInk, region) {
+                                trackInk(
+                                    penSeen,
+                                    onDown = { start ->
+                                        if (canInk && tool != InkTool.Pan) {
+                                            val point = regionPoint(start, size, region)
+                                            if (tool == InkTool.Erase) onErase(point) else onStrokeStart(point)
+                                        }
                                     },
-                                    onDrag = { change, _ ->
-                                        if (!canInk || tool == InkTool.Pan) return@detectDragGestures
-                                        val point = regionPoint(change.position, size, region)
-                                        if (tool == InkTool.Erase) onErase(point) else onStrokeTo(point)
-                                        change.consume()
+                                    onSamples = { samples, _ ->
+                                        if (canInk && tool != InkTool.Pan) {
+                                            for (sample in samples) {
+                                                val point = regionPoint(sample, size, region)
+                                                if (tool == InkTool.Erase) onErase(point) else onStrokeTo(point)
+                                            }
+                                        }
                                     },
+                                    onReject = onReject,
                                 )
                             },
                     ) {
-                        drawRect(Color.White)
                         val sx = if (region.w > 0f) size.width / region.w else 1f
                         val sy = if (region.h > 0f) size.height / region.h else 1f
                         val page = Rect(
@@ -902,26 +908,10 @@ private fun ZoomPanel(
                             -region.x * sx + PAGE_W * sx,
                             -region.y * sy + PAGE_H * sy,
                         )
-                        drawIntoCanvas { composeCanvas ->
-                            val native = composeCanvas.nativeCanvas
-                            val view = RectF(page.left, page.top, page.right, page.bottom)
-                            if (dark) {
-                                val invert = android.graphics.Paint()
-                                invert.colorFilter = android.graphics.ColorMatrixColorFilter(
-                                    android.graphics.ColorMatrix(
-                                        floatArrayOf(
-                                            -1f, 0f, 0f, 0f, 255f,
-                                            0f, -1f, 0f, 0f, 255f,
-                                            0f, 0f, -1f, 0f, 255f,
-                                            0f, 0f, 0f, 1f, 0f,
-                                        ),
-                                    ),
-                                )
-                                native.saveLayer(view, invert)
-                            }
-                            if (background != null) runCatching { paintSvg(background, native, view) }
-                            ink?.let { savedInk -> runCatching { paintSvg(savedInk, native, view) } }
-                            if (dark) native.restore()
+                        if (zoomPaper != null) {
+                            drawImage(zoomPaper)
+                        } else {
+                            drawRect(Color.White)
                         }
                         for (stroke in strokes) drawLive(stroke, page)
                     }
@@ -1056,6 +1046,134 @@ private fun regionPng(background: SVG?, ink: SVG?, strokes: List<InkStroke>, reg
 private const val PAGE_W = 279.4f
 private const val PAGE_H = 215.9f
 
+private suspend fun androidx.compose.ui.input.pointer.PointerInputScope.trackInk(
+    penSeen: MutableState<Boolean>,
+    onDown: (Offset) -> Unit,
+    onSamples: (List<Offset>, Offset) -> Unit,
+    onReject: () -> Unit,
+) {
+    awaitEachGesture {
+        val first = awaitFirstDown(requireUnconsumed = false)
+        val stylus = first.type == PointerType.Stylus || first.type == PointerType.Eraser
+        if (stylus) penSeen.value = true
+        if (!stylus && penSeen.value && first.type == PointerType.Touch) {
+            first.consume()
+            return@awaitEachGesture
+        }
+        val fromTouch = first.type == PointerType.Touch
+        onDown(first.position)
+        var previous = first.position
+        val pointer = first.id
+        while (true) {
+            val event = awaitPointerEvent()
+            val arrived = event.changes.any { change ->
+                change.pressed && (change.type == PointerType.Stylus || change.type == PointerType.Eraser)
+            }
+            if (arrived) penSeen.value = true
+            val change = event.changes.firstOrNull { it.id == pointer } ?: break
+            if (arrived && fromTouch && change.type == PointerType.Touch) {
+                change.consume()
+                onReject()
+                break
+            }
+            if (penSeen.value && change.type == PointerType.Touch) {
+                change.consume()
+                break
+            }
+            if (!change.pressed) break
+            val samples = ArrayList<Offset>(change.historical.size + 1)
+            for (past in change.historical) samples.add(past.position)
+            samples.add(change.position)
+            val delta = change.position - previous
+            previous = change.position
+            if (samples.isNotEmpty()) onSamples(samples, delta)
+            change.consume()
+        }
+    }
+}
+
+private fun inkInvert(): android.graphics.ColorMatrixColorFilter {
+    return android.graphics.ColorMatrixColorFilter(
+        android.graphics.ColorMatrix(
+            floatArrayOf(
+                -1f, 0f, 0f, 0f, 255f,
+                0f, -1f, 0f, 0f, 255f,
+                0f, 0f, -1f, 0f, 255f,
+                0f, 0f, 0f, 1f, 0f,
+            ),
+        ),
+    )
+}
+
+private fun renderPaper(
+    missing: String,
+    backgroundSvg: SVG?,
+    inkSvg: SVG?,
+    dark: Boolean,
+    stage: IntSize,
+    scale: Float,
+    pan: Offset,
+    expanded: Boolean,
+): androidx.compose.ui.graphics.ImageBitmap? {
+    if (stage.width <= 0 || stage.height <= 0) return null
+    val frame = sheetFrame(stage, scale, pan, expanded)
+    if (frame.width <= 0f) return null
+    val bitmap = Bitmap.createBitmap(stage.width, stage.height, Bitmap.Config.ARGB_8888)
+    val native = android.graphics.Canvas(bitmap)
+    val fill = android.graphics.Paint()
+    fill.color = android.graphics.Color.WHITE
+    native.drawRect(frame.left, frame.top, frame.right, frame.bottom, fill)
+    val view = RectF(frame.left, frame.top, frame.right, frame.bottom)
+    if (dark) {
+        val invert = android.graphics.Paint()
+        invert.colorFilter = inkInvert()
+        native.saveLayer(view, invert)
+    }
+    if (backgroundSvg != null) {
+        runCatching { paintSvg(backgroundSvg, native, view) }
+    } else {
+        val paint = android.graphics.Paint()
+        paint.color = android.graphics.Color.DKGRAY
+        paint.textSize = frame.width / 28f
+        paint.isAntiAlias = true
+        native.drawText(missing, frame.left + frame.width * 0.06f, frame.top + frame.height * 0.12f, paint)
+        native.drawText("Esta hoja no está en el teléfono.", frame.left + frame.width * 0.06f, frame.top + frame.height * 0.2f, paint)
+    }
+    inkSvg?.let { saved -> runCatching { paintSvg(saved, native, view) } }
+    if (dark) native.restore()
+    val edge = android.graphics.Paint()
+    edge.style = android.graphics.Paint.Style.STROKE
+    edge.color = android.graphics.Color.parseColor("#DDDDDD")
+    edge.strokeWidth = 1f
+    native.drawRect(frame.left, frame.top, frame.right, frame.bottom, edge)
+    return bitmap.asImageBitmap()
+}
+
+private fun renderZoom(
+    background: SVG?,
+    ink: SVG?,
+    dark: Boolean,
+    region: ActivityQuestion,
+    stage: IntSize,
+): androidx.compose.ui.graphics.ImageBitmap? {
+    if (stage.width <= 0 || stage.height <= 0 || region.w <= 0f || region.h <= 0f) return null
+    val bitmap = Bitmap.createBitmap(stage.width, stage.height, Bitmap.Config.ARGB_8888)
+    val native = android.graphics.Canvas(bitmap)
+    native.drawColor(android.graphics.Color.WHITE)
+    val sx = stage.width / region.w
+    val sy = stage.height / region.h
+    val view = RectF(-region.x * sx, -region.y * sy, -region.x * sx + PAGE_W * sx, -region.y * sy + PAGE_H * sy)
+    if (dark) {
+        val invert = android.graphics.Paint()
+        invert.colorFilter = inkInvert()
+        native.saveLayer(view, invert)
+    }
+    if (background != null) runCatching { paintSvg(background, native, view) }
+    ink?.let { saved -> runCatching { paintSvg(saved, native, view) } }
+    if (dark) native.restore()
+    return bitmap.asImageBitmap()
+}
+
 private fun sheetFrame(stage: IntSize, userScale: Float, pan: Offset, fillWidth: Boolean): Rect {
     if (stage.width <= 0 || stage.height <= 0) return Rect.Zero
     val zoom = userScale.coerceIn(0.25f, 12f)
@@ -1094,37 +1212,24 @@ private fun paintSvg(svg: SVG, canvas: android.graphics.Canvas, view: RectF) {
 }
 
 private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawLive(stroke: InkStroke, frame: Rect) {
-    if (stroke.points.size < 2 || frame.width <= 0f) return
+    if (stroke.points.isEmpty() || frame.width <= 0f) return
     fun placed(point: Offset): Offset {
         return Offset(
             frame.left + point.x / PAGE_W * frame.width,
             frame.top + point.y / PAGE_H * frame.height,
         )
     }
+    val width = (stroke.widthMm / PAGE_W * frame.width).coerceAtLeast(1f)
+    if (stroke.points.size == 1) {
+        drawCircle(stroke.color, radius = width / 2f, center = placed(stroke.points[0]))
+        return
+    }
     val path = Path()
     stroke.points.forEachIndexed { index, point ->
         val at = placed(point)
         if (index == 0) path.moveTo(at.x, at.y) else path.lineTo(at.x, at.y)
     }
-    val width = (stroke.widthMm / PAGE_W * frame.width).coerceAtLeast(1f)
-    val alpha = if (stroke.brush == InkBrush.Grafito) 0.75f else 1f
-    val cap = if (stroke.brush == InkBrush.Pluma) StrokeCap.Square else StrokeCap.Round
-    drawPath(path, stroke.color.copy(alpha = alpha), style = Stroke(width = width, cap = cap))
-    if (stroke.brush == InkBrush.Aspersor) {
-        val speck = Path()
-        stroke.points.forEachIndexed { index, point ->
-            val at = placed(Offset(point.x + 0.6f, point.y - 0.6f))
-            if (index == 0) speck.moveTo(at.x, at.y) else speck.lineTo(at.x, at.y)
-        }
-        drawPath(speck, stroke.color.copy(alpha = 0.35f), style = Stroke(width = width * 0.4f, cap = StrokeCap.Round))
-    }
-}
-
-private fun brushIcon(brush: InkBrush) = when (brush) {
-    InkBrush.Grafito -> Icons.Filled.Edit
-    InkBrush.Aspersor -> Icons.Filled.BlurOn
-    InkBrush.Pincel -> Icons.Filled.Brush
-    InkBrush.Pluma -> Icons.Filled.Gesture
+    drawPath(path, stroke.color, style = Stroke(width = width, cap = StrokeCap.Round))
 }
 
 private fun mmLabel(mm: Float): String {
@@ -1141,9 +1246,10 @@ private fun strokesToSvg(strokes: List<InkStroke>): String {
     val builder = StringBuilder()
     builder.append("""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 $PAGE_W $PAGE_H">""")
     for (stroke in strokes) {
-        if (stroke.points.size < 2) continue
+        val points = if (stroke.points.size == 1) listOf(stroke.points[0], stroke.points[0] + Offset(0.02f, 0f)) else stroke.points
+        if (points.size < 2) continue
         builder.append("<path d=\"")
-        stroke.points.forEachIndexed { index, point ->
+        points.forEachIndexed { index, point ->
             val command = if (index == 0) "M" else "L"
             val x = point.x.coerceIn(0f, PAGE_W)
             val y = point.y.coerceIn(0f, PAGE_H)
@@ -1153,7 +1259,7 @@ private fun strokesToSvg(strokes: List<InkStroke>): String {
         builder.append(colorHex(stroke.color))
         builder.append("\" stroke-width=\"")
         builder.append("%.3f".format(stroke.widthMm))
-        builder.append("\"/>")
+        builder.append("\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>")
     }
     builder.append("</svg>")
     return builder.toString()

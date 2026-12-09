@@ -273,6 +273,8 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
         else regionReading = reading.copy(key = key)
     }
 
+    suspend fun readDeepSeekBalance(): String = withContext(Dispatchers.IO) { controller.deepSeekBalance() }
+
     fun refreshUnits(student: String, day: String, section: String) = action("units") {
         val changed = withContext(Dispatchers.IO) { controller.refreshUnits(student, day, section) }
         if (changed) lists += 1

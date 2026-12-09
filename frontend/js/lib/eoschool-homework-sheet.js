@@ -205,16 +205,13 @@ function brushShapes(path) {
       stamp: false,
     }];
   }
-  const points = path.points && path.points.length >= 2 ? path.points : pointsFromPath(path.d || "");
-  if (points.length < 2) return [];
+  const raw = path.points && path.points.length ? path.points : pointsFromPath(path.d || "");
+  if (!raw.length) return [];
+  const points = raw.length === 1 ? [raw[0], { x: raw[0].x + 0.02, y: raw[0].y }] : raw;
   const width = Number(path.width) > 0 ? Number(path.width) : INK_WIDTH;
   const color = strokeColor(path.color);
-  if (path.brush === "grafito") return graphiteShapes(points, width, color);
-  if (path.brush === "aspersor") return sprayShapes(points, width, color);
-  if (path.brush === "pincel") return brushRibbon(points, width, color);
-  if (path.brush === "pluma") return penRibbon(points, width, color);
   return [{
-    d: path.d || pathFromPoints(points),
+    d: pathFromPoints(points),
     fill: "none",
     stroke: color,
     width,
