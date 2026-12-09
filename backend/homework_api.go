@@ -75,6 +75,7 @@ func (a *App) getHomeworkDocsHandler(w http.ResponseWriter, r *http.Request) {
 				{"name": "push", "run": "python .homework/homework_client.py push --file .homework/inbox/sheets/<alumno>/d41/bib/intento-2/review.json", "does": "Sube la lectura. Lo correcto queda en la raya. Lo incorrecto queda en blanco, con la narración arriba."},
 				{"name": "evidence", "run": "python .homework/homework_client.py evidence --day 41 --section ia --file render.png", "does": "Sube uno o más renders como evidencia. --file se puede repetir. No entra en git."},
 				{"name": "sandbox", "run": "python .homework/homework_client.py sandbox --day 42 --section ia", "does": "Sube las imágenes de ai_signature/todays_homework/modelo como evidencia de IA. No pone nota. La nota la escribe quien revisa, después de mirar el sandbox."},
+				{"name": "review-log", "run": "python .homework/homework_client.py review-log", "does": "Imprime el paso a paso de las últimas revisiones guardadas en el servidor."},
 			},
 		},
 		"routes": []map[string]any{
@@ -83,6 +84,7 @@ func (a *App) getHomeworkDocsHandler(w http.ResponseWriter, r *http.Request) {
 			{"method": "GET", "path": "/api/v1/homework/photo", "query": []string{"studentKey", "dayId", "sectionId", "name"}},
 			{"method": "GET", "path": "/api/v1/homework/sheets", "query": []string{"studentKey", "planDay", "section", "catalog", "attempt"}},
 			{"method": "PUT", "path": "/api/v1/homework/review"},
+			{"method": "GET", "path": "/api/v1/homework/review-log", "query": []string{"id", "limit"}},
 			{"method": "POST", "path": "/api/v1/homework/evidence", "form": []string{"studentKey", "planDay", "section", "image"}},
 			{"method": "PUT", "path": "/api/v1/homework/attempt-drawing"},
 		},

@@ -14,3 +14,4 @@ La revisión de la clase abierta la hace el botón verde `revisar` al pie de la 
 5. No hagas commit de `.homework/.env`, `.homework/inbox/`, fotos, transcripciones ni PDF de alumnos.
 6. `python .homework/homework_client.py evidence --day 41 --section ia --file render.png` sube esa imagen como evidencia de la materia. Se puede repetir `--file`. El servidor guarda el render; no entra en git. La nota que se muestra es siempre la del último intento corregido.
 7. `python .homework/homework_client.py sandbox --day 42 --section ia` sube las imágenes de `ai_signature/todays_homework/modelo` como evidencia de esa materia. No califica. El blend y el video no se suben. La nota la pone el botón `revisar`.
+8. `python .homework/homework_client.py review-log` imprime el paso a paso de las últimas revisiones que guardó el servidor. `--id` pide una y `--limit` acota cuántas. No califica.

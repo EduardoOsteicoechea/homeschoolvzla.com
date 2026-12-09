@@ -114,6 +114,9 @@ func (job *reviewJob) snapshot() (status, message string, done, total int, body 
 func (a *App) runReviewJob(r *http.Request, job *reviewJob, user *User, ownerID, studentKey string, planDay int, section string, pages map[int][]byte) {
 	ctx, cancel := context.WithTimeout(context.Background(), reviewJobTimeout)
 	defer cancel()
+	trace := newReviewTrace("hoja", planDay, section, 0, "", "")
+	ctx = withReviewTrace(ctx, trace)
+	defer keepReviewTrace(trace)
 	read, images, err := a.gradeSheet(ctx, r, ownerID, studentKey, planDay, section, pages, job)
 	if err != nil {
 		if errors.Is(err, errReviewEmpty) {
@@ -134,6 +137,8 @@ func (a *App) runReviewJob(r *http.Request, job *reviewJob, user *User, ownerID,
 		return
 	}
 	body["items"] = reviewPublicItems(read, images)
+	body["workflow"] = trace.text()
+	body["logId"] = trace.ID
 	job.finish(body)
 }
 
@@ -152,9 +157,14 @@ func (a *App) gradeSheet(ctx context.Context, r *http.Request, ownerID, studentK
 	images := make([]string, 0, len(targets))
 	for i, target := range targets {
 		page := pages[target.Page]
+		reviewNote(ctx, "pregunta", fmt.Sprintf("%d/%d hoja %d %s", i+1, len(targets), target.Page, target.Prompt))
 		var crop []byte
 		if len(page) > 0 {
-			crop, _ = cropReviewPNG(page, target)
+			var cropErr error
+			crop, cropErr = cropReviewPNG(page, target)
+			if cropErr != nil {
+				reviewNote(ctx, "recorte", "no se pudo recortar")
+			}
 		}
 		item, image := a.gradeTarget(ctx, target, crop, sheet, age, reprint, prior)
 		items = append(items, item)
@@ -168,55 +178,85 @@ func (a *App) gradeSheet(ctx context.Context, r *http.Request, ownerID, studentK
 func (a *App) gradeTarget(ctx context.Context, target pdf.ReviewTarget, crop []byte, sheet string, age int, reprint bool, prior []pdf.ClassRetryAnswer) (reviewItem, string) {
 	blank := reviewItem{Prompt: target.Prompt}
 	if len(crop) == 0 {
+		reviewNote(ctx, "recorte", "vacío")
 		if kept, ok := priorKept(prior, target.Prompt); ok {
+			reviewNote(ctx, "resultado", "se conserva la letra anterior")
 			return kept, ""
 		}
+		reviewNote(ctx, "resultado", "sin letra")
 		return blank, ""
 	}
+	reviewNote(ctx, "recorte", reviewImageNote(crop))
 	if target.Expected != "" && (target.Kind == "number" || target.Kind == "name") {
 		return a.gradeKnown(ctx, target, crop, reprint, prior)
 	}
-	kind, err := askWord(ctx, "Responde una sola palabra.",
+	kind, err := askWord(ctx, "tipo", "Responde una sola palabra.",
 		"Mira solo este recuadro. Si hay un dibujo y no una palabra ni un número, responde DIBUJO. Si hay letras o números, responde LETRAS. Si no hay nada escrito, responde VACIO.",
 		crop, []string{"DIBUJO", "LETRAS", "VACIO"})
 	if err != nil {
-		return blank, ""
+		reviewNote(ctx, "tipo", "no salió una palabra válida; se copia la letra")
+		kind = "LETRAS"
 	}
 	if kind == "VACIO" {
+		reviewNote(ctx, "tipo", "VACIO")
 		if kept, ok := priorKept(prior, target.Prompt); ok {
+			reviewNote(ctx, "resultado", "se conserva la letra anterior")
 			return kept, ""
 		}
+		reviewNote(ctx, "resultado", "sin letra")
 		return blank, ""
 	}
 	if kind == "DIBUJO" {
+		reviewNote(ctx, "tipo", "DIBUJO")
 		return a.gradeDrawing(ctx, target, crop, age)
 	}
+	reviewNote(ctx, "tipo", "LETRAS")
 	system, user := copyPrompt(target, reprint)
-	answer, err := askLine(ctx, system, user, crop)
+	answer, err := askLine(ctx, "copia", system, user, crop)
 	if err != nil || answer == "" {
+		reviewNote(ctx, "copia", "sin letra")
 		if kept, ok := priorKept(prior, target.Prompt); ok {
+			reviewNote(ctx, "resultado", "se conserva la letra anterior")
 			return kept, ""
 		}
+		reviewNote(ctx, "resultado", "sin letra")
 		return blank, ""
 	}
-	return a.gradeText(ctx, target, sheet, age, answer), ""
+	reviewNote(ctx, "copia", answer)
+	item := a.gradeText(ctx, target, sheet, age, answer)
+	mark := "mal"
+	if item.Correct {
+		mark = "bien"
+	}
+	reviewNote(ctx, "nota", mark+" "+item.Narration)
+	return item, ""
 }
 
 func (a *App) gradeKnown(ctx context.Context, target pdf.ReviewTarget, crop []byte, reprint bool, prior []pdf.ClassRetryAnswer) (reviewItem, string) {
 	blank := reviewItem{Prompt: target.Prompt}
+	reviewNote(ctx, "cuenta", target.Kind)
 	system, user := copyPrompt(target, reprint)
-	answer, err := askLine(ctx, system, user, crop)
+	answer, err := askLine(ctx, "copia", system, user, crop)
 	if err != nil || answer == "" {
+		reviewNote(ctx, "copia", "sin letra")
 		if kept, ok := priorKept(prior, target.Prompt); ok {
+			reviewNote(ctx, "resultado", "se conserva la letra anterior")
 			return kept, ""
 		}
+		reviewNote(ctx, "resultado", "sin letra")
 		return blank, ""
 	}
+	reviewNote(ctx, "copia", answer)
 	ok := reviewMatches(target.Kind, answer, target.Expected)
 	note := ""
 	if !ok {
 		note = target.Miss
 	}
+	mark := "no coincide"
+	if ok {
+		mark = "coincide"
+	}
+	reviewNote(ctx, "comparar", mark)
 	return reviewItem{Prompt: target.Prompt, Answer: answer, Correct: ok, Narration: note}, ""
 }
 
@@ -225,7 +265,7 @@ func (a *App) gradeText(ctx context.Context, target pdf.ReviewTarget, sheet stri
 	user := fmt.Sprintf("El niño tiene %d años.\nClase:\n%s\nPregunta: %s\nEl niño escribió: %s\ncorrect es true solo si eso se sostiene con ese trozo.\nSi correct es false, narration es una frase corta en español que dice qué falló, sin la respuesta completa.\nSi correct es true, narration es \"\".",
 		age, reviewClassSnippet(sheet, target.Prompt), target.Prompt, answer)
 	for try := 0; try < 2; try++ {
-		raw, err := askReview(ctx, `Responde solo este JSON: {"correct":false,"narration":""}`, user, nil, 160)
+		raw, err := askReview(ctx, "nota", `Responde solo este JSON: {"correct":false,"narration":""}`, user, nil, 160)
 		if err != nil {
 			continue
 		}
@@ -237,6 +277,7 @@ func (a *App) gradeText(ctx context.Context, target pdf.ReviewTarget, sheet stri
 		item.Narration = note
 		return item
 	}
+	reviewNote(ctx, "nota", "no se pudo leer el JSON")
 	return item
 }
 
@@ -245,7 +286,7 @@ func (a *App) gradeDrawing(ctx context.Context, target pdf.ReviewTarget, crop []
 	image := base64.StdEncoding.EncodeToString(crop)
 	user := fmt.Sprintf("El niño tiene %d años. La consigna es: %s. Mira solo el dibujo. visto son tres o cuatro palabras de lo que sí se ve. No inventes trazos.", age, target.Prompt)
 	for try := 0; try < 2; try++ {
-		raw, err := askReview(ctx, `Responde solo este JSON: {"correct":false,"narration":"","visto":""}`, user, crop, 160)
+		raw, err := askReview(ctx, "dibujo", `Responde solo este JSON: {"correct":false,"narration":"","visto":""}`, user, crop, 160)
 		if err != nil {
 			continue
 		}
@@ -256,8 +297,10 @@ func (a *App) gradeDrawing(ctx context.Context, target pdf.ReviewTarget, crop []
 		item.Answer = visto
 		item.Correct = ok
 		item.Narration = note
+		reviewNote(ctx, "dibujo", visto)
 		return item, image
 	}
+	reviewNote(ctx, "dibujo", "no se pudo leer el JSON")
 	return item, image
 }
 
@@ -277,10 +320,10 @@ func copyPrompt(target pdf.ReviewTarget, reprint bool) (system, user string) {
 	return system, user
 }
 
-func askLine(ctx context.Context, system, user string, img []byte) (string, error) {
+func askLine(ctx context.Context, action, system, user string, img []byte) (string, error) {
 	var last error
 	for try := 0; try < 2; try++ {
-		raw, err := askReview(ctx, system, user, img, 80)
+		raw, err := askReview(ctx, action, system, user, img, 80)
 		if err != nil {
 			last = err
 			continue
@@ -300,10 +343,10 @@ func askLine(ctx context.Context, system, user string, img []byte) (string, erro
 	return "", last
 }
 
-func askWord(ctx context.Context, system, user string, img []byte, allowed []string) (string, error) {
+func askWord(ctx context.Context, action, system, user string, img []byte, allowed []string) (string, error) {
 	var last error
 	for try := 0; try < 2; try++ {
-		raw, err := askReview(ctx, system, user, img, 16)
+		raw, err := askReview(ctx, action, system, user, img, 16)
 		if err != nil {
 			last = err
 			continue
@@ -316,11 +359,14 @@ func askWord(ctx context.Context, system, user string, img []byte, allowed []str
 	return "", last
 }
 
-func askReview(ctx context.Context, system, prompt string, img []byte, tokens int) (string, error) {
+func askReview(ctx context.Context, action, system, prompt string, img []byte, tokens int) (string, error) {
+	start := time.Now()
 	key := strings.TrimSpace(os.Getenv("DEEPSEEK_API_KEY"))
 	if key == "" || prompt == "" {
+		reviewNote(ctx, action, "sin clave")
 		return "", fmt.Errorf("vision")
 	}
+	reviewNote(ctx, action, "pide "+reviewClip(prompt, reviewLogRunes))
 	ctx, cancel := context.WithTimeout(ctx, reviewStepTimeout)
 	defer cancel()
 	var content any = prompt
@@ -347,22 +393,27 @@ func askReview(ctx context.Context, system, prompt string, img []byte, tokens in
 	}
 	body, err := json.Marshal(payload)
 	if err != nil {
+		reviewNote(ctx, action, "no se armó el pedido")
 		return "", err
 	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, deepSeekBase()+"/chat/completions", bytes.NewReader(body))
 	if err != nil {
+		reviewNote(ctx, action, "no se armó el pedido")
 		return "", err
 	}
 	req.Header.Set("Authorization", "Bearer "+key)
 	req.Header.Set("Content-Type", "application/json")
 	client := &http.Client{Timeout: reviewStepTimeout}
 	resp, err := client.Do(req)
+	ms := time.Since(start).Milliseconds()
 	if err != nil {
+		reviewNote(ctx, action, fmt.Sprintf("%dms error de red", ms))
 		return "", err
 	}
 	defer resp.Body.Close()
 	raw, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		reviewNote(ctx, action, fmt.Sprintf("%dms HTTP %d %s", ms, resp.StatusCode, reviewClip(reviewRedact(string(raw)), 180)))
 		return "", fmt.Errorf("vision status")
 	}
 	var parsed struct {
@@ -373,12 +424,15 @@ func askReview(ctx context.Context, system, prompt string, img []byte, tokens in
 		} `json:"choices"`
 	}
 	if err = json.Unmarshal(raw, &parsed); err != nil || len(parsed.Choices) == 0 {
+		reviewNote(ctx, action, fmt.Sprintf("%dms HTTP %d respuesta vacía", ms, resp.StatusCode))
 		return "", fmt.Errorf("vision empty")
 	}
 	text := strings.TrimSpace(parsed.Choices[0].Message.Content)
 	if text == "" {
+		reviewNote(ctx, action, fmt.Sprintf("%dms HTTP %d respuesta vacía", ms, resp.StatusCode))
 		return "", fmt.Errorf("vision empty")
 	}
+	reviewNote(ctx, action, fmt.Sprintf("%dms HTTP %d «%s»", ms, resp.StatusCode, reviewClip(text, reviewLogRunes)))
 	return text, nil
 }
 
@@ -577,16 +631,23 @@ func reviewWords(s string) []string {
 
 func reviewWord(raw string, allowed []string) (string, bool) {
 	fields := strings.Fields(strings.ToUpper(strings.TrimSpace(raw)))
-	if len(fields) == 0 {
-		return "", false
-	}
-	word := strings.Trim(fields[0], ".,;:\"'`")
-	for _, item := range allowed {
-		if word == item {
-			return item, true
+	found := ""
+	for _, field := range fields {
+		word := strings.Trim(field, ".,;:\"'`")
+		for _, item := range allowed {
+			if word != item {
+				continue
+			}
+			if found != "" && found != item {
+				return "", false
+			}
+			found = item
 		}
 	}
-	return "", false
+	if found == "" {
+		return "", false
+	}
+	return found, true
 }
 
 func firstReviewLine(raw string) string {

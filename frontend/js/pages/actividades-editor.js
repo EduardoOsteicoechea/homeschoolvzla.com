@@ -1366,7 +1366,7 @@ function rasterSvg(svg, crop) {
   });
 }
 
-function openReviewDialog(transcript, pdfBase64, filename, attempt, score, items) {
+function openReviewDialog(transcript, pdfBase64, filename, attempt, score, items, workflow) {
   const host = el("div", { class: "homework-task__modal" });
   const dialog = el("div", {
     class: "homework-task__dialog",
@@ -1413,7 +1413,7 @@ function openReviewDialog(transcript, pdfBase64, filename, attempt, score, items
     link.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
-  dialog.append(head, body, download);
+  dialog.append(head, body, reviewStepsBox(workflow), download);
   host.append(dialog);
   host.addEventListener("click", (event) => {
     if (event.target === host) closeHost();
@@ -1570,7 +1570,7 @@ function applyReviewResult(data) {
   forgetScores();
   paintBackground();
   paintInk();
-  openReviewDialog(data.transcript, data.pdf_base64, data.filename, data.attempt, data.score, data.items);
+  openReviewDialog(data.transcript, data.pdf_base64, data.filename, data.attempt, data.score, data.items, data.workflow);
 }
 
 async function reviewTask() {
@@ -2088,6 +2088,7 @@ async function reviewRegion() {
       narration: res.data.narration || "",
       score: Number.isInteger(score) ? score : (res.data.correct ? 100 : 0),
       image: res.data.image || "",
+      steps: res.data.workflow || "",
     };
     regionScores.set(regionScoreKey(region), row);
     paintZoomHits();
@@ -2126,13 +2127,23 @@ function openRegionReviewDialog(row) {
   if (row.image) {
     body.append(el("img", { alt: "Recorte del dibujo", src: `data:image/png;base64,${row.image}` }));
   }
-  dialog.append(head, body);
+  dialog.append(head, body, reviewStepsBox(row.steps));
   host.append(dialog);
   host.addEventListener("click", (event) => {
     if (event.target === host) closeHost();
   });
   root.append(host);
   close.focus();
+}
+
+function reviewStepsBox(text) {
+  const box = el("textarea", {
+    class: "homework-task__steps",
+    readonly: "readonly",
+    "aria-label": "Pasos de la revisión",
+  });
+  box.value = String(text || "");
+  return box;
 }
 
 function closeZoomModal() {

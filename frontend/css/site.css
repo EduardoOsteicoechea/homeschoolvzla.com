@@ -5845,6 +5845,23 @@ html[data-theme="dark"] .homework-task__zoom-bg:not([data-photo]) {
   height: auto;
 }
 
+.homework-task__steps {
+  align-self: stretch;
+  min-width: 0;
+  min-height: var(--textarea-min-height);
+  max-height: calc(var(--textarea-min-height) * 3);
+  margin: 0;
+  padding: var(--control-padding-block) var(--control-padding-inline);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--border-radius);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-family);
+  font-size: var(--font-size-xs);
+  line-height: 1.35;
+  resize: vertical;
+}
+
 .homework-task__dialog-title {
   flex: 1;
   margin: 0;

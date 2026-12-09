@@ -120,8 +120,12 @@ func (a *App) postHomeworkReviewRegionHandler(w http.ResponseWriter, r *http.Req
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 70*time.Second)
 	defer cancel()
+	trace := newReviewTrace("pregunta", planDay, section, page, regionID, target.Prompt)
+	ctx = withReviewTrace(ctx, trace)
+	defer keepReviewTrace(trace)
 	_, _, age := a.reviewContext(ctx, ownerID, studentKey, planDay, section)
 	sheet, _ := pdf.ReviewSheetText(planDay, section)
+	reviewNote(ctx, "edad", strconv.Itoa(age))
 	item, image := a.gradeTarget(ctx, target, crop, sheet, age, false, nil)
 	fills := reviewFills(reviewRead{Items: []reviewItem{item}})
 	fill := fills[0]
@@ -137,11 +141,30 @@ func (a *App) postHomeworkReviewRegionHandler(w http.ResponseWriter, r *http.Req
 		"narration": fill.Narration,
 		"score":     score,
 		"age":       age,
+		"workflow":  trace.text(),
+		"logId":     trace.ID,
 	}
 	if image != "" {
 		out["image"] = image
 	}
 	writeJSON(w, http.StatusOK, out)
+}
+
+func (a *App) getHomeworkReviewLogHandler(w http.ResponseWriter, r *http.Request) {
+	if a.homeworkAPIUser(w, r) == nil {
+		return
+	}
+	id := strings.TrimSpace(r.URL.Query().Get("id"))
+	limit := 5
+	if raw := strings.TrimSpace(r.URL.Query().Get("limit")); raw != "" {
+		n, err := strconv.Atoi(raw)
+		if err != nil || n < 1 || n > reviewLogKeep {
+			a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+			return
+		}
+		limit = n
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"logs": reviewLogPublic(id, limit)})
 }
 
 func (a *App) reviewRequest(w http.ResponseWriter, r *http.Request) (int, string, string, *User, string, bool) {

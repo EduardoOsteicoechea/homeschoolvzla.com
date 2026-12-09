@@ -320,6 +320,26 @@ def cmd_evidence(args: argparse.Namespace) -> None:
         print(f"{path.name}  {out.get('name', '')}  {out.get('path', '')}")
 
 
+def cmd_review_log(args: argparse.Namespace) -> None:
+    query = {}
+    if args.id:
+        query["id"] = args.id
+    if args.limit:
+        query["limit"] = str(args.limit)
+    path = "/api/v1/homework/review-log"
+    if query:
+        path += "?" + urllib.parse.urlencode(query)
+    raw, _ = request("GET", path)
+    payload = json.loads(raw.decode("utf-8"))
+    logs = payload.get("logs") or []
+    if not logs:
+        print("No hay revisiones guardadas en el servidor.")
+        return
+    for item in logs:
+        print(item.get("text") or "")
+        print()
+
+
 def cmd_push(args: argparse.Namespace) -> None:
     path = Path(args.file)
     body = json.loads(path.read_text(encoding="utf-8"))
@@ -365,6 +385,10 @@ def main() -> None:
     sandbox.add_argument("--day", required=True)
     sandbox.add_argument("--section", default="ia")
     sandbox.set_defaults(func=cmd_sandbox)
+    review_log = sub.add_parser("review-log", help="Imprime el paso a paso de las revisiones guardadas")
+    review_log.add_argument("--id", default="")
+    review_log.add_argument("--limit", type=int, default=5)
+    review_log.set_defaults(func=cmd_review_log)
     args = parser.parse_args()
     args.func(args)
 
