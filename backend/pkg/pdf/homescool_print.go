@@ -12,11 +12,16 @@ import (
 // BuildHomescoolRasterPDF embeds one full-bleed color JPEG per US Letter portrait page.
 // Used for pixel-faithful Homescool exports captured from the styled FE sheets.
 func BuildHomescoolRasterPDF(pageImages [][]byte) ([]byte, error) {
+	return BuildRasterPDF(pageImages, EoschoolPageWidthMm, EoschoolPageHeightMm)
+}
+
+// BuildRasterPDF embeds one full-bleed color JPEG per page of the given size in millimetres.
+func BuildRasterPDF(pageImages [][]byte, pageWmm, pageHmm float64) ([]byte, error) {
 	if len(pageImages) == 0 {
 		return nil, fmt.Errorf("no pages")
 	}
-	pageW := MmToPoints(EoschoolPageWidthMm)
-	pageH := MmToPoints(EoschoolPageHeightMm)
+	pageW := MmToPoints(pageWmm)
+	pageH := MmToPoints(pageHmm)
 
 	type rasterPage struct {
 		jpeg []byte

@@ -137,7 +137,7 @@ func (a *App) runReviewJob(r *http.Request, job *reviewJob, user *User, ownerID,
 		a.auditEvent(r, "homework_review", "vision_failed", user.ID)
 		return
 	}
-	body, err := a.storeHomeworkReview(r, user, ownerID, studentKey, planDay, section, read)
+	body, err := a.storeHomeworkReview(r, user, ownerID, studentKey, planDay, section, read, pages)
 	if err != nil {
 		if errors.Is(err, errHomeworkFrozen) {
 			job.fail("El intento ya está corregido.")

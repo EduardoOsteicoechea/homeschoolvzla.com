@@ -217,7 +217,7 @@ func (a *App) reviewRequest(w http.ResponseWriter, r *http.Request) (int, string
 }
 
 func (a *App) writeHomeworkReview(w http.ResponseWriter, r *http.Request, user *User, ownerID, studentKey string, planDay int, section string, read reviewRead) {
-	body, err := a.storeHomeworkReview(r, user, ownerID, studentKey, planDay, section, read)
+	body, err := a.storeHomeworkReview(r, user, ownerID, studentKey, planDay, section, read, nil)
 	if err != nil {
 		if errors.Is(err, errHomeworkFrozen) {
 			writeErr(w, r, http.StatusConflict, "conflict", "El intento ya está corregido.")
@@ -233,7 +233,7 @@ func (a *App) writeHomeworkReview(w http.ResponseWriter, r *http.Request, user *
 	writeJSON(w, http.StatusOK, body)
 }
 
-func (a *App) storeHomeworkReview(r *http.Request, user *User, ownerID, studentKey string, planDay int, section string, read reviewRead) (map[string]any, error) {
+func (a *App) storeHomeworkReview(r *http.Request, user *User, ownerID, studentKey string, planDay int, section string, read reviewRead, pages map[int][]byte) (map[string]any, error) {
 	fills := reviewFills(read)
 	transcript := reviewTranscript(planDay, section, read.Summary, fills)
 	record, err := normalizeEoschoolActivityRecord(reviewRecord(read.Summary, transcript, fills), studentKey, fmt.Sprintf("d%d", planDay), section)
@@ -252,29 +252,47 @@ func (a *App) storeHomeworkReview(r *http.Request, user *User, ownerID, studentK
 	if err != nil {
 		return nil, err
 	}
-	pages, ok := pdf.HomeworkReviewSVGs(planDay, section, fills)
-	if !ok {
-		return nil, fmt.Errorf("sheets")
-	}
-	pdfBytes, err := pdf.BuildFilledSheetPDF(planDay, section, fills)
+	pdfBytes, err := reviewSheetPDF(planDay, section, fills, pages)
 	if err != nil {
 		a.mustLogf(r, "homework.review.pdf", "day", planDay, "section", section)
 		return nil, err
-	}
-	sheets := make([]map[string]any, 0, len(pages))
-	for i, svg := range pages {
-		sheets = append(sheets, map[string]any{"index": i + 1, "backgroundSvg": svg})
 	}
 	a.auditEvent(r, "homework_review", "ok", user.ID)
 	a.mustLogf(r, "homework.review.ok", "day", planDay, "section", section, "items", len(fills))
 	return map[string]any{
 		"transcript": transcript,
-		"filename":   fmt.Sprintf("dia-%d-%s-repaso.pdf", planDay, section),
+		"filename":   fmt.Sprintf("dia-%d-%s.pdf", planDay, section),
 		"pdf_base64": base64.StdEncoding.EncodeToString(pdfBytes),
-		"sheets":     sheets,
 		"attempt":    attemptN,
 		"score":      score,
 	}, nil
+}
+
+func reviewSheetPDF(planDay int, section string, fills []pdf.ClassRetryAnswer, pages map[int][]byte) ([]byte, error) {
+	ordered := orderedReviewPages(pages)
+	if len(ordered) > 0 {
+		return pdf.BuildRasterPDF(ordered, pdf.HomeworkPageWidthMm, pdf.HomeworkPageHeightMm)
+	}
+	return pdf.BuildFilledSheetPDF(planDay, section, fills)
+}
+
+func orderedReviewPages(pages map[int][]byte) [][]byte {
+	if len(pages) == 0 {
+		return nil
+	}
+	max := 0
+	for n := range pages {
+		if n > max {
+			max = n
+		}
+	}
+	out := make([][]byte, 0, len(pages))
+	for i := 1; i <= max; i++ {
+		if len(pages[i]) > 0 {
+			out = append(out, pages[i])
+		}
+	}
+	return out
 }
 
 func reviewTargetByID(targets []pdf.ReviewTarget, page int, id string) (pdf.ReviewTarget, bool) {

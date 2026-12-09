@@ -51,7 +51,6 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.FactCheck
 import androidx.compose.material.icons.filled.SmartToy
 import androidx.compose.material.icons.filled.Fullscreen
-import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.KeyboardArrowRight
@@ -163,7 +162,6 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
     var zoomRegion by remember(target) { mutableStateOf<ActivityQuestion?>(null) }
     var showBoard by remember(target) { mutableStateOf(false) }
     var showColor by remember { mutableStateOf(false) }
-    var showHistory by remember { mutableStateOf(false) }
     var showCloud by remember { mutableStateOf(false) }
     var showClassCriteria by remember { mutableStateOf(false) }
     val questions = remember(target, model.lists) {
@@ -250,7 +248,6 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                         dirty = false
                     }
                     RailButton(Icons.Filled.Cloud, "Progreso de guardado", enabled = !model.busy) { showCloud = true }
-                    RailButton(Icons.Filled.History, "Intentos") { showHistory = true }
                     RailButton(Icons.Filled.Fullscreen, "Pantalla completa", pressed = expanded) { expanded = !expanded }
                     RailButton(Icons.Filled.ZoomIn, "Acercar") { scale = (scale * 1.25f).coerceIn(0.25f, 6f) }
                     RailButton(Icons.Filled.ZoomOut, "Alejar") { scale = (scale * 0.8f).coerceIn(0.25f, 6f) }
@@ -588,9 +585,6 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                     }
                 }
             }
-        }
-        if (showHistory) {
-            NoteDialog("Intentos", "Esta copia es la del teléfono. Al subir, el servidor guarda el intento.") { showHistory = false }
         }
         if (showCloud) {
             NoteDialog(

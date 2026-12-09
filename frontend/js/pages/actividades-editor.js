@@ -1425,7 +1425,7 @@ function openReviewDialog(transcript, pdfBase64, filename, attempt, score, items
     "aria-labelledby": "homework-review-title",
   });
   const head = el("div", { class: "homework-task__dialog-head" });
-  const titleText = Number.isInteger(attempt) ? `Intento ${attempt} · ${score}` : "Lo que escribió";
+  const titleText = Number.isInteger(score) ? `Revisión · ${score}` : "Lo que escribió";
   const title = el("p", { class: "homework-task__dialog-title", id: "homework-review-title" }, titleText);
   const close = el("button", { type: "button", title: "Cerrar", "aria-label": "Cerrar" });
   close.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "close"));
@@ -1605,21 +1605,7 @@ function wait(ms) {
 }
 
 function applyReviewResult(data) {
-  state.reviewSheets = (data.sheets || []).map((item) => ({
-    index: item.index,
-    backgroundSvg: item.backgroundSvg,
-  }));
-  if (photoNames().length > 0) {
-    for (const item of state.payload.sheets || []) {
-      if (evidenceSheet(item) && !state.reviewSheets.some((row) => row.index === item.index)) {
-        state.reviewSheets.push(item);
-      }
-    }
-  }
-  state.reviewOn = state.reviewSheets.length > 0;
   forgetScores();
-  paintBackground();
-  paintInk();
   openReviewDialog(data.transcript, data.pdf_base64, data.filename, data.attempt, data.score, data.items, data.workflow);
 }
 
@@ -2624,7 +2610,6 @@ function paintRail() {
       icon: "cloud_sync",
       pressed: saveProgressModal ? !saveProgressModal.hidden : false,
     }),
-    railButton("Intentos", () => { void openAttempts(); }, { icon: "history" }),
     railButton(document.fullscreenElement ? "Salir de pantalla completa" : "Pantalla completa", toggleFullscreen, {
       icon: document.fullscreenElement ? "fullscreen_exit" : "fullscreen",
       pressed: Boolean(document.fullscreenElement),
