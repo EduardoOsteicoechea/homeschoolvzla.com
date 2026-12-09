@@ -4,12 +4,11 @@ import (
 	"bytes"
 	"context"
 	"encoding/base64"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
+	"mime/multipart"
 	"net/http"
-	"os"
 	"strconv"
 	"strings"
 	"time"
@@ -18,9 +17,8 @@ import (
 )
 
 const (
-	reviewImageMax      = 6
-	reviewImageBytes    = 2500000
-	reviewVisionTimeout = 90 * time.Second
+	reviewImageMax   = 6
+	reviewImageBytes = 2500000
 )
 
 type reviewImage struct {
@@ -37,71 +35,165 @@ func (a *App) postHomeworkReviewHandler(w http.ResponseWriter, r *http.Request) 
 		a.writeSafeError(w, r, http.StatusRequestEntityTooLarge, "payload_too_large")
 		return
 	}
-	planDay, err := strconv.Atoi(strings.TrimSpace(r.FormValue("planDay")))
-	section := strings.TrimSpace(r.FormValue("section"))
-	if err != nil || planDay < 1 || planDay > 200 || !eoschoolCurriculumSectionIDs[section] {
+	planDay, section, studentKey, user, ownerID, ok := a.reviewRequest(w, r)
+	if !ok {
+		return
+	}
+	pages, err := reviewPageImages(r)
+	if err != nil {
 		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
 		return
 	}
-	if _, ok := pdf.ReviewSheetText(planDay, section); !ok {
-		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
+	if len(pages) == 0 {
+		writeErr(w, r, http.StatusBadRequest, "invalid_request", "La hoja no tiene escritura para revisar.")
 		return
 	}
-	studentKey := normalizeEoschoolCurriculumStudentKey(r.FormValue("studentKey"))
-	user, ownerID, ok := a.requireEoschoolCurriculumOwner(w, r, studentKey)
-	if !ok {
+	job := newReviewJob(user.ID)
+	bg := r.Clone(context.Background())
+	go a.runReviewJob(bg, job, user, ownerID, studentKey, planDay, section, pages)
+	writeJSON(w, http.StatusAccepted, map[string]any{
+		"id": job.id, "status": "running", "done": 0, "total": 0,
+	})
+}
+
+func (a *App) getHomeworkReviewHandler(w http.ResponseWriter, r *http.Request) {
+	user := a.sessionUser(r)
+	if user == nil {
+		a.writeSafeError(w, r, http.StatusUnauthorized, "unauthorized")
 		return
 	}
 	if user.Role != roleAdmin {
 		a.writeSafeError(w, r, http.StatusForbidden, "forbidden")
 		return
 	}
-	images, err := a.reviewImages(r, ownerID, studentKey, fmt.Sprintf("d%d", planDay), section)
-	if err != nil {
+	job := lookupReviewJob(strings.TrimSpace(r.URL.Query().Get("id")), user.ID)
+	if job == nil {
+		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
+		return
+	}
+	status, message, done, total, body := job.snapshot()
+	out := map[string]any{"id": job.id, "status": status, "done": done, "total": total}
+	if status == "error" {
+		out["message"] = message
+	}
+	if status == "done" && body != nil {
+		for key, value := range body {
+			out[key] = value
+		}
+	}
+	writeJSON(w, http.StatusOK, out)
+}
+
+func (a *App) postHomeworkReviewRegionHandler(w http.ResponseWriter, r *http.Request) {
+	if !a.requireUnsafe(w, r) {
+		return
+	}
+	r.Body = http.MaxBytesReader(w, r.Body, reviewImageBytes+1<<20)
+	if err := r.ParseMultipartForm(reviewImageBytes + 1<<20); err != nil {
+		a.writeSafeError(w, r, http.StatusRequestEntityTooLarge, "payload_too_large")
+		return
+	}
+	planDay, section, studentKey, user, ownerID, ok := a.reviewRequest(w, r)
+	if !ok {
+		return
+	}
+	page, err := strconv.Atoi(strings.TrimSpace(r.FormValue("page")))
+	regionID := strings.TrimSpace(r.FormValue("region"))
+	if err != nil || page < 1 || regionID == "" {
 		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
 		return
 	}
-	if len(images) == 0 {
-		writeErr(w, r, http.StatusBadRequest, "invalid_request", "La hoja no tiene escritura para revisar.")
+	targets, found := pdf.HomeworkReviewTargets(planDay, section)
+	if !found {
+		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
 		return
 	}
-	sheet, _ := pdf.ReviewSheetText(planDay, section)
-	reprint := false
-	if doc, found, err := a.eoschoolCurriculum.Get(r.Context(), ownerID, studentKey); err == nil && found {
-		key := eoschoolCurriculumSectionKey(fmt.Sprintf("d%d", planDay), section)
-		reprint = openAttemptNumber(&doc, key) >= 2
+	target, hit := reviewTargetByID(targets, page, regionID)
+	if !hit {
+		writeErr(w, r, http.StatusNotFound, "not_found", "Esa pregunta no está en la hoja.")
+		return
 	}
-	ctx, cancel := context.WithTimeout(r.Context(), reviewVisionTimeout)
+	crop, err := reviewOneImage(r)
+	if err != nil || len(crop) == 0 {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	ctx, cancel := context.WithTimeout(r.Context(), 70*time.Second)
 	defer cancel()
-	raw, err := completeReviewVision(ctx, reviewVisionSystem, reviewPrompt(section, pdf.SheetQuestions(sheet), reprint), images)
-	if err != nil {
-		a.mustLogf(r, "homework.review.vision", "day", planDay, "section", section)
-		a.auditEvent(r, "homework_review", "vision_failed", user.ID)
-		writeErr(w, r, http.StatusBadGateway, "internal_error", "No se pudo leer la escritura. Intenta de nuevo.")
-		return
+	_, _, age := a.reviewContext(ctx, ownerID, studentKey, planDay, section)
+	sheet, _ := pdf.ReviewSheetText(planDay, section)
+	item, image := a.gradeTarget(ctx, target, crop, sheet, age, false, nil)
+	fills := reviewFills(reviewRead{Items: []reviewItem{item}})
+	fill := fills[0]
+	score := 0
+	if fill.Correct {
+		score = 100
 	}
-	read, err := parseReviewRead(raw)
-	if err != nil {
-		a.mustLogf(r, "homework.review.parse", "day", planDay, "section", section)
-		writeErr(w, r, http.StatusBadGateway, "internal_error", "No se pudo leer la escritura. Intenta de nuevo.")
-		return
+	a.auditEvent(r, "homework_review", "region", user.ID)
+	out := map[string]any{
+		"prompt":    fill.Prompt,
+		"answer":    fill.Answer,
+		"correct":   fill.Correct,
+		"narration": fill.Narration,
+		"score":     score,
+		"age":       age,
 	}
-	a.writeHomeworkReview(w, r, user, ownerID, studentKey, planDay, section, read)
+	if image != "" {
+		out["image"] = image
+	}
+	writeJSON(w, http.StatusOK, out)
+}
+
+func (a *App) reviewRequest(w http.ResponseWriter, r *http.Request) (int, string, string, *User, string, bool) {
+	planDay, err := strconv.Atoi(strings.TrimSpace(r.FormValue("planDay")))
+	section := strings.TrimSpace(r.FormValue("section"))
+	if err != nil || planDay < 1 || planDay > 200 || !eoschoolCurriculumSectionIDs[section] {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return 0, "", "", nil, "", false
+	}
+	if _, ok := pdf.ReviewSheetText(planDay, section); !ok {
+		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
+		return 0, "", "", nil, "", false
+	}
+	studentKey := normalizeEoschoolCurriculumStudentKey(r.FormValue("studentKey"))
+	user, ownerID, ok := a.requireEoschoolCurriculumOwner(w, r, studentKey)
+	if !ok {
+		return 0, "", "", nil, "", false
+	}
+	if user.Role != roleAdmin {
+		a.writeSafeError(w, r, http.StatusForbidden, "forbidden")
+		return 0, "", "", nil, "", false
+	}
+	return planDay, section, studentKey, user, ownerID, true
 }
 
 func (a *App) writeHomeworkReview(w http.ResponseWriter, r *http.Request, user *User, ownerID, studentKey string, planDay int, section string, read reviewRead) {
+	body, err := a.storeHomeworkReview(r, user, ownerID, studentKey, planDay, section, read)
+	if err != nil {
+		if errors.Is(err, errHomeworkFrozen) {
+			writeErr(w, r, http.StatusConflict, "conflict", "El intento ya está corregido.")
+			return
+		}
+		if errors.Is(err, errEoschoolActivityRecord) {
+			a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+			return
+		}
+		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+		return
+	}
+	writeJSON(w, http.StatusOK, body)
+}
+
+func (a *App) storeHomeworkReview(r *http.Request, user *User, ownerID, studentKey string, planDay int, section string, read reviewRead) (map[string]any, error) {
 	fills := reviewFills(read)
 	transcript := reviewTranscript(planDay, section, read.Summary, fills)
 	record, err := normalizeEoschoolActivityRecord(reviewRecord(read.Summary, transcript, fills), studentKey, fmt.Sprintf("d%d", planDay), section)
 	if err != nil {
-		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
-		return
+		return nil, err
 	}
 	dayID := fmt.Sprintf("d%d", planDay)
 	score := reviewPercent(fills)
 	key := eoschoolCurriculumSectionKey(dayID, section)
-	// The progress document already holds older drawings. Loading it and
-	// writing it back does not finish before the gateway closes the request.
 	attemptN, err := a.eoschoolCurriculum.SaveHomeworkReview(r.Context(), ownerID, studentKey, key, EoschoolHomeworkAttempt{
 		Summary: record.Summary,
 		Score:   score,
@@ -109,23 +201,16 @@ func (a *App) writeHomeworkReview(w http.ResponseWriter, r *http.Request, user *
 		At:      time.Now().UTC(),
 	}, record, score)
 	if err != nil {
-		if errors.Is(err, errHomeworkFrozen) {
-			writeErr(w, r, http.StatusConflict, "conflict", "El intento ya está corregido.")
-			return
-		}
-		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
-		return
+		return nil, err
 	}
 	pages, ok := pdf.HomeworkReviewSVGs(planDay, section, fills)
 	if !ok {
-		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
-		return
+		return nil, fmt.Errorf("sheets")
 	}
 	pdfBytes, err := pdf.BuildFilledSheetPDF(planDay, section, fills)
 	if err != nil {
 		a.mustLogf(r, "homework.review.pdf", "day", planDay, "section", section)
-		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
-		return
+		return nil, err
 	}
 	sheets := make([]map[string]any, 0, len(pages))
 	for i, svg := range pages {
@@ -133,65 +218,76 @@ func (a *App) writeHomeworkReview(w http.ResponseWriter, r *http.Request, user *
 	}
 	a.auditEvent(r, "homework_review", "ok", user.ID)
 	a.mustLogf(r, "homework.review.ok", "day", planDay, "section", section, "items", len(fills))
-	writeJSON(w, http.StatusOK, map[string]any{
+	return map[string]any{
 		"transcript": transcript,
 		"filename":   fmt.Sprintf("dia-%d-%s-repaso.pdf", planDay, section),
 		"pdf_base64": base64.StdEncoding.EncodeToString(pdfBytes),
 		"sheets":     sheets,
 		"attempt":    attemptN,
 		"score":      score,
-	})
+	}, nil
 }
 
-func (a *App) reviewImages(r *http.Request, owner, student, dayID, section string) ([]reviewImage, error) {
-	var files []reviewImage
-	if r.MultipartForm != nil {
-		for _, header := range r.MultipartForm.File["images"] {
-			if len(files) == reviewImageMax {
-				break
-			}
-			f, err := header.Open()
-			if err != nil {
-				return nil, err
-			}
-			data, err := io.ReadAll(io.LimitReader(f, reviewImageBytes+1))
-			f.Close()
-			if err != nil {
-				return nil, err
-			}
-			img, err := sniffReviewImage(data)
-			if err != nil {
-				return nil, err
-			}
-			files = append(files, img)
+func reviewTargetByID(targets []pdf.ReviewTarget, page int, id string) (pdf.ReviewTarget, bool) {
+	for _, target := range targets {
+		if target.Page == page && target.ID == id {
+			return target, true
 		}
 	}
-	if len(files) > 0 {
-		return files, nil
+	return pdf.ReviewTarget{}, false
+}
+
+func reviewPageImages(r *http.Request) (map[int][]byte, error) {
+	pages := map[int][]byte{}
+	if r.MultipartForm == nil {
+		return pages, nil
 	}
-	if a.eoschoolCurriculum == nil || a.curriculumMaterialsFS == nil {
-		return nil, nil
+	next := 1
+	for _, header := range r.MultipartForm.File["images"] {
+		if len(pages) == reviewImageMax {
+			break
+		}
+		img, err := readReviewUpload(header)
+		if err != nil {
+			return nil, err
+		}
+		n := sheetIndexFromName(header.Filename)
+		if n < 1 {
+			for pages[next] != nil {
+				next++
+			}
+			n = next
+		}
+		pages[n] = img.Data
+		if n >= next {
+			next = n + 1
+		}
 	}
-	doc, _, err := a.eoschoolCurriculum.Get(r.Context(), owner, student)
+	return pages, nil
+}
+
+func reviewOneImage(r *http.Request) ([]byte, error) {
+	if r.MultipartForm == nil || len(r.MultipartForm.File["image"]) == 0 {
+		return nil, fmt.Errorf("image")
+	}
+	img, err := readReviewUpload(r.MultipartForm.File["image"][0])
 	if err != nil {
 		return nil, err
 	}
-	key := eoschoolCurriculumSectionKey(dayID, section)
-	for _, name := range eoschoolActivityPhotoNames(doc, key) {
-		if len(files) == reviewImageMax {
-			break
-		}
-		data, err := a.readClassPhoto(r.Context(), owner, student, dayID, section, name, classPhotoObjectKey(doc, name))
-		if err != nil || len(data) == 0 || len(data) > reviewImageBytes {
-			continue
-		}
-		img, err := sniffReviewImage(data)
-		if err != nil {
-			continue
-		}
-		files = append(files, img)
+	return img.Data, nil
+}
+
+func readReviewUpload(header *multipart.FileHeader) (reviewImage, error) {
+	f, err := header.Open()
+	if err != nil {
+		return reviewImage{}, err
 	}
-	return files, nil
+	defer f.Close()
+	data, err := io.ReadAll(io.LimitReader(f, reviewImageBytes+1))
+	if err != nil {
+		return reviewImage{}, err
+	}
+	return sniffReviewImage(data)
 }
 
 func sniffReviewImage(data []byte) (reviewImage, error) {
@@ -208,73 +304,4 @@ func sniffReviewImage(data []byte) (reviewImage, error) {
 	default:
 		return reviewImage{}, fmt.Errorf("image")
 	}
-}
-
-func completeReviewVision(ctx context.Context, system, prompt string, images []reviewImage) (string, error) {
-	key := strings.TrimSpace(os.Getenv("DEEPSEEK_API_KEY"))
-	if key == "" || prompt == "" || len(images) == 0 {
-		return "", fmt.Errorf("vision")
-	}
-	base := strings.TrimRight(strings.TrimSpace(os.Getenv("DEEPSEEK_API_BASE")), "/")
-	if base == "" {
-		base = "https://api.deepseek.com"
-	}
-	model := strings.TrimSpace(os.Getenv("DEEPSEEK_VISION_MODEL"))
-	if model == "" {
-		model = "deepseek-flash"
-	}
-	content := make([]map[string]any, 0, 1+len(images))
-	content = append(content, map[string]any{"type": "text", "text": prompt})
-	for _, img := range images {
-		content = append(content, map[string]any{
-			"type": "image_url",
-			"image_url": map[string]any{
-				"url": "data:" + img.MIME + ";base64," + base64.StdEncoding.EncodeToString(img.Data),
-			},
-		})
-	}
-	payload := map[string]any{
-		"model": model,
-		"messages": []map[string]any{
-			{"role": "system", "content": system},
-			{"role": "user", "content": content},
-		},
-		"max_tokens":  2500,
-		"temperature": 0.2,
-	}
-	body, err := json.Marshal(payload)
-	if err != nil {
-		return "", err
-	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, base+"/chat/completions", bytes.NewReader(body))
-	if err != nil {
-		return "", err
-	}
-	req.Header.Set("Authorization", "Bearer "+key)
-	req.Header.Set("Content-Type", "application/json")
-	client := &http.Client{Timeout: reviewVisionTimeout}
-	resp, err := client.Do(req)
-	if err != nil {
-		return "", err
-	}
-	defer resp.Body.Close()
-	raw, _ := io.ReadAll(io.LimitReader(resp.Body, 2<<20))
-	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return "", fmt.Errorf("vision status")
-	}
-	var parsed struct {
-		Choices []struct {
-			Message struct {
-				Content string `json:"content"`
-			} `json:"message"`
-		} `json:"choices"`
-	}
-	if err = json.Unmarshal(raw, &parsed); err != nil || len(parsed.Choices) == 0 {
-		return "", fmt.Errorf("vision empty")
-	}
-	text := strings.TrimSpace(parsed.Choices[0].Message.Content)
-	if text == "" {
-		return "", fmt.Errorf("vision empty")
-	}
-	return text, nil
 }

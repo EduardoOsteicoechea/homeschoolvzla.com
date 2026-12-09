@@ -1,0 +1,143 @@
+package pdf
+
+import (
+	"strings"
+
+	"github.com/EduardoOsteicoechea/homeschoolvzla.com/backend/pkg/arithsheet"
+)
+
+// ReviewTarget is one crop the review reads. Page is 1-based.
+// Kind is "number" or "name" when Expected is already known.
+type ReviewTarget struct {
+	Page     int
+	ID       string
+	X        float64
+	Y        float64
+	W        float64
+	H        float64
+	Prompt   string
+	Expected string
+	Kind     string
+	Miss     string
+}
+
+// HomeworkReviewTargets lists each activity crop in reading order.
+func HomeworkReviewTargets(planDay int, section string) ([]ReviewTarget, bool) {
+	pages, ok := HomeworkSectionPages(planDay, section)
+	if !ok {
+		return nil, false
+	}
+	text, _ := ReviewSheetText(planDay, section)
+	out := make([]ReviewTarget, 0)
+	for i, page := range pages {
+		if page.Kind != HomeworkKindActivity || len(page.Regions) == 0 {
+			continue
+		}
+		if section == "mat" && i == len(pages)-1 {
+			seed, left, top, right, width, height, divideShort, roundRight, wideDiv := mathPracticeArgs(planDay)
+			cells := arithsheet.PracticeCells(seed, left, top, right, width, height, divideShort, roundRight, wideDiv)
+			for j, region := range page.Regions {
+				item := ReviewTarget{
+					Page: i + 1,
+					ID:   region.ID,
+					X:    region.X, Y: region.Y, W: region.W, H: region.H,
+				}
+				if j < len(cells) {
+					item.Prompt = cells[j].Prompt
+					item.Expected = cells[j].Expected
+					item.Kind = cells[j].Kind
+					item.Miss = cells[j].Miss
+				}
+				if strings.TrimSpace(item.Prompt) == "" {
+					item.Prompt = "Respuesta"
+				}
+				out = append(out, item)
+			}
+			continue
+		}
+		for _, region := range page.Regions {
+			prompt := activityPrompt(text, region.ID)
+			if strings.TrimSpace(prompt) == "" {
+				prompt = "Respuesta"
+			}
+			out = append(out, ReviewTarget{
+				Page: i + 1,
+				ID:   region.ID,
+				X:    region.X, Y: region.Y, W: region.W, H: region.H,
+				Prompt: prompt,
+			})
+		}
+	}
+	return out, true
+}
+
+func activityPrompt(src, id string) string {
+	id = strings.TrimSpace(id)
+	if id == "" {
+		return ""
+	}
+	lines := strings.Split(strings.ReplaceAll(src, "\r\n", "\n"), "\n")
+	if id == "escribe" {
+		return escribePrompt(lines)
+	}
+	inActivity := false
+	for i, line := range lines {
+		trim := strings.TrimSpace(line)
+		if trim == "@@HOJA" {
+			inActivity = true
+			continue
+		}
+		if !inActivity {
+			continue
+		}
+		n, ok := activityNumber(trim)
+		if !ok || n != id {
+			continue
+		}
+		parts := []string{trim}
+		for _, next := range lines[i+1:] {
+			nt := strings.TrimSpace(next)
+			if nt == "" || strings.HasPrefix(nt, "@@") || strings.HasPrefix(nt, "## ") || isUnderscoreLine(nt) {
+				break
+			}
+			if _, numbered := activityNumber(nt); numbered {
+				break
+			}
+			parts = append(parts, nt)
+		}
+		return strings.Join(parts, " ")
+	}
+	return ""
+}
+
+func escribePrompt(lines []string) string {
+	inActivity := false
+	seen := false
+	parts := make([]string, 0, 4)
+	for _, line := range lines {
+		trim := strings.TrimSpace(line)
+		if trim == "@@HOJA" {
+			inActivity = true
+			continue
+		}
+		if !inActivity {
+			continue
+		}
+		if strings.HasPrefix(trim, "## ") && strings.EqualFold(strings.TrimSpace(trim[3:]), "Escribe") {
+			seen = true
+			parts = append(parts, "Escribe")
+			continue
+		}
+		if !seen {
+			continue
+		}
+		if trim == "" || strings.HasPrefix(trim, "## ") || strings.HasPrefix(trim, "@@") || isUnderscoreLine(trim) {
+			if len(parts) > 1 || (len(parts) == 1 && trim != "") {
+				break
+			}
+			continue
+		}
+		parts = append(parts, trim)
+	}
+	return strings.Join(parts, " ")
+}

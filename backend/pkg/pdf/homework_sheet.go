@@ -473,8 +473,8 @@ func renderMathPractice(planDay int, head homeworkHead, page int) (string, []Hom
 	var b strings.Builder
 	fmt.Fprintf(&b, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %.2f %.2f">`, HomeworkPageWidthMm, HomeworkPageHeightMm)
 	fmt.Fprintf(&b, `<rect width="%.2f" height="%.2f" fill="#ffffff"/>`, HomeworkPageWidthMm, HomeworkPageHeightMm)
-	headY, headH, bodyY, bodyH := homeworkFrames()
-	colW, _, leftX, rightX := homeworkGeom()
+	headY, headH, _, _ := homeworkFrames()
+	_, _, leftX, rightX := homeworkGeom()
 	label := fmt.Sprintf("%s . S%d . D%d . %s . p%d", head.subject, head.week, head.day, head.date, page)
 	sizeMm := homeworkFontPt * 25.4 / 72.0
 	y := headY + (headH-sizeMm)/2 + sizeMm*0.8
@@ -482,11 +482,8 @@ func renderMathPractice(planDay int, head homeworkHead, page int) (string, []Hom
 		fmt.Fprintf(&b, `<text x="%.2f" y="%.2f" font-size="%.2f" font-weight="700" font-family="Raleway, Liberation Sans, sans-serif">%s</text>`,
 			x+homeworkPadMm, y, sizeMm, homeworkXML(label))
 	}
-	pad := 1.2
-	if planDay >= 43 {
-		pad = 2.5
-	}
-	marks, cells := arithsheet.PracticePage(int64(20260000+planDay), leftX+pad, bodyY+pad, rightX+pad, colW-2*pad, bodyH-2*pad, planDay == 43, planDay == 43, planDay >= 43)
+	seed, left, top, right, width, height, divideShort, roundRight, wideDiv := mathPracticeArgs(planDay)
+	marks, cells := arithsheet.PracticePage(seed, left, top, right, width, height, divideShort, roundRight, wideDiv)
 	b.WriteString(marks)
 	b.WriteString(`</svg>`)
 	regions := make([]HomeworkRegion, 0, len(cells))
@@ -500,6 +497,16 @@ func renderMathPractice(planDay int, head homeworkHead, page int) (string, []Hom
 		})
 	}
 	return b.String(), regions
+}
+
+func mathPracticeArgs(planDay int) (seed int64, left, top, right, width, height float64, divideShort, roundRight, wideDiv bool) {
+	_, _, bodyY, bodyH := homeworkFrames()
+	colW, _, leftX, rightX := homeworkGeom()
+	pad := 1.2
+	if planDay >= 43 {
+		pad = 2.5
+	}
+	return int64(20260000 + planDay), leftX + pad, bodyY + pad, rightX + pad, colW - 2*pad, bodyH - 2*pad, planDay == 43, planDay == 43, planDay >= 43
 }
 
 type homeworkHead struct {

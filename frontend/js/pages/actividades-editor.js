@@ -282,6 +282,8 @@ const state = {
   activityZoom: false,
   zoomRegion: null,
   reviewing: false,
+  reviewProgress: "",
+  regionReviewing: false,
   reviewOn: false,
   savedView: null,
   reviewSheets: null,
@@ -342,6 +344,9 @@ let pendingMoves = [];
 let inkRect = null;
 let zoomHits = null;
 let zoomModal = null;
+let zoomScore = null;
+let zoomReview = null;
+const regionScores = new Map();
 let zoomInk = null;
 let zoomLive = null;
 let zoomCommitted = null;
@@ -1319,13 +1324,25 @@ function composedSheetSvg(backgroundSvg, inkSvg) {
   return match ? match[0] : backgroundSvg;
 }
 
-function rasterSvg(svg) {
+function rasterSvg(svg, crop) {
   return new Promise((resolve, reject) => {
     const img = new Image();
-    const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }));
+    let source = svg;
+    if (crop && Number(crop.w) > 0 && Number(crop.h) > 0) {
+      source = source.replace(/viewBox="[^"]*"/, `viewBox="${crop.x} ${crop.y} ${crop.w} ${crop.h}"`);
+    }
+    const url = URL.createObjectURL(new Blob([source], { type: "image/svg+xml;charset=utf-8" }));
     img.onload = () => {
-      const width = 1200;
-      const height = Math.round((width * HOMEWORK_PAGE_H) / HOMEWORK_PAGE_W);
+      let width = 1200;
+      let height = Math.round((width * HOMEWORK_PAGE_H) / HOMEWORK_PAGE_W);
+      if (crop && Number(crop.w) > 0 && Number(crop.h) > 0) {
+        width = 640;
+        height = Math.max(1, Math.round(width * crop.h / crop.w));
+        if (height > 640) {
+          height = 640;
+          width = Math.max(1, Math.round(height * crop.w / crop.h));
+        }
+      }
       const canvas = document.createElement("canvas");
       canvas.width = width;
       canvas.height = height;
@@ -1349,7 +1366,7 @@ function rasterSvg(svg) {
   });
 }
 
-function openReviewDialog(transcript, pdfBase64, filename, attempt, score) {
+function openReviewDialog(transcript, pdfBase64, filename, attempt, score, items) {
   const host = el("div", { class: "homework-task__modal" });
   const dialog = el("div", {
     class: "homework-task__dialog",
@@ -1365,7 +1382,25 @@ function openReviewDialog(transcript, pdfBase64, filename, attempt, score) {
   const closeHost = () => host.remove();
   close.addEventListener("click", closeHost);
   head.append(title, close);
-  const body = el("pre", { class: "homework-task__transcript" }, transcript || "");
+  const body = el("div", { class: "homework-task__transcript" });
+  if (Array.isArray(items) && items.length) {
+    for (const item of items) {
+      const block = el("div", {});
+      const wrote = String(item.answer || "").trim();
+      const lines = [
+        String(item.prompt || ""),
+        wrote ? `Escribió: ${wrote}.` : "No se leyó letra.",
+        item.correct ? "Quedó bien." : String(item.narration || ""),
+      ];
+      block.append(el("p", {}, lines.filter(Boolean).join("\n")));
+      if (item.image) {
+        block.append(el("img", { alt: "Recorte del dibujo", src: `data:image/png;base64,${item.image}` }));
+      }
+      body.append(block);
+    }
+  } else {
+    body.append(el("p", {}, transcript || ""));
+  }
   const download = el("button", { type: "button", class: "button" }, "Descargar la hoja");
   download.addEventListener("click", () => {
     const raw = atob(pdfBase64 || "");
@@ -1515,10 +1550,34 @@ async function saveTutorGrade(scoreInput, passwordInput, submit) {
   }
 }
 
+function wait(ms) {
+  return new Promise((resolve) => window.setTimeout(resolve, ms));
+}
+
+function applyReviewResult(data) {
+  state.reviewSheets = (data.sheets || []).map((item) => ({
+    index: item.index,
+    backgroundSvg: item.backgroundSvg,
+  }));
+  if (photoNames().length > 0) {
+    for (const item of state.payload.sheets || []) {
+      if (evidenceSheet(item) && !state.reviewSheets.some((row) => row.index === item.index)) {
+        state.reviewSheets.push(item);
+      }
+    }
+  }
+  state.reviewOn = state.reviewSheets.length > 0;
+  forgetScores();
+  paintBackground();
+  paintInk();
+  openReviewDialog(data.transcript, data.pdf_base64, data.filename, data.attempt, data.score, data.items);
+}
+
 async function reviewTask() {
-  if (!canLock() || state.reviewing || !state.payload?.sheets?.length) return;
+  if (!canLock() || state.reviewing || state.payload?.readOnly || !state.payload?.sheets?.length) return;
   state.reviewing = true;
-  paintRail();
+  state.reviewProgress = "…";
+  paintSheetRail();
   try {
     const fd = new FormData();
     fd.append("studentKey", studentKey);
@@ -1533,7 +1592,7 @@ async function reviewTask() {
     const res = await apiSend(
       "/eoschool/curriculum/homework/review",
       { method: "POST", body: fd },
-      { timeoutMs: 120000 },
+      { timeoutMs: 60000 },
     );
     if (res.status < 200 || res.status >= 300) {
       showErrorModal({
@@ -1542,26 +1601,44 @@ async function reviewTask() {
       });
       return;
     }
-    state.reviewSheets = (res.data.sheets || []).map((item) => ({
-      index: item.index,
-      backgroundSvg: item.backgroundSvg,
-    }));
-    if (photoNames().length > 0) {
-      for (const item of state.payload.sheets || []) {
-        if (evidenceSheet(item) && !state.reviewSheets.some((row) => row.index === item.index)) {
-          state.reviewSheets.push(item);
-        }
+    const id = res.data?.id;
+    if (!id) {
+      showErrorModal({ message: "No se pudo revisar la tarea.", requestId: res.requestId });
+      return;
+    }
+    for (let n = 0; n < 450; n += 1) {
+      await wait(2000);
+      const st = await apiSend(
+        `/eoschool/curriculum/homework/review?id=${encodeURIComponent(id)}`,
+        { method: "GET" },
+        { timeoutMs: 20000 },
+      );
+      if (st.status < 200 || st.status >= 300) {
+        showErrorModal({
+          message: st.data?.message || "La revisión se interrumpió. Pulsa revisar otra vez.",
+          requestId: st.requestId,
+        });
+        return;
+      }
+      const done = Number(st.data.done) || 0;
+      const total = Number(st.data.total) || 0;
+      state.reviewProgress = total > 0 ? `${done}/${total}` : "…";
+      paintSheetRail();
+      if (st.data.status === "error") {
+        showErrorModal({ message: st.data.message || "No se pudo revisar la tarea.", requestId: st.requestId });
+        return;
+      }
+      if (st.data.status === "done") {
+        applyReviewResult(st.data);
+        return;
       }
     }
-    state.reviewOn = state.reviewSheets.length > 0;
-    forgetScores();
-    paintBackground();
-    paintInk();
-    openReviewDialog(res.data.transcript, res.data.pdf_base64, res.data.filename, res.data.attempt, res.data.score);
+    showErrorModal({ message: "La revisión tardó demasiado. Pulsa revisar otra vez.", local: true });
   } catch (err) {
     showErrorModal({ message: err instanceof Error ? err.message : "No se pudo revisar la tarea." });
   } finally {
     state.reviewing = false;
+    state.reviewProgress = "";
     paintRail();
   }
 }
@@ -1815,7 +1892,34 @@ function paintZoomHits() {
       openZoom(region);
     });
     zoomHits.append(rect);
+    const saved = regionScores.get(regionScoreKey(region));
+    if (saved && Number.isInteger(saved.score)) {
+      const badge = document.createElementNS(SVG_NS, "g");
+      badge.setAttribute("pointer-events", "none");
+      const mark = document.createElementNS(SVG_NS, "rect");
+      const boxW = 8;
+      const boxH = 4.2;
+      mark.setAttribute("x", String(region.x + region.w - boxW));
+      mark.setAttribute("y", String(region.y));
+      mark.setAttribute("width", String(boxW));
+      mark.setAttribute("height", String(boxH));
+      mark.setAttribute("fill", saved.correct ? "#22c55e" : "#b91c1c");
+      const text = document.createElementNS(SVG_NS, "text");
+      text.setAttribute("x", String(region.x + region.w - boxW / 2));
+      text.setAttribute("y", String(region.y + 3));
+      text.setAttribute("text-anchor", "middle");
+      text.setAttribute("font-size", "2.4");
+      text.setAttribute("fill", saved.correct ? "#14281a" : "#f8fafc");
+      text.textContent = String(saved.score);
+      badge.append(mark, text);
+      zoomHits.append(badge);
+    }
   }
+}
+
+function regionScoreKey(region) {
+  if (!region) return "";
+  return `${planDay}:${section}:${state.sheetIndex}:${region.id}`;
 }
 
 function toggleActivityZoom() {
@@ -1882,8 +1986,11 @@ function buildZoomModal() {
   zoomInk.addEventListener("pointercancel", onPointerUp);
   zoomInk.addEventListener("selectstart", (event) => event.preventDefault());
   zoomInk.addEventListener("dragstart", (event) => event.preventDefault());
-  body.append(zoomInk);
-  zoomModal.append(head, body);
+  zoomScore = el("span", { class: "homework-task__zoom-score", hidden: "" });
+  body.append(zoomScore, zoomInk);
+  zoomReview = el("button", { type: "button", class: "homework-task__zoom-review" }, "revisar");
+  zoomReview.addEventListener("click", () => { void reviewRegion(); });
+  zoomModal.append(head, body, zoomReview);
   root.append(zoomModal);
 }
 
@@ -1924,7 +2031,108 @@ function openZoom(region) {
   if (!zoomModal || !region) return;
   state.zoomRegion = region;
   fillZoomSheet(region);
+  paintZoomChrome();
   zoomModal.hidden = false;
+}
+
+function paintZoomChrome() {
+  if (zoomReview) {
+    zoomReview.hidden = !canLock();
+    zoomReview.disabled = state.regionReviewing || !state.zoomRegion;
+    zoomReview.textContent = state.regionReviewing ? "…" : "revisar";
+  }
+  if (!zoomScore) return;
+  const saved = regionScores.get(regionScoreKey(state.zoomRegion));
+  if (!saved || !Number.isInteger(saved.score)) {
+    zoomScore.hidden = true;
+    return;
+  }
+  zoomScore.hidden = false;
+  zoomScore.textContent = String(saved.score);
+  zoomScore.dataset.wrong = saved.correct ? "false" : "true";
+}
+
+async function reviewRegion() {
+  const region = state.zoomRegion;
+  if (!canLock() || !region || state.regionReviewing || state.payload?.readOnly) return;
+  state.regionReviewing = true;
+  paintZoomChrome();
+  try {
+    const item = sheet();
+    const svg = composedSheetSvg(item?.backgroundSvg || "", inkForSheet(state.sheetIndex));
+    const blob = await rasterSvg(svg, region);
+    const fd = new FormData();
+    fd.append("studentKey", studentKey);
+    fd.append("planDay", String(planDay));
+    fd.append("section", section);
+    fd.append("page", String(state.sheetIndex));
+    fd.append("region", region.id || "");
+    fd.append("image", blob, "pregunta.png");
+    const res = await apiSend(
+      "/eoschool/curriculum/homework/review-region",
+      { method: "POST", body: fd },
+      { timeoutMs: 90000 },
+    );
+    if (res.status < 200 || res.status >= 300) {
+      showErrorModal({
+        message: res.data?.message || "No se pudo revisar la pregunta.",
+        requestId: res.requestId,
+      });
+      return;
+    }
+    const score = Number(res.data.score);
+    const row = {
+      prompt: res.data.prompt || "",
+      answer: res.data.answer || "",
+      correct: Boolean(res.data.correct),
+      narration: res.data.narration || "",
+      score: Number.isInteger(score) ? score : (res.data.correct ? 100 : 0),
+      image: res.data.image || "",
+    };
+    regionScores.set(regionScoreKey(region), row);
+    paintZoomHits();
+    paintZoomChrome();
+    openRegionReviewDialog(row);
+  } catch (err) {
+    showErrorModal({ message: err instanceof Error ? err.message : "No se pudo revisar la pregunta." });
+  } finally {
+    state.regionReviewing = false;
+    paintZoomChrome();
+  }
+}
+
+function openRegionReviewDialog(row) {
+  const host = el("div", { class: "homework-task__modal" });
+  const dialog = el("div", {
+    class: "homework-task__dialog",
+    role: "dialog",
+    "aria-modal": "true",
+    "aria-labelledby": "homework-region-title",
+  });
+  const head = el("div", { class: "homework-task__dialog-head" });
+  const title = el("p", { class: "homework-task__dialog-title", id: "homework-region-title" }, `Pregunta · ${row.score}`);
+  const close = el("button", { type: "button", title: "Cerrar", "aria-label": "Cerrar" });
+  close.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "close"));
+  const closeHost = () => host.remove();
+  close.addEventListener("click", closeHost);
+  head.append(title, close);
+  const wrote = String(row.answer || "").trim();
+  const body = el("div", { class: "homework-task__transcript" });
+  body.append(el("p", {}, [
+    row.prompt,
+    wrote ? `Escribió: ${wrote}.` : "No se leyó letra.",
+    row.correct ? "Quedó bien." : row.narration,
+  ].filter(Boolean).join("\n")));
+  if (row.image) {
+    body.append(el("img", { alt: "Recorte del dibujo", src: `data:image/png;base64,${row.image}` }));
+  }
+  dialog.append(head, body);
+  host.append(dialog);
+  host.addEventListener("click", (event) => {
+    if (event.target === host) closeHost();
+  });
+  root.append(host);
+  close.focus();
 }
 
 function closeZoomModal() {
@@ -2019,6 +2227,18 @@ function paintSheetRail() {
       railButton(`Hoja ${item.index}`, () => showSheet(item.index), { mark: `H${item.index}`, pressed: state.sheetIndex === item.index }),
     ),
   );
+  if (canLock()) {
+    const label = state.reviewing ? (state.reviewProgress || "…") : "revisar";
+    const button = el("button", {
+      type: "button",
+      class: "site-rail__review",
+      title: state.payload?.readOnly ? "El intento ya está corregido." : "revisar",
+      "aria-label": "revisar",
+    }, label);
+    button.disabled = state.reviewing || state.payload?.readOnly || !state.payload?.sheets?.length;
+    button.addEventListener("click", () => { void reviewTask(); });
+    sheetRail.append(button);
+  }
 }
 
 function paintRail() {
@@ -2046,7 +2266,7 @@ function paintRail() {
   if (canLock() && !off) nodes.push(railButton("Corregir", () => void setLocked(true), { icon: "lock" }));
   if (canLock() && off && !state.payload?.readOnly && !state.savedView) nodes.push(railButton("Habilitar", () => void setLocked(false), { icon: "lock_open" }));
   if (canGrade() && state.payload?.sheets?.length) {
-    nodes.push(railButton(state.reviewOn || state.savedView ? "Tarea del niño" : "Revisar", () => {
+    nodes.push(railButton(state.reviewOn || state.savedView ? "Tarea del niño" : "Nota", () => {
       if (state.reviewOn || state.savedView) {
         state.reviewOn = false;
         state.reviewSheets = null;

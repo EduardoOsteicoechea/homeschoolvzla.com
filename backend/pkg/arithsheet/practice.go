@@ -1,6 +1,7 @@
 package arithsheet
 
 import (
+	"fmt"
 	"math/rand"
 	"strconv"
 )
@@ -22,7 +23,33 @@ func PracticeMarks(seed int64, leftX, top, rightX, w, h float64, divideShort boo
 // figure cells, with no object pictures. When wideDiv is set, each division
 // row has six columns and each table fact keeps its answer line next to
 // the equals sign.
+// PracticeCell is one exercise box. Expected is the number or the name the
+// sheet already knows. Kind is "number" or "name" when Expected is set.
+type PracticeCell struct {
+	X, Y, W, H float64
+	Prompt     string
+	Expected   string
+	Kind       string
+	Miss       string
+}
+
+const numberMiss = "El número no es el de la cuenta."
+
+func PracticeCells(seed int64, leftX, top, rightX, w, h float64, divideShort, roundRight, wideDiv bool) []PracticeCell {
+	_, cells := practiceBuild(seed, leftX, top, rightX, w, h, divideShort, roundRight, wideDiv)
+	return cells
+}
+
 func PracticePage(seed int64, leftX, top, rightX, w, h float64, divideShort, roundRight, wideDiv bool) (string, [][4]float64) {
+	marks, cells := practiceBuild(seed, leftX, top, rightX, w, h, divideShort, roundRight, wideDiv)
+	boxes := make([][4]float64, len(cells))
+	for i, cell := range cells {
+		boxes[i] = [4]float64{cell.X, cell.Y, cell.W, cell.H}
+	}
+	return marks, boxes
+}
+
+func practiceBuild(seed int64, leftX, top, rightX, w, h float64, divideShort, roundRight, wideDiv bool) (string, []PracticeCell) {
 	divN := arithGridCols
 	if wideDiv {
 		divN = 6
@@ -37,12 +64,15 @@ func PracticePage(seed int64, leftX, top, rightX, w, h float64, divideShort, rou
 		short = divisionRow(alt, n, div)
 	}
 	c := newCanvas()
-	var cells [][4]float64
-	add := func(box rectMm) {
+	var cells []PracticeCell
+	add := func(box rectMm, prompt, expected, kind, miss string) {
 		if box.W <= 0 || box.H <= 0 {
 			return
 		}
-		cells = append(cells, [4]float64{box.X, box.Top, box.W, box.H})
+		cells = append(cells, PracticeCell{
+			X: box.X, Y: box.Top, W: box.W, H: box.H,
+			Prompt: prompt, Expected: expected, Kind: kind, Miss: miss,
+		})
 	}
 
 	tableH := h * 0.34
@@ -51,8 +81,9 @@ func PracticePage(seed int64, leftX, top, rightX, w, h float64, divideShort, rou
 	shortH := rest * 0.5
 	divH := rest - shortH
 
-	for _, box := range drawTimesTable(c, rectMm{X: leftX, Top: top, W: w, H: tableH}, table, wideDiv) {
-		add(box)
+	for i, box := range drawTimesTable(c, rectMm{X: leftX, Top: top, W: w, H: tableH}, table, wideDiv) {
+		item := table[i]
+		add(box, fmt.Sprintf("%d × %d =", item.A, item.B), strconv.Itoa(item.A*item.B), "number", numberMiss)
 	}
 
 	multTop := top + tableH
@@ -68,7 +99,7 @@ func PracticePage(seed int64, leftX, top, rightX, w, h float64, divideShort, rou
 	for i, item := range mult {
 		box := multGeom.cell(leftX, i%multGeom.cols, i/multGeom.cols)
 		drawTripleCell(c, box, item)
-		add(box)
+		add(box, fmt.Sprintf("%d × %d =", item.A, item.B), strconv.Itoa(item.A*item.B), "number", numberMiss)
 	}
 	drawGrid(c, multGeom, leftX)
 
@@ -97,8 +128,17 @@ func PracticePage(seed int64, leftX, top, rightX, w, h float64, divideShort, rou
 			drawShortCell(c, shortGeom.cell(leftX, i, 0), item)
 		}
 	}
-	for i := range short {
-		add(shortGeom.cell(leftX, i, 0))
+	for i, item := range short {
+		prompt := fmt.Sprintf("%d × %d =", item.A, item.B)
+		expected := strconv.Itoa(item.A * item.B)
+		if divideShort {
+			prompt = fmt.Sprintf("%d ÷ %d =", item.A, item.B)
+			expected = "0"
+			if item.B != 0 {
+				expected = strconv.Itoa(item.A / item.B)
+			}
+		}
+		add(shortGeom.cell(leftX, i, 0), prompt, expected, "number", numberMiss)
 	}
 	drawGrid(c, shortGeom, leftX)
 
@@ -121,8 +161,12 @@ func PracticePage(seed int64, leftX, top, rightX, w, h float64, divideShort, rou
 		divPlaces = arithCols / 2
 	}
 	drawArithSide(c, divGeom, leftX, div, "÷", false, true, divPlaces)
-	for i := range div {
-		add(divGeom.cell(leftX, i, 0))
+	for i, item := range div {
+		expected := "0"
+		if item.B != 0 {
+			expected = strconv.Itoa(item.A / item.B)
+		}
+		add(divGeom.cell(leftX, i, 0), fmt.Sprintf("%d ÷ %d =", item.A, item.B), expected, "number", numberMiss)
 	}
 	drawGrid(c, divGeom, leftX)
 
@@ -145,7 +189,12 @@ func PracticePage(seed int64, leftX, top, rightX, w, h float64, divideShort, rou
 		drawGrid(c, roundGeom, rightX)
 		for row := 0; row < roundGeom.rows; row++ {
 			for col := 0; col < roundGeom.cols; col++ {
-				add(roundGeom.cell(rightX, col, row))
+				prompt, expected, ok := roundSpec(col, row)
+				if !ok {
+					add(roundGeom.cell(rightX, col, row), "Redondeo", "", "", "")
+					continue
+				}
+				add(roundGeom.cell(rightX, col, row), prompt, expected, "number", numberMiss)
 			}
 		}
 		fig := sheetGeom{
@@ -159,11 +208,7 @@ func PracticePage(seed int64, leftX, top, rightX, w, h float64, divideShort, rou
 		}
 		drawMixedFigures(c, fig, rightX, shapes, loadSolidPhotos())
 		drawGrid(c, fig, rightX)
-		for row := 0; row < fig.rows; row++ {
-			for col := 0; col < fig.cols; col++ {
-				add(fig.cell(rightX, col, row))
-			}
-		}
+		addFigureGrid(add, fig, rightX, shapes, nil)
 		return c.b.String(), cells
 	}
 	fig := sheetGeom{
@@ -175,20 +220,37 @@ func PracticePage(seed int64, leftX, top, rightX, w, h float64, divideShort, rou
 		cols:     5,
 		rows:     10,
 	}
+	images := sheet23ImageIDs(seed)
 	drawMixedFigures(c, fig, rightX, shapes, loadSolidPhotos())
-	drawSceneCells(c, fig, rightX, sheet23ImageIDs(seed), loadScenePhotos(), len(shapes))
+	drawSceneCells(c, fig, rightX, images, loadScenePhotos(), len(shapes))
 	drawGrid(c, fig, rightX)
-	for row := 0; row < fig.rows; row++ {
-		for col := 0; col < fig.cols; col++ {
-			add(fig.cell(rightX, col, row))
-		}
-	}
+	addFigureGrid(add, fig, rightX, shapes, images)
 	return c.b.String(), cells
 }
 
 // drawRoundGrid fills five columns. The first four are one kind each.
 // The fifth splits in half: millar up, then millar down.
 func drawRoundGrid(c *canvas, g sheetGeom, originX float64) {
+	for col := 0; col < g.cols; col++ {
+		for row := 0; row < g.rows; row++ {
+			label, n, _, ok := roundParts(col, row)
+			if !ok {
+				continue
+			}
+			drawRoundCell(c, g.cell(originX, col, row), label, n)
+		}
+	}
+}
+
+func roundSpec(col, row int) (prompt, expected string, ok bool) {
+	label, n, value, ok := roundParts(col, row)
+	if !ok {
+		return "", "", false
+	}
+	return fmt.Sprintf("%s. %d", label, n), strconv.Itoa(value), true
+}
+
+func roundParts(col, row int) (label string, n, expected int, ok bool) {
 	labels := []string{"Decena, alza", "Decena, baja", "Centena, alza", "Centena, baja", "Millar, alza"}
 	nums := [][]int{
 		{38, 56, 65, 79},
@@ -197,15 +259,81 @@ func drawRoundGrid(c *canvas, g sheetGeom, originX float64) {
 		{130, 420, 240, 310},
 		{1600, 2500, 1400, 3200},
 	}
-	for col := 0; col < g.cols; col++ {
-		for row := 0; row < g.rows; row++ {
-			label := labels[col]
-			if col == 4 && row >= 2 {
-				label = "Millar, baja"
+	places := []int{10, 10, 100, 100, 1000}
+	if col < 0 || col >= len(labels) || row < 0 || row >= len(nums[col]) {
+		return "", 0, 0, false
+	}
+	label = labels[col]
+	up := col%2 == 0
+	if col == 4 && row >= 2 {
+		label = "Millar, baja"
+		up = false
+	}
+	n = nums[col][row]
+	return label, n, directedRound(n, places[col], up), true
+}
+
+func directedRound(n, place int, up bool) int {
+	if place <= 1 || n%place == 0 {
+		return n
+	}
+	base := n / place * place
+	if up {
+		return base + place
+	}
+	return base
+}
+
+func addFigureGrid(add func(rectMm, string, string, string, string), g sheetGeom, originX float64, shapes, images []int) {
+	for row := 0; row < g.rows; row++ {
+		for col := 0; col < g.cols; col++ {
+			i := row*g.cols + col
+			box := g.cell(originX, col, row)
+			if i < len(shapes) {
+				addNamed(add, box, "Nombre de la figura", figureName(shapes[i]), "El nombre no es el de la figura.")
+				continue
 			}
-			drawRoundCell(c, g.cell(originX, col, row), label, nums[col][row])
+			sceneAt := i - len(shapes)
+			if images != nil && sceneAt < len(images) {
+				addNamed(add, box, "Nombre del objeto", sceneObjectName(images[sceneAt]), "El nombre no es el del objeto.")
+				continue
+			}
+			add(box, "Nombre", "", "", "")
 		}
 	}
+}
+
+func addNamed(add func(rectMm, string, string, string, string), box rectMm, prompt, name, miss string) {
+	if name == "" {
+		add(box, prompt, "", "", "")
+		return
+	}
+	add(box, prompt, name, "name", miss)
+}
+
+func figureName(id int) string {
+	if id >= 0 && id < len(figureCaptions) {
+		return figureCaptions[id].name
+	}
+	return ""
+}
+
+func sceneObjectName(id int) string {
+	if id >= 0 && id < len(sceneObjectNames) {
+		return sceneObjectNames[id]
+	}
+	return ""
+}
+
+// sceneObjectNames follows the art pack order of sceneFigs.
+var sceneObjectNames = []string{
+	"Reloj", "Ojo", "Sol", "Ventana", "Teléfono", "Señal",
+	"Pino", "Velero", "Escuadra", "Cometa", "Bandera", "Maceta",
+	"Rampa", "Peonza", "Casa", "Panal", "Medalla", "Stop",
+	"Placa", "Paraguas", "Pizza", "Dona", "Varita", "Botiquín",
+	"Dado", "Libro", "Globo", "Tazón", "Lata", "Helado", "Vaso",
+	"Pirámide", "Carpa", "Tienda", "Torre", "Lápiz", "Gema",
+	"Templo", "Circo", "Salvavidas",
 }
 
 func drawRoundCell(c *canvas, cell rectMm, label string, n int) {

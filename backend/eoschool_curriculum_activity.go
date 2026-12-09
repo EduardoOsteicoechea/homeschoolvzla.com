@@ -18,7 +18,7 @@ import (
 )
 
 const (
-	eoschoolActivityRecordMaxItems = 96
+	eoschoolActivityRecordMaxItems = 128
 	eoschoolActivitySummaryMax     = 500
 	eoschoolActivityRewriteMax     = 4000
 	eoschoolActivityPromptMax      = 300
