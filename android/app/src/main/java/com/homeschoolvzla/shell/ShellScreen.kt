@@ -54,7 +54,8 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
     var email by mutableStateOf("")
     var password by mutableStateOf("")
     var notice by mutableStateOf("")
-    var admin by mutableStateOf(false)
+    var signedIn by mutableStateOf(false)
+    var sessionLabel by mutableStateOf("")
     var roleKnown by mutableStateOf(false)
     var busy by mutableStateOf(false)
     var pack by mutableStateOf<UiNode?>(null)
@@ -74,7 +75,7 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
                 val session = withContext(Dispatchers.IO) { controller.restoreSession() }
                 if (session != null) {
                     applyLogin(session, clearPassword = false)
-                    if (admin) loadComparison(areaId)
+                    if (signedIn) loadComparison(areaId)
                 }
             }
         }
@@ -84,8 +85,18 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
         val mail = email
         val secret = password
         val result = withContext(Dispatchers.IO) { controller.login(mail, secret) }
-        applyLogin(result, clearPassword = result is LoginResult.Admin)
-        if (admin) loadComparison(areaId)
+        applyLogin(result, clearPassword = result is LoginResult.Session)
+        if (signedIn) loadComparison(areaId)
+    }
+
+    fun onLogout() = action {
+        withContext(Dispatchers.IO) { controller.logout() }
+        signedIn = false
+        sessionLabel = ""
+        comparison = null
+        comparisonNotice = ""
+        notice = ""
+        password = ""
     }
 
     fun onArea(id: String) = action {
@@ -125,28 +136,18 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    private fun blocked(): Boolean {
-        if (roleKnown && !admin) {
-            notice = Copy.ADMIN_ONLY
-            return true
-        }
-        return false
-    }
+    private fun blocked(): Boolean = !signedIn
 
     private fun applyLogin(result: LoginResult, clearPassword: Boolean) {
         when (result) {
             is LoginResult.Fail -> notice = result.notice
-            LoginResult.NotAdmin -> {
-                admin = false
+            is LoginResult.Session -> {
+                signedIn = true
                 roleKnown = true
-                notice = Copy.ADMIN_ONLY
-            }
-            is LoginResult.Admin -> {
-                admin = true
-                roleKnown = true
+                sessionLabel = listOf(result.email, roleLabel(result.role)).filter { it.isNotBlank() }.joinToString(" · ")
                 if (clearPassword) password = ""
                 notice = when {
-                    result.offline -> Copy.ADMIN_OFFLINE
+                    result.offline -> Copy.SESSION_OFFLINE
                     result.partial -> Copy.ADMIN_PARTIAL
                     else -> Copy.ADMIN_OK
                 }
@@ -192,13 +193,15 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
 fun ShellScreen(model: ShellViewModel = viewModel()) {
     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-            if (model.admin) {
+            if (model.signedIn) {
                 ComparisonScreen(
                     selected = model.areaId,
                     area = model.comparison,
                     notice = model.comparisonNotice,
+                    session = model.sessionLabel,
                     busy = model.busy,
                     onArea = model::onArea,
+                    onLogout = model::onLogout,
                 )
                 return@Surface
             }
@@ -230,7 +233,7 @@ fun ShellScreen(model: ShellViewModel = viewModel()) {
                 if (model.notice.isNotEmpty()) {
                     Text(text = model.notice, fontSize = Dimens.textMd)
                 }
-                if (model.roleKnown && !model.admin && model.notice != Copy.ADMIN_ONLY) {
+                if (model.roleKnown && !model.signedIn && model.notice != Copy.ADMIN_ONLY) {
                     Text(text = Copy.ADMIN_ONLY, fontSize = Dimens.textLg)
                 }
                 val node = model.pack
@@ -250,6 +253,14 @@ fun ShellScreen(model: ShellViewModel = viewModel()) {
             }
         }
     }
+}
+
+private fun roleLabel(role: String): String = when (role) {
+    "admin" -> "Administrador"
+    "tutor" -> "Tutor"
+    "student" -> "Estudiante"
+    "coordinator" -> "Coordinador"
+    else -> role
 }
 
 @Composable

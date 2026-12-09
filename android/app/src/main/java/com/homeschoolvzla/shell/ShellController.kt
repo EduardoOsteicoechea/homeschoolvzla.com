@@ -25,21 +25,51 @@ class ShellController(
         val body = JSONObject().put("email", email.trim()).put("password", password).toString()
         val posted = api.postJson("/api/auth/login", body, token)
         if (!posted.ok) return LoginResult.Fail(Copy.LOGIN_FAIL)
-        val role = runCatching { JSONObject(posted.body).optString("role") }.getOrDefault("")
-        if (role != "admin") return LoginResult.NotAdmin
-        if (!api.healthOk()) return LoginResult.Admin(partial = false, offline = true)
+        val live = currentProfile() ?: return LoginResult.Fail(Copy.LOGIN_FAIL)
         val pull = pullCopies()
-        return LoginResult.Admin(partial = pull.partial, offline = false)
+        return sessionFrom(live, pull.partial, offline = false) ?: LoginResult.Fail(Copy.LOGIN_FAIL)
     }
 
     fun restoreSession(): LoginResult? {
-        if (!api.healthOk()) return null
+        val live = currentProfile()
+        if (live != null) {
+            val pull = pullCopies()
+            return sessionFrom(live, pull.partial, offline = false)
+        }
+        return savedSession()
+    }
+
+    fun logout() {
+        val csrf = api.csrfToken()
+        if (csrf != null) api.postJson("/api/auth/logout", "{}", csrf)
+        api.clearSession()
+        store.delete("docs/users/session.json")
+    }
+
+    private fun currentProfile(): String? {
         val me = api.get("/api/auth/me")
-        if (!me.ok) return null
-        val role = runCatching { JSONObject(me.body).optString("role") }.getOrDefault("")
-        if (role != "admin") return LoginResult.NotAdmin
-        val pull = pullCopies()
-        return LoginResult.Admin(partial = pull.partial, offline = false)
+        if (me.ok) {
+            store.importText("docs/users/session.json", me.body)
+            return me.body
+        }
+        if (me.code != 401) return null
+        if (!api.refresh()) return null
+        val again = api.get("/api/auth/me")
+        if (!again.ok) return null
+        store.importText("docs/users/session.json", again.body)
+        return again.body
+    }
+
+    private fun savedSession(): LoginResult? {
+        val raw = store.readText("docs/users/session.json") ?: return null
+        return sessionFrom(raw, partial = false, offline = true)
+    }
+
+    private fun sessionFrom(raw: String, partial: Boolean, offline: Boolean): LoginResult? {
+        val obj = runCatching { JSONObject(raw) }.getOrNull() ?: return null
+        val role = obj.optString("role")
+        if (role.isBlank()) return null
+        return LoginResult.Session(role, obj.optString("email"), partial, offline)
     }
 
     fun refreshPack(): PackRefresh {
@@ -227,8 +257,7 @@ data class PackRefresh(val root: UiNode?, val missing: Boolean, val notice: Stri
 
 sealed interface LoginResult {
     data class Fail(val notice: String) : LoginResult
-    data object NotAdmin : LoginResult
-    data class Admin(val partial: Boolean, val offline: Boolean) : LoginResult
+    data class Session(val role: String, val email: String, val partial: Boolean, val offline: Boolean) : LoginResult
 }
 
 data class Pull(val partial: Boolean)

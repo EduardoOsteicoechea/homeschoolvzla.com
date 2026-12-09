@@ -6,7 +6,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -124,14 +127,27 @@ fun ComparisonScreen(
     selected: String,
     area: ComparisonArea?,
     notice: String,
+    session: String,
     busy: Boolean,
     onArea: (String) -> Unit,
+    onLogout: () -> Unit,
 ) {
     Column(
-        modifier = Modifier.fillMaxSize().padding(Dimens.space),
+        modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(Dimens.space),
         verticalArrangement = Arrangement.spacedBy(Dimens.gap),
     ) {
-        Text(text = "Comparación de programas", fontSize = Dimens.textTitle, fontWeight = FontWeight.Bold)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(text = "Comparación de programas", fontSize = Dimens.textTitle, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            androidx.compose.material3.TextButton(onClick = onLogout, enabled = !busy) {
+                Text(text = Copy.LOGOUT, fontSize = Dimens.textMd)
+            }
+        }
+        if (session.isNotBlank()) {
+            Text(text = session, fontSize = Dimens.textSm, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         Text(
             text = area?.grade?.ifBlank { "3er grado" } ?: "3er grado",
             fontSize = Dimens.textMd,

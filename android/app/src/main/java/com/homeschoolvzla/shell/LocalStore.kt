@@ -41,6 +41,10 @@ class LocalStore(private val root: File) {
         writeExact(normalizeRelative(relativePath), jsonText.toByteArray(Charsets.UTF_8))
     }
 
+    fun delete(relativePath: String) {
+        resolve(normalizeRelative(relativePath)).delete()
+    }
+
     fun importBytes(relativePath: String, bytes: ByteArray) {
         writeExact(normalizeRelative(relativePath), bytes)
     }

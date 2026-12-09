@@ -53,6 +53,13 @@ class PersistentCookieJar(private val file: File) : CookieJar {
         }
     }
 
+    fun clear() {
+        synchronized(this) {
+            cookies.clear()
+            if (file.exists()) file.delete()
+        }
+    }
+
     private fun persist() {
         val array = JSONArray()
         for (cookie in cookies) {
@@ -100,8 +107,9 @@ class ShellApi(filesDir: File) {
     }
     private val jsonType = "application/json; charset=utf-8".toMediaType()
     private val bytesType = "application/octet-stream".toMediaType()
+    private val jar = PersistentCookieJar(File(filesDir, "session/cookies.json"))
     private val client = OkHttpClient.Builder()
-        .cookieJar(PersistentCookieJar(File(filesDir, "session/cookies.json")))
+        .cookieJar(jar)
         .connectTimeout(20, TimeUnit.SECONDS)
         .readTimeout(60, TimeUnit.SECONDS)
         .writeTimeout(60, TimeUnit.SECONDS)
@@ -142,6 +150,15 @@ class ShellApi(filesDir: File) {
             .post(json.toRequestBody(jsonType))
             .build()
         return execute(request)
+    }
+
+    fun refresh(): Boolean {
+        val csrf = csrfToken() ?: return false
+        return postJson("/api/auth/refresh", "{}", csrf).ok
+    }
+
+    fun clearSession() {
+        jar.clear()
     }
 
     fun csrfToken(): String? {
