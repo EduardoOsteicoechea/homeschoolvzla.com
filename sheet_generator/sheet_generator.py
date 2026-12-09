@@ -11,7 +11,8 @@ De afuera hacia adentro, en horizontal:
 
 Eso deja cuatro columnas iguales, separadas por calles de 10 mm.
 Dentro de cada columna, de izquierda a derecha, hay subcolumnas de 5 mm
-hasta que la siguiente ya no cabe. Esos cortes van discontinuos.
+hasta que la siguiente ya no cabe. De arriba hacia abajo, el mismo paso
+forma las filas. Esos cortes van discontinuos, en naranja claro.
 """
 
 from __future__ import annotations
@@ -28,6 +29,7 @@ STROKE = Decimal("0.1")
 DASH = Decimal("1.2")
 GAP = Decimal("0.6")
 INK = "#000000"
+GRID = "#F6B26B"
 
 PT_PER_MM = Decimal("72") / INCH_MM
 MM_Q = Decimal("0.01")
@@ -74,17 +76,24 @@ def columns() -> tuple[tuple[Decimal, Decimal], ...]:
     )
 
 
+def _steps(start: Decimal, end: Decimal) -> tuple[Decimal, ...]:
+    """Cortes cada 5 mm desde start, sin caer sobre end."""
+    marks = []
+    cursor = start + SUBCOLUMN
+    while cursor < end:
+        marks.append(cursor)
+        cursor += SUBCOLUMN
+    return tuple(marks)
+
+
 def subcolumn_marks() -> tuple[tuple[Decimal, ...], ...]:
     """Cortes verticales cada 5 mm, sin repetir el borde sólido de la columna."""
-    marks = []
-    for left, right in columns():
-        xs = []
-        x = left + SUBCOLUMN
-        while x < right:
-            xs.append(x)
-            x += SUBCOLUMN
-        marks.append(tuple(xs))
-    return tuple(marks)
+    return tuple(_steps(left, right) for left, right in columns())
+
+
+def row_marks() -> tuple[Decimal, ...]:
+    """Cortes horizontales cada 5 mm, de arriba hacia abajo."""
+    return _steps(MARGIN, PAGE_H - MARGIN)
 
 
 def _check() -> None:
@@ -121,6 +130,16 @@ def _check() -> None:
         remainder = right - marks[-1]
         if remainder <= 0 or remainder >= SUBCOLUMN:
             raise SystemExit(f"el resto de la columna no cuadra: {remainder}")
+    rows = row_marks()
+    top = MARGIN
+    bottom = PAGE_H - MARGIN
+    if not rows or rows[0] != top + SUBCOLUMN:
+        raise SystemExit("la primera fila no mide 5 mm")
+    if any(b - a != SUBCOLUMN for a, b in zip(rows, rows[1:])):
+        raise SystemExit("las filas no miden 5 mm")
+    row_rest = bottom - rows[-1]
+    if row_rest <= 0 or row_rest >= SUBCOLUMN:
+        raise SystemExit(f"el resto de las filas no cuadra: {row_rest}")
 
 
 def svg() -> str:
@@ -158,14 +177,18 @@ def svg() -> str:
         parts.append("</g>")
     parts.append("</g>")
     parts.append(
-        f'<g id="subcolumns" fill="none" stroke="{INK}" '
+        f'<g id="grid" fill="none" stroke="{GRID}" '
         f'stroke-width="{_mm(STROKE)}" stroke-linecap="butt" '
         f'stroke-dasharray="{_mm(DASH)} {_mm(GAP)}">'
     )
-    for marks in subcolumn_marks():
+    for (left, right), marks in zip(columns(), subcolumn_marks()):
         for x in marks:
             parts.append(
                 f'<line x1="{_mm(x)}" y1="{_mm(top)}" x2="{_mm(x)}" y2="{_mm(bottom)}"/>'
+            )
+        for y in row_marks():
+            parts.append(
+                f'<line x1="{_mm(left)}" y1="{_mm(y)}" x2="{_mm(right)}" y2="{_mm(y)}"/>'
             )
     parts.append("</g>")
     parts.append("</svg>")
@@ -191,14 +214,19 @@ def _pdf_stream() -> str:
     for pair in (g["central"], g["soft_left"], g["soft_right"]):
         for x in pair:
             ops.append(f"{_pt(x)} {y0} m {_pt(x)} {y1} l S")
+    ops.append(f"{GRID_RGB} RG")
     ops.append(f"[{_pt(DASH)} {_pt(GAP)}] 0 d")
-    for marks in subcolumn_marks():
+    for (left, right), marks in zip(columns(), subcolumn_marks()):
         for x in marks:
             ops.append(f"{_pt(x)} {y0} m {_pt(x)} {y1} l S")
+        for y in row_marks():
+            yp = _pt(PAGE_H - y)
+            ops.append(f"{_pt(left)} {yp} m {_pt(right)} {yp} l S")
     return "\n".join(ops) + "\n"
 
 
 INK_RGB = "0 0 0"
+GRID_RGB = "0.964706 0.698039 0.419608"
 
 
 def pdf() -> bytes:
@@ -247,11 +275,12 @@ def main() -> None:
     svg_path, pdf_path = write()
     g = guides()
     print(f"pagina {_mm(PAGE_W)} x {_mm(PAGE_H)} mm")
-    print(f"trazo {_mm(STROKE)} mm {INK}")
+    print(f"trazo {_mm(STROKE)} mm margenes {INK} reticula {GRID}")
     for name, pair in g.items():
         print(f"{name} {_mm(pair[0])} mm, {_mm(pair[1])} mm")
     marks = subcolumn_marks()
     print(f"subcolumnas {_mm(SUBCOLUMN)} mm, {len(marks[0])} cortes por columna")
+    print(f"filas {_mm(SUBCOLUMN)} mm, {len(row_marks())} cortes")
     print(svg_path)
     print(pdf_path)
 
