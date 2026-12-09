@@ -122,7 +122,7 @@ func lessonFor(area, learning string, lessons []comparisonLesson) (comparisonLes
 		if got == "" {
 			continue
 		}
-		if got == want {
+		if got == want || comparisonShares(item.Learning, learning) {
 			if !exactOK || lessonBetter(item, exact) {
 				exact = item
 				exactOK = true

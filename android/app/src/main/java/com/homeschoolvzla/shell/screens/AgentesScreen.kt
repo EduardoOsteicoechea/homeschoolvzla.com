@@ -1,0 +1,166 @@
+package com.homeschoolvzla.shell.screens
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Abc
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Calculate
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.MenuBook
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Public
+import androidx.compose.material.icons.filled.Science
+import androidx.compose.material.icons.filled.SmartToy
+import androidx.compose.material.icons.filled.Translate
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.text.TextStyle
+import com.homeschoolvzla.shell.Dimens
+import com.homeschoolvzla.shell.IconRail
+import com.homeschoolvzla.shell.RailButton
+import com.homeschoolvzla.shell.RailMark
+import com.homeschoolvzla.shell.ShellViewModel
+import org.json.JSONArray
+import org.json.JSONObject
+
+private val subjects = listOf(
+    Triple("bib", "Biblia", Icons.Filled.MenuBook),
+    Triple("len", "Lenguaje", Icons.Filled.Abc),
+    Triple("ide", "Identidad", Icons.Filled.Person),
+    Triple("cie", "Ciencias", Icons.Filled.Science),
+    Triple("mat", "Matemática", Icons.Filled.Calculate),
+    Triple("eng", "Inglés", Icons.Filled.Translate),
+    Triple("ia", "IA", Icons.Filled.SmartToy),
+)
+
+@Composable
+fun AgentesScreen(model: ShellViewModel) {
+    var scope by remember { mutableStateOf("global") }
+    var drafts by remember { mutableStateOf<List<String>?>(null) }
+    LaunchedEffect(Unit) { model.loadCriteria() }
+    val doc = remember(model.criteriaText) {
+        runCatching { JSONObject(model.criteriaText.ifBlank { """{"grade":"3er-grado","global":[],"sections":{}}""" }) }.getOrNull()
+    }
+    val saved = criteriaLines(doc, scope)
+    val lines = drafts ?: saved
+    Row(modifier = Modifier.fillMaxSize()) {
+        IconRail {
+            RailMark("3er", pressed = true, onClick = {})
+        }
+        IconRail {
+            RailButton(Icons.Filled.Public, "Criterios de todas las materias", pressed = scope == "global") {
+                drafts = null
+                scope = "global"
+            }
+            subjects.forEach { (id, label, icon) ->
+                RailButton(icon, label, pressed = scope == id) {
+                    drafts = null
+                    scope = id
+                }
+            }
+            RailButton(Icons.Filled.Add, "Añadir criterio", enabled = !model.busy) {
+                drafts = lines + ""
+            }
+        }
+        Column(
+            modifier = Modifier.weight(1f).fillMaxHeight().padding(Dimens.space),
+            verticalArrangement = Arrangement.spacedBy(Dimens.gap),
+        ) {
+            val title = if (scope == "global") {
+                "Criterios de todas las materias"
+            } else {
+                "Criterios de ${subjects.find { it.first == scope }?.second ?: scope}"
+            }
+            Text(title, fontSize = Dimens.textLg)
+            Text(
+                "Estos criterios se suman al pedido del agente. La nota sale de ellos, no de un juicio aparte.",
+                fontSize = Dimens.textMd,
+            )
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(Dimens.gap)) {
+                itemsIndexed(lines, key = { index, _ -> "$scope-$index" }) { index, line ->
+                    CriterionRow(
+                        index = index,
+                        line = line,
+                        enabled = !model.busy,
+                        onCommit = { value ->
+                            val next = lines.toMutableList()
+                            if (value.isBlank()) next.removeAt(index) else next[index] = value.trim()
+                            drafts = null
+                            saveLines(model, doc, scope, next)
+                        },
+                        onDelete = {
+                            val next = lines.toMutableList()
+                            if (index in next.indices) next.removeAt(index)
+                            drafts = null
+                            saveLines(model, doc, scope, next)
+                        },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CriterionRow(
+    index: Int,
+    line: String,
+    enabled: Boolean,
+    onCommit: (String) -> Unit,
+    onDelete: () -> Unit,
+) {
+    var text by remember(line) { mutableStateOf(line) }
+    Row(horizontalArrangement = Arrangement.spacedBy(Dimens.gap)) {
+        OutlinedTextField(
+            value = text,
+            onValueChange = { text = it },
+            modifier = Modifier
+                .weight(1f)
+                .onFocusChanged { focus ->
+                    if (!focus.isFocused && text.trim() != line.trim()) onCommit(text)
+                },
+            label = { Text("Criterio ${index + 1}", fontSize = Dimens.textSm) },
+            textStyle = TextStyle(fontSize = Dimens.textMd),
+            enabled = enabled,
+        )
+        RailButton(Icons.Filled.Delete, "Quitar criterio", enabled = enabled, onClick = onDelete)
+    }
+}
+
+private fun criteriaLines(doc: JSONObject?, scope: String): List<String> {
+    if (doc == null) return emptyList()
+    val array = if (scope == "global") doc.optJSONArray("global") else doc.optJSONObject("sections")?.optJSONArray(scope)
+    if (array == null) return emptyList()
+    return buildList {
+        for (i in 0 until array.length()) add(array.optString(i))
+    }
+}
+
+private fun saveLines(model: ShellViewModel, doc: JSONObject?, scope: String, lines: List<String>) {
+    val base = doc ?: JSONObject().put("grade", "3er-grado").put("global", JSONArray()).put("sections", JSONObject())
+    val clean = JSONArray()
+    lines.map { it.trim() }.filter { it.isNotEmpty() }.forEach { clean.put(it) }
+    if (scope == "global") base.put("global", clean)
+    else {
+        val sections = base.optJSONObject("sections") ?: JSONObject()
+        sections.put(scope, clean)
+        base.put("sections", sections)
+    }
+    base.put("grade", "3er-grado")
+    model.saveCriteria(base.toString())
+}

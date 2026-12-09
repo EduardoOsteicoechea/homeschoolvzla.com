@@ -2205,6 +2205,77 @@ async function reviewRegion() {
   }
 }
 
+const REVIEW_STEP_LABEL = {
+  pregunta: "Pregunta",
+  recorte: "Recorte",
+  tipo: "Qué hay escrito",
+  copia: "Lectura",
+  nota: "Nota",
+  dibujo: "Dibujo",
+  resultado: "Resultado",
+  comparar: "Comparación",
+  lineas: "Líneas de la cuenta",
+  linea: "Línea",
+  edad: "Edad",
+  criterios: "Criterios",
+  tema: "Tema",
+  estadística: "Lo ya revisado",
+};
+
+function reviewStepDetail(detail) {
+  const quoted = String(detail || "").match(/«([^»]*)»/);
+  if (quoted) return quoted[1];
+  return String(detail || "")
+    .replace(/\d+ms\s+/g, "")
+    .replace(/modelo \S+\s+/g, "")
+    .replace(/fin \S+\s+/g, "")
+    .replace(/HTTP \d+\s*/g, "")
+    .trim();
+}
+
+function reviewReport(row) {
+  const report = el("div", { class: "homework-task__report" });
+  const score = el("p", { class: "homework-task__report-score" });
+  score.append(el("span", {}, String(row.score ?? 0)), el("span", { class: "homework-task__report-of" }, " de 100"));
+  report.append(score);
+  const blocks = [
+    ["Qué se preguntó", row.prompt || ""],
+    ["Qué escribió", String(row.answer || "").trim() || "No se leyó letra."],
+    ["Según los criterios", row.correct ? "Cumple todos los criterios de esta clase." : (row.narration || "No cumple los criterios de esta clase.")],
+  ];
+  for (const [label, text] of blocks) {
+    const section = el("section", { class: "homework-task__report-block" });
+    section.append(el("h2", {}, label), el("p", {}, text));
+    report.append(section);
+  }
+  if (row.image) {
+    const section = el("section", { class: "homework-task__report-block" });
+    section.append(
+      el("h2", {}, "Dibujo"),
+      el("img", { alt: "Recorte del dibujo", src: `data:image/png;base64,${row.image}` }),
+    );
+    report.append(section);
+  }
+  const steps = el("section", { class: "homework-task__report-block" });
+  steps.append(el("h2", {}, "Cómo se revisó"));
+  const list = el("ol", { class: "homework-task__report-steps" });
+  const lines = String(row.steps || "").split("\n").map((line) => line.trim()).filter(Boolean);
+  for (const line of lines) {
+    const body = line.replace(/^\d+\.\s*/, "");
+    const split = body.split(/\s{2,}/);
+    const action = split[0] || "";
+    const detail = reviewStepDetail(split.slice(1).join(" ") || (REVIEW_STEP_LABEL[action] ? "" : body));
+    const item = el("li", {});
+    item.append(el("span", { class: "homework-task__report-label" }, REVIEW_STEP_LABEL[action] || action));
+    if (detail) item.append(document.createTextNode(` ${detail}`));
+    list.append(item);
+  }
+  if (!lines.length) list.append(el("li", {}, "No hay pasos guardados de esta revisión."));
+  steps.append(list);
+  report.append(steps);
+  return report;
+}
+
 function openRegionReviewDialog(row) {
   const host = el("div", { class: "homework-task__modal homework-task__modal--report" });
   const dialog = el("div", {
@@ -2214,23 +2285,13 @@ function openRegionReviewDialog(row) {
     "aria-labelledby": "homework-region-title",
   });
   const head = el("div", { class: "homework-task__dialog-head" });
-  const title = el("p", { class: "homework-task__dialog-title", id: "homework-region-title" }, `Revisión por IA · ${row.score}`);
+  const title = el("p", { class: "homework-task__dialog-title", id: "homework-region-title" }, "Revisión por IA");
   const close = el("button", { type: "button", title: "Cerrar", "aria-label": "Cerrar" });
   close.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "close"));
   const closeHost = () => host.remove();
   close.addEventListener("click", closeHost);
   head.append(title, close);
-  const wrote = String(row.answer || "").trim();
-  const body = el("div", { class: "homework-task__transcript" });
-  body.append(el("p", {}, [
-    row.prompt,
-    wrote ? `Escribió: ${wrote}.` : "No se leyó letra.",
-    row.correct ? "Quedó bien." : row.narration,
-  ].filter(Boolean).join("\n")));
-  if (row.image) {
-    body.append(el("img", { alt: "Recorte del dibujo", src: `data:image/png;base64,${row.image}` }));
-  }
-  dialog.append(head, body, reviewStepsBox(row.steps));
+  dialog.append(head, reviewReport(row));
   host.append(dialog);
   host.addEventListener("click", (event) => {
     if (event.target === host) closeHost();

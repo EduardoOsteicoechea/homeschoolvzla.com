@@ -1,0 +1,173 @@
+import { shellReady } from "/js/app.js";
+if (!(await shellReady)) await new Promise(() => {});
+import { apiSend } from "/js/lib/api.js";
+import { isPlatformAdmin, refreshAuthSession } from "/js/lib/auth.js";
+import { showErrorModal } from "/js/lib/error-modal.js";
+import { onAstroPageLoad, requireService, setHidden } from "/js/lib/productGate.js";
+
+const GRADE = "3er-grado";
+const SUBJECTS = [
+  ["bib", "Biblia", "menu_book"],
+  ["len", "Lenguaje", "abc"],
+  ["ide", "Identidad", "person"],
+  ["cie", "Ciencias", "science"],
+  ["mat", "Matemática", "calculate"],
+  ["eng", "Inglés", "translate"],
+  ["ia", "IA", "smart_toy"],
+];
+
+const state = {
+  scope: "global",
+  global: [],
+  sections: {},
+};
+
+function iconButton(label, icon, pressed) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.title = label;
+  button.setAttribute("aria-label", label);
+  if (pressed) button.setAttribute("aria-pressed", "true");
+  const mark = document.createElement("span");
+  mark.className = "material-symbols-outlined";
+  mark.setAttribute("aria-hidden", "true");
+  mark.textContent = icon;
+  button.append(mark);
+  return button;
+}
+
+function linesFor(scope) {
+  if (scope === "global") return state.global;
+  return state.sections[scope] || [];
+}
+
+function setLines(scope, lines) {
+  if (scope === "global") state.global = lines;
+  else state.sections[scope] = lines;
+}
+
+function payload() {
+  return { grade: GRADE, global: state.global, sections: state.sections };
+}
+
+async function save() {
+  const res = await apiSend("/eoschool/curriculum/review-criteria", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload()),
+  });
+  if (res.status < 200 || res.status >= 300) {
+    showErrorModal({
+      message: res.data?.message || "No se guardaron los criterios.",
+      requestId: res.requestId,
+    });
+    return false;
+  }
+  state.global = res.data.global || [];
+  state.sections = res.data.sections || {};
+  return true;
+}
+
+function paint(root) {
+  const title = root.querySelector("[data-scope-title]");
+  const list = root.querySelector("[data-list]");
+  const subject = SUBJECTS.find((row) => row[0] === state.scope);
+  if (title) title.textContent = state.scope === "global" ? "Criterios de todas las materias" : `Criterios de ${subject?.[1] || state.scope}`;
+  const level = document.querySelector("[data-level-rail]");
+  if (level) level.hidden = false;
+  if (level && !level.childElementCount) {
+    const mark = document.createElement("button");
+    mark.type = "button";
+    mark.title = "3er grado";
+    mark.setAttribute("aria-label", "3er grado");
+    mark.setAttribute("aria-pressed", "true");
+    mark.textContent = "3er";
+    level.append(mark);
+  }
+  const rail = document.querySelector("[data-subject-rail]");
+  if (rail) {
+    rail.hidden = false;
+    rail.replaceChildren();
+    const global = iconButton("Criterios de todas las materias", "public", state.scope === "global");
+    global.addEventListener("click", () => {
+      state.scope = "global";
+      paint(root);
+    });
+    rail.append(global);
+    for (const [id, label, icon] of SUBJECTS) {
+      const button = iconButton(label, icon, state.scope === id);
+      button.addEventListener("click", () => {
+        state.scope = id;
+        paint(root);
+      });
+      rail.append(button);
+    }
+    const add = iconButton("Añadir criterio", "add", false);
+    add.addEventListener("click", () => {
+      const next = linesFor(state.scope).slice();
+      next.push("");
+      setLines(state.scope, next);
+      paint(root);
+      const fields = list?.querySelectorAll("input");
+      fields?.[fields.length - 1]?.focus();
+    });
+    rail.append(add);
+  }
+  if (!list) return;
+  list.replaceChildren();
+  linesFor(state.scope).forEach((line, index) => {
+    const item = document.createElement("li");
+    const input = document.createElement("input");
+    input.type = "text";
+    input.value = line;
+    input.maxLength = 400;
+    input.setAttribute("aria-label", `Criterio ${index + 1}`);
+    input.addEventListener("change", () => {
+      const next = linesFor(state.scope).slice();
+      const value = input.value.trim();
+      if (!value) next.splice(index, 1);
+      else next[index] = value;
+      setLines(state.scope, next);
+      void save().then((ok) => { if (ok) paint(root); });
+    });
+    const trash = iconButton("Quitar criterio", "delete", false);
+    trash.addEventListener("click", () => {
+      const next = linesFor(state.scope).slice();
+      next.splice(index, 1);
+      setLines(state.scope, next);
+      void save().then((ok) => { if (ok) paint(root); });
+    });
+    item.append(input, trash);
+    list.append(item);
+  });
+}
+
+onAstroPageLoad("agentes", async () => {
+  const root = document.querySelector("[data-agents]");
+  const banner = root?.querySelector("[data-banner]");
+  const gate = root?.querySelector("[data-gate]");
+  const authed = root?.querySelector("[data-authed]");
+  const access = await requireService();
+  await refreshAuthSession();
+  if (!access.sessionOk || !isPlatformAdmin()) {
+    if (banner instanceof HTMLElement) {
+      banner.textContent = !access.sessionOk ? "Inicia sesión para continuar." : "Solo el administrador puede fijar los criterios.";
+    }
+    setHidden(gate, false);
+    return;
+  }
+  const res = await apiSend(`/eoschool/curriculum/review-criteria?grade=${GRADE}`);
+  if (res.status < 200 || res.status >= 300) {
+    showErrorModal({
+      message: res.data?.message || "No se pudieron cargar los criterios.",
+      requestId: res.requestId,
+    });
+    return;
+  }
+  state.global = res.data.global || [];
+  state.sections = res.data.sections || {};
+  if (banner instanceof HTMLElement) banner.hidden = true;
+  setHidden(gate, true);
+  setHidden(authed, false);
+  paint(root);
+});

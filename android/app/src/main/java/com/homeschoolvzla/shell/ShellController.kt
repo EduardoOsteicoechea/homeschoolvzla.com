@@ -15,6 +15,7 @@ data class RegionReading(
     val narration: String,
     val score: Int,
     val image: String,
+    val steps: String = "",
 )
 
 class ShellController(
@@ -254,6 +255,17 @@ class ShellController(
         return sheets.activityQuestions(student, day, section)
     }
 
+    fun criteria(): String {
+        val res = api.get("/api/eoschool/curriculum/review-criteria?grade=3er-grado")
+        return if (res.ok) res.body else ""
+    }
+
+    fun putCriteria(json: String): String {
+        val csrf = api.csrfToken() ?: return ""
+        val res = api.putJson("/api/eoschool/curriculum/review-criteria", json, csrf)
+        return if (res.ok) res.body else ""
+    }
+
     fun reviewRegion(
         student: String,
         day: String,
@@ -285,6 +297,7 @@ class ShellController(
             narration = obj.optString("narration"),
             score = score,
             image = obj.optString("image"),
+            steps = obj.optString("workflow"),
         )
     }
 

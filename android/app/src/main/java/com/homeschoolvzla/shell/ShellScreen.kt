@@ -75,6 +75,7 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
     var sheetViewer by mutableStateOf<SheetViewer?>(null)
     var classCompare by mutableStateOf<ClassCompare?>(null)
     var regionReading by mutableStateOf<RegionReading?>(null)
+    var criteriaText by mutableStateOf("")
     var regionReviewNote by mutableStateOf("")
     val fields = mutableStateMapOf<String, String>()
 
@@ -205,6 +206,21 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
 
     fun closeClassCompare() {
         classCompare = null
+    }
+
+    fun loadCriteria() = action("criteria") {
+        val body = withContext(Dispatchers.IO) { controller.criteria() }
+        if (body.isBlank()) notice = "No se pudieron cargar los criterios."
+        else criteriaText = body
+    }
+
+    fun saveCriteria(json: String) = action("criteria-save") {
+        val body = withContext(Dispatchers.IO) { controller.putCriteria(json) }
+        if (body.isBlank()) notice = "No se guardaron los criterios."
+        else {
+            criteriaText = body
+            notice = "Criterios guardados."
+        }
     }
 
     fun pullSheet(student: String, day: String, section: String, sheet: Int = 1) = action("sheet") {

@@ -162,6 +162,18 @@ class ShellApi(filesDir: File) {
         }
     }
 
+    fun putJson(path: String, json: String, csrf: String): HttpResult {
+        val request = Request.Builder()
+            .url(url(path))
+            .header("Origin", ShellConfig.BASE_URL)
+            .header("Referer", ShellConfig.BASE_URL + "/")
+            .header("X-CSRF-Token", csrf)
+            .header("Accept", "application/json")
+            .put(json.toRequestBody(jsonType))
+            .build()
+        return execute(request)
+    }
+
     fun postJson(path: String, json: String, csrf: String): HttpResult {
         val request = Request.Builder()
             .url(url(path))

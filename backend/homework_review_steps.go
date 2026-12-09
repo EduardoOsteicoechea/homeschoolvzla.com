@@ -161,6 +161,7 @@ func (a *App) gradeSheet(ctx context.Context, r *http.Request, ownerID, studentK
 		targets = targets[:eoschoolActivityRecordMaxItems]
 	}
 	job.setProgress(0, len(targets))
+	ctx = a.attachReviewPack(ctx, ownerID, studentKey, planDay, section)
 	reprint, prior, age := a.reviewContext(ctx, ownerID, studentKey, planDay, section)
 	sheet, _ := pdf.ReviewSheetText(planDay, section)
 	items := make([]reviewItem, 0, len(targets))
@@ -218,7 +219,7 @@ func (a *App) gradeTarget(ctx context.Context, target pdf.ReviewTarget, crop []b
 	}
 	if kind == "DIBUJO" {
 		reviewNote(ctx, "tipo", "DIBUJO")
-		return a.gradeDrawing(ctx, target, crop, age)
+		return a.gradeDrawing(ctx, target, crop, sheet, age)
 	}
 	reviewNote(ctx, "tipo", "LETRAS")
 	system, user := copyPrompt(target, reprint)
@@ -301,7 +302,11 @@ func (a *App) gradeLongProduct(ctx context.Context, target pdf.ReviewTarget, cro
 		}
 	}
 	answer := strings.Join(got, " | ")
-	return reviewItem{Prompt: target.Prompt, Answer: answer, Correct: note == "", Narration: note}, ""
+	score := 0
+	if note == "" {
+		score = 100
+	}
+	return reviewItem{Prompt: target.Prompt, Answer: answer, Correct: note == "", Narration: note, Score: score}, ""
 }
 
 func productLines(raw string) []string {
@@ -375,47 +380,53 @@ func (a *App) gradeKnown(ctx context.Context, target pdf.ReviewTarget, crop []by
 		mark = "coincide"
 	}
 	reviewNote(ctx, "comparar", mark)
-	return reviewItem{Prompt: target.Prompt, Answer: answer, Correct: ok, Narration: note}, ""
+	score := 0
+	if ok {
+		score = 100
+	}
+	return reviewItem{Prompt: target.Prompt, Answer: answer, Correct: ok, Narration: note, Score: score}, ""
 }
 
 func (a *App) gradeText(ctx context.Context, target pdf.ReviewTarget, sheet string, age int, answer string) reviewItem {
 	item := reviewItem{Prompt: target.Prompt, Answer: answer}
-	user := fmt.Sprintf("El niño tiene %d años.\nClase:\n%s\nPregunta: %s\nEl niño escribió: %s\ncorrect es true solo si eso se sostiene con ese trozo.\nSi correct es false, narration es una frase corta en español que dice qué falló, sin la respuesta completa.\nSi correct es true, narration es \"\".",
-		age, reviewClassSnippet(sheet, target.Prompt), target.Prompt, answer)
+	user := a.reviewJudgeUser(ctx, age, sheet, target.Prompt, answer, false)
 	for try := 0; try < 2; try++ {
-		raw, err := askReview(ctx, "nota", `Responde solo este JSON: {"correct":false,"narration":""}`, user, nil, 160)
+		raw, err := askReview(ctx, "nota", reviewJudgeSystem, user, nil, 240)
 		if err != nil {
 			continue
 		}
-		ok, note, _, parsed := parseGradeBit(raw)
+		score, note, _, parsed := parseJudge(raw)
 		if !parsed {
 			continue
 		}
-		item.Correct = ok
+		item.Score = score
+		item.Correct = score == 100
 		item.Narration = note
+		reviewNote(ctx, "nota", fmt.Sprintf("%d %s", score, note))
 		return item
 	}
 	reviewNote(ctx, "nota", "no se pudo leer el JSON")
 	return item
 }
 
-func (a *App) gradeDrawing(ctx context.Context, target pdf.ReviewTarget, crop []byte, age int) (reviewItem, string) {
+func (a *App) gradeDrawing(ctx context.Context, target pdf.ReviewTarget, crop []byte, sheet string, age int) (reviewItem, string) {
 	item := reviewItem{Prompt: target.Prompt}
 	image := base64.StdEncoding.EncodeToString(crop)
-	user := fmt.Sprintf("El niño tiene %d años. La consigna es: %s. Mira solo el dibujo. visto son tres o cuatro palabras de lo que sí se ve. No inventes trazos.", age, target.Prompt)
+	user := a.reviewJudgeUser(ctx, age, sheet, target.Prompt, "", true)
 	for try := 0; try < 2; try++ {
-		raw, err := askReview(ctx, "dibujo", `Responde solo este JSON: {"correct":false,"narration":"","visto":""}`, user, crop, 160)
+		raw, err := askReview(ctx, "dibujo", reviewDrawSystem, user, crop, 240)
 		if err != nil {
 			continue
 		}
-		ok, note, visto, parsed := parseGradeBit(raw)
+		score, note, visto, parsed := parseJudge(raw)
 		if !parsed {
 			continue
 		}
 		item.Answer = visto
-		item.Correct = ok
+		item.Score = score
+		item.Correct = score == 100
 		item.Narration = note
-		reviewNote(ctx, "dibujo", visto)
+		reviewNote(ctx, "dibujo", fmt.Sprintf("%d %s", score, visto))
 		return item, image
 	}
 	reviewNote(ctx, "dibujo", "no se pudo leer el JSON")
@@ -796,36 +807,6 @@ func firstReviewLine(raw string) string {
 		line = string(runes[:180])
 	}
 	return strings.TrimSpace(line)
-}
-
-func parseGradeBit(raw string) (bool, string, string, bool) {
-	text := strings.TrimSpace(raw)
-	if m := reviewJSONFence.FindStringSubmatch(text); len(m) == 2 {
-		text = strings.TrimSpace(m[1])
-	}
-	start := strings.Index(text, "{")
-	end := strings.LastIndex(text, "}")
-	if start < 0 || end <= start {
-		return false, "", "", false
-	}
-	var bit struct {
-		Correct   bool   `json:"correct"`
-		Narration string `json:"narration"`
-		Visto     string `json:"visto"`
-	}
-	if err := json.Unmarshal([]byte(text[start:end+1]), &bit); err != nil {
-		return false, "", "", false
-	}
-	note := strings.TrimSpace(bit.Narration)
-	visto := strings.TrimSpace(bit.Visto)
-	if bit.Correct {
-		note = ""
-	}
-	runes := []rune(visto)
-	if len(runes) > 80 {
-		visto = string(runes[:80])
-	}
-	return bit.Correct, note, visto, true
 }
 
 func reviewPublicItems(read reviewRead, images []string) []map[string]any {

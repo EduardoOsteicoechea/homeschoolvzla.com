@@ -29,6 +29,7 @@ type reviewItem struct {
 	Answer    string `json:"answer"`
 	Correct   bool   `json:"correct"`
 	Narration string `json:"narration"`
+	Score     int    `json:"score,omitempty"`
 }
 
 type reviewRead struct {
@@ -96,6 +97,27 @@ func reviewFills(read reviewRead) []pdf.ClassRetryAnswer {
 		})
 	}
 	return out
+}
+
+func reviewMean(items []reviewItem) int {
+	if len(items) == 0 {
+		return 0
+	}
+	sum := 0
+	for _, item := range items {
+		score := item.Score
+		if score == 0 && item.Correct {
+			score = 100
+		}
+		if score < 0 {
+			score = 0
+		}
+		if score > 100 {
+			score = 100
+		}
+		sum += score
+	}
+	return int(math.Round(float64(sum) / float64(len(items))))
 }
 
 func reviewPercent(fills []pdf.ClassRetryAnswer) int {

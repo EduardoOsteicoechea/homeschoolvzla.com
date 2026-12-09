@@ -5848,6 +5848,165 @@ html[data-theme="dark"] .homework-task__zoom-bg:not([data-photo]) {
   min-height: calc(var(--textarea-min-height) * 3);
 }
 
+.homework-task__report {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-padding);
+  min-width: 0;
+  overflow: auto;
+}
+
+.homework-task__report-score {
+  display: flex;
+  align-items: baseline;
+  gap: var(--rail-gap);
+  margin: 0;
+  font-size: var(--font-size-xl);
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+.homework-task__report-of {
+  font-size: var(--font-size-md);
+  font-weight: 400;
+  color: var(--color-muted);
+}
+
+.homework-task__report-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rail-gap);
+  min-width: 0;
+}
+
+.homework-task__report-block h2 {
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: 650;
+}
+
+.homework-task__report-block p {
+  margin: 0;
+  font-size: var(--font-size-md);
+  line-height: 1.4;
+}
+
+.homework-task__report-block img {
+  display: block;
+  max-width: 16rem;
+  height: auto;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--border-radius);
+  background: var(--color-bg);
+}
+
+.homework-task__report-steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rail-gap);
+  margin: 0;
+  padding-left: 1.25rem;
+  font-size: var(--font-size-md);
+  line-height: 1.4;
+}
+
+.homework-task__report-label {
+  font-weight: 650;
+}
+
+body[data-page="agentes"] main {
+  margin-left: calc((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 3);
+}
+
+.agent-rail {
+  position: fixed;
+  z-index: 20;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--rail-gap);
+  width: calc(var(--button-size) + (var(--rail-gap) * 3) + var(--border-width));
+  padding: var(--rail-gap);
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  border-right: var(--border-width) solid var(--color-border);
+  background: var(--color-bg);
+}
+
+.agent-rail--level {
+  left: calc(var(--button-size) + (var(--rail-gap) * 3) + var(--border-width));
+}
+
+.agent-rail--subject {
+  left: calc((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 2);
+}
+
+.agent-rail button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--button-size);
+  height: var(--button-size);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font-size: var(--font-size-xs);
+  cursor: pointer;
+}
+
+.agent-rail .material-symbols-outlined {
+  font-size: var(--icon-size);
+  line-height: 1;
+}
+
+.agent-rail button[aria-pressed="true"] {
+  background: var(--color-text);
+  color: var(--color-bg);
+}
+
+.agent-criteria {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rail-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.agent-criteria li {
+  display: flex;
+  align-items: center;
+  gap: var(--rail-gap);
+  min-width: 0;
+}
+
+.agent-criteria input {
+  flex: 1;
+  min-width: 0;
+}
+
+.agent-criteria button {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: var(--button-size);
+  height: var(--button-size);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.agent-criteria button .material-symbols-outlined {
+  font-size: var(--icon-size);
+}
+
 .homework-task__dialog {
   display: flex;
   flex-direction: column;

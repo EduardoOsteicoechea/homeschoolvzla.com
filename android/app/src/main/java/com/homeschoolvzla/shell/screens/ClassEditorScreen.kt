@@ -474,17 +474,35 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
             AlertDialog(
                 onDismissRequest = { answerKey = null },
                 confirmButton = { TextButton(onClick = { answerKey = null }) { Text("Cerrar") } },
-                title = { Text("Revisión por IA · ${shown.score}") },
+                title = { Text("Revisión por IA", fontSize = Dimens.textLg) },
                 text = {
-                    Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-                        Text(readingText(shown), fontSize = Dimens.textMd)
+                    Column(
+                        modifier = Modifier.verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(Dimens.gap),
+                    ) {
+                        Text("${shown.score} de 100", fontSize = Dimens.textTitle)
+                        Text("Qué se preguntó", fontSize = Dimens.textMd)
+                        Text(shown.prompt.ifBlank { "Sin pregunta." }, fontSize = Dimens.textMd)
+                        Text("Qué escribió", fontSize = Dimens.textMd)
+                        Text(shown.answer.trim().ifBlank { "No se leyó letra." }, fontSize = Dimens.textMd)
+                        Text("Según los criterios", fontSize = Dimens.textMd)
+                        Text(
+                            if (shown.correct) "Cumple todos los criterios de esta clase."
+                            else shown.narration.ifBlank { "No cumple los criterios de esta clase." },
+                            fontSize = Dimens.textMd,
+                        )
                         val bitmap = remember(shown.image) { readingBitmap(shown.image) }
                         if (bitmap != null) {
+                            Text("Dibujo", fontSize = Dimens.textMd)
                             Image(
                                 bitmap = bitmap.asImageBitmap(),
                                 contentDescription = "Recorte del dibujo",
                                 modifier = Modifier.fillMaxWidth(),
                             )
+                        }
+                        if (shown.steps.isNotBlank()) {
+                            Text("Cómo se revisó", fontSize = Dimens.textMd)
+                            Text(readingSteps(shown.steps), fontSize = Dimens.textSm)
                         }
                     }
                 },
@@ -844,13 +862,8 @@ private fun regionPoint(local: Offset, stage: IntSize, region: ActivityQuestion)
     )
 }
 
-private fun readingText(row: RegionReading): String {
-    val wrote = row.answer.trim()
-    return listOf(
-        row.prompt,
-        if (wrote.isNotEmpty()) "Escribió: $wrote." else "No se leyó letra.",
-        if (row.correct) "Quedó bien." else row.narration,
-    ).filter { it.isNotBlank() }.joinToString("\n")
+private fun readingSteps(raw: String): String {
+    return raw.lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.joinToString("\n")
 }
 
 private fun readingBitmap(image: String): Bitmap? {

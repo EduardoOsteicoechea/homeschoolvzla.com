@@ -123,14 +123,21 @@ func (a *App) postHomeworkReviewRegionHandler(w http.ResponseWriter, r *http.Req
 	trace := newReviewTrace("pregunta", planDay, section, page, regionID, target.Prompt)
 	ctx = withReviewTrace(ctx, trace)
 	defer keepReviewTrace(trace)
+	ctx = a.attachReviewPack(ctx, ownerID, studentKey, planDay, section)
 	_, _, age := a.reviewContext(ctx, ownerID, studentKey, planDay, section)
 	sheet, _ := pdf.ReviewSheetText(planDay, section)
 	reviewNote(ctx, "edad", strconv.Itoa(age))
 	item, image := a.gradeTarget(ctx, target, crop, sheet, age, false, nil)
 	fills := reviewFills(reviewRead{Items: []reviewItem{item}})
 	fill := fills[0]
-	score := 0
-	if fill.Correct {
+	score := item.Score
+	if score == 0 && fill.Correct {
+		score = 100
+	}
+	if score < 0 {
+		score = 0
+	}
+	if score > 100 {
 		score = 100
 	}
 	a.auditEvent(r, "homework_review", "region", user.ID)
@@ -233,7 +240,7 @@ func (a *App) storeHomeworkReview(r *http.Request, user *User, ownerID, studentK
 		return nil, err
 	}
 	dayID := fmt.Sprintf("d%d", planDay)
-	score := reviewPercent(fills)
+	score := reviewMean(read.Items)
 	key := eoschoolCurriculumSectionKey(dayID, section)
 	attemptN, err := a.eoschoolCurriculum.SaveHomeworkReview(r.Context(), ownerID, studentKey, key, EoschoolHomeworkAttempt{
 		Summary: record.Summary,

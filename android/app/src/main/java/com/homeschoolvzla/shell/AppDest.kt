@@ -12,6 +12,7 @@ enum class AppDest(val label: String, val roles: Set<String>) {
     Tutores("Tutores", setOf("coordinator")),
     Usuarios("Usuarios", setOf("admin")),
     Claves("Claves de API", setOf("admin")),
+    Agentes("Agentes de IA", setOf("admin")),
     ;
 
     fun allowed(role: String): Boolean = roles.isEmpty() || role in roles

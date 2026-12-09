@@ -29,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import com.homeschoolvzla.shell.screens.AgentesScreen
 import com.homeschoolvzla.shell.screens.ClasesScreen
 import com.homeschoolvzla.shell.screens.ClavesScreen
 import com.homeschoolvzla.shell.screens.ClassEditorScreen
@@ -138,6 +139,7 @@ fun SignedApp(model: ShellViewModel) {
                     AppDest.Tutores -> TutoresScreen(model)
                     AppDest.Usuarios -> UsuariosScreen(model)
                     AppDest.Claves -> ClavesScreen(model)
+                    AppDest.Agentes -> AgentesScreen(model)
                 }
             }
             }

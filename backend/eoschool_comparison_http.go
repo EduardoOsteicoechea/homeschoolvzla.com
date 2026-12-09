@@ -11,6 +11,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/EduardoOsteicoechea/homeschoolvzla.com/backend/pkg/pdf"
 )
 
 //go:embed grade3-standards-crosswalk.json
@@ -458,18 +460,61 @@ func comparisonParts(learning string) []string {
 	if whole == "" {
 		return nil
 	}
-	bits := strings.Split(whole, "·")
-	out := make([]string, 0, len(bits))
-	for _, bit := range bits {
-		part := comparisonNorm(bit)
-		if part != "" {
-			out = append(out, part)
+	chunks := []string{whole}
+	for _, sep := range []string{"·", ":"} {
+		next := make([]string, 0, len(chunks)*2)
+		for _, chunk := range chunks {
+			for _, bit := range strings.Split(chunk, sep) {
+				part := comparisonNorm(bit)
+				if part == "" {
+					continue
+				}
+				if part != whole && len([]rune(part)) < 12 {
+					continue
+				}
+				next = append(next, part)
+			}
 		}
+		chunks = next
+	}
+	seen := map[string]struct{}{}
+	out := make([]string, 0, len(chunks))
+	for _, part := range chunks {
+		if _, ok := seen[part]; ok {
+			continue
+		}
+		seen[part] = struct{}{}
+		out = append(out, part)
 	}
 	if len(out) == 0 {
 		return []string{whole}
 	}
 	return out
+}
+
+func comparisonShares(a, b string) bool {
+	left := comparisonNorm(a)
+	right := comparisonNorm(b)
+	if left != "" && left == right {
+		return true
+	}
+	for _, pa := range comparisonParts(a) {
+		if len([]rune(pa)) < 12 {
+			continue
+		}
+		for _, pb := range comparisonParts(b) {
+			if len([]rune(pb)) < 12 {
+				continue
+			}
+			if pa == pb {
+				return true
+			}
+			if len([]rune(pa)) >= 40 && len([]rune(pb)) >= 40 && (strings.Contains(pa, pb) || strings.Contains(pb, pa)) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 func comparisonRowTexts(row comparisonRow) []string {
@@ -644,6 +689,31 @@ func (a *App) writeComparisonClass(w http.ResponseWriter, r *http.Request, doc c
 					resp.Lesson = item.Lesson
 				}
 			}
+		}
+	}
+	if len(resp.Places) == 0 {
+		text := strings.TrimSpace(block.Learning)
+		if text == "" {
+			text = strings.TrimSpace(block.Objective)
+		}
+		if text != "" {
+			resp.Places = []comparisonPlace{{
+				Title: "Homeschool Venezuela",
+				Text:  text,
+				Stars: 5,
+				Best:  true,
+			}}
+			resp.Learning = text
+		}
+	}
+	if resp.Lesson == nil && (strings.TrimSpace(block.Learning) != "" || strings.TrimSpace(block.Objective) != "") {
+		resp.Lesson = &comparisonLesson{
+			PlanDay:  planDay,
+			Section:  section,
+			Tema:     strings.TrimSpace(block.Objective),
+			Topic:    strings.TrimSpace(block.TopicShort),
+			Learning: strings.TrimSpace(block.Learning),
+			HasSheet: pdf.HomeworkHasSheet(planDay, section),
 		}
 	}
 	a.mustLogf(r, "curriculum.comparison.class", "day", planDay, "section", section, "places", len(resp.Places))

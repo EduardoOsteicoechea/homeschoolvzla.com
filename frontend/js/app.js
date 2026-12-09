@@ -211,6 +211,7 @@ function mountSiteChrome() {
     menuLink("/app/tutores", "supervisor_account", "Tutores", "coordinator"),
     menuLink("/app/gestionartutores", "person_add", "Usuarios", "admin"),
     menuLink("/app/clavesapi", "key", "Claves de API", "admin"),
+    menuLink("/app/agentes", "smart_toy", "Agentes de IA", "admin"),
     androidDownload(),
   );
   dialog.append(head, list);
