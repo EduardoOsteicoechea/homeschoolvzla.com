@@ -121,6 +121,13 @@ class ShellApi(filesDir: File) {
         .followSslRedirects(false)
         .retryOnConnectionFailure(true)
         .build()
+    private val logClient = client.newBuilder()
+        .connectTimeout(5, TimeUnit.SECONDS)
+        .readTimeout(8, TimeUnit.SECONDS)
+        .writeTimeout(8, TimeUnit.SECONDS)
+        .build()
+    private val csrfLock = Any()
+    private var csrfCache: String? = null
 
     fun openInkSocket(pathAndQuery: String, listener: WebSocketListener): WebSocket {
         val http = url(pathAndQuery)
@@ -216,6 +223,44 @@ class ShellApi(filesDir: File) {
             .put(json.toRequestBody(jsonType))
             .build()
         return execute(request)
+    }
+
+    fun postLog(line: String): Boolean {
+        val text = line.trim().take(400)
+        if (text.isEmpty()) return false
+        val body = JSONObject().put("lines", JSONArray().put(text)).toString()
+        repeat(2) { attempt ->
+            val csrf = csrfForLog(force = attempt > 0) ?: return false
+            val request = Request.Builder()
+                .url(url("/api/android/logs"))
+                .header("Origin", ShellConfig.BASE_URL)
+                .header("Referer", ShellConfig.BASE_URL + "/")
+                .header("X-CSRF-Token", csrf)
+                .header("Accept", "application/json")
+                .post(body.toRequestBody(jsonType))
+                .build()
+            val code = try {
+                logClient.newCall(request).execute().use { it.code }
+            } catch (_: Exception) {
+                return false
+            }
+            if (code in 200..299) return true
+            if (code == 401 || code == 403) {
+                synchronized(csrfLock) { csrfCache = null }
+                continue
+            }
+            return false
+        }
+        return false
+    }
+
+    private fun csrfForLog(force: Boolean): String? {
+        if (!force) {
+            synchronized(csrfLock) { csrfCache?.let { return it } }
+        }
+        val token = csrfToken() ?: return null
+        synchronized(csrfLock) { csrfCache = token }
+        return token
     }
 
     fun postJson(path: String, json: String, csrf: String): HttpResult {
@@ -322,7 +367,7 @@ class ShellApi(filesDir: File) {
 
     private fun logCall(request: Request, code: Int, bytes: Int, ms: Long) {
         val path = request.url.encodedPath
-        if (path == "/health") return
+        if (path == "/health" || path == "/api/android/logs") return
         val day = request.url.queryParameter("planDay").orEmpty()
         val section = request.url.queryParameter("section").orEmpty()
         val id = request.url.queryParameter("id").orEmpty()

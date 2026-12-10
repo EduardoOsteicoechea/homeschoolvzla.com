@@ -60,6 +60,8 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
     var notice by mutableStateOf("")
     var updateNote by mutableStateOf("")
     var signedIn by mutableStateOf(false)
+    @Volatile private var traceReady = false
+    @Volatile private var traceShip = true
     var sessionLabel by mutableStateOf("")
     var role by mutableStateOf("")
     var roleKnown by mutableStateOf(false)
@@ -93,6 +95,8 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
 
     init {
         Trace.install(app.filesDir)
+        Trace.hookCrash { api.postLog(it) }
+        startTraceShip()
         Trace.event("boot", "start")
         when (val cached = controller.peekSaved()) {
             is LoginResult.Session -> applyLogin(cached, clearPassword = false)
@@ -106,7 +110,6 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
                     if (signedIn) loadComparison(areaId)
                 }
             }
-            if (signedIn) flushTraces()
         }
     }
 
@@ -115,15 +118,14 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
         val secret = password
         val result = withContext(Dispatchers.IO) { controller.login(mail, secret) }
         applyLogin(result, clearPassword = result is LoginResult.Session)
-        if (signedIn) {
-            loadComparison(areaId)
-            viewModelScope.launch { flushTraces() }
-        }
+        if (signedIn) loadComparison(areaId)
     }
 
     fun onLogout() = action("logout") {
         withContext(Dispatchers.IO) { controller.logout() }
         signedIn = false
+        traceReady = false
+        Trace.wake()
         sessionLabel = ""
         role = ""
         editor = null
@@ -738,22 +740,14 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun sendLogs() = action("logs") {
-        val sent = flushTraces()
-        notice = if (sent) "Logs enviados." else "No se pudieron enviar los logs."
-    }
-
-    private suspend fun flushTraces(): Boolean = withContext(Dispatchers.IO) {
-        if (!signedIn) return@withContext false
-        var sent = false
-        repeat(8) {
-            val lines = Trace.pending(400)
-            if (lines.isEmpty()) return@withContext true
-            val ok = controller.sendLogs(lines)
-            if (!ok) return@withContext sent
-            Trace.ack(lines.size)
-            sent = true
+        if (!signedIn) {
+            notice = "Entra para enviar los logs."
+            return@action
         }
-        true
+        traceReady = true
+        Trace.wake()
+        val waiting = Trace.waiting()
+        notice = if (waiting == 0) "No hay logs pendientes." else "Quedan $waiting logs. Cada uno sale solo."
     }
 
     fun onPackButton(button: UiNode.Button) = action("pack") {
@@ -819,6 +813,33 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
         return current.substring(0, close) + paths + current.substring(close)
     }
 
+    private fun startTraceShip() {
+        Thread({
+            var pause = 200L
+            while (traceShip) {
+                val line = if (traceReady) Trace.peek() else null
+                if (line == null) {
+                    pause = 200L
+                    Trace.waitPulse(200)
+                    continue
+                }
+                if (api.postLog(line)) {
+                    Trace.ackFirst(line)
+                    pause = 40L
+                } else {
+                    Trace.waitPulse(pause)
+                    if (pause < 4000L) pause *= 2
+                }
+            }
+        }, "trace-ship").apply { isDaemon = true }.start()
+    }
+
+    override fun onCleared() {
+        traceShip = false
+        Trace.wake()
+        super.onCleared()
+    }
+
     private fun blocked(): Boolean = !signedIn
 
     private fun applyLogin(result: LoginResult, clearPassword: Boolean) {
@@ -826,6 +847,8 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
             is LoginResult.Fail -> notice = result.notice
             is LoginResult.Session -> {
                 signedIn = true
+                traceReady = true
+                Trace.wake()
                 roleKnown = true
                 role = result.role
                 sessionLabel = listOf(result.email, roleLabel(result.role)).filter { it.isNotBlank() }.joinToString(" · ")

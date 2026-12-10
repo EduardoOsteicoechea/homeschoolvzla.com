@@ -441,13 +441,12 @@ class ShellController(
     }
 
     fun sendLogs(lines: List<String>): Boolean {
-        if (!api.healthOk()) return false
-        val csrf = api.csrfToken() ?: return false
-        val payload = org.json.JSONArray()
-        for (line in lines.take(400)) payload.put(line.take(400))
-        if (payload.length() == 0) return false
-        val body = org.json.JSONObject().put("lines", payload).toString()
-        return api.postJson("/api/android/logs", body, csrf).ok
+        var sent = false
+        for (line in lines) {
+            if (!api.postLog(line)) return sent
+            sent = true
+        }
+        return sent
     }
 
     fun sendAnswer(student: String, day: Int, section: String, sheet: Int, id: String, svg: String): Boolean {
