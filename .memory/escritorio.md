@@ -31,7 +31,7 @@ El exe queda en `desktop/bin/Release/`. No se sube al VPS. `desktop/bin/` y `des
 
 Igual que `sesion-y-seguridad.md`. Si la renovación responde 401, se vuelve a Entrar. La tinta y la cola no se borran.
 
-Las cookies se guardan en `session/cookies.json` dentro de esa carpeta local. No se imprimen.
+Las cookies se guardan en `session/cookies.json` dentro de esa carpeta local. No se imprimen. El cliente hace una sola llamada HTTP a la vez: el tarro de cookies de .NET no admite que el envío de logs y la pantalla lo usen juntos.
 
 ## Tinta
 

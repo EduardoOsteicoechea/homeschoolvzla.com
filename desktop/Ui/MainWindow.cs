@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 
 namespace Homeschool;
@@ -17,7 +18,14 @@ public sealed class MainWindow : Window
         Title = "Homeschool";
         Width = 1280;
         Height = 800;
+        MinWidth = 960;
+        MinHeight = 640;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
+        FontFamily = new FontFamily("Segoe UI");
+        FontSize = 14;
+        UseLayoutRounding = true;
+        SnapsToDevicePixels = true;
+        TextOptions.SetTextFormattingMode(this, TextFormattingMode.Display);
         Content = _root;
         model.Changed += () => Dispatcher.Invoke(Refresh);
         Refresh();
@@ -45,17 +53,49 @@ public sealed class MainWindow : Window
     UIElement Login()
     {
         var email = Chrome.Box("Correo");
-        var password = new PasswordBox { Height = 40, Margin = new Thickness(0, 8, 0, 0) };
+        var password = Chrome.Secret();
         var notice = Chrome.Note(_model.Notice);
+        notice.Foreground = (Brush)Application.Current.FindResource("Brush.Off");
         _notice = notice;
-        var form = new StackPanel { Margin = new Thickness(24), MaxWidth = 420, HorizontalAlignment = HorizontalAlignment.Left };
+        void Enter() => _model.Login(email.Text, password.Password);
+        email.KeyDown += (_, e) =>
+        {
+            if (e.Key != Key.Enter) return;
+            password.Focus();
+            e.Handled = true;
+        };
+        password.KeyDown += (_, e) =>
+        {
+            if (e.Key != Key.Enter) return;
+            Enter();
+            e.Handled = true;
+        };
+        var form = new StackPanel();
+        form.Children.Add(new TextBlock { Text = "Homeschool", FontSize = 28, FontWeight = FontWeights.SemiBold });
+        form.Children.Add(new TextBlock
+        {
+            Text = "Entra con tu cuenta",
+            Margin = new Thickness(0, 4, 0, 20),
+            Opacity = 0.7,
+        });
         form.Children.Add(new TextBlock { Text = "Correo" });
         form.Children.Add(email);
-        form.Children.Add(new TextBlock { Text = "Contraseña", Margin = new Thickness(0, 12, 0, 0) });
+        form.Children.Add(new TextBlock { Text = "Contraseña", Margin = new Thickness(0, 16, 0, 0) });
         form.Children.Add(password);
-        form.Children.Add(Chrome.Word("Entrar", () => _model.Login(email.Text, password.Password)));
+        form.Children.Add(Chrome.Primary("Entrar", Enter));
         form.Children.Add(notice);
-        return form;
+        return new Border
+        {
+            Width = 400,
+            Padding = new Thickness(28),
+            Background = Brushes.White,
+            BorderBrush = (Brush)Application.Current.FindResource("Brush.Line"),
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(8),
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+            Child = form,
+        };
     }
 
     UIElement Shell()

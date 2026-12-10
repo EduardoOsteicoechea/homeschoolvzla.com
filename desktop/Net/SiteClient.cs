@@ -22,6 +22,7 @@ public sealed class SiteClient : IDisposable
     readonly HttpClient _http;
     readonly HttpClient _stream;
     readonly SemaphoreSlim _refreshLock = new(1, 1);
+    readonly SemaphoreSlim _io = new(1, 1);
     readonly DeskStore _store;
     DateTime _refreshed = DateTime.MinValue;
     DateTime _refreshFailed = DateTime.MinValue;
@@ -85,17 +86,15 @@ public sealed class SiteClient : IDisposable
             ? path
             : path + joiner + string.Join("&", query.Select(pair =>
                 Uri.EscapeDataString(pair.Key) + "=" + Uri.EscapeDataString(pair.Value)));
-        using var response = await _http.SendAsync(GetRequest(built));
+        using var response = await Exchange(GetRequest(built));
         if (response.StatusCode == HttpStatusCode.Unauthorized)
         {
             if (!await RefreshAsync()) return null;
-            using var again = await _http.SendAsync(GetRequest(built));
+            using var again = await Exchange(GetRequest(built));
             if (!again.IsSuccessStatusCode) return null;
-            Remember();
             return await again.Content.ReadAsByteArrayAsync();
         }
         if (!response.IsSuccessStatusCode) return null;
-        Remember();
         return await response.Content.ReadAsByteArrayAsync();
     }
 
@@ -165,8 +164,7 @@ public sealed class SiteClient : IDisposable
             {
                 using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(8));
                 using var request = JsonRequest(HttpMethod.Post, "/api/android/logs", payload, token);
-                using var response = await _http.SendAsync(request, cts.Token);
-                Remember();
+                using var response = await Exchange(request, cts.Token);
                 result = new HttpResult((int)response.StatusCode, "");
             }
             catch
@@ -193,8 +191,7 @@ public sealed class SiteClient : IDisposable
                 Content = new StringContent(body, Encoding.UTF8, "application/json"),
             };
             Stamp(request, null);
-            using var response = await _http.SendAsync(request);
-            Remember();
+            using var response = await Exchange(request);
             if (response.StatusCode == HttpStatusCode.Unauthorized && await RefreshAsync())
             {
                 using var again = new HttpRequestMessage(HttpMethod.Post, pathAndQuery)
@@ -202,8 +199,7 @@ public sealed class SiteClient : IDisposable
                     Content = new StringContent(body, Encoding.UTF8, "application/json"),
                 };
                 Stamp(again, null);
-                using var retry = await _http.SendAsync(again);
-                Remember();
+                using var retry = await Exchange(again);
                 return retry.IsSuccessStatusCode;
             }
             return response.IsSuccessStatusCode;
@@ -224,7 +220,9 @@ public sealed class SiteClient : IDisposable
         var uri = new Uri("wss://" + new Uri(BaseUrl).Host + pathAndQuery);
         try
         {
-            await socket.ConnectAsync(uri, cancel);
+            await _io.WaitAsync(cancel);
+            try { await socket.ConnectAsync(uri, cancel); }
+            finally { _io.Release(); }
             return socket;
         }
         catch (Exception ex)
@@ -239,7 +237,9 @@ public sealed class SiteClient : IDisposable
                 retry.Options.KeepAliveInterval = TimeSpan.FromSeconds(20);
                 try
                 {
-                    await retry.ConnectAsync(uri, cancel);
+                    await _io.WaitAsync(cancel);
+                    try { await retry.ConnectAsync(uri, cancel); }
+                    finally { _io.Release(); }
                     return retry;
                 }
                 catch (Exception again)
@@ -257,7 +257,7 @@ public sealed class SiteClient : IDisposable
         var request = new HttpRequestMessage(HttpMethod.Get, pathAndQuery);
         request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("text/event-stream"));
         Stamp(request, null);
-        return _stream.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancel);
+        return Exchange(request, cancel, HttpCompletionOption.ResponseHeadersRead, _stream);
     }
 
     public async Task<int> ReplayAsync(JsonObject job)
@@ -313,8 +313,7 @@ public sealed class SiteClient : IDisposable
                 request.Content = new ByteArrayContent(bytes);
                 request.Content.Headers.ContentType = new MediaTypeHeaderValue(type);
             }
-            using var response = await _http.SendAsync(request);
-            Remember();
+            using var response = await Exchange(request);
             return (int)response.StatusCode;
         }
         catch
@@ -329,6 +328,7 @@ public sealed class SiteClient : IDisposable
         _stream.Dispose();
         _handler.Dispose();
         _refreshLock.Dispose();
+        _io.Dispose();
     }
 
     async Task<bool> RefreshAsync()
@@ -346,8 +346,7 @@ public sealed class SiteClient : IDisposable
                 try
                 {
                     using var request = JsonRequest(HttpMethod.Post, "/api/auth/refresh", "{}", token);
-                    using var response = await _http.SendAsync(request);
-                    Remember();
+                    using var response = await Exchange(request);
                     code = (int)response.StatusCode;
                 }
                 catch
@@ -384,8 +383,7 @@ public sealed class SiteClient : IDisposable
     {
         try
         {
-            using var response = await _http.SendAsync(GetRequest("/api/auth/csrf"));
-            Remember();
+            using var response = await Exchange(GetRequest("/api/auth/csrf"));
             if (!response.IsSuccessStatusCode) return null;
             var body = await response.Content.ReadAsStringAsync();
             return ReadString(body, "csrf");
@@ -401,16 +399,16 @@ public sealed class SiteClient : IDisposable
         try
         {
             using var request = build();
-            var path = request.RequestUri?.AbsolutePath ?? "";
-            using var response = await _http.SendAsync(request);
-            Remember();
+            var path = request.RequestUri?.IsAbsoluteUri == true
+                ? request.RequestUri.AbsolutePath
+                : request.RequestUri?.OriginalString ?? "";
+            using var response = await Exchange(request);
             if (refresh && response.StatusCode == HttpStatusCode.Unauthorized && !path.StartsWith("/api/auth/", StringComparison.Ordinal))
             {
                 if (await RefreshAsync())
                 {
                     using var again = build();
-                    using var retry = await _http.SendAsync(again);
-                    Remember();
+                    using var retry = await Exchange(again);
                     return new HttpResult((int)retry.StatusCode, await retry.Content.ReadAsStringAsync());
                 }
             }
@@ -418,7 +416,9 @@ public sealed class SiteClient : IDisposable
         }
         catch (Exception ex)
         {
-            TraceLog.Event("http-err", ex.GetType().Name);
+            var detail = ex.Message.Replace('\n', ' ').Replace('\r', ' ');
+            if (detail.Length > 80) detail = detail[..80];
+            TraceLog.Event("http-err", ex.GetType().Name + " " + detail);
             return new HttpResult(0, "");
         }
     }
@@ -448,6 +448,27 @@ public sealed class SiteClient : IDisposable
         request.Headers.TryAddWithoutValidation("Referer", BaseUrl + "/");
         if (!string.IsNullOrEmpty(csrf))
             request.Headers.TryAddWithoutValidation("X-CSRF-Token", csrf);
+    }
+
+    async Task<HttpResponseMessage> Exchange(HttpRequestMessage request, CancellationToken cancel = default, HttpCompletionOption option = HttpCompletionOption.ResponseContentRead, HttpClient? client = null)
+    {
+        await _io.WaitAsync(cancel);
+        try
+        {
+            var response = await (client ?? _http).SendAsync(request, option, cancel);
+            SafeRemember();
+            return response;
+        }
+        finally
+        {
+            _io.Release();
+        }
+    }
+
+    void SafeRemember()
+    {
+        try { Remember(); }
+        catch { /* A cookie file must not turn a finished response into a failure. */ }
     }
 
     void Remember()

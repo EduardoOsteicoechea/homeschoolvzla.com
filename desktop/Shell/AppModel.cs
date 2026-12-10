@@ -86,23 +86,24 @@ public sealed class AppModel
             Notice = "Escribe el correo y la contraseña.";
             return;
         }
+        Notice = "Entrando…";
         var token = await Api.CsrfAsync(force: true);
         if (string.IsNullOrEmpty(token))
         {
-            Notice = "No se pudo entrar.";
+            Notice = "Sin respuesta del sitio.";
             return;
         }
         var body = new JsonObject { ["email"] = email.Trim(), ["password"] = password }.ToJsonString();
         var posted = await Api.PostJsonAsync("/api/auth/login", body);
         if (!posted.Ok)
         {
-            Notice = "No se pudo entrar.";
+            Notice = NoteOf(posted, "No se pudo entrar.");
             return;
         }
         var me = await Api.GetAsync("/api/auth/me");
         if (!me.Ok)
         {
-            Notice = "No se pudo entrar.";
+            Notice = NoteOf(me, "No se pudo entrar.");
             return;
         }
         Api.SessionBack();
@@ -624,6 +625,13 @@ public sealed class AppModel
         SignedIn = true;
         if (offline) Notice = "Sesión guardada. Sin respuesta del sitio.";
         Touch();
+    }
+
+    static string NoteOf(HttpResult result, string fallback)
+    {
+        if (result.Code == 0) return "Sin respuesta del sitio.";
+        var message = JsonRead.Str(JsonRead.Object(result.Body), "message");
+        return message.Length == 0 ? fallback : message;
     }
 
     void Go(Func<Task> work)
