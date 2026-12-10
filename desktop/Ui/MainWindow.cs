@@ -11,6 +11,8 @@ public sealed class MainWindow : Window
     readonly Grid _root = new();
     string _nav = "";
     TextBlock? _notice;
+    bool _refreshing;
+    bool _again;
 
     public MainWindow(AppModel model)
     {
@@ -33,12 +35,39 @@ public sealed class MainWindow : Window
 
     void Refresh()
     {
+        if (_refreshing)
+        {
+            _again = true;
+            return;
+        }
+        _refreshing = true;
+        try
+        {
+            do
+            {
+                _again = false;
+                try { Paint(); }
+                catch (Exception ex) { ActionLog.Crash(ex); }
+            }
+            while (_again);
+        }
+        finally
+        {
+            _refreshing = false;
+        }
+    }
+
+    void Paint()
+    {
         Background = _model.Dark ? Brushes.Black : new SolidColorBrush(Color.FromRgb(244, 241, 234));
         Foreground = _model.Dark ? Brushes.White : new SolidColorBrush(Color.FromRgb(27, 25, 22));
         var editor = _model.Editor;
         var key = _model.SignedIn
             ? "in|" + _model.Current + "|" + (editor == null ? "" : editor.Student + "|" + editor.Day + "|" + editor.Section)
             : "out";
+        var note = _model.Notice.Replace('\n', ' ');
+        if (note.Length > 120) note = note[..120];
+        ActionLog.Write("ui", "paint " + key + " " + (note.Length == 0 ? "-" : note));
         if (_notice != null) _notice.Text = _model.Notice;
         if (key == _nav && _root.Children.Count > 0)
         {

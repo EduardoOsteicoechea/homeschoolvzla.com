@@ -58,25 +58,46 @@ public sealed class AppModel
 
     public void Touch() => Changed?.Invoke();
 
-    public async Task RestoreAsync()
+    public void RestoreLocal()
+    {
+        ActionLog.Start(Store);
+        StudentKey = Store.ReadText("settings/student.txt")?.Trim() ?? "";
+        Dark = Store.ReadText("settings/theme.txt") == "dark";
+        var saved = Store.ReadText(Store.Doc("users", "session"));
+        if (saved != null) ApplySession(saved, offline: true);
+        ActionLog.Write("session", SignedIn ? "local role=" + Role + " student=" + (StudentKey.Length == 0 ? "-" : StudentKey) : "local none");
+    }
+
+    public async Task RestoreOnlineAsync()
     {
         TraceLog.Start(Store, Api);
-        StudentKey = Store.ReadText("settings/student.txt") ?? "";
-        Dark = Store.ReadText("settings/theme.txt") == "dark";
+        ActionLog.Write("session", "cookies " + Api.CookieSummary());
         var me = await Api.GetAsync("/api/auth/me");
+        ActionLog.Write("session", "me " + me.Code);
+        if (me.Code == 401 && await Api.TryRefreshAsync())
+        {
+            me = await Api.GetAsync("/api/auth/me");
+            ActionLog.Write("session", "me-after-refresh " + me.Code);
+        }
         if (me.Ok)
         {
             ApplySession(me.Body, offline: false);
             return;
         }
-        if (Api.SessionLost || me.Code == 401)
+        if (me.Code == 0 && SignedIn)
         {
+            Notice = "Sesión guardada. Sin respuesta del sitio.";
             Touch();
             return;
         }
-        var saved = Store.ReadText(Store.Doc("users", "session"));
-        if (saved != null) ApplySession(saved, offline: true);
-        else Touch();
+        if (me.Code == 401 && SignedIn)
+        {
+            SignedIn = false;
+            Role = "";
+            Editor = null;
+            Notice = "La sesión venció. Entra de nuevo. Tu tinta sigue guardada en este equipo.";
+            Touch();
+        }
     }
 
     public void Login(string email, string password) => Go(async () =>
@@ -87,10 +108,12 @@ public sealed class AppModel
             return;
         }
         Notice = "Entrando…";
+        ActionLog.Write("login", "start email=" + email.Trim());
         var token = await Api.CsrfAsync(force: true);
         if (string.IsNullOrEmpty(token))
         {
             Notice = "Sin respuesta del sitio.";
+            ActionLog.Write("login", "csrf-fail");
             return;
         }
         var body = new JsonObject { ["email"] = email.Trim(), ["password"] = password }.ToJsonString();
@@ -98,16 +121,19 @@ public sealed class AppModel
         if (!posted.Ok)
         {
             Notice = NoteOf(posted, "No se pudo entrar.");
+            ActionLog.Write("login", "fail " + posted.Code);
             return;
         }
         var me = await Api.GetAsync("/api/auth/me");
         if (!me.Ok)
         {
             Notice = NoteOf(me, "No se pudo entrar.");
+            ActionLog.Write("login", "me " + me.Code);
             return;
         }
         Api.SessionBack();
         ApplySession(me.Body, offline: false);
+        ActionLog.Write("login", "ok role=" + Role);
         await PullAsync("/api/eoschool/curriculum/students", new Dictionary<string, string>(), Store.Doc("students", "list"));
         Notice = "Sesión iniciada.";
     });
@@ -119,6 +145,7 @@ public sealed class AppModel
             await Api.PostJsonAsync("/api/auth/logout", "{}");
         Api.ClearSession();
         Store.Delete(Store.Doc("users", "session"));
+        ActionLog.Write("logout", "ok");
         SignedIn = false;
         Role = "";
         Email = "";
@@ -132,6 +159,7 @@ public sealed class AppModel
         Current = dest;
         if (dest != Dest.Clases) Editor = null;
         if (dest == Dest.Programa) LoadAreaAsync(AreaId);
+        ActionLog.Write("dest", dest.ToString());
         Touch();
     }
 
@@ -139,6 +167,7 @@ public sealed class AppModel
     {
         StudentKey = key;
         Store.WriteText("settings/student.txt", key);
+        ActionLog.Write("student", key);
         Touch();
     }
 
@@ -172,14 +201,21 @@ public sealed class AppModel
     }
 
     public void Pull(string path, IReadOnlyDictionary<string, string> query, string local) =>
-        Go(async () => { await PullAsync(path, query, local); });
+        Go(async () =>
+        {
+            ActionLog.Write("pull", path);
+            await PullAsync(path, query, local);
+            ActionLog.Write("pull", path + " notice=" + Notice);
+        });
 
     public void OpenClass(string student, string day, string section, int sheet) => Go(async () =>
     {
+        ActionLog.Write("open", student + " d=" + day + " s=" + section + " sheet=" + sheet);
         await DownloadClassAsync(student, day, section);
         Editor = new ClassTarget(student, day, section, Math.Max(1, sheet));
         Current = Dest.Clases;
         Notice = "Hoja guardada en este equipo.";
+        ActionLog.Write("open", "ready d=" + day + " s=" + section);
     });
 
     public void AskBase(string student, IReadOnlyList<(string Day, string Section)> pairs, bool inked)
@@ -647,7 +683,7 @@ public sealed class AppModel
         catch (Exception ex)
         {
             Notice = "No se pudo completar.";
-            TraceLog.Event("ui", ex.GetType().Name);
+            ActionLog.Write("ui", ex.GetType().Name + " " + ex.Message);
         }
         finally
         {

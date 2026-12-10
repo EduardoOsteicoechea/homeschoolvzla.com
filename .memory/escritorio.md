@@ -42,3 +42,5 @@ El lápiz de Windows dibuja. Con la herramienta Mover, el ratón y el dedo despl
 ## Logs
 
 `POST /api/android/logs` con `{"client":"desktop","lines":["…"]}`. La cola guarda hasta 4000 líneas. Al arrancar y al tocar "Enviar logs" se recorta a las 400 más nuevas. La misma línea dentro de 30 s no se repite.
+
+Cada acción de esta máquina queda en `%LocalAppData%\homeschoolvzla\logs\actions.jsonl`, una línea JSON por hecho: pantalla, HTTP (método, ruta y código), sesión y excepciones. El último cierre inesperado también queda en `logs/crash.json`. Ahí no entran contraseñas, cookies ni el token CSRF.

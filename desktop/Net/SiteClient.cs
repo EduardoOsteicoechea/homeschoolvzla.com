@@ -59,6 +59,20 @@ public sealed class SiteClient : IDisposable
         _refreshFailed = DateTime.MinValue;
     }
 
+    public Task<bool> TryRefreshAsync() => RefreshAsync();
+
+    public string CookieSummary()
+    {
+        var names = new List<string>();
+        foreach (Cookie cookie in _cookies.GetCookies(new Uri(BaseUrl + "/")))
+        {
+            if (cookie.Expired) continue;
+            var name = cookie.Name.StartsWith("__Host-", StringComparison.Ordinal) ? cookie.Name["__Host-".Length..] : cookie.Name;
+            names.Add(name);
+        }
+        return names.Count == 0 ? "none" : string.Join(",", names);
+    }
+
     public void ClearSession()
     {
         foreach (Cookie cookie in _cookies.GetCookies(new Uri(BaseUrl + "/")))
@@ -356,6 +370,7 @@ public sealed class SiteClient : IDisposable
             }
             var ok = code is >= 200 and <= 299 or 409;
             TraceLog.Event("session", "refresh code=" + code);
+            ActionLog.Write("session", "refresh " + code);
             if (ok)
             {
                 _refreshed = DateTime.UtcNow;
@@ -419,6 +434,7 @@ public sealed class SiteClient : IDisposable
             var detail = ex.Message.Replace('\n', ' ').Replace('\r', ' ');
             if (detail.Length > 80) detail = detail[..80];
             TraceLog.Event("http-err", ex.GetType().Name + " " + detail);
+            ActionLog.Write("http", "fail " + ex.GetType().Name + " " + detail);
             return new HttpResult(0, "");
         }
     }
@@ -457,6 +473,10 @@ public sealed class SiteClient : IDisposable
         {
             var response = await (client ?? _http).SendAsync(request, option, cancel);
             SafeRemember();
+            var path = request.RequestUri?.IsAbsoluteUri == true
+                ? request.RequestUri.PathAndQuery
+                : request.RequestUri?.OriginalString ?? "";
+            ActionLog.Write("http", request.Method.Method + " " + path + " " + (int)response.StatusCode);
             return response;
         }
         finally

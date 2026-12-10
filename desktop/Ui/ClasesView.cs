@@ -28,6 +28,7 @@ public sealed class ClasesView : DockPanel, ILiveView
         if (_model.StudentKey.Length == 0 && StudentBar.OnlyKey(_model) is { } only)
             _model.ChooseStudent(only);
         if (pass != _pass) return;
+        ActionLog.Write("clases", "week=" + _week + " student=" + (_model.StudentKey.Length == 0 ? "-" : _model.StudentKey));
         _body.Children.Clear();
         _body.Margin = new Thickness(12);
         _body.Children.Add(Chrome.Word("Descargar alumnos", () =>
