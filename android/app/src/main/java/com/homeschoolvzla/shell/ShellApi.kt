@@ -229,7 +229,7 @@ class ShellApi(filesDir: File) {
         val text = line.trim().take(400)
         if (text.isEmpty()) return false
         val body = JSONObject().put("lines", JSONArray().put(text)).toString()
-        repeat(2) { attempt ->
+        for (attempt in 0..1) {
             val csrf = csrfForLog(force = attempt > 0) ?: return false
             val request = Request.Builder()
                 .url(url("/api/android/logs"))
