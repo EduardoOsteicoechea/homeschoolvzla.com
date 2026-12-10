@@ -40,8 +40,13 @@ class InkJoin(
     fun offer(msg: JSONObject) {
         synchronized(lock) {
             if (out.size > 240) {
-                val drop = out.indexOfFirst { it.optString("op") == "points" }
-                if (drop >= 0) out.removeAt(drop)
+                val older = out.iterator()
+                while (older.hasNext()) {
+                    if (older.next().optString("op") == "points") {
+                        older.remove()
+                        break
+                    }
+                }
             }
             out.addLast(msg)
         }
