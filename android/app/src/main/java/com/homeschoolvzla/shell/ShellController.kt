@@ -443,6 +443,11 @@ class ShellController(
         return store.readText(rel).orEmpty()
     }
 
+    fun inkFile(student: String, day: String, section: String, index: Int): File {
+        val rel = "sheets/${LocalStore.safeSegment(student)}/${LocalStore.safeSegment(day)}/${LocalStore.safeSegment(section)}/ink-$index.svg"
+        return store.file(rel)
+    }
+
     fun sendLogs(lines: List<String>): Boolean {
         var sent = false
         for (line in lines) {

@@ -9,6 +9,7 @@ const HOMEWORK_GUTTER = 20;
 const INK_WIDTH = 0.45;
 const INK_FALLBACK = "#111111";
 const ERASER_RADIUS = 2.5;
+const INK_SIMPLIFY_EPS = 0.15;
 const HOMEWORK_LAYER_IDS = ["original"];
 function emptyHomeworkLayers() {
   return { original: [] };
@@ -30,8 +31,82 @@ function clipStroke(points) {
   if (!points || points.length < 2) return [];
   return [points];
 }
+function fmtCoord(value) {
+  const rounded = Math.round(Number(value) * 100) / 100;
+  if (!Number.isFinite(rounded) || Object.is(rounded, -0)) return "0";
+  return String(rounded);
+}
+function simplifyPoints(points, eps = INK_SIMPLIFY_EPS) {
+  if (!points || points.length <= 2 || !(eps > 0)) return points ? points.slice() : [];
+  const minStep = eps * 0.8;
+  const minSq = minStep * minStep;
+  const filtered = [points[0]];
+  let last = points[0];
+  for (let i = 1; i < points.length - 1; i += 1) {
+    const pt = points[i];
+    const dx = pt.x - last.x;
+    const dy = pt.y - last.y;
+    if (dx * dx + dy * dy >= minSq) {
+      filtered.push(pt);
+      last = pt;
+    }
+  }
+  filtered.push(points[points.length - 1]);
+  const m = filtered.length;
+  if (m <= 2) return filtered;
+  const keep = new Uint8Array(m);
+  keep[0] = 1;
+  keep[m - 1] = 1;
+  const epsSq = eps * eps;
+  const stack = [[0, m - 1]];
+  while (stack.length) {
+    const [lo, hi] = stack.pop();
+    if (hi - lo <= 1) continue;
+    const ax = filtered[lo].x;
+    const ay = filtered[lo].y;
+    const dx = filtered[hi].x - ax;
+    const dy = filtered[hi].y - ay;
+    const lenSq = dx * dx + dy * dy;
+    let bestIdx = -1;
+    let bestDistSq = -1;
+    for (let i = lo + 1; i < hi; i += 1) {
+      const px = filtered[i].x;
+      const py = filtered[i].y;
+      let dSq;
+      if (lenSq <= 1e-12) {
+        const ex = px - ax;
+        const ey = py - ay;
+        dSq = ex * ex + ey * ey;
+      } else {
+        let t = ((px - ax) * dx + (py - ay) * dy) / lenSq;
+        if (t < 0) t = 0;
+        else if (t > 1) t = 1;
+        const ex = px - (ax + t * dx);
+        const ey = py - (ay + t * dy);
+        dSq = ex * ex + ey * ey;
+      }
+      if (dSq > bestDistSq) {
+        bestDistSq = dSq;
+        bestIdx = i;
+      }
+    }
+    if (bestIdx >= 0 && bestDistSq > epsSq) {
+      keep[bestIdx] = 1;
+      stack.push([lo, bestIdx], [bestIdx, hi]);
+    }
+  }
+  const out = [];
+  for (let i = 0; i < m; i += 1) {
+    if (keep[i]) out.push(filtered[i]);
+  }
+  return out;
+}
 function pathFromPoints(points) {
-  return points.map((point, index) => `${index === 0 ? "M" : "L"} ${point.x.toFixed(2)} ${point.y.toFixed(2)}`).join(" ");
+  let d = "";
+  for (let i = 0; i < points.length; i += 1) {
+    d += `${i === 0 ? "M" : "L"}${fmtCoord(points[i].x)} ${fmtCoord(points[i].y)}`;
+  }
+  return d;
 }
 function unitHash(n) {
   const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
@@ -225,7 +300,7 @@ function spineAttr(points) {
 function shapeMarkup(shape, path) {
   const mark = shape.stamp
     ? ` data-stamp="1"`
-    : ` data-brush="${path.brush || ""}" data-width="${path.width}" data-spine="${spineAttr(path.points)}"`;
+    : "";
   const theme = path.theme === "dark" ? "dark" : "light";
   const region = path.region ? ` data-region="${String(path.region).replace(/"/g, "")}"` : "";
   const strokeId = /^s[a-z0-9]{8,40}$/.test(path.strokeId || "") ? ` data-stroke="${path.strokeId}"` : "";
@@ -315,7 +390,8 @@ function pathsFromInk(svg) {
     const strokeId = /data-stroke="(s[a-z0-9]{8,40})"/.exec(attrs)?.[1] || "";
     if (/data-stamp="1"/.test(attrs) && brush && spine.length >= 2) continue;
     if (brush && spine.length >= 2) {
-      out.push({ d: pathFromPoints(spine), width, color, opacity, brush, points: spine, theme, region, strokeId });
+      const reduced = spine.length > 40 ? simplifyPoints(spine, INK_SIMPLIFY_EPS) : spine;
+      out.push({ d: pathFromPoints(reduced), width, color, opacity, brush, points: reduced, theme, region, strokeId });
       continue;
     }
     const d = /(?:\sd|^d)="([^"]+)"/.exec(` ${attrs}`)?.[1] ?? "";
@@ -341,7 +417,8 @@ function pathsFromInk(svg) {
     }
     if (!/^[ML0-9\s.,-]+$/.test(drawn) || points.length < 2) continue;
     const inkWidth = Number.isFinite(width) && width > 0 ? width : INK_WIDTH;
-    out.push({ d: drawn, width: inkWidth, color, opacity, points, theme, region, strokeId });
+    const reduced = points.length > 40 ? simplifyPoints(points, INK_SIMPLIFY_EPS) : points;
+    out.push({ d: reduced === points ? drawn : pathFromPoints(reduced), width: inkWidth, color, opacity, points: reduced, theme, region, strokeId });
   }
   return out;
 }
@@ -533,7 +610,7 @@ function takePoint(stage, ink, ev, state, columns, target) {
 function commitDrawing(stage, ink, state, columns, target) {
   const tool = stage.closest("[data-curriculum-homework]")?.querySelector("[data-curriculum-homework-tools]")?.dataset.tool;
   if (tool !== "eraser") {
-    for (const run of clipStroke(state.drawing, columns)) {
+    for (const run of clipStroke(simplifyPoints(state.drawing, INK_SIMPLIFY_EPS), columns)) {
       state.paths.push({ d: pathFromPoints(run), width: INK_WIDTH, points: run });
     }
   }
@@ -645,5 +722,6 @@ export {
   brushShapes,
   pathFromPoints,
   pathsFromInk,
+  simplifyPoints,
   showCurriculumHomework
 };

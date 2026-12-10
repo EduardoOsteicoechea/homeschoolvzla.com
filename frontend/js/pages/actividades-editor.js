@@ -15,7 +15,8 @@ import {
   layersFromInk,
   printSvgDocument,
   pathFromPoints,
-} from "/js/lib/eoschool-homework-sheet.js";
+  simplifyPoints,
+} from "/js/lib/eoschool-homework-sheet.js?v=43";
 import { getCurriculumTreat, rememberTreats, rememberedTreats, treatText } from "/js/lib/eoschool-curriculum-treats.js";
 import {
   curriculumActivityPhotoURL,
@@ -1246,7 +1247,8 @@ function remoteEnd(msg) {
   if (points.length < 1) return;
   const layer = state.layers.original || (state.layers.original = []);
   if (layer.some((path) => path.strokeId === msg.id)) return;
-  const drawn = points.length === 1 ? [points[0], { x: points[0].x + 0.02, y: points[0].y }] : points;
+  const drawnRaw = points.length === 1 ? [points[0], { x: points[0].x + 0.02, y: points[0].y }] : points;
+  const drawn = drawnRaw.length > 2 ? simplifyPoints(drawnRaw, 0.15) : drawnRaw;
   const path = {
     d: pathFromPoints(drawn),
     width: Number(msg.width) > 0 ? Number(msg.width) : entry?.width || strokeWidth(),
@@ -1627,7 +1629,14 @@ function predictedClients(event) {
 
 function pushClientPoint(target, sample) {
   const point = pointFromClient(sample.clientX, sample.clientY);
-  if (point) target.push(point);
+  if (!point) return;
+  if (target.length > 0 && state.tool === "draw" && state.brush !== "aspersor") {
+    const prev = target[target.length - 1];
+    const dx = point.x - prev.x;
+    const dy = point.y - prev.y;
+    if (dx * dx + dy * dy < 0.0064) return;
+  }
+  target.push(point);
 }
 
 function flushMoves() {
@@ -4609,7 +4618,7 @@ function onPointerUp(event) {
     );
     remember(next);
     paintInk();
-    const hits = current.points.map((point) => [Math.round(point.x * 100) / 100, Math.round(point.y * 100) / 100]);
+    const hits = simplifyPoints(current.points, 0.3).map((point) => [Math.round(point.x * 100) / 100, Math.round(point.y * 100) / 100]);
     if (hits.length) {
       roomSend({ op: "erase", pts: hits, radius: ERASER_RADIUS });
       armRoomAck("erase");
@@ -4617,7 +4626,8 @@ function onPointerUp(event) {
     if (!roomReady) publishTouched(current.points);
     return;
   }
-  const runs = clipStroke(current.points);
+  const reduced = current.points.length > 2 ? simplifyPoints(current.points, 0.15) : current.points;
+  const runs = clipStroke(reduced);
   if (!runs.length) return;
   const added = runs.map((run) => ({
     d: pathFromPoints(run),
@@ -4641,11 +4651,11 @@ function onPointerUp(event) {
       color: current.color || state.inkColor,
       width: current.width || strokeWidth(),
       theme: sheetTheme(),
-      pts: current.points.map((point) => [Math.round(point.x * 100) / 100, Math.round(point.y * 100) / 100]),
+      pts: reduced.map((point) => [Math.round(point.x * 100) / 100, Math.round(point.y * 100) / 100]),
     });
     armRoomAck(current.id);
   }
-  if (!roomReady) publishTouched(current.points);
+  if (!roomReady) publishTouched(reduced);
 }
 
 function commitDraft() {

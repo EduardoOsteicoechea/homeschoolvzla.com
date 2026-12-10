@@ -66,6 +66,7 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
     var role by mutableStateOf("")
     var roleKnown by mutableStateOf(false)
     var lists by mutableIntStateOf(0)
+    var inkVersion by mutableIntStateOf(0)
     var studentKey by mutableStateOf("")
     var editor by mutableStateOf<ClassTarget?>(null)
     var freshToken by mutableStateOf("")
@@ -433,6 +434,10 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
         return controller.sheetText(student, day, section, index, ink)
     }
 
+    fun inkFile(student: String, day: String, section: String, index: Int): File {
+        return controller.inkFile(student, day, section, index)
+    }
+
     private val ownAnswerUntil = java.util.concurrent.ConcurrentHashMap<String, Long>()
 
     private fun noteOwnAnswer(sheet: Int, id: String) {
@@ -444,31 +449,70 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
         return System.currentTimeMillis() < until
     }
 
-    fun saveInk(student: String, day: String, section: String, sheet: Int, svg: String, publish: Boolean = true) {
+    fun saveStrokes(student: String, day: String, section: String, sheet: Int, strokes: List<SavedStroke>, publish: Boolean = true) {
+        val planDay = day.toIntOrNull() ?: return
+        if (strokes.isEmpty()) return
+        viewModelScope.launch {
+            gate.withLock {
+                val folder = "sheets/${LocalStore.safeSegment(student)}/${LocalStore.safeSegment(day)}/${LocalStore.safeSegment(section)}"
+                val written = withContext(Dispatchers.IO) {
+                    val rel = "$folder/ink-$sheet.svg"
+                    val file = store.file(rel)
+                    var doc = if (file.isFile) loadSavedInkFile(file) else SavedInkDoc.EMPTY
+                    for (stroke in strokes) {
+                        doc = doc.withAdded(stroke)
+                    }
+                    val next = serializeSavedInk(doc)
+                    store.importText(rel, next)
+                    if (publish) {
+                        val questions = controller.activityQuestions(student, day, section).filter { it.id.isNotBlank() && it.sheet == sheet }
+                        val touched = questions.filter { region -> strokes.any { it.hitsRegion(region) } }
+                        if (touched.isEmpty()) {
+                            noteOwnAnswer(sheet, "hoja")
+                            controller.sendAnswer(student, planDay, section, sheet, "hoja", next)
+                        } else {
+                            for (region in touched) {
+                                noteOwnAnswer(sheet, region.id)
+                                controller.sendAnswer(student, planDay, section, sheet, region.id, serializeSavedInk(doc.forRegion(region)))
+                            }
+                        }
+                    }
+                    next.length
+                }
+                Trace.event("ink", "sheet=$sheet bytes=$written strokes=${strokes.size} publish=$publish")
+            }
+        }
+    }
+
+    fun persistInkDoc(student: String, day: String, section: String, sheet: Int, doc: SavedInkDoc, publish: Boolean = true) {
         val planDay = day.toIntOrNull() ?: return
         viewModelScope.launch {
             gate.withLock {
-            val folder = "sheets/${LocalStore.safeSegment(student)}/${LocalStore.safeSegment(day)}/${LocalStore.safeSegment(section)}"
-            withContext(Dispatchers.IO) {
-                val current = store.readText("$folder/ink-$sheet.svg").orEmpty()
-                val next = mergeInk(current, svg)
-                store.importText("$folder/ink-$sheet.svg", next)
-                if (!publish) return@withContext
-                val touched = controller.activityQuestions(student, day, section).filter { region ->
-                    region.id.isNotBlank() && region.sheet == sheet && svgPaths(svg).any { pathInRegion(it, region) }
-                }
-                if (touched.isEmpty()) {
-                    noteOwnAnswer(sheet, "hoja")
-                    controller.sendAnswer(student, planDay, section, sheet, "hoja", next)
-                } else {
-                    for (region in touched) {
-                        noteOwnAnswer(sheet, region.id)
-                        controller.sendAnswer(student, planDay, section, sheet, region.id, answerDocument(next, region))
+                withContext(Dispatchers.IO) {
+                    val folder = "sheets/${LocalStore.safeSegment(student)}/${LocalStore.safeSegment(day)}/${LocalStore.safeSegment(section)}"
+                    val svg = serializeSavedInk(doc)
+                    store.importText("$folder/ink-$sheet.svg", svg)
+                    val sent = if (!publish) false else {
+                        noteOwnAnswer(sheet, "hoja")
+                        controller.sendAnswer(student, planDay, section, sheet, "hoja", svg)
                     }
+                    Trace.event("ink-replace", "sheet=$sheet bytes=${svg.length} strokes=${doc.strokes.size} sent=$sent publish=$publish")
                 }
             }
-            lists += 1
-            Trace.event("ink", "sheet=$sheet bytes=${svg.length} paths=${svgPaths(svg).size} publish=$publish")
+        }
+    }
+
+    fun appendRemoteStroke(student: String, day: String, section: String, sheet: Int, stroke: SavedStroke) {
+        viewModelScope.launch {
+            gate.withLock {
+                withContext(Dispatchers.IO) {
+                    val folder = "sheets/${LocalStore.safeSegment(student)}/${LocalStore.safeSegment(day)}/${LocalStore.safeSegment(section)}"
+                    val rel = "$folder/ink-$sheet.svg"
+                    val file = store.file(rel)
+                    val doc = if (file.isFile) loadSavedInkFile(file) else SavedInkDoc.EMPTY
+                    if (stroke.id.isNotBlank() && doc.containsId(stroke.id)) return@withContext
+                    store.importText(rel, serializeSavedInk(doc.withAdded(stroke)))
+                }
             }
         }
     }
@@ -479,8 +523,15 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
             gate.withLock {
                 val sent = withContext(Dispatchers.IO) {
                     val folder = "sheets/${LocalStore.safeSegment(student)}/${LocalStore.safeSegment(day)}/${LocalStore.safeSegment(section)}"
-                    val svg = store.readText("$folder/ink-$sheet.svg").orEmpty()
-                    if (!svg.contains("<path")) return@withContext false
+                    val rel = "$folder/ink-$sheet.svg"
+                    val file = store.file(rel)
+                    if (!file.isFile) return@withContext false
+                    val doc = loadSavedInkFile(file)
+                    if (!doc.hasInk) return@withContext false
+                    val svg = serializeSavedInk(doc)
+                    if (file.length() > INK_SVG_SAFE && svg.length < file.length()) {
+                        store.importText(rel, svg)
+                    }
                     noteOwnAnswer(sheet, "hoja")
                     controller.sendAnswer(student, planDay, section, sheet, "hoja", svg)
                 }
@@ -494,12 +545,17 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
             gate.withLock {
                 val changed = withContext(Dispatchers.IO) {
                     val folder = "sheets/${LocalStore.safeSegment(student)}/${LocalStore.safeSegment(day)}/${LocalStore.safeSegment(section)}"
-                    val current = store.readText("$folder/ink-$sheet.svg").orEmpty()
-                    if (current == svg) return@withContext false
-                    store.importText("$folder/ink-$sheet.svg", svg)
+                    val rel = "$folder/ink-$sheet.svg"
+                    val clean = if (svg.length > INK_SVG_SAFE) {
+                        val parsed = parseSavedInkString(svg)
+                        if (parsed.hasInk) serializeSavedInk(parsed) else svg
+                    } else {
+                        svg
+                    }
+                    store.importText(rel, clean)
                     true
                 }
-                if (changed) lists += 1
+                if (changed) inkVersion += 1
             }
         }
     }
@@ -517,38 +573,25 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun replaceInk(student: String, day: String, section: String, sheet: Int, svg: String, publish: Boolean = true) {
-        val planDay = day.toIntOrNull() ?: return
-        viewModelScope.launch {
-            gate.withLock {
-                withContext(Dispatchers.IO) {
-                    val folder = "sheets/${LocalStore.safeSegment(student)}/${LocalStore.safeSegment(day)}/${LocalStore.safeSegment(section)}"
-                    store.importText("$folder/ink-$sheet.svg", svg)
-                    val sent = if (!publish) false else {
-                        noteOwnAnswer(sheet, "hoja")
-                        controller.sendAnswer(student, planDay, section, sheet, "hoja", svg)
-                    }
-                    Trace.event("ink-replace", "sheet=$sheet bytes=${svg.length} paths=${svgPaths(svg).size} sent=$sent publish=$publish")
-                }
-                lists += 1
-            }
-        }
-    }
-
-    fun publishSheet(student: String, day: String, section: String, sheet: Int, addition: String) {
+    fun publishSheet(student: String, day: String, section: String, sheet: Int, additions: List<SavedStroke>) {
         val planDay = day.toIntOrNull() ?: return
         viewModelScope.launch {
             gate.withLock {
                 val sent = withContext(Dispatchers.IO) {
                     val folder = "sheets/${LocalStore.safeSegment(student)}/${LocalStore.safeSegment(day)}/${LocalStore.safeSegment(section)}"
-                    val current = store.readText("$folder/ink-$sheet.svg").orEmpty()
-                    val next = if (addition.contains("<path")) mergeInk(current, addition) else current
-                    if (next != current) store.importText("$folder/ink-$sheet.svg", next)
-                    if (!next.contains("<path")) return@withContext 0
+                    val rel = "$folder/ink-$sheet.svg"
+                    val file = store.file(rel)
+                    var doc = if (file.isFile) loadSavedInkFile(file) else SavedInkDoc.EMPTY
+                    for (stroke in additions) {
+                        doc = doc.withAdded(stroke)
+                    }
+                    if (!doc.hasInk) return@withContext 0
+                    val next = serializeSavedInk(doc)
+                    store.importText(rel, next)
                     noteOwnAnswer(sheet, "hoja")
                     if (controller.sendAnswer(student, planDay, section, sheet, "hoja", next)) 1 else 2
                 }
-                lists += 1
+                inkVersion += 1
                 updateNote = when (sent) {
                     1 -> "Guardado en el servidor."
                     2 -> "Quedó en la cola."
@@ -566,15 +609,18 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
     fun pullPublished(student: String, day: String, section: String, sheet: Int) {
         viewModelScope.launch {
             val (remoteSheet, svg) = withContext(Dispatchers.IO) { controller.fetchHoja(student, day, section) }
-            Trace.event("pull-result", "sheet=$sheet remote=$remoteSheet bytes=${svg.length} paths=${svgPaths(svg).size}")
-            val note = if (!svg.contains("<path") || remoteSheet != sheet) {
+            val parsed = withContext(Dispatchers.IO) {
+                if (svg.contains("<path", ignoreCase = true)) parseSavedInkString(svg) else SavedInkDoc.EMPTY
+            }
+            Trace.event("pull-result", "sheet=$sheet remote=$remoteSheet bytes=${svg.length} strokes=${parsed.strokes.size}")
+            val note = if (!parsed.hasInk || remoteSheet != sheet) {
                 "El servidor no tiene trazo de esta hoja."
             } else {
                 withContext(Dispatchers.IO) {
                     val folder = "sheets/${LocalStore.safeSegment(student)}/${LocalStore.safeSegment(day)}/${LocalStore.safeSegment(section)}"
-                    store.importText("$folder/ink-$sheet.svg", svg)
+                    store.importText("$folder/ink-$sheet.svg", serializeSavedInk(parsed))
                 }
-                lists += 1
+                inkVersion += 1
                 "Bajado del servidor."
             }
             updateNote = note
@@ -600,14 +646,15 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
             if (id == "hoja") {
                 val changed = withContext(Dispatchers.IO) {
                     val folder = "sheets/${LocalStore.safeSegment(student)}/${LocalStore.safeSegment(day)}/${LocalStore.safeSegment(section)}"
-                    val current = store.readText("$folder/ink-$sheet.svg").orEmpty()
-                    if (current == svg) return@withContext false
-                    store.importText("$folder/ink-$sheet.svg", svg)
+                    val rel = "$folder/ink-$sheet.svg"
+                    val parsed = parseSavedInkString(svg)
+                    val clean = if (parsed.hasInk) serializeSavedInk(parsed) else svg
+                    store.importText(rel, clean)
                     true
                 }
                 if (!changed) return@launch
                 updateNote = "update available"
-                lists += 1
+                inkVersion += 1
                 launch {
                     delay(4000)
                     if (updateNote == "update available") updateNote = ""
@@ -617,14 +664,18 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
             val region = controller.activityQuestions(student, day, section).firstOrNull { it.id == id && it.sheet == sheet } ?: return@launch
             val changed = withContext(Dispatchers.IO) {
                 val folder = "sheets/${LocalStore.safeSegment(student)}/${LocalStore.safeSegment(day)}/${LocalStore.safeSegment(section)}"
-                val current = store.readText("$folder/ink-$sheet.svg").orEmpty()
-                if (svgPaths(current).filter { pathInRegion(it, region) } == svgPaths(svg)) return@withContext false
-                store.importText("$folder/ink-$sheet.svg", replaceRegionInk(current, region, svg))
+                val rel = "$folder/ink-$sheet.svg"
+                val file = store.file(rel)
+                val current = if (file.isFile) loadSavedInkFile(file) else SavedInkDoc.EMPTY
+                val incoming = parseSavedInkString(svg)
+                val kept = current.strokes.filter { !it.hitsRegion(region) }
+                val merged = SavedInkDoc(kept + incoming.strokes, current.extraRaw, 0, current.version + 1)
+                store.importText(rel, serializeSavedInk(merged))
                 true
             }
             if (!changed) return@launch
             updateNote = "update available"
-            lists += 1
+            inkVersion += 1
             launch {
                 delay(4000)
                 if (updateNote == "update available") updateNote = ""
@@ -772,50 +823,6 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
             }
             PackAction.Encolar -> notice = withContext(Dispatchers.IO) { controller.encolar() }
         }
-    }
-
-    private fun svgPaths(svg: String): List<String> {
-        return Regex("<path\\b[^>]*/?>").findAll(svg).map { it.value }.toList()
-    }
-
-    private fun pathHits(path: String, region: ActivityQuestion): Boolean {
-        val drawn = Regex("""\bd="([^"]*)"""").find(path)?.groupValues?.get(1) ?: return false
-        val nums = Regex("-?\\d+(?:\\.\\d+)?").findAll(drawn).map { it.value.toFloat() }.toList()
-        var index = 0
-        while (index + 1 < nums.size) {
-            val x = nums[index]
-            val y = nums[index + 1]
-            if (x >= region.x && x <= region.x + region.w && y >= region.y && y <= region.y + region.h) return true
-            index += 2
-        }
-        return false
-    }
-
-    private fun pathInRegion(path: String, region: ActivityQuestion): Boolean {
-        val marked = Regex("""data-region="([^"]*)"""").find(path)?.groupValues?.get(1)
-        if (marked != null) return marked == region.id
-        return pathHits(path, region)
-    }
-
-    private fun pageSvg(paths: List<String>): String {
-        return """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 279.4 215.9">""" + paths.joinToString("") + "</svg>"
-    }
-
-    private fun answerDocument(ink: String, region: ActivityQuestion): String {
-        return pageSvg(svgPaths(ink).filter { pathInRegion(it, region) })
-    }
-
-    private fun replaceRegionInk(current: String, region: ActivityQuestion, answer: String): String {
-        val kept = svgPaths(current).filter { !pathInRegion(it, region) }
-        return pageSvg(kept + svgPaths(answer))
-    }
-
-    private fun mergeInk(current: String, addition: String): String {
-        val paths = Regex("<path\\b[^>]*/?>").findAll(addition).joinToString("") { it.value }
-        if (paths.isEmpty()) return if (current.isNotBlank()) current else addition
-        val close = current.lastIndexOf("</svg>")
-        if (close < 0) return addition
-        return current.substring(0, close) + paths + current.substring(close)
     }
 
     private fun startTraceShip() {

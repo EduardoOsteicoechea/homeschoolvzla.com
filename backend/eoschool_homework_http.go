@@ -11,6 +11,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/EduardoOsteicoechea/homeschoolvzla.com/backend/pkg/pdf"
 )
@@ -409,7 +410,21 @@ func (a *App) homeworkView(r *http.Request, user *User, ownerID, studentKey stri
 			if !validHomeworkInkSVG(row.SVG) {
 				continue
 			}
-			inks = append(inks, map[string]any{"index": row.SheetIndex, "svg": row.SVG})
+			svg := row.SVG
+			if len(svg) > inkCompactTriggerBytes || strings.Contains(svg, "data-spine=") {
+				compact := compactInkSVG(svg)
+				if len(compact) < len(svg) && validHomeworkInkSVG(compact) && homeworkInkHasPaths(compact) {
+					svg = compact
+					saved := row
+					saved.SVG = compact
+					go func(next EoschoolHomeworkInk) {
+						saveCtx, saveCancel := context.WithTimeout(context.Background(), 8*time.Second)
+						defer saveCancel()
+						_, _ = a.homeworkInk.Upsert(saveCtx, next)
+					}(saved)
+				}
+			}
+			inks = append(inks, map[string]any{"index": row.SheetIndex, "svg": svg})
 		}
 	}
 	cols := pdf.HomeworkColumns()

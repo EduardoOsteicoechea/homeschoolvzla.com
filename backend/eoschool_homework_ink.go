@@ -126,6 +126,9 @@ func homeworkInkHasPaths(svg string) bool {
 
 func (s *memoryEoschoolHomeworkInkStore) Upsert(_ context.Context, ink EoschoolHomeworkInk) (EoschoolHomeworkInk, error) {
 	ink.StudentKey = normalizeEoschoolCurriculumStudentKey(ink.StudentKey)
+	if homeworkInkHasPaths(ink.SVG) {
+		ink.SVG = compactInkSVG(ink.SVG)
+	}
 	ink.UpdatedAt = time.Now().UTC()
 	key := homeworkInkKey(ink.OwnerUserID, ink.StudentKey, ink.PlanDay, ink.SectionID, ink.SheetIndex)
 	s.mu.Lock()
@@ -251,6 +254,9 @@ func (s *mongoEoschoolHomeworkInkStore) Marks(ctx context.Context, ownerUserID, 
 
 func (s *mongoEoschoolHomeworkInkStore) Upsert(ctx context.Context, ink EoschoolHomeworkInk) (EoschoolHomeworkInk, error) {
 	ink.StudentKey = normalizeEoschoolCurriculumStudentKey(ink.StudentKey)
+	if homeworkInkHasPaths(ink.SVG) {
+		ink.SVG = compactInkSVG(ink.SVG)
+	}
 	ink.UpdatedAt = time.Now().UTC()
 	if ink.ID == "" {
 		ink.ID = randomID(16)

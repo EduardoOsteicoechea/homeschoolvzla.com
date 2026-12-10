@@ -117,12 +117,21 @@ import com.homeschoolvzla.shell.ClassCompareOverlay
 import com.homeschoolvzla.shell.ClassTarget
 import com.homeschoolvzla.shell.RegionReading
 import com.homeschoolvzla.shell.Dimens
+import com.homeschoolvzla.shell.INK_SIMPLIFY_EPS_MM
+import com.homeschoolvzla.shell.INK_SVG_SAFE
 import com.homeschoolvzla.shell.InkJoin
 import com.homeschoolvzla.shell.RailButton
 import com.homeschoolvzla.shell.RailMark
+import com.homeschoolvzla.shell.SavedInkDoc
+import com.homeschoolvzla.shell.SavedStroke
 import com.homeschoolvzla.shell.ShellViewModel
 import com.homeschoolvzla.shell.Trace
+import com.homeschoolvzla.shell.loadSavedInkFile
+import com.homeschoolvzla.shell.offsetsToCoords
+import com.homeschoolvzla.shell.paintSavedInkDoc
 import com.homeschoolvzla.shell.sectionLabel
+import com.homeschoolvzla.shell.serializeSavedInk
+import com.homeschoolvzla.shell.simplifyOffsets
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -156,8 +165,32 @@ private class StrokeBoard {
     fun append(points: List<Offset>) {
         val last = strokes.lastOrNull() ?: return
         if (points.isEmpty()) return
-        last.points.addAll(points)
-        tick++
+        var added = false
+        for (pt in points) {
+            val prev = last.points.lastOrNull()
+            if (prev != null) {
+                val dx = pt.x - prev.x
+                val dy = pt.y - prev.y
+                if (dx * dx + dy * dy < 0.0025f) continue
+            }
+            last.points.add(pt)
+            added = true
+        }
+        if (added) tick++
+    }
+
+    fun removeSavedIn(doc: SavedInkDoc) {
+        if (strokes.isEmpty()) return
+        var changed = false
+        val iter = strokes.iterator()
+        while (iter.hasNext()) {
+            val item = iter.next()
+            if (item.saved && item.id.isNotBlank() && doc.containsId(item.id)) {
+                iter.remove()
+                changed = true
+            }
+        }
+        if (changed) tick++
     }
 
     fun erase(points: List<Offset>): List<String> {
@@ -182,6 +215,19 @@ private class StrokeBoard {
         val stroke = strokes.firstOrNull { it.id == id }
         if (stroke == null) strokes.add(InkStroke(points.toMutableList(), color, width, InkBrush.Grafito, id = id))
         else stroke.points.addAll(points)
+        tick++
+    }
+
+    fun remoteEnd(id: String, points: List<Offset>, color: Color, width: Float) {
+        if (id.isBlank() || points.isEmpty()) return
+        val stroke = strokes.firstOrNull { it.id == id }
+        if (stroke == null) {
+            strokes.add(InkStroke(points.toMutableList(), color, width, InkBrush.Grafito, saved = true, id = id))
+        } else {
+            stroke.points.clear()
+            stroke.points.addAll(points)
+            stroke.saved = true
+        }
         tick++
     }
 
@@ -235,27 +281,11 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
     }
     var sheet by remember(target) { mutableIntStateOf(target.sheet.coerceAtLeast(1)) }
     val eraserHits = remember(target, sheet) { mutableListOf<Offset>() }
+    val erasedBoardIds = remember(target, sheet) { mutableListOf<String>() }
     val board = remember(target, sheet) { StrokeBoard() }
     val remote = remember(target, sheet) { StrokeBoard() }
+    val ownStrokeIds = remember(target, sheet) { java.util.Collections.synchronizedSet(HashSet<String>()) }
     val inkJoin = remember { mutableStateOf<InkJoin?>(null) }
-    LaunchedEffect(target.student, target.day, target.section, sheet) {
-        val join = model.joinInk(target.student, target.day, target.section, sheet) { msg ->
-            applyRemoteInk(msg, remote, {
-                model.sheetText(target.student, target.day, target.section, sheet, true)
-            }, { next ->
-                model.absorbRemoteInk(target.student, target.day, target.section, sheet, next)
-            }) {
-                model.loadInkSnap(target.student, target.day, target.section, sheet)
-            }
-        }
-        inkJoin.value = join
-        try {
-            kotlinx.coroutines.awaitCancellation()
-        } finally {
-            inkJoin.value = null
-            join.close()
-        }
-    }
     var hasInk by remember(target, sheet) { mutableStateOf(false) }
     var canvas by remember(target, sheet) { mutableStateOf(IntSize.Zero) }
     var tool by remember(target) { mutableStateOf(InkTool.Draw) }
@@ -280,11 +310,71 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
     val readings = remember(target) { mutableStateMapOf<String, RegionReading>() }
     var answerKey by remember(target) { mutableStateOf<String?>(null) }
     val dark = isSystemInDarkTheme()
-    val background = remember(target, sheet, model.lists) {
-        model.sheetText(target.student, target.day, target.section, sheet, ink = false)
+    var background by remember(target, sheet) { mutableStateOf("") }
+    var inkDoc by remember(target, sheet) { mutableStateOf(SavedInkDoc.EMPTY) }
+    var inkLoaded by remember(target, sheet) { mutableStateOf(false) }
+    LaunchedEffect(target.student, target.day, target.section, sheet, model.lists, model.inkVersion) {
+        val bg = withContext(Dispatchers.IO) {
+            model.sheetText(target.student, target.day, target.section, sheet, ink = false)
+        }
+        background = bg
+        val file = model.inkFile(target.student, target.day, target.section, sheet)
+        val loaded = withContext(Dispatchers.IO) {
+            val beforeBytes = if (file.isFile) file.length() else 0L
+            val parsed = loadSavedInkFile(file)
+            if (beforeBytes > INK_SVG_SAFE && parsed.strokes.isNotEmpty()) {
+                val compact = serializeSavedInk(parsed)
+                if (compact.contains("<path") && compact.length < beforeBytes * 0.85) {
+                    runCatching { file.writeText(compact, Charsets.UTF_8) }
+                    Trace.event(
+                        "ink-compact",
+                        "sheet=$sheet from=$beforeBytes to=${compact.length} strokes=${parsed.strokes.size} pts=${parsed.totalPoints()}",
+                    )
+                }
+            }
+            parsed
+        }
+        inkDoc = loaded
+        inkLoaded = true
+        board.removeSavedIn(loaded)
+        remote.removeSavedIn(loaded)
+        hasInk = board.strokes.isNotEmpty() || remote.strokes.isNotEmpty() || loaded.hasInk
     }
-    val savedInk = remember(target, sheet, model.lists) {
-        model.sheetText(target.student, target.day, target.section, sheet, ink = true)
+    LaunchedEffect(target.student, target.day, target.section, sheet) {
+        val join = model.joinInk(target.student, target.day, target.section, sheet) { msg ->
+            applyRemoteInk(
+                msg = msg,
+                remote = remote,
+                board = board,
+                ownIds = ownStrokeIds,
+                currentDoc = { inkDoc },
+                onDocChanged = { next, persist ->
+                    inkDoc = next
+                    hasInk = board.strokes.isNotEmpty() || remote.strokes.isNotEmpty() || next.hasInk
+                    if (persist) {
+                        val merged = combineDocWithBoard(next, board, remote, questions, sheet)
+                        model.persistInkDoc(target.student, target.day, target.section, sheet, merged, publish = false)
+                    }
+                },
+                onRemoteStrokeEnd = { stroke ->
+                    hasInk = true
+                    model.appendRemoteStroke(target.student, target.day, target.section, sheet, stroke)
+                },
+                onSnapSvg = { svg ->
+                    model.absorbRemoteInk(target.student, target.day, target.section, sheet, svg)
+                },
+                onReloadSnap = {
+                    model.loadInkSnap(target.student, target.day, target.section, sheet)
+                },
+            )
+        }
+        inkJoin.value = join
+        try {
+            kotlinx.coroutines.awaitCancellation()
+        } finally {
+            inkJoin.value = null
+            join.close()
+        }
     }
     val words = remember(background) { svgWords(background) }
     val canInk = true
@@ -334,7 +424,9 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
         val opening = !immerse
         val leaving = board.fresh()
         if (dirty && tool == InkTool.Draw && leaving.isNotEmpty() && sheet != next.sheet) {
-            model.saveInk(target.student, target.day, target.section, sheet, strokesToSvg(leaving, questions, sheet))
+            val savedList = toSavedStrokes(leaving, questions, sheet)
+            for (s in savedList) if (s.id.isNotBlank()) ownStrokeIds.add(s.id)
+            model.saveStrokes(target.student, target.day, target.section, sheet, savedList)
             board.markSaved()
             dirty = false
         }
@@ -352,24 +444,31 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
     fun keepStroke() {
         val fresh = board.fresh()
         if (!dirty || tool != InkTool.Draw || fresh.isEmpty()) return
+        val savedList = toSavedStrokes(fresh, questions, sheet)
         val join = inkJoin.value
         var sent = false
-        if (join != null && !join.closed) {
-            for (stroke in fresh) {
-                if (stroke.id.isBlank() || stroke.points.isEmpty()) continue
+        for (stroke in fresh) {
+            if (stroke.id.isNotBlank()) ownStrokeIds.add(stroke.id)
+            if (join != null && !join.closed && stroke.id.isNotBlank() && stroke.points.isNotEmpty()) {
                 sent = join.offerTracked(strokeMessage("end", stroke)) || sent
             }
         }
-        model.saveInk(target.student, target.day, target.section, sheet, strokesToSvg(fresh, questions, sheet), publish = !sent)
+        model.saveStrokes(target.student, target.day, target.section, sheet, savedList, publish = !sent)
         board.markSaved()
         dirty = false
     }
     fun commitErase() {
-        if (eraserHits.isEmpty()) return
-        val hits = eraserHits.toList()
+        if (eraserHits.isEmpty() && erasedBoardIds.isEmpty()) return
+        val hits = if (eraserHits.size > 2) simplifyOffsets(eraserHits, 0.3f) else eraserHits.toList()
         eraserHits.clear()
-        val next = dropPathsNear(savedInk, hits, ERASER_MM)
-        val removed = pathCount(savedInk) - pathCount(next)
+        val extraIds = erasedBoardIds.toMutableList()
+        erasedBoardIds.clear()
+        extraIds.addAll(remote.erase(hits))
+        var nextDoc = inkDoc
+        val (afterNear, removedNear) = nextDoc.withoutNear(hits, ERASER_MM)
+        nextDoc = afterNear
+        for (id in extraIds) nextDoc = nextDoc.withoutId(id)
+        val removed = removedNear + extraIds.size
         Trace.event("erase", "sheet=$sheet hits=${hits.size} removed=$removed")
         val join = inkJoin.value
         val live = join != null && !join.closed
@@ -378,36 +477,47 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
             for (hit in hits) pts.put(org.json.JSONArray().put(hit.x.toDouble()).put(hit.y.toDouble()))
             join?.offerTracked(JSONObject().put("op", "erase").put("pts", pts).put("radius", ERASER_MM.toDouble()))
         }
-        if (next != savedInk) model.replaceInk(target.student, target.day, target.section, sheet, next, publish = !live)
-        hasInk = board.strokes.isNotEmpty() || next.contains("<path")
+        if (removed > 0) {
+            inkDoc = nextDoc
+            val combined = combineDocWithBoard(nextDoc, board, remote, questions, sheet)
+            model.persistInkDoc(target.student, target.day, target.section, sheet, combined, publish = !live)
+        }
+        hasInk = board.strokes.isNotEmpty() || remote.strokes.isNotEmpty() || inkDoc.hasInk
     }
     fun undoInk() {
         val last = board.strokes.lastOrNull()
-        if (last != null && !last.saved) {
-            if (last.id.isNotBlank()) inkJoin.value?.offerTracked(JSONObject().put("op", "drop").put("id", last.id))
-            board.dropLast()
-            hasInk = board.strokes.isNotEmpty() || savedInk.contains("<path")
-            Trace.event("undo", "live sheet=$sheet")
-            return
-        }
-        val removed = inkPathTag.findAll(savedInk).lastOrNull()?.value.orEmpty()
-        val removedId = Regex("""data-stroke="(s[a-z0-9]{8,40})"""").find(removed)?.groupValues?.get(1).orEmpty()
-        if (last != null) board.dropLast()
-        val next = dropLastPath(savedInk)
         val join = inkJoin.value
         val live = join != null && !join.closed
-        if (removedId.isNotBlank()) join?.offerTracked(JSONObject().put("op", "drop").put("id", removedId))
-        if (next != savedInk) model.replaceInk(target.student, target.day, target.section, sheet, next, publish = !live)
-        hasInk = board.strokes.isNotEmpty() || next.contains("<path")
-        Trace.event("undo", "saved sheet=$sheet paths=${pathCount(next)}")
+        if (last != null) {
+            board.dropLast()
+            if (last.id.isNotBlank()) join?.offerTracked(JSONObject().put("op", "drop").put("id", last.id))
+            if (last.saved) {
+                val nextDoc = inkDoc.withoutId(last.id)
+                inkDoc = nextDoc
+                val combined = combineDocWithBoard(nextDoc, board, remote, questions, sheet)
+                model.persistInkDoc(target.student, target.day, target.section, sheet, combined, publish = !live)
+            }
+            hasInk = board.strokes.isNotEmpty() || remote.strokes.isNotEmpty() || inkDoc.hasInk
+            Trace.event("undo", "live sheet=$sheet saved=${last.saved}")
+            return
+        }
+        val (nextDoc, removed) = inkDoc.withoutLast()
+        if (removed != null) {
+            inkDoc = nextDoc
+            if (removed.id.isNotBlank()) join?.offerTracked(JSONObject().put("op", "drop").put("id", removed.id))
+            model.persistInkDoc(target.student, target.day, target.section, sheet, nextDoc, publish = !live)
+        }
+        hasInk = board.strokes.isNotEmpty() || remote.strokes.isNotEmpty() || inkDoc.hasInk
+        Trace.event("undo", "saved sheet=$sheet strokes=${inkDoc.strokes.size}")
     }
-    val canUndo = hasInk || savedInk.contains("<path")
-    LaunchedEffect(target, sheet, background.length, savedInk.length) {
+    val canUndo = hasInk || board.strokes.isNotEmpty() || inkDoc.hasInk
+    LaunchedEffect(target, sheet, inkLoaded) {
+        if (!inkLoaded) return@LaunchedEffect
         val kind = model.sheetKind(target.student, target.day, target.section, sheet)
         val asked = questions.count { it.sheet == sheet }
         Trace.event(
             "open",
-            "d=${target.day} s=${target.section} sheet=$sheet kind=$kind bg=${background.length} ink=${savedInk.length} q=$asked",
+            "d=${target.day} s=${target.section} sheet=$sheet kind=$kind bg=${background.length} ink=${inkDoc.sourceBytes} q=$asked strokes=${inkDoc.strokes.size} pts=${inkDoc.totalPoints()}",
         )
     }
     LaunchedEffect(sheet, canvas, scale, expanded) {
@@ -466,8 +576,9 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                         RailButton(Icons.Filled.Rule, "Criterios generales") { showGeneralCriteria = true }
                     }
                     RailButton(Icons.Filled.CloudUpload, "Guardar en el servidor", enabled = !model.busy) {
-                        val extra = strokesToSvg(board.fresh(), questions, sheet)
-                        if (board.fresh().isNotEmpty()) {
+                        val fresh = board.fresh()
+                        val extra = toSavedStrokes(fresh, questions, sheet)
+                        if (fresh.isNotEmpty()) {
                             board.markSaved()
                             dirty = false
                         }
@@ -521,17 +632,22 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                         "revisar",
                         enabled = !model.busy && !model.reviewOpen && marks.isNotEmpty(),
                     ) {
-                        val indexes = model.activitySheets(target.student, target.day, target.section).ifEmpty { marks }
-                        val jobs = indexes.mapNotNull { index ->
-                            val bg = model.sheetText(target.student, target.day, target.section, index, false)
-                            if (!bg.contains("<svg")) return@mapNotNull null
-                            val ink = model.sheetText(target.student, target.day, target.section, index, true)
-                            val live = if (index == sheet) board.strokes.toList() else emptyList()
-                            Triple(bg, ink, live)
-                        }
+                        val liveSnapshot = board.strokes.toList() + remote.strokes.toList()
+                        val currentSheet = sheet
                         scope.launch {
                             val pages = withContext(Dispatchers.Default) {
-                                jobs.map { (bg, ink, live) -> sheetPng(bg, ink, live) }
+                                val indexes = model.activitySheets(target.student, target.day, target.section).ifEmpty { marks }
+                                indexes.mapNotNull { index ->
+                                    val bg = model.sheetText(target.student, target.day, target.section, index, false)
+                                    if (!bg.contains("<svg")) return@mapNotNull null
+                                    val doc = loadSavedInkFile(model.inkFile(target.student, target.day, target.section, index))
+                                    val live = if (index == currentSheet) {
+                                        liveSnapshot.filter { it.id.isBlank() || !doc.containsId(it.id) }
+                                    } else {
+                                        emptyList()
+                                    }
+                                    sheetPng(bg, doc, live)
+                                }
                             }
                             if (pages.isNotEmpty()) model.reviewClass(target.student, target.day, target.section, pages)
                         }
@@ -576,7 +692,7 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                     SheetStage(
                         missing = "Día ${target.day} · ${sectionLabel(target.section)}",
                         backgroundSvg = background,
-                        inkSvg = savedInk,
+                        inkDoc = inkDoc,
                         photoSheet = photoSheet,
                         onPhoto = { photoAsk = true },
                         board = board,
@@ -606,13 +722,17 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                                 if (tool == InkTool.Draw && canInk) {
                                     Trace.event("gesture", tool.name)
                                     board.add(InkStroke(mutableListOf(point), color, strokeWidthMm, brush))
-                                    board.strokes.lastOrNull()?.let { inkJoin.value?.offer(strokeMessage("begin", it)) }
+                                    board.strokes.lastOrNull()?.let {
+                                        if (it.id.isNotBlank()) ownStrokeIds.add(it.id)
+                                        inkJoin.value?.offer(strokeMessage("begin", it))
+                                    }
                                     dirty = true
                                     hasInk = true
                                 } else if (tool == InkTool.Erase && canInk) {
                                     eraserHits.clear()
+                                    erasedBoardIds.clear()
                                     eraserHits.add(point)
-                                    board.erase(listOf(point))
+                                    erasedBoardIds.addAll(board.erase(listOf(point)))
                                     Trace.event("down", "erase sheet=$sheet mm=${fmtMm(point.x)},${fmtMm(point.y)} px=${start.x.toInt()},${start.y.toInt()} canvas=${canvas.width}x${canvas.height}")
                                 }
                             }
@@ -629,7 +749,7 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                                     InkTool.Erase -> if (canInk) {
                                         val points = samples.map { pagePoint(it, canvas, scale, pan.value, expanded) }
                                         eraserHits.addAll(points)
-                                        board.erase(points)
+                                        erasedBoardIds.addAll(board.erase(points))
                                     }
                                 }
                             }
@@ -637,7 +757,7 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                         onReject = {
                             if (tool == InkTool.Draw) {
                                 board.dropLast()
-                                hasInk = board.strokes.isNotEmpty()
+                                hasInk = board.strokes.isNotEmpty() || inkDoc.hasInk
                             }
                         },
                         onUp = {
@@ -654,7 +774,7 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                         immerseAt = immerseAt,
                         readings = readings,
                         background = background,
-                        ink = savedInk,
+                        inkDoc = inkDoc,
                         board = board,
                         remote = remote,
                         hasInk = canUndo,
@@ -675,7 +795,10 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                         onStrokeStart = { point ->
                             if (canInk && tool == InkTool.Draw) {
                                 board.add(InkStroke(mutableListOf(point), color, strokeWidthMm, brush))
-                                board.strokes.lastOrNull()?.let { inkJoin.value?.offer(strokeMessage("begin", it)) }
+                                board.strokes.lastOrNull()?.let {
+                                    if (it.id.isNotBlank()) ownStrokeIds.add(it.id)
+                                    inkJoin.value?.offer(strokeMessage("begin", it))
+                                }
                                 dirty = true
                                 hasInk = true
                             }
@@ -690,19 +813,20 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                             if (canInk && tool == InkTool.Erase) {
                                 if (start) {
                                     eraserHits.clear()
+                                    erasedBoardIds.clear()
                                     val point = points.firstOrNull()
                                     if (point != null) {
                                         Trace.event("down", "erase-zoom sheet=$sheet mm=${fmtMm(point.x)},${fmtMm(point.y)}")
                                     }
                                 }
                                 eraserHits.addAll(points)
-                                board.erase(points)
+                                erasedBoardIds.addAll(board.erase(points))
                             }
                         },
                         onReject = {
                             if (tool == InkTool.Draw) {
                                 board.dropLast()
-                                hasInk = board.strokes.isNotEmpty()
+                                hasInk = board.strokes.isNotEmpty() || inkDoc.hasInk
                             }
                         },
                         onUp = {
@@ -712,18 +836,20 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                         onColor = { showColor = true },
                         onUndo = { undoInk() },
                         onReview = {
-                            val live = board.strokes.toList()
+                            val live = (board.strokes + remote.strokes).filter { it.id.isBlank() || !inkDoc.containsId(it.id) }
+                            val docSnap = inkDoc
+                            val bgSnap = background
                             scope.launch {
-                            val png = withContext(Dispatchers.Default) { regionPng(background, savedInk, live, region) }
-                            model.reviewRegion(
-                                target.student,
-                                target.day,
-                                target.section,
-                                region.sheet.toString(),
-                                region.id,
-                                png,
-                                questionKey(region),
-                            )
+                                val png = withContext(Dispatchers.Default) { regionPng(bgSnap, docSnap, live, region) }
+                                model.reviewRegion(
+                                    target.student,
+                                    target.day,
+                                    target.section,
+                                    region.sheet.toString(),
+                                    region.id,
+                                    png,
+                                    questionKey(region),
+                                )
                             }
                         },
                         onScore = { answerKey = questionKey(region) },
@@ -1086,7 +1212,7 @@ private fun questionKey(question: ActivityQuestion) = "${question.sheet}:${quest
 private fun SheetStage(
     missing: String,
     backgroundSvg: String,
-    inkSvg: String,
+    inkDoc: SavedInkDoc,
     board: StrokeBoard,
     remote: StrokeBoard,
     scale: Float,
@@ -1109,7 +1235,7 @@ private fun SheetStage(
     val paper by produceState<androidx.compose.ui.graphics.ImageBitmap?>(
         null,
         backgroundSvg,
-        inkSvg,
+        inkDoc,
         dark,
         stage,
         scale,
@@ -1121,7 +1247,7 @@ private fun SheetStage(
             renderPaper(
                 missing,
                 parseSvg(backgroundSvg),
-                inkSvg,
+                inkDoc,
                 dark,
                 stage,
                 scale,
@@ -1205,7 +1331,7 @@ private fun ZoomPanel(
     immerseAt: Int,
     readings: Map<String, RegionReading>,
     background: String,
-    ink: String,
+    inkDoc: SavedInkDoc,
     board: StrokeBoard,
     remote: StrokeBoard,
     hasInk: Boolean,
@@ -1314,7 +1440,7 @@ private fun ZoomPanel(
                     val zoomPaper by produceState<androidx.compose.ui.graphics.ImageBitmap?>(
                         null,
                         background,
-                        ink,
+                        inkDoc,
                         dark,
                         region,
                         zoomStage,
@@ -1322,7 +1448,7 @@ private fun ZoomPanel(
                         value = withContext(Dispatchers.Default) {
                             renderZoom(
                                 parseSvg(background),
-                                ink,
+                                inkDoc,
                                 dark,
                                 region,
                                 zoomStage,
@@ -1487,17 +1613,7 @@ private fun paperColor(color: Color): Int {
     )
 }
 
-private fun inkForPaper(svg: String): String {
-    if (!svg.contains("stroke=")) return svg
-    return Regex("""stroke="(#[0-9a-fA-F]{6})"""").replace(svg) { match ->
-        val hex = match.groupValues[1]
-        val color = hexColor(hex)
-        val light = inkLuminance(color.red, color.green, color.blue) >= 0.6f
-        if (!light) match.value else "stroke=\"#${"%02x".format(paperChannel(color.red, true))}${"%02x".format(paperChannel(color.green, true))}${"%02x".format(paperChannel(color.blue, true))}\""
-    }
-}
-
-private fun regionPng(backgroundRaw: String, inkRaw: String, strokes: List<InkStroke>, region: ActivityQuestion): ByteArray {
+private fun regionPng(backgroundRaw: String, inkDoc: SavedInkDoc, strokes: List<InkStroke>, region: ActivityQuestion): ByteArray {
     val pageW = 1600
     val pageH = (PAGE_H / PAGE_W * pageW).toInt().coerceAtLeast(1)
     val page = Bitmap.createBitmap(pageW, pageH, Bitmap.Config.ARGB_8888)
@@ -1505,7 +1621,7 @@ private fun regionPng(backgroundRaw: String, inkRaw: String, strokes: List<InkSt
     canvas.drawColor(android.graphics.Color.WHITE)
     val view = RectF(0f, 0f, pageW.toFloat(), pageH.toFloat())
     parseSvg(backgroundRaw)?.let { runCatching { paintSvg(it, canvas, view) } }
-    paintSavedInk(inkRaw, canvas, view, dark = false)
+    paintSavedInkDoc(inkDoc, canvas, view, dark = false, forPaper = true)
     val paint = android.graphics.Paint().apply {
         style = android.graphics.Paint.Style.STROKE
         strokeCap = android.graphics.Paint.Cap.ROUND
@@ -1542,7 +1658,7 @@ private fun regionPng(backgroundRaw: String, inkRaw: String, strokes: List<InkSt
     return out.toByteArray()
 }
 
-private fun sheetPng(backgroundRaw: String, inkRaw: String, strokes: List<InkStroke>): ByteArray {
+private fun sheetPng(backgroundRaw: String, inkDoc: SavedInkDoc, strokes: List<InkStroke>): ByteArray {
     val pageW = 1600
     val pageH = (PAGE_H / PAGE_W * pageW).toInt().coerceAtLeast(1)
     val page = Bitmap.createBitmap(pageW, pageH, Bitmap.Config.ARGB_8888)
@@ -1550,7 +1666,7 @@ private fun sheetPng(backgroundRaw: String, inkRaw: String, strokes: List<InkStr
     canvas.drawColor(android.graphics.Color.WHITE)
     val view = RectF(0f, 0f, pageW.toFloat(), pageH.toFloat())
     parseSvg(backgroundRaw)?.let { runCatching { paintSvg(it, canvas, view) } }
-    paintSavedInk(inkRaw, canvas, view, dark = false)
+    paintSavedInkDoc(inkDoc, canvas, view, dark = false, forPaper = true)
     val paint = android.graphics.Paint().apply {
         style = android.graphics.Paint.Style.STROKE
         strokeCap = android.graphics.Paint.Cap.ROUND
@@ -1648,7 +1764,7 @@ private fun inkInvert(): android.graphics.ColorMatrixColorFilter {
 private fun renderPaper(
     missing: String,
     backgroundSvg: SVG?,
-    inkRaw: String,
+    inkDoc: SavedInkDoc,
     dark: Boolean,
     stage: IntSize,
     scale: Float,
@@ -1680,7 +1796,7 @@ private fun renderPaper(
         native.drawText("Esta hoja no está en el teléfono.", frame.left + frame.width * 0.06f, frame.top + frame.height * 0.2f, paint)
     }
     if (dark) native.restore()
-    paintSavedInk(inkRaw, native, view, dark)
+    paintSavedInkDoc(inkDoc, native, view, dark, forPaper = false)
     val edge = android.graphics.Paint()
     edge.style = android.graphics.Paint.Style.STROKE
     edge.color = android.graphics.Color.parseColor("#DDDDDD")
@@ -1691,7 +1807,7 @@ private fun renderPaper(
 
 private fun renderZoom(
     background: SVG?,
-    inkRaw: String,
+    inkDoc: SavedInkDoc,
     dark: Boolean,
     region: ActivityQuestion,
     stage: IntSize,
@@ -1710,7 +1826,7 @@ private fun renderZoom(
     }
     if (background != null) runCatching { paintSvg(background, native, view) }
     if (dark) native.restore()
-    paintSavedInk(inkRaw, native, view, dark)
+    paintSavedInkDoc(inkDoc, native, view, dark, forPaper = false)
     return bitmap.asImageBitmap()
 }
 
@@ -1778,188 +1894,9 @@ private fun pagePoint(local: Offset, stage: IntSize, userScale: Float, pan: Offs
     )
 }
 
-private const val INK_SVG_SAFE = 120_000
-private const val INK_POINT_BUDGET = 8_000
-
 private fun parseSvg(raw: String): SVG? {
     if (raw.length > INK_SVG_SAFE || !raw.contains("<svg")) return null
     return runCatching { SVG.getFromString(raw) }.getOrNull()
-}
-
-private fun paintSavedInk(raw: String, canvas: android.graphics.Canvas, view: RectF, dark: Boolean) {
-    if (!raw.contains("<path")) return
-    if (raw.length <= INK_SVG_SAFE) {
-        val prepared = if (dark) inkForTheme(raw, true) else inkForPaper(raw)
-        parseSvg(prepared)?.let { runCatching { paintSvg(it, canvas, view) } }
-        return
-    }
-    drawInkDirect(raw, canvas, view, dark)
-}
-
-private fun drawInkDirect(raw: String, canvas: android.graphics.Canvas, view: RectF, dark: Boolean) {
-    val step = ((raw.length / 18) / INK_POINT_BUDGET).coerceAtLeast(1)
-    val sx = view.width() / PAGE_W
-    val sy = view.height() / PAGE_H
-    val paint = android.graphics.Paint().apply {
-        style = android.graphics.Paint.Style.STROKE
-        strokeCap = android.graphics.Paint.Cap.ROUND
-        strokeJoin = android.graphics.Paint.Join.ROUND
-        isAntiAlias = true
-    }
-    var i = 0
-    var left = INK_POINT_BUDGET
-    while (i < raw.length && left > 0) {
-        val tag = raw.indexOf("<path", i)
-        if (tag < 0 || tag >= raw.length) break
-        val close = raw.indexOf('>', tag)
-        if (close < 0) break
-        val data = pathData(raw, tag, close)
-        if (data == null) {
-            i = close + 1
-        } else {
-            val look = pathLook(raw, tag, close, data.first, data.second)
-            paint.color = android.graphics.Color.parseColor(colorForTheme(look.first, look.third, dark))
-            paint.strokeWidth = (look.second / PAGE_W * view.width()).coerceAtLeast(1f)
-            left -= drawNumbers(raw, data.first, data.second, canvas, paint, view.left, view.top, sx, sy, step, left)
-            i = close + 1
-        }
-    }
-}
-
-private fun pathData(raw: String, from: Int, to: Int): Pair<Int, Int>? {
-    var i = from
-    while (i + 3 < to) {
-        if (raw.startsWith("d=\"", i)) {
-            val start = i + 3
-            val end = raw.indexOf('"', start)
-            if (end < 0 || end > to) return null
-            return start to end
-        }
-        i++
-    }
-    return null
-}
-
-private fun pathLook(raw: String, from: Int, to: Int, dataFrom: Int, dataTo: Int): Triple<String, Float, String> {
-    var color = "#444444"
-    var width = 0.45f
-    var theme = ""
-    var i = from
-    while (i < to) {
-        if (i == dataFrom - 3) {
-            i = dataTo + 1
-            continue
-        }
-        if (raw.startsWith("stroke=\"#", i)) {
-            val end = raw.indexOf('"', i + 9)
-            if (end > i) color = raw.substring(i + 8, end)
-            i += 9
-            continue
-        }
-        if (raw.startsWith("stroke-width=\"", i)) {
-            val end = raw.indexOf('"', i + 14)
-            if (end > i) width = raw.substring(i + 14, end).toFloatOrNull() ?: width
-            i += 14
-            continue
-        }
-        if (raw.startsWith("data-theme=\"", i)) {
-            val end = raw.indexOf('"', i + 12)
-            if (end > i) theme = raw.substring(i + 12, end)
-            i += 12
-            continue
-        }
-        i++
-    }
-    return Triple(color, width, theme)
-}
-
-private fun colorForTheme(hex: String, theme: String, dark: Boolean): String {
-    val clean = if (hex.startsWith("#")) hex else "#$hex"
-    val now = if (dark) "dark" else "light"
-    if (theme.isBlank() || theme == now) return clean
-    return flipHex(clean.removePrefix("#"))
-}
-
-private fun drawNumbers(
-    raw: String,
-    from: Int,
-    to: Int,
-    canvas: android.graphics.Canvas,
-    paint: android.graphics.Paint,
-    ox: Float,
-    oy: Float,
-    sx: Float,
-    sy: Float,
-    step: Int,
-    room: Int,
-): Int {
-    val path = android.graphics.Path()
-    var i = from
-    var expectX = true
-    var x = 0f
-    var started = false
-    var seen = 0
-    var drawn = 0
-    var lastX = 0f
-    var lastY = 0f
-    while (i < to && drawn < room) {
-        val c = raw[i]
-        if (c == '-' || c == '.' || c.isDigit()) {
-            val num = readInkNumber(raw, i, to)
-            i = num.second
-            if (expectX) {
-                x = num.first
-                expectX = false
-            } else {
-                seen += 1
-                lastX = x
-                lastY = num.first
-                if (seen == 1 || seen % step == 0) {
-                    val px = ox + x * sx
-                    val py = oy + num.first * sy
-                    if (!started) path.moveTo(px, py) else path.lineTo(px, py)
-                    started = true
-                    drawn += 1
-                }
-                expectX = true
-            }
-        } else {
-            i++
-        }
-    }
-    if (started && seen > 1) path.lineTo(ox + lastX * sx, oy + lastY * sy)
-    if (started) canvas.drawPath(path, paint)
-    return drawn
-}
-
-private fun readInkNumber(raw: String, start: Int, end: Int): Pair<Float, Int> {
-    var i = start
-    var sign = 1f
-    if (i < end && raw[i] == '-') {
-        sign = -1f
-        i++
-    }
-    var whole = 0f
-    var frac = 0f
-    var div = 1f
-    var dot = false
-    while (i < end) {
-        val c = raw[i]
-        if (c.isDigit()) {
-            if (!dot) whole = whole * 10f + (c.code - '0'.code)
-            else {
-                div *= 10f
-                frac += (c.code - '0'.code) / div
-            }
-            i++
-        } else if (c == '.' && !dot) {
-            dot = true
-            i++
-        } else {
-            break
-        }
-    }
-    return sign * (whole + frac) to i
 }
 
 private fun paintSvg(svg: SVG, canvas: android.graphics.Canvas, view: RectF) {
@@ -1991,53 +1928,15 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawLive(stroke: In
 }
 
 private fun hexColor(hex: String): Color {
-    val value = hex.removePrefix("#").toLong(16)
+    val clean = hex.trim().removePrefix("#")
+    val wide = if (clean.length == 3) "${clean[0]}${clean[0]}${clean[1]}${clean[1]}${clean[2]}${clean[2]}" else clean
+    val value = wide.toLongOrNull(16) ?: 0x444444L
     return Color(0xFF000000 or value)
 }
 
 private const val ERASER_MM = 2.5f
 
 private fun fmtMm(value: Float): String = String.format(java.util.Locale.US, "%.2f", value)
-
-private val inkPathTag = Regex("<path\\b[^>]*?/?>")
-
-private fun pathCount(svg: String): Int = inkPathTag.findAll(svg).count()
-
-private fun pathPoints(path: String): List<Offset> {
-    val drawn = Regex("""\bd="([^"]*)"""").find(path)?.groupValues?.get(1) ?: return emptyList()
-    val nums = Regex("-?\\d+(?:\\.\\d+)?").findAll(drawn).map { it.value.toFloat() }.toList()
-    val out = ArrayList<Offset>(nums.size / 2)
-    var index = 0
-    while (index + 1 < nums.size) {
-        out.add(Offset(nums[index], nums[index + 1]))
-        index += 2
-    }
-    return out
-}
-
-private fun pathNear(path: String, hits: List<Offset>, radius: Float): Boolean {
-    val limit = radius * radius
-    for (point in pathPoints(path)) {
-        for (hit in hits) {
-            val dx = point.x - hit.x
-            val dy = point.y - hit.y
-            if (dx * dx + dy * dy <= limit) return true
-        }
-    }
-    return false
-}
-
-private fun dropPathsNear(svg: String, hits: List<Offset>, radius: Float): String {
-    if (!svg.contains("<path") || hits.isEmpty()) return svg
-    return inkPathTag.replace(svg) { match ->
-        if (pathNear(match.value, hits, radius)) "" else match.value
-    }
-}
-
-private fun dropLastPath(svg: String): String {
-    val last = inkPathTag.findAll(svg).lastOrNull() ?: return svg
-    return svg.removeRange(last.range)
-}
 
 private fun newStrokeId(): String =
     "s" + java.util.UUID.randomUUID().toString().replace("-", "").take(16)
@@ -2076,108 +1975,138 @@ private fun jsonPoints(msg: JSONObject): List<Offset> {
     return out
 }
 
+private fun toSavedStrokes(strokes: List<InkStroke>, questions: List<ActivityQuestion>, sheet: Int): List<SavedStroke> {
+    val out = ArrayList<SavedStroke>(strokes.size)
+    for (stroke in strokes) {
+        if (stroke.points.isEmpty()) continue
+        val reduced = if (stroke.points.size > 2) simplifyOffsets(stroke.points, INK_SIMPLIFY_EPS_MM) else stroke.points.toList()
+        if (reduced.size != stroke.points.size) {
+            stroke.points.clear()
+            stroke.points.addAll(reduced)
+        }
+        val region = questions.firstOrNull { item ->
+            item.sheet == sheet && reduced.any { point ->
+                point.x >= item.x && point.x <= item.x + item.w && point.y >= item.y && point.y <= item.y + item.h
+            }
+        }
+        out.add(
+            SavedStroke(
+                id = stroke.id,
+                colorHex = colorHex(stroke.color),
+                theme = inkThemeOf(stroke.color),
+                widthMm = stroke.widthMm,
+                region = region?.id.orEmpty(),
+                coords = offsetsToCoords(reduced),
+            ),
+        )
+    }
+    return out
+}
+
+private fun combineDocWithBoard(
+    base: SavedInkDoc,
+    board: StrokeBoard,
+    remote: StrokeBoard,
+    questions: List<ActivityQuestion>,
+    sheet: Int,
+): SavedInkDoc {
+    val extra = ArrayList<InkStroke>()
+    for (stroke in board.strokes) {
+        if (stroke.saved && (stroke.id.isBlank() || !base.containsId(stroke.id))) {
+            extra.add(stroke)
+        }
+    }
+    for (stroke in remote.strokes) {
+        if (stroke.saved && (stroke.id.isBlank() || !base.containsId(stroke.id))) {
+            extra.add(stroke)
+        }
+    }
+    if (extra.isEmpty()) return base
+    var doc = base
+    for (saved in toSavedStrokes(extra, questions, sheet)) {
+        doc = doc.withAdded(saved)
+    }
+    return doc
+}
+
 private fun applyRemoteInk(
     msg: JSONObject,
     remote: StrokeBoard,
-    current: () -> String,
-    save: (String) -> Unit,
-    reload: () -> Unit,
+    board: StrokeBoard,
+    ownIds: Set<String>,
+    currentDoc: () -> SavedInkDoc,
+    onDocChanged: (SavedInkDoc, Boolean) -> Unit,
+    onRemoteStrokeEnd: (SavedStroke) -> Unit,
+    onSnapSvg: (String) -> Unit,
+    onReloadSnap: () -> Unit,
 ) {
     when (msg.optString("op")) {
-        "begin" -> remote.remoteBegin(msg.optString("id"), hexColor(msg.optString("color", "#444444")), msg.optDouble("width", 0.075).toFloat())
-        "points" -> remote.remotePoints(msg.optString("id"), jsonPoints(msg), hexColor(msg.optString("color", "#444444")), msg.optDouble("width", 0.075).toFloat())
+        "begin" -> {
+            val id = msg.optString("id")
+            if (id.isBlank() || id in ownIds) return
+            remote.remoteBegin(id, hexColor(msg.optString("color", "#444444")), msg.optDouble("width", 0.075).toFloat())
+        }
+        "points" -> {
+            val id = msg.optString("id")
+            if (id.isBlank() || id in ownIds) return
+            remote.remotePoints(id, jsonPoints(msg), hexColor(msg.optString("color", "#444444")), msg.optDouble("width", 0.075).toFloat())
+        }
         "end" -> {
             val id = msg.optString("id")
-            val points = jsonPoints(msg)
+            if (id.isBlank() || id in ownIds) return
+            val rawPts = jsonPoints(msg)
+            if (rawPts.isEmpty()) {
+                remote.removeId(id)
+                return
+            }
+            val points = if (rawPts.size > 2) simplifyOffsets(rawPts, INK_SIMPLIFY_EPS_MM) else rawPts
             val color = hexColor(msg.optString("color", "#444444"))
             val width = msg.optDouble("width", 0.075).toFloat()
-            if (points.isNotEmpty()) remote.remotePoints(id, points, color, width)
-            val svg = current()
-            if (id.isNotBlank() && !svg.contains("data-stroke=\"$id\"")) {
-                save(appendStrokeSvg(svg, id, colorHex(color), inkThemeOf(color), width, points))
+            val theme = msg.optString("theme").takeIf { it == "dark" || it == "light" } ?: inkThemeOf(color)
+            remote.remoteEnd(id, points, color, width)
+            if (!currentDoc().containsId(id)) {
+                onRemoteStrokeEnd(
+                    SavedStroke(
+                        id = id,
+                        colorHex = colorHex(color),
+                        theme = theme,
+                        widthMm = width,
+                        region = "",
+                        coords = offsetsToCoords(points),
+                    ),
+                )
             }
         }
         "drop" -> {
             val id = msg.optString("id")
+            if (id.isBlank()) return
             remote.removeId(id)
-            val svg = current()
-            val next = dropStrokeId(svg, id)
-            if (next != svg) save(next)
+            board.removeId(id)
+            val doc = currentDoc()
+            val next = doc.withoutId(id)
+            if (next !== doc) onDocChanged(next, true)
         }
         "erase" -> {
             val hits = jsonPoints(msg)
+            if (hits.isEmpty()) return
             remote.erase(hits)
-            val svg = current()
-            val next = dropPathsNear(svg, hits, msg.optDouble("radius", 2.5).toFloat())
-            if (next != svg) save(next)
+            val boardGone = board.erase(hits)
+            val doc = currentDoc()
+            val (next, removed) = doc.withoutNear(hits, msg.optDouble("radius", 2.5).toFloat())
+            if (removed > 0 || boardGone.isNotEmpty()) {
+                onDocChanged(next, true)
+            }
         }
         "hello" -> {
             val svg = msg.optString("svg")
             if (svg.contains("<svg")) {
                 remote.clearAll()
-                save(svg)
+                onSnapSvg(svg)
             } else if (msg.optBoolean("reload")) {
-                reload()
+                onReloadSnap()
             }
         }
     }
-}
-
-private fun appendStrokeSvg(svg: String, id: String, color: String, theme: String, width: Float, points: List<Offset>): String {
-    if (points.isEmpty()) return svg
-    val drawn = if (points.size == 1) points + (points[0] + Offset(0.02f, 0f)) else points
-    val path = StringBuilder("<path d=\"")
-    drawn.forEachIndexed { index, point ->
-        val command = if (index == 0) "M" else "L"
-        path.append(command)
-        path.append(String.format(java.util.Locale.US, "%.2f %.2f ", point.x.coerceIn(0f, PAGE_W), point.y.coerceIn(0f, PAGE_H)))
-    }
-    path.append("\" fill=\"none\" stroke=\"").append(color)
-    path.append("\" stroke-width=\"").append(String.format(java.util.Locale.US, "%.3f", width))
-    path.append("\" stroke-linecap=\"round\" stroke-linejoin=\"round\" data-stroke=\"").append(id)
-    path.append("\" data-theme=\"").append(theme).append("\"/>")
-    val body = if (svg.contains("<svg")) svg else """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 $PAGE_W $PAGE_H"></svg>"""
-    val closeAt = body.lastIndexOf("</svg>")
-    if (closeAt < 0) return body
-    return body.substring(0, closeAt) + path + body.substring(closeAt)
-}
-
-private fun dropStrokeId(svg: String, id: String): String {
-    if (id.isBlank() || !svg.contains("data-stroke=\"$id\"")) return svg
-    return inkPathTag.replace(svg) { match ->
-        if (match.value.contains("data-stroke=\"$id\"")) "" else match.value
-    }
-}
-
-private fun strokesToSvg(strokes: List<InkStroke>, questions: List<ActivityQuestion>, sheet: Int): String {
-    val builder = StringBuilder()
-    builder.append("""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 $PAGE_W $PAGE_H">""")
-    for (stroke in strokes) {
-        val points = if (stroke.points.size == 1) listOf(stroke.points[0], stroke.points[0] + Offset(0.02f, 0f)) else stroke.points
-        if (points.size < 2) continue
-        val region = questions.firstOrNull { item ->
-            item.sheet == sheet && points.any { point ->
-                point.x >= item.x && point.x <= item.x + item.w && point.y >= item.y && point.y <= item.y + item.h
-            }
-        }
-        builder.append("<path d=\"")
-        points.forEachIndexed { index, point ->
-            val command = if (index == 0) "M" else "L"
-            val x = point.x.coerceIn(0f, PAGE_W)
-            val y = point.y.coerceIn(0f, PAGE_H)
-            builder.append(command).append(String.format(java.util.Locale.US, "%.2f", x)).append(' ').append(String.format(java.util.Locale.US, "%.2f", y)).append(' ')
-        }
-        builder.append("\" fill=\"none\" stroke=\"")
-        builder.append(colorHex(stroke.color))
-        builder.append("\" stroke-width=\"")
-        builder.append(String.format(java.util.Locale.US, "%.3f", stroke.widthMm))
-        builder.append("\" stroke-linecap=\"round\" stroke-linejoin=\"round\"")
-        if (region != null && region.id.isNotBlank()) builder.append(" data-region=\"").append(region.id).append('"')
-        if (stroke.id.isNotBlank()) builder.append(" data-stroke=\"").append(stroke.id).append('"')
-        builder.append(" data-theme=\"").append(inkThemeOf(stroke.color)).append("\"/>")
-    }
-    builder.append("</svg>")
-    return builder.toString()
 }
 
 private fun colorHex(color: Color): String {
@@ -2205,28 +2134,6 @@ private fun flipChannel(red: Float, green: Float, blue: Float): Color {
 private fun seenColor(color: Color, dark: Boolean): Color {
     val now = if (dark) "dark" else "light"
     return if (inkThemeOf(color) == now) color else flipChannel(color.red, color.green, color.blue)
-}
-
-private fun flipHex(hex: String): String {
-    val raw = hex.removePrefix("#")
-    val wide = if (raw.length == 3) raw.map { "$it$it" }.joinToString("") else raw
-    val value = wide.toLongOrNull(16) ?: return "#$raw"
-    val red = ((value shr 16) and 255) / 255f
-    val green = ((value shr 8) and 255) / 255f
-    val blue = (value and 255) / 255f
-    return colorHex(flipChannel(red, green, blue))
-}
-
-private fun inkForTheme(svg: String, dark: Boolean): String {
-    if (!svg.contains("data-theme=")) return svg
-    val now = if (dark) "dark" else "light"
-    return Regex("<path\\b[^>]*?/?>").replace(svg) { match ->
-        val path = match.value
-        val theme = Regex("""data-theme="(dark|light)"""").find(path)?.groupValues?.get(1) ?: return@replace path
-        if (theme == now) path else Regex("""stroke="#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})"""").replace(path) { stroke ->
-            "stroke=\"${flipHex(stroke.groupValues[1])}\""
-        }
-    }
 }
 
 private fun svgWords(svg: String): String {

@@ -110,7 +110,7 @@ class SheetStore(private val store: LocalStore) {
         val folder = runCatching { store.file(dir(student, day, section)) }.getOrNull() ?: return false
         if (!folder.isDirectory) return false
         val files = folder.listFiles { file -> file.isFile && file.name.matches(Regex("ink-\\d+\\.svg")) }.orEmpty()
-        return files.any { file -> runCatching { file.readText().contains("<path") }.getOrDefault(false) }
+        return files.any { file -> fileHasPathTag(file) }
     }
 
     fun localUnitRev(student: String, day: String, section: String, id: String): Int {
@@ -365,6 +365,16 @@ class SheetStore(private val store: LocalStore) {
             if (cursor >= end || raw[cursor] == ']') break
             if (raw[cursor] != '{') break
             val stop = endOfContainer(raw, cursor, '{', '}') ?: break
+            val len = stop - cursor
+            if (len > INK_SVG_SAFE) {
+                val written = saveLargeInkSlice(student, day, section, raw, cursor, stop, count + 1)
+                if (written > 0) {
+                    count += 1
+                    bytes += written
+                }
+                cursor = stop
+                continue
+            }
             val slice = raw.substring(cursor, stop)
             cursor = stop
             val ink = runCatching { JSONObject(slice) }.getOrNull() ?: continue
@@ -376,6 +386,95 @@ class SheetStore(private val store: LocalStore) {
             bytes += svg.length
         }
         Trace.event("inks", "d=$day s=$section n=$count b=$bytes")
+    }
+
+    private fun saveLargeInkSlice(
+        student: String,
+        day: String,
+        section: String,
+        raw: String,
+        from: Int,
+        to: Int,
+        fallbackIndex: Int,
+    ): Int {
+        val index = extractSliceInt(raw, from, to, "\"index\":", fallbackIndex)
+        if (!validIndex(index)) return 0
+        val svgKey = "\"svg\":"
+        val keyAt = raw.indexOf(svgKey, from)
+        if (keyAt < 0 || keyAt >= to) return 0
+        var i = keyAt + svgKey.length
+        while (i < to && raw[i].isWhitespace()) i++
+        if (i >= to || raw[i] != '"') return 0
+        i += 1
+        val rel = "${dir(student, day, section)}/ink-$index.svg"
+        val file = store.file(rel)
+        file.parentFile?.mkdirs()
+        var written = 0
+        runCatching {
+            file.bufferedWriter(Charsets.UTF_8).use { writer ->
+                while (i < to) {
+                    val c = raw[i]
+                    if (c == '"') break
+                    if (c == '\\' && i + 1 < to) {
+                        val next = raw[i + 1]
+                        when (next) {
+                            '"' -> { writer.write('"'.code); i += 2; written += 1 }
+                            '\\' -> { writer.write('\\'.code); i += 2; written += 1 }
+                            '/' -> { writer.write('/'.code); i += 2; written += 1 }
+                            'n' -> { writer.write('\n'.code); i += 2; written += 1 }
+                            'r' -> { writer.write('\r'.code); i += 2; written += 1 }
+                            't' -> { writer.write('\t'.code); i += 2; written += 1 }
+                            'u' -> {
+                                if (i + 5 < to) {
+                                    val code = raw.substring(i + 2, i + 6).toIntOrNull(16)
+                                    if (code != null) {
+                                        writer.write(code)
+                                        written += 1
+                                    }
+                                    i += 6
+                                } else {
+                                    i += 2
+                                }
+                            }
+                            else -> { writer.write(next.code); i += 2; written += 1 }
+                        }
+                    } else {
+                        writer.write(c.code)
+                        i += 1
+                        written += 1
+                    }
+                }
+            }
+        }
+        if (written <= 0) return 0
+        Trace.event("disk", "$rel $written")
+        if (file.length() > INK_SVG_SAFE) {
+            val parsed = loadSavedInkFile(file)
+            if (parsed.strokes.isNotEmpty()) {
+                val compact = serializeSavedInk(parsed)
+                if (compact.contains("<path") && compact.length < written) {
+                    store.importText(rel, compact)
+                    Trace.event("ink-compact", "import d=$day s=$section i=$index from=$written to=${compact.length} strokes=${parsed.strokes.size} pts=${parsed.totalPoints()}")
+                    return compact.length
+                }
+            }
+        }
+        return written
+    }
+
+    private fun extractSliceInt(raw: String, from: Int, to: Int, key: String, fallback: Int): Int {
+        val at = raw.indexOf(key, from)
+        if (at < 0 || at >= to) return fallback
+        var i = at + key.length
+        while (i < to && (raw[i].isWhitespace() || raw[i] == '"')) i++
+        var value = 0
+        var any = false
+        while (i < to && raw[i].isDigit()) {
+            value = value * 10 + (raw[i].code - '0'.code)
+            any = true
+            i += 1
+        }
+        return if (any) value else fallback
     }
 
     private fun withoutArray(raw: String, key: String): String {

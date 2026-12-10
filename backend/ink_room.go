@@ -33,7 +33,6 @@ const (
 var (
 	inkStrokeID = regexp.MustCompile(`^s[a-z0-9]{8,40}$`)
 	inkColorHex = regexp.MustCompile(`^#[0-9a-f]{6}$`)
-	inkPathOpen = regexp.MustCompile(`(?i)<path\b[^>]*/?>`)
 )
 
 type inkMsg struct {
@@ -339,6 +338,9 @@ func (a *App) applyInk(room *inkRoom, from string, canWrite bool, owner, student
 		if !inkLook(color, width, theme) {
 			return msg, true
 		}
+		if len(pts) > 2 {
+			pts = simplifyInkPts(pts, inkSimplifyEpsMm)
+		}
 		msg.Color, msg.Theme, msg.Width, msg.Pts = color, theme, width, pts
 	case "drop":
 		if !inkStrokeID.MatchString(msg.ID) {
@@ -489,7 +491,21 @@ func (a *App) inkSnap(room *inkRoom, owner, student string, day int, section str
 	}
 	for _, row := range rows {
 		if row.SheetIndex == sheet {
-			return seq, row.SVG
+			svg := row.SVG
+			if len(svg) > inkCompactTriggerBytes || strings.Contains(svg, "data-spine=") {
+				compact := compactInkSVG(svg)
+				if len(compact) < len(svg) && validHomeworkInkSVG(compact) && homeworkInkHasPaths(compact) {
+					svg = compact
+					saved := row
+					saved.SVG = compact
+					go func(next EoschoolHomeworkInk) {
+						saveCtx, saveCancel := context.WithTimeout(context.Background(), 8*time.Second)
+						defer saveCancel()
+						_, _ = a.homeworkInk.Upsert(saveCtx, next)
+					}(saved)
+				}
+			}
+			return seq, svg
 		}
 	}
 	return seq, ""
@@ -806,16 +822,12 @@ func cleanPts(pts [][2]float64, max int) ([][2]float64, bool) {
 func strokePath(id, color, theme string, width float64, pts [][2]float64) string {
 	if len(pts) == 1 {
 		pts = append(pts, [2]float64{pts[0][0] + 0.02, pts[0][1]})
+	} else if len(pts) > 2 {
+		pts = simplifyInkPts(pts, inkSimplifyEpsMm)
 	}
 	var b strings.Builder
 	b.WriteString(`<path d="`)
-	for i, pt := range pts {
-		if i == 0 {
-			fmt.Fprintf(&b, "M%.2f %.2f ", pt[0], pt[1])
-		} else {
-			fmt.Fprintf(&b, "L%.2f %.2f ", pt[0], pt[1])
-		}
-	}
+	writeCompactPathD(&b, pts)
 	fmt.Fprintf(&b, `" fill="none" stroke="%s" stroke-width="%.3f" stroke-linecap="round" stroke-linejoin="round" data-stroke="%s" data-theme="%s"/>`, color, width, id, theme)
 	return b.String()
 }
@@ -838,49 +850,9 @@ func appendStroke(svg, id, path string) string {
 }
 
 func dropStroke(svg, id string) string {
-	mark := `data-stroke="` + id + `"`
-	return inkPathOpen.ReplaceAllStringFunc(svg, func(path string) string {
-		if strings.Contains(path, mark) {
-			return ""
-		}
-		return path
-	})
+	return dropStrokeLinear(svg, id)
 }
 
 func eraseNear(svg string, pts [][2]float64, radius float64) string {
-	limit := radius * radius
-	return inkPathOpen.ReplaceAllStringFunc(svg, func(path string) string {
-		if pathNearPts(path, pts, limit) {
-			return ""
-		}
-		return path
-	})
+	return eraseNearLinear(svg, pts, radius)
 }
-
-func pathNearPts(path string, pts [][2]float64, limit float64) bool {
-	drawn := path
-	if i := strings.Index(path, `d="`); i >= 0 {
-		drawn = path[i+3:]
-		if j := strings.Index(drawn, `"`); j >= 0 {
-			drawn = drawn[:j]
-		}
-	}
-	nums := numberRe.FindAllString(drawn, -1)
-	for i := 0; i+1 < len(nums); i += 2 {
-		x, errX := strconv.ParseFloat(nums[i], 64)
-		y, errY := strconv.ParseFloat(nums[i+1], 64)
-		if errX != nil || errY != nil {
-			continue
-		}
-		for _, pt := range pts {
-			dx := x - pt[0]
-			dy := y - pt[1]
-			if dx*dx+dy*dy <= limit {
-				return true
-			}
-		}
-	}
-	return false
-}
-
-var numberRe = regexp.MustCompile(`-?\d+(?:\.\d+)?`)
