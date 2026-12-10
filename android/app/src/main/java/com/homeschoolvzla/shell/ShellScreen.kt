@@ -437,7 +437,7 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
         return System.currentTimeMillis() < until
     }
 
-    fun saveInk(student: String, day: String, section: String, sheet: Int, svg: String) {
+    fun saveInk(student: String, day: String, section: String, sheet: Int, svg: String, publish: Boolean = true) {
         val planDay = day.toIntOrNull() ?: return
         viewModelScope.launch {
             gate.withLock {
@@ -446,6 +446,7 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
                 val current = store.readText("$folder/ink-$sheet.svg").orEmpty()
                 val next = mergeInk(current, svg)
                 store.importText("$folder/ink-$sheet.svg", next)
+                if (!publish) return@withContext
                 val touched = controller.activityQuestions(student, day, section).filter { region ->
                     region.id.isNotBlank() && region.sheet == sheet && svgPaths(svg).any { pathInRegion(it, region) }
                 }
@@ -460,21 +461,67 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
                 }
             }
             lists += 1
-            Trace.event("ink", "sheet=$sheet bytes=${svg.length} paths=${svgPaths(svg).size}")
+            Trace.event("ink", "sheet=$sheet bytes=${svg.length} paths=${svgPaths(svg).size} publish=$publish")
             }
         }
     }
 
-    fun replaceInk(student: String, day: String, section: String, sheet: Int, svg: String) {
+    fun publishInkFile(student: String, day: String, section: String, sheet: Int) {
+        val planDay = day.toIntOrNull() ?: return
+        viewModelScope.launch {
+            gate.withLock {
+                val sent = withContext(Dispatchers.IO) {
+                    val folder = "sheets/${LocalStore.safeSegment(student)}/${LocalStore.safeSegment(day)}/${LocalStore.safeSegment(section)}"
+                    val svg = store.readText("$folder/ink-$sheet.svg").orEmpty()
+                    if (!svg.contains("<path")) return@withContext false
+                    noteOwnAnswer(sheet, "hoja")
+                    controller.sendAnswer(student, planDay, section, sheet, "hoja", svg)
+                }
+                Trace.event("ink-room", "safety sheet=$sheet sent=$sent")
+            }
+        }
+    }
+
+    fun absorbRemoteInk(student: String, day: String, section: String, sheet: Int, svg: String) {
+        viewModelScope.launch {
+            gate.withLock {
+                val changed = withContext(Dispatchers.IO) {
+                    val folder = "sheets/${LocalStore.safeSegment(student)}/${LocalStore.safeSegment(day)}/${LocalStore.safeSegment(section)}"
+                    val current = store.readText("$folder/ink-$sheet.svg").orEmpty()
+                    if (current == svg) return@withContext false
+                    store.importText("$folder/ink-$sheet.svg", svg)
+                    true
+                }
+                if (changed) lists += 1
+            }
+        }
+    }
+
+    fun loadInkSnap(student: String, day: String, section: String, sheet: Int) {
+        viewModelScope.launch {
+            val svg = withContext(Dispatchers.IO) { controller.fetchInkSnap(student, day, section, sheet) }
+            if (svg.contains("<svg")) absorbRemoteInk(student, day, section, sheet, svg)
+        }
+    }
+
+    fun joinInk(student: String, day: String, section: String, sheet: Int, onMessage: (org.json.JSONObject) -> Unit): InkJoin {
+        return controller.joinInk(student, day, section, sheet, onMessage) {
+            publishInkFile(student, day, section, sheet)
+        }
+    }
+
+    fun replaceInk(student: String, day: String, section: String, sheet: Int, svg: String, publish: Boolean = true) {
         val planDay = day.toIntOrNull() ?: return
         viewModelScope.launch {
             gate.withLock {
                 withContext(Dispatchers.IO) {
                     val folder = "sheets/${LocalStore.safeSegment(student)}/${LocalStore.safeSegment(day)}/${LocalStore.safeSegment(section)}"
                     store.importText("$folder/ink-$sheet.svg", svg)
-                    noteOwnAnswer(sheet, "hoja")
-                    val sent = controller.sendAnswer(student, planDay, section, sheet, "hoja", svg)
-                    Trace.event("ink-replace", "sheet=$sheet bytes=${svg.length} paths=${svgPaths(svg).size} sent=$sent")
+                    val sent = if (!publish) false else {
+                        noteOwnAnswer(sheet, "hoja")
+                        controller.sendAnswer(student, planDay, section, sheet, "hoja", svg)
+                    }
+                    Trace.event("ink-replace", "sheet=$sheet bytes=${svg.length} paths=${svgPaths(svg).size} sent=$sent publish=$publish")
                 }
                 lists += 1
             }

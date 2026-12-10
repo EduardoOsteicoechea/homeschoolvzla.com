@@ -1,1 +1,1 @@
-deploy ALL=NOPASSWD: /bin/systemctl restart homeschoolvzla-api.service
+deploy ALL=NOPASSWD: /bin/systemctl restart homeschoolvzla-api.service, /usr/sbin/nginx, /bin/systemctl reload nginx, /bin/cp /tmp/homeschoolvzla.com.conf /etc/nginx/sites-available/homeschoolvzla.com

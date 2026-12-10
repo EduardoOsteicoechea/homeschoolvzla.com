@@ -339,6 +339,7 @@ let photoBusy = false;
 let photoGuardUntil = 0;
 const photoWait = [];
 let inkCommitted;
+let inkRemote;
 let inkLive;
 let livePath;
 let liveFrame = 0;
@@ -350,6 +351,7 @@ let zoomScore = null;
 let zoomReview = null;
 const regionScores = new Map();
 let zoomInk = null;
+let zoomRemote = null;
 let zoomLive = null;
 let zoomCommitted = null;
 let saveQueued = false;
@@ -948,6 +950,352 @@ function answerMarkup(region) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${HOMEWORK_PAGE_W} ${HOMEWORK_PAGE_H}">${body}</svg>`;
 }
 
+const remoteStrokes = new Map();
+let roomSocket = null;
+let roomEvents = null;
+let roomOpen = false;
+let roomReady = false;
+let roomForceSave = false;
+let roomConn = "";
+let roomSeq = 0;
+let roomKey = "";
+let roomTimer = 0;
+const roomOut = [];
+const roomAck = new Map();
+
+function roomQuery() {
+  return `studentKey=${encodeURIComponent(studentKey)}&planDay=${planDay}&section=${encodeURIComponent(section)}&sheet=${state.sheetIndex}`;
+}
+
+function joinInkRoom() {
+  if (!studentKey || !planDay || !section || !state.sheetIndex || state.savedView) return;
+  const key = `${studentKey}|${planDay}|${section}|${state.sheetIndex}`;
+  if (key === roomKey && (roomSocket || roomEvents)) return;
+  leaveInkRoom();
+  roomKey = key;
+  try {
+    roomSeq = Number(sessionStorage.getItem(`hs-ink:${key}`)) || 0;
+  } catch {
+    roomSeq = 0;
+  }
+  const socket = new WebSocket(`wss://${location.host}/api/eoschool/curriculum/homework/ink?${roomQuery()}`);
+  roomSocket = socket;
+  let opened = false;
+  const giveUp = window.setTimeout(() => {
+    if (opened || roomSocket !== socket) return;
+    socket.onclose = null;
+    socket.close();
+    roomSocket = null;
+    openInkEvents();
+  }, 2500);
+  socket.onopen = () => {
+    opened = true;
+    window.clearTimeout(giveUp);
+    roomOpen = true;
+    socket.send(JSON.stringify({ op: "hello", seq: roomSeq }));
+  };
+  socket.onmessage = (event) => acceptInk(event.data);
+  socket.onerror = () => {
+    if (!opened && roomSocket === socket) {
+      window.clearTimeout(giveUp);
+      socket.onclose = null;
+      roomSocket = null;
+      socket.close();
+      openInkEvents();
+    }
+  };
+  socket.onclose = () => {
+    if (roomSocket !== socket) return;
+    roomSocket = null;
+    roomOpen = false;
+    roomReady = false;
+    if (!roomEvents) window.setTimeout(joinInkRoom, 1500);
+  };
+}
+
+function openInkEvents() {
+  if (roomEvents || !roomKey) return;
+  const source = new EventSource(`/api/eoschool/curriculum/homework/ink?${roomQuery()}&seq=${roomSeq}`);
+  roomEvents = source;
+  roomOpen = true;
+  source.onmessage = (event) => acceptInk(event.data);
+  source.onerror = () => {
+    source.close();
+    if (roomEvents !== source) return;
+    roomEvents = null;
+    roomOpen = false;
+    roomReady = false;
+    window.setTimeout(joinInkRoom, 1500);
+  };
+}
+
+function leaveInkRoom() {
+  roomReady = false;
+  roomOpen = false;
+  roomConn = "";
+  const socket = roomSocket;
+  roomSocket = null;
+  if (socket) {
+    socket.onclose = null;
+    socket.close();
+  }
+  const source = roomEvents;
+  roomEvents = null;
+  if (source) {
+    source.onerror = null;
+    source.close();
+  }
+}
+
+function roomSend(msg) {
+  roomOut.push(msg);
+  if (roomTimer) return;
+  roomTimer = window.setTimeout(flushRoom, 40);
+}
+
+function flushRoom() {
+  roomTimer = 0;
+  if (!roomReady || !roomOut.length) return;
+  const batch = roomOut.splice(0, roomOut.length);
+  for (let i = 0; i < batch.length; i += 1) {
+    const msg = batch[i];
+    if (roomSocket && roomSocket.readyState === 1) {
+      roomSocket.send(JSON.stringify(msg));
+      continue;
+    }
+    if (roomEvents && roomConn) {
+      void fetch(`/api/eoschool/curriculum/homework/ink?${roomQuery()}`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...msg, conn: roomConn }),
+      }).catch(() => {});
+      continue;
+    }
+    roomOut.unshift(...batch.slice(i));
+    break;
+  }
+}
+
+function rememberRoomSeq(seq) {
+  if (!Number.isFinite(seq) || seq < roomSeq) return;
+  roomSeq = seq;
+  if (!roomKey) return;
+  try {
+    sessionStorage.setItem(`hs-ink:${roomKey}`, String(roomSeq));
+  } catch {
+    /* the room still runs in this visit */
+  }
+}
+
+function acceptInk(raw) {
+  let msg;
+  try {
+    msg = JSON.parse(raw);
+  } catch {
+    return;
+  }
+  rememberRoomSeq(Number(msg.seq));
+  if (msg.op === "hello") {
+    roomConn = msg.conn || roomConn;
+    roomReady = true;
+    roomOpen = true;
+    if (msg.svg) applyInkSnap(msg.svg);
+    else if (msg.reload) void reloadInkSnap();
+    flushRoom();
+    return;
+  }
+  if (msg.op === "ack") {
+    const wait = roomAck.get(msg.id);
+    if (wait) {
+      window.clearTimeout(wait);
+      roomAck.delete(msg.id);
+    }
+    return;
+  }
+  if (msg.op === "begin") remoteBegin(msg);
+  else if (msg.op === "points") remotePoints(msg);
+  else if (msg.op === "end") remoteEnd(msg);
+  else if (msg.op === "drop") remoteDrop(msg.id);
+  else if (msg.op === "erase") remoteErase(msg);
+}
+
+function armRoomAck(id) {
+  if (!roomReady || !id) return;
+  const previous = roomAck.get(id);
+  if (previous) window.clearTimeout(previous);
+  roomAck.set(id, window.setTimeout(() => {
+    roomAck.delete(id);
+    roomForceSave = true;
+    scheduleSave(state.layers, state.sheetIndex);
+  }, 2000));
+}
+
+function roomNoteDraft() {
+  const draft = state.draft;
+  if (!draft || state.tool !== "draw") return;
+  if (!draft.id) {
+    const bytes = new Uint8Array(8);
+    crypto.getRandomValues(bytes);
+    draft.id = `s${[...bytes].map((byte) => byte.toString(16).padStart(2, "0")).join("")}`;
+    draft.sent = 0;
+    roomSend({
+      op: "begin",
+      id: draft.id,
+      color: draft.color || state.inkColor,
+      width: draft.width || strokeWidth(),
+      theme: sheetTheme(),
+    });
+  }
+  const from = draft.sent || 0;
+  const fresh = draft.points.slice(from, from + 48);
+  if (!fresh.length) return;
+  draft.sent = from + fresh.length;
+  roomSend({
+    op: "points",
+    id: draft.id,
+    pts: fresh.map((point) => [Math.round(point.x * 100) / 100, Math.round(point.y * 100) / 100]),
+  });
+}
+
+function applyInkSnap(svg) {
+  if (!svg || !svg.includes("<svg")) return;
+  state.layers = layersFromInk(svg);
+  state.undo = [];
+  remoteStrokes.clear();
+  inkRemote?.replaceChildren();
+  zoomRemote?.replaceChildren();
+  rememberSheetInk(planDay, section, state.sheetIndex, inkSvgFromLayers(state.layers));
+  paintInk();
+}
+
+async function reloadInkSnap() {
+  const res = await fetch(`/api/eoschool/curriculum/homework/ink?${roomQuery()}&snap=1`, { credentials: "include" });
+  if (!res.ok) return;
+  const data = await res.json();
+  rememberRoomSeq(Number(data.seq));
+  if (data.svg) applyInkSnap(data.svg);
+}
+
+function remoteEntry(id) {
+  let entry = remoteStrokes.get(id);
+  if (entry) return entry;
+  const node = document.createElementNS(SVG_NS, "path");
+  node.setAttribute("fill", "none");
+  node.setAttribute("stroke-linecap", "round");
+  node.setAttribute("stroke-linejoin", "round");
+  node.setAttribute("data-stroke", id);
+  entry = { node, pts: [], color: "#444444", width: strokeWidth(), theme: sheetTheme() };
+  remoteStrokes.set(id, entry);
+  ensureInkGroups();
+  inkRemote?.append(node);
+  return entry;
+}
+
+function paintRemoteEntry(entry) {
+  const shown = entry.pts.length === 1 ? entry.pts.concat([[entry.pts[0][0] + 0.02, entry.pts[0][1]]]) : entry.pts;
+  const d = shown.map((pt, index) => `${index ? "L" : "M"}${pt[0]} ${pt[1]}`).join(" ");
+  entry.node.setAttribute("d", d);
+  entry.node.setAttribute("stroke", entry.color);
+  entry.node.setAttribute("stroke-width", String(entry.width));
+  entry.node.setAttribute("data-theme", entry.theme);
+  if (entry.theme !== sheetTheme()) entry.node.setAttribute("data-theme-flip", "1");
+  else entry.node.removeAttribute("data-theme-flip");
+  if (!zoomRemote) return;
+  let copy = zoomRemote.querySelector(`[data-stroke="${entry.node.getAttribute("data-stroke")}"]`);
+  if (!copy) {
+    copy = entry.node.cloneNode(false);
+    zoomRemote.append(copy);
+  }
+  copy.setAttribute("d", d);
+  copy.setAttribute("stroke", entry.color);
+  copy.setAttribute("stroke-width", String(entry.width));
+  copy.setAttribute("data-theme", entry.theme);
+}
+
+function remoteBegin(msg) {
+  if (!msg.id) return;
+  const entry = remoteEntry(msg.id);
+  entry.color = msg.color || entry.color;
+  entry.width = Number(msg.width) > 0 ? Number(msg.width) : entry.width;
+  entry.theme = msg.theme === "dark" ? "dark" : "light";
+}
+
+function remotePoints(msg) {
+  if (!msg.id || !Array.isArray(msg.pts)) return;
+  const entry = remoteEntry(msg.id);
+  for (const pt of msg.pts) {
+    if (Array.isArray(pt) && Number.isFinite(pt[0]) && Number.isFinite(pt[1])) entry.pts.push(pt);
+  }
+  paintRemoteEntry(entry);
+}
+
+function remoteDrop(id) {
+  const entry = remoteStrokes.get(id);
+  if (!entry) return;
+  entry.node.remove();
+  zoomRemote?.querySelector(`[data-stroke="${id}"]`)?.remove();
+  remoteStrokes.delete(id);
+}
+
+function remoteEnd(msg) {
+  const entry = remoteStrokes.get(msg.id);
+  const raw = Array.isArray(msg.pts) && msg.pts.length ? msg.pts : entry?.pts || [];
+  const points = raw.filter((pt) => Array.isArray(pt) && Number.isFinite(pt[0]) && Number.isFinite(pt[1])).map(([x, y]) => ({ x, y }));
+  remoteDrop(msg.id);
+  if (points.length < 1) return;
+  const layer = state.layers.original || (state.layers.original = []);
+  if (layer.some((path) => path.strokeId === msg.id)) return;
+  const drawn = points.length === 1 ? [points[0], { x: points[0].x + 0.02, y: points[0].y }] : points;
+  const path = {
+    d: pathFromPoints(drawn),
+    width: Number(msg.width) > 0 ? Number(msg.width) : entry?.width || strokeWidth(),
+    color: msg.color || entry?.color || "#444444",
+    opacity: 1,
+    points: drawn,
+    theme: msg.theme === "dark" ? "dark" : "light",
+    strokeId: msg.id,
+  };
+  layer.push(path);
+  appendCommitted([path]);
+  rememberSheetInk(planDay, section, state.sheetIndex, inkSvgFromLayers(state.layers));
+}
+
+function remoteErase(msg) {
+  const hits = Array.isArray(msg.pts) ? msg.pts : [];
+  const radius = (Number(msg.radius) > 0 ? Number(msg.radius) : 2.5) ** 2;
+  const near = (points) => (points || []).some((point) => hits.some((hit) => {
+    const x = point.x ?? point[0];
+    const y = point.y ?? point[1];
+    const dx = x - hit[0];
+    const dy = y - hit[1];
+    return dx * dx + dy * dy <= radius;
+  }));
+  for (const [id, entry] of [...remoteStrokes]) {
+    if (near(entry.pts.map(([x, y]) => ({ x, y })))) remoteDrop(id);
+  }
+  let changed = false;
+  for (const id of HOMEWORK_LAYER_IDS) {
+    const next = (state.layers[id] || []).filter((path) => !near(path.points));
+    if (next.length !== (state.layers[id] || []).length) changed = true;
+    state.layers[id] = next;
+  }
+  if (!changed) return;
+  if (!state.draft) paintInk();
+  else {
+    ensureInkGroups();
+    for (const id of HOMEWORK_LAYER_IDS) {
+      const nodes = [];
+      for (const path of state.layers[id] || []) {
+        for (const shape of brushShapes(path)) nodes.push(shapeNode(shape, path));
+      }
+      layerGroup(id)?.replaceChildren(...nodes);
+    }
+    paintZoomInk();
+  }
+  rememberSheetInk(planDay, section, state.sheetIndex, inkSvgFromLayers(state.layers));
+}
+
 function publishTouched(points) {
   if (!planDay || !section || locked()) return;
   const hits = (points || []).filter((point) => Number.isFinite(point?.x) && Number.isFinite(point?.y));
@@ -1109,15 +1457,17 @@ function paintBackground() {
 
 function ensureInkGroups() {
   if (!ink) return;
-  if (inkCommitted && inkLive && ink.contains(inkCommitted) && ink.contains(inkLive)) return;
+  if (inkCommitted && inkRemote && inkLive && ink.contains(inkCommitted) && ink.contains(inkRemote) && ink.contains(inkLive)) return;
   inkCommitted = document.createElementNS(SVG_NS, "g");
   for (const id of HOMEWORK_LAYER_IDS) {
     const layer = document.createElementNS(SVG_NS, "g");
     layer.setAttribute("data-layer", id);
     inkCommitted.append(layer);
   }
+  inkRemote = document.createElementNS(SVG_NS, "g");
   inkLive = document.createElementNS(SVG_NS, "g");
-  ink.replaceChildren(inkCommitted, inkLive);
+  ink.replaceChildren(inkCommitted, inkRemote, inkLive);
+  for (const entry of remoteStrokes.values()) inkRemote.append(entry.node);
   livePath = null;
 }
 
@@ -1139,10 +1489,11 @@ function shapeNode(shape, path) {
   node.setAttribute("stroke-width", String(shape.width || 0));
   node.setAttribute("stroke-linecap", "round");
   node.setAttribute("stroke-linejoin", "round");
-  if (path) {
+    if (path) {
     const theme = path.theme === "dark" ? "dark" : "light";
     node.setAttribute("data-theme", theme);
     if (theme !== sheetTheme()) node.setAttribute("data-theme-flip", "1");
+    if (/^s[a-z0-9]{8,40}$/.test(path.strokeId || "")) node.setAttribute("data-stroke", path.strokeId);
   }
   return node;
 }
@@ -1342,6 +1693,7 @@ function paintFrame() {
   liveFrame = 0;
   flushMoves();
   paintLivePath();
+  roomNoteDraft();
 }
 
 function railButton(title, onClick, opts = {}) {
@@ -2462,9 +2814,11 @@ function fillZoomSheet(region) {
     frame.append(copy);
   }
   zoomCommitted = document.createElementNS(SVG_NS, "g");
+  zoomRemote = document.createElementNS(SVG_NS, "g");
   zoomLive = document.createElementNS(SVG_NS, "g");
-  zoomInk.replaceChildren(frame, zoomCommitted, zoomLive);
+  zoomInk.replaceChildren(frame, zoomCommitted, zoomRemote, zoomLive);
   paintZoomInk();
+  for (const entry of remoteStrokes.values()) paintRemoteEntry(entry);
   window.requestAnimationFrame(() => paintRegionZoom(false));
 }
 
@@ -2698,6 +3052,7 @@ function closeZoomModal() {
   state.zoomRegion = null;
   state.immerseOn = false;
   zoomLive = null;
+  zoomRemote = null;
   zoomCommitted = null;
   if (zoomInk) zoomInk.replaceChildren();
   if (zoomModal) zoomModal.hidden = true;
@@ -3196,8 +3551,24 @@ function setTool(tool) {
 function undoLast() {
   const prev = state.undo.pop();
   if (!prev) return;
+  const kept = new Set();
+  for (const id of HOMEWORK_LAYER_IDS) {
+    for (const path of prev[id] || []) {
+      if (path.strokeId) kept.add(path.strokeId);
+    }
+  }
+  const gone = [];
+  for (const id of HOMEWORK_LAYER_IDS) {
+    for (const path of state.layers[id] || []) {
+      if (path.strokeId && !kept.has(path.strokeId)) gone.push(path.strokeId);
+    }
+  }
   state.layers = prev;
   scheduleSave(prev, state.sheetIndex);
+  for (const id of gone) {
+    roomSend({ op: "drop", id });
+    armRoomAck(id);
+  }
   paintInk();
   paintRail();
   paintZoomChrome();
@@ -4048,6 +4419,12 @@ async function flushSave() {
     return;
   }
   rememberSheetInk(job.day, job.sectionId, job.index, svg);
+  if (roomReady && !roomForceSave) {
+    lastSaveNote = "En vivo.";
+    paintSaveProgress();
+    return;
+  }
+  roomForceSave = false;
   const key = homeworkInkKey(studentKey, job.day, job.sectionId, job.index);
   const body = homeworkInkBody(studentKey, job.day, job.sectionId, job.index, svg);
   dirtySet.add(key);
@@ -4215,6 +4592,7 @@ function onPointerUp(event) {
   }
   if (Number.isFinite(event.clientX)) pendingMoves.push({ samples: [{ clientX: event.clientX, clientY: event.clientY }], predicted: [] });
   flushMoves();
+  roomNoteDraft();
   const current = state.draft;
   state.draft = null;
   clearLive();
@@ -4231,7 +4609,12 @@ function onPointerUp(event) {
     );
     remember(next);
     paintInk();
-    publishTouched(current.points);
+    const hits = current.points.map((point) => [Math.round(point.x * 100) / 100, Math.round(point.y * 100) / 100]);
+    if (hits.length) {
+      roomSend({ op: "erase", pts: hits, radius: ERASER_RADIUS });
+      armRoomAck("erase");
+    }
+    if (!roomReady) publishTouched(current.points);
     return;
   }
   const runs = clipStroke(current.points);
@@ -4244,13 +4627,25 @@ function onPointerUp(event) {
     brush: current.brush || state.brush,
     points: run,
     theme: sheetTheme(),
+    strokeId: current.id || "",
   }));
   const next = cloneLayers(state.layers);
   next[state.layerId].push(...added);
   appendCommitted(added);
   remember(next);
   paintZoomInk();
-  publishTouched(current.points);
+  if (current.id) {
+    roomSend({
+      op: "end",
+      id: current.id,
+      color: current.color || state.inkColor,
+      width: current.width || strokeWidth(),
+      theme: sheetTheme(),
+      pts: current.points.map((point) => [Math.round(point.x * 100) / 100, Math.round(point.y * 100) / 100]),
+    });
+    armRoomAck(current.id);
+  }
+  if (!roomReady) publishTouched(current.points);
 }
 
 function commitDraft() {
@@ -4291,6 +4686,7 @@ function showSheet(index, opts = {}) {
   paintInk();
   paintRail();
   applyScale();
+  joinInkRoom();
 }
 
 async function setLocked(next) {

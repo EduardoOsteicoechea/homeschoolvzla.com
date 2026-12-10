@@ -488,6 +488,39 @@ class ShellController(
         return runCatching { JSONObject(res.body).optString("svg") }.getOrDefault("")
     }
 
+    fun fetchInkSnap(student: String, day: String, section: String, sheet: Int): String {
+        val res = api.getQuery(
+            "/api/eoschool/curriculum/homework/ink",
+            mapOf(
+                "studentKey" to student,
+                "planDay" to day,
+                "section" to section,
+                "sheet" to sheet.toString(),
+                "snap" to "1",
+            ),
+        )
+        if (!res.ok) return ""
+        return runCatching { org.json.JSONObject(res.body).optString("svg") }.getOrDefault("")
+    }
+
+    fun joinInk(
+        student: String,
+        day: String,
+        section: String,
+        sheet: Int,
+        onMessage: (org.json.JSONObject) -> Unit,
+        onMissed: () -> Unit,
+    ): InkJoin {
+        val path = "/api/eoschool/curriculum/homework/ink?studentKey=" +
+            java.net.URLEncoder.encode(student, "UTF-8") +
+            "&planDay=$day&section=" +
+            java.net.URLEncoder.encode(section, "UTF-8") +
+            "&sheet=$sheet"
+        val join = InkJoin(api, path, onMessage, onMissed)
+        join.start()
+        return join
+    }
+
     fun listenAnswers(student: String, day: String, section: String, onNote: (String, Int, Int) -> Unit): () -> Unit {
         val planDay = day.toIntOrNull() ?: return {}
         val stop = java.util.concurrent.atomic.AtomicBoolean(false)

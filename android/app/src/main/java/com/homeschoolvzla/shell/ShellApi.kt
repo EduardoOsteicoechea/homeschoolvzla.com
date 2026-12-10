@@ -11,6 +11,8 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
+import okhttp3.WebSocket
+import okhttp3.WebSocketListener
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -119,6 +121,37 @@ class ShellApi(filesDir: File) {
         .followSslRedirects(false)
         .retryOnConnectionFailure(true)
         .build()
+
+    fun openInkSocket(pathAndQuery: String, listener: WebSocketListener): WebSocket {
+        val http = url(pathAndQuery)
+        val request = Request.Builder()
+            .url(http.newBuilder().scheme("wss").build())
+            .header("Origin", ShellConfig.BASE_URL)
+            .build()
+        val sockets = client.newBuilder()
+            .readTimeout(0, TimeUnit.MILLISECONDS)
+            .pingInterval(20, TimeUnit.SECONDS)
+            .build()
+        return sockets.newWebSocket(request, listener)
+    }
+
+    fun postInk(pathAndQuery: String, body: String): Boolean {
+        val request = Request.Builder()
+            .url(url(pathAndQuery))
+            .header("Origin", ShellConfig.BASE_URL)
+            .header("Content-Type", "application/json")
+            .post(body.toRequestBody(jsonType))
+            .build()
+        return try {
+            client.newCall(request).execute().use { response ->
+                Trace.event("ink-room", "post ${response.code} b=${body.length}")
+                response.isSuccessful
+            }
+        } catch (error: Exception) {
+            Trace.event("ink-room", "post-err ${error.javaClass.simpleName}")
+            false
+        }
+    }
 
     fun openEvents(pathAndQuery: String): Call {
         val request = Request.Builder()

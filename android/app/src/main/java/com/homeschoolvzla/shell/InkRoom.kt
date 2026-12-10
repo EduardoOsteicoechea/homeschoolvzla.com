@@ -1,0 +1,194 @@
+package com.homeschoolvzla.shell
+
+import android.os.Handler
+import android.os.Looper
+import okhttp3.Response
+import okhttp3.WebSocket
+import okhttp3.WebSocketListener
+import org.json.JSONObject
+import java.util.ArrayDeque
+import java.util.concurrent.atomic.AtomicBoolean
+
+class InkJoin(
+    private val api: ShellApi,
+    private val path: String,
+    private val onMessage: (JSONObject) -> Unit,
+    private val onMissed: () -> Unit,
+) {
+    @Volatile
+    var closed = false
+        private set
+
+    private val lock = Any()
+    private val out = ArrayDeque<JSONObject>()
+    private val pending = HashMap<String, Runnable>()
+    private val handler = Handler(Looper.getMainLooper())
+    private val fellBack = AtomicBoolean(false)
+    private var socket: WebSocket? = null
+    private var events: okhttp3.Call? = null
+    private var conn = ""
+    private var seq = 0
+
+    @Volatile
+    private var ready = false
+
+    fun start() {
+        Thread({ sendLoop() }, "ink-send").apply { isDaemon = true }.start()
+        openSocket()
+    }
+
+    fun offer(msg: JSONObject) {
+        synchronized(lock) {
+            if (out.size > 240) {
+                val drop = out.indexOfFirst { it.optString("op") == "points" }
+                if (drop >= 0) out.removeAt(drop)
+            }
+            out.addLast(msg)
+        }
+    }
+
+    fun offerTracked(msg: JSONObject): Boolean {
+        offer(msg)
+        val id = when (msg.optString("op")) {
+            "erase" -> "erase"
+            else -> msg.optString("id")
+        }
+        if (id.isBlank() || closed) return !closed
+        val task = Runnable {
+            val still = synchronized(lock) { pending.remove(id) != null }
+            if (still && !closed) onMissed()
+        }
+        synchronized(lock) { pending[id] = task }
+        handler.postDelayed(task, 2000)
+        return !closed
+    }
+
+    fun close() {
+        closed = true
+        handler.removeCallbacksAndMessages(null)
+        socket?.close(1000, null)
+        events?.cancel()
+    }
+
+    private fun sendLoop() {
+        while (!closed) {
+            val next = synchronized(lock) {
+                if (ready && out.isNotEmpty()) out.removeFirst() else null
+            }
+            if (next == null) {
+                try {
+                    Thread.sleep(40)
+                } catch (_: InterruptedException) {
+                    break
+                }
+                continue
+            }
+            Trace.event(
+                "ink-room",
+                "send op=${next.optString("op")} id=${next.optString("id")} pts=${next.optJSONArray("pts")?.length() ?: 0}",
+            )
+            val liveSocket = socket
+            if (liveSocket != null && !fellBack.get()) {
+                if (!liveSocket.send(next.toString())) {
+                    synchronized(lock) { out.addFirst(next) }
+                    openEvents()
+                }
+                continue
+            }
+            if (conn.isNotEmpty()) {
+                val body = JSONObject(next.toString()).put("conn", conn)
+                if (!api.postInk(path, body.toString())) {
+                    synchronized(lock) { out.addFirst(next) }
+                    try {
+                        Thread.sleep(400)
+                    } catch (_: InterruptedException) {
+                        break
+                    }
+                }
+                continue
+            }
+            synchronized(lock) { out.addFirst(next) }
+            try {
+                Thread.sleep(40)
+            } catch (_: InterruptedException) {
+                break
+            }
+        }
+    }
+
+    private fun openSocket() {
+        socket = api.openInkSocket(path, object : WebSocketListener() {
+            override fun onOpen(webSocket: WebSocket, response: Response) {
+                Trace.event("ink-room", "open")
+                webSocket.send(JSONObject().put("op", "hello").put("seq", seq).toString())
+            }
+
+            override fun onMessage(webSocket: WebSocket, text: String) {
+                take(text)
+            }
+
+            override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
+                Trace.event("ink-room", "fail ${t.javaClass.simpleName}")
+                socket = null
+                openEvents()
+            }
+
+            override fun onClosed(webSocket: WebSocket, code: Int, reason: String) {
+                socket = null
+                if (!closed && !fellBack.get()) openEvents()
+            }
+        })
+    }
+
+    private fun openEvents() {
+        if (closed || !fellBack.compareAndSet(false, true)) return
+        ready = false
+        Thread({
+            while (!closed) {
+                val call = api.openEvents("$path&seq=$seq")
+                events = call
+                try {
+                    call.execute().use { response ->
+                        if (!response.isSuccessful) return@use
+                        val reader = response.body?.charStream()?.buffered() ?: return@use
+                        while (!closed) {
+                            val line = reader.readLine() ?: break
+                            if (!line.startsWith("data:")) continue
+                            take(line.removePrefix("data:").trim())
+                        }
+                    }
+                } catch (error: Exception) {
+                    Trace.event("ink-room", "sse-err ${error.javaClass.simpleName}")
+                }
+                if (closed) break
+                try {
+                    Thread.sleep(1500)
+                } catch (_: InterruptedException) {
+                    break
+                }
+            }
+        }, "ink-events").apply { isDaemon = true }.start()
+    }
+
+    private fun take(raw: String) {
+        val msg = runCatching { JSONObject(raw) }.getOrNull() ?: return
+        val op = msg.optString("op")
+        val next = msg.optInt("seq", 0)
+        if (next > seq) seq = next
+        Trace.event("ink-room", "recv op=$op id=${msg.optString("id")} pts=${msg.optJSONArray("pts")?.length() ?: 0} seq=$seq")
+        if (op == "hello") {
+            conn = msg.optString("conn")
+            ready = true
+        }
+        if (op == "ack") clearAck(msg.optString("id"))
+        handler.post {
+            if (!closed) onMessage(msg)
+        }
+    }
+
+    private fun clearAck(id: String) {
+        if (id.isBlank()) return
+        val task = synchronized(lock) { pending.remove(id) } ?: return
+        handler.removeCallbacks(task)
+    }
+}

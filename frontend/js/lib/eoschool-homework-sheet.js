@@ -228,9 +228,10 @@ function shapeMarkup(shape, path) {
     : ` data-brush="${path.brush || ""}" data-width="${path.width}" data-spine="${spineAttr(path.points)}"`;
   const theme = path.theme === "dark" ? "dark" : "light";
   const region = path.region ? ` data-region="${String(path.region).replace(/"/g, "")}"` : "";
+  const strokeId = /^s[a-z0-9]{8,40}$/.test(path.strokeId || "") ? ` data-stroke="${path.strokeId}"` : "";
   const fillOpacity = shape.fill === "none" ? 1 : shape.opacity;
   const strokeOpacityValue = shape.stroke === "none" ? 1 : shape.opacity;
-  return `<path d="${shape.d}" fill="${shape.fill}" fill-opacity="${fillOpacity}" stroke="${shape.stroke}" stroke-opacity="${strokeOpacityValue}" stroke-width="${shape.width || 0}" stroke-linecap="round" stroke-linejoin="round" data-theme="${theme}"${region}${mark}/>`;
+  return `<path d="${shape.d}" fill="${shape.fill}" fill-opacity="${fillOpacity}" stroke="${shape.stroke}" stroke-opacity="${strokeOpacityValue}" stroke-width="${shape.width || 0}" stroke-linecap="round" stroke-linejoin="round" data-theme="${theme}"${region}${strokeId}${mark}/>`;
 }
 function inkSvgFromLayers(layers) {
   const groups = HOMEWORK_LAYER_IDS.map((id) => {
@@ -311,9 +312,10 @@ function pathsFromInk(svg) {
       : /(?:\sstroke-opacity|^stroke-opacity)="([^"]+)"/).exec(` ${attrs}`)?.[1]);
     const theme = /data-theme="dark"/.test(attrs) ? "dark" : "light";
     const region = /data-region="([^"]*)"/.exec(attrs)?.[1] || "";
+    const strokeId = /data-stroke="(s[a-z0-9]{8,40})"/.exec(attrs)?.[1] || "";
     if (/data-stamp="1"/.test(attrs) && brush && spine.length >= 2) continue;
     if (brush && spine.length >= 2) {
-      out.push({ d: pathFromPoints(spine), width, color, opacity, brush, points: spine, theme, region });
+      out.push({ d: pathFromPoints(spine), width, color, opacity, brush, points: spine, theme, region, strokeId });
       continue;
     }
     const d = /(?:\sd|^d)="([^"]+)"/.exec(` ${attrs}`)?.[1] ?? "";
@@ -333,12 +335,13 @@ function pathsFromInk(svg) {
         baked: true,
         theme,
         region,
+        strokeId,
       });
       continue;
     }
     if (!/^[ML0-9\s.,-]+$/.test(drawn) || points.length < 2) continue;
     const inkWidth = Number.isFinite(width) && width > 0 ? width : INK_WIDTH;
-    out.push({ d: drawn, width: inkWidth, color, opacity, points, theme, region });
+    out.push({ d: drawn, width: inkWidth, color, opacity, points, theme, region, strokeId });
   }
   return out;
 }
