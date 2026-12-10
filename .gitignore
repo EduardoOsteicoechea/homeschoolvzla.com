@@ -14,6 +14,8 @@ __pycache__/
 backend/api
 backend/api.exe
 *.exe
+desktop/bin/
+desktop/obj/
 
 # Fotos locales de alumnos. Van al bucket, no al repo.
 retrato_elias.jpeg

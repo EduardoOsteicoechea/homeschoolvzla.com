@@ -1,22 +1,23 @@
 ---
-description: Cada cambio de la app se hace en la web y en Android, con controles nativos en el teléfono
+description: Cada cambio de la app se hace en la web y en el escritorio WPF. Android está pausado.
 alwaysApply: true
 ---
 
-# Web y Android juntos
+# Web y escritorio juntos
 
-Un cambio de la app (clases, editor, comparación, sesión, barras, hojas) se planifica, se evalúa y se programa en la web y en Android en el mismo turno. Cada lado usa su tecnología.
+Un cambio de la app (clases, editor, comparación, sesión, barras, hojas) se planifica, se evalúa y se programa en la web y en el escritorio WPF en el mismo turno. Cada lado usa su tecnología.
 
 - Web: HTML, CSS y JS en `frontend/`.
-- Android: Kotlin y Compose en `android/`. Controles nativos de Material (`IconButton`, `Row`, `Card`, `Button`). La hoja de clase no va en un WebView.
+- Escritorio: C# y WPF en `desktop/`. Controles nativos (`Button`, `StackPanel`, `Border`). La hoja de clase no va en un WebView.
+- Android (`android/`) está pausado. No se le agregan funciones. El APK solo se vuelve a armar con un Deploy manual.
 
-Si la web muestra una fila, Android muestra esa misma fila. En el teléfono la fila se desplaza de lado cuando no cabe. No se apila en columna para “ahorrar” ancho.
+Si la web muestra una fila, el escritorio muestra esa misma fila. Si no cabe, la fila se desplaza de lado. No se apila en columna para ahorrar ancho.
 
-Las barras laterales quedan fijas, con el mismo ancho de la web, y no cambian cuando hay zoom. El acercar y los modales viven solo en el panel principal, separados 1 rem de sus bordes. No hay un panel detrás que tape o bloquee las barras.
+Las barras laterales quedan fijas, con el mismo ancho de la web, y no cambian cuando hay zoom. El acercar y los diálogos viven solo en el panel principal, separados 1 rem de sus bordes. No hay un panel detrás que tape o bloquee las barras.
 
 ```text
-❌ BAD: la semana de cinco días en un LazyColumn, o las tarjetas de comparación una debajo de otra
-✅ GOOD: cinco días en un Row con el mismo peso; la comparación en un Row horizontal
+❌ BAD: la semana de cinco días en una columna, o las tarjetas de comparación una debajo de otra
+✅ GOOD: cinco días en una fila con el mismo peso; la comparación en una fila horizontal
 ```
 
-No copies el DOM de la web dentro de la app ni el layout de Compose dentro del CSS. La conducta y el orden de los controles sí coinciden.
+No copies el DOM de la web dentro del escritorio ni el layout de WPF dentro del CSS. La conducta y el orden de los controles sí coinciden.

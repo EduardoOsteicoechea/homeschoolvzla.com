@@ -1,6 +1,8 @@
 # Android
 
-App nativa en Kotlin + Compose (`android/app/src/main/java/com/homeschoolvzla/shell/`). La hoja de clase **no** va en un WebView.
+**Pausada.** No se le agregan pantallas ni se corrige la tinta aquí. El árbol `android/` queda como referencia del protocolo. El Deploy de `main` no arma el APK; solo un `workflow_dispatch` lo vuelve a firmar.
+
+App nativa en Kotlin + Compose (`android/app/src/main/java/com/homeschoolvzla/shell/`). La hoja de clase **no** va en un WebView. El cliente que sigue en desarrollo es el escritorio: `escritorio.md`.
 
 ## Archivos clave
 

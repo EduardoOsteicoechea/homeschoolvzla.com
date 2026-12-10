@@ -42,7 +42,6 @@ jobs:
             if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
               frontend=true
               backend=true
-              android=true
             else
               CHANGED="$(git diff --name-only "$BEFORE" "$AFTER" || true)"
               while IFS= read -r f; do
@@ -50,7 +49,6 @@ jobs:
                 case "$f" in
                   frontend/*) frontend=true ;;
                   backend/*) backend=true ;;
-                  android/*) android=true ;;
                 esac
               done <<< "$CHANGED"
             fi

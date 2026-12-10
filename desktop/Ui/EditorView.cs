@@ -1,0 +1,835 @@
+using System.Globalization;
+using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Documents;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Threading;
+using Microsoft.Win32;
+
+namespace Homeschool;
+
+public sealed class EditorView : DockPanel, ILiveView
+{
+    readonly AppModel _model;
+    readonly ClassTarget _target;
+    readonly SheetSurface _sheet = new();
+    readonly StackPanel _rail = Chrome.Bar();
+    readonly Grid _stage = new();
+    readonly TextBlock _sync = new() { FontFamily = new FontFamily("Segoe MDL2 Assets"), FontSize = 16, HorizontalAlignment = HorizontalAlignment.Center };
+    readonly TextBlock _syncCount = new() { FontSize = 11, HorizontalAlignment = HorizontalAlignment.Right };
+    readonly TextBlock _balance = new() { FontSize = 11, TextWrapping = TextWrapping.Wrap, Width = 48, TextAlignment = TextAlignment.Center };
+    readonly Border _zoom = new() { Margin = new Thickness(16), Background = Brushes.White, Visibility = Visibility.Collapsed };
+    readonly Border _board = new() { Background = Brushes.White, Visibility = Visibility.Collapsed };
+    readonly Border _compare = new() { Margin = new Thickness(16), Background = Brushes.White, Visibility = Visibility.Collapsed };
+    readonly Border _review = new() { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Background = Brushes.White, Padding = new Thickness(16), Visibility = Visibility.Collapsed };
+    int _page = 1;
+    string _tool = "pan";
+    string _brush = "Grafito";
+    string _color = "#222222";
+    bool _expanded;
+    InkRoom? _room;
+    readonly List<InkStroke> _saved = new();
+    readonly List<InkStroke> _remote = new();
+    readonly HashSet<string> _own = new();
+    List<ActivityQuestion> _questions = new();
+    int _zoomAt = -1;
+    string _kind = "";
+
+    public EditorView(AppModel model, ClassTarget target)
+    {
+        _model = model;
+        _target = target;
+        _page = target.Sheet;
+        DockPanel.SetDock(_rail, Dock.Left);
+        Children.Add(new ScrollViewer { Content = _rail, Width = Chrome.Rail, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
+        _stage.Children.Add(_sheet);
+        _stage.Children.Add(_zoom);
+        _stage.Children.Add(_board);
+        _stage.Children.Add(_compare);
+        _stage.Children.Add(_review);
+        Children.Add(_stage);
+        BuildRail();
+        _sheet.StrokeFinished += KeepStroke;
+        _sheet.EraseFinished += CommitErase;
+        _sheet.RegionHit += OpenZoom;
+        _sheet.PhotoHit += AskPhoto;
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+        timer.Tick += (_, _) => PaintSync();
+        timer.Start();
+        Unloaded += (_, _) => _room?.Close();
+        LoadSheet();
+        if (model.Role == "admin") _ = ShowBalanceAsync();
+    }
+
+    public void Pull()
+    {
+        PaintSync();
+        if (_model.ReviewOpen)
+        {
+            _review.Visibility = Visibility.Visible;
+            _review.Child = new StackPanel
+            {
+                Children =
+                {
+                    new TextBlock { Text = _model.ReviewTitle, FontSize = 16 },
+                    new TextBlock { Text = _model.ReviewStep, Margin = new Thickness(0, 8, 0, 0) },
+                    new TextBlock { Text = _model.ReviewDone + " de " + _model.ReviewTotal, Margin = new Thickness(0, 8, 0, 0) },
+                    Chrome.Word("Cancelar", _model.CancelReview),
+                },
+            };
+        }
+        else _review.Visibility = Visibility.Collapsed;
+        if (_model.ClassCompare != null) ShowCompare();
+        else _compare.Visibility = Visibility.Collapsed;
+        if (_model.LastReading != null && _zoomAt >= 0) ShowZoom();
+    }
+
+    void BuildRail()
+    {
+        _rail.Children.Clear();
+        _rail.Children.Add(Chrome.Icon("\uE700", "Menú", () =>
+        {
+            if (Window.GetWindow(this) is MainWindow window) window.ShowMenu();
+        }));
+        _rail.Children.Add(Chrome.Icon("\uE740", "Pantalla completa", () => { _expanded = !_expanded; _sheet.Expanded = _expanded; }, _expanded));
+        _rail.Children.Add(Chrome.Icon("\uE7C0", "Mover", () => SetTool("pan"), _tool == "pan"));
+        _rail.Children.Add(Chrome.Icon("\uE749", "Imprimir", PrintWords));
+        _rail.Children.Add(Chrome.Icon("\uE9D5", "Criterios generales", () => CriteriaWindow("global")));
+        _rail.Children.Add(Chrome.Icon("\uE898", "Guardar en el servidor", () => _ = SaveAllAsync(merge: true)));
+        _rail.Children.Add(Chrome.Icon("\uE896", "Bajar del servidor", () => _ = PullServerAsync()));
+        var sync = new Button { ToolTip = "Progreso de guardado", Background = Brushes.Transparent, BorderThickness = new Thickness(0), Height = 48 };
+        var syncStack = new StackPanel();
+        syncStack.Children.Add(_sync);
+        syncStack.Children.Add(_syncCount);
+        sync.Content = syncStack;
+        sync.Click += (_, _) => ShowProgress();
+        _rail.Children.Add(sync);
+        _rail.Children.Add(Chrome.Icon("\uE76D", "Lápiz", () =>
+        {
+            if (_zoomAt >= 0) SetTool("draw");
+            else if (_questions.Count > 0) OpenZoom(0);
+            else SetTool("draw");
+        }, _tool == "draw"));
+        _rail.Children.Add(Chrome.Icon("\uE99A", "Criterios de esta clase", () => CriteriaWindow("class")));
+        _rail.Children.Add(Chrome.Icon("\uE8C7", "Clases", () =>
+        {
+            _board.Visibility = _board.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible;
+            if (_board.Visibility == Visibility.Visible) _board.Child = new ClasesView(_model);
+        }));
+        _rail.Children.Add(Chrome.Icon("\uE8F1", "Comparación", () => _model.OpenClassCompare(_target.Day, _target.Section)));
+        foreach (var index in SheetFiles.Indexes(_model.Store, _target.Student, _target.Day, _target.Section))
+        {
+            var page = index;
+            _rail.Children.Add(Chrome.Word("H" + page, () => ChangeSheet(page)));
+        }
+        var review = Chrome.Word("revisar", () => _ = ReviewClassAsync());
+        review.Background = new SolidColorBrush(Color.FromRgb(31, 122, 77));
+        review.Foreground = Brushes.White;
+        _rail.Children.Add(review);
+        if (_model.Role == "admin") _rail.Children.Add(_balance);
+        PaintSync();
+    }
+
+    void SetTool(string tool)
+    {
+        _tool = tool;
+        _sheet.Tool = tool;
+        BuildRail();
+    }
+
+    void ChangeSheet(int index)
+    {
+        _room?.Close();
+        _zoomAt = -1;
+        _zoom.Visibility = Visibility.Collapsed;
+        _page = index;
+        LoadSheet();
+        BuildRail();
+    }
+
+    void LoadSheet()
+    {
+        _kind = SheetFiles.Kind(_model.Store, _target.Student, _target.Day, _target.Section, _page);
+        _questions = SheetFiles.Questions(_model.Store, _target.Student, _target.Day, _target.Section)
+            .Where(item => item.Sheet == _page).ToList();
+        var background = SheetFiles.Background(_model.Store, _target.Student, _target.Day, _target.Section, _page);
+        _saved.Clear();
+        _saved.AddRange(InkSvg.Parse(SheetFiles.Ink(_model.Store, _target.Student, _target.Day, _target.Section, _page)));
+        _sheet.Configure(background, _saved, _remote, _questions, _kind == "evidencia", _model.Dark, "Día " + _target.Day + " · " + Subjects.Label(_target.Section));
+        _room?.Close();
+        var target = _target with { Sheet = _page };
+        _room = _model.JoinInk(target, OnRoom, () => Dispatcher.Invoke(() => _ = SaveAllAsync(merge: true)));
+        TraceLog.Event("open", "d=" + _target.Day + " s=" + _target.Section + " sheet=" + _page + " kind=" + _kind);
+    }
+
+    void OnRoom(JsonObject message)
+    {
+        Dispatcher.Invoke(() =>
+        {
+            var op = message["op"]?.ToString() ?? "";
+            var id = message["id"]?.ToString() ?? "";
+            if (op == "hello")
+            {
+                if (JsonRead.Bool(message, "reload")) _ = PullServerAsync();
+                var svg = JsonRead.Str(message, "svg");
+                if (svg.Contains("<svg", StringComparison.OrdinalIgnoreCase))
+                {
+                    _saved.Clear();
+                    _saved.AddRange(InkSvg.Parse(svg));
+                    SheetFiles.WriteInk(_model.Store, _target.Student, _target.Day, _target.Section, _page, svg);
+                    _sheet.InvalidateVisual();
+                }
+                return;
+            }
+            if (_own.Contains(id) && op is "begin" or "points" or "end" or "drop") return;
+            if (op is "begin" or "points" or "end")
+            {
+                var stroke = _remote.FirstOrDefault(item => item.Id == id);
+                if (stroke == null)
+                {
+                    stroke = new InkStroke
+                    {
+                        Id = id,
+                        Color = JsonRead.Str(message, "color"),
+                        Theme = JsonRead.Str(message, "theme"),
+                        Width = JsonRead.Num(message, "width"),
+                    };
+                    if (stroke.Color.Length == 0) stroke.Color = "#222222";
+                    if (stroke.Width <= 0) stroke.Width = InkSvg.StrokeWidthMm;
+                    _remote.Add(stroke);
+                }
+                if (message["pts"] is JsonArray pts)
+                {
+                    foreach (var node in pts)
+                    {
+                        if (node is not JsonArray pair || pair.Count < 2) continue;
+                        stroke.Points.Add(new InkPoint(pair[0]?.GetValue<double>() ?? 0, pair[1]?.GetValue<double>() ?? 0));
+                    }
+                }
+                if (op == "end")
+                {
+                    _remote.Remove(stroke);
+                    if (_saved.All(item => item.Id != stroke.Id)) _saved.Add(stroke);
+                    SheetFiles.WriteInk(_model.Store, _target.Student, _target.Day, _target.Section, _page, InkSvg.Serialize(_saved));
+                }
+            }
+            else if (op == "drop")
+            {
+                _remote.RemoveAll(item => item.Id == id);
+                _saved.RemoveAll(item => item.Id == id);
+            }
+            else if (op == "erase" && message["pts"] is JsonArray hits)
+            {
+                var points = new List<InkPoint>();
+                foreach (var node in hits)
+                {
+                    if (node is JsonArray pair && pair.Count >= 2)
+                        points.Add(new InkPoint(pair[0]?.GetValue<double>() ?? 0, pair[1]?.GetValue<double>() ?? 0));
+                }
+                var radius = JsonRead.Num(message, "radius");
+                if (radius <= 0) radius = InkSvg.EraserMm;
+                _saved.RemoveAll(item => InkSvg.Near(item, points, radius));
+                _remote.RemoveAll(item => InkSvg.Near(item, points, radius));
+            }
+            _sheet.InvalidateVisual();
+        });
+    }
+
+    void KeepStroke(InkStroke stroke)
+    {
+        stroke.Id = InkSvg.NewId();
+        stroke.Color = _color;
+        stroke.Theme = _model.Dark ? "dark" : "light";
+        stroke.Width = InkSvg.StrokeWidthMm;
+        var simple = InkSvg.Simplify(stroke.Points, InkSvg.EpsMm);
+        stroke.Points.Clear();
+        stroke.Points.AddRange(simple);
+        _saved.Add(stroke);
+        _own.Add(stroke.Id);
+        _room?.Offer(StrokeMessage("begin", stroke));
+        _room?.OfferTracked(StrokeMessage("end", stroke));
+        SheetFiles.WriteInk(_model.Store, _target.Student, _target.Day, _target.Section, _page, InkSvg.Serialize(_saved));
+        if (_room is not { Live: true }) _ = SaveAllAsync(merge: true);
+    }
+
+    void CommitErase(List<InkPoint> hits)
+    {
+        if (hits.Count == 0) return;
+        var removed = _saved.RemoveAll(item => InkSvg.Near(item, hits, InkSvg.EraserMm));
+        _remote.RemoveAll(item => InkSvg.Near(item, hits, InkSvg.EraserMm));
+        var pts = new JsonArray();
+        foreach (var hit in hits) pts.Add(new JsonArray(Math.Round(hit.X, 2), Math.Round(hit.Y, 2)));
+        _room?.OfferTracked(new JsonObject { ["op"] = "erase", ["pts"] = pts, ["radius"] = InkSvg.EraserMm });
+        if (removed > 0)
+        {
+            SheetFiles.WriteInk(_model.Store, _target.Student, _target.Day, _target.Section, _page, InkSvg.Serialize(_saved));
+            if (_room is not { Live: true }) _ = SaveAllAsync(merge: false);
+        }
+        _sheet.InvalidateVisual();
+    }
+
+    void Undo()
+    {
+        if (_saved.Count == 0) return;
+        var last = _saved[^1];
+        _saved.RemoveAt(_saved.Count - 1);
+        if (last.Id.Length > 0)
+            _room?.Offer(new JsonObject { ["op"] = "drop", ["id"] = last.Id });
+        SheetFiles.WriteInk(_model.Store, _target.Student, _target.Day, _target.Section, _page, InkSvg.Serialize(_saved));
+        _sheet.InvalidateVisual();
+    }
+
+    async Task SaveAllAsync(bool merge)
+    {
+        var svg = InkSvg.Serialize(_saved);
+        var ok = await _model.PublishInkAsync(_target with { Sheet = _page }, svg, merge);
+        _model.Notice = ok ? "Guardado en el servidor." : "Sin red. Quedó en la cola.";
+        _model.Touch();
+    }
+
+    async Task PullServerAsync()
+    {
+        var svg = await _model.PullPublishedAsync(_target with { Sheet = _page });
+        if (!svg.Contains("<svg", StringComparison.OrdinalIgnoreCase)) return;
+        _saved.Clear();
+        _saved.AddRange(InkSvg.Parse(svg));
+        SheetFiles.WriteInk(_model.Store, _target.Student, _target.Day, _target.Section, _page, svg);
+        _sheet.InvalidateVisual();
+    }
+
+    void OpenZoom(int index)
+    {
+        if (_kind != "actividad" || index < 0 || index >= _questions.Count) return;
+        _zoomAt = index;
+        ShowZoom();
+    }
+
+    void ShowZoom()
+    {
+        var region = _questions[_zoomAt];
+        var stack = new DockPanel();
+        var bar = new StackPanel { Orientation = Orientation.Horizontal };
+        DockPanel.SetDock(bar, Dock.Top);
+        var dots = new StackPanel { Orientation = Orientation.Horizontal };
+        for (var i = 0; i < _questions.Count; i++)
+        {
+            var at = i;
+            var dot = new Button { Width = 16, Height = 16, Margin = new Thickness(4, 0, 0, 0), ToolTip = "Pregunta " + (at + 1) };
+            dot.Background = at == _zoomAt ? Brushes.Black : Brushes.Transparent;
+            dot.Click += (_, _) => OpenZoom(at);
+            dots.Children.Add(dot);
+        }
+        bar.Children.Add(new ScrollViewer { Content = dots, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled, Width = 280 });
+        foreach (var name in new[] { "Grafito", "Aspersor", "Pincel", "Pluma" })
+        {
+            var brush = name;
+            bar.Children.Add(Chrome.Word(brush, () => { _brush = brush; ShowZoom(); }));
+        }
+        bar.Children.Add(Chrome.Icon("\uE76D", "Lápiz", () => { SetTool("draw"); ShowZoom(); }, _tool == "draw"));
+        bar.Children.Add(Chrome.Icon("\uE74D", "Color", CycleColor));
+        bar.Children.Add(Chrome.Icon("\uE74D", "Goma", () => { SetTool("erase"); ShowZoom(); }, _tool == "erase"));
+        bar.Children.Add(Chrome.Icon("\uE7A7", "Deshacer", Undo));
+        bar.Children.Add(Chrome.Word("Revisar", () => _ = ReviewRegionAsync()));
+        bar.Children.Add(Chrome.Icon("\uE711", "Cerrar", () => { _zoomAt = -1; _zoom.Visibility = Visibility.Collapsed; }));
+        stack.Children.Add(bar);
+        var surface = new SheetSurface { Tool = _tool, IsZoom = true, Zoom = region };
+        surface.Configure(SheetFiles.Background(_model.Store, _target.Student, _target.Day, _target.Section, _page), _saved, _remote, _questions, false, _model.Dark, "");
+        surface.StrokeFinished += KeepStroke;
+        surface.EraseFinished += CommitErase;
+        stack.Children.Add(surface);
+        if (_model.LastReading is { } reading && reading.Key == region.Sheet + ":" + region.Id)
+        {
+            stack.Children.Add(new TextBlock
+            {
+                Text = "Te quedó en " + reading.Score + " de 100. " + reading.Narration,
+                TextWrapping = TextWrapping.Wrap,
+                Margin = new Thickness(8),
+            });
+            stack.Children.Add(Chrome.Word("Copiar el proceso", () =>
+            {
+                var log = reading.Steps.Trim();
+                if (log.Length == 0) log = "No hay pasos guardados de esta revisión.";
+                Clipboard.SetText(log);
+                _model.Notice = "Copiado";
+                _model.Touch();
+            }));
+        }
+        _zoom.Child = stack;
+        _zoom.Visibility = Visibility.Visible;
+        _zoom.BorderBrush = new SolidColorBrush(Color.FromRgb(200, 194, 180));
+        _zoom.BorderThickness = new Thickness(1);
+    }
+
+    void CycleColor()
+    {
+        _color = _color switch
+        {
+            "#222222" => "#1D4E89",
+            "#1D4E89" => "#9B2C2C",
+            "#9B2C2C" => "#1F7A4D",
+            _ => "#222222",
+        };
+    }
+
+    async Task ReviewClassAsync()
+    {
+        var pages = new List<byte[]>();
+        var indexes = SheetFiles.ActivitySheets(_model.Store, _target.Student, _target.Day, _target.Section);
+        foreach (var index in indexes)
+        {
+            var bg = SheetFiles.Background(_model.Store, _target.Student, _target.Day, _target.Section, index);
+            var ink = index == _page ? _saved : InkSvg.Parse(SheetFiles.Ink(_model.Store, _target.Student, _target.Day, _target.Section, index));
+            var png = SheetRaster.PagePng(bg, ink, _model.Dark);
+            if (png != null) pages.Add(png);
+        }
+        _model.ReviewPages(_target with { Sheet = _page }, pages);
+    }
+
+    async Task ReviewRegionAsync()
+    {
+        if (_zoomAt < 0) return;
+        var region = _questions[_zoomAt];
+        var bg = SheetFiles.Background(_model.Store, _target.Student, _target.Day, _target.Section, _page);
+        var png = SheetRaster.RegionPng(bg, _saved, _model.Dark, region.X, region.Y, region.W, region.H);
+        if (png == null) return;
+        _model.ReviewRegion(_target with { Sheet = _page }, region, png, region.Sheet + ":" + region.Id);
+        await Task.CompletedTask;
+    }
+
+    void AskPhoto()
+    {
+        var dialog = new Window
+        {
+            Title = "Cargar imagen",
+            Width = 360,
+            Height = 180,
+            Owner = Window.GetWindow(this),
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+        };
+        var stack = new StackPanel { Margin = new Thickness(16) };
+        stack.Children.Add(Chrome.Word("Cargar del dispositivo", () =>
+        {
+            var pick = new OpenFileDialog { Filter = "Imágenes|*.png;*.jpg;*.jpeg;*.webp" };
+            if (pick.ShowDialog() == true)
+                _model.QueuePhoto(File.ReadAllBytes(pick.FileName), _target.Student, _target.Day, _target.Section);
+            dialog.Close();
+        }));
+        stack.Children.Add(Chrome.Word("Tomar foto", async () =>
+        {
+            try
+            {
+                var bytes = await CameraGrab.TakeJpegAsync();
+                if (bytes != null)
+                    _model.QueuePhoto(bytes, _target.Student, _target.Day, _target.Section);
+                else _model.Notice = "No se pudo usar la cámara.";
+            }
+            catch
+            {
+                _model.Notice = "No se pudo usar la cámara.";
+                _model.Touch();
+            }
+            dialog.Close();
+        }));
+        stack.Children.Add(Chrome.Word("Cerrar", dialog.Close));
+        dialog.Content = stack;
+        dialog.ShowDialog();
+    }
+
+    void PrintWords()
+    {
+        var svg = SheetFiles.Background(_model.Store, _target.Student, _target.Day, _target.Section, _page);
+        var words = string.Join(Environment.NewLine, Regex.Matches(svg, ">([^<]{2,})<").Select(match => match.Groups[1].Value.Trim()).Where(line => line.Length > 0));
+        if (words.Length == 0) return;
+        var doc = new FlowDocument(new Paragraph(new Run(words))) { PagePadding = new Thickness(48), FontSize = 14 };
+        var print = new PrintDialog();
+        if (print.ShowDialog() == true) print.PrintDocument(((IDocumentPaginatorSource)doc).DocumentPaginator, "Hoja");
+    }
+
+    void CriteriaWindow(string scope)
+    {
+        var window = new Window
+        {
+            Title = scope == "class" ? "Criterios de esta clase" : "Criterios generales",
+            Width = 520,
+            Height = 420,
+            Owner = Window.GetWindow(this),
+        };
+        var box = new TextBox { AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Margin = new Thickness(12) };
+        window.Content = new DockPanel();
+        var save = Chrome.Word("Guardar", async () =>
+        {
+            var lines = box.Text.Split('\n').Select(line => line.Trim()).Where(line => line.Length > 0).ToList();
+            if (scope == "class") await _model.SaveClassCriteriaAsync(_target.Day, _target.Section, lines);
+            else
+            {
+                var doc = JsonRead.Object(_model.CriteriaText) ?? new JsonObject { ["grade"] = "3er-grado", ["global"] = new JsonArray(), ["sections"] = new JsonObject() };
+                var array = new JsonArray();
+                foreach (var line in lines) array.Add(line);
+                doc["global"] = array;
+                doc["grade"] = "3er-grado";
+                _model.SaveCriteria(doc.ToJsonString());
+            }
+            window.Close();
+        });
+        DockPanel.SetDock(save, Dock.Bottom);
+        ((DockPanel)window.Content).Children.Add(save);
+        ((DockPanel)window.Content).Children.Add(box);
+        window.Loaded += async (_, _) =>
+        {
+            if (scope == "class")
+            {
+                var raw = await _model.ClassCriteriaAsync(_target.Day, _target.Section);
+                var obj = JsonRead.Object(raw);
+                if (obj?["lines"] is JsonArray lines)
+                    box.Text = string.Join(Environment.NewLine, lines.Select(line => line?.ToString() ?? ""));
+            }
+            else
+            {
+                var raw = await _model.CriteriaDocumentAsync();
+                var obj = JsonRead.Object(raw);
+                if (obj?["global"] is JsonArray lines)
+                    box.Text = string.Join(Environment.NewLine, lines.Select(line => line?.ToString() ?? ""));
+            }
+        };
+        window.ShowDialog();
+    }
+
+    void ShowCompare()
+    {
+        var row = _model.ClassCompare;
+        if (row == null) return;
+        var line = new StackPanel { Orientation = Orientation.Horizontal };
+        line.Children.Add(new TextBlock { Text = _model.ClassCompareTitle, Margin = new Thickness(8), FontWeight = FontWeights.Bold });
+        line.Children.Add(Chrome.Word("Cerrar", _model.CloseClassCompare));
+        var places = new StackPanel { Orientation = Orientation.Horizontal };
+        foreach (var place in row.Places)
+        {
+            places.Children.Add(new Border
+            {
+                Width = 220,
+                Margin = new Thickness(8),
+                Padding = new Thickness(8),
+                BorderBrush = Brushes.Gray,
+                BorderThickness = new Thickness(1),
+                Child = new TextBlock { Text = place.Title + "\n" + place.Fit + "\n" + place.Text, TextWrapping = TextWrapping.Wrap },
+            });
+        }
+        var stack = new DockPanel();
+        DockPanel.SetDock(line, Dock.Top);
+        stack.Children.Add(line);
+        stack.Children.Add(new ScrollViewer { Content = places, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled });
+        _compare.Child = stack;
+        _compare.Visibility = Visibility.Visible;
+    }
+
+    void ShowProgress()
+    {
+        var waiting = (_room?.Waiting ?? 0) + _model.Queue.Count;
+        MessageBox.Show(waiting == 0 ? "No hay envíos pendientes." : waiting + " cambios pendientes.", "Progreso de guardado");
+    }
+
+    void PaintSync()
+    {
+        var waiting = (_room?.Waiting ?? 0) + _model.Queue.Count;
+        var live = _room?.Live == true;
+        _syncCount.Text = waiting.ToString(CultureInfo.InvariantCulture);
+        if (live && waiting == 0)
+        {
+            _sync.Text = "\uE73E";
+            _sync.Foreground = new SolidColorBrush(Color.FromRgb(31, 122, 77));
+            _sync.ToolTip = "Al día";
+        }
+        else if (waiting > 0 && live)
+        {
+            _sync.Text = "\uE895";
+            _sync.Foreground = new SolidColorBrush(Color.FromRgb(138, 90, 18));
+            _sync.ToolTip = "Guardando";
+        }
+        else if (waiting > 0 || _room == null)
+        {
+            _sync.Text = "\uE8D7";
+            _sync.Foreground = new SolidColorBrush(Color.FromRgb(155, 44, 44));
+            _sync.ToolTip = "Sin red";
+        }
+        else
+        {
+            _sync.Text = "\uE753";
+            _sync.Foreground = new SolidColorBrush(Color.FromRgb(107, 101, 96));
+            _sync.ToolTip = "Conectando";
+        }
+    }
+
+    async Task ShowBalanceAsync()
+    {
+        _balance.Text = await _model.DeepSeekAsync();
+    }
+
+    static JsonObject StrokeMessage(string op, InkStroke stroke)
+    {
+        var message = new JsonObject
+        {
+            ["op"] = op,
+            ["id"] = stroke.Id,
+            ["color"] = stroke.Color,
+            ["width"] = stroke.Width,
+            ["theme"] = stroke.Theme,
+        };
+        if (op == "end")
+        {
+            var pts = new JsonArray();
+            foreach (var point in stroke.Points)
+                pts.Add(new JsonArray(Math.Round(point.X, 2), Math.Round(point.Y, 2)));
+            message["pts"] = pts;
+        }
+        return message;
+    }
+}
+
+public sealed class SheetSurface : FrameworkElement
+{
+    public string Tool { get; set; } = "pan";
+    public bool Expanded { get; set; }
+    public bool IsZoom { get; set; }
+    public ActivityQuestion? Zoom { get; set; }
+    public event Action<InkStroke>? StrokeFinished;
+    public event Action<List<InkPoint>>? EraseFinished;
+    public event Action<int>? RegionHit;
+    public event Action? PhotoHit;
+
+    string _background = "";
+    ImageSource? _paper;
+    List<InkStroke> _saved = new();
+    List<InkStroke> _remote = new();
+    List<ActivityQuestion> _questions = new();
+    bool _photo;
+    bool _dark;
+    string _missing = "";
+    InkStroke? _live;
+    readonly List<InkPoint> _erase = new();
+    Point _pan;
+    double _scale = 1;
+    Point _last;
+    bool _stylus;
+
+    public SheetSurface()
+    {
+        Focusable = true;
+        ClipToBounds = true;
+    }
+
+    public void Configure(string background, List<InkStroke> saved, List<InkStroke> remote, List<ActivityQuestion> questions, bool photo, bool dark, string missing)
+    {
+        _background = background;
+        _saved = saved;
+        _remote = remote;
+        _questions = questions;
+        _photo = photo;
+        _dark = dark;
+        _missing = missing;
+        _paper = string.IsNullOrEmpty(background) ? null : SheetRaster.Paper(background, 1400);
+        InvalidateVisual();
+    }
+
+    protected override void OnStylusDown(StylusDownEventArgs e)
+    {
+        _stylus = true;
+        Down(e.GetPosition(this));
+        e.Handled = true;
+    }
+
+    protected override void OnStylusMove(StylusEventArgs e)
+    {
+        if (e.InAir) return;
+        Move(e.GetPosition(this));
+        e.Handled = true;
+    }
+
+    protected override void OnStylusUp(StylusEventArgs e)
+    {
+        Up();
+        e.Handled = true;
+    }
+
+    protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
+    {
+        if (_stylus) return;
+        CaptureMouse();
+        Down(e.GetPosition(this));
+    }
+
+    protected override void OnMouseMove(MouseEventArgs e)
+    {
+        if (_stylus || e.LeftButton != MouseButtonState.Pressed) return;
+        Move(e.GetPosition(this));
+    }
+
+    protected override void OnMouseLeftButtonUp(MouseButtonEventArgs e)
+    {
+        if (_stylus)
+        {
+            _stylus = false;
+            return;
+        }
+        ReleaseMouseCapture();
+        Up();
+    }
+
+    void Down(Point at)
+    {
+        _last = at;
+        var mm = ToMm(at);
+        if (_photo)
+        {
+            PhotoHit?.Invoke();
+            return;
+        }
+        if (!IsZoom)
+        {
+            for (var i = 0; i < _questions.Count; i++)
+            {
+                var region = _questions[i];
+                var band = region.PromptH > 0 ? region.PromptH : region.H;
+                if (mm.X >= region.X && mm.X <= region.X + region.W && mm.Y >= region.Y && mm.Y <= region.Y + band)
+                {
+                    RegionHit?.Invoke(i);
+                    return;
+                }
+            }
+        }
+        if (Tool == "draw")
+        {
+            _live = new InkStroke();
+            _live.Points.Add(mm);
+        }
+        else if (Tool == "erase")
+        {
+            _erase.Clear();
+            _erase.Add(mm);
+        }
+        InvalidateVisual();
+    }
+
+    void Move(Point at)
+    {
+        var drag = new Vector(at.X - _last.X, at.Y - _last.Y);
+        _last = at;
+        if (Tool == "pan")
+        {
+            _pan.X += drag.X;
+            _pan.Y += drag.Y;
+        }
+        else if (Tool == "draw" && _live != null)
+        {
+            var mm = ToMm(at);
+            var prev = _live.Points[^1];
+            var dx = mm.X - prev.X;
+            var dy = mm.Y - prev.Y;
+            if (dx * dx + dy * dy < InkSvg.MinDist2) return;
+            _live.Points.Add(mm);
+        }
+        else if (Tool == "erase")
+        {
+            _erase.Add(ToMm(at));
+        }
+        InvalidateVisual();
+    }
+
+    void Up()
+    {
+        if (Tool == "draw" && _live != null && _live.Points.Count > 0)
+            StrokeFinished?.Invoke(_live);
+        else if (Tool == "erase" && _erase.Count > 0)
+            EraseFinished?.Invoke(_erase.ToList());
+        _live = null;
+        _erase.Clear();
+        InvalidateVisual();
+    }
+
+    InkPoint ToMm(Point at)
+    {
+        var frame = PageRect();
+        if (IsZoom && Zoom is { } region && region.W > 0 && region.H > 0)
+        {
+            return new InkPoint(
+                region.X + (at.X - frame.X) / frame.Width * region.W,
+                region.Y + (at.Y - frame.Y) / frame.Height * region.H);
+        }
+        return new InkPoint(
+            (at.X - frame.X) / Math.Max(1, frame.Width) * InkSvg.PageW,
+            (at.Y - frame.Y) / Math.Max(1, frame.Height) * InkSvg.PageH);
+    }
+
+    Rect PageRect()
+    {
+        var aspect = InkSvg.PageW / InkSvg.PageH;
+        var width = Math.Max(1, ActualWidth);
+        var height = width / aspect;
+        if (!Expanded && height > ActualHeight && ActualHeight > 1)
+        {
+            height = ActualHeight;
+            width = height * aspect;
+        }
+        width *= _scale;
+        height *= _scale;
+        return new Rect((ActualWidth - width) / 2 + _pan.X, (ActualHeight - height) / 2 + _pan.Y, width, height);
+    }
+
+    protected override void OnRender(DrawingContext dc)
+    {
+        var frame = PageRect();
+        dc.DrawRectangle(Brushes.White, new Pen(Brushes.Gray, 1), frame);
+        if (_paper != null) dc.DrawImage(_paper, frame);
+        else if (_missing.Length > 0)
+            dc.DrawText(new FormattedText(_missing + "\nEsta hoja no está en este equipo.", CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface("Segoe UI"), 16, Brushes.Black, 1), new Point(frame.X + 16, frame.Y + 16));
+        foreach (var stroke in _saved.Concat(_remote)) DrawStroke(dc, stroke, frame);
+        if (_live != null) DrawStroke(dc, _live, frame);
+    }
+
+    void DrawStroke(DrawingContext dc, InkStroke stroke, Rect frame)
+    {
+        if (stroke.Points.Count == 0) return;
+        var color = (Color)ColorConverter.ConvertFromString(InkSvg.Seen(stroke.Color, stroke.Theme, _dark));
+        var pen = new Pen(new SolidColorBrush(color), Math.Max(0.5, stroke.Width / InkSvg.PageW * frame.Width))
+        {
+            StartLineCap = PenLineCap.Round,
+            EndLineCap = PenLineCap.Round,
+            LineJoin = PenLineJoin.Round,
+        };
+        if (stroke.Points.Count == 1)
+        {
+            var p = Place(stroke.Points[0], frame);
+            dc.DrawEllipse(pen.Brush, null, p, pen.Thickness / 2, pen.Thickness / 2);
+            return;
+        }
+        var geo = new StreamGeometry();
+        using (var ctx = geo.Open())
+        {
+            var first = Place(stroke.Points[0], frame);
+            ctx.BeginFigure(first, false, false);
+            var rest = stroke.Points.Skip(1).Select(point => Place(point, frame)).ToList();
+            ctx.PolyLineTo(rest, true, true);
+        }
+        geo.Freeze();
+        dc.DrawGeometry(null, pen, geo);
+    }
+
+    Point Place(InkPoint point, Rect frame)
+    {
+        if (IsZoom && Zoom is { } region && region.W > 0 && region.H > 0)
+        {
+            return new Point(
+                frame.X + (point.X - region.X) / region.W * frame.Width,
+                frame.Y + (point.Y - region.Y) / region.H * frame.Height);
+        }
+        return new Point(frame.X + point.X / InkSvg.PageW * frame.Width, frame.Y + point.Y / InkSvg.PageH * frame.Height);
+    }
+
+    protected override void OnMouseWheel(MouseWheelEventArgs e)
+    {
+        _scale = Math.Clamp(_scale + (e.Delta > 0 ? 0.1 : -0.1), 0.4, 4);
+        InvalidateVisual();
+    }
+}

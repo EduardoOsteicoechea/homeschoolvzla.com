@@ -6,7 +6,8 @@
 | --- | --- | --- |
 | `backend/**` | `go build ./...` y `gofmt -l <archivos>` (debe salir vacío) | `backend/` |
 | `frontend/**/*.js` | `node --check <archivo>` en cada archivo tocado | raíz |
-| `android/**` | nada local; lo compila el Deploy | — |
+| `android/**` | nada. La app está pausada. El APK no se arma en un push | — |
+| `desktop/**` | `dotnet build desktop -c Release` | raíz |
 
 No hay `npm run build`: el frontend es estático y se sube tal cual.
 
@@ -16,7 +17,8 @@ No hay `npm run build`: el frontend es estático y se sube tal cual.
 | --- | --- | --- |
 | Cambia JS del editor o una librería que importa | `actividades-editor.js?v=N` | `frontend/app/clases/index.html` y `frontend/app/actividades/editor/index.html` |
 | Cambia cualquier JS o CSS servido | `const CACHE = "hs-shell-vN"` | `frontend/sw.js` |
-| Cambia Kotlin | `versionCode` +1 y `versionName` | `android/app/build.gradle.kts` |
+| Cambia Kotlin (solo si se reanuda Android) | `versionCode` +1 y `versionName` | `android/app/build.gradle.kts` |
+| Cambia el escritorio | nada en la web. El exe no se sube al VPS | `desktop/` |
 
 Si no subes el service worker, los navegadores siguen con el JS viejo en caché.
 
@@ -42,7 +44,7 @@ Un push a `main` corre `.github/workflows/deploy.yml`. Hace solo lo que cambió:
 
 - `frontend/**` → sube los archivos estáticos.
 - `backend/**` → compila el API para Linux, lo sube y reinicia el servicio.
-- `android/**` → arma el APK firmado (`Assemble Android release`) y lo sube (`Upload Android shell`).
+- `android/**` en un push **no** arma el APK. El teléfono está pausado. Un Deploy manual (`workflow_dispatch`) sí puede volver a firmarlo y subirlo.
 
 Para mirarlo:
 

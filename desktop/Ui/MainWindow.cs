@@ -1,0 +1,157 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+
+namespace Homeschool;
+
+public sealed class MainWindow : Window
+{
+    readonly AppModel _model;
+    readonly Grid _root = new();
+    string _nav = "";
+    TextBlock? _notice;
+
+    public MainWindow(AppModel model)
+    {
+        _model = model;
+        Title = "Homeschool";
+        Width = 1280;
+        Height = 800;
+        WindowStartupLocation = WindowStartupLocation.CenterScreen;
+        Content = _root;
+        model.Changed += () => Dispatcher.Invoke(Refresh);
+        Refresh();
+    }
+
+    void Refresh()
+    {
+        Background = _model.Dark ? Brushes.Black : new SolidColorBrush(Color.FromRgb(244, 241, 234));
+        Foreground = _model.Dark ? Brushes.White : new SolidColorBrush(Color.FromRgb(27, 25, 22));
+        var editor = _model.Editor;
+        var key = _model.SignedIn
+            ? "in|" + _model.Current + "|" + (editor == null ? "" : editor.Student + "|" + editor.Day + "|" + editor.Section)
+            : "out";
+        if (_notice != null) _notice.Text = _model.Notice;
+        if (key == _nav && _root.Children.Count > 0)
+        {
+            if (_root.Children[0] is ILiveView live) live.Pull();
+            return;
+        }
+        _nav = key;
+        _root.Children.Clear();
+        _root.Children.Add(_model.SignedIn ? Shell() : Login());
+    }
+
+    UIElement Login()
+    {
+        var email = Chrome.Box("Correo");
+        var password = new PasswordBox { Height = 40, Margin = new Thickness(0, 8, 0, 0) };
+        var notice = Chrome.Note(_model.Notice);
+        _notice = notice;
+        var form = new StackPanel { Margin = new Thickness(24), MaxWidth = 420, HorizontalAlignment = HorizontalAlignment.Left };
+        form.Children.Add(new TextBlock { Text = "Correo" });
+        form.Children.Add(email);
+        form.Children.Add(new TextBlock { Text = "Contraseña", Margin = new Thickness(0, 12, 0, 0) });
+        form.Children.Add(password);
+        form.Children.Add(Chrome.Word("Entrar", () => _model.Login(email.Text, password.Password)));
+        form.Children.Add(notice);
+        return form;
+    }
+
+    UIElement Shell()
+    {
+        var dock = new DockPanel();
+        if (_model.Editor == null)
+        {
+            var rail = Chrome.Bar();
+            DockPanel.SetDock(rail, Dock.Left);
+            rail.Children.Add(Chrome.Icon("\uE700", "Menú", OpenMenu));
+            rail.Children.Add(Chrome.Icon("\uE898", "Subir", _model.Upload, color: null));
+            rail.Children.Add(Chrome.Icon("\uE724", "Enviar logs", _model.SendLogs));
+            dock.Children.Add(rail);
+        }
+        var host = new Grid();
+        var notice = Chrome.Note(_model.Notice);
+        _notice = notice;
+        notice.HorizontalAlignment = HorizontalAlignment.Center;
+        notice.VerticalAlignment = VerticalAlignment.Top;
+        notice.Margin = new Thickness(16);
+        Panel.SetZIndex(notice, 3);
+        var page = Page();
+        host.Children.Add(page);
+        host.Children.Add(notice);
+        dock.Children.Add(host);
+        return dock;
+    }
+
+    UIElement Page()
+    {
+        if (_model.Current == Dest.Clases && _model.Editor != null)
+            return new EditorView(_model, _model.Editor);
+        return _model.Current switch
+        {
+            Dest.Clases => new ClasesView(_model),
+            Dest.Salidas => new SalidasView(_model),
+            Dest.Proyectos => new ProyectosView(_model),
+            Dest.Portafolios => new PortafoliosView(_model),
+            Dest.Progresos => new ProgresosView(_model),
+            Dest.Programa => new ProgramaView(_model),
+            Dest.Perfil => new PerfilView(_model),
+            Dest.Estudiantes => new EstudiantesView(_model),
+            Dest.Tutores => new TutoresView(_model),
+            Dest.Usuarios => new UsuariosView(_model),
+            Dest.Claves => new ClavesView(_model),
+            Dest.Agentes => new AgentesView(_model),
+            _ => new ClasesView(_model),
+        };
+    }
+
+    public void ShowMenu() => OpenMenu();
+
+    void OpenMenu()
+    {
+        var menu = new Window
+        {
+            Title = _model.SessionLabel,
+            Width = 320,
+            Height = 560,
+            Owner = this,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            Content = MenuBody(),
+        };
+        menu.ShowDialog();
+    }
+
+    UIElement MenuBody()
+    {
+        var stack = new StackPanel { Margin = new Thickness(16) };
+        stack.Children.Add(new TextBlock { Text = _model.SessionLabel, FontSize = 16, Margin = new Thickness(0, 0, 0, 12) });
+        foreach (Dest dest in Enum.GetValues<Dest>())
+        {
+            if (!DestRules.Allowed(dest, _model.Role)) continue;
+            var item = dest;
+            stack.Children.Add(Chrome.Word(DestRules.Label(item), () =>
+            {
+                _model.GoDest(item);
+                CloseMenus();
+            }));
+        }
+        stack.Children.Add(Chrome.Word(_model.Dark ? "Tema claro" : "Tema oscuro", () =>
+        {
+            _model.ToggleTheme();
+            CloseMenus();
+        }));
+        stack.Children.Add(Chrome.Word("Subir", () => { _model.Upload(); CloseMenus(); }));
+        stack.Children.Add(Chrome.Word("Enviar logs", () => { _model.SendLogs(); CloseMenus(); }));
+        stack.Children.Add(Chrome.Word("Salir", () => { _model.Logout(); CloseMenus(); }));
+        return new ScrollViewer { Content = stack };
+    }
+
+    void CloseMenus()
+    {
+        foreach (Window window in Application.Current.Windows)
+        {
+            if (window != this) window.Close();
+        }
+    }
+}

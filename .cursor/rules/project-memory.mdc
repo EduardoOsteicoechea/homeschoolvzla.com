@@ -9,12 +9,13 @@ Antes de escribir código, lee `.memory/README.md` y el archivo de `.memory/` de
 
 - tinta, sala en vivo, guardado, cola o indicador → `sincronizacion-de-tinta.md`
 - sesión, refresh, CSRF o login → `sesion-y-seguridad.md`
-- Kotlin, logs del teléfono o red de Android → `android.md`
+- Kotlin, logs del teléfono o red de Android → `android.md` (la app está pausada)
+- escritorio WPF, lápiz de Windows o logs del escritorio → `escritorio.md`
 - compilar, versiones, commit o Deploy → `flujo-de-trabajo.md`
 
 Al terminar un cambio que altere algo de lo que dicen esos archivos, actualízalos en el mismo commit. Si cerraste un punto de `roadmap.md`, muévelo a "Hecho" con su versión y su porqué.
 
 ```text
 ❌ BAD: cambiar el eps de simplificación solo en la web
-✅ GOOD: cambiarlo en web, Android y servidor, y corregir la tabla de sincronizacion-de-tinta.md
+✅ GOOD: cambiarlo en web, escritorio y servidor, y corregir la tabla de sincronizacion-de-tinta.md
 ```

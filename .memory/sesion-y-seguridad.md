@@ -22,25 +22,25 @@ Los clientes:
   - `refreshSession()` hace una sola renovación a la vez: las llamadas que llegan juntas esperan la misma promesa.
   - Trata el 409 como éxito.
   - `apiSend` renueva ante un 401 y repite la petición una vez.
-- Android (`ShellApi.kt`):
-  - Un interceptor de OkHttp: ante un 401 (salvo `/api/auth/*`), llama a `refreshShared()` y repite la petición.
-  - `refreshShared()` usa un candado. Si otra renovación salió bien hace menos de 10 s, no repite. Si una falló hace menos de 30 s, no insiste.
+- Escritorio (`desktop/Net/SiteClient.cs`):
+  - Ante un 401 (salvo `/api/auth/*`), llama a una sola renovación y repite la petición.
+  - Si otra renovación salió bien hace menos de 10 s, no repite. Si una falló hace menos de 30 s, no insiste.
   - El 409 cuenta como éxito.
   - En el handshake del WebSocket renueva pero no repite. La sala se reconecta sola.
 
-**Por qué importa:** antes de 2.17 Android solo renovaba al abrir la app. A los 15 minutos todo daba 401 (sala, guardados, revisión, logs) hasta reiniciar.
+**Por qué importa:** el acceso dura 15 minutos. Sin renovar, la sala, los guardados, la revisión y los logs dan 401.
 
 ## Cuando la renovación falla
 
 Solo cuenta un **401** del servidor. Sin red (código 0) la app sigue funcionando con lo local.
 
 - Web: `leaveForLogin` en `api.js` manda a `/entrar` si la página tiene `data-require-session="true"`. Al entrar de nuevo, el login vuelve a la última clase (`lastClass`).
-- Android:
-  - `ShellApi.sessionLost` se pone en `true` y llama `onSessionLost`.
-  - `ShellViewModel.sessionExpired()` muestra la pantalla de entrar con el aviso `Copy.SESSION_LOST`.
-  - Borra solo `docs/users/session.json`. **La tinta local y la cola se quedan**: se envían cuando el niño entra de nuevo.
-  - `restoreSession()` no usa la sesión guardada si `sessionLost` es `true`.
-  - El login llama `api.sessionBack()`.
+- Escritorio:
+  - `SiteClient.SessionLost` se pone en `true` y avisa a la ventana.
+  - La ventana vuelve a Entrar con el aviso de que la sesión venció y la tinta sigue en este equipo.
+  - Borra solo `docs/users/session.json`. **La tinta local y la cola se quedan**: se envían cuando se entra de nuevo.
+  - No usa la sesión guardada si la renovación ya fue rechazada.
+  - El login llama `SessionBack()`.
 
 ## CSRF
 

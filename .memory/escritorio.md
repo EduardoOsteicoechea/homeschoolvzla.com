@@ -1,0 +1,44 @@
+# Escritorio
+
+Cliente nativo en C# y WPF (`desktop/`). La hoja de clase no va en un WebView ni en `InkCanvas`: el archivo sigue siendo SVG en milímetros de la hoja apaisada (279,4 × 215,9).
+
+## Compilar
+
+Desde la raíz del repo:
+
+```text
+dotnet build desktop -c Release
+```
+
+El exe queda en `desktop/bin/Release/`. No se sube al VPS. `desktop/bin/` y `desktop/obj/` no van a git.
+
+## Archivos
+
+| Archivo | Qué tiene |
+| --- | --- |
+| `Net/SiteClient.cs` | HTTP, cookies, renovación, CSRF, WebSocket y SSE |
+| `Store/DeskStore.cs` | Copias en `%LocalAppData%\homeschoolvzla\` |
+| `Store/UploadQueue.cs` | Cola sin conexión |
+| `Store/TraceLog.cs` | Logs, uno por uno, con `client: desktop` |
+| `Ink/InkSvg.cs` | Leer y escribir trazos, RDP, eps 0,03, grosor 0,1125 |
+| `Ink/InkRoom.cs` | Sala: WebSocket y, si falla, SSE + POST |
+| `Ink/SheetRaster.cs` | Fondo SVG a bitmap (Skia) y PNG de revisión |
+| `Shell/AppModel.cs` | Sesión, destinos, hojas, revisión, cola |
+| `Ui/EditorView.cs` | Lápiz, goma, zoom, fotos, indicador |
+| `Ui/MainWindow.cs` | Entrar y el menú |
+
+## Sesión
+
+Igual que `sesion-y-seguridad.md`. Si la renovación responde 401, se vuelve a Entrar. La tinta y la cola no se borran.
+
+Las cookies se guardan en `session/cookies.json` dentro de esa carpeta local. No se imprimen.
+
+## Tinta
+
+Las constantes están en `InkSvg` y tienen que coincidir con la tabla de `sincronizacion-de-tinta.md`.
+
+El lápiz de Windows dibuja. Con la herramienta Mover, el ratón y el dedo desplazan la hoja. Las cuatro brochas (Grafito, Aspersor, Pincel, Pluma) escriben el mismo grosor de protocolo, 0,1125 mm: el SVG no tiene un campo de brocha.
+
+## Logs
+
+`POST /api/android/logs` con `{"client":"desktop","lines":["…"]}`. La cola guarda hasta 4000 líneas. Al arrancar y al tocar "Enviar logs" se recorta a las 400 más nuevas. La misma línea dentro de 30 s no se repite.

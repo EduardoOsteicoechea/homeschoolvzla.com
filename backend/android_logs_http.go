@@ -18,6 +18,7 @@ const androidLogMaxBody = 256 << 10
 type androidLogDoc struct {
 	UserID string    `bson:"userId"`
 	At     time.Time `bson:"at"`
+	Client string    `bson:"client,omitempty"`
 	Lines  []string  `bson:"lines"`
 }
 
@@ -36,7 +37,8 @@ func (a *App) postAndroidLogsHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var body struct {
-		Lines []string `json:"lines"`
+		Lines  []string `json:"lines"`
+		Client string   `json:"client"`
 	}
 	if err = json.Unmarshal(raw, &body); err != nil || len(body.Lines) == 0 || len(body.Lines) > 800 {
 		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
@@ -54,9 +56,14 @@ func (a *App) postAndroidLogsHandler(w http.ResponseWriter, r *http.Request) {
 		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
 		return
 	}
+	client := "android"
+	if strings.TrimSpace(body.Client) == "desktop" {
+		client = "desktop"
+	}
 	_, err = a.db.Collection("android_client_logs").InsertOne(r.Context(), androidLogDoc{
 		UserID: user.ID,
 		At:     time.Now().UTC(),
+		Client: client,
 		Lines:  lines,
 	})
 	if err != nil {
@@ -105,6 +112,10 @@ func (a *App) getAndroidLogsHandler(w http.ResponseWriter, r *http.Request) {
 		b.WriteString("--- ")
 		b.WriteString(doc.UserID)
 		b.WriteString(" ")
+		if doc.Client != "" {
+			b.WriteString(doc.Client)
+			b.WriteString(" ")
+		}
 		b.WriteString(doc.At.UTC().Format(time.RFC3339))
 		b.WriteString(" ---\n")
 		for _, line := range doc.Lines {
