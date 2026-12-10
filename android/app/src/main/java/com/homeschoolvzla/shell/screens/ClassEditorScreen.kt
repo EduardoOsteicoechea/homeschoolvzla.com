@@ -1813,15 +1813,16 @@ private fun drawInkDirect(raw: String, canvas: android.graphics.Canvas, view: Re
         if (tag < 0 || tag >= raw.length) break
         val close = raw.indexOf('>', tag)
         if (close < 0) break
-        val data = pathData(raw, tag, close) ?: run {
+        val data = pathData(raw, tag, close)
+        if (data == null) {
             i = close + 1
-            continue
+        } else {
+            val look = pathLook(raw, tag, close, data.first, data.second)
+            paint.color = android.graphics.Color.parseColor(colorForTheme(look.first, look.third, dark))
+            paint.strokeWidth = (look.second / PAGE_W * view.width()).coerceAtLeast(1f)
+            left -= drawNumbers(raw, data.first, data.second, canvas, paint, view.left, view.top, sx, sy, step, left)
+            i = close + 1
         }
-        val look = pathLook(raw, tag, close, data.first, data.second)
-        paint.color = android.graphics.Color.parseColor(colorForTheme(look.first, look.third, dark))
-        paint.strokeWidth = (look.second / PAGE_W * view.width()).coerceAtLeast(1f)
-        left -= drawNumbers(raw, data.first, data.second, canvas, paint, view.left, view.top, sx, sy, step, left)
-        i = close + 1
     }
 }
 
