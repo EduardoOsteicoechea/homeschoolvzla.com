@@ -92,6 +92,8 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
     val fields = mutableStateMapOf<String, String>()
 
     init {
+        Trace.install(app.filesDir)
+        Trace.event("boot", "start")
         when (val cached = controller.peekSaved()) {
             is LoginResult.Session -> applyLogin(cached, clearPassword = false)
             else -> Unit
@@ -104,6 +106,7 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
                     if (signedIn) loadComparison(areaId)
                 }
             }
+            if (signedIn) flushTraces()
         }
     }
 
@@ -112,7 +115,10 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
         val secret = password
         val result = withContext(Dispatchers.IO) { controller.login(mail, secret) }
         applyLogin(result, clearPassword = result is LoginResult.Session)
-        if (signedIn) loadComparison(areaId)
+        if (signedIn) {
+            loadComparison(areaId)
+            viewModelScope.launch { flushTraces() }
+        }
     }
 
     fun onLogout() = action("logout") {
@@ -257,7 +263,8 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
 
     fun pullSheet(student: String, day: String, section: String, sheet: Int = 1) = action("sheet") {
         notice = withContext(Dispatchers.IO) { controller.downloadHomework(student, day, section) }
-        Trace.event("sheet", "$day $section")
+        val indexes = controller.sheetIndexes(student, day, section)
+        Trace.event("sheet", "d=$day s=$section p=$sheet indexes=${indexes.joinToString(",")}")
         lists += 1
         editor = ClassTarget(student, day, section, sheet.coerceAtLeast(1))
     }
@@ -404,6 +411,11 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
         return controller.sheetCount(student, day, section)
     }
 
+    fun sheetIndexes(student: String, day: String, section: String): List<Int> {
+        lists
+        return controller.sheetIndexes(student, day, section)
+    }
+
     fun sheetKind(student: String, day: String, section: String, index: Int): String {
         lists
         return controller.sheetKind(student, day, section, index)
@@ -448,7 +460,23 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
                 }
             }
             lists += 1
-            Trace.event("ink", "p$sheet")
+            Trace.event("ink", "sheet=$sheet bytes=${svg.length} paths=${svgPaths(svg).size}")
+            }
+        }
+    }
+
+    fun replaceInk(student: String, day: String, section: String, sheet: Int, svg: String) {
+        val planDay = day.toIntOrNull() ?: return
+        viewModelScope.launch {
+            gate.withLock {
+                withContext(Dispatchers.IO) {
+                    val folder = "sheets/${LocalStore.safeSegment(student)}/${LocalStore.safeSegment(day)}/${LocalStore.safeSegment(section)}"
+                    store.importText("$folder/ink-$sheet.svg", svg)
+                    noteOwnAnswer(sheet, "hoja")
+                    val sent = controller.sendAnswer(student, planDay, section, sheet, "hoja", svg)
+                    Trace.event("ink-replace", "sheet=$sheet bytes=${svg.length} paths=${svgPaths(svg).size} sent=$sent")
+                }
+                lists += 1
             }
         }
     }
@@ -484,6 +512,7 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
     fun pullPublished(student: String, day: String, section: String, sheet: Int) {
         viewModelScope.launch {
             val (remoteSheet, svg) = withContext(Dispatchers.IO) { controller.fetchHoja(student, day, section) }
+            Trace.event("pull-result", "sheet=$sheet remote=$remoteSheet bytes=${svg.length} paths=${svgPaths(svg).size}")
             val note = if (!svg.contains("<path") || remoteSheet != sheet) {
                 "El servidor no tiene trazo de esta hoja."
             } else {
@@ -662,13 +691,22 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun sendLogs() = action("logs") {
-        val lines = Trace.snapshot()
-        if (lines.isEmpty()) {
-            notice = "No hay logs."
-            return@action
-        }
-        val sent = withContext(Dispatchers.IO) { controller.sendLogs(lines) }
+        val sent = flushTraces()
         notice = if (sent) "Logs enviados." else "No se pudieron enviar los logs."
+    }
+
+    private suspend fun flushTraces(): Boolean = withContext(Dispatchers.IO) {
+        if (!signedIn) return@withContext false
+        var sent = false
+        repeat(8) {
+            val lines = Trace.pending(400)
+            if (lines.isEmpty()) return@withContext true
+            val ok = controller.sendLogs(lines)
+            if (!ok) return@withContext sent
+            Trace.ack(lines.size)
+            sent = true
+        }
+        true
     }
 
     fun onPackButton(button: UiNode.Button) = action("pack") {

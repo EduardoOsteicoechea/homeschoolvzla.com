@@ -273,11 +273,27 @@ class ShellApi(filesDir: File) {
     }
 
     private fun execute(request: Request): HttpResult {
+        val started = System.currentTimeMillis()
         return try {
-            client.newCall(request).execute().use { response -> resultOf(response) }
-        } catch (_: Exception) {
+            client.newCall(request).execute().use { response ->
+                val result = resultOf(response)
+                logCall(request, result.code, result.body.length, System.currentTimeMillis() - started)
+                result
+            }
+        } catch (err: Exception) {
+            logCall(request, 0, 0, System.currentTimeMillis() - started)
+            Trace.event("http-err", "${request.method} ${request.url.encodedPath} ${err.javaClass.simpleName}")
             HttpResult(0, "")
         }
+    }
+
+    private fun logCall(request: Request, code: Int, bytes: Int, ms: Long) {
+        val path = request.url.encodedPath
+        if (path == "/health") return
+        val day = request.url.queryParameter("planDay").orEmpty()
+        val section = request.url.queryParameter("section").orEmpty()
+        val id = request.url.queryParameter("id").orEmpty()
+        Trace.event("http", "${request.method} $path $code b=$bytes ms=$ms d=$day s=$section id=$id")
     }
 
     private fun resultOf(response: Response): HttpResult {
@@ -300,17 +316,23 @@ data class HttpResult(val code: Int, val body: String) {
 
 class UploadQueue(private val store: LocalStore, private val api: ShellApi) {
     fun run(): QueueReport {
-        if (!api.healthOk()) return QueueReport(online = false, sent = 0, failed = 0, pending = store.queueFiles().size)
+        val waiting = store.queueFiles()
+        if (!api.healthOk()) {
+            Trace.event("queue-run", "offline pending=${waiting.size}")
+            return QueueReport(online = false, sent = 0, failed = 0, pending = waiting.size)
+        }
         var sent = 0
         var failed = 0
-        for (file in store.queueFiles()) {
+        for (file in waiting) {
             val ok = runCatching { api.replay(store, file) }.getOrDefault(false)
             if (ok) {
                 if (file.delete()) sent += 1 else failed += 1
             } else {
                 failed += 1
             }
+            Trace.event("queue-job", "ok=$ok left=${waiting.size - sent}")
         }
+        Trace.event("queue-run", "sent=$sent failed=$failed")
         return QueueReport(online = true, sent = sent, failed = failed, pending = failed)
     }
 }

@@ -51,6 +51,7 @@ import androidx.compose.material.icons.filled.CalendarViewWeek
 import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.Compare
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Draw
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Check
@@ -198,8 +199,12 @@ private val inkColors = listOf(
 @Composable
 fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> Unit) {
     val context = LocalContext.current
-    val count = model.sheetCount(target.student, target.day, target.section).coerceAtLeast(1)
-    var sheet by remember(target) { mutableIntStateOf(target.sheet.coerceIn(1, count)) }
+    val marks = remember(target, model.lists) {
+        val found = model.sheetIndexes(target.student, target.day, target.section)
+        (found + target.sheet.coerceAtLeast(1)).distinct().sorted()
+    }
+    var sheet by remember(target) { mutableIntStateOf(target.sheet.coerceAtLeast(1)) }
+    val eraserHits = remember(target, sheet) { mutableListOf<Offset>() }
     val board = remember(target, sheet) { StrokeBoard() }
     var hasInk by remember(target, sheet) { mutableStateOf(false) }
     var canvas by remember(target, sheet) { mutableStateOf(IntSize.Zero) }
@@ -301,6 +306,47 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
         board.markSaved()
         dirty = false
     }
+    fun commitErase() {
+        if (eraserHits.isEmpty()) return
+        val hits = eraserHits.toList()
+        eraserHits.clear()
+        val next = dropPathsNear(savedInk, hits, ERASER_MM)
+        val removed = pathCount(savedInk) - pathCount(next)
+        Trace.event("erase", "sheet=$sheet hits=${hits.size} removed=$removed")
+        if (next != savedInk) model.replaceInk(target.student, target.day, target.section, sheet, next)
+        hasInk = board.strokes.isNotEmpty() || next.contains("<path")
+    }
+    fun undoInk() {
+        val last = board.strokes.lastOrNull()
+        if (last != null && !last.saved) {
+            board.dropLast()
+            hasInk = board.strokes.isNotEmpty() || savedInk.contains("<path")
+            Trace.event("undo", "live sheet=$sheet")
+            return
+        }
+        if (last != null) board.dropLast()
+        val next = dropLastPath(savedInk)
+        if (next != savedInk) model.replaceInk(target.student, target.day, target.section, sheet, next)
+        hasInk = board.strokes.isNotEmpty() || next.contains("<path")
+        Trace.event("undo", "saved sheet=$sheet paths=${pathCount(next)}")
+    }
+    val canUndo = hasInk || savedInk.contains("<path")
+    LaunchedEffect(target, sheet, background.length, savedInk.length) {
+        val kind = model.sheetKind(target.student, target.day, target.section, sheet)
+        val asked = questions.count { it.sheet == sheet }
+        Trace.event(
+            "open",
+            "d=${target.day} s=${target.section} sheet=$sheet kind=$kind bg=${background.length} ink=${savedInk.length} q=$asked",
+        )
+    }
+    LaunchedEffect(sheet, canvas, scale, expanded) {
+        if (canvas.width <= 0 || canvas.height <= 0) return@LaunchedEffect
+        val frame = sheetFrame(canvas, scale, pan.value, expanded)
+        Trace.event(
+            "frame",
+            "sheet=$sheet canvas=${canvas.width}x${canvas.height} frame=${frame.left.toInt()},${frame.top.toInt()} ${frame.width.toInt()}x${frame.height.toInt()} scale=$scale",
+        )
+    }
     Box(modifier = Modifier.fillMaxSize()) {
     if (model.updateNote.isNotEmpty()) {
         Text(
@@ -325,14 +371,14 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                     .padding(Dimens.gap),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                RailButton(Icons.Filled.Menu, "Menú") {
-                    Trace.event("menu", "open")
-                    onMenu()
-                }
                 Column(
-                    modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+                    modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
+                    RailButton(Icons.Filled.Menu, "Menú") {
+                        Trace.event("menu", "open")
+                        onMenu()
+                    }
                     RailButton(Icons.Filled.Fullscreen, "Pantalla completa", pressed = expanded) { expanded = !expanded }
                     RailButton(Icons.Filled.PanTool, "Mover", pressed = tool == InkTool.Pan) {
                         tool = InkTool.Pan
@@ -357,13 +403,11 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                         model.publishSheet(target.student, target.day, target.section, sheet, extra)
                     }
                     RailButton(Icons.Filled.CloudDownload, "Bajar del servidor", enabled = !model.busy) {
+                        Trace.event("pull", "sheet=$sheet")
                         model.pullPublished(target.student, target.day, target.section, sheet)
                     }
                 }
-                Box(
-                    modifier = Modifier.weight(1f),
-                    contentAlignment = Alignment.Center,
-                ) {
+                Box(contentAlignment = Alignment.Center) {
                     RailButton(
                         Icons.Filled.Draw,
                         "Lápiz",
@@ -378,7 +422,10 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                         }
                     }
                 }
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(
+                    modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
                     if (target.day.isNotBlank() && target.section.isNotBlank()) {
                         RailButton(Icons.Filled.SmartToy, "Criterios de esta clase") { showClassCriteria = true }
                     }
@@ -390,7 +437,7 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                     RailButton(Icons.Filled.Compare, "Comparación", pressed = model.classCompare != null, enabled = !model.busy) {
                         model.openClassCompare(target.day, target.section)
                     }
-                    for (index in 1..count) {
+                    for (index in marks) {
                         RailMark("H$index", pressed = sheet == index) {
                             sheet = index
                             zoomRegion = null
@@ -401,9 +448,9 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                     RailButton(
                         Icons.Filled.FactCheck,
                         "revisar",
-                        enabled = !model.busy && !model.reviewOpen && count > 0,
+                        enabled = !model.busy && !model.reviewOpen && marks.isNotEmpty(),
                     ) {
-                        val indexes = model.activitySheets(target.student, target.day, target.section).ifEmpty { (1..count).toList() }
+                        val indexes = model.activitySheets(target.student, target.day, target.section).ifEmpty { marks }
                         val jobs = indexes.mapNotNull { index ->
                             val bg = model.sheetText(target.student, target.day, target.section, index, false)
                             if (!bg.contains("<svg")) return@mapNotNull null
@@ -444,10 +491,13 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                         onClose = { showBoard = false },
                         onOpen = { day, section, page ->
                             showBoard = false
-                            if (day == target.day && section == target.section) {
-                                sheet = page.coerceIn(1, count)
+                            val wanted = page.coerceAtLeast(1)
+                            val ready = model.sheetText(target.student, day, section, wanted, false).contains("<svg")
+                            Trace.event("pick", "d=$day s=$section p=$wanted ready=$ready")
+                            if (day == target.day && section == target.section && ready) {
+                                sheet = wanted
                             } else {
-                                model.pullSheet(target.student, day, section, page)
+                                model.pullSheet(target.student, day, section, wanted)
                             }
                         },
                     )
@@ -487,9 +537,10 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                                     dirty = true
                                     hasInk = true
                                 } else if (tool == InkTool.Erase && canInk) {
+                                    eraserHits.clear()
+                                    eraserHits.add(point)
                                     board.erase(listOf(point))
-                                    dirty = true
-                                    hasInk = board.strokes.isNotEmpty()
+                                    Trace.event("down", "erase sheet=$sheet mm=${fmtMm(point.x)},${fmtMm(point.y)} px=${start.x.toInt()},${start.y.toInt()} canvas=${canvas.width}x${canvas.height}")
                                 }
                             }
                         },
@@ -501,9 +552,9 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                                         board.append(samples.map { pagePoint(it, canvas, scale, pan.value, expanded) })
                                     }
                                     InkTool.Erase -> if (canInk) {
-                                        board.erase(samples.map { pagePoint(it, canvas, scale, pan.value, expanded) })
-                                        dirty = true
-                                        hasInk = board.strokes.isNotEmpty()
+                                        val points = samples.map { pagePoint(it, canvas, scale, pan.value, expanded) }
+                                        eraserHits.addAll(points)
+                                        board.erase(points)
                                     }
                                 }
                             }
@@ -514,7 +565,9 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                                 hasInk = board.strokes.isNotEmpty()
                             }
                         },
-                        onUp = { keepStroke() },
+                        onUp = {
+                            if (tool == InkTool.Erase) commitErase() else keepStroke()
+                        },
                     )
                 }
                 val region = zoomRegion
@@ -528,7 +581,7 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                         background = background,
                         ink = savedInk,
                         board = board,
-                        hasInk = hasInk,
+                        hasInk = canUndo,
                         tool = tool,
                         inkColor = color,
                         widthMm = strokeWidthMm,
@@ -553,11 +606,17 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                         onStrokeTo = { points ->
                             if (canInk && tool == InkTool.Draw) board.append(points)
                         },
-                        onErase = { points ->
+                        onErase = { points, start ->
                             if (canInk && tool == InkTool.Erase) {
+                                if (start) {
+                                    eraserHits.clear()
+                                    val point = points.firstOrNull()
+                                    if (point != null) {
+                                        Trace.event("down", "erase-zoom sheet=$sheet mm=${fmtMm(point.x)},${fmtMm(point.y)}")
+                                    }
+                                }
+                                eraserHits.addAll(points)
                                 board.erase(points)
-                                dirty = true
-                                hasInk = board.strokes.isNotEmpty()
                             }
                         },
                         onReject = {
@@ -566,14 +625,12 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                                 hasInk = board.strokes.isNotEmpty()
                             }
                         },
-                        onUp = { keepStroke() },
+                        onUp = {
+                            if (tool == InkTool.Erase) commitErase() else keepStroke()
+                        },
                         onTool = { tool = it },
                         onColor = { showColor = true },
-                        onUndo = {
-                            board.dropLast()
-                            dirty = board.fresh().isNotEmpty()
-                            hasInk = board.strokes.isNotEmpty()
-                        },
+                        onUndo = { undoInk() },
                         onReview = {
                             val live = board.strokes.toList()
                             scope.launch {
@@ -837,21 +894,35 @@ private fun ClassCriteriaDialog(
         if (model.role != "admin") ReadOnlyCriteria(saved)
         else drafts.forEachIndexed { index, line ->
             var text by remember(saved, index, line) { mutableStateOf(line) }
-            OutlinedTextField(
-                value = text,
-                onValueChange = { text = it },
-                modifier = Modifier.fillMaxWidth().onFocusChanged { focus ->
-                    if (!focus.isFocused && text.trim() != line.trim() && index in drafts.indices) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Dimens.gap),
+            ) {
+                OutlinedTextField(
+                    value = text,
+                    onValueChange = { text = it },
+                    modifier = Modifier.weight(1f).onFocusChanged { focus ->
+                        if (!focus.isFocused && text.trim() != line.trim() && index in drafts.indices) {
+                            val next = drafts.toMutableList()
+                            if (text.isBlank()) next.removeAt(index) else next[index] = text.trim()
+                            drafts = next
+                            model.saveOneClassCriteria(day, section, next)
+                        }
+                    },
+                    label = { Text("Criterio ${index + 1}", fontSize = Dimens.textSm) },
+                    textStyle = TextStyle(fontSize = Dimens.textMd),
+                    enabled = !model.busy,
+                )
+                RailButton(Icons.Filled.Delete, "Quitar criterio", enabled = !model.busy) {
+                    if (index in drafts.indices) {
                         val next = drafts.toMutableList()
-                        if (text.isBlank()) next.removeAt(index) else next[index] = text.trim()
+                        next.removeAt(index)
                         drafts = next
                         model.saveOneClassCriteria(day, section, next)
+                        Trace.event("criterion", "drop class d=$day s=$section")
                     }
-                },
-                label = { Text("Criterio ${index + 1}", fontSize = Dimens.textSm) },
-                textStyle = TextStyle(fontSize = Dimens.textMd),
-                enabled = !model.busy,
-            )
+                }
+            }
         }
         if (model.role == "admin") {
             RailButton(Icons.Filled.Add, "Añadir criterio", enabled = !model.busy) {
@@ -894,21 +965,35 @@ private fun EditableGeneralCriteria(model: ShellViewModel, doc: JSONObject?, sco
     var drafts by remember(saved) { mutableStateOf(saved) }
     drafts.forEachIndexed { index, line ->
         var text by remember(saved, index, line) { mutableStateOf(line) }
-        OutlinedTextField(
-            value = text,
-            onValueChange = { text = it },
-            modifier = Modifier.fillMaxWidth().onFocusChanged { focus ->
-                if (!focus.isFocused && text.trim() != line.trim() && index in drafts.indices) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Dimens.gap),
+        ) {
+            OutlinedTextField(
+                value = text,
+                onValueChange = { text = it },
+                modifier = Modifier.weight(1f).onFocusChanged { focus ->
+                    if (!focus.isFocused && text.trim() != line.trim() && index in drafts.indices) {
+                        val next = drafts.toMutableList()
+                        if (text.isBlank()) next.removeAt(index) else next[index] = text.trim()
+                        drafts = next
+                        saveLines(model, doc, scope, next)
+                    }
+                },
+                label = { Text("Criterio ${index + 1}", fontSize = Dimens.textSm) },
+                textStyle = TextStyle(fontSize = Dimens.textMd),
+                enabled = !model.busy && doc != null,
+            )
+            RailButton(Icons.Filled.Delete, "Quitar criterio", enabled = !model.busy && doc != null) {
+                if (index in drafts.indices) {
                     val next = drafts.toMutableList()
-                    if (text.isBlank()) next.removeAt(index) else next[index] = text.trim()
+                    next.removeAt(index)
                     drafts = next
                     saveLines(model, doc, scope, next)
+                    Trace.event("criterion", "drop $scope")
                 }
-            },
-            label = { Text("Criterio ${index + 1}", fontSize = Dimens.textSm) },
-            textStyle = TextStyle(fontSize = Dimens.textMd),
-            enabled = !model.busy && doc != null,
-        )
+            }
+        }
     }
     RailButton(Icons.Filled.Add, "Añadir criterio", enabled = !model.busy && doc != null) {
         drafts = drafts + ""
@@ -1053,7 +1138,7 @@ private fun ZoomPanel(
     onNext: () -> Unit,
     onStrokeStart: (Offset) -> Unit,
     onStrokeTo: (List<Offset>) -> Unit,
-    onErase: (List<Offset>) -> Unit,
+    onErase: (List<Offset>, Boolean) -> Unit,
     onReject: () -> Unit,
     onUp: () -> Unit,
     onTool: (InkTool) -> Unit,
@@ -1176,14 +1261,14 @@ private fun ZoomPanel(
                                         onDown = { start ->
                                             if (canInk) {
                                                 val point = regionPoint(start, size, region)
-                                                if (tool == InkTool.Erase) onErase(listOf(point)) else onStrokeStart(point)
+                                                if (tool == InkTool.Erase) onErase(listOf(point), true) else onStrokeStart(point)
                                             }
                                         },
                                         onSamples = { samples, _ ->
                                             if (canInk && samples.isNotEmpty()) {
                                                 val points = ArrayList<Offset>(samples.size)
                                                 for (sample in samples) points.add(regionPoint(sample, size, region))
-                                                if (tool == InkTool.Erase) onErase(points) else onStrokeTo(points)
+                                                if (tool == InkTool.Erase) onErase(points, false) else onStrokeTo(points)
                                             }
                                         },
                                         onReject = onReject,
@@ -1641,6 +1726,50 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawLive(stroke: In
 private fun hexColor(hex: String): Color {
     val value = hex.removePrefix("#").toLong(16)
     return Color(0xFF000000 or value)
+}
+
+private const val ERASER_MM = 2.5f
+
+private fun fmtMm(value: Float): String = String.format(java.util.Locale.US, "%.2f", value)
+
+private val inkPathTag = Regex("<path\\b[^>]*?/?>")
+
+private fun pathCount(svg: String): Int = inkPathTag.findAll(svg).count()
+
+private fun pathPoints(path: String): List<Offset> {
+    val drawn = Regex("""\bd="([^"]*)"""").find(path)?.groupValues?.get(1) ?: return emptyList()
+    val nums = Regex("-?\\d+(?:\\.\\d+)?").findAll(drawn).map { it.value.toFloat() }.toList()
+    val out = ArrayList<Offset>(nums.size / 2)
+    var index = 0
+    while (index + 1 < nums.size) {
+        out.add(Offset(nums[index], nums[index + 1]))
+        index += 2
+    }
+    return out
+}
+
+private fun pathNear(path: String, hits: List<Offset>, radius: Float): Boolean {
+    val limit = radius * radius
+    for (point in pathPoints(path)) {
+        for (hit in hits) {
+            val dx = point.x - hit.x
+            val dy = point.y - hit.y
+            if (dx * dx + dy * dy <= limit) return true
+        }
+    }
+    return false
+}
+
+private fun dropPathsNear(svg: String, hits: List<Offset>, radius: Float): String {
+    if (!svg.contains("<path") || hits.isEmpty()) return svg
+    return inkPathTag.replace(svg) { match ->
+        if (pathNear(match.value, hits, radius)) "" else match.value
+    }
+}
+
+private fun dropLastPath(svg: String): String {
+    val last = inkPathTag.findAll(svg).lastOrNull() ?: return svg
+    return svg.removeRange(last.range)
 }
 
 private fun strokesToSvg(strokes: List<InkStroke>, questions: List<ActivityQuestion>, sheet: Int): String {

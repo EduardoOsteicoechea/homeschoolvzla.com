@@ -65,6 +65,10 @@ class LocalStore(private val root: File) {
 
     fun queueJob(payload: JSONObject) {
         val id = UUID.randomUUID().toString()
+        Trace.event(
+            "queue",
+            "${payload.optString("method")} ${payload.optString("path")} ${payload.optString("kind")}",
+        )
         writeExact("queue/$id.json", payload.toString().toByteArray(Charsets.UTF_8))
     }
 
@@ -85,6 +89,9 @@ class LocalStore(private val root: File) {
         val file = resolve(relativePath)
         file.parentFile?.mkdirs()
         file.writeBytes(bytes)
+        if (!relativePath.startsWith("logs/")) {
+            Trace.event("disk", "$relativePath ${bytes.size}")
+        }
     }
 
     private fun resolve(relativePath: String): File {

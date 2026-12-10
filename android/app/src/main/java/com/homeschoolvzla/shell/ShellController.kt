@@ -266,9 +266,12 @@ class ShellController(
                 mapOf("studentKey" to student, "planDay" to day, "section" to section),
             )
         }.getOrNull()
+        Trace.event("download", "d=$day s=$section code=${remote?.code ?: 0} b=${remote?.body?.length ?: 0}")
         if (remote != null && remote.ok) {
-            sheets.importHomework(student, day, section, remote.body)
-            return "Clase guardada en el teléfono."
+            val saved = runCatching { sheets.importHomework(student, day, section, remote.body) }.onFailure { err ->
+                Trace.event("import-err", "d=$day s=$section ${err.javaClass.simpleName}")
+            }.getOrNull()
+            return if (saved != null) "Clase guardada en el teléfono." else "No se pudo guardar la clase en el teléfono."
         }
         val id = "${LocalStore.safeSegment(student)}_${LocalStore.safeSegment(day)}_${LocalStore.safeSegment(section)}"
         val cached = store.readText(store.docPath("homework_view", id)) ?: return "No se pudo descargar la clase."
@@ -423,6 +426,10 @@ class ShellController(
         return sheets.localBackgrounds(student, day, section).size.coerceAtLeast(1)
     }
 
+    fun sheetIndexes(student: String, day: String, section: String): List<Int> {
+        return sheets.sheetIndexes(student, day, section)
+    }
+
     fun sheetKind(student: String, day: String, section: String, index: Int): String {
         return sheets.sheetKind(student, day, section, index)
     }
@@ -437,7 +444,7 @@ class ShellController(
         if (!api.healthOk()) return false
         val csrf = api.csrfToken() ?: return false
         val payload = org.json.JSONArray()
-        for (line in lines.takeLast(400)) payload.put(line.take(200))
+        for (line in lines.take(400)) payload.put(line.take(400))
         if (payload.length() == 0) return false
         val body = org.json.JSONObject().put("lines", payload).toString()
         return api.postJson("/api/android/logs", body, csrf).ok

@@ -288,19 +288,21 @@ private fun SubjectRow(
             )
         }
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable(enabled = enabled) { onOpen(day.toString(), id, 1) },
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Dimens.gap),
         ) {
-            Icon(icon, contentDescription = sectionLabel(id), modifier = Modifier.size(Dimens.icon))
+            Icon(
+                icon,
+                contentDescription = sectionLabel(id),
+                modifier = Modifier.size(Dimens.icon).clickable(enabled = enabled) { onOpen(day.toString(), id, 1) },
+            )
             Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                 for (page in 1..count) {
                     val on = saved.contains(page)
                     Box(
                         modifier = Modifier
-                            .size(Dimens.gap)
+                            .size(Dimens.icon)
                             .border(1.dp, MaterialTheme.colorScheme.onSurface, CircleShape)
                             .background(
                                 if (on) MaterialTheme.colorScheme.onSurface else androidx.compose.ui.graphics.Color.Transparent,
@@ -310,7 +312,11 @@ private fun SubjectRow(
                     )
                 }
             }
-            Text(text = sectionLabel(id), fontSize = Dimens.textSm, modifier = Modifier.weight(1f))
+            Text(
+                text = sectionLabel(id),
+                fontSize = Dimens.textSm,
+                modifier = Modifier.weight(1f).clickable(enabled = enabled) { onOpen(day.toString(), id, 1) },
+            )
         }
     }
 }

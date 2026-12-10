@@ -85,18 +85,8 @@ class SheetStore(private val store: LocalStore) {
         val viewId = "${LocalStore.safeSegment(student)}_${LocalStore.safeSegment(day)}_${LocalStore.safeSegment(section)}"
         store.importText(store.docPath("homework_view", viewId), rawJson)
         val obj = JSONObject(rawJson)
-        val backgrounds = mutableListOf<File>()
         val sheets = obj.optJSONArray("sheets") ?: JSONArray()
-        writeSheetMeta(student, day, section, sheets)
-        for (i in 0 until sheets.length()) {
-            val sheet = sheets.optJSONObject(i) ?: continue
-            val svg = stringField(sheet, "backgroundSvg") ?: continue
-            val index = intField(sheet, "index", i + 1)
-            if (!validIndex(index)) continue
-            val file = saveBackgroundAt(student, day, section, index, svg)
-            backgrounds.add(file)
-            if (backgrounds.size == 1) saveBackground(student, day, section, svg)
-        }
+        val backgrounds = saveSheets(student, day, section, sheets)
         val inks = obj.optJSONArray("inks") ?: JSONArray()
         for (i in 0 until inks.length()) {
             val ink = inks.optJSONObject(i) ?: continue
@@ -114,18 +104,8 @@ class SheetStore(private val store: LocalStore) {
         val viewId = "${LocalStore.safeSegment(student)}_${LocalStore.safeSegment(day)}_${LocalStore.safeSegment(section)}"
         store.importText(store.docPath("homework_view", viewId), rawJson)
         val obj = JSONObject(rawJson)
-        val backgrounds = mutableListOf<File>()
         val sheets = obj.optJSONArray("sheets") ?: JSONArray()
-        writeSheetMeta(student, day, section, sheets)
-        for (i in 0 until sheets.length()) {
-            val sheet = sheets.optJSONObject(i) ?: continue
-            val svg = stringField(sheet, "backgroundSvg") ?: continue
-            val index = intField(sheet, "index", i + 1)
-            if (!validIndex(index)) continue
-            val file = saveBackgroundAt(student, day, section, index, svg)
-            backgrounds.add(file)
-            if (backgrounds.size == 1) saveBackground(student, day, section, svg)
-        }
+        val backgrounds = saveSheets(student, day, section, sheets)
         pdfBytes(obj)?.let { downloadPdf(student, day, section, it) }
         rememberUnits(student, day, section, sheets)
         return backgrounds
@@ -216,6 +196,24 @@ class SheetStore(private val store: LocalStore) {
         return out
     }
 
+    fun sheetIndexes(student: String, day: String, section: String): List<Int> {
+        val meta = store.readText("${dir(student, day, section)}/sheets-meta.json")
+        val rows = if (!meta.isNullOrBlank()) runCatching { JSONArray(meta) }.getOrNull() else null
+        if (rows != null && rows.length() > 0) {
+            val out = mutableListOf<Int>()
+            for (i in 0 until rows.length()) {
+                val sheet = rows.optJSONObject(i) ?: continue
+                val index = intField(sheet, "index", i + 1)
+                if (index > 0 && validIndex(index)) out.add(index)
+            }
+            if (out.isNotEmpty()) return out.distinct().sorted()
+        }
+        val nums = localBackgrounds(student, day, section).mapNotNull { file ->
+            Regex("background-(\\d+)\\.svg").find(file.name)?.groupValues?.get(1)?.toIntOrNull()
+        }
+        return if (nums.isNotEmpty()) nums.distinct().sorted() else listOf(1)
+    }
+
     fun localBackgrounds(student: String, day: String, section: String): List<File> {
         val folder = runCatching { store.file(dir(student, day, section)) }.getOrNull() ?: return emptyList()
         if (!folder.isDirectory) return emptyList()
@@ -225,6 +223,43 @@ class SheetStore(private val store: LocalStore) {
         if (indexed.isNotEmpty()) return indexed
         val plain = File(folder, "background.svg")
         return if (plain.isFile) listOf(plain) else emptyList()
+    }
+
+    private fun saveSheets(student: String, day: String, section: String, sheets: JSONArray): List<File> {
+        writeSheetMeta(student, day, section, sheets)
+        val backgrounds = mutableListOf<File>()
+        val kept = mutableSetOf<String>()
+        for (i in 0 until sheets.length()) {
+            val sheet = sheets.optJSONObject(i) ?: continue
+            val index = intField(sheet, "index", i + 1)
+            val kind = sheet.optString("kind")
+            val regions = sheet.optJSONArray("regions")?.length() ?: 0
+            val svg = stringField(sheet, "backgroundSvg")
+            if (svg == null || !validIndex(index)) {
+                Trace.event("sheet-skip", "d=$day s=$section i=$index kind=$kind")
+                continue
+            }
+            val file = saveBackgroundAt(student, day, section, index, svg)
+            kept.add(file.name)
+            backgrounds.add(file)
+            if (backgrounds.size == 1) saveBackground(student, day, section, svg)
+            Trace.event("sheet-file", "d=$day s=$section i=$index kind=$kind bytes=${svg.length} regions=$regions")
+        }
+        dropStaleBackgrounds(student, day, section, kept)
+        Trace.event("import", "d=$day s=$section rows=${sheets.length()} files=${backgrounds.size}")
+        return backgrounds
+    }
+
+    private fun dropStaleBackgrounds(student: String, day: String, section: String, kept: Set<String>) {
+        val folder = runCatching { store.file(dir(student, day, section)) }.getOrNull() ?: return
+        if (!folder.isDirectory) return
+        val files = folder.listFiles { file ->
+            file.isFile && file.name.matches(Regex("background-\\d+\\.svg"))
+        }.orEmpty()
+        for (file in files) {
+            if (file.name in kept) continue
+            if (file.delete()) Trace.event("sheet-drop", "d=$day s=$section ${file.name}")
+        }
     }
 
     private fun viewId(student: String, day: String, section: String): String {

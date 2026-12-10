@@ -13,7 +13,7 @@ import (
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
-const androidLogMaxBody = 64 << 10
+const androidLogMaxBody = 256 << 10
 
 type androidLogDoc struct {
 	UserID string    `bson:"userId"`
@@ -38,7 +38,7 @@ func (a *App) postAndroidLogsHandler(w http.ResponseWriter, r *http.Request) {
 	var body struct {
 		Lines []string `json:"lines"`
 	}
-	if err = json.Unmarshal(raw, &body); err != nil || len(body.Lines) == 0 || len(body.Lines) > 400 {
+	if err = json.Unmarshal(raw, &body); err != nil || len(body.Lines) == 0 || len(body.Lines) > 800 {
 		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
 		return
 	}
@@ -129,7 +129,7 @@ func compactLogLine(raw string) string {
 			continue
 		}
 		b.WriteRune(r)
-		if b.Len() >= 200 {
+		if b.Len() >= 400 {
 			break
 		}
 	}
