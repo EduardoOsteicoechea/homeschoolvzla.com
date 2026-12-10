@@ -1121,7 +1121,7 @@ private fun SheetStage(
             renderPaper(
                 missing,
                 parseSvg(backgroundSvg),
-                parseSvg(inkForTheme(inkSvg, dark)),
+                inkSvg,
                 dark,
                 stage,
                 scale,
@@ -1322,7 +1322,7 @@ private fun ZoomPanel(
                         value = withContext(Dispatchers.Default) {
                             renderZoom(
                                 parseSvg(background),
-                                parseSvg(inkForTheme(ink, dark)),
+                                ink,
                                 dark,
                                 region,
                                 zoomStage,
@@ -1505,7 +1505,7 @@ private fun regionPng(backgroundRaw: String, inkRaw: String, strokes: List<InkSt
     canvas.drawColor(android.graphics.Color.WHITE)
     val view = RectF(0f, 0f, pageW.toFloat(), pageH.toFloat())
     parseSvg(backgroundRaw)?.let { runCatching { paintSvg(it, canvas, view) } }
-    parseSvg(inkForPaper(inkRaw))?.let { runCatching { paintSvg(it, canvas, view) } }
+    paintSavedInk(inkRaw, canvas, view, dark = false)
     val paint = android.graphics.Paint().apply {
         style = android.graphics.Paint.Style.STROKE
         strokeCap = android.graphics.Paint.Cap.ROUND
@@ -1550,7 +1550,7 @@ private fun sheetPng(backgroundRaw: String, inkRaw: String, strokes: List<InkStr
     canvas.drawColor(android.graphics.Color.WHITE)
     val view = RectF(0f, 0f, pageW.toFloat(), pageH.toFloat())
     parseSvg(backgroundRaw)?.let { runCatching { paintSvg(it, canvas, view) } }
-    parseSvg(inkForPaper(inkRaw))?.let { runCatching { paintSvg(it, canvas, view) } }
+    paintSavedInk(inkRaw, canvas, view, dark = false)
     val paint = android.graphics.Paint().apply {
         style = android.graphics.Paint.Style.STROKE
         strokeCap = android.graphics.Paint.Cap.ROUND
@@ -1648,7 +1648,7 @@ private fun inkInvert(): android.graphics.ColorMatrixColorFilter {
 private fun renderPaper(
     missing: String,
     backgroundSvg: SVG?,
-    inkSvg: SVG?,
+    inkRaw: String,
     dark: Boolean,
     stage: IntSize,
     scale: Float,
@@ -1680,7 +1680,7 @@ private fun renderPaper(
         native.drawText("Esta hoja no está en el teléfono.", frame.left + frame.width * 0.06f, frame.top + frame.height * 0.2f, paint)
     }
     if (dark) native.restore()
-    inkSvg?.let { saved -> runCatching { paintSvg(saved, native, view) } }
+    paintSavedInk(inkRaw, native, view, dark)
     val edge = android.graphics.Paint()
     edge.style = android.graphics.Paint.Style.STROKE
     edge.color = android.graphics.Color.parseColor("#DDDDDD")
@@ -1691,7 +1691,7 @@ private fun renderPaper(
 
 private fun renderZoom(
     background: SVG?,
-    ink: SVG?,
+    inkRaw: String,
     dark: Boolean,
     region: ActivityQuestion,
     stage: IntSize,
@@ -1710,7 +1710,7 @@ private fun renderZoom(
     }
     if (background != null) runCatching { paintSvg(background, native, view) }
     if (dark) native.restore()
-    ink?.let { saved -> runCatching { paintSvg(saved, native, view) } }
+    paintSavedInk(inkRaw, native, view, dark)
     return bitmap.asImageBitmap()
 }
 
@@ -1778,9 +1778,187 @@ private fun pagePoint(local: Offset, stage: IntSize, userScale: Float, pan: Offs
     )
 }
 
+private const val INK_SVG_SAFE = 120_000
+private const val INK_POINT_BUDGET = 8_000
+
 private fun parseSvg(raw: String): SVG? {
-    if (!raw.contains("<svg")) return null
+    if (raw.length > INK_SVG_SAFE || !raw.contains("<svg")) return null
     return runCatching { SVG.getFromString(raw) }.getOrNull()
+}
+
+private fun paintSavedInk(raw: String, canvas: android.graphics.Canvas, view: RectF, dark: Boolean) {
+    if (!raw.contains("<path")) return
+    if (raw.length <= INK_SVG_SAFE) {
+        val prepared = if (dark) inkForTheme(raw, true) else inkForPaper(raw)
+        parseSvg(prepared)?.let { runCatching { paintSvg(it, canvas, view) } }
+        return
+    }
+    drawInkDirect(raw, canvas, view, dark)
+}
+
+private fun drawInkDirect(raw: String, canvas: android.graphics.Canvas, view: RectF, dark: Boolean) {
+    val step = ((raw.length / 18) / INK_POINT_BUDGET).coerceAtLeast(1)
+    val sx = view.width() / PAGE_W
+    val sy = view.height() / PAGE_H
+    val paint = android.graphics.Paint().apply {
+        style = android.graphics.Paint.Style.STROKE
+        strokeCap = android.graphics.Paint.Cap.ROUND
+        strokeJoin = android.graphics.Paint.Join.ROUND
+        isAntiAlias = true
+    }
+    var i = 0
+    var left = INK_POINT_BUDGET
+    while (i < raw.length && left > 0) {
+        val tag = raw.indexOf("<path", i)
+        if (tag < 0 || tag >= raw.length) break
+        val close = raw.indexOf('>', tag)
+        if (close < 0) break
+        val data = pathData(raw, tag, close) ?: run {
+            i = close + 1
+            continue
+        }
+        val look = pathLook(raw, tag, close, data.first, data.second)
+        paint.color = android.graphics.Color.parseColor(colorForTheme(look.first, look.third, dark))
+        paint.strokeWidth = (look.second / PAGE_W * view.width()).coerceAtLeast(1f)
+        left -= drawNumbers(raw, data.first, data.second, canvas, paint, view.left, view.top, sx, sy, step, left)
+        i = close + 1
+    }
+}
+
+private fun pathData(raw: String, from: Int, to: Int): Pair<Int, Int>? {
+    var i = from
+    while (i + 3 < to) {
+        if (raw.startsWith("d=\"", i)) {
+            val start = i + 3
+            val end = raw.indexOf('"', start)
+            if (end < 0 || end > to) return null
+            return start to end
+        }
+        i++
+    }
+    return null
+}
+
+private fun pathLook(raw: String, from: Int, to: Int, dataFrom: Int, dataTo: Int): Triple<String, Float, String> {
+    var color = "#444444"
+    var width = 0.45f
+    var theme = ""
+    var i = from
+    while (i < to) {
+        if (i == dataFrom - 3) {
+            i = dataTo + 1
+            continue
+        }
+        if (raw.startsWith("stroke=\"#", i)) {
+            val end = raw.indexOf('"', i + 9)
+            if (end > i) color = raw.substring(i + 8, end)
+            i += 9
+            continue
+        }
+        if (raw.startsWith("stroke-width=\"", i)) {
+            val end = raw.indexOf('"', i + 14)
+            if (end > i) width = raw.substring(i + 14, end).toFloatOrNull() ?: width
+            i += 14
+            continue
+        }
+        if (raw.startsWith("data-theme=\"", i)) {
+            val end = raw.indexOf('"', i + 12)
+            if (end > i) theme = raw.substring(i + 12, end)
+            i += 12
+            continue
+        }
+        i++
+    }
+    return Triple(color, width, theme)
+}
+
+private fun colorForTheme(hex: String, theme: String, dark: Boolean): String {
+    val clean = if (hex.startsWith("#")) hex else "#$hex"
+    val now = if (dark) "dark" else "light"
+    if (theme.isBlank() || theme == now) return clean
+    return flipHex(clean.removePrefix("#"))
+}
+
+private fun drawNumbers(
+    raw: String,
+    from: Int,
+    to: Int,
+    canvas: android.graphics.Canvas,
+    paint: android.graphics.Paint,
+    ox: Float,
+    oy: Float,
+    sx: Float,
+    sy: Float,
+    step: Int,
+    room: Int,
+): Int {
+    val path = android.graphics.Path()
+    var i = from
+    var expectX = true
+    var x = 0f
+    var started = false
+    var seen = 0
+    var drawn = 0
+    var lastX = 0f
+    var lastY = 0f
+    while (i < to && drawn < room) {
+        val c = raw[i]
+        if (c == '-' || c == '.' || c.isDigit()) {
+            val num = readInkNumber(raw, i, to)
+            i = num.second
+            if (expectX) {
+                x = num.first
+                expectX = false
+            } else {
+                seen += 1
+                lastX = x
+                lastY = num.first
+                if (seen == 1 || seen % step == 0) {
+                    val px = ox + x * sx
+                    val py = oy + num.first * sy
+                    if (!started) path.moveTo(px, py) else path.lineTo(px, py)
+                    started = true
+                    drawn += 1
+                }
+                expectX = true
+            }
+        } else {
+            i++
+        }
+    }
+    if (started && seen > 1) path.lineTo(ox + lastX * sx, oy + lastY * sy)
+    if (started) canvas.drawPath(path, paint)
+    return drawn
+}
+
+private fun readInkNumber(raw: String, start: Int, end: Int): Pair<Float, Int> {
+    var i = start
+    var sign = 1f
+    if (i < end && raw[i] == '-') {
+        sign = -1f
+        i++
+    }
+    var whole = 0f
+    var frac = 0f
+    var div = 1f
+    var dot = false
+    while (i < end) {
+        val c = raw[i]
+        if (c.isDigit()) {
+            if (!dot) whole = whole * 10f + (c.code - '0'.code)
+            else {
+                div *= 10f
+                frac += (c.code - '0'.code) / div
+            }
+            i++
+        } else if (c == '.' && !dot) {
+            dot = true
+            i++
+        } else {
+            break
+        }
+    }
+    return sign * (whole + frac) to i
 }
 
 private fun paintSvg(svg: SVG, canvas: android.graphics.Canvas, view: RectF) {
