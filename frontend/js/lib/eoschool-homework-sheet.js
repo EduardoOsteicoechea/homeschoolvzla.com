@@ -9,7 +9,7 @@ const HOMEWORK_GUTTER = 20;
 const INK_WIDTH = 0.45;
 const INK_FALLBACK = "#111111";
 const ERASER_RADIUS = 2.5;
-const INK_SIMPLIFY_EPS = 0.08;
+const INK_SIMPLIFY_EPS = 0.03;
 const INK_FILL_EPS = 0.1;
 const HOMEWORK_LAYER_IDS = ["original"];
 function emptyHomeworkLayers() {

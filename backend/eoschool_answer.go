@@ -18,7 +18,7 @@ import (
 
 const (
 	colEoschoolAnswers = "eoschool_answer_svgs"
-	answerSVGMaxBytes  = 512_000
+	answerSVGMaxBytes  = 1_500_000
 )
 
 var answerRegionID = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}$`)
@@ -107,8 +107,51 @@ func newAnswerStore(store DataStore) answerStore {
 
 var inkPathTag = regexp.MustCompile(`(?i)<path\b[^>]*/?>`)
 
-func mergeAnswerIntoSheet(current, regionID, answer string) string {
+// unionSheet keeps the client sheet and appends every server path it does not already carry, so a late or queued upload never deletes strokes that reached the server from another device.
+func unionSheet(current, answer string) string {
+	body := strings.TrimSpace(answer)
+	closeAt := strings.LastIndex(strings.ToLower(body), "</svg>")
+	if closeAt < 0 {
+		return body
+	}
+	ids := map[string]bool{}
+	tags := map[string]bool{}
+	for cursor := 0; ; {
+		start, end := findNextPathTag(body, cursor)
+		if start < 0 {
+			break
+		}
+		if id := scanPathAttrs(body, start+5, end).strokeID; id != "" {
+			ids[id] = true
+		} else {
+			tags[body[start:end+1]] = true
+		}
+		cursor = end + 1
+	}
+	var extra strings.Builder
+	for cursor := 0; ; {
+		start, end := findNextPathTag(current, cursor)
+		if start < 0 {
+			break
+		}
+		tag := current[start : end+1]
+		id := scanPathAttrs(current, start+5, end).strokeID
+		if (id != "" && !ids[id]) || (id == "" && !tags[tag]) {
+			extra.WriteString(tag)
+		}
+		cursor = end + 1
+	}
+	if extra.Len() == 0 {
+		return body
+	}
+	return body[:closeAt] + extra.String() + body[closeAt:]
+}
+
+func mergeAnswerIntoSheet(current, regionID, answer string, union bool) string {
 	if regionID == "hoja" {
+		if union {
+			return unionSheet(current, answer)
+		}
 		return strings.TrimSpace(answer)
 	}
 	body := strings.TrimSpace(current)
@@ -133,13 +176,13 @@ func mergeAnswerIntoSheet(current, regionID, answer string) string {
 	return kept[:closeAt] + extra + kept[closeAt:]
 }
 
-func (a *App) mergeAnswerInk(ctx context.Context, owner, student string, planDay int, section string, sheet int, regionID, answer string) {
+func (a *App) mergeAnswerInk(ctx context.Context, owner, student string, planDay int, section string, sheet int, regionID, answer string, union bool) string {
 	if a.homeworkInk == nil || !validHomeworkInkSVG(answer) {
-		return
+		return ""
 	}
 	rows, err := a.homeworkInk.List(ctx, owner, student, planDay, section)
 	if err != nil {
-		return
+		return ""
 	}
 	current := ""
 	for _, row := range rows {
@@ -148,18 +191,21 @@ func (a *App) mergeAnswerInk(ctx context.Context, owner, student string, planDay
 			break
 		}
 	}
-	merged := mergeAnswerIntoSheet(current, regionID, answer)
+	merged := mergeAnswerIntoSheet(current, regionID, answer, union)
 	if !validHomeworkInkSVG(merged) {
-		return
+		return ""
 	}
-	_, _ = a.homeworkInk.Upsert(ctx, EoschoolHomeworkInk{
+	if _, err := a.homeworkInk.Upsert(ctx, EoschoolHomeworkInk{
 		OwnerUserID: owner,
 		StudentKey:  student,
 		PlanDay:     planDay,
 		SectionID:   section,
 		SheetIndex:  sheet,
 		SVG:         merged,
-	})
+	}); err != nil {
+		return ""
+	}
+	return merged
 }
 
 func validAnswerSVG(raw string) bool {
@@ -175,7 +221,7 @@ func (a *App) putAnswerHandler(w http.ResponseWriter, r *http.Request) {
 		a.writeSafeError(w, r, http.StatusForbidden, "forbidden")
 		return
 	}
-	raw, err := io.ReadAll(io.LimitReader(r.Body, answerSVGMaxBytes+4096))
+	raw, err := io.ReadAll(io.LimitReader(r.Body, answerSVGMaxBytes*2))
 	if err != nil {
 		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
 		return
@@ -187,6 +233,7 @@ func (a *App) putAnswerHandler(w http.ResponseWriter, r *http.Request) {
 		Sheet      int    `json:"sheet"`
 		ID         string `json:"id"`
 		SVG        string `json:"svg"`
+		Merge      bool   `json:"merge"`
 	}
 	if err := json.Unmarshal(raw, &body); err != nil {
 		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
@@ -243,11 +290,14 @@ func (a *App) putAnswerHandler(w http.ResponseWriter, r *http.Request) {
 		Rev:         rev,
 		UpdatedAt:   time.Now().UTC(),
 	}
+	merged := a.mergeAnswerInk(r.Context(), ownerID, studentKey, body.PlanDay, section, body.Sheet, id, row.SVG, body.Merge)
+	if id == "hoja" && body.Merge && merged != "" && len(merged) <= answerSVGMaxBytes {
+		row.SVG = merged
+	}
 	if err := a.answerInk.Save(r.Context(), row); err != nil {
 		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
 		return
 	}
-	a.mergeAnswerInk(r.Context(), ownerID, studentKey, body.PlanDay, section, body.Sheet, id, row.SVG)
 	if a.unitHub != nil {
 		a.unitHub.publish(unitNote{
 			Day:     row.PlanDay,

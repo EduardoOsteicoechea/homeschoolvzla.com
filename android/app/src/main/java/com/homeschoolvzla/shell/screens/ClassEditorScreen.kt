@@ -173,7 +173,7 @@ private class StrokeBoard {
             if (prev != null) {
                 val dx = pt.x - prev.x
                 val dy = pt.y - prev.y
-                if (dx * dx + dy * dy < 0.0025f) continue
+                if (dx * dx + dy * dy < 0.0009f) continue
             }
             last.points.add(pt)
             added = true
@@ -258,7 +258,7 @@ private class StrokeBoard {
     fun fresh(): List<InkStroke> = strokes.filter { !it.saved }
 }
 
-private const val strokeWidthMm = 0.075f
+private const val strokeWidthMm = 0.1125f
 
 private val inkColors = listOf(
     "#ffffff", "#e8e8e8", "#d1d1d1", "#b9b9b9", "#a2a2a2", "#8b8b8b",
@@ -2069,12 +2069,12 @@ private fun applyRemoteInk(
         "begin" -> {
             val id = msg.optString("id")
             if (id.isBlank() || id in ownIds) return
-            remote.remoteBegin(id, hexColor(msg.optString("color", "#444444")), msg.optDouble("width", 0.075).toFloat(), msgTheme(msg))
+            remote.remoteBegin(id, hexColor(msg.optString("color", "#444444")), msg.optDouble("width", 0.1125).toFloat(), msgTheme(msg))
         }
         "points" -> {
             val id = msg.optString("id")
             if (id.isBlank() || id in ownIds) return
-            remote.remotePoints(id, jsonPoints(msg), hexColor(msg.optString("color", "#444444")), msg.optDouble("width", 0.075).toFloat(), msgTheme(msg))
+            remote.remotePoints(id, jsonPoints(msg), hexColor(msg.optString("color", "#444444")), msg.optDouble("width", 0.1125).toFloat(), msgTheme(msg))
         }
         "end" -> {
             val id = msg.optString("id")
@@ -2086,7 +2086,7 @@ private fun applyRemoteInk(
             }
             val points = if (rawPts.size > 2) simplifyOffsets(rawPts, INK_SIMPLIFY_EPS_MM) else rawPts
             val color = hexColor(msg.optString("color", "#444444"))
-            val width = msg.optDouble("width", 0.075).toFloat()
+            val width = msg.optDouble("width", 0.1125).toFloat()
             val theme = msgTheme(msg).ifBlank { inkThemeOf(color) }
             remote.remoteEnd(id, points, color, width, theme)
             if (!currentDoc().containsId(id)) {

@@ -19,6 +19,9 @@ object Trace {
     private var crashFile: File? = null
     private var ticks = 0
     private var sinceCompact = 0
+    private const val REPEAT_MS = 30_000L
+    private val seen = HashMap<String, Long>()
+    private val hidden = HashMap<String, Int>()
 
     fun install(root: File) {
         val dir = File(root, "logs")
@@ -41,7 +44,10 @@ object Trace {
                 crash.delete()
             }
         }
+        keepNewest(SHIP_BACKLOG)
     }
+
+    const val SHIP_BACKLOG = 400
 
     fun hookCrash(post: (String) -> Boolean) {
         if (!crashHooked.compareAndSet(false, true)) return
@@ -87,20 +93,48 @@ object Trace {
     fun event(action: String, detail: String = ""): String {
         val text = clean(listOf(action, detail).filter { it.isNotBlank() }.joinToString(" "))
         if (text.isEmpty()) return ""
-        val line = LocalTime.now().format(clock) + " " + text
+        var line = LocalTime.now().format(clock) + " " + text
         synchronized(lock) {
-            if (lines.size >= LIMIT) lines.removeFirst()
-            lines.addLast(line)
-            val target = file
-            if (target != null) {
-                runCatching {
-                    target.parentFile?.mkdirs()
-                    target.appendText(line + "\n", Charsets.UTF_8)
-                }
+            val at = System.currentTimeMillis()
+            val last = seen[text]
+            if (action != "crash" && last != null && at - last < REPEAT_MS) {
+                hidden[text] = (hidden[text] ?: 0) + 1
+                return line
             }
+            if (seen.size > 300) {
+                seen.clear()
+                hidden.clear()
+            }
+            seen[text] = at
+            hidden.remove(text)?.let { line += " (+$it iguales)" }
+            appendLocked(line)
         }
         wake()
         return line
+    }
+
+    // A stale backlog would keep the server hours behind, so only the newest lines wait to ship.
+    fun keepNewest(max: Int) {
+        synchronized(lock) {
+            val extra = lines.size - max
+            if (extra <= 0) return
+            repeat(extra) { lines.removeFirst() }
+            lines.addFirst(LocalTime.now().format(clock) + " logs omitidas=$extra")
+            compactLocked()
+        }
+        wake()
+    }
+
+    private fun appendLocked(line: String) {
+        if (lines.size >= LIMIT) lines.removeFirst()
+        lines.addLast(line)
+        val target = file
+        if (target != null) {
+            runCatching {
+                target.parentFile?.mkdirs()
+                target.appendText(line + "\n", Charsets.UTF_8)
+            }
+        }
     }
 
     fun peek(): String? = synchronized(lock) { lines.firstOrNull() }

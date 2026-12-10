@@ -22,6 +22,7 @@ type homeworkInkPut struct {
 	Section    string `json:"section"`
 	Sheet      int    `json:"sheet"`
 	SVG        string `json:"svg"`
+	Merge      bool   `json:"merge"`
 }
 
 var homeworkSheetCounts sync.Map
@@ -158,13 +159,24 @@ func (a *App) putEoschoolHomeworkHandler(w http.ResponseWriter, r *http.Request)
 		writeErr(w, r, http.StatusConflict, "conflict", "El intento ya está corregido.")
 		return
 	}
+	svg := strings.TrimSpace(body.SVG)
+	if body.Merge {
+		if rows, listErr := a.homeworkInk.List(r.Context(), ownerID, studentKey, body.PlanDay, section); listErr == nil {
+			for _, row := range rows {
+				if row.SheetIndex == body.Sheet {
+					svg = unionSheet(row.SVG, svg)
+					break
+				}
+			}
+		}
+	}
 	saved, err := a.homeworkInk.Upsert(r.Context(), EoschoolHomeworkInk{
 		OwnerUserID: ownerID,
 		StudentKey:  studentKey,
 		PlanDay:     body.PlanDay,
 		SectionID:   section,
 		SheetIndex:  body.Sheet,
-		SVG:         strings.TrimSpace(body.SVG),
+		SVG:         svg,
 	})
 	if err != nil {
 		a.mustLogf(r, "curriculum.homework.put.error", "err", err.Error())

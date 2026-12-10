@@ -457,7 +457,7 @@ class ShellController(
         return sent
     }
 
-    fun sendAnswer(student: String, day: Int, section: String, sheet: Int, id: String, svg: String): Boolean {
+    fun sendAnswer(student: String, day: Int, section: String, sheet: Int, id: String, svg: String, merge: Boolean = true): Boolean {
         val body = JSONObject()
             .put("studentKey", student)
             .put("planDay", day)
@@ -465,6 +465,7 @@ class ShellController(
             .put("sheet", sheet)
             .put("id", id)
             .put("svg", svg)
+            .put("merge", merge)
             .toString()
         val local = "docs/answer_put/${LocalStore.safeSegment(student)}_${day}_${LocalStore.safeSegment(section)}_${LocalStore.safeSegment(id)}.json"
         val csrf = api.csrfToken()

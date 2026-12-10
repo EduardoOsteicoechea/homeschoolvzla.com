@@ -17,7 +17,7 @@ import {
   pathFromPoints,
   simplifyPoints,
   smoothD,
-} from "/js/lib/eoschool-homework-sheet.js?v=45";
+} from "/js/lib/eoschool-homework-sheet.js?v=46";
 import { getCurriculumTreat, rememberTreats, rememberedTreats, treatText } from "/js/lib/eoschool-curriculum-treats.js";
 import {
   curriculumActivityPhotoURL,
@@ -45,7 +45,7 @@ import {
   writePayload,
 } from "/js/lib/homework-store.js";
 
-const STROKE_WIDTHS = [0.075, 0.225, 0.45, 0.7, 1.1];
+const STROKE_WIDTHS = [0.1125, 0.225, 0.45, 0.7, 1.1];
 const INK_COLOR = "#444";
 const INK_COLOR_KEY = "hs-ink-color";
 const STROKE_KEY = "hs-stroke-at";
@@ -1635,7 +1635,7 @@ function pushClientPoint(target, sample) {
     const prev = target[target.length - 1];
     const dx = point.x - prev.x;
     const dy = point.y - prev.y;
-    if (dx * dx + dy * dy < 0.0064) return;
+    if (dx * dx + dy * dy < 0.0009) return;
   }
   target.push(point);
 }
@@ -4434,15 +4434,16 @@ async function flushSave() {
     paintSaveProgress();
     return;
   }
+  const merge = roomForceSave && !job.cleared;
   roomForceSave = false;
   const key = homeworkInkKey(studentKey, job.day, job.sectionId, job.index);
-  const body = homeworkInkBody(studentKey, job.day, job.sectionId, job.index, svg);
+  const body = homeworkInkBody(studentKey, job.day, job.sectionId, job.index, svg, merge);
   dirtySet.add(key);
   keepaliveBodies.set(key, body);
   lastSaveNote = "Guardando en este aparato…";
   paintSaveProgress();
   try {
-    const row = await saveInk(studentKey, job.day, job.sectionId, job.index, svg);
+    const row = await saveInk(studentKey, job.day, job.sectionId, job.index, svg, merge);
     if (row.stop === "locked") keepaliveBodies.delete(key);
     else keepaliveBodies.set(key, row.body);
     lastSaveNote = "En cola para el servidor.";

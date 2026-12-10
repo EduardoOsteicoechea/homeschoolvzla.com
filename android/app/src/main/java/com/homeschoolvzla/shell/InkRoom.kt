@@ -32,6 +32,9 @@ class InkJoin(
     @Volatile
     private var ready = false
 
+    @Volatile
+    private var retryWait = 1000L
+
     fun start() {
         Thread({ sendLoop() }, "ink-send").apply { isDaemon = true }.start()
         try {
@@ -82,6 +85,8 @@ class InkJoin(
     }
 
     private fun sendLoop() {
+        var backoff = 400L
+        var logged: JSONObject? = null
         while (!closed) {
             val next = synchronized(lock) {
                 if (ready && out.isNotEmpty()) mergePoints(out.removeFirst()) else null
@@ -95,8 +100,9 @@ class InkJoin(
                 continue
             }
             val sendOp = next.optString("op")
-            if (sendOp != "points") {
+            if (sendOp != "points" && next !== logged) {
                 Trace.event("ink-room", "send op=$sendOp id=${next.optString("id")} pts=${next.optJSONArray("pts")?.length() ?: 0}")
+                logged = next
             }
             val liveSocket = socket
             if (liveSocket != null && !fellBack.get()) {
@@ -108,13 +114,16 @@ class InkJoin(
             }
             if (conn.isNotEmpty()) {
                 val body = JSONObject(next.toString()).put("conn", conn)
-                if (!api.postInk(path, body.toString())) {
+                if (api.postInk(path, body.toString())) {
+                    backoff = 400L
+                } else {
                     synchronized(lock) { out.addFirst(next) }
                     try {
-                        Thread.sleep(400)
+                        Thread.sleep(backoff)
                     } catch (_: InterruptedException) {
                         break
                     }
+                    backoff = (backoff * 2).coerceAtMost(5000L)
                 }
                 continue
             }
@@ -155,7 +164,7 @@ class InkJoin(
             }
 
             override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
-                Trace.event("ink-room", "fail ${t.javaClass.simpleName}")
+                Trace.event("ink-room", "fail ${t.javaClass.simpleName} code=${response?.code ?: 0} ${t.message.orEmpty().take(60)}")
                 socket = null
                 openEvents()
             }
@@ -188,8 +197,10 @@ class InkJoin(
                     Trace.event("ink-room", "sse-err ${error.javaClass.simpleName}")
                 }
                 if (closed) break
+                val wait = retryWait
+                retryWait = (wait * 2).coerceAtMost(15_000L)
                 try {
-                    Thread.sleep(1500)
+                    Thread.sleep(wait)
                 } catch (_: InterruptedException) {
                     break
                 }
@@ -219,6 +230,7 @@ class InkJoin(
         if (op == "hello") {
             conn = msg.optString("conn")
             ready = true
+            retryWait = 1000L
         }
         if (op == "ack") clearAck(msg.optString("id"))
         handler.post {

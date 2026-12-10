@@ -498,7 +498,7 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
                     store.importText("$folder/ink-$sheet.svg", svg)
                     val sent = if (!publish) false else {
                         noteOwnAnswer(sheet, "hoja")
-                        controller.sendAnswer(student, planDay, section, sheet, "hoja", svg)
+                        controller.sendAnswer(student, planDay, section, sheet, "hoja", svg, merge = false)
                     }
                     Trace.event("ink-replace", "sheet=$sheet bytes=${svg.length} strokes=${doc.strokes.size} sent=$sent publish=$publish")
                 }
@@ -810,7 +810,7 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
             return@action
         }
         traceReady = true
-        Trace.wake()
+        Trace.keepNewest(Trace.SHIP_BACKLOG)
         val waiting = Trace.waiting()
         notice = if (waiting == 0) "No hay logs pendientes." else "Quedan $waiting logs. Cada uno sale solo."
     }
@@ -846,10 +846,14 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
                 }
                 if (api.postLog(line)) {
                     Trace.ackFirst(line)
-                    pause = 40L
+                    pause = 200L
                 } else {
-                    Trace.waitPulse(pause)
-                    if (pause < 4000L) pause *= 2
+                    try {
+                        Thread.sleep(pause)
+                    } catch (_: InterruptedException) {
+                        break
+                    }
+                    if (pause < 15_000L) pause *= 2
                 }
             }
         }, "trace-ship").apply { isDaemon = true }.start()

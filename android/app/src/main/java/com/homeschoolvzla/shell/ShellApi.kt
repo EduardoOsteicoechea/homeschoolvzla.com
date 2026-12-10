@@ -137,7 +137,7 @@ class ShellApi(filesDir: File) {
     private val jsonType = "application/json; charset=utf-8".toMediaType()
     private val bytesType = "application/octet-stream".toMediaType()
     private val jar = PersistentCookieJar(File(filesDir, "session/cookies.json"))
-    private val client = OkHttpClient.Builder()
+    private val bare = OkHttpClient.Builder()
         .cookieJar(jar)
         .dns(ShellDns)
         .connectTimeout(20, TimeUnit.SECONDS)
@@ -146,6 +146,25 @@ class ShellApi(filesDir: File) {
         .followRedirects(false)
         .followSslRedirects(false)
         .retryOnConnectionFailure(true)
+        .build()
+    private val refreshLock = Any()
+
+    @Volatile
+    private var refreshedAt = 0L
+
+    @Volatile
+    private var refreshFailedAt = 0L
+
+    // The access cookie lives 15 minutes; without this every call after that fails with 401 until the app restarts.
+    private val client = bare.newBuilder()
+        .addInterceptor { chain ->
+            val request = chain.request()
+            val response = chain.proceed(request)
+            if (response.code != 401 || request.url.encodedPath.startsWith("/api/auth/")) return@addInterceptor response
+            if (!refreshShared() || request.header("Upgrade") != null) return@addInterceptor response
+            response.close()
+            chain.proceed(request)
+        }
         .build()
     private val logClient = client.newBuilder()
         .connectTimeout(5, TimeUnit.SECONDS)
@@ -177,7 +196,7 @@ class ShellApi(filesDir: File) {
             .build()
         return try {
             client.newCall(request).execute().use { response ->
-                Trace.event("ink-room", "post ${response.code} b=${body.length}")
+                if (!response.isSuccessful) Trace.event("ink-room", "post ${response.code} b=${body.length}")
                 response.isSuccessful
             }
         } catch (error: Exception) {
@@ -284,7 +303,21 @@ class ShellApi(filesDir: File) {
         if (!force) {
             synchronized(csrfLock) { csrfCache?.let { return it } }
         }
-        val token = csrfToken() ?: return null
+        val request = Request.Builder()
+            .url(url("/api/auth/csrf"))
+            .header("Accept", "application/json")
+            .header("Origin", ShellConfig.BASE_URL)
+            .get()
+            .build()
+        val token = try {
+            logClient.newCall(request).execute().use { response ->
+                if (!response.isSuccessful) return null
+                runCatching { JSONObject(response.body?.string().orEmpty()).optString("csrf") }.getOrNull()
+            }
+        } catch (_: Exception) {
+            null
+        }
+        if (token.isNullOrBlank()) return null
         synchronized(csrfLock) { csrfCache = token }
         return token
     }
@@ -313,9 +346,46 @@ class ShellApi(filesDir: File) {
         return execute(request)
     }
 
-    fun refresh(): Boolean {
-        val csrf = csrfToken() ?: return false
-        return postJson("/api/auth/refresh", "{}", csrf).ok
+    fun refresh(): Boolean = refreshShared()
+
+    // One refresh at a time: the server revokes the whole session when a rotated refresh token is reused.
+    private fun refreshShared(): Boolean {
+        val asked = System.currentTimeMillis()
+        synchronized(refreshLock) {
+            if (refreshedAt >= asked - 10_000L) return true
+            if (refreshFailedAt >= asked - 30_000L) return false
+            val ok = try {
+                val token = bare.newCall(
+                    Request.Builder().url(url("/api/auth/csrf")).header("Accept", "application/json")
+                        .header("Origin", ShellConfig.BASE_URL).get().build(),
+                ).execute().use { response ->
+                    if (!response.isSuccessful) null
+                    else runCatching { JSONObject(response.body?.string().orEmpty()).optString("csrf") }.getOrNull()
+                }
+                if (token.isNullOrBlank()) {
+                    false
+                } else {
+                    bare.newCall(
+                        Request.Builder().url(url("/api/auth/refresh"))
+                            .header("Origin", ShellConfig.BASE_URL)
+                            .header("Referer", ShellConfig.BASE_URL + "/")
+                            .header("X-CSRF-Token", token)
+                            .header("Accept", "application/json")
+                            .post("{}".toRequestBody(jsonType)).build(),
+                    ).execute().use { it.isSuccessful }
+                }
+            } catch (_: Exception) {
+                false
+            }
+            Trace.event("session", "refresh ok=$ok")
+            if (ok) {
+                refreshedAt = System.currentTimeMillis()
+                synchronized(csrfLock) { csrfCache = null }
+            } else {
+                refreshFailedAt = System.currentTimeMillis()
+            }
+            return ok
+        }
     }
 
     fun clearSession() {
@@ -328,16 +398,19 @@ class ShellApi(filesDir: File) {
         return runCatching { JSONObject(result.body).optString("csrf") }.getOrNull()?.takeIf { it.isNotBlank() }
     }
 
-    fun replay(store: LocalStore, queueFile: File): Boolean {
-        val job = runCatching { JSONObject(queueFile.readText(Charsets.UTF_8)) }.getOrNull() ?: return false
+    fun replay(store: LocalStore, job: JSONObject): Int {
         val method = job.optString("method").uppercase()
         val httpPath = job.optString("path")
         val localPath = job.optString("localPath")
-        if (method !in setOf("PUT", "POST", "PATCH", "DELETE", "GET")) return false
-        if (!httpPath.startsWith("/") || httpPath.startsWith("//") || httpPath.contains("://")) return false
-        val bytes = store.readBytes(localPath) ?: return false
+        if (method !in setOf("PUT", "POST", "PATCH", "DELETE", "GET")) return 400
+        if (!httpPath.startsWith("/") || httpPath.startsWith("//") || httpPath.contains("://")) return 400
+        var bytes = store.readBytes(localPath) ?: return 410
+        if (httpPath == "/api/eoschool/curriculum/homework/answer") {
+            val doc = runCatching { JSONObject(bytes.toString(Charsets.UTF_8)) }.getOrNull()
+            if (doc != null && !doc.has("merge")) bytes = doc.put("merge", true).toString().toByteArray(Charsets.UTF_8)
+        }
         val csrf = if (method == "GET") null else csrfToken()
-        if (csrf.isNullOrBlank() && method != "GET") return false
+        if (csrf.isNullOrBlank() && method != "GET") return 0
         val builder = Request.Builder()
             .url(url(httpPath))
             .header("Origin", ShellConfig.BASE_URL)
@@ -353,7 +426,7 @@ class ShellApi(filesDir: File) {
                 .addFormDataPart("sectionId", job.optString("sectionId"))
                 .addFormDataPart("photo", "photo.webp", bytes.toRequestBody("image/webp".toMediaType()))
                 .build()
-            return execute(builder.post(multipart).build()).ok
+            return execute(builder.post(multipart).build()).code
         }
         val type = if (kind == "doc") jsonType else bytesType
         val request = when (method) {
@@ -363,7 +436,7 @@ class ShellApi(filesDir: File) {
             "PATCH" -> builder.patch(bytes.toRequestBody(type)).build()
             else -> builder.post(bytes.toRequestBody(type)).build()
         }
-        return execute(request).ok
+        return execute(request).code
     }
 
     private fun getCall(path: String): HttpResult {
@@ -419,25 +492,54 @@ data class HttpResult(val code: Int, val body: String) {
 }
 
 class UploadQueue(private val store: LocalStore, private val api: ShellApi) {
-    fun run(): QueueReport {
+    private val lock = Any()
+
+    @Volatile
+    private var offlineNoted = false
+
+    fun run(): QueueReport = synchronized(lock) { runLocked() }
+
+    private fun runLocked(): QueueReport {
         val waiting = store.queueFiles()
+        if (waiting.isEmpty()) return QueueReport(online = true, sent = 0, failed = 0, pending = 0)
         if (!api.healthOk()) {
-            Trace.event("queue-run", "offline pending=${waiting.size}")
+            if (!offlineNoted) Trace.event("queue-run", "offline pending=${waiting.size}")
+            offlineNoted = true
             return QueueReport(online = false, sent = 0, failed = 0, pending = waiting.size)
+        }
+        offlineNoted = false
+        // Jobs are named in write order, so the last one per target carries the newest local file.
+        val newest = LinkedHashMap<String, Pair<java.io.File, JSONObject>>()
+        var dropped = 0
+        for (file in waiting) {
+            val job = runCatching { JSONObject(file.readText(Charsets.UTF_8)) }.getOrNull()
+            if (job == null) {
+                if (file.delete()) dropped += 1
+                continue
+            }
+            val target = job.optString("method") + " " + job.optString("path") + " " + job.optString("localPath")
+            val older = newest.remove(target)
+            if (older != null && job.optString("kind") != "photo" && older.first.delete()) dropped += 1
+            else if (older != null) newest[older.first.name] = older
+            newest[target] = file to job
         }
         var sent = 0
         var failed = 0
-        for (file in waiting) {
-            val ok = runCatching { api.replay(store, file) }.getOrDefault(false)
-            if (ok) {
-                if (file.delete()) sent += 1 else failed += 1
+        for ((file, job) in newest.values) {
+            val code = runCatching { api.replay(store, job) }.getOrDefault(0)
+            val done = code in 200..299
+            val dead = code == 400 || code == 404 || code == 409 || code == 410 || code == 413 || code == 422
+            if (done || dead) {
+                file.delete()
+                if (done) sent += 1 else dropped += 1
             } else {
                 failed += 1
             }
-            Trace.event("queue-job", "ok=$ok left=${waiting.size - sent}")
+            Trace.event("queue-job", "code=$code ${job.optString("method")} ${job.optString("path").take(60)}")
+            if (code == 0) break
         }
-        Trace.event("queue-run", "sent=$sent failed=$failed")
-        return QueueReport(online = true, sent = sent, failed = failed, pending = failed)
+        Trace.event("queue-run", "sent=$sent failed=$failed dropped=$dropped")
+        return QueueReport(online = true, sent = sent, failed = failed, pending = store.queueFiles().size)
     }
 }
 

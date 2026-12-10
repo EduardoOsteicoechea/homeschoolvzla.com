@@ -168,13 +168,14 @@ export function compactInkSvg(svg) {
   return String(svg || "").replace(/ data-(?:spine|brush|width|stamp)="[^"]*"/g, "");
 }
 
-export function homeworkInkBody(student, day, section, index, svg) {
+export function homeworkInkBody(student, day, section, index, svg, merge = false) {
   return JSON.stringify({
     studentKey: student,
     planDay: day,
     section,
     sheet: index,
     svg: compactInkSvg(svg),
+    ...(merge ? { merge: true } : {}),
   });
 }
 
@@ -191,7 +192,7 @@ export function compactOutboxBody(body) {
   }
 }
 
-export async function saveInk(student, day, section, index, svg) {
+export async function saveInk(student, day, section, index, svg, merge = false) {
   const key = homeworkInkKey(student, day, section, index);
   const base = await database();
   const tx = base.transaction(["ink", "outbox"], "readwrite");
@@ -202,7 +203,7 @@ export async function saveInk(student, day, section, index, svg) {
     req.onsuccess = () => {
       const previous = req.result;
       const next = {
-        body: homeworkInkBody(student, day, section, index, svg),
+        body: homeworkInkBody(student, day, section, index, svg, merge),
         stop: previous?.stop === "locked" ? "locked" : "",
         student,
         day,

@@ -16,7 +16,7 @@ import java.util.Locale
 const val INK_PAGE_W = 279.4f
 const val INK_PAGE_H = 215.9f
 const val INK_SVG_SAFE = 120_000
-const val INK_SIMPLIFY_EPS_MM = 0.08f
+const val INK_SIMPLIFY_EPS_MM = 0.03f
 const val INK_FILL_EPS_MM = 0.1f
 private const val INK_RAW_D_MAX = 262_144
 private const val INK_EXTRA_CHUNK = 100_000
