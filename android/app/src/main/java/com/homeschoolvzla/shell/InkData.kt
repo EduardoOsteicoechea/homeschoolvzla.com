@@ -16,7 +16,7 @@ import java.util.Locale
 const val INK_PAGE_W = 279.4f
 const val INK_PAGE_H = 215.9f
 const val INK_SVG_SAFE = 120_000
-const val INK_SIMPLIFY_EPS_MM = 0.15f
+const val INK_SIMPLIFY_EPS_MM = 0.08f
 const val INK_FILL_EPS_MM = 0.1f
 private const val INK_RAW_D_MAX = 262_144
 private const val INK_EXTRA_CHUNK = 100_000
@@ -948,14 +948,22 @@ fun paintSavedInkDoc(
         val x0 = view.left + coords[0] * sx
         val y0 = view.top + coords[1] * sy
         path.moveTo(x0, y0)
-        if (coords.size == 2) {
+        val n = coords.size / 2
+        if (n == 1) {
             path.lineTo(x0 + 0.02f * sx, y0)
+        } else if (n == 2) {
+            path.lineTo(view.left + coords[2] * sx, view.top + coords[3] * sy)
         } else {
-            var i = 2
-            while (i + 1 < coords.size) {
-                path.lineTo(view.left + coords[i] * sx, view.top + coords[i + 1] * sy)
-                i += 2
+            var i = 1
+            while (i < n - 1) {
+                val px = view.left + coords[i * 2] * sx
+                val py = view.top + coords[i * 2 + 1] * sy
+                val nx = view.left + coords[i * 2 + 2] * sx
+                val ny = view.top + coords[i * 2 + 3] * sy
+                path.quadTo(px, py, (px + nx) / 2f, (py + ny) / 2f)
+                i += 1
             }
+            path.lineTo(view.left + coords[(n - 1) * 2] * sx, view.top + coords[(n - 1) * 2 + 1] * sy)
         }
         canvas.drawPath(path, paint)
     }

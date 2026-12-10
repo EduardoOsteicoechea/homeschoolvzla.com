@@ -16,7 +16,8 @@ import {
   printSvgDocument,
   pathFromPoints,
   simplifyPoints,
-} from "/js/lib/eoschool-homework-sheet.js?v=44";
+  smoothD,
+} from "/js/lib/eoschool-homework-sheet.js?v=45";
 import { getCurriculumTreat, rememberTreats, rememberedTreats, treatText } from "/js/lib/eoschool-curriculum-treats.js";
 import {
   curriculumActivityPhotoURL,
@@ -1195,7 +1196,7 @@ function remoteEntry(id) {
 
 function paintRemoteEntry(entry) {
   const shown = entry.pts.length === 1 ? entry.pts.concat([[entry.pts[0][0] + 0.02, entry.pts[0][1]]]) : entry.pts;
-  const d = shown.map((pt, index) => `${index ? "L" : "M"}${pt[0]} ${pt[1]}`).join(" ");
+  const d = smoothD(shown.map(([x, y]) => ({ x, y })));
   entry.node.setAttribute("d", d);
   entry.node.setAttribute("stroke", entry.color);
   entry.node.setAttribute("stroke-width", String(entry.width));
@@ -1248,7 +1249,7 @@ function remoteEnd(msg) {
   const layer = state.layers.original || (state.layers.original = []);
   if (layer.some((path) => path.strokeId === msg.id)) return;
   const drawnRaw = points.length === 1 ? [points[0], { x: points[0].x + 0.02, y: points[0].y }] : points;
-  const drawn = drawnRaw.length > 2 ? simplifyPoints(drawnRaw, 0.15) : drawnRaw;
+  const drawn = drawnRaw.length > 2 ? simplifyPoints(drawnRaw) : drawnRaw;
   const path = {
     d: pathFromPoints(drawn),
     width: Number(msg.width) > 0 ? Number(msg.width) : entry?.width || strokeWidth(),
@@ -1483,7 +1484,7 @@ function sheetTheme() {
 
 function shapeNode(shape, path) {
   const node = document.createElementNS(SVG_NS, "path");
-  node.setAttribute("d", shape.d);
+  node.setAttribute("d", shape.draw || shape.d);
   node.setAttribute("fill", shape.fill);
   node.setAttribute("stroke", shape.stroke);
   node.setAttribute("fill-opacity", String(shape.fill === "none" ? 1 : shape.opacity));
@@ -1670,7 +1671,7 @@ function paintShapeList(layer, shapes) {
   for (let i = 0; i < shapes.length; i += 1) {
     const node = nodes[i];
     const shape = shapes[i];
-    node.setAttribute("d", shape.d);
+    node.setAttribute("d", shape.draw || shape.d);
     node.setAttribute("fill", shape.fill);
     node.setAttribute("stroke", shape.stroke);
     node.setAttribute("fill-opacity", String(shape.fill === "none" ? 1 : shape.opacity));
@@ -4626,7 +4627,7 @@ function onPointerUp(event) {
     if (!roomReady) publishTouched(current.points);
     return;
   }
-  const reduced = current.points.length > 2 ? simplifyPoints(current.points, 0.15) : current.points;
+  const reduced = current.points.length > 2 ? simplifyPoints(current.points) : current.points;
   const runs = clipStroke(reduced);
   if (!runs.length) return;
   const added = runs.map((run) => ({

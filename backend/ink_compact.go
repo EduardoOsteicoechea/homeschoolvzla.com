@@ -6,7 +6,7 @@ import (
 )
 
 const (
-	inkSimplifyEpsMm       = 0.15
+	inkSimplifyEpsMm       = 0.08
 	inkFillEpsMm           = 0.1
 	inkCompactTriggerBytes = 100_000
 	inkCompactTargetBytes  = 180_000

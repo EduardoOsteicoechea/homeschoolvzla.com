@@ -104,6 +104,7 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.pointerInput
@@ -1639,12 +1640,7 @@ private fun regionPng(backgroundRaw: String, inkDoc: SavedInkDoc, strokes: List<
         } else {
             stroke.points
         }
-        val path = android.graphics.Path()
-        points.forEachIndexed { index, point ->
-            val x = point.x / PAGE_W * pageW
-            val y = point.y / PAGE_H * pageH
-            if (index == 0) path.moveTo(x, y) else path.lineTo(x, y)
-        }
+        val path = smoothPagePath(points, pageW, pageH)
         paint.color = paperColor(stroke.color)
         paint.strokeWidth = stroke.widthMm * sx
         canvas.drawPath(path, paint)
@@ -1680,12 +1676,7 @@ private fun sheetPng(backgroundRaw: String, inkDoc: SavedInkDoc, strokes: List<I
     for (stroke in strokes) {
         if (stroke.points.isEmpty()) continue
         val points = if (stroke.points.size == 1) listOf(stroke.points[0], stroke.points[0] + Offset(0.4f, 0f)) else stroke.points
-        val path = android.graphics.Path()
-        points.forEachIndexed { index, point ->
-            val x = point.x / PAGE_W * pageW
-            val y = point.y / PAGE_H * pageH
-            if (index == 0) path.moveTo(x, y) else path.lineTo(x, y)
-        }
+        val path = smoothPagePath(points, pageW, pageH)
         paint.color = paperColor(stroke.color)
         paint.strokeWidth = stroke.widthMm * sx
         canvas.drawPath(path, paint)
@@ -1923,11 +1914,40 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawLive(stroke: In
         return
     }
     val path = Path()
-    stroke.points.forEachIndexed { index, point ->
-        val at = placed(point)
-        if (index == 0) path.moveTo(at.x, at.y) else path.lineTo(at.x, at.y)
+    val points = stroke.points
+    val first = placed(points[0])
+    path.moveTo(first.x, first.y)
+    if (points.size == 2) {
+        val end = placed(points[1])
+        path.lineTo(end.x, end.y)
+    } else {
+        for (index in 1 until points.size - 1) {
+            val at = placed(points[index])
+            val next = placed(points[index + 1])
+            path.quadraticBezierTo(at.x, at.y, (at.x + next.x) / 2f, (at.y + next.y) / 2f)
+        }
+        val last = placed(points[points.size - 1])
+        path.lineTo(last.x, last.y)
     }
-    drawPath(path, color, style = Stroke(width = width, cap = StrokeCap.Round))
+    drawPath(path, color, style = Stroke(width = width, cap = StrokeCap.Round, join = StrokeJoin.Round))
+}
+
+private fun smoothPagePath(points: List<Offset>, pageW: Int, pageH: Int): android.graphics.Path {
+    val path = android.graphics.Path()
+    fun x(point: Offset) = point.x / PAGE_W * pageW
+    fun y(point: Offset) = point.y / PAGE_H * pageH
+    path.moveTo(x(points[0]), y(points[0]))
+    if (points.size == 2) {
+        path.lineTo(x(points[1]), y(points[1]))
+        return path
+    }
+    for (index in 1 until points.size - 1) {
+        val at = points[index]
+        val next = points[index + 1]
+        path.quadTo(x(at), y(at), (x(at) + x(next)) / 2f, (y(at) + y(next)) / 2f)
+    }
+    path.lineTo(x(points[points.size - 1]), y(points[points.size - 1]))
+    return path
 }
 
 private fun hexColor(hex: String): Color {

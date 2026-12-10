@@ -9,7 +9,7 @@ const HOMEWORK_GUTTER = 20;
 const INK_WIDTH = 0.45;
 const INK_FALLBACK = "#111111";
 const ERASER_RADIUS = 2.5;
-const INK_SIMPLIFY_EPS = 0.15;
+const INK_SIMPLIFY_EPS = 0.08;
 const INK_FILL_EPS = 0.1;
 const HOMEWORK_LAYER_IDS = ["original"];
 function emptyHomeworkLayers() {
@@ -108,6 +108,17 @@ function pathFromPoints(points) {
     d += `${i === 0 ? "M" : "L"}${fmtCoord(points[i].x)} ${fmtCoord(points[i].y)}`;
   }
   return d;
+}
+function smoothD(points) {
+  if (points.length < 3) return pathFromPoints(points);
+  let d = `M${fmtCoord(points[0].x)} ${fmtCoord(points[0].y)}`;
+  for (let i = 1; i < points.length - 1; i += 1) {
+    const p = points[i];
+    const n = points[i + 1];
+    d += `Q${fmtCoord(p.x)} ${fmtCoord(p.y)} ${fmtCoord((p.x + n.x) / 2)} ${fmtCoord((p.y + n.y) / 2)}`;
+  }
+  const last = points[points.length - 1];
+  return `${d}L${fmtCoord(last.x)} ${fmtCoord(last.y)}`;
 }
 function unitHash(n) {
   const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
@@ -288,6 +299,7 @@ function brushShapes(path) {
   const color = strokeColor(path.color);
   return [{
     d: pathFromPoints(points),
+    draw: smoothD(points),
     fill: "none",
     stroke: color,
     width,
@@ -731,5 +743,6 @@ export {
   pathFromPoints,
   pathsFromInk,
   simplifyPoints,
+  smoothD,
   showCurriculumHomework
 };

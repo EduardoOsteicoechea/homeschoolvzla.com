@@ -22,7 +22,7 @@ import (
 
 const (
 	inkRingMax    = 128
-	inkSubBuffer  = 64
+	inkSubBuffer  = 256
 	inkPointBatch = 48
 	inkPointMax   = 4000
 	inkSnapMax    = 48_000
@@ -64,7 +64,8 @@ type inkSub struct {
 
 type inkRoom struct {
 	mu      sync.Mutex
-	persist sync.Mutex
+	jobs    []inkJob
+	writing bool
 	seq     int
 	ring    []inkMsg
 	subs    map[string]*inkSub
@@ -377,29 +378,75 @@ func (a *App) applyInk(room *inkRoom, from string, canWrite bool, owner, student
 		if saved.Op == "erase" {
 			ackID = "erase"
 		}
-		go func() {
-			var ok bool
-			switch saved.Op {
-			case "end":
-				ok = a.persistStroke(room, owner, student, day, section, sheet, saved.ID, strokePath(saved.ID, saved.Color, saved.Theme, saved.Width, saved.Pts))
-			case "drop":
-				ok = a.persistDrop(room, owner, student, day, section, sheet, saved.ID)
-			default:
-				ok = a.persistErase(room, owner, student, day, section, sheet, saved.Pts, saved.Radius)
-			}
-			if !ok {
-				return
-			}
-			ack := inkMsg{Op: "ack", Seq: done.Seq, ID: ackID}
-			room.mu.Lock()
-			sub := room.subs[from]
-			room.mu.Unlock()
-			if sub != nil {
-				sendSub(sub.out, ack)
-			}
-		}()
+		var mutate func(string) string
+		switch saved.Op {
+		case "end":
+			path := strokePath(saved.ID, saved.Color, saved.Theme, saved.Width, saved.Pts)
+			mutate = func(svg string) string { return appendStroke(svg, saved.ID, path) }
+		case "drop":
+			mutate = func(svg string) string { return dropStroke(svg, saved.ID) }
+		default:
+			mutate = func(svg string) string { return eraseNear(svg, saved.Pts, saved.Radius) }
+		}
+		a.queuePersist(room, owner, student, day, section, sheet, inkJob{
+			mutate: mutate,
+			done: func(ok bool) {
+				if !ok {
+					return
+				}
+				ack := inkMsg{Op: "ack", Seq: done.Seq, ID: ackID}
+				room.mu.Lock()
+				sub := room.subs[from]
+				room.mu.Unlock()
+				if sub != nil {
+					sendSub(sub.out, ack)
+				}
+			},
+		})
 	}
 	return done, false
+}
+
+type inkJob struct {
+	mutate func(string) string
+	done   func(bool)
+}
+
+// queuePersist folds every stroke that arrives while a write is running into the next single read-modify-write of the sheet.
+func (a *App) queuePersist(room *inkRoom, owner, student string, day int, section string, sheet int, job inkJob) {
+	room.mu.Lock()
+	room.jobs = append(room.jobs, job)
+	if room.writing {
+		room.mu.Unlock()
+		return
+	}
+	room.writing = true
+	room.mu.Unlock()
+	go func() {
+		for {
+			room.mu.Lock()
+			batch := room.jobs
+			room.jobs = nil
+			if len(batch) == 0 {
+				room.writing = false
+				room.mu.Unlock()
+				return
+			}
+			room.mu.Unlock()
+			ok := a.mutateSheet(owner, student, day, section, sheet, func(svg string) string {
+				for _, item := range batch {
+					svg = item.mutate(svg)
+				}
+				return svg
+			})
+			if mustLog {
+				log.Printf("ink persist batch=%d ok=%t", len(batch), ok)
+			}
+			for _, item := range batch {
+				item.done(ok)
+			}
+		}
+	}()
 }
 
 func sendSub(ch chan inkMsg, msg inkMsg) bool {
@@ -415,30 +462,6 @@ func sendSub(ch chan inkMsg, msg inkMsg) bool {
 
 func logInk(msg inkMsg) {
 	log.Printf("ink op=%s id=%s pts=%d", msg.Op, msg.ID, len(msg.Pts))
-}
-
-func (a *App) persistStroke(room *inkRoom, owner, student string, day int, section string, sheet int, id, path string) bool {
-	room.persist.Lock()
-	defer room.persist.Unlock()
-	return a.mutateSheet(owner, student, day, section, sheet, func(svg string) string {
-		return appendStroke(svg, id, path)
-	})
-}
-
-func (a *App) persistDrop(room *inkRoom, owner, student string, day int, section string, sheet int, id string) bool {
-	room.persist.Lock()
-	defer room.persist.Unlock()
-	return a.mutateSheet(owner, student, day, section, sheet, func(svg string) string {
-		return dropStroke(svg, id)
-	})
-}
-
-func (a *App) persistErase(room *inkRoom, owner, student string, day int, section string, sheet int, pts [][2]float64, radius float64) bool {
-	room.persist.Lock()
-	defer room.persist.Unlock()
-	return a.mutateSheet(owner, student, day, section, sheet, func(svg string) string {
-		return eraseNear(svg, pts, radius)
-	})
 }
 
 func (a *App) mutateSheet(owner, student string, day int, section string, sheet int, mutate func(string) string) bool {
