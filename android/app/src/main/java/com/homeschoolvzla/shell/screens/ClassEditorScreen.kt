@@ -322,7 +322,7 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
         val loaded = withContext(Dispatchers.IO) {
             val beforeBytes = if (file.isFile) file.length() else 0L
             val parsed = loadSavedInkFile(file)
-            if (beforeBytes > INK_SVG_SAFE && parsed.strokes.isNotEmpty()) {
+            if (beforeBytes > INK_SVG_SAFE && parsed.strokes.isNotEmpty() && !parsed.lossy) {
                 val compact = serializeSavedInk(parsed)
                 if (compact.contains("<path") && compact.length < beforeBytes * 0.85) {
                     runCatching { file.writeText(compact, Charsets.UTF_8) }
@@ -341,7 +341,7 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
         hasInk = board.strokes.isNotEmpty() || remote.strokes.isNotEmpty() || loaded.hasInk
     }
     LaunchedEffect(target.student, target.day, target.section, sheet) {
-        val join = model.joinInk(target.student, target.day, target.section, sheet) { msg ->
+        val join = runCatching { model.joinInk(target.student, target.day, target.section, sheet) { msg ->
             applyRemoteInk(
                 msg = msg,
                 remote = remote,
@@ -367,6 +367,9 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                     model.loadInkSnap(target.student, target.day, target.section, sheet)
                 },
             )
+        } }.getOrElse { err ->
+            Trace.event("ink-room", "join-err sheet=$sheet ${err.javaClass.simpleName}")
+            return@LaunchedEffect
         }
         inkJoin.value = join
         try {
@@ -517,7 +520,7 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
         val asked = questions.count { it.sheet == sheet }
         Trace.event(
             "open",
-            "d=${target.day} s=${target.section} sheet=$sheet kind=$kind bg=${background.length} ink=${inkDoc.sourceBytes} q=$asked strokes=${inkDoc.strokes.size} pts=${inkDoc.totalPoints()}",
+            "d=${target.day} s=${target.section} sheet=$sheet kind=$kind bg=${background.length} ink=${inkDoc.sourceBytes} q=$asked strokes=${inkDoc.strokes.size} fills=${inkDoc.fillCount()} pts=${inkDoc.totalPoints()} extra=${inkDoc.extraRaw.length} lossy=${inkDoc.lossy}",
         )
     }
     LaunchedEffect(sheet, canvas, scale, expanded) {

@@ -10,6 +10,7 @@ const INK_WIDTH = 0.45;
 const INK_FALLBACK = "#111111";
 const ERASER_RADIUS = 2.5;
 const INK_SIMPLIFY_EPS = 0.15;
+const INK_FILL_EPS = 0.1;
 const HOMEWORK_LAYER_IDS = ["original"];
 function emptyHomeworkLayers() {
   return { original: [] };
@@ -305,6 +306,10 @@ function shapeMarkup(shape, path) {
   const region = path.region ? ` data-region="${String(path.region).replace(/"/g, "")}"` : "";
   const strokeId = /^s[a-z0-9]{8,40}$/.test(path.strokeId || "") ? ` data-stroke="${path.strokeId}"` : "";
   const fillOpacity = shape.fill === "none" ? 1 : shape.opacity;
+  if (shape.fill !== "none" && shape.stroke === "none" && !shape.stamp) {
+    const alpha = fillOpacity < 1 ? ` fill-opacity="${fillOpacity}"` : "";
+    return `<path d="${shape.d}" fill="${shape.fill}"${alpha} stroke="none" data-theme="${theme}"${region}${strokeId}/>`;
+  }
   const strokeOpacityValue = shape.stroke === "none" ? 1 : shape.opacity;
   return `<path d="${shape.d}" fill="${shape.fill}" fill-opacity="${fillOpacity}" stroke="${shape.stroke}" stroke-opacity="${strokeOpacityValue}" stroke-width="${shape.width || 0}" stroke-linecap="round" stroke-linejoin="round" data-theme="${theme}"${region}${strokeId}${mark}/>`;
 }
@@ -400,14 +405,17 @@ function pathsFromInk(svg) {
     const points = pointsFromPath(drawn);
     const stroke = strokeValue || "none";
     if (fill !== "none" || /[ZA]/i.test(d)) {
+      const ring = /^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(fill) && stroke === "none" && /^\s*M[^MA-Za-z]*(L[^MA-Za-z]*)*Z?\s*$/.test(d);
+      const reduced = ring && points.length > 3 ? simplifyPoints(points, INK_FILL_EPS) : points;
+      const keep = ring && reduced.length >= 3 && reduced !== points;
       out.push({
-        d,
+        d: keep ? `${pathFromPoints(reduced)}Z` : d,
         width: Number.isFinite(stroked) ? stroked : 0,
         color,
         opacity,
         fill,
         stroke,
-        points,
+        points: keep ? reduced : points,
         baked: true,
         theme,
         region,

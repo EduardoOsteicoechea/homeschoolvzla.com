@@ -450,7 +450,7 @@ class SheetStore(private val store: LocalStore) {
         Trace.event("disk", "$rel $written")
         if (file.length() > INK_SVG_SAFE) {
             val parsed = loadSavedInkFile(file)
-            if (parsed.strokes.isNotEmpty()) {
+            if (parsed.strokes.isNotEmpty() && !parsed.lossy) {
                 val compact = serializeSavedInk(parsed)
                 if (compact.contains("<path") && compact.length < written) {
                     store.importText(rel, compact)

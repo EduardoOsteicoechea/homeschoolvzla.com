@@ -17,6 +17,9 @@ const val INK_PAGE_W = 279.4f
 const val INK_PAGE_H = 215.9f
 const val INK_SVG_SAFE = 120_000
 const val INK_SIMPLIFY_EPS_MM = 0.15f
+const val INK_FILL_EPS_MM = 0.1f
+private const val INK_RAW_D_MAX = 262_144
+private const val INK_EXTRA_CHUNK = 100_000
 
 class SavedStroke(
     val id: String,
@@ -25,7 +28,11 @@ class SavedStroke(
     val widthMm: Float,
     val region: String,
     val coords: FloatArray,
+    val fillAlpha: Float = 0f,
 ) {
+    val filled: Boolean
+        get() = fillAlpha > 0f
+
     val minX: Float
     val minY: Float
     val maxX: Float
@@ -111,9 +118,18 @@ class SavedInkDoc(
     val extraRaw: String = "",
     val sourceBytes: Int = 0,
     val version: Int = 0,
+    val lossy: Boolean = false,
 ) {
     val hasInk: Boolean
         get() = strokes.isNotEmpty() || extraRaw.contains("<path")
+
+    private val ids: HashSet<String> by lazy {
+        val out = HashSet<String>(strokes.size * 2)
+        for (stroke in strokes) {
+            if (stroke.id.isNotBlank()) out.add(stroke.id)
+        }
+        out
+    }
 
     fun totalPoints(): Int {
         var total = 0
@@ -121,38 +137,41 @@ class SavedInkDoc(
         return total
     }
 
+    fun fillCount(): Int {
+        var total = 0
+        for (stroke in strokes) if (stroke.filled) total += 1
+        return total
+    }
+
     fun containsId(id: String): Boolean {
         if (id.isBlank()) return false
-        for (stroke in strokes) {
-            if (stroke.id == id) return true
-        }
-        return false
+        return ids.contains(id)
     }
 
     fun withAdded(stroke: SavedStroke): SavedInkDoc {
         val next = ArrayList<SavedStroke>(strokes.size + 1)
+        val replacing = containsId(stroke.id)
         for (existing in strokes) {
-            if (stroke.id.isBlank() || existing.id != stroke.id) next.add(existing)
+            if (!replacing || existing.id != stroke.id) next.add(existing)
         }
         next.add(stroke)
-        return SavedInkDoc(next, extraRaw, sourceBytes, version + 1)
+        return SavedInkDoc(next, extraRaw, sourceBytes, version + 1, lossy)
     }
 
     fun withoutId(id: String): SavedInkDoc {
-        if (id.isBlank()) return this
+        if (!containsId(id)) return this
         val next = ArrayList<SavedStroke>(strokes.size)
-        var removed = false
         for (stroke in strokes) {
-            if (stroke.id == id) removed = true else next.add(stroke)
+            if (stroke.id != id) next.add(stroke)
         }
-        return if (removed) SavedInkDoc(next, extraRaw, sourceBytes, version + 1) else this
+        return SavedInkDoc(next, extraRaw, sourceBytes, version + 1, lossy)
     }
 
     fun withoutLast(): Pair<SavedInkDoc, SavedStroke?> {
         if (strokes.isEmpty()) return this to null
         val last = strokes[strokes.lastIndex]
         val next = strokes.subList(0, strokes.lastIndex).toList()
-        return SavedInkDoc(next, extraRaw, sourceBytes, version + 1) to last
+        return SavedInkDoc(next, extraRaw, sourceBytes, version + 1, lossy) to last
     }
 
     fun withoutNear(hits: List<Offset>, radiusMm: Float): Pair<SavedInkDoc, Int> {
@@ -163,7 +182,7 @@ class SavedInkDoc(
             if (stroke.nearHits(hits, radiusMm)) removed += 1 else next.add(stroke)
         }
         return if (removed > 0) {
-            SavedInkDoc(next, extraRaw, sourceBytes, version + 1) to removed
+            SavedInkDoc(next, extraRaw, sourceBytes, version + 1, lossy) to removed
         } else {
             this to 0
         }
@@ -413,6 +432,8 @@ private fun parseSavedInkReader(reader: Reader, sourceBytes: Int): SavedInkDoc {
     val attrName = StringBuilder(32)
     val attrVal = StringBuilder(128)
     val largeSource = sourceBytes > INK_SVG_SAFE
+    val moves = IntBuf()
+    var lossy = false
     while (true) {
         val ch = stream.next()
         if (ch < 0) break
@@ -434,43 +455,98 @@ private fun parseSavedInkReader(reader: Reader, sourceBytes: Int): SavedInkDoc {
             continue
         }
         stream.unread(c5)
-        readPathTag(stream, coords, attrName, attrVal, largeSource, strokes, extra)
+        if (!readPathTag(stream, coords, moves, attrName, attrVal, largeSource, strokes, extra)) lossy = true
     }
     if (largeSource && strokes.isNotEmpty()) {
         var total = 0
-        for (s in strokes) total += s.pointCount
+        for (s in strokes) if (!s.filled) total += s.pointCount
         if (total > 40_000) {
             val tighter = ArrayList<SavedStroke>(strokes.size)
             for (s in strokes) {
-                val nextCoords = if (s.pointCount > 16) simplifyCoords(s.coords, s.coords.size, 0.25f) else s.coords
-                tighter.add(SavedStroke(s.id, s.colorHex, s.theme, s.widthMm, s.region, nextCoords))
+                if (s.filled || s.pointCount <= 16) {
+                    tighter.add(s)
+                } else {
+                    tighter.add(SavedStroke(s.id, s.colorHex, s.theme, s.widthMm, s.region, simplifyCoords(s.coords, s.coords.size, 0.25f)))
+                }
             }
-            return SavedInkDoc(tighter, extra.toString(), sourceBytes, 1)
+            return SavedInkDoc(tighter, extra.toString(), sourceBytes, 1, lossy)
         }
     }
-    return SavedInkDoc(strokes, extra.toString(), sourceBytes, 1)
+    return SavedInkDoc(strokes, extra.toString(), sourceBytes, 1, lossy)
+}
+
+private class IntBuf {
+    var data = IntArray(8)
+    var size = 0
+
+    fun clear() {
+        size = 0
+    }
+
+    fun add(value: Int) {
+        if (size == data.size) data = data.copyOf(data.size * 2)
+        data[size] = value
+        size += 1
+    }
+}
+
+private class PathD {
+    var simple = true
+    var closed = false
+    var raw: String? = null
+    var overflow = false
+}
+
+private fun isHexColor(value: String): Boolean {
+    val raw = value.trim()
+    if (!raw.startsWith("#") || (raw.length != 4 && raw.length != 7)) return false
+    for (i in 1 until raw.length) {
+        val c = raw[i]
+        if (c !in '0'..'9' && c !in 'a'..'f' && c !in 'A'..'F') return false
+    }
+    return true
+}
+
+private fun rebuildD(coords: FloatBuf, moves: IntBuf, closed: Boolean): String {
+    val out = StringBuilder(coords.size * 6 + 16)
+    var nextMove = 0
+    var k = 0
+    while (k + 1 < coords.size) {
+        val isMove = k == 0 || (nextMove < moves.size && moves.data[nextMove] == k)
+        if (isMove) {
+            while (nextMove < moves.size && moves.data[nextMove] <= k) nextMove += 1
+        }
+        out.append(if (isMove) 'M' else 'L')
+        out.append(fmtInkNum(coords.data[k])).append(' ').append(fmtInkNum(coords.data[k + 1]))
+        k += 2
+    }
+    if (closed) out.append('Z')
+    return out.toString()
 }
 
 private fun readPathTag(
     stream: CharStream,
     coords: FloatBuf,
+    moves: IntBuf,
     attrName: StringBuilder,
     attrVal: StringBuilder,
     largeSource: Boolean,
     outStrokes: MutableList<SavedStroke>,
     extra: StringBuilder,
-) {
+): Boolean {
     coords.clear()
+    moves.clear()
     var fill = ""
     var stroke = "#444444"
+    var strokeGiven = ""
     var width = 0.45f
     var theme = ""
     var strokeId = ""
     var region = ""
     var strokeOpacity = ""
     var fillOpacity = ""
-    var simpleD = true
-    var rawD: String? = null
+    val d = PathD()
+    var hasD = false
     while (true) {
         var ch = stream.next()
         while (ch == ' '.code || ch == '\t'.code || ch == '\n'.code || ch == '\r'.code || ch == '/'.code) {
@@ -500,9 +576,8 @@ private fun readPathTag(
         val quote = ch
         val name = attrName.toString()
         if (name == "d") {
-            val parsed = readPathDStream(stream, quote, coords)
-            simpleD = parsed.first
-            rawD = parsed.second
+            readPathDStream(stream, quote, coords, moves, d)
+            hasD = true
         } else if (name == "data-spine") {
             skipQuoted(stream, quote)
         } else {
@@ -515,7 +590,10 @@ private fun readPathTag(
             val value = attrVal.toString()
             when (name) {
                 "fill" -> fill = value
-                "stroke" -> if (value.isNotEmpty()) stroke = value
+                "stroke" -> {
+                    strokeGiven = value
+                    if (value.isNotEmpty() && !value.equals("none", ignoreCase = true)) stroke = value
+                }
                 "stroke-width" -> width = value.toFloatOrNull() ?: width
                 "data-theme" -> theme = value
                 "data-stroke" -> strokeId = value
@@ -525,31 +603,39 @@ private fun readPathTag(
             }
         }
     }
-    val isPolyline = (fill.isEmpty() || fill.equals("none", ignoreCase = true)) && simpleD
-    if (isPolyline && coords.size >= 2) {
-        val usable = coords.size - (coords.size % 2)
-        if (usable >= 2) {
-            val pts = if ((largeSource || usable > 80) && usable > 4) {
-                simplifyCoords(coords.data, usable, INK_SIMPLIFY_EPS_MM)
-            } else {
-                coords.data.copyOf(usable)
-            }
-            outStrokes.add(SavedStroke(strokeId, stroke, theme, width, region, pts))
+    if (!hasD) return true
+    val noFill = fill.isEmpty() || fill.equals("none", ignoreCase = true)
+    val noStroke = strokeGiven.isEmpty() || strokeGiven.equals("none", ignoreCase = true)
+    val usable = coords.size - (coords.size % 2)
+    if (noFill && d.simple && !d.closed && usable >= 2) {
+        val pts = if ((largeSource || usable > 80) && usable > 4) {
+            simplifyCoords(coords.data, usable, INK_SIMPLIFY_EPS_MM)
+        } else {
+            coords.data.copyOf(usable)
         }
-        return
+        outStrokes.add(SavedStroke(strokeId, stroke, theme, width, region, pts))
+        return true
     }
-    if (!rawD.isNullOrEmpty() && extra.length + rawD.length + 160 < INK_SVG_SAFE) {
-        extra.append("<path d=\"").append(rawD).append("\" fill=\"").append(fill.ifEmpty { "none" })
-        if (fillOpacity.isNotEmpty()) extra.append("\" fill-opacity=\"").append(fillOpacity)
-        extra.append("\" stroke=\"").append(stroke)
-        if (strokeOpacity.isNotEmpty()) extra.append("\" stroke-opacity=\"").append(strokeOpacity)
-        extra.append("\" stroke-width=\"").append(fmtInkNum(width))
-        extra.append("\" stroke-linecap=\"round\" stroke-linejoin=\"round\"")
-        if (theme == "dark" || theme == "light") extra.append(" data-theme=\"").append(theme).append('"')
-        if (region.isNotEmpty()) extra.append(" data-region=\"").append(region).append('"')
-        if (strokeId.isNotEmpty()) extra.append(" data-stroke=\"").append(strokeId).append('"')
-        extra.append("/>")
+    if (!noFill && noStroke && d.simple && moves.size == 1 && usable >= 6 && isHexColor(fill)) {
+        val opacity = fillOpacity.toFloatOrNull()?.takeIf { it.isFinite() } ?: 1f
+        var pts = simplifyCoords(coords.data, usable, INK_FILL_EPS_MM)
+        if (pts.size < 6) pts = coords.data.copyOf(usable)
+        outStrokes.add(SavedStroke(strokeId, fill.trim(), theme, 0f, region, pts, opacity.coerceIn(0.01f, 1f)))
+        return true
     }
+    val rawD = if (d.simple) rebuildD(coords, moves, d.closed) else d.raw
+    if (rawD.isNullOrEmpty()) return !d.overflow
+    extra.append("<path d=\"").append(rawD).append("\" fill=\"").append(fill.ifEmpty { "none" })
+    if (fillOpacity.isNotEmpty()) extra.append("\" fill-opacity=\"").append(fillOpacity)
+    extra.append("\" stroke=\"").append(if (noStroke && !noFill) "none" else stroke)
+    if (strokeOpacity.isNotEmpty()) extra.append("\" stroke-opacity=\"").append(strokeOpacity)
+    extra.append("\" stroke-width=\"").append(fmtInkNum(width))
+    extra.append("\" stroke-linecap=\"round\" stroke-linejoin=\"round\"")
+    if (theme == "dark" || theme == "light") extra.append(" data-theme=\"").append(theme).append('"')
+    if (region.isNotEmpty()) extra.append(" data-region=\"").append(region).append('"')
+    if (strokeId.isNotEmpty()) extra.append(" data-stroke=\"").append(strokeId).append('"')
+    extra.append("/>")
+    return true
 }
 
 private fun skipQuoted(stream: CharStream, quote: Int) {
@@ -559,10 +645,8 @@ private fun skipQuoted(stream: CharStream, quote: Int) {
     }
 }
 
-private fun readPathDStream(stream: CharStream, quote: Int, coords: FloatBuf): Pair<Boolean, String?> {
-    var simple = true
+private fun readPathDStream(stream: CharStream, quote: Int, coords: FloatBuf, moves: IntBuf, out: PathD) {
     var rawBuf: StringBuilder? = null
-    var rawOverflow = false
     var inNum = false
     var sign = 1f
     var whole = 0f
@@ -574,32 +658,32 @@ private fun readPathDStream(stream: CharStream, quote: Int, coords: FloatBuf): P
         val c = stream.next()
         if (c < 0 || c == quote) break
         val ch = c.toChar()
-        if (!simple && !rawOverflow) {
+        if (!out.simple) {
             val buf = rawBuf
-            if (buf != null) {
-                if (buf.length < 16_384) buf.append(ch) else rawOverflow = true
+            if (buf != null && !out.overflow) {
+                if (buf.length < INK_RAW_D_MAX) buf.append(ch) else out.overflow = true
             }
             continue
         }
-        if (simple) {
-            if ((ch in 'a'..'z' || ch in 'A'..'Z') && ch != 'M' && ch != 'L') {
-                simple = false
-                if (coords.size < 4096) {
-                    val rebuilt = StringBuilder(coords.size * 6 + 64)
-                    var k = 0
-                    while (k + 1 < coords.size) {
-                        rebuilt.append(if (k == 0) 'M' else 'L')
-                        rebuilt.append(fmtInkNum(coords.data[k])).append(' ').append(fmtInkNum(coords.data[k + 1]))
-                        k += 2
-                    }
-                    rebuilt.append(ch)
-                    rawBuf = rebuilt
-                } else {
-                    rawOverflow = true
-                }
-                inNum = false
-                continue
-            }
+        val letter = ch in 'a'..'z' || ch in 'A'..'Z'
+        val afterClose = out.closed && (letter || ch in '0'..'9' || ch == '.' || ch == '-')
+        if (afterClose || (letter && ch != 'M' && ch != 'L' && ch != 'Z' && ch != 'z')) {
+            if (inNum && hasDigit) coords.add(sign * (whole + frac))
+            inNum = false
+            val rebuilt = StringBuilder(rebuildD(coords, moves, out.closed))
+            rebuilt.append(ch)
+            rawBuf = rebuilt
+            out.simple = false
+            out.closed = false
+            continue
+        }
+        if (letter) {
+            if (inNum && hasDigit) coords.add(sign * (whole + frac))
+            inNum = false
+            if (ch == 'M') moves.add(coords.size) else if (ch == 'Z' || ch == 'z') out.closed = true
+            continue
+        }
+        run {
             if (ch == '-' && !inNum) {
                 inNum = true
                 sign = -1f
@@ -652,10 +736,10 @@ private fun readPathDStream(stream: CharStream, quote: Int, coords: FloatBuf): P
             }
         }
     }
-    if (simple && inNum && hasDigit) {
+    if (out.simple && inNum && hasDigit) {
         coords.add(sign * (whole + frac))
     }
-    return simple to if (!simple && !rawOverflow) rawBuf?.toString() else null
+    if (!out.simple && !out.overflow) out.raw = rawBuf?.toString()
 }
 
 fun fmtInkNum(value: Float): String {
@@ -667,8 +751,31 @@ fun fmtInkNum(value: Float): String {
     return if (s == "-0" || s.isEmpty()) "0" else s
 }
 
+private fun appendFillPathSvg(out: StringBuilder, stroke: SavedStroke) {
+    out.append("<path d=\"")
+    var i = 0
+    while (i + 1 < stroke.coords.size) {
+        out.append(if (i == 0) 'M' else 'L')
+        out.append(fmtInkNum(stroke.coords[i]))
+        out.append(' ')
+        out.append(fmtInkNum(stroke.coords[i + 1]))
+        i += 2
+    }
+    out.append("Z\" fill=\"").append(stroke.colorHex)
+    if (stroke.fillAlpha < 1f) out.append("\" fill-opacity=\"").append(fmtInkNum(stroke.fillAlpha))
+    out.append("\" stroke=\"none\"")
+    if (stroke.theme == "dark" || stroke.theme == "light") out.append(" data-theme=\"").append(stroke.theme).append('"')
+    if (stroke.region.isNotBlank()) out.append(" data-region=\"").append(stroke.region).append('"')
+    if (stroke.id.isNotBlank()) out.append(" data-stroke=\"").append(stroke.id).append('"')
+    out.append("/>")
+}
+
 fun appendStrokePathSvg(out: StringBuilder, stroke: SavedStroke) {
     if (stroke.coords.size < 2) return
+    if (stroke.filled) {
+        appendFillPathSvg(out, stroke)
+        return
+    }
     out.append("<path d=\"")
     var i = 0
     while (i + 1 < stroke.coords.size) {
@@ -720,6 +827,18 @@ fun serializeSavedInk(doc: SavedInkDoc): String {
     return sb.toString()
 }
 
+fun appendStrokesToSvgText(raw: String, strokes: List<SavedStroke>): String {
+    val end = raw.lastIndexOf("</svg>")
+    if (end < 0) return serializeSavedInk(SavedInkDoc(strokes))
+    val sb = StringBuilder(raw.length + strokes.size * 400)
+    sb.append(raw, 0, end)
+    for (stroke in strokes) {
+        if (stroke.id.isBlank() || !raw.contains("data-stroke=\"${stroke.id}\"")) appendStrokePathSvg(sb, stroke)
+    }
+    sb.append(raw, end, raw.length)
+    return sb.toString()
+}
+
 private fun parseHexRgb(hex: String): Int {
     val raw = hex.trim().removePrefix("#")
     val wide = if (raw.length == 3) "${raw[0]}${raw[0]}${raw[1]}${raw[1]}${raw[2]}${raw[2]}" else raw
@@ -766,15 +885,21 @@ fun paintSavedInkDoc(
     forPaper: Boolean = false,
 ) {
     if (!doc.hasInk) return
-    if (doc.extraRaw.isNotEmpty() && doc.extraRaw.length <= INK_SVG_SAFE) {
-        val wrapped = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 $INK_PAGE_W $INK_PAGE_H">${doc.extraRaw}</svg>"""
-        val svg = runCatching { SVG.getFromString(wrapped) }.getOrNull()
-        if (svg != null) {
-            runCatching {
-                svg.setDocumentWidth(view.width())
-                svg.setDocumentHeight(view.height())
-                svg.renderToCanvas(canvas, view)
-            }
+    var start = 0
+    val raw = doc.extraRaw
+    while (start < raw.length) {
+        var end = raw.length
+        if (end - start > INK_EXTRA_CHUNK) {
+            val cut = raw.indexOf("/>", start + INK_EXTRA_CHUNK)
+            end = if (cut < 0) raw.length else cut + 2
+        }
+        val wrapped = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 $INK_PAGE_W $INK_PAGE_H">${raw.substring(start, end)}</svg>"""
+        start = end
+        val svg = runCatching { SVG.getFromString(wrapped) }.getOrNull() ?: continue
+        runCatching {
+            svg.setDocumentWidth(view.width())
+            svg.setDocumentHeight(view.height())
+            svg.renderToCanvas(canvas, view)
         }
     }
     if (doc.strokes.isEmpty()) return
@@ -791,11 +916,30 @@ fun paintSavedInkDoc(
         strokeJoin = Paint.Join.ROUND
         isAntiAlias = true
     }
+    val fillPaint = Paint().apply {
+        style = Paint.Style.FILL
+        isAntiAlias = true
+    }
     val path = Path()
     for (stroke in doc.strokes) {
         val coords = stroke.coords
         if (coords.size < 2) continue
         if (stroke.maxX < visMinX || stroke.minX > visMaxX || stroke.maxY < visMinY || stroke.minY > visMaxY) {
+            continue
+        }
+        if (stroke.filled) {
+            if (coords.size < 6) continue
+            fillPaint.color = inkColorInt(stroke.colorHex, stroke.theme, dark, forPaper)
+            fillPaint.alpha = (stroke.fillAlpha * 255f).toInt().coerceIn(1, 255)
+            path.rewind()
+            path.moveTo(view.left + coords[0] * sx, view.top + coords[1] * sy)
+            var j = 2
+            while (j + 1 < coords.size) {
+                path.lineTo(view.left + coords[j] * sx, view.top + coords[j + 1] * sy)
+                j += 2
+            }
+            path.close()
+            canvas.drawPath(path, fillPaint)
             continue
         }
         paint.color = inkColorInt(stroke.colorHex, stroke.theme, dark, forPaper)

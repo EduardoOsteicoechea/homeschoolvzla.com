@@ -34,7 +34,13 @@ class InkJoin(
 
     fun start() {
         Thread({ sendLoop() }, "ink-send").apply { isDaemon = true }.start()
-        openSocket()
+        try {
+            openSocket()
+        } catch (error: Exception) {
+            Trace.event("ink-room", "socket-err ${error.javaClass.simpleName}")
+            socket = null
+            openEvents()
+        }
     }
 
     fun offer(msg: JSONObject) {
@@ -88,10 +94,10 @@ class InkJoin(
                 }
                 continue
             }
-            Trace.event(
-                "ink-room",
-                "send op=${next.optString("op")} id=${next.optString("id")} pts=${next.optJSONArray("pts")?.length() ?: 0}",
-            )
+            val sendOp = next.optString("op")
+            if (sendOp != "points") {
+                Trace.event("ink-room", "send op=$sendOp id=${next.optString("id")} pts=${next.optJSONArray("pts")?.length() ?: 0}")
+            }
             val liveSocket = socket
             if (liveSocket != null && !fellBack.get()) {
                 if (!liveSocket.send(next.toString())) {
@@ -180,14 +186,21 @@ class InkJoin(
         val op = msg.optString("op")
         val next = msg.optInt("seq", 0)
         if (next > seq) seq = next
-        Trace.event("ink-room", "recv op=$op id=${msg.optString("id")} pts=${msg.optJSONArray("pts")?.length() ?: 0} seq=$seq")
+        if (op != "points") {
+            Trace.event("ink-room", "recv op=$op id=${msg.optString("id")} pts=${msg.optJSONArray("pts")?.length() ?: 0} seq=$seq")
+        }
         if (op == "hello") {
             conn = msg.optString("conn")
             ready = true
         }
         if (op == "ack") clearAck(msg.optString("id"))
         handler.post {
-            if (!closed) onMessage(msg)
+            if (closed) return@post
+            try {
+                onMessage(msg)
+            } catch (error: Exception) {
+                Trace.event("ink-room", "apply-err op=$op ${error.javaClass.simpleName}")
+            }
         }
     }
 

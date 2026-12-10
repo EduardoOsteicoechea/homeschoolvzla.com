@@ -14,6 +14,9 @@ object Trace {
     private val clock = DateTimeFormatter.ofPattern("HH:mm:ss.SSS")
     private val crashHooked = AtomicBoolean(false)
     private var file: File? = null
+
+    @Volatile
+    private var crashFile: File? = null
     private var ticks = 0
     private var sinceCompact = 0
 
@@ -21,8 +24,10 @@ object Trace {
         val dir = File(root, "logs")
         dir.mkdirs()
         val target = File(dir, "client.log")
+        val crash = File(dir, "crash.txt")
         synchronized(lock) {
             file = target
+            crashFile = crash
             lines.clear()
             sinceCompact = 0
             if (target.isFile) {
@@ -30,24 +35,54 @@ object Trace {
                 val tail = if (stored.size > LIMIT) stored.takeLast(LIMIT) else stored
                 lines.addAll(tail)
             }
+            if (crash.isFile) {
+                val prior = clean(runCatching { crash.readText(Charsets.UTF_8) }.getOrDefault(""))
+                if (prior.isNotEmpty()) lines.addFirst(clean("$prior previo"))
+                crash.delete()
+            }
         }
     }
 
-    fun hookCrash(post: (String) -> Unit) {
+    fun hookCrash(post: (String) -> Boolean) {
         if (!crashHooked.compareAndSet(false, true)) return
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->
-            val where = error.stackTrace.firstOrNull()
-            val at = if (where == null) {
-                error.javaClass.simpleName
-            } else {
-                error.javaClass.simpleName + " " + where.className.substringAfterLast('.') + "." + where.methodName + ":" + where.lineNumber
+            try {
+                val line = event("crash", "hilo=${thread.name} ${describe(error)}")
+                val crash = crashFile
+                if (crash != null && line.isNotEmpty()) runCatching { crash.writeText(line, Charsets.UTF_8) }
+                val sent = AtomicBoolean(false)
+                val sender = Thread({ sent.set(runCatching { post(line) }.getOrDefault(false)) }, "trace-crash")
+                sender.isDaemon = true
+                sender.start()
+                sender.join(2500)
+                if (sent.get() && crash != null) crash.delete()
+            } catch (_: Throwable) {
             }
-            val line = event("crash", "hilo=${thread.name} $at")
-            runCatching { post(line) }
             previous?.uncaughtException(thread, error)
         }
     }
+
+    private fun describe(error: Throwable): String {
+        val parts = ArrayList<String>(3)
+        var current: Throwable? = error
+        while (current != null && parts.size < 3) {
+            val stack = current.stackTrace
+            val top = stack.firstOrNull()
+            val own = stack.firstOrNull { it.className.startsWith("com.homeschoolvzla") }
+            val part = StringBuilder(current.javaClass.simpleName)
+            current.message?.take(60)?.let { part.append(" \"").append(it).append('"') }
+            if (top != null) part.append(" ").append(frame(top))
+            if (own != null && own !== top) part.append(" app=").append(frame(own))
+            parts.add(part.toString())
+            val cause = current.cause
+            current = if (cause === current) null else cause
+        }
+        return parts.joinToString(" <- ")
+    }
+
+    private fun frame(at: StackTraceElement): String =
+        at.className.substringAfterLast('.') + "." + at.methodName + ":" + at.lineNumber
 
     fun event(action: String, detail: String = ""): String {
         val text = clean(listOf(action, detail).filter { it.isNotBlank() }.joinToString(" "))

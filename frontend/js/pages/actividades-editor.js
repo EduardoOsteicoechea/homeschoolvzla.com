@@ -16,7 +16,7 @@ import {
   printSvgDocument,
   pathFromPoints,
   simplifyPoints,
-} from "/js/lib/eoschool-homework-sheet.js?v=43";
+} from "/js/lib/eoschool-homework-sheet.js?v=44";
 import { getCurriculumTreat, rememberTreats, rememberedTreats, treatText } from "/js/lib/eoschool-curriculum-treats.js";
 import {
   curriculumActivityPhotoURL,

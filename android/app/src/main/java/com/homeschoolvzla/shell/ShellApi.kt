@@ -132,7 +132,7 @@ class ShellApi(filesDir: File) {
     fun openInkSocket(pathAndQuery: String, listener: WebSocketListener): WebSocket {
         val http = url(pathAndQuery)
         val request = Request.Builder()
-            .url(http.newBuilder().scheme("wss").build())
+            .url(http)
             .header("Origin", ShellConfig.BASE_URL)
             .build()
         val sockets = client.newBuilder()

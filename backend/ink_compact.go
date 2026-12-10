@@ -7,6 +7,7 @@ import (
 
 const (
 	inkSimplifyEpsMm       = 0.15
+	inkFillEpsMm           = 0.1
 	inkCompactTriggerBytes = 100_000
 	inkCompactTargetBytes  = 180_000
 )
@@ -187,6 +188,7 @@ type parsedPathTag struct {
 	dStart        int
 	dEnd          int
 	fill          string
+	fillOpacity   string
 	stroke        string
 	strokeWidth   string
 	strokeOpacity string
@@ -240,6 +242,8 @@ func scanPathAttrs(s string, from, to int) parsedPathTag {
 			out.dEnd = valEnd
 		case "fill":
 			out.fill = s[valStart:valEnd]
+		case "fill-opacity":
+			out.fillOpacity = s[valStart:valEnd]
 		case "stroke":
 			out.stroke = s[valStart:valEnd]
 		case "stroke-width":
@@ -272,6 +276,82 @@ func isSimplePolylineD(s string, from, to int) bool {
 		}
 	}
 	return true
+}
+
+func isSimpleFillD(s string, from, to int) bool {
+	if from < 0 || to <= from {
+		return false
+	}
+	moves := 0
+	closed := false
+	for i := from; i < to; i++ {
+		c := s[i]
+		if c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == ',' {
+			continue
+		}
+		if closed {
+			return false
+		}
+		switch {
+		case c == 'M':
+			if moves > 0 {
+				return false
+			}
+			moves++
+		case c == 'Z' || c == 'z':
+			closed = true
+		case c == 'L':
+		case (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z'):
+			return false
+		case moves == 0:
+			return false
+		}
+	}
+	return moves == 1
+}
+
+func isHexInkColor(v string) bool {
+	if len(v) != 4 && len(v) != 7 || v[0] != '#' {
+		return false
+	}
+	for i := 1; i < len(v); i++ {
+		c := v[i]
+		if !(c >= '0' && c <= '9' || c >= 'a' && c <= 'f' || c >= 'A' && c <= 'F') {
+			return false
+		}
+	}
+	return true
+}
+
+func writeCompactFill(b *strings.Builder, pts [][2]float64, attrs parsedPathTag) {
+	b.WriteString(`<path d="`)
+	writeCompactPathD(b, pts)
+	b.WriteString(`Z" fill="`)
+	b.WriteString(attrs.fill)
+	if op, err := strconv.ParseFloat(attrs.fillOpacity, 64); err == nil && op < 1 {
+		if op < 0.01 {
+			op = 0.01
+		}
+		b.WriteString(`" fill-opacity="`)
+		b.WriteString(fmtInkNum(op))
+	}
+	b.WriteString(`" stroke="none"`)
+	if attrs.theme == "dark" || attrs.theme == "light" {
+		b.WriteString(` data-theme="`)
+		b.WriteString(attrs.theme)
+		b.WriteByte('"')
+	}
+	if attrs.region != "" {
+		b.WriteString(` data-region="`)
+		b.WriteString(attrs.region)
+		b.WriteByte('"')
+	}
+	if attrs.strokeID != "" {
+		b.WriteString(` data-stroke="`)
+		b.WriteString(attrs.strokeID)
+		b.WriteByte('"')
+	}
+	b.WriteString(`/>`)
 }
 
 func parseInkCoords(s string, from, to int) [][2]float64 {
@@ -357,6 +437,19 @@ func compactInkSVGWithEps(raw string, eps float64) string {
 		}
 		b.WriteString(raw[cursor:start])
 		attrs := scanPathAttrs(raw, start+5, end)
+		if isHexInkColor(attrs.fill) && attrs.filter == "" &&
+			(attrs.stroke == "" || strings.EqualFold(attrs.stroke, "none")) &&
+			isSimpleFillD(raw, attrs.dStart, attrs.dEnd) {
+			pts := parseInkCoords(raw, attrs.dStart, attrs.dEnd)
+			if len(pts) >= 3 {
+				if reduced := simplifyInkPts(pts, inkFillEpsMm); len(reduced) >= 3 {
+					pts = reduced
+				}
+				writeCompactFill(&b, pts, attrs)
+				cursor = end + 1
+				continue
+			}
+		}
 		simple := (attrs.fill == "" || strings.EqualFold(attrs.fill, "none")) &&
 			isSimplePolylineD(raw, attrs.dStart, attrs.dEnd)
 		if !simple {
