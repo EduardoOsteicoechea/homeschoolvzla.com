@@ -117,6 +117,7 @@ import com.homeschoolvzla.shell.ClassCompareOverlay
 import com.homeschoolvzla.shell.ClassTarget
 import com.homeschoolvzla.shell.RegionReading
 import com.homeschoolvzla.shell.Dimens
+import com.homeschoolvzla.shell.InkJoin
 import com.homeschoolvzla.shell.RailButton
 import com.homeschoolvzla.shell.RailMark
 import com.homeschoolvzla.shell.ShellViewModel
