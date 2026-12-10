@@ -10,6 +10,8 @@ public sealed class ClasesView : DockPanel, ILiveView
     readonly AppModel _model;
     readonly StackPanel _body = new();
     int _week;
+    bool _catalogAsked;
+    int _pass;
 
     public ClasesView(AppModel model)
     {
@@ -22,6 +24,10 @@ public sealed class ClasesView : DockPanel, ILiveView
 
     public void Pull()
     {
+        var pass = ++_pass;
+        if (_model.StudentKey.Length == 0 && StudentBar.OnlyKey(_model) is { } only)
+            _model.ChooseStudent(only);
+        if (pass != _pass) return;
         _body.Children.Clear();
         _body.Margin = new Thickness(12);
         _body.Children.Add(Chrome.Word("Descargar alumnos", () =>
@@ -29,8 +35,14 @@ public sealed class ClasesView : DockPanel, ILiveView
         _body.Children.Add(StudentBar.Build(_model));
         if (_model.StudentKey.Length == 0)
         {
-            _body.Children.Add(Chrome.Note("Descarga la lista de alumnos."));
+            _body.Children.Add(Chrome.Note(StudentBar.HasAny(_model) ? "Elige un alumno." : "Descarga la lista de alumnos."));
             return;
+        }
+        var catalogFile = _model.Store.Doc("homework", _model.StudentKey);
+        if (!_catalogAsked && _model.Store.ReadText(catalogFile) == null)
+        {
+            _catalogAsked = true;
+            _model.Pull("/api/eoschool/curriculum/homework", new Dictionary<string, string> { ["studentKey"] = _model.StudentKey }, catalogFile);
         }
         var head = new StackPanel { Orientation = Orientation.Horizontal };
         if (_week > 0)
@@ -216,5 +228,26 @@ public static class StudentBar
             wrap.Children.Add(button);
         }
         return wrap;
+    }
+
+    public static bool HasAny(AppModel model) => Keys(model).Count > 0;
+
+    public static string? OnlyKey(AppModel model)
+    {
+        var keys = Keys(model);
+        return keys.Count == 1 ? keys[0] : null;
+    }
+
+    static List<string> Keys(AppModel model)
+    {
+        var keys = new List<string>();
+        var list = JsonRead.Array(JsonRead.Object(model.Store.ReadText(model.Store.Doc("students", "list"))), "students");
+        if (list == null) return keys;
+        foreach (var node in list)
+        {
+            var key = JsonRead.Str(node, "studentKey");
+            if (key.Length > 0) keys.Add(key);
+        }
+        return keys;
     }
 }

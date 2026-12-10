@@ -42,7 +42,7 @@ public sealed class MainWindow : Window
         if (_notice != null) _notice.Text = _model.Notice;
         if (key == _nav && _root.Children.Count > 0)
         {
-            if (_root.Children[0] is ILiveView live) live.Pull();
+            PullLives(_root);
             return;
         }
         _nav = key;
@@ -192,6 +192,16 @@ public sealed class MainWindow : Window
         foreach (Window window in Application.Current.Windows)
         {
             if (window != this) window.Close();
+        }
+    }
+
+    static void PullLives(DependencyObject root)
+    {
+        foreach (var child in LogicalTreeHelper.GetChildren(root))
+        {
+            if (child is not DependencyObject node) continue;
+            if (node is ILiveView live) live.Pull();
+            PullLives(node);
         }
     }
 }
