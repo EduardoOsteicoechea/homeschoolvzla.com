@@ -7,7 +7,6 @@ import (
 	"net/http"
 	"os"
 	"strings"
-	"sync"
 	"time"
 
 	"go.mongodb.org/mongo-driver/bson"
@@ -24,8 +23,6 @@ type App struct {
 	jwtSecret  []byte
 	issuer     string
 	adminEmail string
-	csrfMu     sync.Mutex
-	csrf       map[string]string
 
 	eoschoolCurriculum    EoschoolCurriculumProgressStore
 	homeworkInk           EoschoolHomeworkInkStore
@@ -64,7 +61,6 @@ func main() {
 		jwtSecret:  []byte(os.Getenv("JWT_SECRET")),
 		issuer:     getenv("JWT_ISSUER", "https://homeschoolvzla.com"),
 		adminEmail: strings.ToLower(strings.TrimSpace(os.Getenv("ADMIN_EMAIL"))),
-		csrf:       map[string]string{},
 
 		eoschoolCurriculum:    newEoschoolCurriculumProgressStore(store),
 		homeworkInk:           newEoschoolHomeworkInkStore(store),

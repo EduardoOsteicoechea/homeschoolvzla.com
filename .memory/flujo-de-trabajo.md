@@ -1,0 +1,61 @@
+# Flujo de trabajo
+
+## Compilar solo lo que tocaste
+
+| Tocaste | Corre | Desde |
+| --- | --- | --- |
+| `backend/**` | `go build ./...` y `gofmt -l <archivos>` (debe salir vacío) | `backend/` |
+| `frontend/**/*.js` | `node --check <archivo>` en cada archivo tocado | raíz |
+| `android/**` | nada local; lo compila el Deploy | — |
+
+No hay `npm run build`: el frontend es estático y se sube tal cual.
+
+## Versiones que hay que subir a mano
+
+| Cuándo | Qué subir | Dónde |
+| --- | --- | --- |
+| Cambia JS del editor o una librería que importa | `actividades-editor.js?v=N` | `frontend/app/clases/index.html` y `frontend/app/actividades/editor/index.html` |
+| Cambia cualquier JS o CSS servido | `const CACHE = "hs-shell-vN"` | `frontend/sw.js` |
+| Cambia Kotlin | `versionCode` +1 y `versionName` | `android/app/build.gradle.kts` |
+
+Si no subes el service worker, los navegadores siguen con el JS viejo en caché.
+
+Valores actuales (2.18): `?v=47`, `hs-shell-v33`, `versionCode = 29`, `versionName = "2.18"`.
+
+## Commit y push (PowerShell)
+
+- Encadena comandos con `;`, no con `&&`.
+- Dentro de comillas dobles, PowerShell no acepta `\"`. Usa comillas simples por fuera.
+- El mensaje de commit va entre comillas dobles, en español y explicando el porqué.
+- `git status` primero. Agrega solo los archivos de tu tarea, por nombre.
+- No hagas `amend` de commits publicados ni `push --force`.
+
+Nunca hagas stage de:
+
+- `.env`, `.homework/.env`, `.homework/inbox/`
+- el keystore `C:\Users\eduar\homeschool-release.keystore`
+- `data/ELA_Standards1.pdf`, `data/Math_Standards1.pdf`, `data/PRIMARY_national_curriculum.pdf`, `data/curriculum-workbook.xlsx` (están sin seguimiento a propósito)
+
+## Deploy
+
+Un push a `main` corre `.github/workflows/deploy.yml`. Hace solo lo que cambió:
+
+- `frontend/**` → sube los archivos estáticos.
+- `backend/**` → compila el API para Linux, lo sube y reinicia el servicio.
+- `android/**` → arma el APK firmado (`Assemble Android release`) y lo sube (`Upload Android shell`).
+
+Para mirarlo:
+
+```text
+gh run list --branch main --limit 3 --json databaseId,headSha,status,conclusion
+gh run watch <id> --exit-status
+gh run view <id> --log-failed
+```
+
+Espera unos segundos después del push: si no, `gh run list` todavía muestra el run anterior. Compara `headSha` con tu commit.
+
+Si falla, lee el log, arregla lo mínimo y vuelve a subir. Después de 3 intentos fallidos, para y reporta.
+
+## Nginx
+
+El WebSocket de la tinta necesita `location = /api/eoschool/curriculum/homework/ink` en nginx. No pidas recargar nginx salvo que cambie esa ruta.

@@ -48,8 +48,12 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CleaningServices
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.CalendarViewWeek
+import androidx.compose.material.icons.filled.Cloud
+import androidx.compose.material.icons.filled.CloudDone
 import androidx.compose.material.icons.filled.CloudDownload
+import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.CloudUpload
+import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.Compare
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Draw
@@ -289,6 +293,17 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
     val remote = remember(target, sheet) { StrokeBoard() }
     val ownStrokeIds = remember(target, sheet) { java.util.Collections.synchronizedSet(HashSet<String>()) }
     val inkJoin = remember { mutableStateOf<InkJoin?>(null) }
+    var syncWaiting by remember { mutableIntStateOf(0) }
+    var syncLive by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        while (isActive) {
+            val join = inkJoin.value
+            val queued = withContext(Dispatchers.IO) { runCatching { model.queuedUploads() }.getOrDefault(0) }
+            syncWaiting = (join?.waiting() ?: 0) + queued
+            syncLive = join?.live == true
+            delay(1000)
+        }
+    }
     var hasInk by remember(target, sheet) { mutableStateOf(false) }
     var canvas by remember(target, sheet) { mutableStateOf(IntSize.Zero) }
     var tool by remember(target) { mutableStateOf(InkTool.Draw) }
@@ -594,6 +609,7 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                         Trace.event("pull", "sheet=$sheet")
                         model.pullPublished(target.student, target.day, target.section, sheet)
                     }
+                    SyncButton(syncLive, syncWaiting) { showCloud = true }
                 }
                 Box(contentAlignment = Alignment.Center) {
                     RailButton(
@@ -971,7 +987,7 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
         if (showCloud) {
             NoteDialog(
                 "Progreso de guardado",
-                model.notice.ifBlank { "Sin envíos todavía." },
+                syncLabel(syncLive, syncWaiting) + "\n\n" + model.notice.ifBlank { "Sin envíos todavía." },
             ) { showCloud = false }
         }
         if (showClassCriteria) {
@@ -984,6 +1000,41 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
         }
         if (model.reviewOpen) {
             ReviewProgressOverlay(model)
+        }
+    }
+}
+
+private fun syncLabel(live: Boolean, waiting: Int): String = when {
+    waiting > 0 && !live -> "Sin conexión. $waiting cambio(s) esperan en este teléfono y salen solos al volver la red."
+    waiting > 0 -> "Enviando $waiting cambio(s) al servidor."
+    live -> "Todo guardado en el servidor."
+    else -> "Conectando con el servidor."
+}
+
+// Same states and colors as the web rail: live green, sending accent, offline red, connecting muted.
+@Composable
+private fun SyncButton(live: Boolean, waiting: Int, onClick: () -> Unit) {
+    val image = when {
+        waiting > 0 && !live -> Icons.Filled.CloudOff
+        waiting > 0 -> Icons.Filled.Sync
+        live -> Icons.Filled.CloudDone
+        else -> Icons.Filled.Cloud
+    }
+    val tint = when {
+        waiting > 0 && !live -> Color(0xFFB91C1C)
+        waiting > 0 -> MaterialTheme.colorScheme.primary
+        live -> Color(0xFF22C55E)
+        else -> MaterialTheme.colorScheme.outline
+    }
+    Box {
+        RailButton(image, syncLabel(live, waiting), tint = tint, onClick = onClick)
+        if (waiting > 0) {
+            Text(
+                text = if (waiting > 99) "99" else waiting.toString(),
+                fontSize = Dimens.textSm,
+                color = MaterialTheme.colorScheme.onBackground,
+                modifier = Modifier.align(Alignment.BottomEnd),
+            )
         }
     }
 }

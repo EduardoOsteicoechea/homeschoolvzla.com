@@ -77,6 +77,11 @@ class InkJoin(
         return !closed
     }
 
+    val live: Boolean get() = ready && !closed
+
+    // Messages not yet sent plus strokes the server has not acknowledged.
+    fun waiting(): Int = synchronized(lock) { out.size + pending.size }
+
     fun close() {
         closed = true
         handler.removeCallbacksAndMessages(null)

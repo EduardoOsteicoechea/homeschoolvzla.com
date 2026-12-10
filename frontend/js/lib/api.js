@@ -1,7 +1,18 @@
 import { mustLog, sessionLog } from "./dev-log.js";
 
 const DEFAULT_TIMEOUT_MS = 60000;
+const LOGIN_PATH = "/entrar";
 let csrfToken = "";
+let sessionLost = false;
+
+// A refresh that the server rejects means the session is gone; offline (status 0) keeps the page.
+function leaveForLogin(status) {
+  if (sessionLost || status !== 401) return;
+  if (document.body?.dataset.requireSession !== "true") return;
+  sessionLost = true;
+  sessionLog("session-lost", { status });
+  location.replace(LOGIN_PATH);
+}
 
 export function apiUrl(path) {
   const normalized = path.startsWith("/") ? path : `/${path}`;
@@ -37,10 +48,20 @@ export function resetCsrfMemory() {
   csrfToken = "";
 }
 
-export async function refreshSession() {
-  const res = await apiSend("/auth/refresh", { method: "POST" }, { skipAuthRetry: true });
-  sessionLog("refresh", { status: res.status, requestId: res.requestId });
-  return res;
+let refreshing = null;
+
+// One refresh at a time: the server revokes the session when a rotated refresh cookie is reused later.
+export function refreshSession() {
+  if (!refreshing) {
+    refreshing = (async () => {
+      const res = await apiSend("/auth/refresh", { method: "POST" }, { skipAuthRetry: true });
+      sessionLog("refresh", { status: res.status, requestId: res.requestId });
+      return res.status === 409 ? { ...res, status: 200 } : res;
+    })().finally(() => {
+      refreshing = null;
+    });
+  }
+  return refreshing;
 }
 
 export async function getMe() {
@@ -92,6 +113,7 @@ async function apiSendOnce(path, init, opts) {
     if (response.status === 401 && !opts.skipAuthRetry && !isAuthPath(path)) {
       const refreshed = await refreshSession();
       if (refreshed.status === 200) return apiSend(path, init, { ...opts, skipAuthRetry: true, report: false });
+      leaveForLogin(refreshed.status);
     }
     return { status: response.status, data, requestId };
   } catch (err) {
@@ -207,5 +229,7 @@ export async function uploadFileWithProgress(path, file, opts = {}) {
   if (first.status === 0 || first.status === 502 || first.status === 503 || first.status === 504) first = await send();
   if (first.status !== 401) return first;
   const refreshed = await refreshSession();
-  return refreshed.status === 200 ? send() : first;
+  if (refreshed.status === 200) return send();
+  leaveForLogin(refreshed.status);
+  return first;
 }

@@ -2,11 +2,13 @@ package main
 
 import (
 	"context"
+	"crypto/hmac"
 	"crypto/rand"
 	"crypto/sha256"
 	"crypto/subtle"
 	"encoding/hex"
 	"net/http"
+	"regexp"
 	"strings"
 	"time"
 
@@ -22,6 +24,8 @@ const (
 	cookieCSRF    = "__Host-csrf"
 	accessTTL     = 15 * time.Minute
 	refreshTTL    = 30 * 24 * time.Hour
+	// Two tabs or two requests can refresh with the same cookie at once; only a later reuse is theft.
+	refreshRaceGrace = 30 * time.Second
 )
 
 type userDoc struct {
@@ -51,6 +55,7 @@ type sessionDoc struct {
 	TokenHash  string    `bson:"tokenHash"`
 	Expires    time.Time `bson:"expires"`
 	ReplacedBy string    `bson:"replacedBy,omitempty"`
+	ReplacedAt time.Time `bson:"replacedAt,omitempty"`
 	Revoked    bool      `bson:"revoked"`
 }
 
@@ -128,33 +133,34 @@ func (a *App) clearCookie(w http.ResponseWriter, name string) {
 	http.SetCookie(w, &http.Cookie{Name: name, Value: "", Path: "/", MaxAge: -1, HttpOnly: true, Secure: true, SameSite: http.SameSiteLaxMode})
 }
 
+var csrfIDPattern = regexp.MustCompile(`^[0-9a-f]{32}$`)
+
 func (a *App) csrfHandler(w http.ResponseWriter, r *http.Request) {
 	id := ""
 	if c, err := r.Cookie(cookieCSRF); err == nil {
 		id = c.Value
 	}
-	a.csrfMu.Lock()
-	token := a.csrf[id]
-	if id == "" || token == "" {
+	if !csrfIDPattern.MatchString(id) {
 		id = randomID(16)
-		token = randomID(16)
-		a.csrf[id] = token
 		a.setCookie(w, cookieCSRF, id, 12*time.Hour)
 	}
-	a.csrfMu.Unlock()
-	writeJSON(w, http.StatusOK, map[string]string{"csrf": token})
+	writeJSON(w, http.StatusOK, map[string]string{"csrf": a.csrfToken(id)})
+}
+
+// The token is a signature of the cookie id, so it survives API restarts and needs no stored state.
+func (a *App) csrfToken(id string) string {
+	mac := hmac.New(sha256.New, a.jwtSecret)
+	mac.Write([]byte("csrf|" + id))
+	return hex.EncodeToString(mac.Sum(nil))
 }
 
 func (a *App) csrfOK(r *http.Request) bool {
 	c, err := r.Cookie(cookieCSRF)
-	if err != nil {
+	if err != nil || !csrfIDPattern.MatchString(c.Value) {
 		return false
 	}
-	a.csrfMu.Lock()
-	want := a.csrf[c.Value]
-	a.csrfMu.Unlock()
 	got := r.Header.Get("X-CSRF-Token")
-	return want != "" && subtle.ConstantTimeCompare([]byte(want), []byte(got)) == 1
+	return hmac.Equal([]byte(a.csrfToken(c.Value)), []byte(got))
 }
 
 func (a *App) issue(w http.ResponseWriter, ctx context.Context, user userDoc, family string) error {
@@ -291,6 +297,10 @@ func (a *App) refresh(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, r, http.StatusUnauthorized, "unauthorized", "Inicia sesión de nuevo.")
 		return
 	}
+	if session.ReplacedBy != "" && time.Since(session.ReplacedAt) < refreshRaceGrace {
+		writeErr(w, r, http.StatusConflict, "conflict", "La sesión ya se renovó.")
+		return
+	}
 	if session.ReplacedBy != "" {
 		_, _ = a.sessions().UpdateMany(r.Context(), bson.M{"familyId": session.FamilyID}, bson.M{"$set": bson.M{"revoked": true}})
 		writeErr(w, r, http.StatusUnauthorized, "unauthorized", "Inicia sesión de nuevo.")
@@ -302,7 +312,7 @@ func (a *App) refresh(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	next := randomID(16)
-	_, _ = a.sessions().UpdateOne(r.Context(), bson.M{"_id": session.ID}, bson.M{"$set": bson.M{"replacedBy": next}})
+	_, _ = a.sessions().UpdateOne(r.Context(), bson.M{"_id": session.ID}, bson.M{"$set": bson.M{"replacedBy": next, "replacedAt": time.Now()}})
 	if err = a.issue(w, r.Context(), user, session.FamilyID); err != nil {
 		writeErr(w, r, http.StatusInternalServerError, "internal_error", "El servicio no está disponible.")
 		return

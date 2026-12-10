@@ -155,6 +155,14 @@ class ShellApi(filesDir: File) {
     @Volatile
     private var refreshFailedAt = 0L
 
+    // True once the server rejected the refresh cookie; offline failures never set it.
+    @Volatile
+    var sessionLost = false
+        private set
+
+    @Volatile
+    var onSessionLost: (() -> Unit)? = null
+
     // The access cookie lives 15 minutes; without this every call after that fails with 401 until the app restarts.
     private val client = bare.newBuilder()
         .addInterceptor { chain ->
@@ -354,7 +362,7 @@ class ShellApi(filesDir: File) {
         synchronized(refreshLock) {
             if (refreshedAt >= asked - 10_000L) return true
             if (refreshFailedAt >= asked - 30_000L) return false
-            val ok = try {
+            val code = try {
                 val token = bare.newCall(
                     Request.Builder().url(url("/api/auth/csrf")).header("Accept", "application/json")
                         .header("Origin", ShellConfig.BASE_URL).get().build(),
@@ -363,7 +371,7 @@ class ShellApi(filesDir: File) {
                     else runCatching { JSONObject(response.body?.string().orEmpty()).optString("csrf") }.getOrNull()
                 }
                 if (token.isNullOrBlank()) {
-                    false
+                    0
                 } else {
                     bare.newCall(
                         Request.Builder().url(url("/api/auth/refresh"))
@@ -372,17 +380,23 @@ class ShellApi(filesDir: File) {
                             .header("X-CSRF-Token", token)
                             .header("Accept", "application/json")
                             .post("{}".toRequestBody(jsonType)).build(),
-                    ).execute().use { it.isSuccessful }
+                    ).execute().use { it.code }
                 }
             } catch (_: Exception) {
-                false
+                0
             }
-            Trace.event("session", "refresh ok=$ok")
+            val ok = code in 200..299 || code == 409
+            Trace.event("session", "refresh code=$code")
             if (ok) {
                 refreshedAt = System.currentTimeMillis()
+                sessionLost = false
                 synchronized(csrfLock) { csrfCache = null }
             } else {
                 refreshFailedAt = System.currentTimeMillis()
+            }
+            if (code == 401 && !sessionLost) {
+                sessionLost = true
+                onSessionLost?.invoke()
             }
             return ok
         }
@@ -390,6 +404,11 @@ class ShellApi(filesDir: File) {
 
     fun clearSession() {
         jar.clear()
+    }
+
+    fun sessionBack() {
+        sessionLost = false
+        refreshFailedAt = 0L
     }
 
     fun csrfToken(): String? {

@@ -42,11 +42,14 @@ class ShellController(
         val posted = api.postJson("/api/auth/login", body, token)
         if (!posted.ok) return LoginResult.Fail(Copy.LOGIN_FAIL)
         val live = currentProfile() ?: return LoginResult.Fail(Copy.LOGIN_FAIL)
+        api.sessionBack()
         val pull = pullCopies()
         return sessionFrom(live, pull.partial, offline = false) ?: LoginResult.Fail(Copy.LOGIN_FAIL)
     }
 
     fun peekSaved(): LoginResult? = savedSession()
+
+    fun queuedUploads(): Int = store.queueFiles().size
 
     fun deepSeekBalance(): String {
         val result = api.get("/api/eoschool/curriculum/homework/deepseek-balance")
@@ -63,7 +66,16 @@ class ShellController(
             val pull = pullCopies()
             return sessionFrom(live, pull.partial, offline = false)
         }
+        if (api.sessionLost) {
+            forgetSession()
+            return null
+        }
         return savedSession()
+    }
+
+    // Keeps local ink and the upload queue; only the saved profile goes, so the app asks for the password.
+    fun forgetSession() {
+        store.delete("docs/users/session.json")
     }
 
     fun logout() {

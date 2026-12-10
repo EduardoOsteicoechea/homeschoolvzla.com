@@ -5843,6 +5843,33 @@ html[data-theme="dark"] .homework-task__zoom-bg:not([data-photo]) {
   border-radius: 50%;
 }
 
+.site-rail .homework-task__sync {
+  position: relative;
+  color: var(--color-muted);
+}
+
+.site-rail .homework-task__sync[data-sync="live"] {
+  color: var(--color-ok);
+}
+
+.site-rail .homework-task__sync[data-sync="busy"] {
+  color: var(--color-accent);
+}
+
+.site-rail .homework-task__sync[data-sync="off"] {
+  color: var(--color-err);
+}
+
+.site-rail .homework-task__sync[data-count]::after {
+  content: attr(data-count);
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  font-size: var(--font-size-xs);
+  line-height: 1;
+  color: var(--color-text);
+}
+
 .homework-task__colors {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));

@@ -97,6 +97,7 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
     init {
         Trace.install(app.filesDir)
         Trace.hookCrash { api.postLog(it) }
+        api.onSessionLost = { viewModelScope.launch { sessionExpired() } }
         startTraceShip()
         Trace.event("boot", "start")
         when (val cached = controller.peekSaved()) {
@@ -134,6 +135,21 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
         comparisonNotice = ""
         notice = ""
         password = ""
+    }
+
+    private suspend fun sessionExpired() {
+        if (!signedIn) return
+        Trace.event("session", "lost")
+        withContext(Dispatchers.IO) { controller.forgetSession() }
+        signedIn = false
+        traceReady = false
+        sessionLabel = ""
+        role = ""
+        editor = null
+        comparison = null
+        comparisonNotice = ""
+        password = ""
+        notice = Copy.SESSION_LOST
     }
 
     fun onArea(id: String) = action("area") {
@@ -571,6 +587,8 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
             if (svg.contains("<svg")) absorbRemoteInk(student, day, section, sheet, svg)
         }
     }
+
+    fun queuedUploads(): Int = controller.queuedUploads()
 
     fun joinInk(student: String, day: String, section: String, sheet: Int, onMessage: (org.json.JSONObject) -> Unit): InkJoin {
         return controller.joinInk(student, day, section, sheet, onMessage) {

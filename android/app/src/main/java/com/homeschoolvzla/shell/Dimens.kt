@@ -21,6 +21,7 @@ object Copy {
     const val NO_PACK = "No hay interfaz publicada."
     const val ADMIN_ONLY = "Solo el administrador puede usar esta aplicación."
     const val SESSION_OFFLINE = "Sesión guardada. Sin respuesta del sitio."
+    const val SESSION_LOST = "La sesión venció. Entra de nuevo. Tu tinta sigue guardada en el teléfono."
     const val LOGOUT = "Salir"
     const val EMAIL = "Correo"
     const val PASSWORD = "Contraseña"

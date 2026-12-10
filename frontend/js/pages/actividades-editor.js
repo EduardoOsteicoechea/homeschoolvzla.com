@@ -3492,6 +3492,47 @@ async function loadFromServer() {
   }
 }
 
+let syncButton = null;
+
+// One rail button that tells the child whether the ink reached the server; it opens the save progress.
+function paintSync() {
+  if (!syncButton) {
+    syncButton = railButton("Sincronización", openSaveProgress, { icon: "cloud", className: "homework-task__sync" });
+    window.setInterval(paintSync, 1000);
+    window.addEventListener("online", paintSync);
+    window.addEventListener("offline", paintSync);
+  }
+  const pending = dirtySet.size + roomAck.size + roomOut.length + (saveJob ? 1 : 0);
+  let kind = "wait";
+  let icon = "cloud";
+  let label = "Conectando con el servidor.";
+  if (!navigator.onLine || (pending && !roomReady && !flushRun)) {
+    kind = "off";
+    icon = "cloud_off";
+    label = pending
+      ? `Sin conexión. ${pending} cambio(s) esperan en este aparato y salen solos al volver la red.`
+      : "Sin conexión. Lo que dibujes queda en este aparato.";
+  } else if (pending) {
+    kind = "busy";
+    icon = "cloud_sync";
+    label = `Enviando ${pending} cambio(s) al servidor.`;
+  } else if (roomReady) {
+    kind = "live";
+    icon = "cloud_done";
+    label = "Todo guardado en el servidor.";
+  }
+  const mark = syncButton.querySelector(".material-symbols-outlined");
+  if (mark && mark.textContent !== icon) mark.textContent = icon;
+  if (syncButton.dataset.sync !== kind) syncButton.dataset.sync = kind;
+  if (pending) syncButton.dataset.count = pending > 99 ? "99" : String(pending);
+  else delete syncButton.dataset.count;
+  if (syncButton.title !== label) {
+    syncButton.title = label;
+    syncButton.setAttribute("aria-label", label);
+  }
+  return syncButton;
+}
+
 function paintRail() {
   paintSheetRail();
   if (!rail) return;
@@ -3513,6 +3554,7 @@ function paintRail() {
       icon: "cloud_download",
       disabled: loadingServer || locked(),
     }));
+    nodes.push(paintSync());
   }
   if (state.reviewOn || state.savedView) {
     nodes.push(railButton("Tarea del niño", () => {
