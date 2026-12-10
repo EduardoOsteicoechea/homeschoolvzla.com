@@ -264,7 +264,12 @@ class ShellViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun pullSheet(student: String, day: String, section: String, sheet: Int = 1) = action("sheet") {
-        notice = withContext(Dispatchers.IO) { controller.downloadHomework(student, day, section) }
+        notice = try {
+            withContext(Dispatchers.IO) { controller.downloadHomework(student, day, section) }
+        } catch (err: Throwable) {
+            Trace.event("import-err", "d=$day s=$section ${err.javaClass.simpleName}")
+            "Se abre la copia del teléfono."
+        }
         val indexes = controller.sheetIndexes(student, day, section)
         Trace.event("sheet", "d=$day s=$section p=$sheet indexes=${indexes.joinToString(",")}")
         lists += 1

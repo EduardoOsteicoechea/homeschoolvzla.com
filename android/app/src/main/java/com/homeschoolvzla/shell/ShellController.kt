@@ -268,9 +268,12 @@ class ShellController(
         }.getOrNull()
         Trace.event("download", "d=$day s=$section code=${remote?.code ?: 0} b=${remote?.body?.length ?: 0}")
         if (remote != null && remote.ok) {
-            val saved = runCatching { sheets.importHomework(student, day, section, remote.body) }.onFailure { err ->
+            val saved = try {
+                sheets.importHomework(student, day, section, remote.body)
+            } catch (err: Throwable) {
                 Trace.event("import-err", "d=$day s=$section ${err.javaClass.simpleName}")
-            }.getOrNull()
+                null
+            }
             return if (saved != null) "Clase guardada en el teléfono." else "No se pudo guardar la clase en el teléfono."
         }
         val id = "${LocalStore.safeSegment(student)}_${LocalStore.safeSegment(day)}_${LocalStore.safeSegment(section)}"

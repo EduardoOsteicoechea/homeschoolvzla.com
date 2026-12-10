@@ -82,28 +82,23 @@ class SheetStore(private val store: LocalStore) {
     }
 
     fun importHomework(student: String, day: String, section: String, rawJson: String): List<File> {
+        val slim = withoutArray(rawJson, "inks")
         val viewId = "${LocalStore.safeSegment(student)}_${LocalStore.safeSegment(day)}_${LocalStore.safeSegment(section)}"
-        store.importText(store.docPath("homework_view", viewId), rawJson)
-        val obj = JSONObject(rawJson)
+        store.importText(store.docPath("homework_view", viewId), slim)
+        val obj = JSONObject(slim)
         val sheets = obj.optJSONArray("sheets") ?: JSONArray()
         val backgrounds = saveSheets(student, day, section, sheets)
-        val inks = obj.optJSONArray("inks") ?: JSONArray()
-        for (i in 0 until inks.length()) {
-            val ink = inks.optJSONObject(i) ?: continue
-            val svg = stringField(ink, "svg") ?: continue
-            val index = intField(ink, "index", i + 1)
-            if (!validIndex(index)) continue
-            saveInk(student, day, section, index, svg)
-        }
+        saveInks(student, day, section, rawJson)
         pdfBytes(obj)?.let { downloadPdf(student, day, section, it) }
         rememberUnits(student, day, section, sheets)
         return backgrounds
     }
 
     fun importBackground(student: String, day: String, section: String, rawJson: String): List<File> {
+        val slim = withoutArray(rawJson, "inks")
         val viewId = "${LocalStore.safeSegment(student)}_${LocalStore.safeSegment(day)}_${LocalStore.safeSegment(section)}"
-        store.importText(store.docPath("homework_view", viewId), rawJson)
-        val obj = JSONObject(rawJson)
+        store.importText(store.docPath("homework_view", viewId), slim)
+        val obj = JSONObject(slim)
         val sheets = obj.optJSONArray("sheets") ?: JSONArray()
         val backgrounds = saveSheets(student, day, section, sheets)
         pdfBytes(obj)?.let { downloadPdf(student, day, section, it) }
@@ -351,6 +346,77 @@ class SheetStore(private val store: LocalStore) {
             is String -> value.toIntOrNull() ?: fallback
             else -> fallback
         }
+    }
+
+    private fun saveInks(student: String, day: String, section: String, raw: String) {
+        val token = "\"inks\":"
+        val at = raw.indexOf(token)
+        if (at < 0) return
+        var i = at + token.length
+        while (i < raw.length && raw[i].isWhitespace()) i++
+        if (i >= raw.length || raw[i] != '[') return
+        val end = endOfContainer(raw, i, '[', ']') ?: return
+        Trace.event("inks", "d=$day s=$section begin b=${end - i}")
+        var cursor = i + 1
+        var count = 0
+        var bytes = 0
+        while (cursor < end) {
+            while (cursor < end && (raw[cursor].isWhitespace() || raw[cursor] == ',')) cursor++
+            if (cursor >= end || raw[cursor] == ']') break
+            if (raw[cursor] != '{') break
+            val stop = endOfContainer(raw, cursor, '{', '}') ?: break
+            val slice = raw.substring(cursor, stop)
+            cursor = stop
+            val ink = runCatching { JSONObject(slice) }.getOrNull() ?: continue
+            val svg = stringField(ink, "svg") ?: continue
+            val index = intField(ink, "index", count + 1)
+            if (!validIndex(index)) continue
+            saveInk(student, day, section, index, svg)
+            count += 1
+            bytes += svg.length
+        }
+        Trace.event("inks", "d=$day s=$section n=$count b=$bytes")
+    }
+
+    private fun withoutArray(raw: String, key: String): String {
+        val token = "\"$key\":"
+        val at = raw.indexOf(token)
+        if (at < 0) return raw
+        var i = at + token.length
+        while (i < raw.length && raw[i].isWhitespace()) i++
+        if (i >= raw.length || raw[i] != '[') return raw
+        val end = endOfContainer(raw, i, '[', ']') ?: return raw
+        return raw.substring(0, i) + "[]" + raw.substring(end)
+    }
+
+    private fun endOfContainer(raw: String, open: Int, openCh: Char, closeCh: Char): Int? {
+        var depth = 0
+        var inString = false
+        var escape = false
+        for (i in open until raw.length) {
+            val c = raw[i]
+            if (inString) {
+                if (escape) {
+                    escape = false
+                    continue
+                }
+                if (c == '\\') {
+                    escape = true
+                    continue
+                }
+                if (c == '"') inString = false
+                continue
+            }
+            when (c) {
+                '"' -> inString = true
+                openCh -> depth += 1
+                closeCh -> {
+                    depth -= 1
+                    if (depth == 0) return i + 1
+                }
+            }
+        }
+        return null
     }
 
     private fun pdfBytes(obj: JSONObject): ByteArray? {
