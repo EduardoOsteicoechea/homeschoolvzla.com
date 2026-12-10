@@ -3,6 +3,7 @@ package com.homeschoolvzla.shell
 import okhttp3.Call
 import okhttp3.Cookie
 import okhttp3.CookieJar
+import okhttp3.Dns
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.MediaType.Companion.toMediaType
@@ -16,10 +17,34 @@ import okhttp3.WebSocketListener
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import java.net.InetAddress
+import java.net.UnknownHostException
 import java.util.concurrent.TimeUnit
 
 object ShellConfig {
     const val BASE_URL = "https://homeschoolvzla.com"
+    const val FALLBACK_IP = "69.57.161.77"
+}
+
+// TLS still checks the certificate against the host name, so a remembered or fallback address is only a route.
+object ShellDns : Dns {
+    @Volatile
+    private var last: List<InetAddress> = emptyList()
+
+    override fun lookup(hostname: String): List<InetAddress> {
+        try {
+            val found = Dns.SYSTEM.lookup(hostname)
+            if (hostname == BASE_HOST && found.isNotEmpty()) last = found
+            return found
+        } catch (error: UnknownHostException) {
+            if (hostname != BASE_HOST) throw error
+            val known = last
+            if (known.isNotEmpty()) return known
+            return listOf(InetAddress.getByName(ShellConfig.FALLBACK_IP))
+        }
+    }
+
+    private val BASE_HOST = ShellConfig.BASE_URL.toHttpUrl().host
 }
 
 class PersistentCookieJar(private val file: File) : CookieJar {
@@ -114,6 +139,7 @@ class ShellApi(filesDir: File) {
     private val jar = PersistentCookieJar(File(filesDir, "session/cookies.json"))
     private val client = OkHttpClient.Builder()
         .cookieJar(jar)
+        .dns(ShellDns)
         .connectTimeout(20, TimeUnit.SECONDS)
         .readTimeout(60, TimeUnit.SECONDS)
         .writeTimeout(60, TimeUnit.SECONDS)
@@ -171,7 +197,7 @@ class ShellApi(filesDir: File) {
     }
 
     fun healthOk(): Boolean {
-        val call = getCall("/health")
+        val call = getCall("/api/health")
         return call.ok
     }
 
@@ -367,7 +393,7 @@ class ShellApi(filesDir: File) {
 
     private fun logCall(request: Request, code: Int, bytes: Int, ms: Long) {
         val path = request.url.encodedPath
-        if (path == "/health" || path == "/api/android/logs") return
+        if (path == "/health" || path == "/api/health" || path == "/api/android/logs") return
         val day = request.url.queryParameter("planDay").orEmpty()
         val section = request.url.queryParameter("section").orEmpty()
         val id = request.url.queryParameter("id").orEmpty()

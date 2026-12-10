@@ -84,7 +84,7 @@ class InkJoin(
     private fun sendLoop() {
         while (!closed) {
             val next = synchronized(lock) {
-                if (ready && out.isNotEmpty()) out.removeFirst() else null
+                if (ready && out.isNotEmpty()) mergePoints(out.removeFirst()) else null
             }
             if (next == null) {
                 try {
@@ -125,6 +125,22 @@ class InkJoin(
                 break
             }
         }
+    }
+
+    // Caller holds lock. Each POST costs a round trip, so queued points of the same stroke travel together.
+    private fun mergePoints(first: JSONObject): JSONObject {
+        if (first.optString("op") != "points") return first
+        val id = first.optString("id")
+        val pts = first.optJSONArray("pts") ?: return first
+        while (out.isNotEmpty()) {
+            val peek = out.peekFirst() ?: break
+            if (peek.optString("op") != "points" || peek.optString("id") != id) break
+            val more = peek.optJSONArray("pts") ?: break
+            if (pts.length() + more.length() > POINT_BATCH) break
+            out.removeFirst()
+            for (index in 0 until more.length()) pts.put(more.get(index))
+        }
+        return first
     }
 
     private fun openSocket() {
@@ -177,6 +193,17 @@ class InkJoin(
                 } catch (_: InterruptedException) {
                     break
                 }
+                if (closed) break
+                ready = false
+                fellBack.set(false)
+                try {
+                    openSocket()
+                } catch (error: Exception) {
+                    Trace.event("ink-room", "socket-err ${error.javaClass.simpleName}")
+                    socket = null
+                    openEvents()
+                }
+                break
             }
         }, "ink-events").apply { isDaemon = true }.start()
     }
@@ -208,5 +235,9 @@ class InkJoin(
         if (id.isBlank()) return
         val task = synchronized(lock) { pending.remove(id) } ?: return
         handler.removeCallbacks(task)
+    }
+
+    private companion object {
+        const val POINT_BATCH = 48
     }
 }

@@ -151,6 +151,7 @@ private data class InkStroke(
     val brush: InkBrush,
     var saved: Boolean = false,
     val id: String = "",
+    var theme: String = "",
 )
 
 private class StrokeBoard {
@@ -205,29 +206,30 @@ private class StrokeBoard {
         return gone.map { it.id }.filter { it.isNotBlank() }
     }
 
-    fun remoteBegin(id: String, color: Color, width: Float) {
+    fun remoteBegin(id: String, color: Color, width: Float, theme: String) {
         if (id.isBlank() || strokes.any { it.id == id }) return
-        strokes.add(InkStroke(mutableListOf(), color, width, InkBrush.Grafito, id = id))
+        strokes.add(InkStroke(mutableListOf(), color, width, InkBrush.Grafito, id = id, theme = theme))
         tick++
     }
 
-    fun remotePoints(id: String, points: List<Offset>, color: Color, width: Float) {
+    fun remotePoints(id: String, points: List<Offset>, color: Color, width: Float, theme: String) {
         if (id.isBlank() || points.isEmpty()) return
         val stroke = strokes.firstOrNull { it.id == id }
-        if (stroke == null) strokes.add(InkStroke(points.toMutableList(), color, width, InkBrush.Grafito, id = id))
+        if (stroke == null) strokes.add(InkStroke(points.toMutableList(), color, width, InkBrush.Grafito, id = id, theme = theme))
         else stroke.points.addAll(points)
         tick++
     }
 
-    fun remoteEnd(id: String, points: List<Offset>, color: Color, width: Float) {
+    fun remoteEnd(id: String, points: List<Offset>, color: Color, width: Float, theme: String) {
         if (id.isBlank() || points.isEmpty()) return
         val stroke = strokes.firstOrNull { it.id == id }
         if (stroke == null) {
-            strokes.add(InkStroke(points.toMutableList(), color, width, InkBrush.Grafito, saved = true, id = id))
+            strokes.add(InkStroke(points.toMutableList(), color, width, InkBrush.Grafito, saved = true, id = id, theme = theme))
         } else {
             stroke.points.clear()
             stroke.points.addAll(points)
             stroke.saved = true
+            if (theme.isNotBlank()) stroke.theme = theme
         }
         tick++
     }
@@ -725,7 +727,7 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                                 armInk.value = true
                                 if (tool == InkTool.Draw && canInk) {
                                     Trace.event("gesture", tool.name)
-                                    board.add(InkStroke(mutableListOf(point), color, strokeWidthMm, brush))
+                                    board.add(InkStroke(mutableListOf(point), color, strokeWidthMm, brush, theme = if (dark) "dark" else "light"))
                                     board.strokes.lastOrNull()?.let {
                                         if (it.id.isNotBlank()) ownStrokeIds.add(it.id)
                                         inkJoin.value?.offer(strokeMessage("begin", it))
@@ -798,7 +800,7 @@ fun ClassEditorScreen(model: ShellViewModel, target: ClassTarget, onMenu: () -> 
                         },
                         onStrokeStart = { point ->
                             if (canInk && tool == InkTool.Draw) {
-                                board.add(InkStroke(mutableListOf(point), color, strokeWidthMm, brush))
+                                board.add(InkStroke(mutableListOf(point), color, strokeWidthMm, brush, theme = if (dark) "dark" else "light"))
                                 board.strokes.lastOrNull()?.let {
                                     if (it.id.isNotBlank()) ownStrokeIds.add(it.id)
                                     inkJoin.value?.offer(strokeMessage("begin", it))
@@ -1901,7 +1903,7 @@ private fun paintSvg(svg: SVG, canvas: android.graphics.Canvas, view: RectF) {
 
 private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawLive(stroke: InkStroke, frame: Rect, dark: Boolean) {
     if (stroke.points.isEmpty() || frame.width <= 0f) return
-    val color = seenColor(stroke.color, dark)
+    val color = seenColor(stroke.color, strokeTheme(stroke), dark)
     fun placed(point: Offset): Offset {
         return Offset(
             frame.left + point.x / PAGE_W * frame.width,
@@ -1979,7 +1981,7 @@ private fun strokeMessage(op: String, stroke: InkStroke): JSONObject {
         .put("id", stroke.id)
         .put("color", colorHex(stroke.color))
         .put("width", stroke.widthMm.toDouble())
-        .put("theme", inkThemeOf(stroke.color))
+        .put("theme", strokeTheme(stroke))
     if (op == "end") msg.put("pts", pointArray(stroke.points, 4000))
     return msg
 }
@@ -2016,7 +2018,7 @@ private fun toSavedStrokes(strokes: List<InkStroke>, questions: List<ActivityQue
             SavedStroke(
                 id = stroke.id,
                 colorHex = colorHex(stroke.color),
-                theme = inkThemeOf(stroke.color),
+                theme = strokeTheme(stroke),
                 widthMm = stroke.widthMm,
                 region = region?.id.orEmpty(),
                 coords = offsetsToCoords(reduced),
@@ -2067,12 +2069,12 @@ private fun applyRemoteInk(
         "begin" -> {
             val id = msg.optString("id")
             if (id.isBlank() || id in ownIds) return
-            remote.remoteBegin(id, hexColor(msg.optString("color", "#444444")), msg.optDouble("width", 0.075).toFloat())
+            remote.remoteBegin(id, hexColor(msg.optString("color", "#444444")), msg.optDouble("width", 0.075).toFloat(), msgTheme(msg))
         }
         "points" -> {
             val id = msg.optString("id")
             if (id.isBlank() || id in ownIds) return
-            remote.remotePoints(id, jsonPoints(msg), hexColor(msg.optString("color", "#444444")), msg.optDouble("width", 0.075).toFloat())
+            remote.remotePoints(id, jsonPoints(msg), hexColor(msg.optString("color", "#444444")), msg.optDouble("width", 0.075).toFloat(), msgTheme(msg))
         }
         "end" -> {
             val id = msg.optString("id")
@@ -2085,8 +2087,8 @@ private fun applyRemoteInk(
             val points = if (rawPts.size > 2) simplifyOffsets(rawPts, INK_SIMPLIFY_EPS_MM) else rawPts
             val color = hexColor(msg.optString("color", "#444444"))
             val width = msg.optDouble("width", 0.075).toFloat()
-            val theme = msg.optString("theme").takeIf { it == "dark" || it == "light" } ?: inkThemeOf(color)
-            remote.remoteEnd(id, points, color, width)
+            val theme = msgTheme(msg).ifBlank { inkThemeOf(color) }
+            remote.remoteEnd(id, points, color, width, theme)
             if (!currentDoc().containsId(id)) {
                 onRemoteStrokeEnd(
                     SavedStroke(
@@ -2154,9 +2156,17 @@ private fun flipChannel(red: Float, green: Float, blue: Float): Color {
     return Color(rr, gg, bb, 1f)
 }
 
-private fun seenColor(color: Color, dark: Boolean): Color {
+private fun strokeTheme(stroke: InkStroke): String {
+    return stroke.theme.takeIf { it == "dark" || it == "light" } ?: inkThemeOf(stroke.color)
+}
+
+private fun msgTheme(msg: JSONObject): String {
+    return msg.optString("theme").takeIf { it == "dark" || it == "light" }.orEmpty()
+}
+
+private fun seenColor(color: Color, theme: String, dark: Boolean): Color {
     val now = if (dark) "dark" else "light"
-    return if (inkThemeOf(color) == now) color else flipChannel(color.red, color.green, color.blue)
+    return if (theme == now) color else flipChannel(color.red, color.green, color.blue)
 }
 
 private fun svgWords(svg: String): String {
