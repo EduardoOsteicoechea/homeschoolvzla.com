@@ -174,7 +174,7 @@ public sealed class MainWindow : Window
             Background = Brushes.White,
             BorderBrush = Brushes.Gray,
             BorderThickness = new Thickness(1, 0, 0, 0),
-            Padding = new Thickness(0, 58, 0, 0),
+            Padding = new Thickness(0, 83, 0, 0),
             Visibility = _menusOpen && tools ? Visibility.Visible : Visibility.Collapsed,
             Child = new ScrollViewer { Content = _tools, VerticalScrollBarVisibility = ScrollBarVisibility.Auto },
         };
@@ -186,7 +186,7 @@ public sealed class MainWindow : Window
             Background = Brushes.White,
             BorderBrush = Brushes.Gray,
             BorderThickness = new Thickness(1, 0, 1, 0),
-            Padding = new Thickness(0, 58, 0, 0),
+            Padding = new Thickness(0, 83, 0, 0),
             Visibility = Visibility.Collapsed,
             Child = new ScrollViewer { Content = _center, VerticalScrollBarVisibility = ScrollBarVisibility.Auto },
         };
@@ -241,21 +241,21 @@ public sealed class MainWindow : Window
 
     Button MenuButton()
     {
-        var bars = new StackPanel { Width = 22, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+        var bars = new StackPanel { Width = 33, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         for (var i = 0; i < 3; i++)
         {
             bars.Children.Add(new Border
             {
-                Height = 3,
+                Height = 4.5,
                 Background = Foreground,
-                Margin = new Thickness(0, 0, 0, i == 2 ? 0 : 3),
+                Margin = new Thickness(0, 0, 0, i == 2 ? 0 : 4.5),
             });
         }
         var button = new Button
         {
             Content = bars,
-            Width = 50,
-            Height = 50,
+            Width = 75,
+            Height = 75,
             Background = Brushes.Transparent,
             BorderThickness = new Thickness(0),
             Template = Chrome.Bare,

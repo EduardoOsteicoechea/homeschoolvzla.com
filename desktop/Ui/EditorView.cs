@@ -423,7 +423,7 @@ public sealed class EditorView : Grid, ILiveView, IPageTools
         var stack = new Grid();
         stack.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         stack.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-        var nav = new Grid { Margin = new Thickness(8, 8, 124, 0) };
+        var nav = new Grid { Margin = new Thickness(8, 8, 149, 0) };
         nav.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         nav.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         nav.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
@@ -513,7 +513,7 @@ public sealed class EditorView : Grid, ILiveView, IPageTools
             Template = Chrome.Bare,
             HorizontalAlignment = HorizontalAlignment.Right,
             VerticalAlignment = VerticalAlignment.Top,
-            Margin = new Thickness(0, 8, 66, 0),
+            Margin = new Thickness(0, 8, 91, 0),
             ToolTip = "Cerrar pregunta",
         };
         close.Click += (_, _) => CloseZoom();
