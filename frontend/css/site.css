@@ -5709,6 +5709,14 @@ html[data-theme="dark"] .homework-task__bg:not([data-photo]) {
   cursor: crosshair;
 }
 
+.homework-task__zoom-limit {
+  fill: none;
+  stroke: var(--color-text);
+  stroke-width: 0.35;
+  stroke-dasharray: 1.6 1.1;
+  pointer-events: none;
+}
+
 .homework-task__zoom-sheet * {
   user-select: none;
 }

@@ -28,7 +28,7 @@ El exe queda en `desktop/bin/Release/`. No se sube al VPS. `desktop/bin/` y `des
 | `Ui/MainWindow.cs` | Entrar y el menú |
 | `Ui/Chrome.cs` | Botones, cajas y la barra. Controles nativos de WPF, sin plantilla propia |
 
-La barra del editor se arma de nuevo al cambiar de hoja. Los textos de sincronización se sueltan de su padre antes de volver a la barra. La hoja se encaja en el ancho y en el alto de la ventana, con un margen, para que no se salga. La pregunta acercada tapa la hoja y se rasteriza al tamaño de la pantalla, hasta 4096 px, para que el texto no se vea blando. Arrastrar con Mover desplaza; la rueda acerca hacia el puntero. La barra de la ventana no muestra título ni icono. Los botones de herramienta no tienen fondo: el que está en uso lleva una raya abajo y va en negrita. El de color muestra el color de la tinta.
+La barra del editor se arma de nuevo al cambiar de hoja. Los textos de sincronización se sueltan de su padre antes de volver a la barra. La hoja se encaja en el ancho y en el alto de la ventana, con un margen, para que no se salga. La pregunta acercada tapa la hoja y se rasteriza al tamaño de la pantalla, hasta 4096 px, para que el texto no se vea blando. Un borde discontinuo marca el límite: pasado ese borde el trazo se corta. Arrastrar con Mover desplaza; la rueda acerca hacia el puntero. La barra de la ventana no muestra título ni icono. Los botones de herramienta no tienen fondo: el que está en uso lleva una raya abajo y va en negrita. El de color muestra el color de la tinta.
 
 ## Sesión
 

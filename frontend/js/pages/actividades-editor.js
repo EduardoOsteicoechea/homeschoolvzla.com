@@ -355,6 +355,7 @@ const regionScores = new Map();
 let zoomInk = null;
 let zoomRemote = null;
 let zoomLive = null;
+let inkStopped = false;
 let zoomCommitted = null;
 let saveQueued = false;
 let saveJob = null;
@@ -1600,10 +1601,17 @@ function pointFromClient(clientX, clientY) {
   };
   const region = state.zoomRegion;
   if (!region) return point;
-  return {
-    x: Math.min(region.x + region.w, Math.max(region.x, point.x)),
-    y: Math.min(region.y + region.h, Math.max(region.y, point.y)),
-  };
+  if (
+    inkStopped
+    || point.x < region.x
+    || point.x > region.x + region.w
+    || point.y < region.y
+    || point.y > region.y + region.h
+  ) {
+    inkStopped = true;
+    return null;
+  }
+  return point;
 }
 
 function copyClients(list) {
@@ -2863,7 +2871,14 @@ function fillZoomSheet(region) {
   zoomCommitted = document.createElementNS(SVG_NS, "g");
   zoomRemote = document.createElementNS(SVG_NS, "g");
   zoomLive = document.createElementNS(SVG_NS, "g");
-  zoomInk.replaceChildren(frame, zoomCommitted, zoomRemote, zoomLive);
+  const limit = document.createElementNS(SVG_NS, "rect");
+  limit.setAttribute("class", "homework-task__zoom-limit");
+  const pad = 0.6;
+  limit.setAttribute("x", String(region.x + pad));
+  limit.setAttribute("y", String(region.y + pad));
+  limit.setAttribute("width", String(Math.max(0.2, region.w - pad * 2)));
+  limit.setAttribute("height", String(Math.max(0.2, region.h - pad * 2)));
+  zoomInk.replaceChildren(frame, zoomCommitted, zoomRemote, zoomLive, limit);
   paintZoomInk();
   for (const entry of remoteStrokes.values()) paintRemoteEntry(entry);
   window.requestAnimationFrame(() => paintRegionZoom(false));
@@ -4608,6 +4623,7 @@ function onPointerDown(event) {
   }
   if (onZoomSheet(event)) event.preventDefault();
   if (!state.inkReady || locked() || !writingTool() || evidenceSheet(sheet())) return;
+  inkStopped = false;
   if (state.tool === "draw") {
     if (event.pointerType === "pen") state.penSeen = true;
     if (restingFinger(event) || state.drawPointer != null) return;

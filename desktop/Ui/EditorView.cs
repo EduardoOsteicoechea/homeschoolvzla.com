@@ -764,6 +764,7 @@ public sealed class SheetSurface : FrameworkElement
     Point _downAt;
     bool _pen;
     bool _drag;
+    bool _stopInk;
     ScrollViewer? _view;
     Size _viewport;
 
@@ -936,6 +937,7 @@ public sealed class SheetSurface : FrameworkElement
         _downAt = at;
         _last = at;
         _drag = false;
+        _stopInk = false;
         if (_photo)
         {
             if (Tool != "pan") PhotoHit?.Invoke();
@@ -950,6 +952,7 @@ public sealed class SheetSurface : FrameworkElement
         }
         if (Tool == "draw")
         {
+            if (IsZoom && !Inside(at)) return;
             _live = new InkStroke();
             _live.Points.Add(mm);
         }
@@ -981,8 +984,24 @@ public sealed class SheetSurface : FrameworkElement
             }
             return;
         }
-        if (Tool == "draw" && _live != null)
+        if (Tool == "draw" && (_live != null || _stopInk))
         {
+            if (IsZoom && !Inside(at))
+            {
+                if (_live != null && _live.Points.Count > 0) StrokeFinished?.Invoke(_live);
+                _live = null;
+                _stopInk = true;
+                InvalidateVisual();
+                return;
+            }
+            if (_stopInk) return;
+            if (_live == null)
+            {
+                _live = new InkStroke();
+                _live.Points.Add(ToMm(at));
+                InvalidateVisual();
+                return;
+            }
             var mm = ToMm(at);
             var prev = _live.Points[^1];
             var dx = mm.X - prev.X;
@@ -1010,6 +1029,7 @@ public sealed class SheetSurface : FrameworkElement
             return;
         }
         Up();
+        _stopInk = false;
     }
 
     int? HitRegion(InkPoint mm)
@@ -1033,6 +1053,22 @@ public sealed class SheetSurface : FrameworkElement
         _live = null;
         _erase.Clear();
         InvalidateVisual();
+    }
+
+    bool Inside(Point at) => at.X >= 0 && at.Y >= 0 && at.X <= ActualWidth && at.Y <= ActualHeight;
+
+    static void DrawLimit(DrawingContext dc, Rect frame)
+    {
+        var pen = new Pen(Brushes.Black, 1.25)
+        {
+            DashStyle = new DashStyle([8, 5], 0),
+        };
+        const double inset = 4;
+        dc.DrawRectangle(null, pen, new Rect(
+            frame.X + inset,
+            frame.Y + inset,
+            Math.Max(1, frame.Width - inset * 2),
+            Math.Max(1, frame.Height - inset * 2)));
     }
 
     InkPoint ToMm(Point at)
@@ -1062,6 +1098,7 @@ public sealed class SheetSurface : FrameworkElement
             dc.DrawText(new FormattedText(_missing + "\nEsta hoja no está en este equipo.", CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface("Segoe UI"), 16, Brushes.Black, 1), new Point(frame.X + 16, frame.Y + 16));
         foreach (var stroke in _saved.Concat(_remote)) DrawStroke(dc, stroke, frame);
         if (_live != null) DrawStroke(dc, _live, frame);
+        if (IsZoom) DrawLimit(dc, frame);
         dc.Pop();
     }
 
