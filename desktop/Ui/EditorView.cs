@@ -61,6 +61,16 @@ public sealed class EditorView : Grid, ILiveView, IPageTools
         Panel.SetZIndex(_board, 3);
         Panel.SetZIndex(_compare, 3);
         Panel.SetZIndex(_review, 4);
+        ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(176) });
+        ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        var days = new ScrollViewer
+        {
+            Content = DayButtons(),
+            VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+        };
+        Grid.SetColumn(_stage, 1);
+        Children.Add(days);
         Children.Add(_stage);
         _sheet.StrokeFinished += KeepStroke;
         _sheet.EraseFinished += CommitErase;
@@ -72,6 +82,41 @@ public sealed class EditorView : Grid, ILiveView, IPageTools
         Unloaded += (_, _) => _room?.Close();
         LoadSheet();
         if (model.Role == "admin") _ = ShowBalanceAsync();
+    }
+
+    UIElement DayButtons()
+    {
+        var list = new StackPanel { Margin = new Thickness(8, 8, 8, 8) };
+        var catalog = JsonRead.Object(_model.Store.ReadText(_model.Store.Doc("homework", _target.Student)));
+        if (JsonRead.Array(catalog, "days") is JsonArray days)
+        {
+            var found = new List<int>();
+            foreach (var node in days)
+            {
+                var day = JsonRead.Int(node, "planDay");
+                if (day < 1 || node is not JsonObject row || row["sections"] is not JsonArray sections) continue;
+                var has = false;
+                foreach (var section in sections)
+                {
+                    if (JsonRead.Str(section, "id") == _target.Section) has = true;
+                }
+                if (has) found.Add(day);
+            }
+            found.Sort();
+            foreach (var day in found)
+            {
+                var copy = day;
+                var current = copy.ToString() == _target.Day;
+                var button = Chrome.Word(SchoolCalendar.DateOf(copy) + "  " + copy, () =>
+                {
+                    if (!current) _model.OpenClass(_target.Student, copy.ToString(), _target.Section, 1);
+                }, on: current, plain: true);
+                button.HorizontalAlignment = HorizontalAlignment.Stretch;
+                button.HorizontalContentAlignment = HorizontalAlignment.Left;
+                list.Children.Add(button);
+            }
+        }
+        return list;
     }
 
     UIElement StrokeWidthBar()

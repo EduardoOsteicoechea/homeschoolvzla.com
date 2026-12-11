@@ -363,6 +363,7 @@ let savingLocal = false;
 let savingServer = false;
 let loadingServer = false;
 let rail;
+let dayRail;
 let sheetRail;
 let inkRail;
 let zoomTools;
@@ -425,7 +426,10 @@ function build() {
   clockPending = el("span", { "data-unsaved-mark": "", hidden: "" }, "Sin guardar");
   clock.append(clockMark, clockPending);
   const widths = el("div", { class: "homework-task__widths", role: "group", "aria-label": "Grosor del trazo" });
-  root.append(widths, stage, clock);
+  const work = el("div", { class: "homework-task__work" });
+  dayRail = el("nav", { class: "homework-task__day-rail", "aria-label": "Días de clase" });
+  work.append(dayRail, stage);
+  root.append(widths, work, clock);
   paintStrokeWidths(widths);
   window.setInterval(tickTime, 1000);
   document.addEventListener("visibilitychange", () => {
@@ -569,6 +573,25 @@ function dayDate(day) {
     if (weekday !== 0 && weekday !== 6) left -= 1;
   }
   return date.toISOString().slice(0, 10);
+}
+
+async function paintDayRail() {
+  if (!dayRail || !section) return;
+  if (!state.days.length) {
+    try { await loadCatalog(); } catch { /* the rail stays empty until the catalog arrives */ }
+  }
+  const days = (state.days || []).filter((item) => (item.sections || []).some((row) => row.id === section));
+  dayRail.replaceChildren(...days.map((item) => {
+    const day = Number(item.planDay);
+    const button = el("button", {
+      type: "button",
+      "aria-pressed": String(day === planDay),
+    }, `${dayDate(day)} ${day}`);
+    button.addEventListener("click", () => {
+      if (day !== planDay) openSheet(day, section, 1);
+    });
+    return button;
+  }));
 }
 
 function todayStamp() {
@@ -5330,6 +5353,7 @@ function applySheet(sectionId, data, sheetIndex) {
   const first = data.sheets?.[0]?.index ?? 1;
   const pick = (data.sheets || []).some((item) => item.index === sheetIndex) ? sheetIndex : first;
   showSheet(pick);
+  void paintDayRail();
   void flushOutbox();
 }
 

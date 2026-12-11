@@ -1,6 +1,8 @@
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Shell;
 
@@ -32,8 +34,6 @@ public sealed class MainWindow : Window
         var area = SystemParameters.WorkArea;
         Width = Math.Min(1280, area.Width);
         Height = Math.Min(800, area.Height);
-        MaxWidth = area.Width;
-        MaxHeight = area.Height;
         MinWidth = Math.Min(960, area.Width);
         MinHeight = Math.Min(640, area.Height);
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
@@ -49,9 +49,21 @@ public sealed class MainWindow : Window
             CaptionHeight = 0,
             CornerRadius = new CornerRadius(0),
             GlassFrameThickness = new Thickness(0),
-            ResizeBorderThickness = new Thickness(6),
+            ResizeBorderThickness = new Thickness(0),
+            NonClientFrameEdges = NonClientFrameEdges.None,
             UseAeroCaptionButtons = false,
         });
+        SourceInitialized += (_, _) =>
+        {
+            var source = (HwndSource)PresentationSource.FromVisual(this)!;
+            source.AddHook(FitWorkArea);
+        };
+        StateChanged += (_, _) =>
+        {
+            var chrome = WindowChrome.GetWindowChrome(this);
+            if (chrome == null) return;
+            chrome.ResizeBorderThickness = WindowState == WindowState.Maximized ? new Thickness(0) : new Thickness(6);
+        };
         PreviewKeyDown += (_, e) =>
         {
             if (e.Key != Key.Escape || !_menusOpen) return;
@@ -374,6 +386,31 @@ public sealed class MainWindow : Window
 
     public void ShowMenu() => ToggleMenus();
 
+    IntPtr FitWorkArea(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        const int wmGetMinMaxInfo = 0x0024;
+        if (msg != wmGetMinMaxInfo) return IntPtr.Zero;
+        var monitor = MonitorFromWindow(hwnd, 2);
+        var info = new MonitorInfo { cbSize = Marshal.SizeOf<MonitorInfo>() };
+        if (monitor == IntPtr.Zero || !GetMonitorInfo(monitor, ref info)) return IntPtr.Zero;
+        var limits = Marshal.PtrToStructure<MinMaxInfo>(lParam);
+        var work = info.rcWork;
+        var screen = info.rcMonitor;
+        limits.ptMaxPosition.x = work.Left - screen.Left;
+        limits.ptMaxPosition.y = work.Top - screen.Top;
+        limits.ptMaxSize.x = work.Right - work.Left;
+        limits.ptMaxSize.y = work.Bottom - work.Top;
+        Marshal.StructureToPtr(limits, lParam, true);
+        handled = true;
+        return IntPtr.Zero;
+    }
+
+    [DllImport("user32.dll")]
+    static extern IntPtr MonitorFromWindow(IntPtr hwnd, uint flags);
+
+    [DllImport("user32.dll", CharSet = CharSet.Auto)]
+    static extern bool GetMonitorInfo(IntPtr monitor, ref MonitorInfo info);
+
     public void CloseMenus()
     {
         if (_menusOpen) ToggleMenus();
@@ -385,7 +422,42 @@ public sealed class MainWindow : Window
         {
             if (child is not DependencyObject node) continue;
             if (node is ILiveView live) live.Pull();
-            PullLives(node);
-        }
+        PullLives(node);
     }
+}
+
+[StructLayout(LayoutKind.Sequential)]
+struct DeskPoint
+{
+    public int x;
+    public int y;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+struct MinMaxInfo
+{
+    public DeskPoint ptReserved;
+    public DeskPoint ptMaxSize;
+    public DeskPoint ptMaxPosition;
+    public DeskPoint ptMinTrackSize;
+    public DeskPoint ptMaxTrackSize;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+struct DeskRect
+{
+    public int Left;
+    public int Top;
+    public int Right;
+    public int Bottom;
+}
+
+[StructLayout(LayoutKind.Sequential, CharSet = CharSet.Auto)]
+struct MonitorInfo
+{
+    public int cbSize;
+    public DeskRect rcMonitor;
+    public DeskRect rcWork;
+    public int dwFlags;
+}
 }
