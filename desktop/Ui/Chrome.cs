@@ -9,6 +9,12 @@ public interface ILiveView
     void Pull();
 }
 
+public interface IPageTools
+{
+    event Action? ToolsChanged;
+    void FillTools(Panel host);
+}
+
 public static class Chrome
 {
     public const double Rail = 72;

@@ -1,9 +1,8 @@
-using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Shell;
 
 namespace Homeschool;
 
@@ -11,15 +10,23 @@ public sealed class MainWindow : Window
 {
     readonly AppModel _model;
     readonly Grid _root = new();
+    readonly StackPanel _tools = new() { Margin = new Thickness(8, 0, 8, 8) };
     string _nav = "";
     TextBlock? _notice;
     bool _refreshing;
     bool _again;
+    bool _menusOpen;
+    Border? _left;
+    Border? _right;
+    UIElement? _page;
+    IPageTools? _pageTools;
 
     public MainWindow(AppModel model)
     {
         _model = model;
         Title = "";
+        WindowStyle = WindowStyle.None;
+        ResizeMode = ResizeMode.CanResize;
         var area = SystemParameters.WorkArea;
         Width = Math.Min(1280, area.Width);
         Height = Math.Min(800, area.Height);
@@ -34,34 +41,23 @@ public sealed class MainWindow : Window
         SnapsToDevicePixels = true;
         TextOptions.SetTextFormattingMode(this, TextFormattingMode.Display);
         Content = _root;
-        SourceInitialized += (_, _) => HideCaptionMark();
+        WindowChrome.SetWindowChrome(this, new WindowChrome
+        {
+            CaptionHeight = 0,
+            CornerRadius = new CornerRadius(0),
+            GlassFrameThickness = new Thickness(0),
+            ResizeBorderThickness = new Thickness(6),
+            UseAeroCaptionButtons = false,
+        });
+        PreviewKeyDown += (_, e) =>
+        {
+            if (e.Key != Key.Escape || !_menusOpen) return;
+            ToggleMenus();
+            e.Handled = true;
+        };
         model.Changed += () => Dispatcher.Invoke(Refresh);
         Refresh();
     }
-
-    void HideCaptionMark()
-    {
-        var hwnd = new WindowInteropHelper(this).Handle;
-        const int extra = -20;
-        const int dialogFrame = 0x0001;
-        var style = GetWindowLongPtr(hwnd, extra);
-        SetWindowLongPtr(hwnd, extra, new IntPtr(style.ToInt64() | dialogFrame));
-        SendMessage(hwnd, 0x0080, IntPtr.Zero, IntPtr.Zero);
-        SendMessage(hwnd, 0x0080, new IntPtr(1), IntPtr.Zero);
-        SetWindowPos(hwnd, IntPtr.Zero, 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0004 | 0x0020);
-    }
-
-    [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")]
-    static extern IntPtr GetWindowLongPtr(IntPtr hwnd, int index);
-
-    [DllImport("user32.dll", EntryPoint = "SetWindowLongPtrW")]
-    static extern IntPtr SetWindowLongPtr(IntPtr hwnd, int index, IntPtr value);
-
-    [DllImport("user32.dll")]
-    static extern bool SetWindowPos(IntPtr hwnd, IntPtr after, int x, int y, int width, int height, uint flags);
-
-    [DllImport("user32.dll")]
-    static extern IntPtr SendMessage(IntPtr hwnd, int message, IntPtr wparam, IntPtr lparam);
 
     void Refresh()
     {
@@ -106,8 +102,117 @@ public sealed class MainWindow : Window
         }
         _nav = key;
         _root.Children.Clear();
-        _root.Children.Add(_model.SignedIn ? Shell() : Login());
+        _root.Children.Add(Frame(_model.SignedIn ? Shell() : Login(), _model.SignedIn));
     }
+
+    UIElement Frame(UIElement page, bool tools)
+    {
+        _page = page;
+        _pageTools = page is DependencyObject node ? FindTools(node) : null;
+        if (_pageTools is { } pageTools)
+            pageTools.ToolsChanged += () =>
+            {
+                if (_menusOpen) pageTools.FillTools(_tools);
+            };
+        if (_tools.Parent is ContentControl parent) parent.Content = null;
+        var host = new Grid();
+        host.Children.Add(page);
+        var leftBody = new StackPanel { Margin = new Thickness(12) };
+        var drag = new Border { Height = 32, Background = Brushes.Transparent, Cursor = Cursors.SizeAll };
+        drag.MouseLeftButtonDown += (_, e) =>
+        {
+            if (e.ClickCount == 2) ToggleMax();
+            else DragMove();
+        };
+        drag.Child = new TextBlock { Text = "Arrastra para mover", VerticalAlignment = VerticalAlignment.Center, Opacity = 0.65 };
+        leftBody.Children.Add(drag);
+        var windowRow = new StackPanel { Orientation = Orientation.Horizontal };
+        windowRow.Children.Add(Chrome.Word("Minimizar", () => WindowState = WindowState.Minimized, plain: true));
+        windowRow.Children.Add(Chrome.Word("Maximizar", ToggleMax, plain: true));
+        windowRow.Children.Add(Chrome.Word("Cerrar", Close, plain: true));
+        leftBody.Children.Add(windowRow);
+        if (tools)
+        {
+            leftBody.Children.Add(new TextBlock { Text = _model.SessionLabel, FontSize = 16, Margin = new Thickness(0, 12, 0, 8) });
+            foreach (Dest dest in Enum.GetValues<Dest>())
+            {
+                if (!DestRules.Allowed(dest, _model.Role)) continue;
+                var item = dest;
+                var word = Chrome.Word(DestRules.Label(item), () => _model.GoDest(item), on: _model.Current == item, plain: true);
+                word.HorizontalAlignment = HorizontalAlignment.Stretch;
+                word.HorizontalContentAlignment = HorizontalAlignment.Left;
+                leftBody.Children.Add(word);
+            }
+            leftBody.Children.Add(Chrome.Word(_model.Dark ? "Tema claro" : "Tema oscuro", _model.ToggleTheme, plain: true));
+            leftBody.Children.Add(Chrome.Word("Subir", _model.Upload, plain: true));
+            leftBody.Children.Add(Chrome.Word("Enviar logs", _model.SendLogs, plain: true));
+            leftBody.Children.Add(Chrome.Word("Salir", _model.Logout, plain: true));
+        }
+        _left = new Border
+        {
+            Width = 280,
+            HorizontalAlignment = HorizontalAlignment.Left,
+            Background = Brushes.White,
+            BorderBrush = Brushes.Gray,
+            BorderThickness = new Thickness(0, 0, 1, 0),
+            Visibility = _menusOpen ? Visibility.Visible : Visibility.Collapsed,
+            Child = new ScrollViewer { Content = leftBody, VerticalScrollBarVisibility = ScrollBarVisibility.Auto },
+        };
+        Panel.SetZIndex(_left, 8);
+        _tools.Children.Clear();
+        _right = new Border
+        {
+            Width = 280,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            Background = Brushes.White,
+            BorderBrush = Brushes.Gray,
+            BorderThickness = new Thickness(1, 0, 0, 0),
+            Padding = new Thickness(0, 58, 0, 0),
+            Visibility = _menusOpen && tools ? Visibility.Visible : Visibility.Collapsed,
+            Child = new ScrollViewer { Content = _tools, VerticalScrollBarVisibility = ScrollBarVisibility.Auto },
+        };
+        Panel.SetZIndex(_right, 8);
+        _tools.Children.Clear();
+        if (_menusOpen && tools && _pageTools != null) _pageTools.FillTools(_tools);
+        else if (_menusOpen && tools) _tools.Children.Add(new TextBlock { Text = "Esta página no tiene herramientas.", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(8) });
+        var opener = Chrome.Icon("\uE700", "Menú", ToggleMenus);
+        opener.Width = 50;
+        opener.Height = 50;
+        opener.HorizontalAlignment = HorizontalAlignment.Right;
+        opener.VerticalAlignment = VerticalAlignment.Top;
+        opener.Margin = new Thickness(0, 8, 8, 0);
+        Panel.SetZIndex(opener, 20);
+        host.Children.Add(_left);
+        host.Children.Add(_right);
+        host.Children.Add(opener);
+        return host;
+    }
+
+    void ToggleMenus()
+    {
+        _menusOpen = !_menusOpen;
+        if (_left != null) _left.Visibility = _menusOpen ? Visibility.Visible : Visibility.Collapsed;
+        var tools = _model.SignedIn;
+        if (_right != null) _right.Visibility = _menusOpen && tools ? Visibility.Visible : Visibility.Collapsed;
+        if (!_menusOpen || !tools) return;
+        _tools.Children.Clear();
+        if (_pageTools != null) _pageTools.FillTools(_tools);
+        else _tools.Children.Add(new TextBlock { Text = "Esta página no tiene herramientas.", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(8) });
+    }
+
+    static IPageTools? FindTools(DependencyObject node)
+    {
+        if (node is IPageTools tools) return tools;
+        foreach (var child in LogicalTreeHelper.GetChildren(node))
+        {
+            if (child is not DependencyObject next) continue;
+            var found = FindTools(next);
+            if (found != null) return found;
+        }
+        return null;
+    }
+
+    void ToggleMax() => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
 
     UIElement Login()
     {
@@ -159,28 +264,16 @@ public sealed class MainWindow : Window
 
     UIElement Shell()
     {
-        var dock = new DockPanel();
-        if (_model.Editor == null)
-        {
-            var rail = Chrome.Bar();
-            DockPanel.SetDock(rail, Dock.Left);
-            rail.Children.Add(Chrome.Icon("\uE700", "Menú", OpenMenu));
-            rail.Children.Add(Chrome.Icon("\uE898", "Subir", _model.Upload, color: null));
-            rail.Children.Add(Chrome.Icon("\uE724", "Enviar logs", _model.SendLogs));
-            dock.Children.Add(rail);
-        }
         var host = new Grid();
         var notice = Chrome.Note(_model.Notice);
         _notice = notice;
         notice.HorizontalAlignment = HorizontalAlignment.Center;
         notice.VerticalAlignment = VerticalAlignment.Top;
-        notice.Margin = new Thickness(16);
+        notice.Margin = new Thickness(16, 16, 70, 0);
         Panel.SetZIndex(notice, 3);
-        var page = Page();
-        host.Children.Add(page);
+        host.Children.Add(Page());
         host.Children.Add(notice);
-        dock.Children.Add(host);
-        return dock;
+        return host;
     }
 
     UIElement Page()
@@ -205,54 +298,7 @@ public sealed class MainWindow : Window
         };
     }
 
-    public void ShowMenu() => OpenMenu();
-
-    void OpenMenu()
-    {
-        var menu = new Window
-        {
-            Title = _model.SessionLabel,
-            Width = 320,
-            Height = 560,
-            Owner = this,
-            WindowStartupLocation = WindowStartupLocation.CenterOwner,
-            Content = MenuBody(),
-        };
-        menu.ShowDialog();
-    }
-
-    UIElement MenuBody()
-    {
-        var stack = new StackPanel { Margin = new Thickness(16) };
-        stack.Children.Add(new TextBlock { Text = _model.SessionLabel, FontSize = 16, Margin = new Thickness(0, 0, 0, 12) });
-        foreach (Dest dest in Enum.GetValues<Dest>())
-        {
-            if (!DestRules.Allowed(dest, _model.Role)) continue;
-            var item = dest;
-            stack.Children.Add(Chrome.Word(DestRules.Label(item), () =>
-            {
-                _model.GoDest(item);
-                CloseMenus();
-            }));
-        }
-        stack.Children.Add(Chrome.Word(_model.Dark ? "Tema claro" : "Tema oscuro", () =>
-        {
-            _model.ToggleTheme();
-            CloseMenus();
-        }));
-        stack.Children.Add(Chrome.Word("Subir", () => { _model.Upload(); CloseMenus(); }));
-        stack.Children.Add(Chrome.Word("Enviar logs", () => { _model.SendLogs(); CloseMenus(); }));
-        stack.Children.Add(Chrome.Word("Salir", () => { _model.Logout(); CloseMenus(); }));
-        return new ScrollViewer { Content = stack };
-    }
-
-    void CloseMenus()
-    {
-        foreach (Window window in Application.Current.Windows)
-        {
-            if (window != this) window.Close();
-        }
-    }
+    public void ShowMenu() => ToggleMenus();
 
     static void PullLives(DependencyObject root)
     {

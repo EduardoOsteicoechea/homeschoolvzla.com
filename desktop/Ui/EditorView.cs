@@ -11,13 +11,11 @@ using Microsoft.Win32;
 
 namespace Homeschool;
 
-public sealed class EditorView : Grid, ILiveView
+public sealed class EditorView : Grid, ILiveView, IPageTools
 {
     readonly AppModel _model;
     readonly ClassTarget _target;
     readonly SheetSurface _sheet = new();
-    readonly StackPanel _rail = Chrome.Bar();
-    readonly ColumnDefinition _railColumn = new() { Width = new GridLength(Chrome.Rail) };
     readonly Grid _stage = new();
     readonly TextBlock _sync = new() { FontFamily = new FontFamily("Segoe MDL2 Assets"), FontSize = 16, HorizontalAlignment = HorizontalAlignment.Center };
     readonly TextBlock _syncCount = new() { FontSize = 11, HorizontalAlignment = HorizontalAlignment.Right };
@@ -32,7 +30,6 @@ public sealed class EditorView : Grid, ILiveView
     Button? _colorButton;
     string _color = "#222222";
     double _strokeMm = 0.125;
-    bool _expanded;
     InkRoom? _room;
     readonly List<InkStroke> _saved = new();
     readonly List<InkStroke> _remote = new();
@@ -47,15 +44,6 @@ public sealed class EditorView : Grid, ILiveView
         _target = target;
         _page = target.Sheet;
         ClipToBounds = true;
-        ColumnDefinitions.Add(_railColumn);
-        ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        var scroller = new ScrollViewer
-        {
-            Content = _rail,
-            VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-            HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
-        };
-        Children.Add(scroller);
         _stage.ClipToBounds = true;
         _stage.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         _stage.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
@@ -70,7 +58,6 @@ public sealed class EditorView : Grid, ILiveView
         _stage.Children.Add(_board);
         _stage.Children.Add(_compare);
         _stage.Children.Add(_review);
-        Grid.SetColumn(_stage, 1);
         Grid.SetRow(_zoom, 1);
         Grid.SetRow(_board, 1);
         Grid.SetRow(_compare, 1);
@@ -81,7 +68,6 @@ public sealed class EditorView : Grid, ILiveView
         Panel.SetZIndex(_compare, 3);
         Panel.SetZIndex(_review, 4);
         Children.Add(_stage);
-        BuildRail();
         _sheet.StrokeFinished += KeepStroke;
         _sheet.EraseFinished += CommitErase;
         _sheet.RegionHit += OpenZoom;
@@ -118,7 +104,7 @@ public sealed class EditorView : Grid, ILiveView
             _strokeMm = Math.Round(e.NewValue, 2);
             label.Text = MmLabel(_strokeMm) + " mm";
         };
-        var row = new Grid { Margin = new Thickness(0, 4, 8, 4) };
+        var row = new Grid { Margin = new Thickness(0, 4, 66, 4) };
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         row.Children.Add(label);
@@ -168,72 +154,87 @@ public sealed class EditorView : Grid, ILiveView
         }
     }
 
-    void BuildRail()
+    public event Action? ToolsChanged;
+
+    void NotifyTools() => ToolsChanged?.Invoke();
+
+    public void FillTools(Panel host)
     {
         Release(_sync);
         Release(_syncCount);
         Release(_balance);
-        _rail.Children.Clear();
-        _rail.Children.Add(Chrome.Icon("\uE700", "Menú", () =>
+        host.Children.Clear();
+        host.Children.Add(Tool("Pantalla completa", () =>
         {
-            if (Window.GetWindow(this) is MainWindow window) window.ShowMenu();
+            if (Window.GetWindow(this) is Window window)
+                window.WindowState = window.WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
         }));
-        _rail.Children.Add(Chrome.Icon("\uE740", "Pantalla completa", () =>
+        host.Children.Add(Tool("Mover", () => SetTool("pan"), _tool == "pan"));
+        host.Children.Add(Tool("Imprimir", PrintWords));
+        host.Children.Add(Tool("Criterios generales", () => CriteriaWindow("global")));
+        host.Children.Add(Tool("Guardar en el servidor", () => _ = SaveAllAsync(merge: true)));
+        host.Children.Add(Tool("Bajar del servidor", () => _ = PullServerAsync()));
+        var sync = new Button
         {
-            _expanded = !_expanded;
-            _railColumn.Width = _expanded ? new GridLength(0) : new GridLength(Chrome.Rail);
-            _sheet.Expanded = _expanded;
-            _sheet.Fit();
-            BuildRail();
-        }, _expanded));
-        _rail.Children.Add(Chrome.Icon("\uE7C0", "Mover", () => SetTool("pan"), _tool == "pan"));
-        _rail.Children.Add(Chrome.Icon("\uE749", "Imprimir", PrintWords));
-        _rail.Children.Add(Chrome.Icon("\uE9D5", "Criterios generales", () => CriteriaWindow("global")));
-        _rail.Children.Add(Chrome.Icon("\uE898", "Guardar en el servidor", () => _ = SaveAllAsync(merge: true)));
-        _rail.Children.Add(Chrome.Icon("\uE896", "Bajar del servidor", () => _ = PullServerAsync()));
-        var sync = new Button { ToolTip = "Progreso de guardado", Width = 64, MinHeight = 48, Margin = new Thickness(0, 4, 0, 0), HorizontalAlignment = HorizontalAlignment.Center };
-        var syncStack = new StackPanel();
+            ToolTip = "Progreso de guardado",
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            HorizontalContentAlignment = HorizontalAlignment.Left,
+            Background = Brushes.Transparent,
+            BorderThickness = new Thickness(0),
+            Template = Chrome.Bare,
+            Margin = new Thickness(0, 4, 4, 0),
+            Padding = new Thickness(8, 2, 8, 2),
+        };
+        var syncStack = new StackPanel { Orientation = Orientation.Horizontal };
+        _sync.Margin = new Thickness(0, 0, 8, 0);
         syncStack.Children.Add(_sync);
         syncStack.Children.Add(_syncCount);
         sync.Content = syncStack;
         sync.Click += (_, _) => ShowProgress();
-        _rail.Children.Add(sync);
-        _rail.Children.Add(Chrome.Icon("\uE76D", "Lápiz", () =>
+        host.Children.Add(sync);
+        host.Children.Add(Tool("Lápiz", () =>
         {
             if (_zoomAt >= 0) SetTool("draw");
             else if (_questions.Count > 0) OpenZoom(0);
             else SetTool("draw");
         }, _tool == "draw"));
-        _rail.Children.Add(Chrome.Icon("\uE99A", "Criterios de esta clase", () => CriteriaWindow("class")));
-        _rail.Children.Add(Chrome.Icon("\uE8C7", "Clases", () =>
+        host.Children.Add(Tool("Criterios de esta clase", () => CriteriaWindow("class")));
+        host.Children.Add(Tool("Clases", () =>
         {
             _board.Visibility = _board.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible;
             if (_board.Visibility == Visibility.Visible) _board.Child = new ClasesView(_model);
         }));
-        _rail.Children.Add(Chrome.Icon("\uE8F1", "Comparación", () => _model.OpenClassCompare(_target.Day, _target.Section)));
+        host.Children.Add(Tool("Comparación", () => _model.OpenClassCompare(_target.Day, _target.Section)));
         foreach (var index in SheetFiles.Indexes(_model.Store, _target.Student, _target.Day, _target.Section))
         {
             var page = index;
-            var mark = Chrome.Word("H" + page, () => ChangeSheet(page));
-            mark.HorizontalAlignment = HorizontalAlignment.Center;
-            mark.MaxWidth = 64;
-            _rail.Children.Add(mark);
+            host.Children.Add(Tool("Hoja " + page, () => ChangeSheet(page), page == _page));
         }
-        var review = Chrome.Word("revisar", () => _ = ReviewClassAsync());
-        review.HorizontalAlignment = HorizontalAlignment.Center;
-        review.MaxWidth = 64;
+        var review = Tool("Revisar", () => _ = ReviewClassAsync());
         review.Background = new SolidColorBrush(Color.FromRgb(31, 122, 77));
         review.Foreground = Brushes.White;
-        _rail.Children.Add(review);
-        if (_model.Role == "admin") _rail.Children.Add(_balance);
+        host.Children.Add(review);
+        if (_model.Role == "admin")
+        {
+            _balance.Width = 240;
+            host.Children.Add(_balance);
+        }
         PaintSync();
+    }
+
+    static Button Tool(string text, Action click, bool on = false)
+    {
+        var button = Chrome.Word(text, click, on: on, plain: true);
+        button.HorizontalAlignment = HorizontalAlignment.Stretch;
+        button.HorizontalContentAlignment = HorizontalAlignment.Left;
+        return button;
     }
 
     void SetTool(string tool)
     {
         _tool = tool;
         _sheet.Tool = tool;
-        BuildRail();
+        NotifyTools();
     }
 
     void ChangeSheet(int index)
@@ -244,7 +245,7 @@ public sealed class EditorView : Grid, ILiveView
         _page = index;
         _sheet.Fit();
         LoadSheet();
-        BuildRail();
+        NotifyTools();
     }
 
     void LoadSheet()
