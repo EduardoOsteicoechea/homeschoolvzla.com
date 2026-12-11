@@ -1,6 +1,8 @@
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
 
 namespace Homeschool;
@@ -17,7 +19,7 @@ public sealed class MainWindow : Window
     public MainWindow(AppModel model)
     {
         _model = model;
-        Title = "Homeschool";
+        Title = "";
         var area = SystemParameters.WorkArea;
         Width = Math.Min(1280, area.Width);
         Height = Math.Min(800, area.Height);
@@ -32,9 +34,34 @@ public sealed class MainWindow : Window
         SnapsToDevicePixels = true;
         TextOptions.SetTextFormattingMode(this, TextFormattingMode.Display);
         Content = _root;
+        SourceInitialized += (_, _) => HideCaptionMark();
         model.Changed += () => Dispatcher.Invoke(Refresh);
         Refresh();
     }
+
+    void HideCaptionMark()
+    {
+        var hwnd = new WindowInteropHelper(this).Handle;
+        const int extra = -20;
+        const int dialogFrame = 0x0001;
+        var style = GetWindowLongPtr(hwnd, extra);
+        SetWindowLongPtr(hwnd, extra, new IntPtr(style.ToInt64() | dialogFrame));
+        SendMessage(hwnd, 0x0080, IntPtr.Zero, IntPtr.Zero);
+        SendMessage(hwnd, 0x0080, new IntPtr(1), IntPtr.Zero);
+        SetWindowPos(hwnd, IntPtr.Zero, 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0004 | 0x0020);
+    }
+
+    [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")]
+    static extern IntPtr GetWindowLongPtr(IntPtr hwnd, int index);
+
+    [DllImport("user32.dll", EntryPoint = "SetWindowLongPtrW")]
+    static extern IntPtr SetWindowLongPtr(IntPtr hwnd, int index, IntPtr value);
+
+    [DllImport("user32.dll")]
+    static extern bool SetWindowPos(IntPtr hwnd, IntPtr after, int x, int y, int width, int height, uint flags);
+
+    [DllImport("user32.dll")]
+    static extern IntPtr SendMessage(IntPtr hwnd, int message, IntPtr wparam, IntPtr lparam);
 
     void Refresh()
     {

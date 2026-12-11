@@ -61,6 +61,11 @@ public sealed class EditorView : Grid, ILiveView
         _stage.Children.Add(_compare);
         _stage.Children.Add(_review);
         Grid.SetColumn(_stage, 1);
+        Panel.SetZIndex(_sheet, 0);
+        Panel.SetZIndex(_zoom, 2);
+        Panel.SetZIndex(_board, 3);
+        Panel.SetZIndex(_compare, 3);
+        Panel.SetZIndex(_review, 4);
         Children.Add(_stage);
         BuildRail();
         _sheet.StrokeFinished += KeepStroke;
@@ -353,9 +358,10 @@ public sealed class EditorView : Grid, ILiveView
     void ShowZoom()
     {
         var region = _questions[_zoomAt];
-        var stack = new DockPanel();
+        var stack = new Grid();
+        stack.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        stack.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         var bar = new StackPanel { Orientation = Orientation.Horizontal };
-        DockPanel.SetDock(bar, Dock.Top);
         var dots = new StackPanel { Orientation = Orientation.Horizontal };
         for (var i = 0; i < _questions.Count; i++)
         {
@@ -376,22 +382,25 @@ public sealed class EditorView : Grid, ILiveView
         bar.Children.Add(Chrome.Icon("\uE74D", "Goma", () => { SetTool("erase"); ShowZoom(); }, _tool == "erase"));
         bar.Children.Add(Chrome.Icon("\uE7A7", "Deshacer", Undo));
         bar.Children.Add(Chrome.Word("Revisar", () => _ = ReviewRegionAsync()));
-        bar.Children.Add(Chrome.Icon("\uE711", "Cerrar", () => { _zoomAt = -1; _zoom.Visibility = Visibility.Collapsed; }));
+        bar.Children.Add(Chrome.Icon("\uE711", "Cerrar", CloseZoom));
+        Grid.SetRow(bar, 0);
         stack.Children.Add(bar);
         var surface = new SheetSurface { Tool = _tool, IsZoom = true, Zoom = region };
         surface.Configure(SheetFiles.Background(_model.Store, _target.Student, _target.Day, _target.Section, _page), _saved, _remote, _questions, false, _model.Dark, "");
         surface.StrokeFinished += KeepStroke;
         surface.EraseFinished += CommitErase;
+        Grid.SetRow(surface, 1);
         stack.Children.Add(surface);
         if (_model.LastReading is { } reading && reading.Key == region.Sheet + ":" + region.Id)
         {
-            stack.Children.Add(new TextBlock
+            stack.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            var note = new StackPanel { Margin = new Thickness(8) };
+            note.Children.Add(new TextBlock
             {
                 Text = "Te quedó en " + reading.Score + " de 100. " + reading.Narration,
                 TextWrapping = TextWrapping.Wrap,
-                Margin = new Thickness(8),
             });
-            stack.Children.Add(Chrome.Word("Copiar el proceso", () =>
+            note.Children.Add(Chrome.Word("Copiar el proceso", () =>
             {
                 var log = reading.Steps.Trim();
                 if (log.Length == 0) log = "No hay pasos guardados de esta revisión.";
@@ -399,11 +408,25 @@ public sealed class EditorView : Grid, ILiveView
                 _model.Notice = "Copiado";
                 _model.Touch();
             }));
+            Grid.SetRow(note, 2);
+            stack.Children.Add(note);
         }
         _zoom.Child = stack;
+        _zoom.HorizontalAlignment = HorizontalAlignment.Stretch;
+        _zoom.VerticalAlignment = VerticalAlignment.Stretch;
         _zoom.Visibility = Visibility.Visible;
         _zoom.BorderBrush = new SolidColorBrush(Color.FromRgb(200, 194, 180));
         _zoom.BorderThickness = new Thickness(1);
+        _sheet.IsHitTestVisible = false;
+        Panel.SetZIndex(_zoom, 2);
+    }
+
+    void CloseZoom()
+    {
+        _zoomAt = -1;
+        _zoom.Visibility = Visibility.Collapsed;
+        _zoom.Child = null;
+        _sheet.IsHitTestVisible = true;
     }
 
     void CycleColor()
@@ -655,7 +678,9 @@ public sealed class SheetSurface : FrameworkElement
     Point _pan;
     double _scale = 1;
     Point _last;
-    bool _stylus;
+    Point _downAt;
+    bool _pen;
+    bool _drag;
 
     public SheetSurface()
     {
@@ -693,71 +718,76 @@ public sealed class SheetSurface : FrameworkElement
         InvalidateVisual();
     }
 
+    protected override HitTestResult HitTestCore(PointHitTestParameters hitTestParameters)
+    {
+        var point = hitTestParameters.HitPoint;
+        if (point.X < 0 || point.Y < 0 || point.X > ActualWidth || point.Y > ActualHeight) return base.HitTestCore(hitTestParameters);
+        return new PointHitTestResult(this, point);
+    }
+
     protected override void OnStylusDown(StylusDownEventArgs e)
     {
-        _stylus = true;
-        Down(e.GetPosition(this));
+        if (e.StylusDevice.TabletDevice.Type != TabletDeviceType.Stylus) return;
+        _pen = true;
+        CaptureStylus();
+        Begin(e.GetPosition(this));
         e.Handled = true;
     }
 
     protected override void OnStylusMove(StylusEventArgs e)
     {
-        if (e.InAir) return;
-        Move(e.GetPosition(this));
+        if (!_pen || e.InAir) return;
+        Drag(e.GetPosition(this));
         e.Handled = true;
     }
 
     protected override void OnStylusUp(StylusEventArgs e)
     {
-        Up();
+        if (!_pen) return;
+        End();
+        _pen = false;
         e.Handled = true;
     }
 
     protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
     {
-        if (_stylus) return;
+        if (_pen) return;
         CaptureMouse();
-        Down(e.GetPosition(this));
+        Begin(e.GetPosition(this));
+        e.Handled = true;
     }
 
     protected override void OnMouseMove(MouseEventArgs e)
     {
-        if (_stylus || e.LeftButton != MouseButtonState.Pressed) return;
-        Move(e.GetPosition(this));
+        if (_pen || !IsMouseCaptured || e.LeftButton != MouseButtonState.Pressed) return;
+        Drag(e.GetPosition(this));
+        e.Handled = true;
     }
 
     protected override void OnMouseLeftButtonUp(MouseButtonEventArgs e)
     {
-        if (_stylus)
-        {
-            _stylus = false;
-            return;
-        }
-        ReleaseMouseCapture();
-        Up();
+        if (_pen) return;
+        if (IsMouseCaptured) ReleaseMouseCapture();
+        End();
+        e.Handled = true;
     }
 
-    void Down(Point at)
+    void Begin(Point at)
     {
+        _downAt = at;
         _last = at;
-        var mm = ToMm(at);
+        _drag = false;
         if (_photo)
         {
-            PhotoHit?.Invoke();
+            if (Tool != "pan") PhotoHit?.Invoke();
             return;
         }
-        if (!IsZoom)
+        if (Tool == "pan") return;
+        var mm = ToMm(at);
+        if (!IsZoom && HitRegion(mm) is int index)
         {
-            for (var i = 0; i < _questions.Count; i++)
-            {
-                var region = _questions[i];
-                var band = region.PromptH > 0 ? region.PromptH : region.H;
-                if (mm.X >= region.X && mm.X <= region.X + region.W && mm.Y >= region.Y && mm.Y <= region.Y + band)
-                {
-                    RegionHit?.Invoke(i);
-                    return;
-                }
-            }
+            RegionHit?.Invoke(index);
+            return;
         }
         if (Tool == "draw")
         {
@@ -772,16 +802,19 @@ public sealed class SheetSurface : FrameworkElement
         InvalidateVisual();
     }
 
-    void Move(Point at)
+    void Drag(Point at)
     {
         var drag = new Vector(at.X - _last.X, at.Y - _last.Y);
         _last = at;
+        if (Math.Abs(at.X - _downAt.X) + Math.Abs(at.Y - _downAt.Y) > 4) _drag = true;
         if (Tool == "pan")
         {
             _pan.X += drag.X;
             _pan.Y += drag.Y;
+            InvalidateVisual();
+            return;
         }
-        else if (Tool == "draw" && _live != null)
+        if (Tool == "draw" && _live != null)
         {
             var mm = ToMm(at);
             var prev = _live.Points[^1];
@@ -795,6 +828,33 @@ public sealed class SheetSurface : FrameworkElement
             _erase.Add(ToMm(at));
         }
         InvalidateVisual();
+    }
+
+    void End()
+    {
+        if (_photo && Tool == "pan" && !_drag)
+        {
+            PhotoHit?.Invoke();
+            return;
+        }
+        if (Tool == "pan" && !_drag && !IsZoom && HitRegion(ToMm(_downAt)) is int index)
+        {
+            RegionHit?.Invoke(index);
+            return;
+        }
+        Up();
+    }
+
+    int? HitRegion(InkPoint mm)
+    {
+        for (var i = 0; i < _questions.Count; i++)
+        {
+            var region = _questions[i];
+            var band = region.PromptH > 0 ? region.PromptH : region.H;
+            if (mm.X >= region.X && mm.X <= region.X + region.W && mm.Y >= region.Y && mm.Y <= region.Y + band)
+                return i;
+        }
+        return null;
     }
 
     void Up()
@@ -826,6 +886,8 @@ public sealed class SheetSurface : FrameworkElement
     {
         const double inset = 16;
         var aspect = InkSvg.PageW / InkSvg.PageH;
+        if (IsZoom && Zoom is { } region && region.W > 0 && region.H > 0)
+            aspect = region.W / region.H;
         var availW = Math.Max(1, ActualWidth - inset * 2);
         var availH = Math.Max(1, ActualHeight - inset * 2);
         var width = availW;
@@ -844,11 +906,24 @@ public sealed class SheetSurface : FrameworkElement
     {
         var frame = PageRect();
         dc.DrawRectangle(Brushes.White, new Pen(Brushes.Gray, 1), frame);
-        if (_paper != null) dc.DrawImage(_paper, frame);
+        dc.PushClip(new RectangleGeometry(frame));
+        if (_paper != null) dc.DrawImage(_paper, PaperRect(frame));
         else if (_missing.Length > 0)
             dc.DrawText(new FormattedText(_missing + "\nEsta hoja no está en este equipo.", CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface("Segoe UI"), 16, Brushes.Black, 1), new Point(frame.X + 16, frame.Y + 16));
         foreach (var stroke in _saved.Concat(_remote)) DrawStroke(dc, stroke, frame);
         if (_live != null) DrawStroke(dc, _live, frame);
+        dc.Pop();
+    }
+
+    Rect PaperRect(Rect frame)
+    {
+        if (IsZoom && Zoom is { } region && region.W > 0 && region.H > 0)
+        {
+            var scaleX = frame.Width / region.W;
+            var scaleY = frame.Height / region.H;
+            return new Rect(frame.X - region.X * scaleX, frame.Y - region.Y * scaleY, InkSvg.PageW * scaleX, InkSvg.PageH * scaleY);
+        }
+        return frame;
     }
 
     void DrawStroke(DrawingContext dc, InkStroke stroke, Rect frame)
@@ -892,7 +967,18 @@ public sealed class SheetSurface : FrameworkElement
 
     protected override void OnMouseWheel(MouseWheelEventArgs e)
     {
-        _scale = Math.Clamp(_scale + (e.Delta > 0 ? 0.1 : -0.1), 0.4, 4);
+        var zoomAt = e.GetPosition(this);
+        var before = PageRect();
+        _scale = Math.Clamp(_scale * (e.Delta > 0 ? 1.1 : 0.9), 0.4, 4);
+        var after = PageRect();
+        if (before.Width > 0 && after.Width > 0)
+        {
+            var rx = (zoomAt.X - before.X) / before.Width;
+            var ry = (zoomAt.Y - before.Y) / before.Height;
+            _pan.X += zoomAt.X - (after.X + rx * after.Width);
+            _pan.Y += zoomAt.Y - (after.Y + ry * after.Height);
+        }
         InvalidateVisual();
+        e.Handled = true;
     }
 }
