@@ -21,6 +21,8 @@ public sealed class EditorView : Grid, ILiveView, IPageTools
     readonly TextBlock _syncCount = new() { FontSize = 11, HorizontalAlignment = HorizontalAlignment.Right };
     readonly TextBlock _balance = new() { FontSize = 11, TextWrapping = TextWrapping.Wrap, Width = 48, TextAlignment = TextAlignment.Center };
     readonly Border _zoom = new() { Background = Brushes.White, Visibility = Visibility.Collapsed };
+    readonly ScrollViewer _days = new() { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
+    bool _pageFocus;
     readonly Border _board = new() { Background = Brushes.White, Visibility = Visibility.Collapsed };
     readonly Border _compare = new() { Margin = new Thickness(16), Background = Brushes.White, Visibility = Visibility.Collapsed };
     readonly Border _review = new() { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Background = Brushes.White, Padding = new Thickness(16), Visibility = Visibility.Collapsed };
@@ -76,23 +78,14 @@ public sealed class EditorView : Grid, ILiveView, IPageTools
             Margin = new Thickness(0, 91, 20, 0),
             ToolTip = "Editar",
         };
-        focus.Click += (_, _) =>
-        {
-            SetTool("draw");
-            if (_zoomAt < 0 && _questions.Count > 0) OpenZoom(0);
-        };
+        focus.Click += (_, _) => EnterImmersive();
         Panel.SetZIndex(focus, 6);
         _stage.Children.Add(focus);
         ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(280) });
         ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        var days = new ScrollViewer
-        {
-            Content = DayButtons(),
-            VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-            HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
-        };
+        _days.Content = DayButtons();
         Grid.SetColumn(_stage, 1);
-        Children.Add(days);
+        Children.Add(_days);
         Children.Add(_stage);
         _sheet.StrokeFinished += KeepStroke;
         _sheet.EraseFinished += CommitErase;
@@ -131,10 +124,7 @@ public sealed class EditorView : Grid, ILiveView, IPageTools
                 var copy = day;
                 var current = copy.ToString() == _target.Day;
                 var line = new StackPanel { Orientation = Orientation.Horizontal };
-                var button = Chrome.Word(SchoolCalendar.DateOf(copy) + "  " + copy, () =>
-                {
-                    if (!current) _model.OpenClass(_target.Student, copy.ToString(), _target.Section, 1);
-                }, on: current, plain: true);
+                var button = Chrome.Word(SchoolCalendar.DateOf(copy) + "  " + copy, () => OpenSheet(copy, 1), on: current, plain: true);
                 button.HorizontalAlignment = HorizontalAlignment.Left;
                 line.Children.Add(button);
                 for (var page = 1; page <= sheets; page++)
@@ -154,11 +144,7 @@ public sealed class EditorView : Grid, ILiveView, IPageTools
                         Template = Chrome.Bare,
                         ToolTip = "Hoja " + mark,
                     };
-                    sheet.Click += (_, _) =>
-                    {
-                        if (copy.ToString() == _target.Day && mark == _page) return;
-                        _model.OpenClass(_target.Student, copy.ToString(), _target.Section, mark);
-                    };
+                    sheet.Click += (_, _) => OpenSheet(copy, mark);
                     line.Children.Add(sheet);
                 }
                 list.Children.Add(line);
@@ -340,8 +326,19 @@ public sealed class EditorView : Grid, ILiveView, IPageTools
         NotifyTools();
     }
 
+    void OpenSheet(int day, int sheet)
+    {
+        if (day.ToString() == _target.Day)
+        {
+            if (sheet != _page) ChangeSheet(sheet);
+            return;
+        }
+        _model.OpenClass(_target.Student, day.ToString(), _target.Section, sheet);
+    }
+
     void ChangeSheet(int index)
     {
+        var focus = _pageFocus;
         _room?.Close();
         _zoomAt = -1;
         _zoomSheet = null;
@@ -349,7 +346,17 @@ public sealed class EditorView : Grid, ILiveView, IPageTools
         _page = index;
         _sheet.Fit();
         LoadSheet();
+        _days.Content = DayButtons();
         NotifyTools();
+        if (focus) ShowPageFocus();
+    }
+
+    void EnterImmersive()
+    {
+        SetTool("draw");
+        if (_zoom.Visibility == Visibility.Visible) return;
+        if (_kind == "actividad" && _questions.Count > 0) OpenZoom(0);
+        else ShowPageFocus();
     }
 
     void LoadSheet()
@@ -507,7 +514,108 @@ public sealed class EditorView : Grid, ILiveView, IPageTools
     {
         if (_kind != "actividad" || index < 0 || index >= _questions.Count) return;
         _zoomAt = index;
+        if (ColumnDefinitions.Count > 0) ColumnDefinitions[0].Width = new GridLength(0);
         ShowZoom();
+    }
+
+    void ShowPageFocus()
+    {
+        _pageFocus = true;
+        if (ColumnDefinitions.Count > 0) ColumnDefinitions[0].Width = new GridLength(0);
+        var pages = SheetFiles.Indexes(_model.Store, _target.Student, _target.Day, _target.Section);
+        if (pages.Count == 0) pages.Add(_page);
+        var at = Math.Max(0, pages.IndexOf(_page));
+        var stack = new Grid();
+        stack.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        stack.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+        var nav = new Grid { Margin = new Thickness(8, 8, 149, 0) };
+        nav.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        nav.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        nav.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        var prev = Chrome.Icon("\uE76B", "Anterior", () => { if (at > 0) ChangeSheet(pages[at - 1]); });
+        prev.IsEnabled = at > 0;
+        var next = Chrome.Icon("\uE76C", "Siguiente", () => { if (at < pages.Count - 1) ChangeSheet(pages[at + 1]); });
+        next.IsEnabled = at < pages.Count - 1;
+        var cluster = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center };
+        cluster.Children.Add(new TextBlock
+        {
+            Text = (at + 1) + " de " + pages.Count,
+            VerticalAlignment = VerticalAlignment.Center,
+            Margin = new Thickness(16, 0, 16, 0),
+            FontSize = 16,
+        });
+        _penButton = FocusIcon("\uE70F", "Lápiz", () => SetTool("draw"));
+        _colorButton = FocusIcon("\uE8D4", "Color", OpenColor);
+        _colorButton.Foreground = InkColor();
+        _colorButton.BorderBrush = InkColor();
+        _eraseButton = FocusIcon("\uE75C", "Goma", () => SetTool("erase"));
+        cluster.Children.Add(_penButton);
+        cluster.Children.Add(_colorButton);
+        cluster.Children.Add(_eraseButton);
+        cluster.Children.Add(FocusIcon("\uE76D", "Trazo", OpenBrush));
+        _thickButton = new Button
+        {
+            Content = MmLabel(_strokeMm),
+            MinWidth = 40,
+            Height = 40,
+            Margin = new Thickness(4, 0, 0, 0),
+            ToolTip = "Grosor",
+            Background = Brushes.Transparent,
+            BorderThickness = new Thickness(0),
+            Template = Chrome.Bare,
+        };
+        _thickButton.Click += (_, _) => OpenThickness();
+        cluster.Children.Add(_thickButton);
+        MarkTools();
+        Grid.SetColumn(cluster, 1);
+        Grid.SetColumn(next, 2);
+        nav.Children.Add(prev);
+        nav.Children.Add(cluster);
+        nav.Children.Add(next);
+        stack.Children.Add(nav);
+        var surface = new SheetSurface { Tool = _tool };
+        _zoomSheet = surface;
+        surface.Configure(SheetFiles.Background(_model.Store, _target.Student, _target.Day, _target.Section, _page), _saved, _remote, _questions, _kind == "evidencia", _model.Dark, "");
+        ApplyInk();
+        surface.StrokeFinished += KeepStroke;
+        surface.EraseFinished += CommitErase;
+        var bars = SheetSurface.WithBars(surface);
+        Grid.SetRow(bars, 1);
+        stack.Children.Add(bars);
+        var close = new Button
+        {
+            Content = "\uE8BB",
+            FontFamily = new FontFamily("Segoe MDL2 Assets"),
+            FontSize = 18,
+            Width = 50,
+            Height = 50,
+            Foreground = Brushes.White,
+            Background = new SolidColorBrush(Color.FromRgb(176, 32, 32)),
+            BorderThickness = new Thickness(0),
+            Template = Chrome.Bare,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            VerticalAlignment = VerticalAlignment.Top,
+            Margin = new Thickness(0, 8, 91, 0),
+            ToolTip = "Cerrar",
+        };
+        close.Click += (_, _) => CloseZoom();
+        Panel.SetZIndex(close, 6);
+        stack.Children.Add(close);
+        _veil = new Border { Background = new SolidColorBrush(Color.FromArgb(48, 0, 0, 0)), Visibility = Visibility.Collapsed };
+        _veil.MouseLeftButtonDown += (_, e) =>
+        {
+            if (e.OriginalSource == _veil) _veil.Visibility = Visibility.Collapsed;
+        };
+        Grid.SetRowSpan(_veil, 2);
+        Panel.SetZIndex(_veil, 5);
+        stack.Children.Add(_veil);
+        _zoom.Child = stack;
+        _zoom.HorizontalAlignment = HorizontalAlignment.Stretch;
+        _zoom.VerticalAlignment = VerticalAlignment.Stretch;
+        _zoom.Visibility = Visibility.Visible;
+        _zoom.BorderThickness = new Thickness(0);
+        _sheet.IsHitTestVisible = false;
+        Panel.SetZIndex(_zoom, 2);
     }
 
     void ShowZoom()
@@ -638,6 +746,8 @@ public sealed class EditorView : Grid, ILiveView, IPageTools
     void CloseZoom()
     {
         _zoomAt = -1;
+        _pageFocus = false;
+        if (ColumnDefinitions.Count > 0) ColumnDefinitions[0].Width = new GridLength(280);
         _colorButton = null;
         _penButton = null;
         _eraseButton = null;
