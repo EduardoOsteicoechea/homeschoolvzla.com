@@ -11,6 +11,7 @@ public sealed class MainWindow : Window
     readonly AppModel _model;
     readonly Grid _root = new();
     readonly StackPanel _tools = new() { Margin = new Thickness(8, 0, 8, 8) };
+    readonly StackPanel _center = new() { Margin = new Thickness(8, 0, 8, 8) };
     string _nav = "";
     TextBlock? _notice;
     bool _refreshing;
@@ -18,6 +19,7 @@ public sealed class MainWindow : Window
     bool _menusOpen;
     Border? _left;
     Border? _right;
+    Border? _centerBar;
     UIElement? _page;
     IPageTools? _pageTools;
 
@@ -112,9 +114,13 @@ public sealed class MainWindow : Window
         if (_pageTools is { } pageTools)
             pageTools.ToolsChanged += () =>
             {
-                if (_menusOpen) pageTools.FillTools(_tools);
+                if (!_menusOpen) return;
+                pageTools.FillTools(_tools);
+                pageTools.FillCenter(_center);
+                ShowCenter(_center.Children.Count > 0);
             };
         if (_tools.Parent is ContentControl parent) parent.Content = null;
+        if (_center.Parent is ContentControl centerParent) centerParent.Content = null;
         var host = new Grid();
         host.Children.Add(page);
         var leftBody = new StackPanel { Margin = new Thickness(12) };
@@ -172,17 +178,30 @@ public sealed class MainWindow : Window
             Child = new ScrollViewer { Content = _tools, VerticalScrollBarVisibility = ScrollBarVisibility.Auto },
         };
         Panel.SetZIndex(_right, 8);
+        _centerBar = new Border
+        {
+            Width = 280,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            Background = Brushes.White,
+            BorderBrush = Brushes.Gray,
+            BorderThickness = new Thickness(1, 0, 1, 0),
+            Padding = new Thickness(0, 58, 0, 0),
+            Visibility = Visibility.Collapsed,
+            Child = new ScrollViewer { Content = _center, VerticalScrollBarVisibility = ScrollBarVisibility.Auto },
+        };
+        Panel.SetZIndex(_centerBar, 8);
         _tools.Children.Clear();
-        if (_menusOpen && tools && _pageTools != null) _pageTools.FillTools(_tools);
+        _center.Children.Clear();
+        if (_menusOpen && tools && _pageTools != null)
+        {
+            _pageTools.FillTools(_tools);
+            _pageTools.FillCenter(_center);
+            ShowCenter(_center.Children.Count > 0);
+        }
         else if (_menusOpen && tools) _tools.Children.Add(new TextBlock { Text = "Esta página no tiene herramientas.", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(8) });
-        var opener = Chrome.Icon("\uE700", "Menú", ToggleMenus);
-        opener.Width = 50;
-        opener.Height = 50;
-        opener.HorizontalAlignment = HorizontalAlignment.Right;
-        opener.VerticalAlignment = VerticalAlignment.Top;
-        opener.Margin = new Thickness(0, 8, 8, 0);
-        Panel.SetZIndex(opener, 20);
+        var opener = MenuButton();
         host.Children.Add(_left);
+        host.Children.Add(_centerBar);
         host.Children.Add(_right);
         host.Children.Add(opener);
         return host;
@@ -194,10 +213,59 @@ public sealed class MainWindow : Window
         if (_left != null) _left.Visibility = _menusOpen ? Visibility.Visible : Visibility.Collapsed;
         var tools = _model.SignedIn;
         if (_right != null) _right.Visibility = _menusOpen && tools ? Visibility.Visible : Visibility.Collapsed;
-        if (!_menusOpen || !tools) return;
+        if (!_menusOpen || !tools)
+        {
+            ShowCenter(false);
+            return;
+        }
         _tools.Children.Clear();
-        if (_pageTools != null) _pageTools.FillTools(_tools);
-        else _tools.Children.Add(new TextBlock { Text = "Esta página no tiene herramientas.", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(8) });
+        _center.Children.Clear();
+        if (_pageTools != null)
+        {
+            _pageTools.FillTools(_tools);
+            _pageTools.FillCenter(_center);
+            ShowCenter(_center.Children.Count > 0);
+        }
+        else
+        {
+            _tools.Children.Add(new TextBlock { Text = "Esta página no tiene herramientas.", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(8) });
+            ShowCenter(false);
+        }
+    }
+
+    void ShowCenter(bool open)
+    {
+        if (_centerBar != null) _centerBar.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    Button MenuButton()
+    {
+        var bars = new StackPanel { Width = 22, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+        for (var i = 0; i < 3; i++)
+        {
+            bars.Children.Add(new Border
+            {
+                Height = 3,
+                Background = Foreground,
+                Margin = new Thickness(0, 0, 0, i == 2 ? 0 : 3),
+            });
+        }
+        var button = new Button
+        {
+            Content = bars,
+            Width = 50,
+            Height = 50,
+            Background = Brushes.Transparent,
+            BorderThickness = new Thickness(0),
+            Template = Chrome.Bare,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            VerticalAlignment = VerticalAlignment.Top,
+            Margin = new Thickness(0, 8, 8, 0),
+            ToolTip = "Menú",
+        };
+        button.Click += (_, _) => ToggleMenus();
+        Panel.SetZIndex(button, 20);
+        return button;
     }
 
     static IPageTools? FindTools(DependencyObject node)

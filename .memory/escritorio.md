@@ -28,7 +28,7 @@ El exe queda en `desktop/bin/Release/`. No se sube al VPS. `desktop/bin/` y `des
 | `Ui/MainWindow.cs` | Entrar y el menú |
 | `Ui/Chrome.cs` | Botones, cajas y la barra. Controles nativos de WPF, sin plantilla propia |
 
-La ventana no tiene barra de título. La hoja ocupa toda la ventana. Arriba a la derecha hay un botón de 50 px: abre el menú principal a la izquierda y, a la derecha, las herramientas de la página. La barra lateral fija ya no está. Al volver a armar esas herramientas, los textos de sincronización se sueltan de su padre. La pregunta acercada tapa la hoja y se rasteriza al tamaño de la pantalla, hasta 4096 px, para que el texto no se vea blando. Un borde discontinuo marca el límite: pasado ese borde el trazo se corta. Arrastrar con Mover desplaza; la rueda acerca hacia el puntero. Los botones de herramienta no tienen fondo: el que está en uso lleva una raya abajo y va en negrita. El de color muestra el color de la tinta.
+La ventana no tiene barra de título. La hoja ocupa toda la ventana. El único botón fijo es el de menú, arriba a la derecha, de 50 px: tres rayas de 3 px separadas por 3 px. Al pulsarlo se abren el menú principal a la izquierda y las herramientas de la página a la derecha. Si esa página también llena el centro, aparece una tercera barra en el medio: ahí están el deslizador de grosor, Revisar la clase y, con una pregunta abierta, las brochas, el color, la goma, deshacer, cerrar y Revisar la pregunta. La pregunta acercada solo muestra la flecha anterior, el texto «1 de n» y la flecha siguiente. La barra lateral fija ya no está. Al volver a armar esas herramientas, los textos de sincronización se sueltan de su padre. La pregunta acercada tapa la hoja y se rasteriza al tamaño de la pantalla, hasta 4096 px, para que el texto no se vea blando. Un borde discontinuo marca el límite: pasado ese borde el trazo se corta. Arrastrar con Mover desplaza; la rueda acerca hacia el puntero. Los botones de herramienta no tienen fondo: el que está en uso lleva una raya abajo y va en negrita. El de color muestra el color de la tinta. El trazo en curso ya lleva el color y el grosor elegidos; no espera a soltar el lápiz.
 
 ## Sesión
 
@@ -40,7 +40,7 @@ Las cookies se guardan en `session/cookies.json` dentro de esa carpeta local. No
 
 Las constantes están en `InkSvg` y tienen que coincidir con la tabla de `sincronizacion-de-tinta.md`.
 
-El lápiz de Windows dibuja. Con la herramienta Mover, el ratón y el dedo desplazan la hoja. El grosor es un deslizador de 0,05 mm a 1 mm. En la pregunta acercada se mide con el ancho de esa pregunta, igual que en la web. Si un trazo llega sin grosor, se usa 0,1125 mm. Al acercar con la rueda aparecen la barra vertical y la horizontal.
+El lápiz de Windows dibuja. Con la herramienta Mover, el ratón y el dedo desplazan la hoja. El grosor es un deslizador de 0,05 mm a 1 mm, en la barra central del menú. En la pregunta acercada se mide con el ancho de esa pregunta, igual que en la web. Si un trazo llega sin grosor, se usa 0,1125 mm. Al acercar con la rueda aparecen la barra vertical y la horizontal.
 
 ## Logs
 

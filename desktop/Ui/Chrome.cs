@@ -13,6 +13,7 @@ public interface IPageTools
 {
     event Action? ToolsChanged;
     void FillTools(Panel host);
+    void FillCenter(Panel host);
 }
 
 public static class Chrome
