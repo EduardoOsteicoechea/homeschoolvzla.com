@@ -374,6 +374,11 @@ public sealed class MainWindow : Window
 
     public void ShowMenu() => ToggleMenus();
 
+    public void CloseMenus()
+    {
+        if (_menusOpen) ToggleMenus();
+    }
+
     static void PullLives(DependencyObject root)
     {
         foreach (var child in LogicalTreeHelper.GetChildren(root))

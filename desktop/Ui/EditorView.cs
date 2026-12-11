@@ -193,6 +193,7 @@ public sealed class EditorView : Grid, ILiveView, IPageTools
             if (_zoomAt >= 0) SetTool("draw");
             else if (_questions.Count > 0) OpenZoom(0);
             else SetTool("draw");
+            if (Window.GetWindow(this) is MainWindow window) window.CloseMenus();
         }, _tool == "draw"));
         host.Children.Add(Tool("Criterios de esta clase", () => CriteriaWindow("class")));
         host.Children.Add(Tool("Clases", () =>
