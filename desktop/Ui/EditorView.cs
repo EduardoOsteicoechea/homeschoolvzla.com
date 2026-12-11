@@ -95,37 +95,35 @@ public sealed class EditorView : Grid, ILiveView
 
     UIElement StrokeWidthBar()
     {
-        var bar = new StackPanel { Orientation = Orientation.Horizontal };
-        foreach (var mm in InkSvg.StrokeChoices)
+        var label = new TextBlock
         {
-            var width = mm;
-            var button = new Button
-            {
-                Content = MmLabel(width),
-                MinHeight = 28,
-                Margin = new Thickness(0, 0, 4, 0),
-                Padding = new Thickness(8, 2, 8, 2),
-                ToolTip = MmLabel(width) + " mm",
-                FontWeight = Math.Abs(width - _strokeMm) < 0.0001 ? FontWeights.Bold : FontWeights.Normal,
-            };
-            button.Click += (_, _) =>
-            {
-                _strokeMm = width;
-                foreach (var child in bar.Children)
-                {
-                    if (child is Button item)
-                        item.FontWeight = ReferenceEquals(item, button) ? FontWeights.Bold : FontWeights.Normal;
-                }
-            };
-            bar.Children.Add(button);
-        }
-        return new ScrollViewer
-        {
-            Content = bar,
-            HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
-            VerticalScrollBarVisibility = ScrollBarVisibility.Disabled,
-            Height = 44,
+            Text = MmLabel(_strokeMm) + " mm",
+            VerticalAlignment = VerticalAlignment.Center,
+            Margin = new Thickness(8, 0, 8, 0),
+            MinWidth = 72,
         };
+        var slider = new Slider
+        {
+            Minimum = 0.05,
+            Maximum = 1,
+            Value = _strokeMm,
+            TickFrequency = 0.01,
+            IsSnapToTickEnabled = true,
+            VerticalAlignment = VerticalAlignment.Center,
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+        };
+        slider.ValueChanged += (_, e) =>
+        {
+            _strokeMm = Math.Round(e.NewValue, 2);
+            label.Text = MmLabel(_strokeMm) + " mm";
+        };
+        var row = new Grid { Margin = new Thickness(0, 4, 8, 4) };
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        row.Children.Add(label);
+        Grid.SetColumn(slider, 1);
+        row.Children.Add(slider);
+        return row;
     }
 
     static string MmLabel(double mm) => mm.ToString("0.###", CultureInfo.InvariantCulture).Replace('.', ',');
@@ -1036,7 +1034,8 @@ public sealed class SheetSurface : FrameworkElement
     {
         if (stroke.Points.Count == 0) return;
         var color = (Color)ColorConverter.ConvertFromString(InkSvg.Seen(stroke.Color, stroke.Theme, _dark));
-        var pen = new Pen(new SolidColorBrush(color), Math.Max(0.5, stroke.Width / InkSvg.PageW * frame.Width))
+        var mm = stroke.Width > 0 ? stroke.Width : InkSvg.StrokeWidthMm;
+        var pen = new Pen(new SolidColorBrush(color), mm * PixelsPerMm(frame))
         {
             StartLineCap = PenLineCap.Round,
             EndLineCap = PenLineCap.Round,
@@ -1058,6 +1057,13 @@ public sealed class SheetSurface : FrameworkElement
         }
         geo.Freeze();
         dc.DrawGeometry(null, pen, geo);
+    }
+
+    double PixelsPerMm(Rect frame)
+    {
+        if (IsZoom && Zoom is { } region && region.W > 0)
+            return frame.Width / region.W;
+        return frame.Width / InkSvg.PageW;
     }
 
     Point Place(InkPoint point, Rect frame)

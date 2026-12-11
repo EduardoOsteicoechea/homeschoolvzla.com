@@ -45,7 +45,8 @@ import {
   writePayload,
 } from "/js/lib/homework-store.js";
 
-const STROKE_WIDTHS = [0.05, 0.075, 0.1, 0.125, 0.15, 0.175, 0.2, 0.225, 0.25, 0.275, 0.3, 0.325, 0.35];
+const STROKE_MIN = 0.05;
+const STROKE_MAX = 1;
 const INK_COLOR = "#444";
 const INK_COLOR_KEY = "hs-ink-color";
 const STROKE_KEY = "hs-stroke-at";
@@ -125,21 +126,20 @@ function rememberInkColor() {
   }
 }
 
-function storedStrokeAt() {
+function storedStrokeMm() {
   try {
     const raw = localStorage.getItem(STROKE_KEY);
-    if (raw == null) return 3;
-    const at = Number(raw);
-    if (Number.isInteger(at) && at >= 0 && at < STROKE_WIDTHS.length) return at;
+    const mm = Number(raw);
+    if (mm >= STROKE_MIN && mm <= STROKE_MAX) return Math.round(mm * 100) / 100;
   } catch {
     /* a blocked store keeps the default thickness */
   }
-  return 3;
+  return 0.125;
 }
 
 function rememberStroke() {
   try {
-    localStorage.setItem(STROKE_KEY, String(state.strokeAt));
+    localStorage.setItem(STROKE_KEY, String(state.strokeMm));
   } catch {
     /* the thickness still applies for this visit */
   }
@@ -266,7 +266,7 @@ const state = {
   undo: [],
   tool: "pan",
   layerId: "original",
-  strokeAt: storedStrokeAt(),
+  strokeMm: storedStrokeMm(),
   inkColor: openingInk,
   inkH: openingHsv.h,
   inkS: openingHsv.s,
@@ -2377,30 +2377,44 @@ async function printSheet() {
 }
 
 function strokeWidth() {
-  const at = state.strokeAt;
-  return STROKE_WIDTHS[at] || STROKE_WIDTHS[3];
+  const mm = Number(state.strokeMm);
+  if (mm >= STROKE_MIN && mm <= STROKE_MAX) return Math.round(mm * 100) / 100;
+  return 0.125;
 }
 
 function strokeMmText(mm) {
-  return mm.toFixed(3).replace(/0+$/, "").replace(/\.$/, "").replace(".", ",");
+  return mm.toFixed(2).replace(/0+$/, "").replace(/\.$/, "").replace(".", ",");
 }
 
 function paintStrokeWidths(host) {
   if (!host) return;
-  host.replaceChildren(...STROKE_WIDTHS.map((mm, index) => {
-    const button = el("button", {
-      type: "button",
-      title: `Grosor ${strokeMmText(mm)} mm`,
-      "aria-label": `Grosor ${strokeMmText(mm)} milímetros`,
-      "aria-pressed": index === state.strokeAt ? "true" : "false",
-    }, strokeMmText(mm));
-    button.addEventListener("click", () => {
-      state.strokeAt = index;
-      rememberStroke();
-      document.querySelectorAll(".homework-task__widths").forEach((row) => paintStrokeWidths(row));
+  const label = el("span", {});
+  const input = el("input", {
+    type: "range",
+    min: String(STROKE_MIN),
+    max: String(STROKE_MAX),
+    step: "0.01",
+    value: String(strokeWidth()),
+    "aria-label": "Grosor del trazo",
+  });
+  const show = (mm) => {
+    label.textContent = `${strokeMmText(mm)} mm`;
+    input.value = String(mm);
+    input.title = `Grosor ${strokeMmText(mm)} mm`;
+  };
+  input.addEventListener("input", () => {
+    state.strokeMm = Math.round(Number(input.value) * 100) / 100;
+    rememberStroke();
+    document.querySelectorAll(".homework-task__widths").forEach((row) => {
+      const range = row.querySelector("input");
+      const text = row.querySelector("span");
+      if (range && range !== input) range.value = String(state.strokeMm);
+      if (text) text.textContent = `${strokeMmText(state.strokeMm)} mm`;
     });
-    return button;
-  }));
+    show(state.strokeMm);
+  });
+  host.replaceChildren(label, input);
+  show(strokeWidth());
 }
 
 function strokeGauge() {

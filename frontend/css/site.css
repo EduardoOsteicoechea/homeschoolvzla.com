@@ -5187,22 +5187,22 @@ body[data-page="clases"] main {
 .homework-task__widths {
   display: flex;
   flex: 0 0 auto;
+  align-items: center;
   gap: var(--rail-gap);
   min-width: 0;
-  overflow-x: auto;
-  overflow-y: hidden;
   padding: var(--rail-gap);
 }
 
-.homework-task__widths button {
+.homework-task__widths span {
   flex: 0 0 auto;
-  height: var(--control-height);
-  padding: var(--control-padding-block) var(--control-padding-inline);
+  min-width: 4.5rem;
   font-size: var(--font-size-sm);
 }
 
-.homework-task__widths button[aria-pressed="true"] {
-  font-weight: 700;
+.homework-task__widths input {
+  flex: 1 1 auto;
+  min-width: 8rem;
+  height: var(--control-height);
 }
 
 .homework-task__zoom-head .homework-task__widths {

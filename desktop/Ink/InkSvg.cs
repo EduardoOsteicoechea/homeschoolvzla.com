@@ -25,7 +25,6 @@ public static class InkSvg
     public const double EpsMm = 0.03;
     public const double MinDist2 = 0.0009;
     public const double StrokeWidthMm = 0.1125;
-    public static readonly double[] StrokeChoices = [0.05, 0.075, 0.1, 0.125, 0.15, 0.175, 0.2, 0.225, 0.25, 0.275, 0.3, 0.325, 0.35];
     public const int PointBatch = 48;
     public const double EraserMm = 2.5;
 

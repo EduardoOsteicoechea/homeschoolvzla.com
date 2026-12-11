@@ -40,7 +40,7 @@ Las cookies se guardan en `session/cookies.json` dentro de esa carpeta local. No
 
 Las constantes están en `InkSvg` y tienen que coincidir con la tabla de `sincronizacion-de-tinta.md`.
 
-El lápiz de Windows dibuja. Con la herramienta Mover, el ratón y el dedo desplazan la hoja. El grosor se elige en la fila de arriba: de 0,05 mm a 0,35 mm, de 0,025 en 0,025. Si un trazo llega sin grosor, se usa 0,1125 mm. Al acercar con la rueda aparecen la barra vertical y la horizontal.
+El lápiz de Windows dibuja. Con la herramienta Mover, el ratón y el dedo desplazan la hoja. El grosor es un deslizador de 0,05 mm a 1 mm. En la pregunta acercada se mide con el ancho de esa pregunta, igual que en la web. Si un trazo llega sin grosor, se usa 0,1125 mm. Al acercar con la rueda aparecen la barra vertical y la horizontal.
 
 ## Logs
 
