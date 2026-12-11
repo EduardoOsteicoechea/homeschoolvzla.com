@@ -16,7 +16,7 @@ Si cambias una, cámbiala en la web, en el escritorio y en el servidor en el mis
 | Simplificación de trazos (RDP) | `INK_SIMPLIFY_EPS` en `frontend/js/lib/eoschool-homework-sheet.js` | `InkSvg.EpsMm` en `desktop/Ink/InkSvg.cs` | `inkSimplifyEpsMm` en `backend/ink_compact.go` | 0.03 mm |
 | Simplificación de rellenos | — | — | `inkFillEpsMm` | 0.1 mm |
 | Distancia mínima entre puntos al dibujar | `dx*dx+dy*dy < 0.0009` en `actividades-editor.js` | `InkSvg.MinDist2` en `desktop/Ink/InkSvg.cs` | — | 0.03 mm |
-| Grosor del lápiz | `STROKE_WIDTHS[0]` en `actividades-editor.js` | `InkSvg.StrokeWidthMm` en `desktop/Ink/InkSvg.cs` | acepta 0.05–2 | 0.1125 mm |
+| Grosor del lápiz | `STROKE_WIDTHS` en `actividades-editor.js` | `InkSvg.StrokeChoices` en `desktop/Ink/InkSvg.cs` | acepta 0.05–2 | el control va de 0,05 a 0,35 mm, de 0,025 en 0,025. Si el trazo no trae grosor, 0,1125 mm |
 | Puntos por mensaje de la sala | `slice(from, from + 48)` | `InkSvg.PointBatch` en `desktop/Ink/InkSvg.cs` | `inkPointBatch` en `ink_room.go` | 48 |
 
 Más eps significa menos puntos y trazos más "rectos". Menos eps significa más fidelidad y SVG más grande.

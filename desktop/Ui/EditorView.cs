@@ -30,6 +30,7 @@ public sealed class EditorView : Grid, ILiveView
     string _tool = "pan";
     string _brush = "Grafito";
     string _color = "#222222";
+    double _strokeMm = 0.125;
     bool _expanded;
     InkRoom? _room;
     readonly List<InkStroke> _saved = new();
@@ -55,13 +56,25 @@ public sealed class EditorView : Grid, ILiveView
         };
         Children.Add(scroller);
         _stage.ClipToBounds = true;
-        _stage.Children.Add(_sheet);
+        _stage.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        _stage.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+        var widths = StrokeWidthBar();
+        Grid.SetRow(widths, 0);
+        Panel.SetZIndex(widths, 6);
+        _stage.Children.Add(widths);
+        var sheetView = SheetSurface.WithBars(_sheet);
+        Grid.SetRow(sheetView, 1);
+        _stage.Children.Add(sheetView);
         _stage.Children.Add(_zoom);
         _stage.Children.Add(_board);
         _stage.Children.Add(_compare);
         _stage.Children.Add(_review);
         Grid.SetColumn(_stage, 1);
-        Panel.SetZIndex(_sheet, 0);
+        Grid.SetRow(_zoom, 1);
+        Grid.SetRow(_board, 1);
+        Grid.SetRow(_compare, 1);
+        Grid.SetRow(_review, 1);
+        Panel.SetZIndex(sheetView, 0);
         Panel.SetZIndex(_zoom, 2);
         Panel.SetZIndex(_board, 3);
         Panel.SetZIndex(_compare, 3);
@@ -79,6 +92,43 @@ public sealed class EditorView : Grid, ILiveView
         LoadSheet();
         if (model.Role == "admin") _ = ShowBalanceAsync();
     }
+
+    UIElement StrokeWidthBar()
+    {
+        var bar = new StackPanel { Orientation = Orientation.Horizontal };
+        foreach (var mm in InkSvg.StrokeChoices)
+        {
+            var width = mm;
+            var button = new Button
+            {
+                Content = MmLabel(width),
+                MinHeight = 28,
+                Margin = new Thickness(0, 0, 4, 0),
+                Padding = new Thickness(8, 2, 8, 2),
+                ToolTip = MmLabel(width) + " mm",
+                FontWeight = Math.Abs(width - _strokeMm) < 0.0001 ? FontWeights.Bold : FontWeights.Normal,
+            };
+            button.Click += (_, _) =>
+            {
+                _strokeMm = width;
+                foreach (var child in bar.Children)
+                {
+                    if (child is Button item)
+                        item.FontWeight = ReferenceEquals(item, button) ? FontWeights.Bold : FontWeights.Normal;
+                }
+            };
+            bar.Children.Add(button);
+        }
+        return new ScrollViewer
+        {
+            Content = bar,
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Disabled,
+            Height = 44,
+        };
+    }
+
+    static string MmLabel(double mm) => mm.ToString("0.###", CultureInfo.InvariantCulture).Replace('.', ',');
 
     public void Pull()
     {
@@ -291,7 +341,7 @@ public sealed class EditorView : Grid, ILiveView
         stroke.Id = InkSvg.NewId();
         stroke.Color = _color;
         stroke.Theme = _model.Dark ? "dark" : "light";
-        stroke.Width = InkSvg.StrokeWidthMm;
+        stroke.Width = _strokeMm;
         var simple = InkSvg.Simplify(stroke.Points, InkSvg.EpsMm);
         stroke.Points.Clear();
         stroke.Points.AddRange(simple);
@@ -389,8 +439,9 @@ public sealed class EditorView : Grid, ILiveView
         surface.Configure(SheetFiles.Background(_model.Store, _target.Student, _target.Day, _target.Section, _page), _saved, _remote, _questions, false, _model.Dark, "");
         surface.StrokeFinished += KeepStroke;
         surface.EraseFinished += CommitErase;
-        Grid.SetRow(surface, 1);
-        stack.Children.Add(surface);
+        var bars = SheetSurface.WithBars(surface);
+        Grid.SetRow(bars, 1);
+        stack.Children.Add(bars);
         if (_model.LastReading is { } reading && reading.Key == region.Sheet + ":" + region.Id)
         {
             stack.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
@@ -681,27 +732,92 @@ public sealed class SheetSurface : FrameworkElement
     Point _downAt;
     bool _pen;
     bool _drag;
+    ScrollViewer? _view;
+    Size _viewport;
 
     public SheetSurface()
     {
         Focusable = true;
         ClipToBounds = true;
-        HorizontalAlignment = HorizontalAlignment.Stretch;
-        VerticalAlignment = VerticalAlignment.Stretch;
+        HorizontalAlignment = HorizontalAlignment.Center;
+        VerticalAlignment = VerticalAlignment.Center;
         SizeChanged += (_, _) => InvalidateVisual();
+    }
+
+    public static ScrollViewer WithBars(SheetSurface sheet)
+    {
+        var view = new ScrollViewer
+        {
+            Content = sheet,
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+            Focusable = false,
+        };
+        sheet._view = view;
+        view.SizeChanged += (_, _) => sheet.NoteViewport();
+        view.Loaded += (_, _) => sheet.NoteViewport();
+        view.PreviewMouseWheel += (_, e) =>
+        {
+            sheet.ZoomWheel(e.GetPosition(sheet), e.Delta);
+            e.Handled = true;
+        };
+        return view;
     }
 
     public void Fit()
     {
         _scale = 1;
         _pan = new Point();
+        ApplyBars();
+        InvalidateMeasure();
         InvalidateVisual();
+        _view?.ScrollToHorizontalOffset(0);
+        _view?.ScrollToVerticalOffset(0);
+    }
+
+    void NoteViewport()
+    {
+        if (_view == null) return;
+        var width = _view.ViewportWidth;
+        var height = _view.ViewportHeight;
+        if (width < 1 || height < 1 || double.IsNaN(width) || double.IsNaN(height)) return;
+        if (Math.Abs(width - _viewport.Width) < 0.5 && Math.Abs(height - _viewport.Height) < 0.5) return;
+        _viewport = new Size(width, height);
+        InvalidateMeasure();
+    }
+
+    void ApplyBars()
+    {
+        if (_view == null) return;
+        var zoomed = _scale > 1.001;
+        _view.HorizontalScrollBarVisibility = zoomed ? ScrollBarVisibility.Visible : ScrollBarVisibility.Auto;
+        _view.VerticalScrollBarVisibility = zoomed ? ScrollBarVisibility.Visible : ScrollBarVisibility.Auto;
     }
 
     protected override Size MeasureOverride(Size available)
     {
-        var width = double.IsInfinity(available.Width) ? 0 : Math.Max(0, available.Width);
-        var height = double.IsInfinity(available.Height) ? 0 : Math.Max(0, available.Height);
+        var viewW = _viewport.Width > 1 ? _viewport.Width : (double.IsInfinity(available.Width) ? 0 : available.Width);
+        var viewH = _viewport.Height > 1 ? _viewport.Height : (double.IsInfinity(available.Height) ? 0 : available.Height);
+        if (viewW < 1 || viewH < 1) return new Size(0, 0);
+        var fitted = FitSize(viewW, viewH);
+        return new Size(Math.Max(1, fitted.Width * _scale), Math.Max(1, fitted.Height * _scale));
+    }
+
+    Size FitSize(double viewW, double viewH)
+    {
+        const double inset = 16;
+        var aspect = InkSvg.PageW / InkSvg.PageH;
+        if (IsZoom && Zoom is { } region && region.W > 0 && region.H > 0)
+            aspect = region.W / region.H;
+        var availW = Math.Max(1, viewW - inset * 2);
+        var availH = Math.Max(1, viewH - inset * 2);
+        var width = availW;
+        var height = width / aspect;
+        if (height > availH)
+        {
+            height = availH;
+            width = height * aspect;
+        }
         return new Size(width, height);
     }
 
@@ -809,9 +925,17 @@ public sealed class SheetSurface : FrameworkElement
         if (Math.Abs(at.X - _downAt.X) + Math.Abs(at.Y - _downAt.Y) > 4) _drag = true;
         if (Tool == "pan")
         {
-            _pan.X += drag.X;
-            _pan.Y += drag.Y;
-            InvalidateVisual();
+            if (_view != null)
+            {
+                _view.ScrollToHorizontalOffset(_view.HorizontalOffset - drag.X);
+                _view.ScrollToVerticalOffset(_view.VerticalOffset - drag.Y);
+            }
+            else
+            {
+                _pan.X += drag.X;
+                _pan.Y += drag.Y;
+                InvalidateVisual();
+            }
             return;
         }
         if (Tool == "draw" && _live != null)
@@ -882,25 +1006,7 @@ public sealed class SheetSurface : FrameworkElement
             (at.Y - frame.Y) / Math.Max(1, frame.Height) * InkSvg.PageH);
     }
 
-    Rect PageRect()
-    {
-        const double inset = 16;
-        var aspect = InkSvg.PageW / InkSvg.PageH;
-        if (IsZoom && Zoom is { } region && region.W > 0 && region.H > 0)
-            aspect = region.W / region.H;
-        var availW = Math.Max(1, ActualWidth - inset * 2);
-        var availH = Math.Max(1, ActualHeight - inset * 2);
-        var width = availW;
-        var height = width / aspect;
-        if (height > availH)
-        {
-            height = availH;
-            width = height * aspect;
-        }
-        width *= _scale;
-        height *= _scale;
-        return new Rect((ActualWidth - width) / 2 + _pan.X, (ActualHeight - height) / 2 + _pan.Y, width, height);
-    }
+    Rect PageRect() => new(0, 0, Math.Max(1, ActualWidth), Math.Max(1, ActualHeight));
 
     protected override void OnRender(DrawingContext dc)
     {
@@ -965,20 +1071,23 @@ public sealed class SheetSurface : FrameworkElement
         return new Point(frame.X + point.X / InkSvg.PageW * frame.Width, frame.Y + point.Y / InkSvg.PageH * frame.Height);
     }
 
-    protected override void OnMouseWheel(MouseWheelEventArgs e)
+    public void ZoomWheel(Point at, int delta)
     {
-        var zoomAt = e.GetPosition(this);
-        var before = PageRect();
-        _scale = Math.Clamp(_scale * (e.Delta > 0 ? 1.1 : 0.9), 0.4, 4);
-        var after = PageRect();
-        if (before.Width > 0 && after.Width > 0)
-        {
-            var rx = (zoomAt.X - before.X) / before.Width;
-            var ry = (zoomAt.Y - before.Y) / before.Height;
-            _pan.X += zoomAt.X - (after.X + rx * after.Width);
-            _pan.Y += zoomAt.Y - (after.Y + ry * after.Height);
-        }
+        var oldW = Math.Max(1, ActualWidth);
+        var oldH = Math.Max(1, ActualHeight);
+        var oldScale = _scale;
+        _scale = Math.Clamp(_scale * (delta > 0 ? 1.1 : 0.9), 0.4, 4);
+        if (Math.Abs(_scale - oldScale) < 0.0001) return;
+        ApplyBars();
+        var vx = _view == null ? 0 : at.X - _view.HorizontalOffset;
+        var vy = _view == null ? 0 : at.Y - _view.VerticalOffset;
+        var fx = at.X / oldW;
+        var fy = at.Y / oldH;
+        InvalidateMeasure();
         InvalidateVisual();
-        e.Handled = true;
+        if (_view == null) return;
+        UpdateLayout();
+        _view.ScrollToHorizontalOffset(fx * ActualWidth - vx);
+        _view.ScrollToVerticalOffset(fy * ActualHeight - vy);
     }
 }

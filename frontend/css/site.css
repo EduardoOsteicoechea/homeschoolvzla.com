@@ -5179,15 +5179,43 @@ body[data-page="clases"] main {
   bottom: 0;
   left: calc(var(--button-size) + (var(--rail-gap) * 3) + var(--border-width));
   display: flex;
-  flex-direction: row;
+  flex-direction: column;
   background: var(--color-bg);
   color: var(--color-text);
+}
+
+.homework-task__widths {
+  display: flex;
+  flex: 0 0 auto;
+  gap: var(--rail-gap);
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: var(--rail-gap);
+}
+
+.homework-task__widths button {
+  flex: 0 0 auto;
+  height: var(--control-height);
+  padding: var(--control-padding-block) var(--control-padding-inline);
+  font-size: var(--font-size-sm);
+}
+
+.homework-task__widths button[aria-pressed="true"] {
+  font-weight: 700;
+}
+
+.homework-task__zoom-head .homework-task__widths {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0;
 }
 
 .homework-task__stage {
   position: relative;
   flex: 1;
   min-width: 0;
+  min-height: 0;
   overflow: hidden;
 }
 
@@ -5614,7 +5642,8 @@ html[data-theme="dark"] .homework-task__bg:not([data-photo]) {
   flex: 1;
   flex-direction: column;
   min-height: 0;
-  overflow: scroll;
+  overflow-x: scroll;
+  overflow-y: scroll;
   padding: var(--space-padding);
 }
 

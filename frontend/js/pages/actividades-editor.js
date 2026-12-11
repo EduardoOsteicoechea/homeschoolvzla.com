@@ -45,7 +45,7 @@ import {
   writePayload,
 } from "/js/lib/homework-store.js";
 
-const STROKE_WIDTHS = [0.1125, 0.225, 0.45, 0.7, 1.1];
+const STROKE_WIDTHS = [0.05, 0.075, 0.1, 0.125, 0.15, 0.175, 0.2, 0.225, 0.25, 0.275, 0.3, 0.325, 0.35];
 const INK_COLOR = "#444";
 const INK_COLOR_KEY = "hs-ink-color";
 const STROKE_KEY = "hs-stroke-at";
@@ -128,13 +128,13 @@ function rememberInkColor() {
 function storedStrokeAt() {
   try {
     const raw = localStorage.getItem(STROKE_KEY);
-    if (raw == null) return 1;
+    if (raw == null) return 3;
     const at = Number(raw);
     if (Number.isInteger(at) && at >= 0 && at < STROKE_WIDTHS.length) return at;
   } catch {
     /* a blocked store keeps the default thickness */
   }
-  return 1;
+  return 3;
 }
 
 function rememberStroke() {
@@ -423,7 +423,9 @@ function build() {
   clockMark = el("span", {});
   clockPending = el("span", { "data-unsaved-mark": "", hidden: "" }, "Sin guardar");
   clock.append(clockMark, clockPending);
-  root.append(stage, clock);
+  const widths = el("div", { class: "homework-task__widths", role: "group", "aria-label": "Grosor del trazo" });
+  root.append(widths, stage, clock);
+  paintStrokeWidths(widths);
   window.setInterval(tickTime, 1000);
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState !== "visible") {
@@ -2375,11 +2377,30 @@ async function printSheet() {
 }
 
 function strokeWidth() {
-  return STROKE_WIDTHS[0];
+  const at = state.strokeAt;
+  return STROKE_WIDTHS[at] || STROKE_WIDTHS[3];
 }
 
 function strokeMmText(mm) {
-  return mm.toFixed(4).replace(/0+$/, "").replace(/\.$/, "").replace(".", ",");
+  return mm.toFixed(3).replace(/0+$/, "").replace(/\.$/, "").replace(".", ",");
+}
+
+function paintStrokeWidths(host) {
+  if (!host) return;
+  host.replaceChildren(...STROKE_WIDTHS.map((mm, index) => {
+    const button = el("button", {
+      type: "button",
+      title: `Grosor ${strokeMmText(mm)} mm`,
+      "aria-label": `Grosor ${strokeMmText(mm)} milímetros`,
+      "aria-pressed": index === state.strokeAt ? "true" : "false",
+    }, strokeMmText(mm));
+    button.addEventListener("click", () => {
+      state.strokeAt = index;
+      rememberStroke();
+      document.querySelectorAll(".homework-task__widths").forEach((row) => paintStrokeWidths(row));
+    });
+    return button;
+  }));
 }
 
 function strokeGauge() {
@@ -2750,7 +2771,9 @@ function buildZoomModal() {
   });
   next.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "chevron_right"));
   next.addEventListener("click", () => stepZoomQuestion());
-  head.append(dots, zoomTools, close);
+  const widths = el("div", { class: "homework-task__widths", role: "group", "aria-label": "Grosor del trazo" });
+  head.append(dots, zoomTools, widths, close);
+  paintStrokeWidths(widths);
   const body = el("div", { class: "homework-task__zoom-body" });
   body.addEventListener("scroll", paintZoomScroll);
   body.addEventListener("wheel", (event) => {
