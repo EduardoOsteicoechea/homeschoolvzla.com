@@ -6527,8 +6527,26 @@ body[data-page="agentes"] main {
 .homework-task__days {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: var(--rail-gap);
+  gap: var(--space-padding);
   align-items: start;
+}
+
+.homework-task__days .eoschool-curriculum__subject,
+.homework-task__days .eoschool-curriculum__subject[data-curriculum-section="bib"] {
+  height: auto;
+  min-height: var(--control-height);
+  max-height: none;
+  align-items: center;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.homework-task__days .eoschool-curriculum__subject:hover,
+.homework-task__days .eoschool-curriculum__subject:focus-visible {
+  background: var(--color-surface);
 }
 
 .homework-task__dialog .eoschool-curriculum__day-card {

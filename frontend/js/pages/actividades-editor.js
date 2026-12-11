@@ -5013,8 +5013,8 @@ async function downloadBase(days) {
     showErrorModal({ message: "Este alcance todavía no tiene clases.", local: true });
     return;
   }
-  if (pairs.some(pairHasInk) && !window.confirm("Esta clase ya tiene respuestas. Actualizar el PDF base puede descuadrarlas.")) return;
   for (const pair of pairs) {
+    if (pairHasInk(pair)) continue;
     const result = await fetchHomework(pair.day, pair.section, { fresh: true });
     if (result.status < 200 || result.status >= 300 || !Array.isArray(result.data?.sheets)) continue;
     applyBasePdf(pair.day, pair.section, result.data);
@@ -5076,11 +5076,6 @@ function openLevels() {
       });
       return button;
     }),
-    (() => {
-      const download = el("button", { type: "button" }, "Descargar 3er grado");
-      download.addEventListener("click", () => { void downloadLevel(); });
-      return download;
-    })(),
   );
   paintRail();
 }
@@ -5181,7 +5176,6 @@ async function showWeek(week) {
   state.modalWeek = week;
   modal.hidden = false;
   modalTitle.textContent = `L${levelTitle()} - S${week}`;
-  if (modalDownload) modalDownload.hidden = false;
   setBack("Semanas", false);
   modalBody.className = "homework-task__days";
   if ((nivel || CURRICULUM_LEVEL) !== CURRICULUM_LEVEL) {
@@ -5235,87 +5229,39 @@ function dayCard(day) {
   const themeMap = state.themes.get(day) || new Map();
   const rows = SUBJECTS.filter(([id]) => known.has(id) || themeMap.has(id));
   if (!rows.length) body.append(el("p", { class: "homework-task__empty" }, "Sin hoja"));
-  for (const [id, label, icon] of rows) {
-    const info = known.get(id);
-    const saved = new Set(info?.ink || []);
-    const count = Number(info?.sheets) || 0;
-    const written = count > 0 ? count - 1 : 0;
-    let inked = 0;
-    for (const n of saved) {
-      if (n >= 1 && n <= written) inked += 1;
-    }
-    const done = written > 0 && inked >= written;
-    const row = el("div", {
-      class: `eoschool-curriculum__subject${done ? " eoschool-curriculum__subject--done" : ""}`,
-      "data-curriculum-section": id,
-    });
-    const progress = el("div", {
-      class: "eoschool-curriculum__subject-progress",
-      role: "progressbar",
-      "aria-valuemin": "0",
-      "aria-valuemax": "100",
-      "aria-valuenow": done ? "100" : "10",
-      "aria-label": `Progreso de ${label}`,
-    });
-    progress.append(el("span", { class: "eoschool-curriculum__subject-progress__fill" }));
-    const main = el("div", { class: "eoschool-curriculum__subject-main" });
-    const head = el("div", { class: "eoschool-curriculum__subject-head" });
-    const start = el("div", { class: "eoschool-curriculum__subject-head-start" });
-    const mark = el("span", { class: "eoschool-curriculum__subject-icon", title: label });
-    mark.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, icon));
-    start.append(mark);
-    const photos = el("div", { class: "eoschool-curriculum__subject-photos" });
-    if (!count) photos.setAttribute("aria-hidden", "true");
-    for (let sheetNo = 1; sheetNo <= count; sheetNo += 1) {
-      const dot = el("button", {
-        type: "button",
-        class: "eoschool-curriculum__subject-photo",
-        title: `Hoja ${sheetNo}`,
-        "aria-label": `${label}, hoja ${sheetNo}`,
-        "data-evidence": `${day}-${id}-${sheetNo}`,
-        "data-saved": saved.has(sheetNo) ? "true" : "false",
-      });
-      dot.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "fiber_manual_record"));
-      dot.addEventListener("click", (event) => {
-        event.stopPropagation();
-        openSheet(day, id, sheetNo);
-      });
-      photos.append(dot);
-    }
-    const title = el("h4", { class: "eoschool-curriculum__subject-title" });
-    title.append(el("span", { class: "page-title-sr" }, label));
+  for (const [id, label] of rows) {
     const scoreKey = `d${day}:${id}`;
     const fromAttempt = latestAttempt(state.attempts?.[scoreKey])?.score;
     const score = Number.isInteger(fromAttempt) ? fromAttempt : state.scores?.[scoreKey];
+    const row = el("button", {
+      type: "button",
+      class: "eoschool-curriculum__subject",
+      "data-curriculum-section": id,
+    }, label);
     const scoreEl = el("span", {
       class: "eoschool-curriculum__subject-score",
+      role: "button",
+      tabindex: "0",
+      title: `Ver el puntaje de ${label}`,
+      "aria-label": typeof score === "number" ? `Puntaje de ${label}: ${score}` : `Puntaje de ${label}`,
       "data-curriculum-subject-score": "",
     }, typeof score === "number" ? String(score) : "");
-    if (typeof score === "number") {
-      scoreEl.role = "button";
-      scoreEl.tabIndex = 0;
-      scoreEl.title = `Ver el puntaje de ${label}`;
-      scoreEl.setAttribute("aria-label", `Puntaje de ${label}: ${score}`);
-      const open = (event) => {
-        event.stopPropagation();
-        openGrade(label, score, state.records?.[scoreKey], state.attempts?.[scoreKey]);
-      };
-      scoreEl.addEventListener("click", open);
-      scoreEl.addEventListener("keydown", (event) => {
-        if (event.key !== "Enter" && event.key !== " ") return;
-        event.preventDefault();
-        open(event);
-      });
-    }
-    title.append(scoreEl);
-    head.append(start, photos, title);
-    const copy = el("div", { class: "eoschool-curriculum__subject-copy" });
-    const theme = el("p", { class: "homework-task__theme" });
-    for (const line of themeLines(day, id)) theme.append(el("span", {}, line));
-    copy.append(theme);
-    main.append(head, copy);
-    row.append(progress, main);
-    row.addEventListener("click", () => openSheet(day, id));
+    const open = (event) => {
+      event.stopPropagation();
+      event.preventDefault();
+      openGrade(label, score, state.records?.[scoreKey], state.attempts?.[scoreKey]);
+    };
+    scoreEl.addEventListener("mouseenter", open);
+    scoreEl.addEventListener("click", open);
+    scoreEl.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      open(event);
+    });
+    row.append(scoreEl);
+    row.addEventListener("click", (event) => {
+      if (event.target.closest("[data-curriculum-subject-score]")) return;
+      openSheet(day, id);
+    });
     body.append(row);
   }
   const openable = rows.find(([id]) => known.has(id));
@@ -5638,18 +5584,10 @@ function buildModal() {
     else if (seesClassFilters()) void openStudents();
   });
   modalTitle = el("p", { class: "homework-task__dialog-title", id: "homework-week-title" }, "Semanas");
-  modalDownload = el("button", {
-    type: "button",
-    title: "Descargar la semana",
-    "aria-label": "Descargar la semana",
-    hidden: "",
-  });
-  modalDownload.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "cloud_download"));
-  modalDownload.addEventListener("click", () => { void downloadWeek(state.modalWeek); });
   const close = el("button", { type: "button", title: "Cerrar", "aria-label": "Cerrar" });
   close.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "close"));
   close.addEventListener("click", closeModal);
-  head.append(modalBack, modalTitle, modalDownload, close);
+  head.append(modalBack, modalTitle, close);
   modalBody = el("div", { class: "homework-task__weeks" });
   dialog.append(head, modalBody);
   modal.append(dialog);

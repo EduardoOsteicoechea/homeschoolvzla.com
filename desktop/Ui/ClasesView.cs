@@ -5,21 +5,53 @@ using System.Windows.Media;
 
 namespace Homeschool;
 
-public sealed class ClasesView : DockPanel, ILiveView
+public sealed class ClasesView : Grid, ILiveView, IPageTools
 {
     readonly AppModel _model;
     readonly StackPanel _body = new();
+    readonly Border _grade = new() { Visibility = Visibility.Collapsed, Background = new SolidColorBrush(Color.FromArgb(48, 0, 0, 0)) };
     int _week;
     bool _catalogAsked;
+    bool _progressAsked;
+    bool _studentsAsked;
+    string _gradeKey = "";
     int _pass;
+
+    public event Action? ToolsChanged;
 
     public ClasesView(AppModel model)
     {
         _model = model;
         _week = SchoolCalendar.CurrentWeek();
-        var scroll = new ScrollViewer { Content = _body, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+        var scroll = new ScrollViewer { Content = _body, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
         Children.Add(scroll);
+        _grade.MouseLeftButtonDown += (_, e) =>
+        {
+            if (e.OriginalSource != _grade) return;
+            CloseGrade();
+        };
+        Panel.SetZIndex(_grade, 5);
+        Children.Add(_grade);
         Pull();
+    }
+
+    public void FillTools(Panel host)
+    {
+        host.Children.Clear();
+        for (var number = 1; number <= 40; number++)
+        {
+            var week = number;
+            host.Children.Add(Chrome.Word("s" + week, () => ShowWeek(week), on: week == _week, plain: true));
+        }
+    }
+
+    public void FillCenter(Panel host) => host.Children.Clear();
+
+    void ShowWeek(int week)
+    {
+        _week = week;
+        Pull();
+        ToolsChanged?.Invoke();
     }
 
     public void Pull()
@@ -28,64 +60,42 @@ public sealed class ClasesView : DockPanel, ILiveView
         if (_model.StudentKey.Length == 0 && StudentBar.OnlyKey(_model) is { } only)
             _model.ChooseStudent(only);
         if (pass != _pass) return;
+        if (_week < 1) _week = SchoolCalendar.CurrentWeek();
         ActionLog.Write("clases", "week=" + _week + " student=" + (_model.StudentKey.Length == 0 ? "-" : _model.StudentKey));
         _body.Children.Clear();
-        _body.Margin = new Thickness(12);
-        _body.Children.Add(Chrome.Word("Descargar alumnos", () =>
-            _model.Pull("/api/eoschool/curriculum/students", new Dictionary<string, string>(), _model.Store.Doc("students", "list")), !_model.Busy));
-        _body.Children.Add(StudentBar.Build(_model));
-        if (_model.StudentKey.Length == 0)
+        _body.Margin = new Thickness(16);
+        var studentsFile = _model.Store.Doc("students", "list");
+        if (!_studentsAsked && _model.Store.ReadText(studentsFile) == null)
         {
-            _body.Children.Add(Chrome.Note(StudentBar.HasAny(_model) ? "Elige un alumno." : "Descarga la lista de alumnos."));
-            return;
+            _studentsAsked = true;
+            _model.Pull("/api/eoschool/curriculum/students", new Dictionary<string, string>(), studentsFile);
         }
+        if (_model.StudentKey.Length == 0) return;
         var catalogFile = _model.Store.Doc("homework", _model.StudentKey);
         if (!_catalogAsked && _model.Store.ReadText(catalogFile) == null)
         {
             _catalogAsked = true;
             _model.Pull("/api/eoschool/curriculum/homework", new Dictionary<string, string> { ["studentKey"] = _model.StudentKey }, catalogFile);
         }
-        var head = new StackPanel { Orientation = Orientation.Horizontal };
-        if (_week > 0)
-            head.Children.Add(Chrome.Icon("\uE72B", "Semanas", () => { _week = 0; Pull(); }));
-        head.Children.Add(new TextBlock
+        var progressFile = _model.Store.Doc("progress", _model.StudentKey);
+        if (!_progressAsked)
         {
-            Text = _week > 0 ? "L3er grado - S" + _week : "Semanas",
-            VerticalAlignment = VerticalAlignment.Center,
-            Margin = new Thickness(8, 0, 8, 0),
+            _progressAsked = true;
+            _model.Pull("/api/eoschool/curriculum/progress", new Dictionary<string, string> { ["studentKey"] = _model.StudentKey }, progressFile);
+        }
+        var progress = JsonRead.Object(_model.Store.ReadText(progressFile));
+        _body.Children.Add(new TextBlock
+        {
+            Text = "L3er grado - S" + _week,
+            Margin = new Thickness(0, 8, 0, 16),
             FontSize = 16,
         });
-        head.Children.Add(Chrome.Icon("\uE896", "Descargar días", () =>
-            _model.Pull("/api/eoschool/curriculum/homework", new Dictionary<string, string> { ["studentKey"] = _model.StudentKey }, _model.Store.Doc("homework", _model.StudentKey))));
-        head.Children.Add(Chrome.Icon("\uE896", _week == 0 ? "Descargar 3er grado" : "Descargar la semana", DownloadScope));
-        _body.Children.Add(head);
-        if (_model.ConfirmBase)
-        {
-            var ask = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 8, 0, 0) };
-            ask.Children.Add(new TextBlock { Text = "Esta clase ya tiene respuestas. Actualizar el PDF base puede descuadrarlas.", VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap, MaxWidth = 480 });
-            ask.Children.Add(Chrome.Word("Actualizar", _model.ConfirmBaseDownload));
-            ask.Children.Add(Chrome.Word("Cancelar", _model.CancelBase));
-            _body.Children.Add(ask);
-        }
-        if (_week == 0)
-        {
-            var wrap = new WrapPanel { Margin = new Thickness(0, 8, 0, 0) };
-            for (var number = 1; number <= 40; number++)
-            {
-                var week = number;
-                var button = Chrome.Word("s" + week, () => { _week = week; Pull(); });
-                if (week == SchoolCalendar.CurrentWeek()) button.FontWeight = FontWeights.Bold;
-                wrap.Children.Add(button);
-            }
-            _body.Children.Add(wrap);
-            return;
-        }
-        var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 8, 0, 0) };
+        var row = new StackPanel { Orientation = Orientation.Horizontal };
         var catalog = JsonRead.Object(_model.Store.ReadText(_model.Store.Doc("homework", _model.StudentKey)));
         var byDay = Days(catalog);
         var first = (_week - 1) * 5 + 1;
         for (var day = first; day < first + 5; day++)
-            row.Children.Add(DayCard(day, byDay.TryGetValue(day, out var found) ? found : null));
+            row.Children.Add(DayCard(day, byDay.TryGetValue(day, out var found) ? found : null, progress));
         _body.Children.Add(new ScrollViewer
         {
             HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
@@ -94,9 +104,9 @@ public sealed class ClasesView : DockPanel, ILiveView
         });
     }
 
-    UIElement DayCard(int day, JsonObject? row)
+    UIElement DayCard(int day, JsonObject? row, JsonObject? progress)
     {
-        var card = new StackPanel { Width = 220, Margin = new Thickness(0, 0, 8, 0) };
+        var card = new StackPanel { Width = 220 };
         var title = new StackPanel { Orientation = Orientation.Horizontal };
         var passed = string.CompareOrdinal(SchoolCalendar.DateOf(day), DateTime.Now.ToString("yyyy-MM-dd")) < 0;
         title.Children.Add(new TextBlock { Text = SchoolCalendar.DateOf(day), Opacity = passed ? 0.55 : 1, VerticalAlignment = VerticalAlignment.Center });
@@ -108,29 +118,63 @@ public sealed class ClasesView : DockPanel, ILiveView
         if (known.Count == 0) card.Children.Add(Chrome.Note("Sin hoja"));
         foreach (var (id, label) in Subjects.All)
         {
-            if (!known.TryGetValue(id, out var section)) continue;
-            var count = JsonRead.Int(section, "sheets");
-            var line = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 6, 0, 0) };
+            if (!known.ContainsKey(id)) continue;
             var open = id;
-            line.Children.Add(Chrome.Word(label, () => _model.OpenClass(_model.StudentKey, copy.ToString(), open, 1), !_model.Busy));
-            var ink = InkMarks(section);
-            for (var page = 1; page <= Math.Max(1, count); page++)
+            var key = "d" + copy + ":" + open;
+            var read = GradeOf(progress, key);
+            var line = new Grid { Margin = new Thickness(0, 8, 0, 0) };
+            line.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            line.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            var name = new TextBlock
             {
-                var mark = page;
-                var dot = new Button
+                Text = label,
+                VerticalAlignment = VerticalAlignment.Center,
+                TextWrapping = TextWrapping.Wrap,
+                Margin = new Thickness(8, 4, 8, 4),
+            };
+            var score = new Border
+            {
+                MinWidth = 36,
+                Margin = new Thickness(0, 4, 4, 4),
+                Padding = new Thickness(6, 2, 6, 2),
+                BorderBrush = Brushes.Black,
+                BorderThickness = new Thickness(1),
+                Background = Brushes.White,
+                VerticalAlignment = VerticalAlignment.Center,
+                Child = new TextBlock
                 {
-                    Content = mark.ToString(),
-                    Width = 28,
-                    Height = 28,
-                    Margin = new Thickness(4, 0, 0, 0),
-                    Background = ink.Contains(mark) ? Brushes.Black : Brushes.Transparent,
-                    Foreground = ink.Contains(mark) ? Brushes.White : Brushes.Black,
-                    ToolTip = "Hoja " + mark,
-                };
-                dot.Click += (_, _) => _model.OpenClass(_model.StudentKey, copy.ToString(), open, mark);
-                line.Children.Add(dot);
-            }
-            card.Children.Add(line);
+                    Text = read.Score is int value ? value.ToString() : "",
+                    HorizontalAlignment = HorizontalAlignment.Center,
+                },
+                ToolTip = "Ver la nota de " + label,
+            };
+            void ShowGrade() => OpenGrade(key, label, read);
+            score.MouseEnter += (_, _) => ShowGrade();
+            score.PreviewMouseLeftButtonDown += (_, e) =>
+            {
+                e.Handled = true;
+                ShowGrade();
+            };
+            var button = new Button
+            {
+                Content = line,
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+                HorizontalContentAlignment = HorizontalAlignment.Stretch,
+                Background = Brushes.Transparent,
+                BorderBrush = Brushes.Black,
+                BorderThickness = new Thickness(1),
+                Template = Chrome.Bare,
+                ToolTip = label,
+            };
+            var idle = Brushes.Transparent;
+            var hot = new SolidColorBrush(Color.FromRgb(232, 228, 220));
+            button.MouseEnter += (_, _) => button.Background = hot;
+            button.MouseLeave += (_, _) => button.Background = idle;
+            button.Click += (_, _) => _model.OpenClass(_model.StudentKey, copy.ToString(), open, 1);
+            line.Children.Add(name);
+            Grid.SetColumn(score, 1);
+            line.Children.Add(score);
+            card.Children.Add(button);
         }
         return new Border
         {
@@ -139,19 +183,8 @@ public sealed class ClasesView : DockPanel, ILiveView
             BorderThickness = new Thickness(1),
             Padding = new Thickness(8),
             Width = 240,
+            Margin = new Thickness(0, 0, 16, 0),
         };
-    }
-
-    void DownloadScope()
-    {
-        if (_week == 0)
-        {
-            var catalog = JsonRead.Object(_model.Store.ReadText(_model.Store.Doc("homework", _model.StudentKey)));
-            DownloadDays(Days(catalog).Keys.ToList());
-            return;
-        }
-        var first = (_week - 1) * 5 + 1;
-        DownloadDays(Enumerable.Range(first, 5).ToList());
     }
 
     void DownloadDays(IReadOnlyList<int> days)
@@ -159,18 +192,104 @@ public sealed class ClasesView : DockPanel, ILiveView
         var catalog = JsonRead.Object(_model.Store.ReadText(_model.Store.Doc("homework", _model.StudentKey)));
         var byDay = Days(catalog);
         var pairs = new List<(string Day, string Section)>();
-        var inked = false;
         foreach (var day in days)
         {
             if (!byDay.TryGetValue(day, out var row)) continue;
             foreach (var (id, section) in Sections(row))
             {
-                pairs.Add((day.ToString(), id));
                 if (InkMarks(section).Count > 0 || SheetFiles.HasInk(_model.Store, _model.StudentKey, day.ToString(), id))
-                    inked = true;
+                    continue;
+                pairs.Add((day.ToString(), id));
             }
         }
-        _model.AskBase(_model.StudentKey, pairs, inked);
+        _model.AskBase(_model.StudentKey, pairs, false);
+    }
+
+    readonly record struct GradeRead(int? Score, string Summary, JsonArray? Items);
+
+    static GradeRead GradeOf(JsonObject? progress, string key)
+    {
+        JsonObject? best = null;
+        var bestN = int.MinValue;
+        if (progress?["homeworkAttempts"] is JsonObject attempts && attempts[key] is JsonArray list)
+        {
+            foreach (var node in list)
+            {
+                if (node is not JsonObject attempt) continue;
+                if (attempt["items"] is not JsonArray items || items.Count == 0) continue;
+                var n = JsonRead.Int(attempt, "n");
+                if (n < bestN) continue;
+                bestN = n;
+                best = attempt;
+            }
+        }
+        JsonObject? record = null;
+        if (progress?["activityRecords"] is JsonObject records) record = records[key] as JsonObject;
+        int? score = null;
+        if (best?["score"] != null) score = JsonRead.Int(best, "score");
+        else if (progress?["activityScores"] is JsonObject scores && scores[key] != null) score = JsonRead.Int(scores, key);
+        var summary = best != null ? JsonRead.Str(best, "summary") : JsonRead.Str(record, "summary");
+        return new GradeRead(score, summary, best?["items"] as JsonArray ?? record?["items"] as JsonArray);
+    }
+
+    void OpenGrade(string key, string label, GradeRead read)
+    {
+        if (_grade.Visibility == Visibility.Visible && _gradeKey == key) return;
+        _gradeKey = key;
+        var body = new StackPanel { Margin = new Thickness(16) };
+        var head = new DockPanel { LastChildFill = false };
+        var title = new TextBlock
+        {
+            Text = label + (read.Score is int score ? " · " + score : ""),
+            FontSize = 16,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        var close = Chrome.Word("Cerrar", CloseGrade, plain: true);
+        DockPanel.SetDock(close, Dock.Right);
+        head.Children.Add(close);
+        head.Children.Add(title);
+        body.Children.Add(head);
+        body.Children.Add(new TextBlock
+        {
+            Text = read.Summary.Length > 0 ? read.Summary : "Este puntaje no tiene una explicación.",
+            TextWrapping = TextWrapping.Wrap,
+            Margin = new Thickness(0, 12, 0, 0),
+        });
+        if (read.Items != null)
+        {
+            foreach (var node in read.Items)
+            {
+                if (node is not JsonObject item) continue;
+                var line = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 0) };
+                var prompt = JsonRead.Str(item, "prompt");
+                var answer = JsonRead.Str(item, "answer");
+                line.Text = (prompt.Length > 0 ? prompt + " " : "") + (answer.Length > 0 ? answer : "En blanco");
+                if (item["correct"] != null && !JsonRead.Bool(item, "correct"))
+                {
+                    var note = JsonRead.Str(item, "note");
+                    if (note.Length > 0) line.Text += " " + note;
+                }
+                body.Children.Add(line);
+            }
+        }
+        var dialog = new Border
+        {
+            Background = Brushes.White,
+            Padding = new Thickness(8),
+            MaxWidth = 480,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+            Child = new ScrollViewer { Content = body, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, MaxHeight = 480 },
+        };
+        _grade.Child = dialog;
+        _grade.Visibility = Visibility.Visible;
+    }
+
+    void CloseGrade()
+    {
+        _gradeKey = "";
+        _grade.Child = null;
+        _grade.Visibility = Visibility.Collapsed;
     }
 
     static Dictionary<int, JsonObject> Days(JsonObject? catalog)

@@ -37,6 +37,7 @@ public sealed class MainWindow : Window
         MinWidth = Math.Min(960, area.Width);
         MinHeight = Math.Min(640, area.Height);
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
+        WindowState = WindowState.Maximized;
         FontFamily = new FontFamily("Segoe UI");
         FontSize = 14;
         UseLayoutRounding = true;
@@ -333,13 +334,18 @@ public sealed class MainWindow : Window
     UIElement Shell()
     {
         var host = new Grid();
+        host.Children.Add(Page());
+        if (_model.Current == Dest.Clases)
+        {
+            _notice = null;
+            return host;
+        }
         var notice = Chrome.Note(_model.Notice);
         _notice = notice;
         notice.HorizontalAlignment = HorizontalAlignment.Center;
         notice.VerticalAlignment = VerticalAlignment.Top;
         notice.Margin = new Thickness(16, 16, 70, 0);
         Panel.SetZIndex(notice, 3);
-        host.Children.Add(Page());
         host.Children.Add(notice);
         return host;
     }

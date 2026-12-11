@@ -611,6 +611,7 @@ public sealed class AppModel
                 ["section"] = section,
             });
             if (!remote.Ok) continue;
+            if (SheetFiles.HasInk(Store, student, day, section)) continue;
             SheetFiles.Import(Store, student, day, section, remote.Body);
             wrote += 1;
         }
@@ -625,7 +626,8 @@ public sealed class AppModel
             ["planDay"] = day,
             ["section"] = section,
         });
-        if (remote.Ok) SheetFiles.Import(Store, student, day, section, remote.Body);
+        if (remote.Ok && !SheetFiles.HasInk(Store, student, day, section))
+            SheetFiles.Import(Store, student, day, section, remote.Body);
     }
 
     async Task PullAsync(string path, IReadOnlyDictionary<string, string> query, string local)

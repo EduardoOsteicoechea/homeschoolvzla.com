@@ -20,7 +20,7 @@ public sealed class EditorView : Grid, ILiveView, IPageTools
     readonly TextBlock _sync = new() { FontFamily = new FontFamily("Segoe MDL2 Assets"), FontSize = 16, HorizontalAlignment = HorizontalAlignment.Center };
     readonly TextBlock _syncCount = new() { FontSize = 11, HorizontalAlignment = HorizontalAlignment.Right };
     readonly TextBlock _balance = new() { FontSize = 11, TextWrapping = TextWrapping.Wrap, Width = 48, TextAlignment = TextAlignment.Center };
-    readonly Border _zoom = new() { Margin = new Thickness(16), Background = Brushes.White, Visibility = Visibility.Collapsed };
+    readonly Border _zoom = new() { Background = Brushes.White, Visibility = Visibility.Collapsed };
     readonly Border _board = new() { Background = Brushes.White, Visibility = Visibility.Collapsed };
     readonly Border _compare = new() { Margin = new Thickness(16), Background = Brushes.White, Visibility = Visibility.Collapsed };
     readonly Border _review = new() { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Background = Brushes.White, Padding = new Thickness(16), Visibility = Visibility.Collapsed };
@@ -28,6 +28,10 @@ public sealed class EditorView : Grid, ILiveView, IPageTools
     string _tool = "pan";
     string _brush = "Grafito";
     Button? _colorButton;
+    Button? _penButton;
+    Button? _eraseButton;
+    Button? _thickButton;
+    Border? _veil;
     SheetSurface? _zoomSheet;
     string _color = "#222222";
     double _strokeMm = 0.125;
@@ -93,6 +97,7 @@ public sealed class EditorView : Grid, ILiveView, IPageTools
         {
             _strokeMm = Math.Round(e.NewValue, 2);
             label.Text = MmLabel(_strokeMm) + " mm";
+            if (_thickButton != null) _thickButton.Content = MmLabel(_strokeMm);
             ApplyInk();
         };
         var row = new Grid { Margin = new Thickness(8, 4, 8, 4) };
@@ -212,24 +217,12 @@ public sealed class EditorView : Grid, ILiveView, IPageTools
     public void FillCenter(Panel host)
     {
         host.Children.Clear();
-        host.Children.Add(StrokeWidthBar());
         var review = Tool("Revisar la clase", () => _ = ReviewClassAsync());
         review.Background = new SolidColorBrush(Color.FromRgb(31, 122, 77));
         review.Foreground = Brushes.White;
         host.Children.Add(review);
         if (_zoomAt < 0) return;
-        foreach (var name in new[] { "Grafito", "Aspersor", "Pincel", "Pluma" })
-        {
-            var brush = name;
-            host.Children.Add(Tool(brush, () => { _brush = brush; NotifyTools(); }, _brush == brush));
-        }
-        host.Children.Add(Tool("Lápiz", () => SetTool("draw"), _tool == "draw"));
-        _colorButton = Chrome.Icon("\uE8D4", "Color", CycleColor, true, InkColor());
-        _colorButton.HorizontalAlignment = HorizontalAlignment.Left;
-        host.Children.Add(_colorButton);
-        host.Children.Add(Tool("Goma", () => SetTool("erase"), _tool == "erase"));
         host.Children.Add(Tool("Deshacer", Undo));
-        host.Children.Add(Tool("Cerrar pregunta", CloseZoom));
         var question = Tool("Revisar la pregunta", () => _ = ReviewRegionAsync());
         question.Background = new SolidColorBrush(Color.FromRgb(31, 122, 77));
         question.Foreground = Brushes.White;
@@ -249,6 +242,7 @@ public sealed class EditorView : Grid, ILiveView, IPageTools
         _tool = tool;
         _sheet.Tool = tool;
         if (_zoomSheet != null) _zoomSheet.Tool = tool;
+        MarkTools();
         NotifyTools();
     }
 
@@ -428,7 +422,7 @@ public sealed class EditorView : Grid, ILiveView, IPageTools
         var stack = new Grid();
         stack.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         stack.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-        var nav = new Grid { Margin = new Thickness(8, 8, 66, 0) };
+        var nav = new Grid { Margin = new Thickness(8, 8, 124, 0) };
         nav.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         nav.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         nav.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
@@ -436,17 +430,43 @@ public sealed class EditorView : Grid, ILiveView, IPageTools
         prev.IsEnabled = _zoomAt > 0;
         var next = Chrome.Icon("\uE76C", "Siguiente", () => OpenZoom(_zoomAt + 1));
         next.IsEnabled = _zoomAt < _questions.Count - 1;
-        var count = new TextBlock
+        var cluster = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center };
+        cluster.Children.Add(new TextBlock
         {
             Text = (_zoomAt + 1) + " de " + _questions.Count,
-            HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
+            Margin = new Thickness(16, 0, 16, 0),
             FontSize = 16,
+        });
+        _penButton = FocusIcon("\uE70F", "Lápiz", () => SetTool("draw"));
+        _colorButton = FocusIcon("\uE8D4", "Color", OpenColor);
+        _colorButton.Foreground = InkColor();
+        _colorButton.BorderBrush = InkColor();
+        _eraseButton = FocusIcon("\uE75C", "Goma", () => SetTool("erase"));
+        var brush = FocusIcon("\uE76D", "Trazo", OpenBrush);
+        _thickButton = new Button
+        {
+            Content = MmLabel(_strokeMm),
+            MinWidth = 40,
+            Height = 40,
+            Margin = new Thickness(4, 0, 0, 0),
+            ToolTip = "Grosor",
+            Background = Brushes.Transparent,
+            BorderBrush = Brushes.Black,
+            BorderThickness = new Thickness(0),
+            Template = Chrome.Bare,
         };
-        Grid.SetColumn(count, 1);
+        _thickButton.Click += (_, _) => OpenThickness();
+        cluster.Children.Add(_penButton);
+        cluster.Children.Add(_colorButton);
+        cluster.Children.Add(_eraseButton);
+        cluster.Children.Add(brush);
+        cluster.Children.Add(_thickButton);
+        MarkTools();
+        Grid.SetColumn(cluster, 1);
         Grid.SetColumn(next, 2);
         nav.Children.Add(prev);
-        nav.Children.Add(count);
+        nav.Children.Add(cluster);
         nav.Children.Add(next);
         Grid.SetRow(nav, 0);
         stack.Children.Add(nav);
@@ -479,12 +499,43 @@ public sealed class EditorView : Grid, ILiveView, IPageTools
             Grid.SetRow(note, 2);
             stack.Children.Add(note);
         }
+        var close = new Button
+        {
+            Content = "\uE8BB",
+            FontFamily = new FontFamily("Segoe MDL2 Assets"),
+            FontSize = 18,
+            Width = 50,
+            Height = 50,
+            Foreground = Brushes.White,
+            Background = new SolidColorBrush(Color.FromRgb(176, 32, 32)),
+            BorderThickness = new Thickness(0),
+            Template = Chrome.Bare,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            VerticalAlignment = VerticalAlignment.Top,
+            Margin = new Thickness(0, 8, 66, 0),
+            ToolTip = "Cerrar pregunta",
+        };
+        close.Click += (_, _) => CloseZoom();
+        Panel.SetZIndex(close, 6);
+        stack.Children.Add(close);
+        _veil = new Border
+        {
+            Background = new SolidColorBrush(Color.FromArgb(48, 0, 0, 0)),
+            Visibility = Visibility.Collapsed,
+        };
+        _veil.MouseLeftButtonDown += (_, e) =>
+        {
+            if (e.OriginalSource != _veil) return;
+            _veil.Visibility = Visibility.Collapsed;
+        };
+        Grid.SetRowSpan(_veil, 3);
+        Panel.SetZIndex(_veil, 5);
+        stack.Children.Add(_veil);
         _zoom.Child = stack;
         _zoom.HorizontalAlignment = HorizontalAlignment.Stretch;
         _zoom.VerticalAlignment = VerticalAlignment.Stretch;
         _zoom.Visibility = Visibility.Visible;
-        _zoom.BorderBrush = new SolidColorBrush(Color.FromRgb(200, 194, 180));
-        _zoom.BorderThickness = new Thickness(1);
+        _zoom.BorderThickness = new Thickness(0);
         _sheet.IsHitTestVisible = false;
         Panel.SetZIndex(_zoom, 2);
         NotifyTools();
@@ -494,11 +545,113 @@ public sealed class EditorView : Grid, ILiveView, IPageTools
     {
         _zoomAt = -1;
         _colorButton = null;
+        _penButton = null;
+        _eraseButton = null;
+        _thickButton = null;
+        _veil = null;
         _zoomSheet = null;
         _zoom.Visibility = Visibility.Collapsed;
         _zoom.Child = null;
         _sheet.IsHitTestVisible = true;
         NotifyTools();
+    }
+
+    static Button FocusIcon(string glyph, string tip, Action click)
+    {
+        var button = new Button
+        {
+            Content = glyph,
+            FontFamily = new FontFamily("Segoe MDL2 Assets"),
+            FontSize = 18,
+            Width = 40,
+            Height = 40,
+            Margin = new Thickness(4, 0, 0, 0),
+            ToolTip = tip,
+            Background = Brushes.Transparent,
+            BorderBrush = Brushes.Black,
+            BorderThickness = new Thickness(0),
+            Template = Chrome.Bare,
+        };
+        button.Click += (_, _) => click();
+        return button;
+    }
+
+    void MarkTools()
+    {
+        void Mark(Button? button, bool on)
+        {
+            if (button == null) return;
+            button.FontWeight = on ? FontWeights.Bold : FontWeights.Normal;
+            button.BorderThickness = new Thickness(0, 0, 0, on ? 3 : 0);
+        }
+        Mark(_penButton, _tool == "draw");
+        Mark(_eraseButton, _tool == "erase");
+    }
+
+    void OpenColor()
+    {
+        var list = new StackPanel();
+        foreach (var hex in new[] { "#222222", "#1D4E89", "#9B2C2C", "#1F7A4D" })
+        {
+            var pick = hex;
+            var swatch = new Button
+            {
+                Width = 160,
+                Height = 36,
+                Margin = new Thickness(0, 4, 0, 0),
+                Background = (Brush)new BrushConverter().ConvertFromString(pick)!,
+                BorderBrush = pick == _color ? Brushes.Black : Brushes.Gray,
+                BorderThickness = new Thickness(pick == _color ? 3 : 1),
+                ToolTip = pick,
+            };
+            swatch.Click += (_, _) =>
+            {
+                _color = pick;
+                if (_colorButton != null)
+                {
+                    _colorButton.Foreground = InkColor();
+                    _colorButton.BorderBrush = InkColor();
+                }
+                ApplyInk();
+                if (_veil != null) _veil.Visibility = Visibility.Collapsed;
+            };
+            list.Children.Add(swatch);
+        }
+        ShowPicker(list);
+    }
+
+    void OpenBrush()
+    {
+        var list = new StackPanel();
+        foreach (var name in new[] { "Grafito", "Aspersor", "Pincel", "Pluma" })
+        {
+            var brush = name;
+            list.Children.Add(Chrome.Word(brush, () =>
+            {
+                _brush = brush;
+                if (_veil != null) _veil.Visibility = Visibility.Collapsed;
+            }, on: _brush == brush, plain: true));
+        }
+        ShowPicker(list);
+    }
+
+    void OpenThickness()
+    {
+        ShowPicker(StrokeWidthBar());
+    }
+
+    void ShowPicker(UIElement card)
+    {
+        if (_veil == null) return;
+        _veil.Child = new Border
+        {
+            Background = Brushes.White,
+            Padding = new Thickness(16),
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+            Child = card,
+        };
+        _veil.Visibility = Visibility.Visible;
     }
 
     void CycleColor()
@@ -1131,14 +1284,13 @@ public sealed class SheetSurface : FrameworkElement
     {
         EnsurePaper();
         var frame = PageRect();
-        dc.DrawRectangle(Brushes.White, new Pen(Brushes.Gray, 1), frame);
+        dc.DrawRectangle(Brushes.White, IsZoom ? null : new Pen(Brushes.Gray, 1), frame);
         dc.PushClip(new RectangleGeometry(frame));
         if (_paper != null) dc.DrawImage(_paper, PaperRect(frame));
         else if (_missing.Length > 0)
             dc.DrawText(new FormattedText(_missing + "\nEsta hoja no está en este equipo.", CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface("Segoe UI"), 16, Brushes.Black, 1), new Point(frame.X + 16, frame.Y + 16));
         foreach (var stroke in _saved.Concat(_remote)) DrawStroke(dc, stroke, frame);
         if (_live != null) DrawStroke(dc, _live, frame);
-        if (IsZoom) DrawLimit(dc, frame);
         dc.Pop();
     }
 
