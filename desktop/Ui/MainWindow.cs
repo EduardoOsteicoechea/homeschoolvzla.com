@@ -42,6 +42,8 @@ public sealed class MainWindow : Window
         FontSize = 14;
         UseLayoutRounding = true;
         SnapsToDevicePixels = true;
+        Stylus.SetIsPressAndHoldEnabled(this, false);
+        Stylus.SetIsFlicksEnabled(this, false);
         TextOptions.SetTextFormattingMode(this, TextFormattingMode.Display);
         Content = _root;
         WindowChrome.SetWindowChrome(this, new WindowChrome

@@ -83,6 +83,33 @@ public static class SheetFiles
         store.WriteText(Dir(student, day, section) + "/sheets-meta.json", meta.ToJsonString());
     }
 
+    public static void KeepInks(DeskStore store, string student, string day, string section, string json)
+    {
+        if (JsonRead.Array(JsonRead.Object(json), "inks") is not JsonArray inks) return;
+        foreach (var node in inks)
+        {
+            var index = JsonRead.Int(node, "index");
+            var svg = JsonRead.Str(node, "svg");
+            if (index < 1 || !svg.Contains("<path", StringComparison.OrdinalIgnoreCase)) continue;
+            var local = Ink(store, student, day, section, index);
+            if (PathCount(local) >= PathCount(svg)) continue;
+            WriteInk(store, student, day, section, index, svg);
+        }
+    }
+
+    static int PathCount(string svg)
+    {
+        var count = 0;
+        var from = 0;
+        while (true)
+        {
+            var at = svg.IndexOf("<path", from, StringComparison.OrdinalIgnoreCase);
+            if (at < 0) return count;
+            count += 1;
+            from = at + 5;
+        }
+    }
+
     public static string Kind(DeskStore store, string student, string day, string section, int index)
     {
         var raw = store.ReadText(Dir(student, day, section) + "/sheets-meta.json");

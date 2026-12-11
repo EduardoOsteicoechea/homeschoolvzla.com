@@ -1260,9 +1260,14 @@ public sealed class SheetSurface : FrameworkElement
 
     protected override void OnStylusUp(StylusEventArgs e)
     {
-        if (!_pen) return;
+        if (!_pen)
+        {
+            if (IsStylusCaptured) ReleaseStylusCapture();
+            return;
+        }
         End();
         _pen = false;
+        if (IsStylusCaptured) ReleaseStylusCapture();
         e.Handled = true;
     }
 
