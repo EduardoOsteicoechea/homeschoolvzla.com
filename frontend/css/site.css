@@ -5224,13 +5224,33 @@ body[data-page="clases"] main {
 }
 
 .homework-task__day-rail {
-  flex: 0 0 11rem;
+  flex: 0 0 18rem;
   display: flex;
   flex-direction: column;
   gap: var(--rail-gap);
   min-height: 0;
   overflow: auto;
   padding: var(--rail-gap);
+}
+
+.homework-task__day-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--rail-gap);
+}
+
+.homework-task__day-row > button:first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.homework-task__day-sheet {
+  flex: 0 0 var(--rail-button-size);
+  width: var(--rail-button-size);
+  height: var(--rail-button-size);
+  padding: 0;
+  text-align: center;
 }
 
 .homework-task__day-rail button {

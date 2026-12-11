@@ -61,7 +61,29 @@ public sealed class EditorView : Grid, ILiveView, IPageTools
         Panel.SetZIndex(_board, 3);
         Panel.SetZIndex(_compare, 3);
         Panel.SetZIndex(_review, 4);
-        ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(176) });
+        var focus = new Button
+        {
+            Content = "\uE70F",
+            FontFamily = new FontFamily("Segoe MDL2 Assets"),
+            FontSize = 22,
+            Width = 50,
+            Height = 50,
+            Background = Brushes.Transparent,
+            BorderThickness = new Thickness(0),
+            Template = Chrome.Bare,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            VerticalAlignment = VerticalAlignment.Top,
+            Margin = new Thickness(0, 91, 20, 0),
+            ToolTip = "Editar",
+        };
+        focus.Click += (_, _) =>
+        {
+            SetTool("draw");
+            if (_zoomAt < 0 && _questions.Count > 0) OpenZoom(0);
+        };
+        Panel.SetZIndex(focus, 6);
+        _stage.Children.Add(focus);
+        ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(280) });
         ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         var days = new ScrollViewer
         {
@@ -90,30 +112,56 @@ public sealed class EditorView : Grid, ILiveView, IPageTools
         var catalog = JsonRead.Object(_model.Store.ReadText(_model.Store.Doc("homework", _target.Student)));
         if (JsonRead.Array(catalog, "days") is JsonArray days)
         {
-            var found = new List<int>();
+            var found = new List<(int Day, int Sheets)>();
             foreach (var node in days)
             {
                 var day = JsonRead.Int(node, "planDay");
                 if (day < 1 || node is not JsonObject row || row["sections"] is not JsonArray sections) continue;
-                var has = false;
+                var count = 0;
                 foreach (var section in sections)
                 {
-                    if (JsonRead.Str(section, "id") == _target.Section) has = true;
+                    if (JsonRead.Str(section, "id") != _target.Section) continue;
+                    count = Math.Max(1, JsonRead.Int(section, "sheets"));
                 }
-                if (has) found.Add(day);
+                if (count > 0) found.Add((day, count));
             }
-            found.Sort();
-            foreach (var day in found)
+            found.Sort((a, b) => a.Day.CompareTo(b.Day));
+            foreach (var (day, sheets) in found)
             {
                 var copy = day;
                 var current = copy.ToString() == _target.Day;
+                var line = new StackPanel { Orientation = Orientation.Horizontal };
                 var button = Chrome.Word(SchoolCalendar.DateOf(copy) + "  " + copy, () =>
                 {
                     if (!current) _model.OpenClass(_target.Student, copy.ToString(), _target.Section, 1);
                 }, on: current, plain: true);
-                button.HorizontalAlignment = HorizontalAlignment.Stretch;
-                button.HorizontalContentAlignment = HorizontalAlignment.Left;
-                list.Children.Add(button);
+                button.HorizontalAlignment = HorizontalAlignment.Left;
+                line.Children.Add(button);
+                for (var page = 1; page <= sheets; page++)
+                {
+                    var mark = page;
+                    var chosen = current && mark == _page;
+                    var sheet = new Button
+                    {
+                        Content = mark.ToString(),
+                        Width = 28,
+                        Height = 28,
+                        Margin = new Thickness(4, 4, 0, 0),
+                        Background = chosen ? Brushes.Black : Brushes.Transparent,
+                        Foreground = chosen ? Brushes.White : Brushes.Black,
+                        BorderBrush = Brushes.Black,
+                        BorderThickness = new Thickness(1),
+                        Template = Chrome.Bare,
+                        ToolTip = "Hoja " + mark,
+                    };
+                    sheet.Click += (_, _) =>
+                    {
+                        if (copy.ToString() == _target.Day && mark == _page) return;
+                        _model.OpenClass(_target.Student, copy.ToString(), _target.Section, mark);
+                    };
+                    line.Children.Add(sheet);
+                }
+                list.Children.Add(line);
             }
         }
         return list;

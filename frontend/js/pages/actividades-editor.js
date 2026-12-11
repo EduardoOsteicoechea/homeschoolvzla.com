@@ -583,6 +583,7 @@ async function paintDayRail() {
   const days = (state.days || []).filter((item) => (item.sections || []).some((row) => row.id === section));
   dayRail.replaceChildren(...days.map((item) => {
     const day = Number(item.planDay);
+    const line = el("div", { class: "homework-task__day-row" });
     const button = el("button", {
       type: "button",
       "aria-pressed": String(day === planDay),
@@ -590,7 +591,22 @@ async function paintDayRail() {
     button.addEventListener("click", () => {
       if (day !== planDay) openSheet(day, section, 1);
     });
-    return button;
+    line.append(button);
+    const info = (item.sections || []).find((row) => row.id === section);
+    const count = Math.max(1, Number(info?.sheets) || 1);
+    for (let page = 1; page <= count; page += 1) {
+      const mark = page;
+      const sheet = el("button", {
+        type: "button",
+        class: "homework-task__day-sheet",
+        "aria-pressed": String(day === planDay && mark === state.sheetIndex),
+        title: `Hoja ${mark}`,
+        "aria-label": `Hoja ${mark}`,
+      }, String(mark));
+      sheet.addEventListener("click", () => openSheet(day, section, mark));
+      line.append(sheet);
+    }
+    return line;
   }));
 }
 
