@@ -29,6 +29,7 @@ public sealed class EditorView : Grid, ILiveView
     int _page = 1;
     string _tool = "pan";
     string _brush = "Grafito";
+    Button? _colorButton;
     string _color = "#222222";
     double _strokeMm = 0.125;
     bool _expanded;
@@ -414,8 +415,18 @@ public sealed class EditorView : Grid, ILiveView
         for (var i = 0; i < _questions.Count; i++)
         {
             var at = i;
-            var dot = new Button { Width = 16, Height = 16, Margin = new Thickness(4, 0, 0, 0), ToolTip = "Pregunta " + (at + 1) };
-            dot.Background = at == _zoomAt ? Brushes.Black : Brushes.Transparent;
+            var chosen = at == _zoomAt;
+            var dot = new Button
+            {
+                Width = 16,
+                Height = 16,
+                Margin = new Thickness(4, 0, 0, 0),
+                ToolTip = "Pregunta " + (at + 1),
+                Background = Brushes.Transparent,
+                BorderBrush = chosen ? Brushes.Black : Brushes.Gray,
+                BorderThickness = new Thickness(chosen ? 3 : 1),
+                Template = Chrome.Bare,
+            };
             dot.Click += (_, _) => OpenZoom(at);
             dots.Children.Add(dot);
         }
@@ -423,11 +434,12 @@ public sealed class EditorView : Grid, ILiveView
         foreach (var name in new[] { "Grafito", "Aspersor", "Pincel", "Pluma" })
         {
             var brush = name;
-            bar.Children.Add(Chrome.Word(brush, () => { _brush = brush; ShowZoom(); }));
+            bar.Children.Add(Chrome.Word(brush, () => { _brush = brush; ShowZoom(); }, on: _brush == brush, plain: true));
         }
         bar.Children.Add(Chrome.Icon("\uE76D", "Lápiz", () => { SetTool("draw"); ShowZoom(); }, _tool == "draw"));
-        bar.Children.Add(Chrome.Icon("\uE74D", "Color", CycleColor));
-        bar.Children.Add(Chrome.Icon("\uE74D", "Goma", () => { SetTool("erase"); ShowZoom(); }, _tool == "erase"));
+        _colorButton = Chrome.Icon("\uE8D4", "Color", CycleColor, true, InkColor());
+        bar.Children.Add(_colorButton);
+        bar.Children.Add(Chrome.Icon("\uE75C", "Goma", () => { SetTool("erase"); ShowZoom(); }, _tool == "erase", _tool == "erase" ? Brushes.Firebrick : null));
         bar.Children.Add(Chrome.Icon("\uE7A7", "Deshacer", Undo));
         bar.Children.Add(Chrome.Word("Revisar", () => _ = ReviewRegionAsync()));
         bar.Children.Add(Chrome.Icon("\uE711", "Cerrar", CloseZoom));
@@ -473,6 +485,7 @@ public sealed class EditorView : Grid, ILiveView
     void CloseZoom()
     {
         _zoomAt = -1;
+        _colorButton = null;
         _zoom.Visibility = Visibility.Collapsed;
         _zoom.Child = null;
         _sheet.IsHitTestVisible = true;
@@ -487,6 +500,24 @@ public sealed class EditorView : Grid, ILiveView
             "#9B2C2C" => "#1F7A4D",
             _ => "#222222",
         };
+        if (_colorButton == null) return;
+        var ink = InkColor();
+        _colorButton.Foreground = ink;
+        _colorButton.BorderBrush = ink;
+    }
+
+    Brush InkColor()
+    {
+        try
+        {
+            var brush = (Brush)new BrushConverter().ConvertFromString(_color)!;
+            if (brush.CanFreeze) brush.Freeze();
+            return brush;
+        }
+        catch (FormatException)
+        {
+            return Brushes.Black;
+        }
     }
 
     async Task ReviewClassAsync()
@@ -716,6 +747,9 @@ public sealed class SheetSurface : FrameworkElement
 
     string _background = "";
     ImageSource? _paper;
+    int _paperPx;
+    string _paperKey = "";
+    bool _paperIsRegion;
     List<InkStroke> _saved = new();
     List<InkStroke> _remote = new();
     List<ActivityQuestion> _questions = new();
@@ -828,8 +862,19 @@ public sealed class SheetSurface : FrameworkElement
         _photo = photo;
         _dark = dark;
         _missing = missing;
-        _paper = string.IsNullOrEmpty(background) ? null : SheetRaster.Paper(background, 1400);
+        _paper = null;
+        _paperPx = 0;
+        _paperKey = "";
+        _paperIsRegion = false;
         InvalidateVisual();
+    }
+
+    protected override void OnRenderSizeChanged(SizeChangedInfo sizeInfo)
+    {
+        base.OnRenderSizeChanged(sizeInfo);
+        var before = _paperPx;
+        EnsurePaper();
+        if (_paperPx != before) InvalidateVisual();
     }
 
     protected override HitTestResult HitTestCore(PointHitTestParameters hitTestParameters)
@@ -1008,6 +1053,7 @@ public sealed class SheetSurface : FrameworkElement
 
     protected override void OnRender(DrawingContext dc)
     {
+        EnsurePaper();
         var frame = PageRect();
         dc.DrawRectangle(Brushes.White, new Pen(Brushes.Gray, 1), frame);
         dc.PushClip(new RectangleGeometry(frame));
@@ -1021,6 +1067,7 @@ public sealed class SheetSurface : FrameworkElement
 
     Rect PaperRect(Rect frame)
     {
+        if (_paperIsRegion) return frame;
         if (IsZoom && Zoom is { } region && region.W > 0 && region.H > 0)
         {
             var scaleX = frame.Width / region.W;
@@ -1028,6 +1075,47 @@ public sealed class SheetSurface : FrameworkElement
             return new Rect(frame.X - region.X * scaleX, frame.Y - region.Y * scaleY, InkSvg.PageW * scaleX, InkSvg.PageH * scaleY);
         }
         return frame;
+    }
+
+    void EnsurePaper()
+    {
+        if (string.IsNullOrEmpty(_background))
+        {
+            _paper = null;
+            _paperPx = 0;
+            _paperKey = "";
+            _paperIsRegion = false;
+            return;
+        }
+        if (ActualWidth < 2) return;
+        var dpi = VisualTreeHelper.GetDpi(this).DpiScaleX;
+        var view = ActualWidth * Math.Max(dpi, 1);
+        var need = (int)Math.Ceiling(view);
+        var key = PaperKey();
+        if (_paper != null && _paperKey == key && (_paperPx >= need || _paperPx >= 4096)) return;
+        var target = Math.Clamp(Math.Max(need, (int)Math.Ceiling(view * 2)), 1, 4096);
+        ImageSource? next;
+        if (IsZoom && Zoom is { } region && region.W > 0 && region.H > 0)
+        {
+            next = SheetRaster.Region(_background, region.X, region.Y, region.W, region.H, target);
+            _paperIsRegion = next != null;
+        }
+        else
+        {
+            next = SheetRaster.Paper(_background, target);
+            _paperIsRegion = false;
+        }
+        if (next == null) return;
+        _paper = next;
+        _paperPx = target;
+        _paperKey = key;
+    }
+
+    string PaperKey()
+    {
+        if (IsZoom && Zoom is { } region)
+            return _background.GetHashCode() + ":" + region.X + ":" + region.Y + ":" + region.W + ":" + region.H;
+        return _background.GetHashCode() + ":page";
     }
 
     void DrawStroke(DrawingContext dc, InkStroke stroke, Rect frame)

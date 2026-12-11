@@ -13,6 +13,8 @@ public static class Chrome
 {
     public const double Rail = 72;
 
+    public static readonly ControlTemplate Bare = BareTemplate();
+
     public static Button Icon(string glyph, string tip, Action click, bool on = false, Brush? color = null)
     {
         var button = new Button
@@ -26,14 +28,20 @@ public static class Chrome
             Margin = new Thickness(0, 4, 0, 0),
             Padding = new Thickness(0),
             HorizontalAlignment = HorizontalAlignment.Center,
+            HorizontalContentAlignment = HorizontalAlignment.Center,
+            VerticalContentAlignment = VerticalAlignment.Center,
             ToolTip = tip,
+            Background = Brushes.Transparent,
+            BorderBrush = color ?? Brushes.Black,
+            BorderThickness = new Thickness(0, 0, 0, on ? 3 : 0),
+            Foreground = color ?? Brushes.Black,
+            Template = Bare,
         };
-        if (color != null) button.Foreground = color;
         button.Click += (_, _) => click();
         return button;
     }
 
-    public static Button Word(string text, Action click, bool enabled = true)
+    public static Button Word(string text, Action click, bool enabled = true, bool on = false, bool plain = false)
     {
         var button = new Button
         {
@@ -42,10 +50,35 @@ public static class Chrome
             Margin = new Thickness(0, 4, 4, 0),
             Padding = new Thickness(8, 2, 8, 2),
             HorizontalAlignment = HorizontalAlignment.Left,
+            HorizontalContentAlignment = HorizontalAlignment.Center,
+            VerticalContentAlignment = VerticalAlignment.Center,
             IsEnabled = enabled,
+            FontWeight = on ? FontWeights.Bold : FontWeights.Normal,
         };
+        if (plain)
+        {
+            button.Background = Brushes.Transparent;
+            button.BorderBrush = Brushes.Black;
+            button.BorderThickness = new Thickness(0, 0, 0, on ? 3 : 0);
+            button.Foreground = Brushes.Black;
+            button.Template = Bare;
+        }
         button.Click += (_, _) => click();
         return button;
+    }
+
+    static ControlTemplate BareTemplate()
+    {
+        var border = new FrameworkElementFactory(typeof(Border));
+        border.SetValue(Border.BackgroundProperty, new TemplateBindingExtension(Control.BackgroundProperty));
+        border.SetValue(Border.BorderBrushProperty, new TemplateBindingExtension(Control.BorderBrushProperty));
+        border.SetValue(Border.BorderThicknessProperty, new TemplateBindingExtension(Control.BorderThicknessProperty));
+        border.SetValue(Border.PaddingProperty, new TemplateBindingExtension(Control.PaddingProperty));
+        var face = new FrameworkElementFactory(typeof(ContentPresenter));
+        face.SetValue(ContentPresenter.HorizontalAlignmentProperty, new TemplateBindingExtension(Control.HorizontalContentAlignmentProperty));
+        face.SetValue(ContentPresenter.VerticalAlignmentProperty, new TemplateBindingExtension(Control.VerticalContentAlignmentProperty));
+        border.AppendChild(face);
+        return new ControlTemplate(typeof(Button)) { VisualTree = border };
     }
 
     public static Button Primary(string text, Action click)

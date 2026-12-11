@@ -1,5 +1,6 @@
 using System.IO;
 using System.Text;
+using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using SkiaSharp;
@@ -9,10 +10,24 @@ namespace Homeschool;
 
 public static class SheetRaster
 {
+    static readonly SKSvg Svg = new();
+    static string SvgText = "";
+
     public static ImageSource? Paper(string svg, int width)
     {
-        var png = Render(svg, null, false, width);
-        return png == null ? null : Bitmap(png);
+        var picture = Picture(svg);
+        if (picture == null) return null;
+        var (pixelW, pixelH) = Fit(InkSvg.PageW / InkSvg.PageH, width);
+        return Draw(picture, 0, 0, InkSvg.PageW, InkSvg.PageH, pixelW, pixelH);
+    }
+
+    public static ImageSource? Region(string svg, double x, double y, double w, double h, int pixelWidth)
+    {
+        if (w <= 0 || h <= 0) return null;
+        var picture = Picture(svg);
+        if (picture == null) return null;
+        var (pixelW, pixelH) = Fit(w / h, pixelWidth);
+        return Draw(picture, x, y, w, h, pixelW, pixelH);
     }
 
     public static byte[]? PagePng(string background, IReadOnlyList<InkStroke> ink, bool dark)
@@ -44,16 +59,55 @@ public static class SheetRaster
         return data.ToArray();
     }
 
-    static byte[]? Render(string svg, IReadOnlyList<InkStroke>? ink, bool dark, int width)
+    static ImageSource? Draw(SKPicture picture, double x, double y, double w, double h, int pixelW, int pixelH)
+    {
+        var cull = picture.CullRect;
+        if (cull.Width < 1 || cull.Height < 1 || w <= 0 || h <= 0) return null;
+        var info = new SKImageInfo(pixelW, pixelH, SKColorType.Bgra8888, SKAlphaType.Premul);
+        using var surface = SKSurface.Create(info);
+        if (surface == null) return null;
+        var canvas = surface.Canvas;
+        canvas.Clear(SKColors.White);
+        var picPerMmX = cull.Width / InkSvg.PageW;
+        var picPerMmY = cull.Height / InkSvg.PageH;
+        canvas.Scale((float)(pixelW / (w * picPerMmX)), (float)(pixelH / (h * picPerMmY)));
+        canvas.Translate((float)(-x * picPerMmX), (float)(-y * picPerMmY));
+        canvas.DrawPicture(picture);
+        using var image = surface.Snapshot();
+        return Bitmap(image);
+    }
+
+    static (int W, int H) Fit(double aspect, int requestW)
+    {
+        var width = Math.Clamp(requestW, 1, 4096);
+        var height = Math.Max(1, (int)Math.Round(width / Math.Max(aspect, 0.01)));
+        if (height > 4096)
+        {
+            height = 4096;
+            width = Math.Max(1, (int)Math.Round(height * aspect));
+        }
+        return (width, height);
+    }
+
+    static SKPicture? Picture(string svg)
     {
         if (string.IsNullOrWhiteSpace(svg) || !svg.Contains("<svg", StringComparison.OrdinalIgnoreCase))
-            return ink == null ? null : Render(Empty(), ink, dark, width);
-        var height = Math.Max(1, (int)Math.Round(width * InkSvg.PageH / InkSvg.PageW));
-        using var loaded = new SKSvg();
+            svg = Empty();
+        if (SvgText == svg && Svg.Picture != null) return Svg.Picture;
         using var stream = new MemoryStream(Encoding.UTF8.GetBytes(svg));
-        if (loaded.Load(stream) is not SKPicture picture) return null;
+        if (Svg.Load(stream) is not SKPicture picture) return null;
+        SvgText = svg;
+        return picture;
+    }
+
+    static byte[]? Render(string svg, IReadOnlyList<InkStroke>? ink, bool dark, int width)
+    {
+        var picture = Picture(svg);
+        if (picture == null) return null;
+        var height = Math.Max(1, (int)Math.Round(width * InkSvg.PageH / InkSvg.PageW));
         var info = new SKImageInfo(width, height, SKColorType.Bgra8888, SKAlphaType.Premul);
         using var surface = SKSurface.Create(info);
+        if (surface == null) return null;
         var canvas = surface.Canvas;
         canvas.Clear(SKColors.White);
         var cull = picture.CullRect;
@@ -95,6 +149,19 @@ public static class SheetRaster
 
     static string Empty() =>
         "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 279.4 215.9\"></svg>";
+
+    static BitmapSource Bitmap(SKImage image)
+    {
+        var bmp = new WriteableBitmap(image.Width, image.Height, 96, 96, PixelFormats.Pbgra32, null);
+        bmp.Lock();
+        var info = new SKImageInfo(image.Width, image.Height, SKColorType.Bgra8888, SKAlphaType.Premul);
+        using var pixmap = new SKPixmap(info, bmp.BackBuffer, bmp.BackBufferStride);
+        image.ReadPixels(pixmap, 0, 0);
+        bmp.AddDirtyRect(new Int32Rect(0, 0, image.Width, image.Height));
+        bmp.Unlock();
+        bmp.Freeze();
+        return bmp;
+    }
 
     public static BitmapSource Bitmap(byte[] png)
     {
