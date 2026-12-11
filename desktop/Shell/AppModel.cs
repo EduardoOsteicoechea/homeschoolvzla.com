@@ -552,7 +552,7 @@ public sealed class AppModel
     {
         while (!_reviewStop)
         {
-            await Task.Delay(1500);
+            await Task.Delay(400);
             if (_reviewStop) break;
             var status = await Api.GetAsync("/api/eoschool/curriculum/homework/review?id=" + Uri.EscapeDataString(id));
             if (!status.Ok) continue;

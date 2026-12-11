@@ -20,6 +20,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	_ "image/jpeg"
@@ -32,7 +33,22 @@ const (
 	reviewJobTimeout  = 20 * time.Minute
 	reviewJobKeep     = 30 * time.Minute
 	reviewCropPadMm   = 0.8
+	reviewParallel    = 8
 )
+
+// reviewHTTP reuses connections. The grade runs several questions at once.
+var reviewHTTP = &http.Client{
+	Timeout: reviewStepTimeout,
+	Transport: &http.Transport{
+		Proxy:                 http.ProxyFromEnvironment,
+		ForceAttemptHTTP2:     true,
+		MaxIdleConns:          32,
+		MaxIdleConnsPerHost:   reviewParallel,
+		IdleConnTimeout:       90 * time.Second,
+		TLSHandshakeTimeout:   8 * time.Second,
+		ExpectContinueTimeout: time.Second,
+	},
+}
 
 type reviewJob struct {
 	mu      sync.Mutex
@@ -226,30 +242,49 @@ func (a *App) gradeSheet(ctx context.Context, r *http.Request, ownerID, studentK
 		targets = targets[:eoschoolActivityRecordMaxItems]
 	}
 	job.setProgress(0, len(targets))
+	job.setStep("Leyendo las preguntas")
 	ctx = a.attachReviewPack(ctx, ownerID, studentKey, planDay, section)
 	reprint, prior, age := a.reviewContext(ctx, ownerID, studentKey, planDay, section)
 	sheet, _ := pdf.ReviewSheetText(planDay, section)
-	items := make([]reviewItem, 0, len(targets))
-	images := make([]string, 0, len(targets))
+	decoded := decodeReviewPages(pages)
+	items := make([]reviewItem, len(targets))
+	images := make([]string, len(targets))
+	var wg sync.WaitGroup
+	sem := make(chan struct{}, reviewParallel)
+	var finished atomic.Int32
 	for i, target := range targets {
-		if ctx.Err() != nil {
-			return reviewRead{}, nil, errReviewCancelled
-		}
-		page := pages[target.Page]
-		reviewNote(ctx, "pregunta", fmt.Sprintf("%d/%d hoja %d %s", i+1, len(targets), target.Page, target.Prompt))
-		var crop []byte
-		if len(page) > 0 {
-			var cropErr error
-			crop, cropErr = cropReviewPNG(page, target)
-			if cropErr != nil {
-				reviewNote(ctx, "recorte", "no se pudo recortar")
+		wg.Add(1)
+		go func(i int, target pdf.ReviewTarget) {
+			defer wg.Done()
+			select {
+			case <-ctx.Done():
+				return
+			case sem <- struct{}{}:
 			}
-		}
-		item, image := a.gradeTarget(ctx, target, crop, sheet, age, reprint, prior)
-		items = append(items, item)
-		images = append(images, image)
-		job.setProgress(i+1, len(targets))
-		a.mustLogf(r, "homework.review.step", "done", i+1, "total", len(targets))
+			defer func() { <-sem }()
+			if ctx.Err() != nil {
+				return
+			}
+			reviewNote(ctx, "pregunta", fmt.Sprintf("%d/%d hoja %d %s", i+1, len(targets), target.Page, target.Prompt))
+			var crop []byte
+			if img := decoded[target.Page]; img != nil {
+				var cropErr error
+				crop, cropErr = cropReviewImage(img, target)
+				if cropErr != nil {
+					reviewNote(ctx, "recorte", "no se pudo recortar")
+				}
+			}
+			item, image := a.gradeTarget(ctx, target, crop, sheet, age, reprint, prior)
+			items[i] = item
+			images[i] = image
+			n := int(finished.Add(1))
+			job.setProgress(n, len(targets))
+			a.mustLogf(r, "homework.review.step", "done", n, "total", len(targets))
+		}(i, target)
+	}
+	wg.Wait()
+	if ctx.Err() != nil {
+		return reviewRead{}, nil, errReviewCancelled
 	}
 	return reviewRead{Items: items}, images, nil
 }
@@ -269,30 +304,8 @@ func (a *App) gradeTarget(ctx context.Context, target pdf.ReviewTarget, crop []b
 	if target.Expected != "" && (target.Kind == "number" || target.Kind == "name") {
 		return a.gradeKnown(ctx, target, crop, reprint, prior)
 	}
-	kind, err := askWord(ctx, "tipo", "Responde una sola palabra.",
-		"Mira solo este recuadro. Si hay un dibujo y no una palabra ni un número, responde DIBUJO. Si hay letras o números, responde LETRAS. Si no hay nada escrito, responde VACIO.",
-		crop, []string{"DIBUJO", "LETRAS", "VACIO"})
-	if err != nil {
-		reviewNote(ctx, "tipo", "no salió una palabra válida; se copia la letra")
-		kind = "LETRAS"
-	}
-	if kind == "VACIO" {
-		reviewNote(ctx, "tipo", "VACIO")
-		if kept, ok := priorKept(prior, target.Prompt); ok {
-			reviewNote(ctx, "resultado", "se conserva la letra anterior")
-			return kept, ""
-		}
-		reviewNote(ctx, "resultado", "sin letra")
-		return blank, ""
-	}
-	if kind == "DIBUJO" {
-		reviewNote(ctx, "tipo", "DIBUJO")
-		return a.gradeDrawing(ctx, target, crop, sheet, age)
-	}
-	reviewNote(ctx, "tipo", "LETRAS")
-	system, user := copyPrompt(target, reprint)
-	answer, err := askLine(ctx, "copia", system, user, crop)
-	if err != nil || answer == "" {
+	kind, answer, err := readInk(ctx, target, crop, reprint)
+	if err != nil || kind == "VACIO" || (kind == "LETRAS" && answer == "") {
 		reviewNote(ctx, "copia", "sin letra")
 		if kept, ok := priorKept(prior, target.Prompt); ok {
 			reviewNote(ctx, "resultado", "se conserva la letra anterior")
@@ -300,6 +313,10 @@ func (a *App) gradeTarget(ctx context.Context, target pdf.ReviewTarget, crop []b
 		}
 		reviewNote(ctx, "resultado", "sin letra")
 		return blank, ""
+	}
+	reviewNote(ctx, "tipo", kind)
+	if kind == "DIBUJO" {
+		return a.gradeDrawing(ctx, target, crop, sheet, age)
 	}
 	reviewNote(ctx, "copia", answer)
 	item := a.gradeText(ctx, target, sheet, age, answer)
@@ -542,20 +559,85 @@ func askLine(ctx context.Context, action, system, user string, img []byte) (stri
 	return "", last
 }
 
-func askWord(ctx context.Context, action, system, user string, img []byte, allowed []string) (string, error) {
+func readInk(ctx context.Context, target pdf.ReviewTarget, crop []byte, reprint bool) (string, string, error) {
+	system := "Mira solo la tinta del niño. Dos líneas como máximo. Sin comillas."
+	user := "La pregunta impresa es: " + target.Prompt + ". No la copies.\nSi hay un dibujo y no una palabra ni un número, la primera línea es DIBUJO y la segunda son tres o cuatro palabras de lo que sí se ve.\nSi hay letras o números, la primera línea es LETRAS y la segunda es solo lo que escribió el niño.\nSi no hay tinta del niño, responde una sola línea: VACIO."
+	if reprint {
+		user += " Si la raya ya trae la letra de la hoja, eso no es letra nueva. Copia solo la letra nueva. Si no hay letra nueva, responde VACIO."
+	}
 	var last error
 	for try := 0; try < 2; try++ {
-		raw, err := askReview(ctx, action, system, user, img, 16)
+		if ctx.Err() != nil {
+			return "", "", ctx.Err()
+		}
+		raw, err := askReview(ctx, "copia", system, user, crop, 80)
 		if err != nil {
 			last = err
 			continue
 		}
-		if word, ok := reviewWord(raw, allowed); ok {
-			return word, nil
+		kind, text, ok := parseInkRead(raw)
+		if !ok {
+			last = fmt.Errorf("empty")
+			continue
 		}
-		last = fmt.Errorf("word")
+		return kind, text, nil
 	}
-	return "", last
+	if last == nil {
+		last = fmt.Errorf("empty")
+	}
+	return "", "", last
+}
+
+func parseInkRead(raw string) (kind, text string, ok bool) {
+	lines := make([]string, 0, 2)
+	for _, line := range strings.Split(raw, "\n") {
+		line = strings.Trim(strings.TrimSpace(line), "\"'` ")
+		if line == "" || strings.HasPrefix(line, "```") {
+			continue
+		}
+		lines = append(lines, line)
+		if len(lines) == 2 {
+			break
+		}
+	}
+	if len(lines) == 0 {
+		return "", "", false
+	}
+	head := strings.ToUpper(strings.Trim(lines[0], ".: "))
+	rest := ""
+	if len(lines) > 1 {
+		rest = lines[1]
+	} else {
+		trim := strings.TrimSpace(lines[0])
+		upper := strings.ToUpper(trim)
+		for _, tag := range []string{"VACIO", "VACÍO", "DIBUJO", "LETRAS"} {
+			prefix := tag + ":"
+			if !strings.HasPrefix(upper, prefix) {
+				continue
+			}
+			head = tag
+			rest = strings.TrimSpace(trim[len(prefix):])
+			break
+		}
+	}
+	switch head {
+	case "VACIO", "VACÍO":
+		return "VACIO", "", true
+	case "DIBUJO":
+		return "DIBUJO", firstReviewLine(rest), true
+	case "LETRAS":
+		text = firstReviewLine(rest)
+		if text == "" || strings.EqualFold(text, "VACIO") || strings.EqualFold(text, "VACÍO") {
+			return "VACIO", "", true
+		}
+		return "LETRAS", text, true
+	default:
+		text = firstReviewLine(lines[0])
+		if text == "" || strings.EqualFold(text, "VACIO") || strings.EqualFold(text, "VACÍO") {
+			return "VACIO", "", true
+		}
+		return "LETRAS", text, true
+	}
 }
 
 func askReview(ctx context.Context, action, system, prompt string, img []byte, tokens int) (string, error) {
@@ -605,8 +687,7 @@ func askReview(ctx context.Context, action, system, prompt string, img []byte, t
 	}
 	req.Header.Set("Authorization", "Bearer "+key)
 	req.Header.Set("Content-Type", "application/json")
-	client := &http.Client{Timeout: reviewStepTimeout}
-	resp, err := client.Do(req)
+	resp, err := reviewHTTP.Do(req)
 	ms := time.Since(start).Milliseconds()
 	if err != nil {
 		reviewNote(ctx, action, fmt.Sprintf("%dms error de red", ms))
@@ -616,6 +697,14 @@ func askReview(ctx context.Context, action, system, prompt string, img []byte, t
 	raw, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 		reviewNote(ctx, action, fmt.Sprintf("%dms HTTP %d %s", ms, resp.StatusCode, reviewClip(reviewRedact(string(raw)), 180)))
+		if resp.StatusCode == http.StatusTooManyRequests {
+			timer := time.NewTimer(400 * time.Millisecond)
+			select {
+			case <-ctx.Done():
+				timer.Stop()
+			case <-timer.C:
+			}
+		}
 		return "", fmt.Errorf("vision status")
 	}
 	var parsed struct {
@@ -650,10 +739,24 @@ func askReview(ctx context.Context, action, system, prompt string, img []byte, t
 	return text, nil
 }
 
-func cropReviewPNG(data []byte, target pdf.ReviewTarget) ([]byte, error) {
-	img, _, err := image.Decode(bytes.NewReader(data))
-	if err != nil {
-		return nil, err
+func decodeReviewPages(pages map[int][]byte) map[int]image.Image {
+	out := make(map[int]image.Image, len(pages))
+	for n, data := range pages {
+		if len(data) == 0 {
+			continue
+		}
+		img, _, err := image.Decode(bytes.NewReader(data))
+		if err != nil || img == nil {
+			continue
+		}
+		out[n] = img
+	}
+	return out
+}
+
+func cropReviewImage(img image.Image, target pdf.ReviewTarget) ([]byte, error) {
+	if img == nil {
+		return nil, fmt.Errorf("crop")
 	}
 	b := img.Bounds()
 	if b.Dx() < 2 || b.Dy() < 2 {
@@ -683,7 +786,7 @@ func cropReviewPNG(data []byte, target pdf.ReviewTarget) ([]byte, error) {
 	dst := image.NewRGBA(image.Rect(0, 0, x1-x0, y1-y0))
 	draw.Draw(dst, dst.Bounds(), img, image.Point{X: x0, Y: y0}, draw.Src)
 	var buf bytes.Buffer
-	if err = png.Encode(&buf, dst); err != nil {
+	if err := png.Encode(&buf, dst); err != nil {
 		return nil, err
 	}
 	return buf.Bytes(), nil
@@ -841,27 +944,6 @@ func reviewWords(s string) []string {
 		}
 	}
 	return out
-}
-
-func reviewWord(raw string, allowed []string) (string, bool) {
-	fields := strings.Fields(strings.ToUpper(strings.TrimSpace(raw)))
-	found := ""
-	for _, field := range fields {
-		word := strings.Trim(field, ".,;:\"'`")
-		for _, item := range allowed {
-			if word != item {
-				continue
-			}
-			if found != "" && found != item {
-				return "", false
-			}
-			found = item
-		}
-	}
-	if found == "" {
-		return "", false
-	}
-	return found, true
 }
 
 func firstReviewLine(raw string) string {

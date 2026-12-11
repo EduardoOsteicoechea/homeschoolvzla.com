@@ -15,7 +15,7 @@ import (
 
 const (
 	reviewLogKeep  = 30
-	reviewLogSteps = 240
+	reviewLogSteps = 1024
 	reviewLogRunes = 400
 )
 

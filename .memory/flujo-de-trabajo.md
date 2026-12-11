@@ -22,7 +22,7 @@ No hay `npm run build`: el frontend es estático y se sube tal cual.
 
 Si no subes el service worker, los navegadores siguen con el JS viejo en caché.
 
-Valores actuales (2.18): `?v=47`, `hs-shell-v33`, `versionCode = 29`, `versionName = "2.18"`.
+Valores actuales (2.18): `?v=48`, `hs-shell-v34`, `versionCode = 29`, `versionName = "2.18"`.
 
 ## Commit y push (PowerShell)
 

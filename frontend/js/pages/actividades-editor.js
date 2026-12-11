@@ -2314,7 +2314,7 @@ async function watchReview(id) {
   if (reviewWatch) reviewWatch.id = id;
   for (let n = 0; n < 450; n += 1) {
     if (reviewStopped()) return { cancelled: true };
-    await wait(1500);
+    await wait(400);
     if (reviewStopped()) return { cancelled: true };
     const st = await apiSend(
       `/eoschool/curriculum/homework/review?id=${encodeURIComponent(id)}`,
@@ -2351,11 +2351,15 @@ async function reviewTask() {
     fd.append("studentKey", studentKey);
     fd.append("planDay", String(planDay));
     fd.append("section", section);
-    for (const item of state.payload.sheets) {
-      if (evidenceSheet(item)) continue;
+    const rasters = await Promise.all(state.payload.sheets.map(async (item) => {
+      if (evidenceSheet(item)) return null;
       const svg = composedSheetSvg(item.backgroundSvg || "", inkForSheet(item.index));
       const blob = await rasterSvg(svg);
-      fd.append("images", blob, `hoja-${item.index}.png`);
+      return { index: item.index, blob };
+    }));
+    for (const item of rasters) {
+      if (!item) continue;
+      fd.append("images", item.blob, `hoja-${item.index}.png`);
     }
     if (reviewStopped()) return;
     const res = await apiSend(
