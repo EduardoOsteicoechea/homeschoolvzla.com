@@ -11,12 +11,13 @@ using Microsoft.Win32;
 
 namespace Homeschool;
 
-public sealed class EditorView : DockPanel, ILiveView
+public sealed class EditorView : Grid, ILiveView
 {
     readonly AppModel _model;
     readonly ClassTarget _target;
     readonly SheetSurface _sheet = new();
     readonly StackPanel _rail = Chrome.Bar();
+    readonly ColumnDefinition _railColumn = new() { Width = new GridLength(Chrome.Rail) };
     readonly Grid _stage = new();
     readonly TextBlock _sync = new() { FontFamily = new FontFamily("Segoe MDL2 Assets"), FontSize = 16, HorizontalAlignment = HorizontalAlignment.Center };
     readonly TextBlock _syncCount = new() { FontSize = 11, HorizontalAlignment = HorizontalAlignment.Right };
@@ -43,13 +44,23 @@ public sealed class EditorView : DockPanel, ILiveView
         _model = model;
         _target = target;
         _page = target.Sheet;
-        DockPanel.SetDock(_rail, Dock.Left);
-        Children.Add(new ScrollViewer { Content = _rail, Width = Chrome.Rail, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
+        ClipToBounds = true;
+        ColumnDefinitions.Add(_railColumn);
+        ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        var scroller = new ScrollViewer
+        {
+            Content = _rail,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+        };
+        Children.Add(scroller);
+        _stage.ClipToBounds = true;
         _stage.Children.Add(_sheet);
         _stage.Children.Add(_zoom);
         _stage.Children.Add(_board);
         _stage.Children.Add(_compare);
         _stage.Children.Add(_review);
+        Grid.SetColumn(_stage, 1);
         Children.Add(_stage);
         BuildRail();
         _sheet.StrokeFinished += KeepStroke;
@@ -87,20 +98,46 @@ public sealed class EditorView : DockPanel, ILiveView
         if (_model.LastReading != null && _zoomAt >= 0) ShowZoom();
     }
 
+    static void Release(FrameworkElement element)
+    {
+        switch (element.Parent)
+        {
+            case Panel panel:
+                panel.Children.Remove(element);
+                break;
+            case ContentControl control:
+                control.Content = null;
+                break;
+            case Decorator decorator:
+                decorator.Child = null;
+                break;
+        }
+    }
+
     void BuildRail()
     {
+        Release(_sync);
+        Release(_syncCount);
+        Release(_balance);
         _rail.Children.Clear();
         _rail.Children.Add(Chrome.Icon("\uE700", "Menú", () =>
         {
             if (Window.GetWindow(this) is MainWindow window) window.ShowMenu();
         }));
-        _rail.Children.Add(Chrome.Icon("\uE740", "Pantalla completa", () => { _expanded = !_expanded; _sheet.Expanded = _expanded; }, _expanded));
+        _rail.Children.Add(Chrome.Icon("\uE740", "Pantalla completa", () =>
+        {
+            _expanded = !_expanded;
+            _railColumn.Width = _expanded ? new GridLength(0) : new GridLength(Chrome.Rail);
+            _sheet.Expanded = _expanded;
+            _sheet.Fit();
+            BuildRail();
+        }, _expanded));
         _rail.Children.Add(Chrome.Icon("\uE7C0", "Mover", () => SetTool("pan"), _tool == "pan"));
         _rail.Children.Add(Chrome.Icon("\uE749", "Imprimir", PrintWords));
         _rail.Children.Add(Chrome.Icon("\uE9D5", "Criterios generales", () => CriteriaWindow("global")));
         _rail.Children.Add(Chrome.Icon("\uE898", "Guardar en el servidor", () => _ = SaveAllAsync(merge: true)));
         _rail.Children.Add(Chrome.Icon("\uE896", "Bajar del servidor", () => _ = PullServerAsync()));
-        var sync = new Button { ToolTip = "Progreso de guardado", Background = Brushes.Transparent, BorderThickness = new Thickness(0), Height = 48 };
+        var sync = new Button { ToolTip = "Progreso de guardado", Width = 64, MinHeight = 48, Margin = new Thickness(0, 4, 0, 0), HorizontalAlignment = HorizontalAlignment.Center };
         var syncStack = new StackPanel();
         syncStack.Children.Add(_sync);
         syncStack.Children.Add(_syncCount);
@@ -123,9 +160,14 @@ public sealed class EditorView : DockPanel, ILiveView
         foreach (var index in SheetFiles.Indexes(_model.Store, _target.Student, _target.Day, _target.Section))
         {
             var page = index;
-            _rail.Children.Add(Chrome.Word("H" + page, () => ChangeSheet(page)));
+            var mark = Chrome.Word("H" + page, () => ChangeSheet(page));
+            mark.HorizontalAlignment = HorizontalAlignment.Center;
+            mark.MaxWidth = 64;
+            _rail.Children.Add(mark);
         }
         var review = Chrome.Word("revisar", () => _ = ReviewClassAsync());
+        review.HorizontalAlignment = HorizontalAlignment.Center;
+        review.MaxWidth = 64;
         review.Background = new SolidColorBrush(Color.FromRgb(31, 122, 77));
         review.Foreground = Brushes.White;
         _rail.Children.Add(review);
@@ -146,6 +188,7 @@ public sealed class EditorView : DockPanel, ILiveView
         _zoomAt = -1;
         _zoom.Visibility = Visibility.Collapsed;
         _page = index;
+        _sheet.Fit();
         LoadSheet();
         BuildRail();
     }
@@ -618,6 +661,23 @@ public sealed class SheetSurface : FrameworkElement
     {
         Focusable = true;
         ClipToBounds = true;
+        HorizontalAlignment = HorizontalAlignment.Stretch;
+        VerticalAlignment = VerticalAlignment.Stretch;
+        SizeChanged += (_, _) => InvalidateVisual();
+    }
+
+    public void Fit()
+    {
+        _scale = 1;
+        _pan = new Point();
+        InvalidateVisual();
+    }
+
+    protected override Size MeasureOverride(Size available)
+    {
+        var width = double.IsInfinity(available.Width) ? 0 : Math.Max(0, available.Width);
+        var height = double.IsInfinity(available.Height) ? 0 : Math.Max(0, available.Height);
+        return new Size(width, height);
     }
 
     public void Configure(string background, List<InkStroke> saved, List<InkStroke> remote, List<ActivityQuestion> questions, bool photo, bool dark, string missing)
@@ -764,12 +824,15 @@ public sealed class SheetSurface : FrameworkElement
 
     Rect PageRect()
     {
+        const double inset = 16;
         var aspect = InkSvg.PageW / InkSvg.PageH;
-        var width = Math.Max(1, ActualWidth);
+        var availW = Math.Max(1, ActualWidth - inset * 2);
+        var availH = Math.Max(1, ActualHeight - inset * 2);
+        var width = availW;
         var height = width / aspect;
-        if (!Expanded && height > ActualHeight && ActualHeight > 1)
+        if (height > availH)
         {
-            height = ActualHeight;
+            height = availH;
             width = height * aspect;
         }
         width *= _scale;

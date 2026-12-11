@@ -26,6 +26,9 @@ El exe queda en `desktop/bin/Release/`. No se sube al VPS. `desktop/bin/` y `des
 | `Shell/AppModel.cs` | Sesión, destinos, hojas, revisión, cola |
 | `Ui/EditorView.cs` | Lápiz, goma, zoom, fotos, indicador |
 | `Ui/MainWindow.cs` | Entrar y el menú |
+| `Ui/Chrome.cs` | Botones, cajas y la barra. Controles nativos de WPF, sin plantilla propia |
+
+La barra del editor se arma de nuevo al cambiar de hoja. Los textos de sincronización se sueltan de su padre antes de volver a la barra. La hoja se encaja en el ancho y en el alto de la ventana, con un margen, para que no se salga.
 
 ## Sesión
 

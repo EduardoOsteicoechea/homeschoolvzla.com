@@ -18,10 +18,13 @@ public sealed class MainWindow : Window
     {
         _model = model;
         Title = "Homeschool";
-        Width = 1280;
-        Height = 800;
-        MinWidth = 960;
-        MinHeight = 640;
+        var area = SystemParameters.WorkArea;
+        Width = Math.Min(1280, area.Width);
+        Height = Math.Min(800, area.Height);
+        MaxWidth = area.Width;
+        MaxHeight = area.Height;
+        MinWidth = Math.Min(960, area.Width);
+        MinHeight = Math.Min(640, area.Height);
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
         FontFamily = new FontFamily("Segoe UI");
         FontSize = 14;
