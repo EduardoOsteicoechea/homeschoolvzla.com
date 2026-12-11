@@ -149,7 +149,6 @@ public sealed class ClasesView : Grid, ILiveView, IPageTools
                 ToolTip = "Ver la nota de " + label,
             };
             void ShowGrade() => OpenGrade(key, label, read);
-            score.MouseEnter += (_, _) => ShowGrade();
             score.PreviewMouseLeftButtonDown += (_, e) =>
             {
                 e.Handled = true;

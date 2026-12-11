@@ -5298,7 +5298,6 @@ function dayCard(day) {
       event.preventDefault();
       openGrade(label, score, state.records?.[scoreKey], state.attempts?.[scoreKey]);
     };
-    scoreEl.addEventListener("mouseenter", open);
     scoreEl.addEventListener("click", open);
     scoreEl.addEventListener("keydown", (event) => {
       if (event.key !== "Enter" && event.key !== " ") return;

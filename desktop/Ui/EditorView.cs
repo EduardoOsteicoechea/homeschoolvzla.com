@@ -172,6 +172,7 @@ public sealed class EditorView : Grid, ILiveView, IPageTools
             IsSnapToTickEnabled = true,
             VerticalAlignment = VerticalAlignment.Center,
             HorizontalAlignment = HorizontalAlignment.Stretch,
+            Width = 360,
         };
         slider.ValueChanged += (_, e) =>
         {
