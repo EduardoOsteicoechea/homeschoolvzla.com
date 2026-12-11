@@ -23,6 +23,7 @@ public sealed class EditorView : Grid, ILiveView, IPageTools
     readonly Border _zoom = new() { Background = Brushes.White, Visibility = Visibility.Collapsed };
     readonly ScrollViewer _days = new() { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
     bool _pageFocus;
+    Button _focusEnter = null!;
     readonly Border _board = new() { Background = Brushes.White, Visibility = Visibility.Collapsed };
     readonly Border _compare = new() { Margin = new Thickness(16), Background = Brushes.White, Visibility = Visibility.Collapsed };
     readonly Border _review = new() { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Background = Brushes.White, Padding = new Thickness(16), Visibility = Visibility.Collapsed };
@@ -63,24 +64,24 @@ public sealed class EditorView : Grid, ILiveView, IPageTools
         Panel.SetZIndex(_board, 3);
         Panel.SetZIndex(_compare, 3);
         Panel.SetZIndex(_review, 4);
-        var focus = new Button
+        _focusEnter = new Button
         {
             Content = "\uE70F",
             FontFamily = new FontFamily("Segoe MDL2 Assets"),
-            FontSize = 22,
-            Width = 50,
-            Height = 50,
+            FontSize = 28,
+            Width = 75,
+            Height = 75,
             Background = Brushes.Transparent,
             BorderThickness = new Thickness(0),
             Template = Chrome.Bare,
             HorizontalAlignment = HorizontalAlignment.Right,
             VerticalAlignment = VerticalAlignment.Top,
-            Margin = new Thickness(0, 91, 20, 0),
+            Margin = new Thickness(0, 91, 8, 0),
             ToolTip = "Editar",
         };
-        focus.Click += (_, _) => EnterImmersive();
-        Panel.SetZIndex(focus, 6);
-        _stage.Children.Add(focus);
+        _focusEnter.Click += (_, _) => EnterImmersive();
+        Panel.SetZIndex(_focusEnter, 6);
+        _stage.Children.Add(_focusEnter);
         ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(280) });
         ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         _days.Content = DayButtons();
@@ -528,51 +529,13 @@ public sealed class EditorView : Grid, ILiveView, IPageTools
         var stack = new Grid();
         stack.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         stack.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-        var nav = new Grid { Margin = new Thickness(8, 8, 149, 0) };
-        nav.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        nav.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        nav.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        var prev = Chrome.Icon("\uE76B", "Anterior", () => { if (at > 0) ChangeSheet(pages[at - 1]); });
+        var prev = BarIcon("\uE76B", "Anterior", () => { if (at > 0) ChangeSheet(pages[at - 1]); }, false);
         prev.IsEnabled = at > 0;
-        var next = Chrome.Icon("\uE76C", "Siguiente", () => { if (at < pages.Count - 1) ChangeSheet(pages[at + 1]); });
+        var next = BarIcon("\uE76C", "Siguiente", () => { if (at < pages.Count - 1) ChangeSheet(pages[at + 1]); }, false);
         next.IsEnabled = at < pages.Count - 1;
-        var cluster = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center };
-        cluster.Children.Add(new TextBlock
-        {
-            Text = (at + 1) + " de " + pages.Count,
-            VerticalAlignment = VerticalAlignment.Center,
-            Margin = new Thickness(16, 0, 16, 0),
-            FontSize = 16,
-        });
-        _penButton = FocusIcon("\uE70F", "Lápiz", () => SetTool("draw"));
-        _colorButton = FocusIcon("\uE8D4", "Color", OpenColor);
-        _colorButton.Foreground = InkColor();
-        _colorButton.BorderBrush = InkColor();
-        _eraseButton = FocusIcon("\uE75C", "Goma", () => SetTool("erase"));
-        cluster.Children.Add(_penButton);
-        cluster.Children.Add(_colorButton);
-        cluster.Children.Add(_eraseButton);
-        cluster.Children.Add(FocusIcon("\uE76D", "Trazo", OpenBrush));
-        _thickButton = new Button
-        {
-            Content = MmLabel(_strokeMm),
-            MinWidth = 40,
-            Height = 40,
-            Margin = new Thickness(4, 0, 0, 0),
-            ToolTip = "Grosor",
-            Background = Brushes.Transparent,
-            BorderThickness = new Thickness(0),
-            Template = Chrome.Bare,
-        };
-        _thickButton.Click += (_, _) => OpenThickness();
-        cluster.Children.Add(_thickButton);
-        MarkTools();
-        Grid.SetColumn(cluster, 1);
-        Grid.SetColumn(next, 2);
-        nav.Children.Add(prev);
-        nav.Children.Add(cluster);
-        nav.Children.Add(next);
-        stack.Children.Add(nav);
+        var bar = FocusBar(prev, (at + 1) + " de " + pages.Count, next, () => _ = ReviewClassAsync());
+        Grid.SetRow(bar, 0);
+        stack.Children.Add(bar);
         var surface = new SheetSurface { Tool = _tool };
         _zoomSheet = surface;
         surface.Configure(SheetFiles.Background(_model.Store, _target.Student, _target.Day, _target.Section, _page), _saved, _remote, _questions, _kind == "evidencia", _model.Dark, "");
@@ -582,25 +545,7 @@ public sealed class EditorView : Grid, ILiveView, IPageTools
         var bars = SheetSurface.WithBars(surface);
         Grid.SetRow(bars, 1);
         stack.Children.Add(bars);
-        var close = new Button
-        {
-            Content = "\uE8BB",
-            FontFamily = new FontFamily("Segoe MDL2 Assets"),
-            FontSize = 18,
-            Width = 50,
-            Height = 50,
-            Foreground = Brushes.White,
-            Background = new SolidColorBrush(Color.FromRgb(176, 32, 32)),
-            BorderThickness = new Thickness(0),
-            Template = Chrome.Bare,
-            HorizontalAlignment = HorizontalAlignment.Right,
-            VerticalAlignment = VerticalAlignment.Top,
-            Margin = new Thickness(0, 8, 91, 0),
-            ToolTip = "Cerrar",
-        };
-        close.Click += (_, _) => CloseZoom();
-        Panel.SetZIndex(close, 6);
-        stack.Children.Add(close);
+        stack.Children.Add(CloseButton("Cerrar"));
         _veil = new Border { Background = new SolidColorBrush(Color.FromArgb(48, 0, 0, 0)), Visibility = Visibility.Collapsed };
         _veil.MouseLeftButtonDown += (_, e) =>
         {
@@ -615,6 +560,7 @@ public sealed class EditorView : Grid, ILiveView, IPageTools
         _zoom.Visibility = Visibility.Visible;
         _zoom.BorderThickness = new Thickness(0);
         _sheet.IsHitTestVisible = false;
+        _focusEnter.Visibility = Visibility.Collapsed;
         Panel.SetZIndex(_zoom, 2);
     }
 
@@ -624,54 +570,13 @@ public sealed class EditorView : Grid, ILiveView, IPageTools
         var stack = new Grid();
         stack.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         stack.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-        var nav = new Grid { Margin = new Thickness(8, 8, 149, 0) };
-        nav.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        nav.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        nav.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        var prev = Chrome.Icon("\uE76B", "Anterior", () => OpenZoom(_zoomAt - 1));
+        var prev = BarIcon("\uE76B", "Anterior", () => OpenZoom(_zoomAt - 1), false);
         prev.IsEnabled = _zoomAt > 0;
-        var next = Chrome.Icon("\uE76C", "Siguiente", () => OpenZoom(_zoomAt + 1));
+        var next = BarIcon("\uE76C", "Siguiente", () => OpenZoom(_zoomAt + 1), false);
         next.IsEnabled = _zoomAt < _questions.Count - 1;
-        var cluster = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center };
-        cluster.Children.Add(new TextBlock
-        {
-            Text = (_zoomAt + 1) + " de " + _questions.Count,
-            VerticalAlignment = VerticalAlignment.Center,
-            Margin = new Thickness(16, 0, 16, 0),
-            FontSize = 16,
-        });
-        _penButton = FocusIcon("\uE70F", "Lápiz", () => SetTool("draw"));
-        _colorButton = FocusIcon("\uE8D4", "Color", OpenColor);
-        _colorButton.Foreground = InkColor();
-        _colorButton.BorderBrush = InkColor();
-        _eraseButton = FocusIcon("\uE75C", "Goma", () => SetTool("erase"));
-        var brush = FocusIcon("\uE76D", "Trazo", OpenBrush);
-        _thickButton = new Button
-        {
-            Content = MmLabel(_strokeMm),
-            MinWidth = 40,
-            Height = 40,
-            Margin = new Thickness(4, 0, 0, 0),
-            ToolTip = "Grosor",
-            Background = Brushes.Transparent,
-            BorderBrush = Brushes.Black,
-            BorderThickness = new Thickness(0),
-            Template = Chrome.Bare,
-        };
-        _thickButton.Click += (_, _) => OpenThickness();
-        cluster.Children.Add(_penButton);
-        cluster.Children.Add(_colorButton);
-        cluster.Children.Add(_eraseButton);
-        cluster.Children.Add(brush);
-        cluster.Children.Add(_thickButton);
-        MarkTools();
-        Grid.SetColumn(cluster, 1);
-        Grid.SetColumn(next, 2);
-        nav.Children.Add(prev);
-        nav.Children.Add(cluster);
-        nav.Children.Add(next);
-        Grid.SetRow(nav, 0);
-        stack.Children.Add(nav);
+        var bar = FocusBar(prev, (_zoomAt + 1) + " de " + _questions.Count, next, () => _ = ReviewRegionAsync());
+        Grid.SetRow(bar, 0);
+        stack.Children.Add(bar);
         var surface = new SheetSurface { Tool = _tool, IsZoom = true, Zoom = region };
         _zoomSheet = surface;
         surface.Configure(SheetFiles.Background(_model.Store, _target.Student, _target.Day, _target.Section, _page), _saved, _remote, _questions, false, _model.Dark, "");
@@ -701,25 +606,7 @@ public sealed class EditorView : Grid, ILiveView, IPageTools
             Grid.SetRow(note, 2);
             stack.Children.Add(note);
         }
-        var close = new Button
-        {
-            Content = "\uE8BB",
-            FontFamily = new FontFamily("Segoe MDL2 Assets"),
-            FontSize = 18,
-            Width = 50,
-            Height = 50,
-            Foreground = Brushes.White,
-            Background = new SolidColorBrush(Color.FromRgb(176, 32, 32)),
-            BorderThickness = new Thickness(0),
-            Template = Chrome.Bare,
-            HorizontalAlignment = HorizontalAlignment.Right,
-            VerticalAlignment = VerticalAlignment.Top,
-            Margin = new Thickness(0, 8, 91, 0),
-            ToolTip = "Cerrar pregunta",
-        };
-        close.Click += (_, _) => CloseZoom();
-        Panel.SetZIndex(close, 6);
-        stack.Children.Add(close);
+        stack.Children.Add(CloseButton("Cerrar pregunta"));
         _veil = new Border
         {
             Background = new SolidColorBrush(Color.FromArgb(48, 0, 0, 0)),
@@ -739,6 +626,7 @@ public sealed class EditorView : Grid, ILiveView, IPageTools
         _zoom.Visibility = Visibility.Visible;
         _zoom.BorderThickness = new Thickness(0);
         _sheet.IsHitTestVisible = false;
+        _focusEnter.Visibility = Visibility.Collapsed;
         Panel.SetZIndex(_zoom, 2);
         NotifyTools();
     }
@@ -757,19 +645,23 @@ public sealed class EditorView : Grid, ILiveView, IPageTools
         _zoom.Visibility = Visibility.Collapsed;
         _zoom.Child = null;
         _sheet.IsHitTestVisible = true;
+        _focusEnter.Visibility = Visibility.Visible;
         NotifyTools();
     }
 
-    static Button FocusIcon(string glyph, string tip, Action click)
+    Button BarIcon(string glyph, string tip, Action click, bool gap)
     {
         var button = new Button
         {
             Content = glyph,
             FontFamily = new FontFamily("Segoe MDL2 Assets"),
-            FontSize = 18,
-            Width = 40,
-            Height = 40,
-            Margin = new Thickness(4, 0, 0, 0),
+            FontSize = 28,
+            Width = 75,
+            Height = 75,
+            Margin = new Thickness(gap ? 8 : 0, 0, 0, 0),
+            Padding = new Thickness(0),
+            HorizontalContentAlignment = HorizontalAlignment.Center,
+            VerticalContentAlignment = VerticalAlignment.Center,
             ToolTip = tip,
             Background = Brushes.Transparent,
             BorderBrush = Brushes.Black,
@@ -778,6 +670,92 @@ public sealed class EditorView : Grid, ILiveView, IPageTools
         };
         button.Click += (_, _) => click();
         return button;
+    }
+
+    UIElement FocusBar(Button prev, string count, Button next, Action review)
+    {
+        if (!prev.IsEnabled) prev.Opacity = 0.35;
+        if (!next.IsEnabled) next.Opacity = 0.35;
+        var pager = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+        pager.Children.Add(prev);
+        pager.Children.Add(new Border
+        {
+            Width = 108,
+            Height = 75,
+            Child = new TextBlock
+            {
+                Text = count,
+                FontSize = 20,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center,
+            },
+        });
+        pager.Children.Add(next);
+        _penButton = BarIcon("\uE70F", "Lápiz", () => SetTool("draw"), false);
+        _colorButton = BarIcon("\uE8D4", "Color", OpenColor, true);
+        _colorButton.Foreground = InkColor();
+        _colorButton.BorderBrush = InkColor();
+        _eraseButton = BarIcon("\uE75C", "Goma", () => SetTool("erase"), true);
+        var brush = BarIcon("\uE76D", "Trazo", OpenBrush, true);
+        _thickButton = BarIcon(MmLabel(_strokeMm), "Grosor", OpenThickness, true);
+        _thickButton.FontFamily = new FontFamily("Segoe UI");
+        _thickButton.FontSize = 16;
+        var ai = BarIcon("AI", _zoomAt >= 0 ? "Revisar la pregunta" : "Revisar la clase", review, true);
+        ai.FontFamily = new FontFamily("Segoe UI");
+        ai.FontSize = 22;
+        ai.FontWeight = FontWeights.Bold;
+        ai.Foreground = new SolidColorBrush(Color.FromRgb(31, 122, 77));
+        var actions = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            VerticalAlignment = VerticalAlignment.Center,
+            Margin = new Thickness(8, 0, 0, 0),
+        };
+        actions.Children.Add(_penButton);
+        actions.Children.Add(_colorButton);
+        actions.Children.Add(_eraseButton);
+        actions.Children.Add(brush);
+        actions.Children.Add(_thickButton);
+        actions.Children.Add(ai);
+        MarkTools();
+        var row = new StackPanel { Orientation = Orientation.Horizontal };
+        row.Children.Add(pager);
+        row.Children.Add(actions);
+        return new ScrollViewer
+        {
+            Content = row,
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Disabled,
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            VerticalAlignment = VerticalAlignment.Top,
+            Margin = new Thickness(8, 8, 174, 0),
+        };
+    }
+
+    Button CloseButton(string tip)
+    {
+        var close = new Button
+        {
+            Content = "\uE8BB",
+            FontFamily = new FontFamily("Segoe MDL2 Assets"),
+            FontSize = 28,
+            Width = 75,
+            Height = 75,
+            Padding = new Thickness(0),
+            HorizontalContentAlignment = HorizontalAlignment.Center,
+            VerticalContentAlignment = VerticalAlignment.Center,
+            Foreground = Brushes.White,
+            Background = new SolidColorBrush(Color.FromRgb(176, 32, 32)),
+            BorderThickness = new Thickness(0),
+            Template = Chrome.Bare,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            VerticalAlignment = VerticalAlignment.Top,
+            Margin = new Thickness(0, 8, 91, 0),
+            ToolTip = tip,
+        };
+        close.Click += (_, _) => CloseZoom();
+        Panel.SetZIndex(close, 6);
+        return close;
     }
 
     void MarkTools()

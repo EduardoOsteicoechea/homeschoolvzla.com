@@ -5209,7 +5209,7 @@ body[data-page="clases"] main {
 }
 
 .homework-task__zoom-head .homework-task__widths {
-  flex: 1 1 auto;
+  flex: 0 0 auto;
   min-width: 0;
   padding: 0;
 }
@@ -5560,6 +5560,19 @@ html[data-theme="dark"] .homework-task__bg:not([data-photo]) {
   min-width: 0;
   padding: var(--rail-gap);
   border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.homework-task__zoom-pager {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--rail-gap);
+}
+
+.homework-task__zoom-count {
+  min-width: 4.5rem;
+  font-size: var(--font-size-md);
+  text-align: center;
 }
 
 .homework-task__zoom-tools {

@@ -174,6 +174,7 @@ public sealed class MainWindow : Window
             Background = Brushes.White,
             BorderBrush = Brushes.Gray,
             BorderThickness = new Thickness(0, 0, 1, 0),
+            Margin = new Thickness(0, 83, 0, 0),
             Visibility = _menusOpen ? Visibility.Visible : Visibility.Collapsed,
             Child = new ScrollViewer { Content = leftBody, VerticalScrollBarVisibility = ScrollBarVisibility.Auto },
         };
@@ -186,7 +187,7 @@ public sealed class MainWindow : Window
             Background = Brushes.White,
             BorderBrush = Brushes.Gray,
             BorderThickness = new Thickness(1, 0, 0, 0),
-            Padding = new Thickness(0, 83, 0, 0),
+            Margin = new Thickness(0, 83, 0, 0),
             Visibility = _menusOpen && tools ? Visibility.Visible : Visibility.Collapsed,
             Child = new ScrollViewer { Content = _tools, VerticalScrollBarVisibility = ScrollBarVisibility.Auto },
         };
@@ -198,7 +199,7 @@ public sealed class MainWindow : Window
             Background = Brushes.White,
             BorderBrush = Brushes.Gray,
             BorderThickness = new Thickness(1, 0, 1, 0),
-            Padding = new Thickness(0, 83, 0, 0),
+            Margin = new Thickness(0, 83, 0, 0),
             Visibility = Visibility.Collapsed,
             Child = new ScrollViewer { Content = _center, VerticalScrollBarVisibility = ScrollBarVisibility.Auto },
         };

@@ -2812,7 +2812,6 @@ function buildZoomModal() {
   });
   close.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "close"));
   close.addEventListener("click", () => closeZoomModal());
-  const dots = el("div", { class: "homework-task__zoom-dots", role: "group", "aria-label": "Preguntas" });
   zoomTools = el("div", { class: "homework-task__zoom-tools" });
   const prev = el("button", {
     type: "button",
@@ -2833,7 +2832,10 @@ function buildZoomModal() {
   next.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "chevron_right"));
   next.addEventListener("click", () => stepZoomQuestion());
   const widths = el("div", { class: "homework-task__widths", role: "group", "aria-label": "Grosor del trazo" });
-  head.append(dots, zoomTools, widths, close);
+  const count = el("span", { class: "homework-task__zoom-count" });
+  const pager = el("div", { class: "homework-task__zoom-pager" });
+  pager.append(prev, count, next);
+  head.append(pager, zoomTools, widths, close);
   paintStrokeWidths(widths);
   const body = el("div", { class: "homework-task__zoom-body" });
   body.addEventListener("scroll", paintZoomScroll);
@@ -2874,9 +2876,7 @@ function buildZoomModal() {
   });
   zoomReview.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "fact_check"));
   zoomReview.addEventListener("click", () => { void reviewRegion(); });
-  const nav = el("div", { class: "homework-task__zoom-nav" });
-  nav.append(prev, zoomReview, next);
-  zoomModal.append(head, body, nav);
+  zoomModal.append(head, body);
   root.append(zoomModal);
 }
 
@@ -2957,9 +2957,13 @@ function paintZoomChrome() {
       railButton("Lápiz", () => setTool("draw"), { icon: "draw", className: "site-rail__pencil", pressed: state.tool === "draw", disabled: off }),
       colorButton(),
       railButton("Goma", () => setTool("erase"), { icon: "ink_eraser", ink: "erase", pressed: state.tool === "erase", disabled: off }),
+      brushButton(),
       railButton("Deshacer", undoLast, { icon: "undo", disabled: off || state.undo.length === 0 }),
+      zoomReview,
     );
   }
+  const count = zoomModal?.querySelector(".homework-task__zoom-count");
+  if (count) count.textContent = questions.length ? `${state.immerseAt + 1} de ${questions.length}` : "";
   const dots = zoomModal?.querySelector(".homework-task__zoom-dots");
   if (dots) {
     dots.hidden = questions.length === 0;
@@ -3149,7 +3153,6 @@ function openRegionReviewDialog(row) {
 
 function closeZoomModal() {
   if (state.draft) commitDraft();
-  const refresh = state.immerseOn;
   state.zoomRegion = null;
   state.immerseOn = false;
   zoomLive = null;
@@ -3158,7 +3161,7 @@ function closeZoomModal() {
   if (zoomInk) zoomInk.replaceChildren();
   if (zoomModal) zoomModal.hidden = true;
   paintInk();
-  if (refresh) paintRail();
+  paintRail();
 }
 
 function classQuestions() {
@@ -3660,12 +3663,13 @@ function paintRail() {
   rail.replaceChildren(...nodes);
   const gap = document.querySelector("[data-site-rail-gap]");
   if (gap) {
-    gap.replaceChildren(railButton("Lápiz", openPencil, {
+    const inZoom = zoomModal && !zoomModal.hidden;
+    gap.replaceChildren(...(inZoom ? [] : [railButton("Lápiz", openPencil, {
       icon: "draw",
       className: "site-rail__pencil",
       pressed: state.immerseOn && state.tool === "draw",
       disabled: classQuestions().length === 0,
-    }));
+    })]));
   }
   paintInkRail();
 }
