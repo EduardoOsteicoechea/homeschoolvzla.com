@@ -21,9 +21,17 @@ const (
 type unitBand struct{ top, bot float64 }
 
 type unitItem struct {
-	kind  string
-	text  string
-	rules int
+	kind    string
+	text    string
+	english string
+	rules   int
+	group   int
+}
+
+type unitLine struct {
+	text string
+	bold bool
+	gray bool
 }
 
 func snapMm(v float64) float64 {
@@ -109,9 +117,22 @@ func xmlText(s string) string {
 func parseUnitItems(src string) []unitItem {
 	lines := strings.Split(strings.ReplaceAll(src, "\r\n", "\n"), "\n")
 	var items []unitItem
+	group := 0
+	inGroup := false
 	for i := 0; i < len(lines); i++ {
 		raw := strings.TrimSpace(lines[i])
 		if raw == "@@COL" || strings.HasPrefix(raw, "@@TITULO ") || strings.HasPrefix(raw, "@@SUB ") || raw == "@@MAPA" {
+			if raw == "@@COL" {
+				inGroup = false
+			}
+			continue
+		}
+		if raw == "@@TRES" {
+			inGroup = true
+			group++
+			continue
+		}
+		if raw == "@@|" {
 			continue
 		}
 		if raw == "" {
@@ -121,10 +142,28 @@ func parseUnitItems(src string) []unitItem {
 			continue
 		}
 		if raw == "@@HOJA" {
+			inGroup = false
 			items = append(items, unitItem{kind: "sheet"})
 			continue
 		}
+		if strings.HasPrefix(raw, homeworkEnglishMark) {
+			if n := len(items); n > 0 {
+				kind := items[n-1].kind
+				if kind == "heading" || kind == "paragraph" || kind == "question" {
+					if items[n-1].english != "" {
+						items[n-1].english += " "
+					}
+					items[n-1].english += strings.TrimSpace(raw[len(homeworkEnglishMark):])
+				}
+			}
+			continue
+		}
+		if strings.HasPrefix(raw, "@@FIG") {
+			items = append(items, unitItem{kind: "figure"})
+			continue
+		}
 		if strings.HasPrefix(raw, "## ") {
+			inGroup = false
 			items = append(items, unitItem{kind: "heading", text: strings.TrimSpace(raw[3:])})
 			continue
 		}
@@ -133,14 +172,26 @@ func parseUnitItems(src string) []unitItem {
 			continue
 		}
 		if strings.HasPrefix(raw, "____") {
-			items = append(items, unitItem{kind: "answer", rules: 1})
+			item := unitItem{kind: "answer", rules: 1}
+			if inGroup {
+				item.group = group
+			}
+			items = append(items, item)
 			continue
 		}
 		if _, ok := activityNumber(raw); ok {
-			for i+1 < len(lines) && strings.HasPrefix(strings.TrimSpace(lines[i+1]), "____") {
-				i++
+			rules := 0
+			if i+1 < len(lines) && strings.HasPrefix(strings.TrimSpace(lines[i+1]), "____") {
+				rules = unitRules
+				for i+1 < len(lines) && strings.HasPrefix(strings.TrimSpace(lines[i+1]), "____") {
+					i++
+				}
 			}
-			items = append(items, unitItem{kind: "question", text: raw, rules: unitRules})
+			item := unitItem{kind: "question", text: raw, rules: rules}
+			if inGroup {
+				item.group = group
+			}
+			items = append(items, item)
 			continue
 		}
 		if len(items) > 0 && items[len(items)-1].kind == "paragraph" {
@@ -152,9 +203,24 @@ func parseUnitItems(src string) []unitItem {
 	for i := 0; i < len(items)-1; i++ {
 		if items[i].kind == "paragraph" && items[i+1].kind == "answer" {
 			items[i].kind = "question"
+			items[i].group = items[i+1].group
 		}
 	}
 	return items
+}
+
+func wrapItem(text, english string, width float64, bold bool) []unitLine {
+	var lines []unitLine
+	for _, line := range wrapText(text, width, bold) {
+		lines = append(lines, unitLine{text: line, bold: bold})
+	}
+	for _, line := range wrapText(english, width, false) {
+		lines = append(lines, unitLine{text: line, gray: true})
+	}
+	if len(lines) == 0 && text != "" {
+		lines = []unitLine{{text: text, bold: bold}}
+	}
+	return lines
 }
 
 type unitFlow struct {
@@ -218,6 +284,24 @@ func textBody(lines []string, bold bool) string {
 	return b.String()
 }
 
+func textBodyLines(lines []unitLine) string {
+	var b strings.Builder
+	for i, line := range lines {
+		y := snapMm(float64(i)*(unitRow+unitRowGap) + unitRow*0.91)
+		weight := "400"
+		if line.bold {
+			weight = "700"
+		}
+		fill := ""
+		if line.gray {
+			fill = ` fill="#555555"`
+		}
+		fmt.Fprintf(&b, `<text x="%.2f" y="%.2f" font-size="%.2f" font-weight="%s"%s font-family="Helvetica, Arial, sans-serif">%s</text>`,
+			unitInset, y, unitRow, weight, fill, xmlText(line.text))
+	}
+	return b.String()
+}
+
 func ruleBody(n int, width float64) string {
 	var b strings.Builder
 	for i := 0; i < n; i++ {
@@ -270,6 +354,186 @@ func (f *unitFlow) gap() {
 	f.row++
 	if f.row >= len(f.bands) {
 		f.advance()
+	}
+}
+
+func (f *unitFlow) spanWidth() float64 {
+	return f.cols[len(f.cols)-1][1] - f.cols[0][0]
+}
+
+func (f *unitFlow) widthAt(col int) float64 {
+	return f.cols[col][1] - f.cols[col][0] - 2*unitInset
+}
+
+// newLatticePage starts a fresh sheet when a block needs every column at once.
+func (f *unitFlow) newLatticePage() {
+	kind := "clase"
+	if n := len(f.kinds); n > 0 {
+		kind = f.kinds[n-1]
+	}
+	if len(f.pages[len(f.pages)-1]) == 0 && f.col == 0 && f.row == unitContent {
+		return
+	}
+	f.pages = append(f.pages, nil)
+	f.regions = append(f.regions, nil)
+	f.kinds = append(f.kinds, kind)
+	f.col = 0
+	f.row = unitContent
+}
+
+func (f *unitFlow) placeWide(kind, body string, rows int) SheetUnit {
+	if rows < 1 {
+		rows = 1
+	}
+	if f.row+rows > len(f.bands) {
+		f.newLatticePage()
+	}
+	left := f.cols[0][0]
+	top := f.bands[f.row].top
+	width := snapMm(f.spanWidth())
+	height := blockHeight(rows)
+	unit := SheetUnit{
+		ID:    f.nextID(kind),
+		Kind:  kind,
+		Sheet: len(f.pages),
+		X:     snapMm(left),
+		Y:     snapMm(top),
+		W:     width,
+		H:     height,
+		Rev:   1,
+		SVG:   unitSVG(width, height, body),
+	}
+	f.pages[len(f.pages)-1] = append(f.pages[len(f.pages)-1], unit)
+	f.row += rows
+	f.col = 0
+	if f.row >= len(f.bands) {
+		f.newLatticePage()
+	}
+	return unit
+}
+
+func (f *unitFlow) placeAt(col, row int, kind, body string, rows int) SheetUnit {
+	left := f.cols[col][0]
+	top := f.bands[row].top
+	width := snapMm(f.cols[col][1] - left)
+	height := blockHeight(rows)
+	unit := SheetUnit{
+		ID:    f.nextID(kind),
+		Kind:  kind,
+		Sheet: len(f.pages),
+		X:     snapMm(left),
+		Y:     snapMm(top),
+		W:     width,
+		H:     height,
+		Rev:   1,
+		SVG:   unitSVG(width, height, body),
+	}
+	f.pages[len(f.pages)-1] = append(f.pages[len(f.pages)-1], unit)
+	return unit
+}
+
+func figureRows(width float64) int {
+	h := 100 * (width / 220)
+	n := int(math.Ceil((h + 1) / (unitRow + unitRowGap)))
+	if n < 1 {
+		n = 1
+	}
+	return n
+}
+
+func (f *unitFlow) figureBody(width, height float64) (string, error) {
+	figure := week11Figure(f.day, f.section)
+	if figure == "" {
+		return "", fmt.Errorf("missing figure for day %d %s", f.day, f.section)
+	}
+	scale := width / 220
+	if scale*100 > height {
+		scale = height / 100
+	}
+	x := (width - 220*scale) / 2
+	y := (height - 100*scale) / 2
+	body := fmt.Sprintf(
+		`<rect x="%.2f" y="%.2f" width="%.2f" height="%.2f" fill="#ffffff" stroke="#cccccc" stroke-width="0.2"/>`+
+			`<g transform="translate(%.3f %.3f) scale(%.6f)">%s</g>`,
+		0.4, 0.4, width-0.8, height-0.8, x, y, scale, figure,
+	)
+	return body, nil
+}
+
+func (f *unitFlow) placePromptAndFigure(item unitItem) (HomeworkRegion, error) {
+	width := f.spanWidth()
+	lines := wrapItem(item.text, item.english, width-2*unitInset, false)
+	rows := figureRows(width)
+	if f.row+len(lines)+rows > len(f.bands) {
+		f.newLatticePage()
+	}
+	prompt := f.placeWide("question", textBodyLines(lines), len(lines))
+	body, err := f.figureBody(prompt.W, blockHeight(rows))
+	if err != nil {
+		return HomeworkRegion{}, err
+	}
+	fig := f.placeWide("figure", body, rows)
+	box := unionBox(prompt, fig)
+	region := HomeworkRegion{ID: prompt.ID, X: box.X, Y: box.Y, W: box.W, H: box.H, PromptH: prompt.H}
+	sheet := prompt.Sheet - 1
+	if sheet >= 0 && sheet < len(f.regions) {
+		f.regions[sheet] = append(f.regions[sheet], region)
+	}
+	return region, nil
+}
+
+func (f *unitFlow) placeBand(items []unitItem) {
+	type cell struct {
+		lines []unitLine
+		rules int
+	}
+	var cells []cell
+	for _, item := range items {
+		switch item.kind {
+		case "question":
+			col := len(cells)
+			if col >= len(f.cols) {
+				col = len(f.cols) - 1
+			}
+			cells = append(cells, cell{lines: wrapItem(item.text, item.english, f.widthAt(col), false)})
+		case "answer":
+			if n := len(cells); n > 0 {
+				cells[n-1].rules++
+			}
+		}
+	}
+	if len(cells) > len(f.cols) {
+		cells = cells[:len(f.cols)]
+	}
+	maxLines := 1
+	for i := range cells {
+		if cells[i].rules < unitRules {
+			cells[i].rules = unitRules
+		}
+		if len(cells[i].lines) > maxLines {
+			maxLines = len(cells[i].lines)
+		}
+	}
+	maxRows := maxLines + unitRules
+	if f.col != 0 || f.row+maxRows > len(f.bands) {
+		f.newLatticePage()
+	}
+	start := f.row
+	sheet := len(f.regions) - 1
+	for i, cell := range cells {
+		q := f.placeAt(i, start, "question", textBodyLines(cell.lines), len(cell.lines))
+		ans := f.placeAt(i, start+maxLines, "answer", ruleBody(cell.rules, q.W), cell.rules)
+		box := unionBox(q, ans)
+		if sheet >= 0 {
+			f.regions[sheet] = append(f.regions[sheet], HomeworkRegion{
+				ID: q.ID, X: box.X, Y: box.Y, W: box.W, H: box.H, PromptH: q.H,
+			})
+		}
+	}
+	f.row = start + maxRows
+	f.col = 0
+	if f.row >= len(f.bands) {
+		f.newLatticePage()
 	}
 }
 
@@ -335,17 +599,49 @@ func unionBox(a, b SheetUnit) HomeworkRegion {
 	return HomeworkRegion{ID: a.ID, X: snapMm(x1), Y: snapMm(y1), W: snapMm(x2 - x1), H: snapMm(y2 - y1)}
 }
 
-// RenderSheetUnits lays day 49 on the 3 mm grid. The orange lattice is not drawn.
-func RenderSheetUnits(planDay int, section, src string) ([]HomeworkPage, error) {
-	if planDay != 49 {
-		return nil, fmt.Errorf("solo el día 49")
+func latticeMeta(planDay int) (level string, week int, date string, ok bool) {
+	switch planDay {
+	case 49:
+		return "3er", 10, "2026-12-10", true
+	case 51:
+		return "3er", 11, "2026-12-14", true
+	case 52:
+		return "3er", 11, "2026-12-15", true
+	case 53:
+		return "3er", 11, "2026-12-16", true
+	case 54:
+		return "3er", 11, "2026-12-17", true
+	case 55:
+		return "3er", 11, "2026-12-18", true
+	default:
+		return "", 0, "", false
 	}
-	if section == "mat" {
+}
+
+func figureAhead(items []unitItem) bool {
+	for _, item := range items {
+		if item.kind == "sheet" {
+			return false
+		}
+		if item.kind == "figure" {
+			return true
+		}
+	}
+	return false
+}
+
+// RenderSheetUnits lays the sheet on the four-column, 3 mm grid used on day 49.
+// The orange lattice is not drawn. Days 51–55 use that same grid.
+func RenderSheetUnits(planDay int, section, src string) ([]HomeworkPage, error) {
+	level, week, date, ok := latticeMeta(planDay)
+	if !ok {
+		return nil, fmt.Errorf("sin retícula para el día %d", planDay)
+	}
+	if planDay == 49 && section == "mat" {
 		if cut := strings.Index(src, "\n@@HOJA"); cut >= 0 {
 			src = src[:cut]
 		}
 	}
-	level, week, date := "3er", 10, "2026-12-10"
 	flow := &unitFlow{
 		bands:   unitBands(),
 		cols:    unitColumns(),
@@ -375,7 +671,27 @@ func RenderSheetUnits(planDay int, section, src string) ([]HomeworkPage, error) 
 		open = nil
 		answers = nil
 	}
-	for _, item := range parseUnitItems(src) {
+	items := parseUnitItems(src)
+	for i := 0; i < len(items); {
+		item := items[i]
+		if item.group > 0 && (item.kind == "question" || item.kind == "answer") {
+			closeQuestion()
+			j := i + 1
+			for j < len(items) && items[j].group == item.group {
+				j++
+			}
+			flow.placeBand(items[i:j])
+			i = j
+			continue
+		}
+		if item.kind == "question" && i+1 < len(items) && items[i+1].kind == "figure" {
+			closeQuestion()
+			if _, err := flow.placePromptAndFigure(item); err != nil {
+				return nil, err
+			}
+			i += 2
+			continue
+		}
 		switch item.kind {
 		case "sheet":
 			closeQuestion()
@@ -383,31 +699,43 @@ func RenderSheetUnits(planDay int, section, src string) ([]HomeworkPage, error) 
 		case "gap":
 			closeQuestion()
 			flow.gap()
+		case "figure":
+			closeQuestion()
+			rows := figureRows(flow.spanWidth())
+			body, err := flow.figureBody(snapMm(flow.spanWidth()), blockHeight(rows))
+			if err != nil {
+				return nil, err
+			}
+			flow.placeWide("figure", body, rows)
 		case "heading":
 			closeQuestion()
-			lines := wrapText(item.text, flow.width(), true)
-			if len(lines) == 0 {
-				lines = []string{item.text}
+			wide := item.text == "Actividades" && figureAhead(items[i+1:])
+			inner := flow.width()
+			if wide {
+				inner = flow.spanWidth() - 2*unitInset
 			}
-			flow.place("heading", textBody(lines, true), len(lines), true)
+			lines := wrapItem(item.text, item.english, inner, true)
+			body := textBodyLines(lines)
+			if wide {
+				flow.placeWide("heading", body, len(lines))
+			} else {
+				flow.place("heading", body, len(lines), true)
+			}
 		case "paragraph":
 			closeQuestion()
-			lines := wrapText(item.text, flow.width(), false)
+			lines := wrapItem(item.text, item.english, flow.width(), false)
 			if len(lines) == 0 {
-				continue
+				break
 			}
-			flow.place("paragraph", textBody(lines, false), len(lines), false)
+			flow.place("paragraph", textBodyLines(lines), len(lines), false)
 		case "question":
 			closeQuestion()
-			lines := wrapText(item.text, flow.width(), false)
-			if len(lines) == 0 {
-				lines = []string{item.text}
-			}
+			lines := wrapItem(item.text, item.english, flow.width(), false)
 			rules := item.rules
 			if rules > 0 {
 				flow.reserve(len(lines) + rules)
 			}
-			q := flow.place("question", textBody(lines, false), len(lines), false)
+			q := flow.place("question", textBodyLines(lines), len(lines), false)
 			open = &q
 			if rules > 0 {
 				ans := flow.place("answer", ruleBody(rules, q.W), rules, false)
@@ -421,9 +749,10 @@ func RenderSheetUnits(planDay int, section, src string) ([]HomeworkPage, error) 
 				answers = append(answers, ans)
 			}
 		}
+		i++
 	}
 	closeQuestion()
-	if section == "mat" {
+	if planDay == 49 && section == "mat" {
 		flow.attachMathPractice()
 	}
 	for len(flow.pages) > 1 && len(flow.pages[len(flow.pages)-1]) == 0 {

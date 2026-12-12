@@ -23,16 +23,20 @@ La cabecera no se escribe en el texto. El render la pone en un recuadro propio, 
 - De tres a cinco `## ` con el nombre del contenido (el altar, la concha, el perímetro). No uses Resumen, Puntos principales, Aprendizaje clave ni Conclusión.
 - Cada bloque son dos o tres frases seguidas, unidas en un párrafo. Línea en blanco entre párrafos.
 - Una lista corta puede ir con renglón propio: Primero, Segundo, Fila uno, Caso uno.
-- `@@COL` justo antes de un `## `, para que la columna derecha abra con título y no a media frase.
-- La clase ocupa las dos columnas de la primera hoja y no se cae a una tercera. Cada `## ` lleva dos párrafos: el ejemplo con su nombre, y otro caso del mismo día.
+- Hasta el día 48, `@@COL` abre la columna derecha. Desde el día 49 la retícula de cuatro columnas avanza sola y `@@COL` no cambia de columna.
+- La clase llena la primera hoja y no se cae a una tercera. Cada `## ` lleva dos párrafos: el ejemplo con su nombre, y otro caso del mismo día.
+
+## La retícula
+
+La hoja de la semana 10, la del día 49, no es un texto de dos columnas anchas. Es una retícula de cuatro columnas sobre filas de 3 mm. La clase y las preguntas bajan por la primera columna, siguen en la segunda, luego en la tercera y en la cuarta. `@@COL` no abre una columna gorda: la retícula avanza sola. Los días 51 a 55 usan esa misma retícula.
 
 ## Las actividades
 
 Van en la hoja siguiente, separadas de la clase con `@@HOJA`.
 
-- La imagen va en la pregunta 1, a lo ancho de la columna, con `@@FIG 55` después de su `@@EN`. Esa pregunta pide marcar la imagen. El recuadro de zoom la incluye.
-- Debajo, en la misma columna, `@@TRES` parte el ancho en cuatro columnas. `@@|` pasa a la siguiente. Cada columna es un lugar de la imagen, de izquierda a derecha, con un rótulo corto, su `@@EN` y una raya. No pongas `@@FIG` dentro de esas cuatro columnas. `@@COL` o un `## ` cierran la cuadrícula y devuelven el ancho de la columna.
-- `## Escribe` va en la columna derecha, con sus rayas.
+- La imagen va en la pregunta 1, con `@@FIG 55` después de su `@@EN`. Ocupa el ancho de las cuatro columnas, para que cada lugar del dibujo caiga sobre una columna. El recuadro de zoom incluye la pregunta y la imagen.
+- `@@TRES` pone las cuatro respuestas siguientes, una en cada columna de la retícula, de izquierda a derecha. `@@|` separa una columna de la otra. Cada una lleva un rótulo corto, su `@@EN` y la raya. No pongas `@@FIG` dentro de esas cuatro columnas.
+- Lo que sigue, incluida `## Escribe`, vuelve a bajar por las cuatro columnas.
 
 ```text
 1. Rodea en la imagen los cuatro lugares numerados.
@@ -58,8 +62,8 @@ ____________________________________
 ## Escribe
 ```
 
-❌ BAD: una lista vertical de preguntas y la imagen suelta, sin que cada columna nombre un lugar del dibujo
-✅ GOOD: la pregunta 1 marca la imagen y las cuatro columnas responden, en el mismo orden, a sus cuatro lugares
+❌ BAD: dos columnas anchas, o cuatro celdas metidas dentro de una sola de esas columnas
+✅ GOOD: la clase y las preguntas recorren las cuatro columnas de la retícula, y la imagen queda encima de esas cuatro columnas
 
 ## Inglés
 

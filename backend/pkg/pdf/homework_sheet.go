@@ -457,10 +457,14 @@ func HomeworkSectionPages(planDay int, section string) ([]HomeworkPage, bool) {
 	if text == "" {
 		return nil, false
 	}
-	if planDay == 49 {
+	if _, _, _, lattice := latticeMeta(planDay); lattice {
 		pages, err := RenderSheetUnits(planDay, section, text)
 		if err != nil || len(pages) == 0 {
 			return nil, false
+		}
+		if planDay >= 51 && section == "mat" {
+			svg, regions := renderMathPractice(planDay, homeworkHeadFor(planDay, section), len(pages)+1)
+			pages = append(pages, HomeworkPage{SVG: svg, Kind: HomeworkKindActivity, Regions: regions})
 		}
 		return pages, true
 	}
@@ -514,10 +518,14 @@ func HomeworkReviewPages(planDay int, section string, fills []ClassRetryAnswer) 
 	}
 	text, used := applyClassRetryLines(text, fills)
 	text = AppendUnmatchedRetry(text, fills, used)
-	if planDay == 49 {
+	if _, _, _, lattice := latticeMeta(planDay); lattice {
 		pages, err := RenderSheetUnits(planDay, section, text)
 		if err != nil || len(pages) == 0 {
 			return nil, false
+		}
+		if planDay >= 51 && section == "mat" {
+			svg, regions := renderMathPractice(planDay, homeworkHeadFor(planDay, section), len(pages)+1)
+			pages = append(pages, HomeworkPage{SVG: svg, Kind: HomeworkKindActivity, Regions: regions})
 		}
 		return pages, true
 	}

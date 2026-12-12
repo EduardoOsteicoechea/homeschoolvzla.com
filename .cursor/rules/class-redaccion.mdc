@@ -29,8 +29,8 @@ No uses Resumen, Conclusión, Puntos principales ni Aprendizaje clave como títu
 ## El cuerpo
 
 - De tres a cinco `## ` con el nombre de lo que se explica.
-- `@@COL` va justo antes de un `## `.
-- La clase llena las dos columnas de la primera hoja y no pasa a otra.
+- `@@COL` va justo antes de un `## ` en las hojas de dos columnas. Desde el día 49 la retícula de cuatro columnas avanza sola.
+- La clase llena la primera hoja y no pasa a otra.
 - Las preguntas, si las hay, empiezan en `@@HOJA`. No las mezcles con la explicación.
 - Inglés enseña a escribir, y cada día pide una escritura distinta. La primera vez que aparece una palabra en inglés, di en español qué significa.
 
