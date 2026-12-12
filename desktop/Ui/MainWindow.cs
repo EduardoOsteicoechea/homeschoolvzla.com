@@ -22,6 +22,8 @@ public sealed class MainWindow : Window
     Border? _left;
     Border? _right;
     Border? _centerBar;
+    Border? _shade;
+    Button? _maxButton;
     UIElement? _page;
     IPageTools? _pageTools;
 
@@ -65,6 +67,7 @@ public sealed class MainWindow : Window
             var chrome = WindowChrome.GetWindowChrome(this);
             if (chrome == null) return;
             chrome.ResizeBorderThickness = WindowState == WindowState.Maximized ? new Thickness(0) : new Thickness(6);
+            SyncMaxGlyph();
         };
         PreviewKeyDown += (_, e) =>
         {
@@ -145,16 +148,18 @@ public sealed class MainWindow : Window
             if (e.ClickCount == 2) ToggleMax();
             else DragMove();
         };
-        drag.Child = new TextBlock { Text = "Arrastra para mover", VerticalAlignment = VerticalAlignment.Center, Opacity = 0.65 };
+        drag.Child = new TextBlock { Text = "Arrastra para mover", VerticalAlignment = VerticalAlignment.Center, Opacity = 0.65, TextWrapping = TextWrapping.Wrap };
         leftBody.Children.Add(drag);
         var windowRow = new StackPanel { Orientation = Orientation.Horizontal };
-        windowRow.Children.Add(Chrome.Word("Minimizar", () => WindowState = WindowState.Minimized, plain: true));
-        windowRow.Children.Add(Chrome.Word("Maximizar", ToggleMax, plain: true));
-        windowRow.Children.Add(Chrome.Word("Cerrar", Close, plain: true));
+        windowRow.Children.Add(Chrome.Icon("\uE921", "Minimizar", () => WindowState = WindowState.Minimized));
+        _maxButton = Chrome.Icon("\uE922", "Maximizar", ToggleMax);
+        windowRow.Children.Add(_maxButton);
+        windowRow.Children.Add(Chrome.Icon("\uE8BB", "Cerrar", Close, color: new SolidColorBrush(Color.FromRgb(176, 32, 32))));
+        SyncMaxGlyph();
         leftBody.Children.Add(windowRow);
         if (tools)
         {
-            leftBody.Children.Add(new TextBlock { Text = _model.SessionLabel, FontSize = 16, Margin = new Thickness(0, 12, 0, 8) });
+            leftBody.Children.Add(new TextBlock { Text = _model.SessionLabel, FontSize = 16, Margin = new Thickness(0, 12, 0, 8), TextWrapping = TextWrapping.Wrap });
             foreach (Dest dest in Enum.GetValues<Dest>())
             {
                 if (!DestRules.Allowed(dest, _model.Role)) continue;
@@ -171,12 +176,11 @@ public sealed class MainWindow : Window
         }
         _left = new Border
         {
-            Width = 280,
+            Width = 160,
             HorizontalAlignment = HorizontalAlignment.Left,
             Background = Brushes.White,
             BorderBrush = Brushes.Gray,
             BorderThickness = new Thickness(0, 0, 1, 0),
-            Margin = new Thickness(0, 83, 0, 0),
             Visibility = _menusOpen ? Visibility.Visible : Visibility.Collapsed,
             Child = new ScrollViewer { Content = leftBody, VerticalScrollBarVisibility = ScrollBarVisibility.Auto },
         };
@@ -215,7 +219,16 @@ public sealed class MainWindow : Window
             ShowCenter(_center.Children.Count > 0);
         }
         else if (_menusOpen && tools) _tools.Children.Add(new TextBlock { Text = "Esta página no tiene herramientas.", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(8) });
+        _shade = new Border
+        {
+            Background = Brushes.Transparent,
+            Visibility = _menusOpen ? Visibility.Visible : Visibility.Collapsed,
+        };
+        _shade.MouseLeftButtonDown += (_, e) => CloseFromOutside(e);
+        _shade.StylusDown += (_, e) => CloseFromOutside(e);
+        Panel.SetZIndex(_shade, 7);
         var opener = MenuButton();
+        host.Children.Add(_shade);
         host.Children.Add(_left);
         host.Children.Add(_centerBar);
         host.Children.Add(_right);
@@ -226,6 +239,7 @@ public sealed class MainWindow : Window
     void ToggleMenus()
     {
         _menusOpen = !_menusOpen;
+        if (_shade != null) _shade.Visibility = _menusOpen ? Visibility.Visible : Visibility.Collapsed;
         if (_left != null) _left.Visibility = _menusOpen ? Visibility.Visible : Visibility.Collapsed;
         var tools = _model.SignedIn;
         if (_right != null) _right.Visibility = _menusOpen && tools ? Visibility.Visible : Visibility.Collapsed;
@@ -294,6 +308,21 @@ public sealed class MainWindow : Window
             if (found != null) return found;
         }
         return null;
+    }
+
+    void CloseFromOutside(InputEventArgs e)
+    {
+        if (!_menusOpen) return;
+        ToggleMenus();
+        e.Handled = true;
+    }
+
+    void SyncMaxGlyph()
+    {
+        if (_maxButton == null) return;
+        var maxed = WindowState == WindowState.Maximized;
+        _maxButton.Content = maxed ? "\uE923" : "\uE922";
+        _maxButton.ToolTip = maxed ? "Restaurar" : "Maximizar";
     }
 
     void ToggleMax() => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
