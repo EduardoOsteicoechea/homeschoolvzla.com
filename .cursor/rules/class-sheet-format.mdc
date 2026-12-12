@@ -12,7 +12,7 @@ El formato base usa `## ` (negrita y un hueco), una línea en blanco (pausa cort
 
 Desde la semana 11, cada subtítulo, párrafo, pregunta e instrucción en español lleva debajo `@@EN ` y su traducción inglesa, sin una línea en blanco entre ambos. Conserva el sentido y el orden siempre que el inglés lo permita. Los dos idiomas comparten número, recuadro y respuesta. No dupliques la respuesta del niño.
 
-La primera pregunta de actividad lleva `@@FIG 55` después de su traducción y antes de la raya. La imagen de 55 mm de alto queda en el mismo recuadro. En S11 se selecciona por día y materia en `backend/pkg/pdf/sheet_figures.go`. Antes de activar otras semanas registra sus ilustraciones y fuentes; las fichas del calendario no son las hojas de clase.
+La primera pregunta de actividad lleva `@@FIG 55` después de su traducción y antes de la raya. La imagen de 55 mm de alto queda en el mismo recuadro. En S11 se selecciona por día y materia en `backend/pkg/pdf/sheet_figures.go`. Antes de activar otras semanas registra sus ilustraciones y fuentes. Esas marcas envuelven el contenido de la ficha del día: el proyecto, la fase, el objetivo y las dos actividades se conservan como indica `update-class.mdc`. La ficha no sustituye a la hoja.
 
 La primera hoja es clase. Lo que sigue a `@@HOJA` es actividad. La de fotos es evidencia. El zoom solo existe en la de actividad. El detalle está en `sheet-kinds.mdc`.
 

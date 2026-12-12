@@ -20,6 +20,35 @@ Antes de escribir, confirma estos cuatro datos y no los mezcles con otro día ni
 
 Si el mismo mensaje ya trae los cuatro, repítelos en una línea y sigue. Si falta uno, pregunta y espera. No lo completes por el archivo que esté abierto ni por la clase del día anterior.
 
+## La ficha manda el contenido
+
+Desde el día 51, abre la ficha de ese día antes de redactar y escribe la hoja a partir de ella:
+
+`frontend/eoschool/requirements/curriculum/day-sheets/d{día}.mppe-day.json`
+
+La guía del año está en `docs/tercero-semanas-11-40.md`. De la ficha salen el proyecto de la semana (`weekProject`), la fase (`phase`) y, en cada materia, el objetivo, el aprendizaje, la meta (`canDo`), las dos actividades y las referencias. El aprendizaje de la ficha es la frase que empieza «Lo que aprendes hoy:».
+
+La hoja explica ese contenido con la voz de `class-redaccion.mdc` y las marcas de `class-sheet-format.mdc`: el ejemplo, la traducción `@@EN` y una imagen `@@FIG` en la primera pregunta. Puede precisar el caso y las palabras nuevas. Conserva el proyecto, la fase, el objetivo y las dos actividades. No cambies el tema, no adelantes el de otra semana y no conviertas una referencia parcial o de un grado anterior en un desempeño de secundaria.
+
+La fase decide la tarea:
+
+- **Explorar.** Un caso visible. El nombre de la idea va después del ejemplo.
+- **Practicar.** Se cambia una condición del mismo caso.
+- **Aplicar.** Un caso distinto y una evidencia que se guarda para la exposición.
+- **Repaso o recuperación.** Si faltó, el ejemplo esencial de la jornada perdida. Si está al día, una dificultad de esta semana. Las dos rutas van en la actividad. No se adelanta el tema siguiente.
+- **Exposición.** Mostrar la evidencia y explicarla en un minuto. No se vuelve a producir el trabajo.
+
+Un feriado (`dayKind` holiday) se queda como está: solo Biblia. No se le agregan las otras materias.
+
+Al generar una semana, escribe las siete materias de cada día lectivo de esa semana. Los días 51 a 55 ya tienen hoja; al corregirlos, la hoja publicada y la ficha siguen diciendo lo mismo. Del 56 al 200 la ficha es la fuente y la hoja no existe hasta este paso.
+
+La hoja no queda publicada con solo el `.txt`. En el mismo cambio registra el texto para que `homeworkSources` lo sirva y registra la imagen de ese día y esa materia en el selector de figuras. Sin esas dos piezas, la interfaz sigue diciendo que la clase no está.
+
+```text
+❌ BAD: el día 66 pide trama en viñetas y la hoja enseña el adjetivo, o repite el Nilo en la semana del teatro
+✅ GOOD: el día 66, Lenguaje, enseña a ubicar personaje, lugar y problema en tres dibujos, dentro de «Teatro de sombras y formas»
+```
+
 ## Inteligencia artificial
 
 Al actualizar IA, actualiza también el sandbox local que lee la ventana del niño. Solo estos dos archivos:
