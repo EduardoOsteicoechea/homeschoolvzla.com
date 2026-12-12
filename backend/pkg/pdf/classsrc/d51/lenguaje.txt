@@ -11,10 +11,16 @@ Esto es importante porque: si buscas un lugar, no te basta saber el nombre de un
 Alguien lleva una vasija, un recipiente para guardar agua. Para descubrir el objeto, empiezas con «qué». Para saber en qué lugar lo deja, empiezas con «dónde».
 @@EN Someone is carrying a jar, a container for water. To find out what the object is, start with “what.” To find out where the person puts it, start with “where.”
 
+Si señalas la vasija y preguntas «dónde», la respuesta será un lugar, no el nombre del objeto. La primera palabra cambia lo que te van a contestar.
+@@EN If you point at the jar and ask “where,” the answer will be a place, not the name of the object. The first word changes the answer you get.
+
 ## La razón y los pasos
 @@EN The reason and the steps
 El agua se ve turbia, es decir, cuesta ver a través de ella. Con «por qué» buscas la razón. Con «cómo» pides los pasos para separar la arena del agua.
 @@EN The water looks cloudy, which means it is hard to see through it. Use “why” to ask for the reason. Use “how” to ask for the steps to separate sand from water.
+
+«Por qué está turbia» espera una causa, como la arena que se mezcla. «Cómo la separas» espera los pasos, como dejarla quieta.
+@@EN “Why is it cloudy” expects a cause, such as the sand mixed in. “How do you separate it” expects the steps, such as letting it sit still.
 
 @@COL
 ## Una pista en cada detalle
@@ -22,40 +28,56 @@ El agua se ve turbia, es decir, cuesta ver a través de ella. Con «por qué» b
 Junto al río trabaja un escriba, alguien que escribe para otros. Decir «el escriba» aclara de quién hablas. Decir solo «él» puede dejar dudas.
 @@EN A scribe, someone who writes for others, works by the river. Saying “the scribe” makes it clear who you mean. Saying only “he” may leave people guessing.
 
+Si en la orilla hay un escriba y un barquero, «él» no dice cuál de los dos. El nombre quita esa duda.
+@@EN If a scribe and a boatman are both on the bank, “he” does not say which one. The name removes that doubt.
+
 ## Dos signos
 @@EN Two marks
 Al escribir en español, abre la pregunta con ¿ y ciérrala con ?. Pon la tilde, la rayita que ves sobre la vocal de «cómo». En inglés solo va el signo final.
 @@EN In Spanish, open a question with ¿ and close it with ?. Add the accent mark, the little line above the vowel in “cómo.” English uses only the closing mark.
+
+Sin el signo de apertura, la frase parece una afirmación hasta el final. La tilde de «cómo» también avisa que preguntas por los pasos.
+@@EN Without the opening mark, the sentence looks like a statement until the end. The accent on “cómo” also shows that you are asking for the steps.
 @@HOJA
 @@TITULO Actividades
 @@SUB Día 51 · 14 de diciembre de 2026 · La respuesta está en la clase.
 
 ## Actividades
 @@EN Activities
-1. Busca los cuatro detalles numerados. Rodéalos y anota sus nombres en orden.
-@@EN Find the four numbered details. Circle them and list their names in order.
+1. Rodea en la imagen los cuatro números. El 1 es el escriba, el 2 la barca, el 3 la vasija y el 4 la pirámide.
+@@EN Circle the four numbers in the picture. 1 is the scribe, 2 the boat, 3 the jar and 4 the pyramid.
 @@FIG 55
+@@TRES
+2. Qué
+@@EN What
 ____________________________________
-
-2. Empareja «dónde» y «por qué» con razón y lugar.
-@@EN Match “where” and “why” to reason and place.
+@@|
+3. Dónde
+@@EN Where
 ____________________________________
-
+@@|
+4. Por qué
+@@EN Why
+____________________________________
+@@|
+5. Cómo
+@@EN How
+____________________________________
 @@COL
 ## Usa las pistas
 @@EN Use the clues
-3. Añade los dos signos en español: Cómo separas la arena del agua
-@@EN Add both question marks to the Spanish question: How do you separate sand from water
+6. ¿Qué pregunta, de las cuatro, harías sobre la vasija del número 3?
+@@EN Which of the four questions would you ask about the jar at number 3?
 ____________________________________
 
-4. Haz una pregunta con «qué» sobre el escriba y otra con «dónde» sobre el bote.
-@@EN Ask a “what” question about the scribe and a “where” question about the boat.
+7. Añade los dos signos: Cómo separas la arena del agua
+@@EN Add both Spanish question marks: How do you separate the sand from the water
 ____________________________________
 
 ## Escribe
 @@EN Write
-Otras dos preguntas: una sobre la vasija y otra sobre la pirámide. Usa «cómo» y «por qué».
-@@EN Write two more questions: one about the jar and one about the pyramid. Use “how” and “why.”
+Una pregunta con «qué» sobre el escriba y otra con «dónde» sobre la barca. Usa los dos signos.
+@@EN Write a “what” question about the scribe and a “where” question about the boat. Use both question marks.
 ____________________________________
 ____________________________________
 ____________________________________

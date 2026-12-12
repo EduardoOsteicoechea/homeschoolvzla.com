@@ -11,10 +11,16 @@ Esto es importante porque: puedes elegir qué leer según el dato que buscas.
 En 1922, el equipo de Howard Carter encontró la tumba del rey Tutankamón en Egipto. Al contar un hecho reciente, una noticia dice qué pasó, cuándo y dónde. Así se habría contado entonces.
 @@EN In 1922, Howard Carter’s team found King Tutankhamun’s tomb in Egypt. A news report tells what happened, when and where, while the event is still recent. That is how it could have been reported then.
 
+Ayer leíste un cuento de Meri. Ese cuento puede inventar el problema. La noticia de 1922 cuenta un hallazgo que ocurrió.
+@@EN Yesterday you read Meri’s story. That story may invent the problem. The 1922 news report tells a discovery that happened.
+
 ## El nombre grande
 @@EN The big name at the top
 «Encuentran la tumba de un rey» podría ir arriba de la noticia. Esa frase corta que anuncia el hecho es el titular. Debajo se añaden los detalles.
 @@EN “King’s tomb found” could go above the news report. That short phrase announcing the event is the headline. Details come below it.
+
+El titular no explica toda la vida de Carter. Solo anuncia el hecho. El año y el lugar van debajo.
+@@EN The headline does not tell Carter’s whole life. It only announces the event. The year and the place come below.
 
 @@COL
 ## La vida de una persona
@@ -22,40 +28,56 @@ En 1922, el equipo de Howard Carter encontró la tumba del rey Tutankamón en Eg
 Howard Carter nació en Inglaterra en 1874. De joven dibujó objetos antiguos en Egipto y años después dirigió la búsqueda de la tumba. Contar en orden la vida de alguien es escribir una biografía.
 @@EN Howard Carter was born in England in 1874. As a young man he drew ancient objects in Egypt and years later led the search for the tomb. Telling someone’s life story in order means writing a biography.
 
+La biografía empieza antes de 1922. La noticia empieza en el día del hallazgo. No cuentan el mismo tramo de tiempo.
+@@EN The biography starts before 1922. The news report starts on the day of the discovery. They do not cover the same stretch of time.
+
 ## Cómo ocurría la crecida
 @@EN How the flood happened
 Las lluvias lejos de Egipto hacían subir el Nilo. El agua cubría los campos y al bajar dejaba tierra fina. Un texto informativo como este explica cómo ocurre algo.
 @@EN Rain far from Egypt made the Nile rise. Water covered the fields and left fine soil behind as it fell. An informational text like this explains how something happens.
+
+No nombra un día ni una persona. Explica un proceso: por qué subía el río y qué dejaba al bajar.
+@@EN It does not name one day or one person. It explains a process: why the river rose and what it left when it fell.
 @@HOJA
 @@TITULO Actividades
 @@SUB Día 53 · 16 de diciembre de 2026 · La respuesta está en la clase.
 
 ## Actividades
 @@EN Activities
-1. Une cada recuadro con su pista: hecho reciente, vida o explicación. Escribe un titular para el hallazgo de 1922.
-@@EN Match each box to its clue: recent event, life or explanation. Write a headline for the discovery in 1922.
+1. En la imagen hay tres recuadros. Escribe en cada columna qué tipo de texto es. En la cuarta, el año del hallazgo.
+@@EN The picture has three boxes. In each column write what kind of text it is. In the fourth, write the year of the discovery.
 @@FIG 55
+@@TRES
+2. Vida
+@@EN Life
 ____________________________________
-
-2. ¿Qué dato falta en «Encontraron una tumba en Egipto»: qué, cuándo o dónde?
-@@EN What is missing from “A tomb was found in Egypt”: what, when or where?
+@@|
+3. Explicación
+@@EN Explanation
 ____________________________________
-
+@@|
+4. Noticia
+@@EN News
+____________________________________
+@@|
+5. 1922
+@@EN 1922
+____________________________________
 @@COL
 ## Usa las pistas
 @@EN Use the clues
-3. Ordena estos hechos de la vida de Carter: buscó la tumba, nació, dibujó objetos.
-@@EN Put these events in Carter’s life in order: he looked for the tomb, was born, drew objects.
+6. ¿Qué dato pide una noticia que una biografía puede contar más tarde?
+@@EN What fact does a news report give that a biography may tell later?
 ____________________________________
 
-4. Relaciona «nació en 1874» y «el río subía por las lluvias» con informativo o biografía.
-@@EN Match “was born in 1874” and “the river rose because of rain” to informational text or biography.
+7. ¿El texto de la crecida cuenta un día o explica un proceso?
+@@EN Does the flood text tell about one day or explain a process?
 ____________________________________
 
 ## Escribe
 @@EN Write
-Tres líneas para explicar la crecida del Nilo: la causa, lo que pasaba en los campos y lo que quedaba.
-@@EN Write three lines explaining the Nile flood: its cause, what happened in the fields and what was left behind.
+Un titular de la noticia, una frase de la biografía de Carter y una frase que explique la crecida.
+@@EN Write a headline for the news report, one sentence from Carter’s biography and one sentence that explains the flood.
 ____________________________________
 ____________________________________
 ____________________________________

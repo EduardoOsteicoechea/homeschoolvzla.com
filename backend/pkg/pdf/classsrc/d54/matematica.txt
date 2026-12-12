@@ -2,67 +2,85 @@
 @@SUB Día 54 · 17 de diciembre de 2026
 
 Lo que aprendes hoy: a revisar un camino usando el número de lados.
-@@EN What you learn today: how to check a path by counting sides.
+@@EN What you learn today: how to check a path by the number of sides.
 Esto es importante porque: una figura puede ser un polígono sin servir para este camino.
-@@EN Why this matters: a shape can be a polygon without belonging on this path.
+@@EN Why this matters: a shape can be a polygon and still not belong on this path.
 
 Si te falta una clase, termínala hoy. Si estás al día, haz este repaso.
 @@EN If you missed a lesson, finish it today. If you are caught up, do this review.
 
 ## Antes de contar
-@@EN Before counting
+@@EN Before you count
 Una figura abierta deja un hueco en el borde. Un círculo se cierra, pero tiene una curva. Ninguno de los dos es un polígono.
-@@EN An open shape has a gap in its outline. A circle is closed, but its edge is curved. Neither is a polygon.
+@@EN An open shape leaves a gap in its outline. A circle is closed, but it has a curve. Neither one is a polygon.
+
+En la cuadrícula hay un círculo y un borde sin cerrar. Esos dos no entran en el camino, aunque estén dibujados.
+@@EN The grid has a circle and an outline that is not closed. Those two do not belong on the path, even though they are drawn.
 
 ## Dos que se quedan fuera
-@@EN Two to leave out
+@@EN Two that stay off the path
 Un triángulo sí es un polígono de tres lados. Un cuadrilátero también lo es y tiene cuatro. Para el camino de hoy necesitas por lo menos cinco lados.
-@@EN A triangle is a polygon with three sides. A quadrilateral is one too and has four. For today’s path you need at least five sides.
+@@EN A triangle is a polygon with three sides. A quadrilateral is one too, and it has four. Today’s path needs at least five sides.
+
+Tener un nombre de polígono no alcanza. El camino pide de cinco a ocho lados.
+@@EN Having the name of a polygon is not enough. The path asks for five to eight sides.
 
 @@COL
 ## Cuatro nombres para avanzar
-@@EN Four names to move forward
+@@EN Four names for moving ahead
 Con cinco lados pasas por un pentágono y con seis por un hexágono. Con siete pasas por un heptágono y con ocho por un octágono. Cuenta desde un vértice marcado y no lo cuentes dos veces.
-@@EN With five sides you cross a pentagon and with six a hexagon. With seven you cross a heptagon and with eight an octagon. Start at a marked vertex and do not count it twice.
+@@EN With five sides you pass through a pentagon and with six through a hexagon. With seven you pass through a heptagon and with eight through an octagon. Count from a marked vertex and do not count it twice.
+
+Esos cuatro nombres son las únicas casillas del camino. El orden del dibujo puede saltarse uno: tú lo cuentas.
+@@EN Those four names are the only squares on the path. The drawing’s order may skip one: you are the one who counts.
 
 ## La regla de este recorrido
-@@EN The rule for this path
+@@EN The rule of this route
 Pasa de una casilla a otra por un lado compartido, sin saltar por las esquinas. Pueden entrar polígonos regulares o irregulares. Aquí importa que tengan de cinco a ocho lados.
-@@EN Move between squares that share a side, without jumping across corners. Both regular and irregular polygons can be on the path. What matters here is that they have five to eight sides.
+@@EN Move from one square to the next along a shared side, without jumping across corners. Regular or irregular polygons may be used. What matters here is that they have five to eight sides.
+
+Si el camino dibujado entra en un círculo, esa casilla está mal. No la cuentes como un paso.
+@@EN If the drawn path enters a circle, that square is wrong. Do not count it as a step.
 @@HOJA
 @@TITULO Actividades
 @@SUB Día 54 · 17 de diciembre de 2026 · La respuesta está en la clase.
 
 ## Actividades
 @@EN Activities
-1. Pinta el camino del templo al río por polígonos de 5 a 8 lados. Anota en orden los números de lados.
-@@EN Color the path from the temple to the river through polygons with 5 to 8 sides. Write the side counts in order.
+1. La cuadrícula tiene cuatro columnas. En la primera fila, anota cuántos lados tiene cada figura. El círculo no cuenta.
+@@EN The grid has four columns. In the first row, write how many sides each shape has. The circle does not count.
 @@FIG 55
+@@TRES
+2. Cinco
+@@EN Five
 ____________________________________
-
-2. ¿Qué figura del camino tiene siete vértices?
-@@EN Which shape on the path has seven vertices?
+@@|
+3. Seis
+@@EN Six
 ____________________________________
-
+@@|
+4. Siete
+@@EN Seven
+____________________________________
+@@|
+5. Ocho
+@@EN Eight
+____________________________________
 @@COL
 ## Usa las pistas
 @@EN Use the clues
-3. ¿Por qué el triángulo no sirve para este camino aunque es un polígono?
-@@EN Why is a triangle left off this path even though it is a polygon?
+6. ¿Por qué el triángulo y el círculo no sirven para este camino?
+@@EN Why do the triangle and the circle not belong on this path?
 ____________________________________
 
-4. Corrige: «Un círculo es un polígono porque se cierra».
-@@EN Correct this: “A circle is a polygon because it is closed.”
-____________________________________
-
-5. ¿Qué dos cosas deben ser iguales en un polígono regular?
-@@EN Which two features must be equal in a regular polygon?
+7. El camino dibujado dice 5, 6, 7, 8, 5, 6 y pasa por un círculo. ¿Qué casilla sobra?
+@@EN The drawn path says 5, 6, 7, 8, 5, 6 and passes through a circle. Which square does not belong?
 ____________________________________
 
 ## Escribe
 @@EN Write
-El nombre de la primera figura del camino y el de la última. Explica cómo las reconociste.
-@@EN Write the names of the first and last shapes on the path. Explain how you recognized them.
+Si faltaste, explica qué es un polígono con la puerta o con el mosaico. Si estás al día, di la regla del camino en dos frases.
+@@EN If you missed a lesson, explain what a polygon is, using the door or the mosaic. If you are caught up, state the path’s rule in two sentences.
 ____________________________________
 ____________________________________
 ____________________________________

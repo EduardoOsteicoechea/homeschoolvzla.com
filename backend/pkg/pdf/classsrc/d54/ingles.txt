@@ -2,7 +2,7 @@
 @@SUB Día 54 · 17 de diciembre de 2026
 
 Lo que aprendes hoy: a reparar un párrafo en inglés sobre el Nilo.
-@@EN What you learn today: how to fix an English paragraph about the Nile.
+@@EN What you learn today: how to repair an English paragraph about the Nile.
 Esto es importante porque: una sola palabra puede poner una casa dentro del agua.
 @@EN Why this matters: one word can put a house in the water.
 
@@ -12,53 +12,75 @@ Si te falta una clase, termínala hoy. Si estás al día, haz este repaso.
 ## La casa y la barca
 @@EN The house and the boat
 La barca está en el agua y la casa está cerca del río. In significa en o dentro de; near significa cerca de. Comprueba cada palabra mirando el dibujo.
-@@EN The boat is in the water and the house is near the river. In means en or dentro de; near means cerca de. Check each word against the picture.
+@@EN The boat is in the water and the house is near the river. In means en or dentro de; near means cerca de. Check each word by looking at the picture.
+
+The house is in the river mete la casa en el agua. Near la deja en la orilla, que es lo que se ve.
+@@EN The house is in the river puts the house in the water. Near leaves it on the bank, which is what you see.
 
 ## El mensaje que llegó
 @@EN The message that arrived
 Alguien quiso decir que el Nilo es largo, la casa está cerca y la barca está en el agua. Escribió «the Nile is long dry the house is near the river the boat is in the water». Se coló dry, que significa seco.
-@@EN Someone wanted to say that the Nile is long, the house is nearby and the boat is in the water. They wrote “the Nile is long dry the house is near the river the boat is in the water.” The extra word is dry, which means seco.
+@@EN Someone meant that the Nile is long, the house is near and the boat is in the water. They wrote “the Nile is long dry the house is near the river the boat is in the water.” The word dry, which means seco, slipped in.
+
+Dry sobra. El Nilo del dibujo es largo, no un desierto. Esa palabra se quita.
+@@EN Dry does not belong. The Nile in the picture is long, not a desert. That word comes out.
 
 @@COL
 ## Tres comienzos
 @@EN Three beginnings
 Busca el nombre de cada cosa: el Nilo, la casa y la barca. Cada oración empieza con The, que aquí significa el o la. Escribe la primera letra en mayúscula y conserva la N de Nile.
-@@EN Find the name of each thing: the Nile, the house and the boat. Each sentence starts with The, meaning el or la here. Capitalize the first letter and keep the capital N in Nile.
+@@EN Find the name of each thing: the Nile, the house and the boat. Each sentence starts with The, which here means el or la. Write the first letter as a capital and keep the N in Nile.
+
+Son tres oraciones, no una tira de palabras. Cada una presenta un solo lugar del dibujo.
+@@EN There are three sentences, not one string of words. Each one presents a single place in the picture.
 
 ## Tres finales
 @@EN Three endings
 Lee en voz alta y detente después de long, river y water. Ahí va un punto en cada caso. Las tres oraciones siguen juntas porque hablan de la misma escena.
 @@EN Read aloud and stop after long, river and water. A period goes in each of those places. The three sentences stay together because they describe the same scene.
+
+El punto cierra la frase. Sin él, dry y the house parecen seguir en la misma oración.
+@@EN The period closes the sentence. Without it, dry and the house seem to continue in the same sentence.
 @@HOJA
 @@TITULO Actividades
 @@SUB Día 54 · 17 de diciembre de 2026 · La respuesta está en la clase.
 
 ## Actividades
 @@EN Activities
-1. Rodea la palabra inglesa que no coincide con la casa del dibujo. Escribe la oración correcta en inglés.
-@@EN Circle the English word that does not match the house in the picture. Write the correct sentence in English.
+1. En la imagen, la frase de abajo tiene un error. Marca la casa fuera del agua y tacha la palabra que sobra.
+@@EN In the picture, the sentence below has a mistake. Mark the house out of the water and cross out the extra word.
 @@FIG 55
+@@TRES
+2. Casa
+@@EN House
 ____________________________________
-
-2. En «the Nile is long dry», ¿qué palabra inglesa sobra?
-@@EN In “the Nile is long dry,” which English word does not belong?
+@@|
+3. Río
+@@EN River
 ____________________________________
-
+@@|
+4. Barca
+@@EN Boat
+____________________________________
+@@|
+5. Frase
+@@EN Sentence
+____________________________________
 @@COL
 ## Usa las pistas
 @@EN Use the clues
-3. Corrige la mayúscula y el punto: the boat is in the water
-@@EN Fix the capital letter and period: the boat is in the water
+6. ¿La casa usa in o near? ¿La barca usa in o near?
+@@EN Does the house use in or near? Does the boat use in or near?
 ____________________________________
 
-4. Elige en inglés: The house is ___ the river. ¿In o near?
-@@EN Choose in English: The house is ___ the river. In or near?
+7. Escribe las tres oraciones con mayúscula y punto, sin la palabra dry.
+@@EN Write the three sentences with a capital letter and a period, without the word dry.
 ____________________________________
 
 ## Escribe
 @@EN Write
-En inglés, el párrafo reparado del mensaje. Deja tres oraciones, tres mayúsculas iniciales y tres puntos.
-@@EN Write the repaired message as an English paragraph. Keep three sentences, three initial capitals and three periods.
+Si faltaste, escribe Egypt has a long river. Si estás al día, el párrafo corregido de tres oraciones.
+@@EN If you missed a lesson, write Egypt has a long river. If you are caught up, write the corrected three-sentence paragraph.
 ____________________________________
 ____________________________________
 ____________________________________

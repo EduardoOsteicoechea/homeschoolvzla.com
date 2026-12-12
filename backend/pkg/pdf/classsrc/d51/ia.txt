@@ -11,10 +11,16 @@ Esto es importante porque: puedes detectar lo que sobra antes de aceptar el dibu
 Imagina una pirámide de bloques junto a una franja azul que representa el Nilo. Esa copia pequeña de un lugar se llama maqueta. Hoy vas a pedir una imagen de la maqueta.
 @@EN Imagine a pyramid of blocks beside a blue strip that stands for the Nile. This small copy of a place is called a model. Today you will ask for a picture of the model.
 
+En esa escena caben la pirámide, la palmera, la barca y la casa de adobe. Un auto no cabe, porque no existía entonces.
+@@EN The pyramid, the palm, the boat and the adobe house fit in that scene. A car does not fit, because it did not exist then.
+
 ## Quién da la orden
 @@EN Who gives the instruction
 Tú dices qué debe verse. El agente es el programa que recibe tu pedido y lo escribe. A ese pedido se le llama prompt.
 @@EN You say what should appear. The agent is the program that receives your request and writes it down. That request is called a prompt.
+
+Si el prompt dice «una pirámide», el agente no debe añadir un cohete. La orden pone el límite de lo que puede aparecer.
+@@EN If the prompt says “one pyramid,” the agent must not add a rocket. The instruction sets the limit of what may appear.
 
 @@COL
 ## Dos frases tuyas
@@ -22,40 +28,56 @@ Tú dices qué debe verse. El agente es el programa que recibe tu pedido y lo es
 En la primera frase, di cuántas pirámides quieres, de qué están hechas y junto a qué río van. En la segunda, nombra tres cosas de hoy que no pertenecen al antiguo Egipto.
 @@EN In the first sentence, say how many pyramids you want, what they are made of and which river they stand beside. In the second, name three things from today that do not belong in ancient Egypt.
 
+La primera frase incluye lo que sí va. La segunda excluye lo que ves aparte: el auto, el cohete y el teléfono.
+@@EN The first sentence includes what belongs. The second leaves out what you see off to the side: the car, the rocket and the phone.
+
 ## La revisión
 @@EN Checking the picture
 Si pediste una pirámide y ves dos, sobra una. Un objeto que se coló sin permiso es un intruso. Compara el dibujo con tus dos frases y pide que quiten lo que sobra.
 @@EN If you asked for one pyramid and see two, one is extra. An object that slipped in without permission is an intruder. Compare the drawing with your two sentences and ask to remove anything extra.
+
+Tachar el intruso es decir que no cumple el prompt. No taches la pirámide si esa sí la pediste.
+@@EN Crossing out an intruder means it does not follow the prompt. Do not cross out the pyramid if that is what you asked for.
 @@HOJA
 @@TITULO Actividades
 @@SUB Día 51 · 14 de diciembre de 2026 · La respuesta está en la clase.
 
 ## Actividades
 @@EN Activities
-1. Encuentra los tres intrusos modernos. Tacha cada uno con una X y escribe qué no debe aparecer.
-@@EN Find the three modern intruders. Cross each one out with an X and write what must stay out.
+1. En la imagen, deja la pirámide, la palmera, la barca y la casa. Tacha el auto, el cohete y el teléfono.
+@@EN In the picture, keep the pyramid, the palm, the boat and the house. Cross out the car, the rocket and the phone.
 @@FIG 55
+@@TRES
+2. Pirámide
+@@EN Pyramid
 ____________________________________
-
-2. ¿Quién decide qué pedir: tú o el agente?
-@@EN Who decides what to ask for: you or the agent?
+@@|
+3. Palmera
+@@EN Palm
 ____________________________________
-
+@@|
+4. Barca
+@@EN Boat
+____________________________________
+@@|
+5. Casa
+@@EN House
+____________________________________
 @@COL
 ## Usa las pistas
 @@EN Use the clues
-3. ¿Qué representa la franja azul de la maqueta?
-@@EN What does the blue strip on the model stand for?
+6. Escribe la palabra sí o no en cada columna: ¿pertenece al antiguo Egipto?
+@@EN Write yes or no in each column: does it belong in ancient Egypt?
 ____________________________________
 
-4. Pediste una pirámide y salieron dos. ¿Qué cambio pides?
-@@EN You asked for one pyramid and got two. What change do you request?
+7. Nombra los tres intrusos que tachaste.
+@@EN Name the three intruders you crossed out.
 ____________________________________
 
 ## Escribe
 @@EN Write
-Tu pedido en dos frases. Di al agente qué maqueta quieres junto al Nilo y qué tres objetos debe dejar fuera.
-@@EN Write your request in two sentences. Tell the agent what model you want beside the Nile and which three objects to leave out.
+Tu prompt en dos frases: qué debe verse en la maqueta y qué tres cosas deben quedar fuera.
+@@EN Write your prompt in two sentences: what must appear in the model and which three things must stay out.
 ____________________________________
 ____________________________________
 ____________________________________

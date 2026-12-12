@@ -715,6 +715,9 @@ func renderHomeworkPages(src string, head homeworkHead) ([]HomeworkPage, error) 
 			lay.onActivity = true
 			continue
 		}
+		if strings.TrimSpace(line) == "@@COL" || strings.HasPrefix(line, "## ") {
+			lay.gridOn = false
+		}
 		if strings.TrimSpace(line) == "@@COL" {
 			if lay.side == "left" {
 				lay.side = "right"
@@ -1040,7 +1043,16 @@ func bilingualRows(lines []string, width float64) ([]bilingualRow, float64) {
 func (l *homeworkLayout) writeBilingual(lines []string, colW, maxY, leftX, rightX float64) (int, error) {
 	l.endItem()
 	id, n := bilingualBlock(lines, l.onActivity)
+	block := strings.Join(lines[:n], "\n")
+	if l.gridOn && strings.Contains(block, homeworkFigureMark) {
+		return 0, fmt.Errorf("figure belongs above @@TRES, not inside a grid cell")
+	}
+	boxW := colW
 	width := colW - 2*homeworkPadMm
+	if l.gridOn {
+		boxW = l.gridW
+		width = l.gridW - 2*homeworkPadMm
+	}
 	rows, height := bilingualRows(lines[:n], width)
 	heading := strings.HasPrefix(lines[0], "## ")
 	if heading {
@@ -1049,15 +1061,26 @@ func (l *homeworkLayout) writeBilingual(lines []string, colW, maxY, leftX, right
 	if height > maxY-homeworkBodyTopMm {
 		return 0, fmt.Errorf("homework item %q exceeds column height", id)
 	}
-	if l.side == "left" && l.leftY+height > maxY {
-		l.side = "right"
-	}
-	if l.side == "right" && l.rightY+height > maxY {
-		l.newSheet()
-	}
-	x, top := leftX, &l.leftY
-	if l.side == "right" {
-		x, top = rightX, &l.rightY
+	var x float64
+	var top *float64
+	if l.gridOn {
+		if l.gridY[l.gridN]+height > maxY {
+			return 0, fmt.Errorf("homework grid item %q exceeds column height", id)
+		}
+		x = l.gridX[l.gridN]
+		y0 := l.gridY[l.gridN]
+		top = &y0
+	} else {
+		if l.side == "left" && l.leftY+height > maxY {
+			l.side = "right"
+		}
+		if l.side == "right" && l.rightY+height > maxY {
+			l.newSheet()
+		}
+		x, top = leftX, &l.leftY
+		if l.side == "right" {
+			x, top = rightX, &l.rightY
+		}
 	}
 	for _, r := range rows {
 		y := *top + r.y
@@ -1071,7 +1094,7 @@ func (l *homeworkLayout) writeBilingual(lines []string, colW, maxY, leftX, right
 			fmt.Fprintf(&l.cur, `<rect x="%.2f" y="%.2f" width="%.2f" height="%.2f" fill="none" stroke="#cccccc" stroke-width="0.2"/>`,
 				x+homeworkPadMm, y, width, homeworkFigureHmm)
 			fmt.Fprintf(&l.cur, `<g transform="translate(%.3f %.3f) scale(%.6f)">%s</g>`,
-				x+(colW-220*scale)/2, y+(homeworkFigureHmm-100*scale)/2, scale, figure)
+				x+(boxW-220*scale)/2, y+(homeworkFigureHmm-100*scale)/2, scale, figure)
 		case homeworkEnglishMark:
 			l.setFont(false, homeworkEnglishPt)
 			fmt.Fprintf(&l.cur, `<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke="#cccccc" stroke-width="0.25"/><g fill="#555555">`,
@@ -1091,6 +1114,9 @@ func (l *homeworkLayout) writeBilingual(lines []string, colW, maxY, leftX, right
 		l.curRegions = append(l.curRegions, HomeworkRegion{ID: id, X: x + homeworkPadMm, Y: *top, W: width, H: height})
 	}
 	*top += height
+	if l.gridOn {
+		l.gridY[l.gridN] = *top
+	}
 	if heading {
 		l.gap(homeworkLineHmm * 0.55)
 	}

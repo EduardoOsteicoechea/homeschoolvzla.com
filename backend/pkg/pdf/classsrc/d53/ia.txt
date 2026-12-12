@@ -11,10 +11,16 @@ Esto es importante porque: un número escrito por el agente puede estar equivoca
 Mira la base, la parte de abajo de la pirámide. Si es cuadrada, dale 5 puntos. Si la escena no tiene intrusos modernos, dale otros 5.
 @@EN Look at the base, the bottom of the pyramid. If it is square, give it 5 points. If the scene has no modern intruders, give it another 5.
 
+El lunes tachaste el auto, el cohete y el teléfono. Si uno de esos volvió a la escena, la segunda regla vale 0.
+@@EN On Monday you crossed out the car, the rocket and the phone. If one of those is back in the scene, the second rule scores 0.
+
 ## Una regla que se comprueba
 @@EN A rule you can check
 Cada regla que sirve para revisar algo es un criterio. Si no se cumple, vale 0. Una base cuadrada con un carro al lado gana 5 puntos de 10, no 10.
 @@EN Each rule used to check something is a criterion. If it is not met, it earns 0. A square base with a car beside it earns 5 points out of 10, not 10.
+
+No sumes los 10 porque la pirámide se ve bien de lejos. Cada criterio se mira solo.
+@@EN Do not give all 10 points because the pyramid looks fine from far away. Each criterion is checked on its own.
 
 @@COL
 ## Una lista de piezas
@@ -22,40 +28,56 @@ Cada regla que sirve para revisar algo es un criterio. Si no se cumple, vale 0. 
 Un bloque con dos filas de cuatro botones es de 2 por 4. Separa los de 2 por 2, los de 2 por 4 y las piezas inclinadas, que tienen una cara en pendiente. La lista de las piezas y sus cantidades es el inventario.
 @@EN A block with two rows of four studs is a 2 by 4. Sort the 2 by 2 blocks, the 2 by 4 blocks and the sloped pieces, which have a slanting face. The list of parts and their counts is the inventory.
 
+La pendiente es la cara inclinada, no un color. Un bloque azul de 2 por 2 no se anota en la fila de la pendiente.
+@@EN A slope is the slanted face, not a color. A blue 2 by 2 block is not written on the slope row.
+
 ## De la bandeja a la página
 @@EN From the tray to the page
 La rayita de cada pieza indica su color. Cuenta las piezas de un grupo y dicta al agente el tipo, el color y la cantidad. Busca esa fila en la página del inventario y muestra el dato solo si coincide con la bandeja.
 @@EN The small line on each piece shows its color. Count the pieces in one group and tell the agent their type, color and number. Find that row on the inventory page and show the fact only if it matches the tray.
+
+Si la página dice 3 y tú contaste 2, no cambies tu conteo para que cuadre. Pide que corrijan la página.
+@@EN If the page says 3 and you counted 2, do not change your count to make it match. Ask for the page to be corrected.
 @@HOJA
 @@TITULO Actividades
 @@SUB Día 53 · 16 de diciembre de 2026 · La respuesta está en la clase.
 
 ## Actividades
 @@EN Activities
-1. Cuenta las piezas de cada tipo y anota las cantidades. Tacha la fila falsa de la lista y escribe el dato correcto.
-@@EN Count each type of piece and note the numbers. Cross out the false row in the list and write the correct fact.
+1. Mira la maqueta y la lista. Escribe la cantidad que tú cuentas en cada fila.
+@@EN Look at the model and the list. Write the count you make on each row.
 @@FIG 55
+@@TRES
+2. 2 por 2
+@@EN 2 by 2
 ____________________________________
-
-2. Completa los criterios: base cuadrada, ___ puntos; sin intrusos, ___ puntos.
-@@EN Complete the criteria: square base, ___ points; no intruders, ___ points.
+@@|
+3. 2 por 4
+@@EN 2 by 4
 ____________________________________
-
+@@|
+4. Pendiente
+@@EN Slope
+____________________________________
+@@|
+5. Total
+@@EN Total
+____________________________________
 @@COL
 ## Usa las pistas
 @@EN Use the clues
-3. La base no es cuadrada y no hay intrusos. ¿Cuántos puntos gana en total?
-@@EN The base is not square and there are no intruders. How many points does it earn in all?
+6. La base es cuadrada y hay un auto. ¿Cuántos puntos de 10 le das?
+@@EN The base is square and there is a car. How many points out of 10 do you give?
 ____________________________________
 
-4. La página dice cuatro y solo cuentas tres. ¿Qué número debe corregir el agente y por cuál?
-@@EN The page says four and you count only three. Which number should the agent change, and to what?
+7. La página dice un número y la bandeja otro. ¿Cuál conservas?
+@@EN The page says one number and the tray shows another. Which one do you keep?
 ____________________________________
 
 ## Escribe
 @@EN Write
-Una fila para la página del inventario. Dicta el tipo, el color y la cantidad que comprobaste en la bandeja.
-@@EN Write one row for the inventory page. Tell the agent the type, color and number you checked on the tray.
+Tus dos criterios y el dato del inventario que sí coincide con lo que contaste.
+@@EN Write your two criteria and the inventory fact that matches what you counted.
 ____________________________________
 ____________________________________
 ____________________________________

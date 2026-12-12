@@ -4,61 +4,83 @@
 Lo que aprendes hoy: a revisar una página del inventario antes de mostrarla.
 @@EN What you learn today: how to check an inventory page before showing it.
 Esto es importante porque: las filas pueden estar bien y el total estar mal.
-@@EN Why this matters: the rows can be right even when the total is wrong.
+@@EN Why this matters: the rows can be right and the total can still be wrong.
 
 Si te falta una clase, termínala hoy. Si estás al día, haz este repaso.
 @@EN If you missed a lesson, finish it today. If you are caught up, do this review.
 
 ## De nuevo las piezas
-@@EN Back to the pieces
+@@EN The pieces again
 Busca primero los bloques de dos filas de dos botones. Luego cuenta los de dos filas de cuatro y las piezas inclinadas. La marca de color te ayuda a distinguir cada grupo.
-@@EN First find the blocks with two rows of two studs. Then count those with two rows of four and the sloped pieces. The color mark helps you tell the groups apart.
+@@EN First find the blocks with two rows of two studs. Then count the ones with two rows of four and the sloped pieces. The color mark helps you tell each group apart.
+
+El color no cambia el tipo. Un 2 por 2 azul sigue siendo 2 por 2, no una pendiente.
+@@EN Color does not change the type. A blue 2 by 2 is still a 2 by 2, not a slope.
 
 ## Una fila a la vez
 @@EN One row at a time
 Tapa la lista con la mano y cuenta en el dibujo. Destapa una fila y compara la cantidad. Si coincide, ya tienes un dato que puedes mostrar sin inventar piezas.
-@@EN Cover the list with your hand and count the pieces in the picture. Uncover a row and compare the number. If it matches, you have a fact you can show without inventing pieces.
+@@EN Cover the list with your hand and count in the drawing. Uncover one row and compare the number. If it matches, you have a fact you can show without inventing pieces.
+
+Si no coincide, conservas tu conteo. La página es la que se corrige.
+@@EN If it does not match, you keep your count. The page is what gets corrected.
 
 @@COL
 ## Todas juntas
 @@EN All together
 El total cuenta todas las piezas una sola vez. Suma las cantidades de los tres grupos y compara la suma con la última fila. Revisa el dibujo antes de cambiar un número.
-@@EN The total counts every piece just once. Add the numbers in the three groups and compare the sum with the last row. Check the drawing before changing a number.
+@@EN The total counts every piece once. Add the amounts of the three groups and compare the sum with the last row. Check the drawing before you change a number.
+
+Si el total dice 6 y tus tres filas suman otra cosa, el error está en la última fila.
+@@EN If the total says 6 and your three rows add up to something else, the mistake is in the last row.
 
 ## Una orden precisa
 @@EN A precise instruction
 Si el número está mal, pide al agente que cambie solo ese dato. No añadas bloques al dibujo para que la lista parezca correcta. Recuerda que tú eliges qué dato compartir.
-@@EN If the number is wrong, ask the agent to change only that fact. Do not add blocks to the drawing to make the list look right. Remember that you choose which fact to share.
+@@EN If the number is wrong, ask the agent to change only that fact. Do not add blocks to the drawing so the list looks right. Remember that you choose which fact to share.
+
+Cambiar el dibujo para salvar un total falso invierte la revisión. Primero se cuenta, después se escribe.
+@@EN Changing the drawing to save a false total turns the check backwards. First you count, then you write.
 @@HOJA
 @@TITULO Actividades
 @@SUB Día 54 · 17 de diciembre de 2026 · La respuesta está en la clase.
 
 ## Actividades
 @@EN Activities
-1. Rodea una fila que puedas demostrar con el dibujo. Tacha la fila falsa y escribe la corrección.
-@@EN Circle one row you can prove with the drawing. Cross out the false row and write the correction.
+1. Tapa la lista de la imagen y cuenta en la maqueta. Escribe tu número en cada columna.
+@@EN Cover the list in the picture and count on the model. Write your number in each column.
 @@FIG 55
+@@TRES
+2. 2 por 2
+@@EN 2 by 2
 ____________________________________
-
-2. ¿Cuántas piezas tienen dos filas de cuatro botones?
-@@EN How many pieces have two rows of four studs?
+@@|
+3. 2 por 4
+@@EN 2 by 4
 ____________________________________
-
+@@|
+4. Pendiente
+@@EN Slope
+____________________________________
+@@|
+5. Total
+@@EN Total
+____________________________________
 @@COL
 ## Usa las pistas
 @@EN Use the clues
-3. Escribe la suma de las cantidades de los tres grupos.
-@@EN Write the sum of the counts in all three groups.
+6. El total de la página dice 6. ¿Coincide con la suma de tus tres grupos?
+@@EN The page total says 6. Does it match the sum of your three groups?
 ____________________________________
 
-4. El agente quiere dibujar otra pieza para arreglar la cuenta. ¿Qué le dirías?
-@@EN The agent wants to draw another piece to fix the count. What would you say?
+7. Si una fila no coincide, ¿cambias el dibujo o la página?
+@@EN If one row does not match, do you change the drawing or the page?
 ____________________________________
 
 ## Escribe
 @@EN Write
-El dato que elegiste para mostrar en la página: tipo, color y cantidad. Añade cómo lo comprobaste.
-@@EN Write the fact you chose to show on the page: type, color and number. Add how you checked it.
+Si faltaste, escribe el plan B de la fila sin amarillo. Si estás al día, la orden para corregir solo el total.
+@@EN If you missed a lesson, write the plan B for the row with no yellow. If you are caught up, write the instruction to correct only the total.
 ____________________________________
 ____________________________________
 ____________________________________

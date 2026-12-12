@@ -11,10 +11,16 @@ Esto es importante porque: una mezcla puede cambiar de aspecto al dejarla quieta
 El Nilo lleva granitos de tierra muy fina llamados limo. Al revolver agua con limo, cuesta ver el fondo. Decimos que el agua está turbia.
 @@EN The Nile carries tiny bits of fine earth called silt. When you stir silt into water, it is hard to see the bottom. We say the water is cloudy.
 
+Si dejas ese vaso quieto, los granitos empiezan a bajar. El primer dibujo dice 0 min porque acaba de revolverlo.
+@@EN If you let that glass sit still, the grains start to sink. The first picture says 0 min because the water was just stirred.
+
 ## Diez minutos después
 @@EN Ten minutes later
 En el segundo dibujo, parte del limo ya bajó al fondo. Otra parte sigue en el agua. Cuando los granitos bajan y se juntan en el fondo ocurre la sedimentación.
 @@EN In the second picture, some silt has already sunk to the bottom. Some is still in the water. When grains sink and collect at the bottom, this is called settling.
+
+Ese dibujo dice 10 min. El fondo se ve más cargado porque allí se juntó el limo. Arriba el agua empieza a aclararse.
+@@EN That picture says 10 min. The bottom looks heavier because the silt collected there. The water at the top starts to clear.
 
 @@COL
 ## Una franja arriba
@@ -22,44 +28,56 @@ En el segundo dibujo, parte del limo ya bajó al fondo. Otra parte sigue en el a
 En el tercer vaso hay agua y aceite. Al dejarlos quietos, el aceite flota y forma una capa, una franja que se distingue del agua de abajo.
 @@EN The third glass contains water and oil. When they sit still, the oil floats and forms a layer, a band you can tell apart from the water below.
 
+El aceite no baja como el limo. Aunque esperes más de diez minutos, la franja sigue arriba.
+@@EN Oil does not sink the way silt does. Even if you wait longer than ten minutes, the band stays on top.
+
 ## Dos pistas distintas
 @@EN Two different clues
 En un vaso hay granitos y en otro hay capas. Si puedes distinguir partes diferentes, la mezcla es heterogénea. Usa los ojos: nunca pruebes las mezclas.
 @@EN One glass has grains and the other has layers. If you can tell different parts apart, the mixture is heterogeneous. Use your eyes: never taste the mixtures.
+
+El vaso de la derecha todavía lleva una pregunta. Tú miras si ves granos, una capa o las dos cosas. No lo pruebes para decidir.
+@@EN The glass on the right still has a question mark. You look to see grains, a layer, or both. Do not taste it to decide.
 @@HOJA
 @@TITULO Actividades
 @@SUB Día 51 · 14 de diciembre de 2026 · La respuesta está en la clase.
 
 ## Actividades
 @@EN Activities
-1. Pinta el limo de marrón, el agua de azul y el aceite de amarillo. Marca dónde baja el limo y dónde flota el aceite. ¿Qué queda arriba en el tercer vaso?
-@@EN Color the silt brown, the water blue and the oil yellow. Mark where the silt settles and where the oil floats. What stays on top in the third glass?
+1. En cada vaso, marca lo que ves: granos abajo o una franja arriba. No pruebes nada.
+@@EN In each glass, mark what you see: grains at the bottom or a band at the top. Do not taste anything.
 @@FIG 55
+@@TRES
+2. 0 min
+@@EN 0 min
 ____________________________________
-
-2. ¿En qué vaso acababan de revolver el limo?
-@@EN Which glass had just been stirred to mix in the silt?
+@@|
+3. 10 min
+@@EN 10 min
 ____________________________________
-
+@@|
+4. Aceite
+@@EN Oil
+____________________________________
+@@|
+5. Pregunta
+@@EN Question
+____________________________________
 @@COL
 ## Usa las pistas
 @@EN Use the clues
-3. Une cada palabra con su pista: turbia, capa; franja, fondo difícil de ver.
-@@EN Match each word to its clue: cloudy, layer; band, bottom hard to see.
+6. ¿Cómo se llama lo que pasa cuando el limo baja al fondo?
+@@EN What is it called when silt sinks to the bottom?
 ____________________________________
 
-4. ¿Verdadero o falso? Tras diez minutos, todo el limo del dibujo está en el fondo.
-@@EN True or false? After ten minutes, all the silt in the picture is at the bottom.
-____________________________________
-
-5. ¿Cómo llamamos a la mezcla si distinguimos partes diferentes?
-@@EN What do we call a mixture when we can see different parts?
+7. ¿Por qué el aceite no es un ejemplo de sedimentación?
+@@EN Why is oil not an example of settling?
 ____________________________________
 
 ## Escribe
 @@EN Write
-Una diferencia entre el vaso con limo en reposo y el vaso con aceite. No pruebes nada.
-@@EN Write one difference between the glass of settled silt and the glass with oil. Do not taste anything.
+Dos pistas para reconocer una mezcla heterogénea sin probarla: una sobre granos y otra sobre capas.
+@@EN Write two clues for spotting a heterogeneous mixture without tasting it: one about grains and one about layers.
 ____________________________________
 ____________________________________
 ____________________________________

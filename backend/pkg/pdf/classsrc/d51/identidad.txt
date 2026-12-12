@@ -11,10 +11,16 @@ Esto es importante porque: así puedes mostrar por dónde viaja el agua de Egipt
 Imagina que miras la tierra desde muy alto. Un dibujo que muestra dónde quedan los lugares es un mapa. El de hoy muestra una parte de Egipto, un país de África.
 @@EN Imagine looking at the land from high above. A drawing that shows where places are is a map. Today’s map shows part of Egypt, a country in Africa.
 
+En el suelo, Egipto se camina durante días. En el mapa, el mismo país cabe en la hoja y puedes señalar el río sin estar allí.
+@@EN On the ground, walking across Egypt takes days. On the map, the same country fits on the page and you can point to the river without being there.
+
 ## Una línea y una zona ancha
 @@EN A line and a wide area
 Una línea larga y delgada atraviesa la tierra. Es el Nilo, un río de agua dulce. Dulce aquí quiere decir que tiene muy poca sal.
 @@EN A long, thin line runs across the land. It is the Nile, a freshwater river. Here, fresh means the water has very little salt.
+
+Esa agua servía para beber y para regar los campos. La zona ancha de arriba no sirve para eso, porque es salada.
+@@EN That water was used for drinking and for watering the fields. The wide area at the top cannot be used for that, because it is salty.
 
 @@COL
 ## El camino del agua
@@ -22,44 +28,56 @@ Una línea larga y delgada atraviesa la tierra. Es el Nilo, un río de agua dulc
 En este mapa, el norte queda arriba y el sur abajo. El Nilo corre de sur a norte por Egipto. Sigue su línea con el dedo desde abajo hacia arriba.
 @@EN On this map, north is at the top and south is at the bottom. The Nile flows from south to north through Egypt. Trace its line with your finger from bottom to top.
 
+Si das vuelta el mapa, el río parece bajar. La N de arriba te recuerda que el agua va hacia el mar, no hacia el sur.
+@@EN If you turn the map around, the river seems to flow downward. The N at the top reminds you that the water goes toward the sea, not toward the south.
+
 ## La llegada al mar
 @@EN Reaching the sea
 Arriba se ve una zona ancha de agua salada. Es el mar Mediterráneo. El lugar donde el río entrega su agua al mar se llama desembocadura.
 @@EN At the top you can see a wide area of salt water. It is the Mediterranean Sea. The place where a river flows into the sea is called its mouth.
+
+La desembocadura no es un segundo río. Es el final del mismo Nilo, donde su línea se abre en el mar.
+@@EN The mouth is not a second river. It is the end of the same Nile, where its line opens into the sea.
 @@HOJA
 @@TITULO Actividades
 @@SUB Día 51 · 14 de diciembre de 2026 · La respuesta está en la clase.
 
 ## Actividades
 @@EN Activities
-1. Traza el río en azul hasta el mar. Pon una flecha en la dirección del agua y escribe el nombre del río.
-@@EN Trace the river in blue to the sea. Add an arrow showing which way the water flows and write the river’s name.
+1. En el mapa, marca el recorrido del Nilo desde abajo hasta el mar. La N queda arriba.
+@@EN On the map, mark the Nile’s path from the bottom up to the sea. N is at the top.
 @@FIG 55
+@@TRES
+2. Mar
+@@EN Sea
 ____________________________________
-
-2. Completa: Egipto es un país de ___.
-@@EN Complete: Egypt is a country in ___.
+@@|
+3. Río
+@@EN River
 ____________________________________
-
+@@|
+4. Norte
+@@EN North
+____________________________________
+@@|
+5. Barca
+@@EN Boat
+____________________________________
 @@COL
 ## Usa las pistas
 @@EN Use the clues
-3. ¿Qué parte es más ancha en el mapa: el río o el mar?
-@@EN Which part is wider on the map: the river or the sea?
+6. ¿El Nilo va de norte a sur o de sur a norte?
+@@EN Does the Nile flow from north to south or from south to north?
 ____________________________________
 
-4. Corrige la flecha de un viajero: «En Egipto el Nilo va hacia el sur».
-@@EN Correct a traveler’s arrow: “In Egypt the Nile flows south.”
-____________________________________
-
-5. ¿Cómo se llama el lugar donde el río llega al mar?
-@@EN What do we call the place where a river reaches the sea?
+7. ¿Cómo se llama el lugar donde el río llega al mar?
+@@EN What is the name of the place where the river reaches the sea?
 ____________________________________
 
 ## Escribe
 @@EN Write
-Una pista para que otra persona encuentre el Nilo y el Mediterráneo en el mapa.
-@@EN Write a clue to help someone else find the Nile and the Mediterranean on the map.
+Dos frases: qué país atraviesa el Nilo y a qué mar llega. Di también dónde está el norte en este mapa.
+@@EN Write two sentences: which country the Nile crosses and which sea it reaches. Also say where north is on this map.
 ____________________________________
 ____________________________________
 ____________________________________

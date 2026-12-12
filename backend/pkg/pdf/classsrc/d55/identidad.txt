@@ -2,56 +2,78 @@
 @@SUB Día 55 · 18 de diciembre de 2026
 
 Lo que aprendes hoy: a presentar en un minuto un viaje del Nilo a tu casa.
-@@EN What you learn today: how to give a one-minute presentation that takes us from the Nile to your home.
+@@EN What you learn today: how to present in one minute a journey from the Nile to your home.
 Esto es importante porque: puedes explicar cómo un río influye en lo que hace la gente.
-@@EN Why this matters: you can explain how a river affects what people do.
+@@EN Why this matters: you can explain how a river shapes what people do.
 
 ## El mapa
 @@EN The map
 Empieza en la primera parte del cartel. Sitúa Egipto en África y sigue el río de sur a norte. Al llegar al delta, nombra el mar Mediterráneo.
-@@EN Start in the first part of the poster. Locate Egypt in Africa and follow the river from south to north. When you reach the delta, name the Mediterranean Sea.
+@@EN Start at the first part of the poster. Place Egypt in Africa and follow the river from south to north. When you reach the delta, name the Mediterranean Sea.
+
+El norte queda arriba. Si la rosa estuviera al revés, la corriges antes de hablar.
+@@EN North is at the top. If the compass rose were backwards, you correct it before you speak.
 
 ## La aldea
 @@EN The village
 Pasa a la casa y al grano junto al río. Elige un trabajo de la aldea y cuenta para qué servía el agua. Puedes recordar los canales que llevaban agua a los cultivos.
-@@EN Move to the house and the grain beside the river. Choose one village job and tell how water helped. You might recall the canals that carried water to crops.
+@@EN Move on to the house and the grain beside the river. Choose one job in the village and tell what the water was for. You can recall the canals that carried water to the crops.
+
+Un solo trabajo basta: el canal, el granero o el escriba. No los cuentes todos.
+@@EN One job is enough: the canal, the granary or the scribe. Do not tell all of them.
 
 @@COL
 ## Tu casa
 @@EN Your home
 Muestra el último dibujo y piensa en tu familia. Di para qué usan el agua en casa. Explica qué se parece a lo que hacían en la aldea y qué ha cambiado.
-@@EN Show the last picture and think of your family. Say how you use water at home. Explain what is similar to life in the village and what has changed.
+@@EN Show the last drawing and think of your family. Say what your family uses water for at home. Explain what is like the village and what has changed.
+
+La jarra de casa no es un canal. Las dos llevan agua hasta donde hace falta.
+@@EN The jug at home is not a canal. Both carry water to where it is needed.
 
 ## El hilo de tu historia
-@@EN What ties your story together
+@@EN The thread of your account
 Vuelve a señalar el río para terminar. Une los tres dibujos con la idea que elegiste sobre el agua. Usa el cartel para recordar el orden, sin leer todo el tiempo.
-@@EN Point to the river again to finish. Link the three pictures with your idea about water. Use the poster to remember the order without reading the whole time.
+@@EN Point to the river again to finish. Join the three drawings with the idea you chose about water. Use the poster to remember the order, without reading the whole time.
+
+El minuto es mapa, aldea y casa. El río es el hilo, no un cuarto tema suelto.
+@@EN The minute is map, village and home. The river is the thread, not a fourth loose topic.
 @@HOJA
 @@TITULO Actividades
 @@SUB Día 55 · 18 de diciembre de 2026 · La respuesta está en la clase.
 
 ## Actividades
 @@EN Activities
-1. Pinta el Nilo de azul y los cultivos de verde. Pon un título corto a cada dibujo. ¿Qué título elegiste para el mapa?
-@@EN Color the Nile blue and the crops green. Give each picture a short title. What title did you choose for the map?
+1. En las tres partes del cartel, anota una palabra. La cuarta columna es el hilo que las une.
+@@EN On the three parts of the poster, write one word. The fourth column is the thread that joins them.
 @@FIG 55
+@@TRES
+2. Mapa
+@@EN Map
 ____________________________________
-
-2. ¿Qué recorrido harás con el dedo desde el río hasta el mar?
-@@EN What route will you trace with your finger from the river to the sea?
+@@|
+3. Aldea
+@@EN Village
 ____________________________________
-
+@@|
+4. Casa
+@@EN Home
+____________________________________
+@@|
+5. Río
+@@EN River
+____________________________________
 @@COL
 ## Tu exposición
 @@EN Your presentation
-3. ¿Qué trabajo de la aldea vas a mostrar y para qué necesitaba agua?
-@@EN Which village job will you show, and why did it need water?
+6. En un minuto, señala el mapa, la aldea y tu casa, en ese orden.
+@@EN In one minute, point to the map, the village and your home, in that order.
 ____________________________________
 
 ## Escribe
 @@EN Write
-Tu comparación con la vida en casa. Presenta el cartel en un minuto: mapa, trabajo y comparación.
-@@EN Write your comparison with life at home. Present the poster in one minute: map, work and comparison.
+La frase que une los tres dibujos: para qué sirve el agua allí y en tu casa.
+@@EN Write the sentence that joins the three drawings: what the water is for there and in your home.
 ____________________________________
 ____________________________________
 ____________________________________

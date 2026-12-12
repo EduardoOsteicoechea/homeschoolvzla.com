@@ -11,10 +11,16 @@ Esto es importante porque: el agente puede seguir tu idea sin inventar bloques.
 Quieres una pirámide con cuatro filas amarillas. Una fila es una línea de bloques, uno al lado del otro. El agente avisa que no hay amarillos para la fila marcada con el 2.
 @@EN You want a pyramid with four yellow rows. A row is a line of blocks side by side. The agent says there are no yellow blocks for the row marked 2.
 
+La fila 1 es la de arriba y la fila 4 la de abajo. El aviso habla solo de la fila 2. Las otras tres siguen en amarillo.
+@@EN Row 1 is the top row and row 4 is the bottom row. The notice is only about row 2. The other three stay yellow.
+
 ## Otra manera de construir
 @@EN Another way to build
 Hay suficientes bloques azules para toda esa fila. Usarlos en lugar de los amarillos es tu plan B, otra manera de seguir si falla la primera. Las demás filas quedan amarillas.
 @@EN There are enough blue blocks for that whole row. Using them instead of yellow blocks is your plan B, another way to continue if the first plan fails. The other rows stay yellow.
+
+El plan B no cambia la forma de la pirámide. Cambia el color de una sola fila, la que no tiene piezas.
+@@EN Plan B does not change the shape of the pyramid. It changes the color of only one row, the one that has no pieces.
 
 @@COL
 ## Los dos extremos
@@ -22,44 +28,56 @@ Hay suficientes bloques azules para toda esa fila. Usarlos en lugar de los amari
 Si cambias el color solo a la izquierda, los extremos se ven distintos. Imagina doblar el dibujo por el centro. Si ambos lados coinciden como en un espejo, hay simetría.
 @@EN If you change the color only on the left, the ends look different. Imagine folding the drawing down the middle. If both sides match like a mirror image, there is symmetry.
 
+La fila 2 completa, de punta a punta, sigue siendo simétrica. Un solo bloque azul a la izquierda la rompe.
+@@EN Row 2, finished from end to end, stays symmetrical. One blue block only on the left breaks that match.
+
 ## El límite del agente
 @@EN What the agent may do
 Tú decides qué fila cambia y de qué color será. Si tampoco hay suficientes azules, el agente debe parar y preguntar. No puede mezclar colores al azar, es decir, sin seguir una regla.
 @@EN You decide which row changes and what color it will be. If there are not enough blue blocks either, the agent must stop and ask. It cannot mix colors at random, that is, without a rule.
+
+Parar y preguntar es parte de la orden. Inventar un tercer color no es un plan B: es saltarse la regla.
+@@EN Stopping to ask is part of the instruction. Inventing a third color is not a plan B: it breaks the rule.
 @@HOJA
 @@TITULO Actividades
 @@SUB Día 52 · 15 de diciembre de 2026 · La respuesta está en la clase.
 
 ## Actividades
 @@EN Activities
-1. Pinta las cuatro filas según el plan B. Comprueba los dos extremos y escribe qué fila cambió de color.
-@@EN Color the four rows according to plan B. Check both ends and write which row changed color.
+1. En la pirámide de la imagen, la fila 2 no tiene amarillo. Escribe el color de cada fila.
+@@EN In the pyramid in the picture, row 2 has no yellow. Write the color of each row.
 @@FIG 55
+@@TRES
+2. Fila 1
+@@EN Row 1
 ____________________________________
-
-2. Elige: A, inventar amarillos; B, alternar colores; C, usar azul en toda la fila 2. ¿Cuál cumple la regla?
-@@EN Choose: A, invent yellow blocks; B, alternate colors; C, use blue for all of row 2. Which follows the rule?
+@@|
+3. Fila 2
+@@EN Row 2
 ____________________________________
-
+@@|
+4. Fila 3
+@@EN Row 3
+____________________________________
+@@|
+5. Fila 4
+@@EN Row 4
+____________________________________
 @@COL
 ## Usa las pistas
 @@EN Use the clues
-3. Completa: las otras tres filas siguen de color ___.
-@@EN Complete: the other three rows stay ___.
+6. ¿Qué es un plan B y qué fila lo necesita?
+@@EN What is a plan B, and which row needs it?
 ____________________________________
 
-4. ¿Cómo comprobarías la simetría al doblar el dibujo?
-@@EN How would you check symmetry by folding the drawing?
-____________________________________
-
-5. ¿Qué debe hacer el agente si faltan azules también?
-@@EN What should the agent do if there are not enough blue blocks either?
+7. Si tampoco hay azules, ¿qué debe hacer el agente?
+@@EN If there are no blue blocks either, what must the agent do?
 ____________________________________
 
 ## Escribe
 @@EN Write
-La orden para el agente. Di qué fila cambia, qué color usar y qué debe quedar igual.
-@@EN Write the instruction for the agent. Say which row changes, which color to use and what should stay the same.
+La regla nueva en dos frases: qué fila cambia, de qué color queda y qué no puede inventar el agente.
+@@EN Write the new rule in two sentences: which row changes, what color it becomes and what the agent must not invent.
 ____________________________________
 ____________________________________
 ____________________________________

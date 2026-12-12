@@ -4,7 +4,7 @@
 Lo que aprendes hoy: a corregir un mapa con las pistas del Nilo.
 @@EN What you learn today: how to correct a map using clues from the Nile.
 Esto es importante porque: un nombre mal puesto puede cambiar tu ruta.
-@@EN Why this matters: a misplaced name can change your route.
+@@EN Why this matters: a name in the wrong place can change your route.
 
 Si te falta una clase, termínala hoy. Si estás al día, haz este repaso.
 @@EN If you missed a lesson, finish it today. If you are caught up, do this review.
@@ -12,53 +12,75 @@ Si te falta una clase, termínala hoy. Si estás al día, haz este repaso.
 ## El mar como pista
 @@EN The sea as a clue
 En este mapa, el Mediterráneo está arriba. Ya sabes que está al norte de Egipto. Usa ese dato para comprobar las letras de la rosa de los vientos.
-@@EN On this map the Mediterranean is at the top. You know it lies north of Egypt. Use that fact to check the letters on the compass rose.
+@@EN On this map, the Mediterranean is at the top. You already know it lies north of Egypt. Use that fact to check the letters on the compass rose.
+
+Si la letra de arriba no es N, la rosa está girada. El mar no se mueve: se corrige la letra.
+@@EN If the letter at the top is not N, the compass rose is turned. The sea does not move: the letter is what you correct.
 
 ## La dirección del agua
-@@EN Which way the water flows
+@@EN The direction of the water
 Por Egipto el Nilo corre de sur a norte. Sigue la línea que llega al mar y se divide en el delta. Si un nombre dice que esa línea es tierra seca, revisa la etiqueta.
-@@EN In Egypt the Nile flows from south to north. Follow the line that reaches the sea and splits in the delta. If a label says that line is dry land, check the label.
+@@EN Through Egypt the Nile flows from south to north. Follow the line that reaches the sea and splits in the delta. If a name says that line is dry land, check the label.
+
+El delta sigue siendo el abanico del río, no un desierto. El agua llega arriba, al Mediterráneo.
+@@EN The delta is still the river’s fan, not a desert. The water arrives at the top, at the Mediterranean.
 
 @@COL
 ## El otro lado del río
 @@EN The other side of the river
 Al oeste del Nilo se extiende el Sahara. Al este está el mar Rojo. El río y el desierto no se reconocen solo por un color: también importa dónde quedan.
-@@EN The Sahara stretches west of the Nile. The Red Sea is to the east. You can tell the river and the desert apart by more than color: their locations matter too.
+@@EN The Sahara stretches west of the Nile. The Red Sea lies to the east. You do not recognize the river and the desert by color alone: where they lie also matters.
+
+Oeste es tu izquierda cuando el norte está arriba. Este es tu derecha. Si las letras dicen lo contrario, cámbialas.
+@@EN West is on your left when north is at the top. East is on your right. If the letters say the opposite, change them.
 
 ## Del mapa a tu casa
 @@EN From the map to your home
 En la aldea, el agua llegaba a los cultivos por un canal. Hoy puedes regar una planta con una jarra. Compara qué cambia y para qué se sigue usando el agua.
-@@EN In the village, water reached crops through a canal. Today you can water a plant with a jug. Compare what changes and what the water is still used for.
+@@EN In the village, water reached the crops through a canal. Today you can water a plant with a jug. Compare what changes and what the water is still used for.
+
+El canal y la jarra no son el mismo objeto. Los dos llevan agua hasta una planta.
+@@EN The canal and the jug are not the same object. Both carry water to a plant.
 @@HOJA
 @@TITULO Actividades
 @@SUB Día 54 · 17 de diciembre de 2026 · La respuesta está en la clase.
 
 ## Actividades
 @@EN Activities
-1. Rodea los dos errores: las letras cambiadas y el nombre sobre el río. Corrígelos y anota qué cambiaste.
-@@EN Circle the two errors: the swapped letters and the name over the river. Correct them and note what you changed.
+1. La rosa de la imagen tiene las letras cambiadas. Escribe en cada columna la letra correcta. El Mediterráneo queda arriba.
+@@EN The compass rose in the picture has the letters swapped. Write the correct letter in each column. The Mediterranean is at the top.
 @@FIG 55
+@@TRES
+2. Arriba
+@@EN Top
 ____________________________________
-
-2. ¿Qué mar te ayuda a encontrar el norte en este mapa?
-@@EN Which sea helps you find north on this map?
+@@|
+3. Abajo
+@@EN Bottom
 ____________________________________
-
+@@|
+4. Derecha
+@@EN Right
+____________________________________
+@@|
+5. Izquierda
+@@EN Left
+____________________________________
 @@COL
 ## Usa las pistas
 @@EN Use the clues
-3. Completa el viaje del agua en Egipto: del ___ al ___.
-@@EN Complete the water’s journey in Egypt: from ___ to ___.
+6. ¿Hacia dónde corre el Nilo y cómo se llama la zona donde se abre?
+@@EN Which way does the Nile flow, and what is the area called where it opens?
 ____________________________________
 
-4. Si miras el mapa con el norte arriba, ¿a qué lado del Nilo queda el Sahara?
-@@EN With north at the top of the map, which side of the Nile is the Sahara on?
+7. ¿Qué hay al oeste del río y qué hay al este?
+@@EN What lies west of the river, and what lies east?
 ____________________________________
 
 ## Escribe
 @@EN Write
-Una semejanza y una diferencia entre regar en la aldea del Nilo y regar una planta en casa.
-@@EN Write one similarity and one difference between watering crops in the Nile village and watering a plant at home.
+Si faltaste, explica el error del mapa que no llegaste a ver. Si estás al día, di qué letra corregiste y qué pista del Nilo usaste.
+@@EN If you missed a lesson, explain the map error you did not get to see. If you are caught up, say which letter you corrected and which Nile clue you used.
 ____________________________________
 ____________________________________
 ____________________________________

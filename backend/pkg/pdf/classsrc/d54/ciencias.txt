@@ -14,10 +14,16 @@ Si te falta una clase, termínala hoy. Si estás al día, haz este repaso.
 Los granos de arena gruesa quedan abajo. El aceite forma una capa arriba. Aunque uno baja y el otro flota, las dos mezclas son heterogéneas porque se distinguen sus partes.
 @@EN Grains of coarse sand stay at the bottom. Oil makes a layer at the top. Although one sinks and the other floats, both mixtures are heterogeneous because you can tell their parts apart.
 
+No las juntes en un solo grupo por estar en agua. El grupo lo decide lo que tus ojos distinguen.
+@@EN Do not put them in one group just because both are in water. The group is decided by what your eyes can tell apart.
+
 ## Sal y azúcar
 @@EN Salt and sugar
 En dos vasos se disolvieron por completo la sal y el azúcar, cada una por separado. Cada mezcla se ve igual de arriba abajo y es homogénea. Nunca pruebes una mezcla para reconocerla.
 @@EN Salt and sugar dissolved completely in two separate glasses. Each mixture looks the same from top to bottom and is homogeneous. Never taste a mixture to identify it.
+
+Que el vaso se vea transparente no borra la sal ni el azúcar. Siguen en el agua, repartidos.
+@@EN A glass that looks clear does not erase the salt or the sugar. They are still in the water, spread through it.
 
 @@COL
 ## El papel y el sol
@@ -25,40 +31,56 @@ En dos vasos se disolvieron por completo la sal y el azúcar, cada una por separ
 El filtro de papel retiene la arena gruesa, pero la sal y el azúcar disueltas pasan con el agua. Si el agua se evapora al sol, queda en cada plato lo que se había disuelto.
 @@EN A paper filter traps coarse sand, but dissolved salt and sugar pass through with the water. If the water evaporates in the sun, what had dissolved remains in each dish.
 
+Arena con filtro. Sal y azúcar con sol. El método sigue a la mezcla, no al revés.
+@@EN Sand with the filter. Salt and sugar with the sun. The method follows the mixture, not the other way around.
+
 ## El vaso que queda
 @@EN The glass left over
 El aceite no es un grano de arena ni está disuelto como la sal. En este repaso basta señalar su capa. No necesitas unir ese vaso con el filtro ni con el sol.
 @@EN Oil is not a grain of sand or dissolved like salt. For this review, just point out its layer. You do not need to connect that glass to the filter or the sun.
+
+Su grupo es heterogéneo, junto con la arena, aunque no baje al fondo.
+@@EN Its group is heterogeneous, together with the sand, even though it does not sink.
 @@HOJA
 @@TITULO Actividades
 @@SUB Día 54 · 17 de diciembre de 2026 · La respuesta está en la clase.
 
 ## Actividades
 @@EN Activities
-1. Une cada vaso con su grupo. Une la arena, la sal y el azúcar con el filtro o el sol. Rodea la capa de aceite. ¿Qué dos mezclas son homogéneas?
-@@EN Match each glass to its group. Connect sand, salt and sugar to the filter or the sun. Circle the oil layer. Which two mixtures are homogeneous?
+1. Une cada vaso con homogénea o heterogénea. La arena y el azúcar se unen después al filtro o al sol.
+@@EN Match each glass to homogeneous or heterogeneous. Then match sand and sugar to the filter or the sun.
 @@FIG 55
+@@TRES
+2. Arena
+@@EN Sand
 ____________________________________
-
-2. Completa: la arena baja al ___ y el aceite queda ___.
-@@EN Complete: sand sinks to the ___ and oil stays ___.
+@@|
+3. Aceite
+@@EN Oil
 ____________________________________
-
+@@|
+4. Sal
+@@EN Salt
+____________________________________
+@@|
+5. Azúcar
+@@EN Sugar
+____________________________________
 @@COL
 ## Usa las pistas
 @@EN Use the clues
-3. ¿Qué queda en el papel al filtrar el agua con arena gruesa?
+6. ¿Qué queda en el papel al filtrar agua con arena gruesa?
 @@EN What stays on the paper when you filter water with coarse sand?
 ____________________________________
 
-4. Corrige: «Si el agua con sal se ve transparente, la sal se fue».
+7. Corrige: «Si el agua con sal se ve transparente, la sal se fue».
 @@EN Correct this: “If salt water looks clear, the salt is gone.”
 ____________________________________
 
 ## Escribe
 @@EN Write
-Una pista para reconocer una mezcla heterogénea y otra para explicar cómo recuperarías la sal. No pruebes nada.
-@@EN Write one clue for spotting a heterogeneous mixture and another to explain how you would recover the salt. Do not taste anything.
+Si faltaste, explica el vaso que no estudiaste. Si estás al día, una pista de mezcla heterogénea y cómo recuperarías la sal. No pruebes nada.
+@@EN If you missed a lesson, explain the glass you did not study. If you are caught up, write one clue for a heterogeneous mixture and how you would recover the salt. Do not taste anything.
 ____________________________________
 ____________________________________
 ____________________________________

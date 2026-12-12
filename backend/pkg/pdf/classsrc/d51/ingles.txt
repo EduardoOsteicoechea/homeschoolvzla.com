@@ -11,10 +11,16 @@ Esto es importante porque: una frase puede ayudar a reconocer un dibujo.
 «El río es largo» se dice «The river is long». The river es el río, is significa es o está y long quiere decir largo. Long es un adjetivo, una palabra que dice cómo es algo.
 @@EN “El río es largo” means “The river is long.” The river means el río, is means es or está, and long means largo. Long is an adjective, a word that describes something.
 
+Puedes usar esa frase con el río del primer recuadro. Si el dibujo mostrara un río corto, long ya no le serviría.
+@@EN You can use that sentence for the river in the first box. If the drawing showed a short river, long would no longer fit it.
+
 ## Una pirámide grande
 @@EN A big pyramid
 «La pirámide es grande» se dice «The pyramid is big». Pyramid es pirámide y big es grande. Cambia el objeto y la palabra que lo describe.
 @@EN “La pirámide es grande” means “The pyramid is big.” Pyramid means pirámide and big means grande. Change the object and the word that describes it.
+
+The pyramid is big nombra el último recuadro. Si señalaras la palmera de al lado, tendrías que cambiar la palabra pyramid.
+@@EN The pyramid is big names the last box. If you pointed to the palm beside it, you would have to change the word pyramid.
 
 @@COL
 ## Seco y mojado
@@ -22,44 +28,56 @@ Esto es importante porque: una frase puede ayudar a reconocer un dibujo.
 «El desierto es seco» se dice «The desert is dry». Desert es desierto y dry es seco. En el vaso con agua, el interior está mojado: wet quiere decir mojado.
 @@EN “El desierto es seco” means “The desert is dry.” Desert means desierto and dry means seco. The inside of the glass of water is wet: wet means mojado.
 
+The desert is dry va con el recuadro del sol y la arena. The glass is wet va con el vaso. No intercambies esas dos frases.
+@@EN The desert is dry goes with the box of sun and sand. The glass is wet goes with the glass. Do not swap those two sentences.
+
 ## Una frase completa
 @@EN A complete sentence
 «The glass is wet» dice que el vaso está mojado. Glass es vaso. Empieza con mayúscula, pon is entre el objeto y el adjetivo y termina con un punto.
 @@EN “The glass is wet” says that the glass is wet. Glass means vaso. Start with a capital letter, put is between the object and the adjective and end with a period.
+
+Sin el punto, la frase queda abierta. Sin is, solo quedan dos palabras y no dicen cómo es la cosa.
+@@EN Without the period, the sentence stays open. Without is, only two words are left and they do not say what the thing is like.
 @@HOJA
 @@TITULO Actividades
 @@SUB Día 51 · 14 de diciembre de 2026 · La respuesta está en la clase.
 
 ## Actividades
 @@EN Activities
-1. Colorea las cuatro escenas. Debajo de cada una pon su adjetivo en inglés. Escribe los cuatro en orden.
-@@EN Color the four scenes. Write the matching English adjective under each one. List all four in order.
+1. En cada recuadro de la imagen, escribe la frase inglesa que le corresponde. Empieza con The y termina con punto.
+@@EN In each box of the picture, write the English sentence that matches it. Start with The and end with a period.
 @@FIG 55
+@@TRES
+2. Río
+@@EN River
 ____________________________________
-
-2. Escribe en inglés: largo, grande, seco, mojado.
-@@EN Write these words in English: largo, grande, seco, mojado.
+@@|
+3. Desierto
+@@EN Desert
 ____________________________________
-
+@@|
+4. Vaso
+@@EN Glass
+____________________________________
+@@|
+5. Pirámide
+@@EN Pyramid
+____________________________________
 @@COL
 ## Usa las pistas
 @@EN Use the clues
-3. Completa en inglés: The river ___ long.
-@@EN Complete in English: The river ___ long.
+6. ¿Qué significa long y qué significa big?
+@@EN What does long mean and what does big mean?
 ____________________________________
 
-4. Ordena en inglés: big / is / The pyramid.
-@@EN Put in order in English: big / is / The pyramid.
-____________________________________
-
-5. ¿Qué palabra inglesa describe el interior del vaso con agua?
-@@EN Which English word describes the inside of the glass of water?
+7. ¿Dónde va la palabra is en la frase?
+@@EN Where does the word is go in the sentence?
 ____________________________________
 
 ## Escribe
 @@EN Write
-En inglés, una oración sobre el desierto y otra sobre el vaso. Revisa las mayúsculas y los puntos.
-@@EN Write one English sentence about the desert and another about the glass. Check capitals and periods.
+Dos frases nuevas con el mismo modelo: una sobre la palmera y otra sobre la barca. Usa is y un adjetivo.
+@@EN Write two new sentences on the same pattern: one about the palm and one about the boat. Use is and an adjective.
 ____________________________________
 ____________________________________
 ____________________________________

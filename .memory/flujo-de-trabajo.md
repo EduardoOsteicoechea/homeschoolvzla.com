@@ -24,7 +24,7 @@ Si no subes el service worker, los navegadores siguen con el JS viejo en caché.
 
 Valores actuales: `?v=50`, `hs-shell-v36`, `versionCode = 29`, `versionName = "2.18"`.
 
-La programación de tercero desde D51 está en `frontend/eoschool/requirements/curriculum/day-sheets/`. Al cambiar las fichas sube `contentRevision` en `day-sheets-manifest.json`. El calendario, los feriados y la correspondencia entre áreas se explican en [la guía de las semanas 11 a 40](../docs/tercero-semanas-11-40.md). Al redactar una hoja de esos días, la ficha es la fuente del proyecto, la fase, el objetivo y las actividades (`.cursor/rules/update-class.mdc`).
+La programación de tercero desde D51 está en `frontend/eoschool/requirements/curriculum/day-sheets/`. Al cambiar las fichas sube `contentRevision` en `day-sheets-manifest.json`. El calendario, los feriados y la correspondencia entre áreas se explican en [la guía de las semanas 11 a 40](../docs/tercero-semanas-11-40.md). Al redactar una hoja de esos días, la ficha es la fuente del proyecto, la fase, el objetivo y las actividades (`.cursor/rules/update-class.mdc`). En la actividad, la pregunta 1 lleva la imagen y `@@TRES` pone debajo cuatro columnas, cada una con un lugar de esa imagen.
 
 ## Commit y push (PowerShell)
 

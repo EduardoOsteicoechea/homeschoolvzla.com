@@ -11,10 +11,16 @@ Esto es importante porque: el mapa ayuda a explicar dónde crecieron las ciudade
 En este mapa, arriba está el norte y abajo el sur. A tu derecha queda el este y a tu izquierda el oeste. La cruz que marca estas cuatro direcciones se llama rosa de los vientos.
 @@EN On this map, north is up and south is down. East is to your right and west is to your left. The cross marking these four directions is a compass rose.
 
+El lunes la N ya estaba arriba. Hoy la rosa muestra también el este y el oeste, no solo el camino del río.
+@@EN On Monday the N was already at the top. Today the compass rose also shows east and west, not only the river’s path.
+
 ## Entre dos mares
 @@EN Between two seas
 Egipto está en la esquina de África que queda al norte y al este, el noreste. Al norte de Egipto está el mar Mediterráneo. Al este del Nilo se alarga el mar Rojo.
 @@EN Egypt is in the corner of Africa that lies to the north and east, the northeast. The Mediterranean Sea lies north of Egypt. The Red Sea stretches east of the Nile.
+
+El Mediterráneo es el mar de arriba, el de la desembocadura. El mar Rojo queda a la derecha del río, no al final del mismo.
+@@EN The Mediterranean is the sea at the top, the one at the river’s mouth. The Red Sea lies to the right of the river, not at the end of it.
 
 @@COL
 ## Donde el río se divide
@@ -22,44 +28,56 @@ Egipto está en la esquina de África que queda al norte y al este, el noreste. 
 Sigue el Nilo hacia el norte. Cerca del mar se divide en brazos, caminos de agua que dejan tierra entre ellos. Esa zona en forma de abanico se llama delta.
 @@EN Follow the Nile north. Near the sea it splits into branches, paths of water with land between them. This fan-shaped area is called a delta.
 
+El delta no es otro país. Es el mismo Nilo, abierto en varios brazos antes de llegar al Mediterráneo.
+@@EN The delta is not another country. It is the same Nile, opened into several branches before it reaches the Mediterranean.
+
 ## Un lugar para vivir
 @@EN A place to live
 Al oeste del Nilo hay una gran zona seca del desierto del Sahara. Junto al río, la tierra fértil permite que crezcan cultivos. Muchas ciudades crecieron allí porque había agua para regar y barcas para llevar el grano.
 @@EN West of the Nile is a large dry area of the Sahara Desert. Beside the river, fertile soil lets crops grow. Many cities grew there because people had water for crops and boats to carry grain.
+
+Fértil quiere decir que la tierra puede alimentar plantas. El desierto de la izquierda no lo es. Por eso las ciudades no se alejaron del río.
+@@EN Fertile means the soil can feed plants. The desert on the left is not fertile. That is why the cities did not move away from the river.
 @@HOJA
 @@TITULO Actividades
 @@SUB Día 53 · 16 de diciembre de 2026 · La respuesta está en la clase.
 
 ## Actividades
 @@EN Activities
-1. Marca N, S, E y O. Nombra Nilo, Mediterráneo, mar Rojo y Sahara. Pinta el agua azul, la tierra fértil verde y el desierto amarillo. ¿Dónde está el delta?
-@@EN Mark N, S, E and W. Label the Nile, Mediterranean, Red Sea and Sahara. Color water blue, fertile land green and desert yellow. Where is the delta?
+1. En la rosa de los vientos, escribe el nombre de cada punta. Norte queda arriba.
+@@EN On the compass rose, write the name of each point. North is at the top.
 @@FIG 55
+@@TRES
+2. Norte
+@@EN North
 ____________________________________
-
-2. Completa: el mar Rojo queda al ___ del Nilo.
-@@EN Complete: the Red Sea lies ___ of the Nile.
+@@|
+3. Sur
+@@EN South
 ____________________________________
-
+@@|
+4. Este
+@@EN East
+____________________________________
+@@|
+5. Oeste
+@@EN West
+____________________________________
 @@COL
 ## Usa las pistas
 @@EN Use the clues
-3. ¿Qué mar está al norte de Egipto?
-@@EN Which sea is north of Egypt?
+6. ¿Qué mar queda al norte de Egipto y qué mar queda al este del Nilo?
+@@EN Which sea lies north of Egypt, and which sea lies east of the Nile?
 ____________________________________
 
-4. Si sales del Nilo hacia la izquierda del mapa, ¿en qué dirección viajas?
-@@EN If you leave the Nile and move left on the map, which way are you traveling?
-____________________________________
-
-5. ¿Qué podían llevar las barcas por el río?
-@@EN What could boats carry along the river?
+7. ¿Por qué las ciudades crecieron junto al río y no en el Sahara?
+@@EN Why did cities grow beside the river and not in the Sahara?
 ____________________________________
 
 ## Escribe
 @@EN Write
-Por qué elegirías vivir junto al Nilo para cultivar en vez de hacerlo en el desierto seco.
-@@EN Write why you would choose to live beside the Nile to grow crops instead of in the dry desert.
+Dónde está Egipto: el continente, los dos mares, el delta y el desierto.
+@@EN Write where Egypt is: the continent, the two seas, the delta and the desert.
 ____________________________________
 ____________________________________
 ____________________________________

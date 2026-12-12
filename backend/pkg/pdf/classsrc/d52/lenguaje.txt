@@ -11,10 +11,16 @@ Esto es importante porque: las pistas de cada texto te ayudan a saber cómo leer
 Meri perdió su barca cuando se soltó la cuerda. Corrió por la orilla y un pescador la ayudó a recuperarla. Es un cuento: a un personaje, Meri, le pasa algo que debe resolver.
 @@EN Meri lost her boat when the rope came loose. She ran along the bank and a fisherman helped her get it back. This is a story: a character, Meri, has a problem to solve.
 
+Si solo dijeras «había una barca», todavía no hay cuento. El cuento necesita el problema y quién lo resuelve.
+@@EN If you only said “there was a boat,” there is still no story. A story needs the problem and who solves it.
+
 ## El sonido de las palabras
-@@EN The sound of words
+@@EN The sound of the words
 «Canta el río / con el viento frío». La barra separa dos versos, las líneas de un poema. Río y frío suenan igual al final: eso es rima.
 @@EN “The river sings / with the cold wind.” The slash separates two lines of a poem. In Spanish, río and frío have the same ending sound: that is rhyme.
+
+Una copla es también un poema corto para cantar, de pocos versos. No cuenta el problema de Meri: juega con el sonido.
+@@EN A copla is also a short poem meant to be sung, with only a few lines. It does not tell Meri’s problem: it plays with sound.
 
 @@COL
 ## Una respuesta escondida
@@ -22,40 +28,56 @@ Meri perdió su barca cuando se soltó la cuerda. Corrió por la orilla y un pes
 «Tengo remos y no tengo pies. Llevo gente por el agua». Es una adivinanza: ofrece pistas sin nombrar la respuesta, que aquí es la barca.
 @@EN “I have oars and no feet. I carry people across the water.” This is a riddle: it gives clues without naming the answer, which here is a boat.
 
+Si la adivinanza dijera «soy una barca» al empezar, dejaría de esconder la respuesta. Las pistas van primero.
+@@EN If the riddle said “I am a boat” at the start, it would no longer hide the answer. The clues come first.
+
 ## Tres rollos de papel
 @@EN Three rolls of paper
 En los dibujos verás rollos de papiro, una hoja hecha con una planta. Busca la barca de Meri, líneas cortas o un signo de pregunta. En el texto busca también lo que sucede, el ritmo o las pistas.
 @@EN In the pictures you will see rolls of papyrus, a sheet made from a plant. Look for Meri’s boat, short lines or a question mark. In the text, also look for events, rhythm or clues.
+
+El cuarto nombre, la copla, no tiene rollo propio. La reconoces porque se canta y es corta, no porque aparezca dibujada.
+@@EN The fourth name, the copla, has no roll of its own. You recognize it because it is sung and short, not because it is drawn.
 @@HOJA
 @@TITULO Actividades
 @@SUB Día 52 · 15 de diciembre de 2026 · La respuesta está en la clase.
 
 ## Actividades
 @@EN Activities
-1. Pinta los bordes: cuento en rojo, poema en azul y adivinanza en verde. Nombra los tres textos en orden.
-@@EN Color the edges: red for the story, blue for the poem and green for the riddle. Name the three types in order.
+1. En cada rollo de la imagen, anota qué tipo de texto es. El cuarto nombre no está dibujado.
+@@EN On each roll in the picture, write what kind of text it is. The fourth name is not drawn.
 @@FIG 55
+@@TRES
+2. Cuento
+@@EN Story
 ____________________________________
-
-2. Une cada pista con su tipo de texto: Meri pierde la barca; río y frío; tengo remos y no tengo pies.
-@@EN Match each clue to its type of text: Meri loses the boat; río and frío; I have oars and no feet.
+@@|
+3. Poema
+@@EN Poem
 ____________________________________
-
+@@|
+4. Adivinanza
+@@EN Riddle
+____________________________________
+@@|
+5. Copla
+@@EN Couplet
+____________________________________
 @@COL
 ## Usa las pistas
 @@EN Use the clues
-3. Subraya la pista que permite adivinar la barca: «Tengo remos y no tengo pies». Copia la palabra clave.
-@@EN Underline the clue that helps you guess the boat: “I have oars and no feet.” Copy the key word.
+6. ¿Qué pista del segundo rollo te dice que es un poema?
+@@EN Which clue in the second roll tells you it is a poem?
 ____________________________________
 
-4. ¿Qué dos palabras del poema riman en español?
-@@EN Which two words in the poem rhyme in Spanish?
+7. ¿Por qué la copla no está en los tres rollos?
+@@EN Why is the copla not on the three rolls?
 ____________________________________
 
 ## Escribe
 @@EN Write
-Una adivinanza de tres líneas sobre el Nilo o una pirámide. Da pistas sin decir su nombre.
-@@EN Write a three-line riddle about the Nile or a pyramid. Give clues without saying its name.
+Una frase de cuento sobre Meri, dos versos que rimen y una pista de adivinanza sin decir la respuesta.
+@@EN Write one story sentence about Meri, two rhyming lines and one riddle clue without giving the answer.
 ____________________________________
 ____________________________________
 ____________________________________

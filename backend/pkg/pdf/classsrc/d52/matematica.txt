@@ -11,10 +11,16 @@ Esto es importante porque: dos figuras con el mismo nombre pueden tener formas d
 Juntas varias piezas de colores para formar un dibujo llamado mosaico. En cada pieza, el punto donde se unen dos lados es un vértice. La abertura entre ellos es un ángulo.
 @@EN You put colored pieces together to make a picture called a mosaic. On each piece, the point where two sides meet is a vertex. The opening between them is an angle.
 
+Ayer contaste lados de tres a seis en una fachada. Hoy el mosaico añade piezas de siete y de ocho. El vértice sigue siendo la esquina, no el color.
+@@EN Yesterday you counted shapes with three to six sides on a façade. Today the mosaic adds pieces with seven and eight. A vertex is still the corner, not the color.
+
 ## Dos piezas nuevas
 @@EN Two new pieces
 Marca una esquina para no contarla dos veces. Una pieza cerrada de siete lados rectos es un heptágono. Con ocho lados es un octágono y tiene ocho vértices.
 @@EN Mark a corner so you do not count it twice. A closed piece with seven straight sides is a heptagon. With eight sides it is an octagon and has eight vertices.
+
+Si la pieza de siete lados está sin cerrar, todavía no es un heptágono. Primero unes el último tramo y después cuentas.
+@@EN If the seven-sided piece is still open, it is not a heptagon yet. First you join the last stretch, then you count.
 
 @@COL
 ## Dos condiciones
@@ -22,44 +28,56 @@ Marca una esquina para no contarla dos veces. Una pieza cerrada de siete lados r
 En un cuadrado, todos los lados miden lo mismo y todos los ángulos tienen la misma abertura. Un polígono es regular cuando cumple las dos condiciones. Si falla una, es irregular.
 @@EN In a square, all sides have the same length and all angles have the same opening. A polygon is regular when it meets both conditions. If either fails, it is irregular.
 
+No basta con contar los lados. Un octágono puede tener ocho lados y, aun así, una esquina más abierta que las otras.
+@@EN Counting the sides is not enough. An octagon can have eight sides and still have one corner more open than the others.
+
 ## La trampa de los lados
 @@EN The tricky part about sides
 Imagina un cuadrado hecho con cuatro palitos unidos por las puntas. Si lo inclinas sin cambiar los palitos, dos esquinas pueden abrirse más que las otras. Los lados siguen iguales, pero la figura ya no es regular.
 @@EN Imagine a square made of four sticks joined at the ends. If you push it sideways without changing the sticks, two corners can open wider than the others. The sides are still equal, but the shape is no longer regular.
+
+En el mosaico, la pieza de la derecha tiene un lado sin dibujar. Ciérrala antes de decidir si es regular.
+@@EN In the mosaic, the piece on the right has one side missing. Close it before you decide whether it is regular.
 @@HOJA
 @@TITULO Actividades
 @@SUB Día 52 · 15 de diciembre de 2026 · La respuesta está en la clase.
 
 ## Actividades
 @@EN Activities
-1. Une los puntos para cerrar las cuatro piezas. Compara lados y ángulos. Anota R si parece regular o I si parece irregular, en orden.
-@@EN Join the dots to close the four pieces. Compare sides and angles. Write R if each looks regular or I if it looks irregular, in order.
+1. Cierra las figuras de la cuadrícula de puntos. En la de la derecha, dibuja el lado que falta.
+@@EN Close the shapes on the dot grid. On the one at the right, draw the missing side.
 @@FIG 55
+@@TRES
+2. Seis
+@@EN Six
 ____________________________________
-
-2. ¿Cuántos vértices tiene un heptágono?
-@@EN How many vertices does a heptagon have?
+@@|
+3. Siete
+@@EN Seven
 ____________________________________
-
+@@|
+4. Ocho
+@@EN Eight
+____________________________________
+@@|
+5. Abierta
+@@EN Open
+____________________________________
 @@COL
 ## Usa las pistas
 @@EN Use the clues
-3. Empareja 6, 7 y 8 con octágono, hexágono y heptágono.
-@@EN Match 6, 7 and 8 to octagon, hexagon and heptagon.
+6. ¿Cómo se llama la pieza de siete lados y cómo se llama la de ocho?
+@@EN What is the seven-sided piece called, and what is the eight-sided piece called?
 ____________________________________
 
-4. ¿Qué mides al comparar la abertura entre dos lados?
-@@EN What do you measure when you compare the opening between two sides?
-____________________________________
-
-5. Una pieza tiene lados iguales y ángulos distintos. ¿Es regular? ¿Por qué?
-@@EN A piece has equal sides and different angles. Is it regular? Why?
+7. Un polígono tiene los lados iguales y una esquina más abierta. ¿Es regular?
+@@EN A polygon has equal sides and one corner more open than the others. Is it regular?
 ____________________________________
 
 ## Escribe
 @@EN Write
-Las dos condiciones que comprobarías antes de llamar regular a un octágono.
-@@EN Write the two conditions you would check before calling an octagon regular.
+Las dos condiciones de un polígono regular, con el ejemplo de los cuatro palitos.
+@@EN Write the two conditions of a regular polygon, using the example of the four sticks.
 ____________________________________
 ____________________________________
 ____________________________________

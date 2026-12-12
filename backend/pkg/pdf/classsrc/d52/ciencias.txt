@@ -11,10 +11,16 @@ Esto es importante porque: ver el fondo del vaso no significa que solo haya agua
 Al revolver un poco de sal en agua, los granos dejan de verse. La sal se disuelve: se reparte por el agua en partes tan pequeñas que no las ves. Sigue allí.
 @@EN When you stir a little salt into water, you can no longer see the grains. The salt dissolves: it spreads through the water in pieces too small to see. It is still there.
 
+Ayer el limo se veía y bajaba al fondo. La sal no forma ese montón. Desaparece de la vista y permanece en el agua.
+@@EN Yesterday the silt could be seen and it sank. Salt does not form that pile. It disappears from sight and stays in the water.
+
 ## Una sola apariencia
 @@EN One appearance
 La mezcla se ve igual arriba y abajo. Una mezcla así, con la sal repartida por igual, se llama homogénea. El azúcar también puede disolverse en agua.
 @@EN The mixture looks the same at the top and bottom. A mixture like this, with the salt spread evenly, is called homogeneous. Sugar can also dissolve in water.
+
+Si el vaso se ve igual en todas partes, no busques una franja. La sal no se separa al dejarlo quieto.
+@@EN If the glass looks the same everywhere, do not look for a band. Salt does not separate when the glass sits still.
 
 @@COL
 ## El segundo vaso
@@ -22,40 +28,56 @@ La mezcla se ve igual arriba y abajo. Una mezcla así, con la sal repartida por 
 Deja quieta una mezcla de agua y aceite. Verás el aceite arriba y el agua abajo. Es heterogénea porque puedes distinguir las dos capas.
 @@EN Let a mixture of water and oil sit still. You will see oil on top and water below. It is heterogeneous because you can tell the two layers apart.
 
+El primer vaso deja ver el fondo y el segundo también, en la parte de agua. La diferencia está en la franja de aceite, no en el fondo.
+@@EN The first glass lets you see the bottom, and so does the second, through the water. The difference is the band of oil, not the bottom.
+
 ## Lo que puedes ver
 @@EN What you can see
 Si ves bien un dibujo a través del vaso, el líquido es transparente. El agua con sal puede ser transparente, y también el aceite. Busca el límite entre las capas sin probar ninguna mezcla.
 @@EN If you can see a picture clearly through the glass, the liquid is transparent. Salt water can be transparent, and so can oil. Look for the line between layers without tasting either mixture.
+
+Transparente no quiere decir «solo agua». Puede haber sal disuelta y el vaso seguir dejando ver lo que hay detrás.
+@@EN Transparent does not mean “only water.” Salt can be dissolved and the glass can still let you see what is behind it.
 @@HOJA
 @@TITULO Actividades
 @@SUB Día 52 · 15 de diciembre de 2026 · La respuesta está en la clase.
 
 ## Actividades
 @@EN Activities
-1. Colorea de amarillo solo la capa de aceite. Rodea el vaso con sal disuelta. ¿En cuál ves dos capas?
-@@EN Color only the oil layer yellow. Circle the glass with dissolved salt. In which one do you see two layers?
+1. Mira los dos vasos. En el de la sal, marca que no ves granos. En el del aceite, marca la franja de arriba.
+@@EN Look at the two glasses. On the salt glass, mark that you see no grains. On the oil glass, mark the band at the top.
 @@FIG 55
+@@TRES
+2. Sal
+@@EN Salt
 ____________________________________
-
-2. ¿Verdadero o falso? Si no ves los granos, la sal ya no está.
-@@EN True or false? If you cannot see the grains, the salt is gone.
+@@|
+3. Fondo
+@@EN Bottom
 ____________________________________
-
+@@|
+4. Aceite
+@@EN Oil
+____________________________________
+@@|
+5. Agua
+@@EN Water
+____________________________________
 @@COL
 ## Usa las pistas
 @@EN Use the clues
-3. Completa: un líquido que deja ver bien un dibujo es ___.
-@@EN Complete: a liquid that lets you see a picture clearly is ___.
+6. ¿Cómo se llama la mezcla que se ve igual arriba y abajo?
+@@EN What do you call a mixture that looks the same at the top and the bottom?
 ____________________________________
 
-4. Empareja cada mezcla con homogénea o heterogénea: agua con aceite; agua con azúcar disuelta.
-@@EN Match each mixture to homogeneous or heterogeneous: water with oil; water with dissolved sugar.
+7. ¿Por qué ver el fondo no prueba que solo hay agua?
+@@EN Why does seeing the bottom not prove that there is only water?
 ____________________________________
 
 ## Escribe
 @@EN Write
-Cómo distinguirías estos dos vasos solo con la vista. No pruebes nada.
-@@EN Write how you would tell these two glasses apart just by looking. Do not taste anything.
+Una diferencia entre la sal disuelta y el aceite. No digas que probaste ninguno de los dos.
+@@EN Write one difference between dissolved salt and oil. Do not say that you tasted either one.
 ____________________________________
 ____________________________________
 ____________________________________

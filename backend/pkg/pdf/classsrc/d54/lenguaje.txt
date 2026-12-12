@@ -2,67 +2,85 @@
 @@SUB Día 54 · 17 de diciembre de 2026
 
 Lo que aprendes hoy: a corregir preguntas y nombres de textos.
-@@EN What you learn today: how to fix questions and labels on texts.
+@@EN What you learn today: how to correct questions and the names of texts.
 Esto es importante porque: una pista del texto vale más que una etiqueta equivocada.
-@@EN Why this matters: a clue in a text tells you more than a wrong label.
+@@EN Why this matters: a clue in the text is worth more than a wrong label.
 
 Si te falta una clase, termínala hoy. Si estás al día, haz este repaso.
 @@EN If you missed a lesson, finish it today. If you are caught up, do this review.
 
 ## Una pregunta sin sus signos
-@@EN A question missing its marks
+@@EN A question without its marks
 «Dónde» pide un lugar y «cómo» puede pedir unos pasos. En español, conserva la tilde. Pon ¿ antes de la primera palabra y ? después de la última.
-@@EN “Dónde” asks for a place and “cómo” can ask for steps. In Spanish, keep the accent mark. Put ¿ before the first word and ? after the last.
+@@EN “Where” asks for a place and “how” can ask for steps. In Spanish, keep the accent. Put ¿ before the first word and ? after the last.
+
+Sin esos dos signos, «dónde está la barca» parece una frase a medias. La tilde y los signos avisan que preguntas.
+@@EN Without those two marks, “dónde está la barca” looks like a half-finished sentence. The accent and the marks show that you are asking.
 
 ## Un personaje o un hecho
 @@EN A character or an event
 Si Meri persigue la barca que se soltó, lees un cuento. Si un titular anuncia un hallazgo y debajo dice cuándo y dónde pasó, lees una noticia. Fíjate en lo que cuenta cada texto.
-@@EN If Meri chases her drifting boat, you are reading a story. If a headline announces a discovery and the text below says when and where it happened, you are reading news. Notice what each text tells you.
+@@EN If Meri chases the boat that came loose, you are reading a story. If a headline announces a discovery and the lines below say when and where it happened, you are reading news. Look at what each text tells.
+
+El cuento tiene un problema que alguien resuelve. La noticia tiene un día y un lugar.
+@@EN A story has a problem someone solves. News has a day and a place.
 
 @@COL
 ## Versos o pistas
-@@EN Lines of poetry or clues
+@@EN Lines or clues
 El poema del río tenía versos cortos que rimaban. La adivinanza escondía la barca y daba pistas para encontrar la respuesta. Busca en las tarjetas las líneas cortas y el signo de pregunta.
-@@EN The river poem had short lines that rhymed. The riddle hid the boat and gave clues to help you find the answer. Look for short lines and a question mark on the cards.
+@@EN The river poem had short lines that rhymed. The riddle hid the boat and gave clues to find the answer. On the cards, look for the short lines and the question mark.
+
+Si el texto rima, no lo llames adivinanza solo porque es corto. La adivinanza esconde el nombre.
+@@EN If the text rhymes, do not call it a riddle only because it is short. A riddle hides the name.
 
 ## Una vida o una explicación
 @@EN A life or an explanation
 Si cuentas desde el nacimiento de Carter hasta su trabajo en Egipto, escribes una biografía. Si explicas por qué subía el Nilo, escribes un texto informativo. Ambos hablan de Egipto, pero cuentan cosas distintas.
-@@EN If you tell about Carter from his birth to his work in Egypt, you write a biography. If you explain why the Nile rose, you write an informational text. Both are about Egypt, but they tell different things.
+@@EN If you tell the story from Carter’s birth to his work in Egypt, you are writing a biography. If you explain why the Nile rose, you are writing an informational text. Both are about Egypt, but they tell different things.
+
+La biografía sigue a una persona. El texto informativo sigue un proceso, como la crecida.
+@@EN A biography follows a person. An informational text follows a process, such as the flood.
 @@HOJA
 @@TITULO Actividades
 @@SUB Día 54 · 17 de diciembre de 2026 · La respuesta está en la clase.
 
 ## Actividades
 @@EN Activities
-1. Une las cuatro tarjetas con sus buzones. Escribe los tipos de texto en el orden de las tarjetas.
-@@EN Match all four cards to their mailboxes. Write the text types in the order shown on the cards.
+1. En cada buzón de la imagen, escribe el nombre del texto que muestra el dibujo.
+@@EN On each mailbox in the picture, write the name of the text the drawing shows.
 @@FIG 55
+@@TRES
+2. Poema
+@@EN Poem
 ____________________________________
-
-2. Reescribe con los dos signos: Dónde desemboca el Nilo
-@@EN Rewrite with both Spanish question marks: Where does the Nile flow into the sea
+@@|
+3. Adivinanza
+@@EN Riddle
 ____________________________________
-
+@@|
+4. Noticia
+@@EN News
+____________________________________
+@@|
+5. Cuento
+@@EN Story
+____________________________________
 @@COL
 ## Usa las pistas
 @@EN Use the clues
-3. Repara la tilde y los signos: Como separas el agua de la arena
-@@EN Fix the accent and question marks in Spanish: How do you separate water from sand
+6. Corrige la pregunta: Donde dejo la vasija
+@@EN Correct the question: Donde dejo la vasija
 ____________________________________
 
-4. Corrige dos etiquetas: «Meri perdió la barca» dice noticia. «Ayer abrió un museo en Egipto» dice cuento.
-@@EN Correct two labels: “Meri lost the boat” is labeled news. “A museum opened in Egypt yesterday” is labeled story.
-____________________________________
-
-5. «El río crecía por las lluvias» lleva la etiqueta biografía. ¿Qué tipo explica la crecida?
-@@EN “The river rose because of rain” is labeled biography. Which type explains the flood?
+7. ¿Carter es biografía o noticia? ¿La crecida es cuento o texto informativo?
+@@EN Is Carter a biography or news? Is the flood a story or an informational text?
 ____________________________________
 
 ## Escribe
 @@EN Write
-Una pregunta sobre uno de los textos corregidos y una respuesta que se apoye en el texto.
-@@EN Write a question about one corrected text and an answer supported by the text.
+Si faltaste, escribe el ejemplo del día que no viste. Si estás al día, corrige una etiqueta falsa y di qué pista del texto te avisó.
+@@EN If you missed a lesson, write the example from the day you missed. If you are caught up, correct one false label and say which clue in the text warned you.
 ____________________________________
 ____________________________________
 ____________________________________

@@ -11,10 +11,16 @@ Esto es importante porque: una figura puede llevar una etiqueta equivocada.
 Imagina que ves desde arriba un templo, un edificio para adorar. Un dibujo que muestra cómo se reparten sus espacios se llama plano. En el de hoy cada número dice cuántos lados debería tener una figura.
 @@EN Imagine looking down on a temple, a building for worship. A drawing that shows how its spaces are arranged is called a plan. On today’s plan each number tells how many sides a shape should have.
 
+El plano no es la fachada del lunes. Allí veías el edificio de frente. Aquí lo ves desde arriba y el número puede mentir.
+@@EN This plan is not Monday’s façade. There you saw the building from the front. Here you see it from above, and the number can be wrong.
+
 ## La prueba del patio
 @@EN Checking the courtyard
 Recorre el borde del patio cuadrado. Marca una esquina, cuenta cuatro lados y vuelve al inicio. Sus cuatro vértices confirman que es un cuadrilátero, aunque el plano sea pequeño.
 @@EN Trace the edge of the square courtyard. Mark a corner, count four sides and return to the start. Its four vertices confirm it is a quadrilateral, even on a small plan.
+
+Si el número del patio no es 4, cambia el número. No cambies el dibujo para que coincida con una etiqueta falsa.
+@@EN If the courtyard’s number is not 4, change the number. Do not change the drawing to match a false label.
 
 @@COL
 ## El nombre sigue al número
@@ -22,44 +28,56 @@ Recorre el borde del patio cuadrado. Marca una esquina, cuenta cuatro lados y vu
 Tres lados forman un triángulo y cinco, un pentágono. Con seis tienes un hexágono, con siete un heptágono y con ocho un octágono. Cuenta el borde de cada figura, no las líneas del edificio vecino.
 @@EN Three sides make a triangle and five make a pentagon. Six give you a hexagon, seven a heptagon and eight an octagon. Count each shape’s outline, not the lines of the next building.
 
+Ayer el heptágono y el octágono estaban en el mosaico. Hoy pueden aparecer en el plano con un número que no les corresponde.
+@@EN Yesterday the heptagon and the octagon were in the mosaic. Today they can appear on the plan with a number that does not match them.
+
 ## Cómo corregir una etiqueta
 @@EN How to fix a label
 Si una baldosa de cuatro lados lleva un 6, el dibujo y el número no coinciden. Cambia el número por 4 y escribe «cuadrilátero». Repite la cuenta en el techo, el estanque y las columnas.
 @@EN If a four-sided tile is marked 6, the drawing and number do not match. Change the number to 4 and write “quadrilateral.” Count again for the roof, the pond and the columns.
+
+En la fila de abajo, varias figuras llevan un 8. Cuenta una antes de copiar el 8 a la siguiente.
+@@EN In the bottom row, several shapes are marked 8. Count one before you copy the 8 onto the next.
 @@HOJA
 @@TITULO Actividades
 @@SUB Día 53 · 16 de diciembre de 2026 · La respuesta está en la clase.
 
 ## Actividades
 @@EN Activities
-1. Rodea los dos números equivocados del plano. Corrígelos y escribe el nombre de cada figura corregida.
-@@EN Circle the two incorrect numbers on the plan. Correct them and write the name of each corrected shape.
+1. En el plano, cuenta los lados de cada figura grande. Tacha el número que no coincida y escribe el correcto.
+@@EN On the plan, count the sides of each large shape. Cross out any number that does not match and write the right one.
 @@FIG 55
+@@TRES
+2. Patio
+@@EN Courtyard
 ____________________________________
-
-2. Completa para el patio: ___ lados, ___ vértices.
-@@EN Complete for the courtyard: ___ sides, ___ vertices.
+@@|
+3. Techo
+@@EN Roof
 ____________________________________
-
+@@|
+4. Estanque
+@@EN Pond
+____________________________________
+@@|
+5. Fila
+@@EN Row
+____________________________________
 @@COL
 ## Usa las pistas
 @@EN Use the clues
-3. Completa para una columna: ___ lados, ___ vértices.
-@@EN Complete for one column: ___ sides, ___ vertices.
+6. Una baldosa de cuatro lados dice 6. ¿Qué número y qué nombre le pones?
+@@EN A four-sided tile says 6. What number and what name do you give it?
 ____________________________________
 
-4. ¿Cómo llamarías a un terreno cerrado con siete lados rectos?
-@@EN What would you call a plot of land enclosed by seven straight sides?
-____________________________________
-
-5. Dibuja un pentágono y marca el vértice donde empezaste.
-@@EN Draw a pentagon and mark the vertex where you started.
+7. ¿Por qué no copias el 8 de una figura a la de al lado sin contar?
+@@EN Why do you not copy an 8 from one shape to the next without counting?
 ____________________________________
 
 ## Escribe
 @@EN Write
-Cómo comprobaste una de las dos correcciones del plano. Incluye el número anterior y el correcto.
-@@EN Write how you checked one of the two corrections on the plan. Include the old number and the correct one.
+Cómo revisas una etiqueta: primero el borde, después el número y al final el nombre.
+@@EN Write how you check a label: first the outline, then the number and finally the name.
 ____________________________________
 ____________________________________
 ____________________________________
