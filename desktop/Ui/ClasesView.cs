@@ -90,6 +90,15 @@ public sealed class ClasesView : Grid, ILiveView, IPageTools
             Margin = new Thickness(0, 8, 0, 16),
             FontSize = 16,
         });
+        if (_model.Notice is "Este día no tiene hojas." or "Hojas guardadas en este equipo." or "Las hojas de este día ya están en este equipo." or "No se pudo descargar.")
+        {
+            _body.Children.Add(new TextBlock
+            {
+                Text = _model.Notice,
+                Margin = new Thickness(0, 0, 0, 12),
+                Opacity = 0.7,
+            });
+        }
         var row = new StackPanel { Orientation = Orientation.Horizontal };
         var catalog = JsonRead.Object(_model.Store.ReadText(_model.Store.Doc("homework", _model.StudentKey)));
         var byDay = Days(catalog);
@@ -112,7 +121,7 @@ public sealed class ClasesView : Grid, ILiveView, IPageTools
         title.Children.Add(new TextBlock { Text = SchoolCalendar.DateOf(day), Opacity = passed ? 0.55 : 1, VerticalAlignment = VerticalAlignment.Center });
         title.Children.Add(new TextBlock { Text = day.ToString(), FontWeight = FontWeights.Bold, Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center });
         var copy = day;
-        title.Children.Add(Chrome.Icon("\uE896", "Descargar el día", () => DownloadDays(new[] { copy })));
+        title.Children.Add(Chrome.Icon("\uE896", "Descargar el día", () => _model.DownloadDays(new[] { copy })));
         card.Children.Add(title);
         var known = Sections(row);
         if (known.Count == 0) card.Children.Add(Chrome.Note("Sin hoja"));
@@ -184,24 +193,6 @@ public sealed class ClasesView : Grid, ILiveView, IPageTools
             Width = 240,
             Margin = new Thickness(0, 0, 16, 0),
         };
-    }
-
-    void DownloadDays(IReadOnlyList<int> days)
-    {
-        var catalog = JsonRead.Object(_model.Store.ReadText(_model.Store.Doc("homework", _model.StudentKey)));
-        var byDay = Days(catalog);
-        var pairs = new List<(string Day, string Section)>();
-        foreach (var day in days)
-        {
-            if (!byDay.TryGetValue(day, out var row)) continue;
-            foreach (var (id, section) in Sections(row))
-            {
-                if (InkMarks(section).Count > 0 || SheetFiles.HasInk(_model.Store, _model.StudentKey, day.ToString(), id))
-                    continue;
-                pairs.Add((day.ToString(), id));
-            }
-        }
-        _model.AskBase(_model.StudentKey, pairs, false);
     }
 
     readonly record struct GradeRead(int? Score, string Summary, JsonArray? Items);
@@ -313,17 +304,6 @@ public sealed class ClasesView : Grid, ILiveView, IPageTools
             if (node is JsonObject obj && id.Length > 0) map[id] = obj;
         }
         return map;
-    }
-
-    static HashSet<int> InkMarks(JsonObject section)
-    {
-        var set = new HashSet<int>();
-        if (section["ink"] is not JsonArray marks) return set;
-        foreach (var mark in marks)
-        {
-            if (int.TryParse(mark?.ToString(), out var page)) set.Add(page);
-        }
-        return set;
     }
 }
 

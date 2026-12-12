@@ -34,7 +34,7 @@ La ventana no tiene barra de título y arranca maximizada, ocupando el área de 
 
 Igual que `sesion-y-seguridad.md`. Si la renovación responde 401, se vuelve a Entrar. La tinta y la cola no se borran.
 
-Las cookies se guardan en `session/cookies.json` dentro de esa carpeta local. No se imprimen. El cliente hace una sola llamada HTTP a la vez. Cuando una descarga termina, la pantalla abierta se vuelve a pintar con lo que quedó en disco. Si no, el clic parece no haber hecho nada.
+Las cookies se guardan en `session/cookies.json` dentro de esa carpeta local. No se imprimen. El cliente hace una sola llamada HTTP a la vez. Cuando una descarga termina, la pantalla abierta se vuelve a pintar con lo que quedó en disco. Si no, el clic parece no haber hecho nada. La flecha de un día pide las hojas de ese día al servidor. Si el día no tiene hojas, el tablero lo dice debajo del título.
 
 ## Tinta
 

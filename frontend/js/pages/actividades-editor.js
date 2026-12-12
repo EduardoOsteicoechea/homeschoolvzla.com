@@ -5038,26 +5038,34 @@ function chooseStudent(key) {
   openLevels();
 }
 
-function classPairs(days) {
-  const pairs = [];
-  for (const day of days) {
-    for (const item of dayRow(day)?.sections || []) {
-      if (item?.id) pairs.push({ day, section: item.id, ink: item.ink });
-    }
-  }
-  return pairs;
-}
-
 function pairHasInk(pair) {
   if (Array.isArray(pair.ink) && pair.ink.length > 0) return true;
   return memoryHasInk(pair.day, pair.section);
 }
 
+async function daySections(day) {
+  const listed = dayRow(day)?.sections || [];
+  if (listed.length) return listed;
+  const result = await apiSend(`/eoschool/curriculum/homework?${new URLSearchParams({ studentKey, planDay: String(day) })}`, { cache: "no-store" });
+  const sections = result.status >= 200 && result.status < 300 && Array.isArray(result.data?.sections) ? result.data.sections : [];
+  if (!sections.length) return [];
+  const row = (state.days || []).find((item) => Number(item.planDay) === Number(day));
+  if (row) row.sections = sections;
+  else state.days.push({ planDay: Number(day), sections });
+  return sections;
+}
+
 async function downloadBase(days) {
   await loadCatalog().catch(() => {});
-  const pairs = classPairs(days);
+  const pairs = [];
+  for (const day of days) {
+    const sections = await daySections(day);
+    for (const item of sections) {
+      if (item?.id) pairs.push({ day, section: item.id, ink: item.ink });
+    }
+  }
   if (!pairs.length) {
-    showErrorModal({ message: "Este alcance todavía no tiene clases.", local: true });
+    showErrorModal({ message: "Este día no tiene hojas.", local: true });
     return;
   }
   for (const pair of pairs) {
@@ -5065,6 +5073,10 @@ async function downloadBase(days) {
     const result = await fetchHomework(pair.day, pair.section, { fresh: true });
     if (result.status < 200 || result.status >= 300 || !Array.isArray(result.data?.sheets)) continue;
     applyBasePdf(pair.day, pair.section, result.data);
+  }
+  if (state.modalWeek) {
+    const first = (state.modalWeek - 1) * 5 + 1;
+    paintWeek([0, 1, 2, 3, 4].map((index) => first + index));
   }
 }
 

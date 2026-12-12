@@ -218,6 +218,84 @@ public sealed class AppModel
         ActionLog.Write("open", "ready d=" + day + " s=" + section);
     });
 
+    public void DownloadDays(IReadOnlyList<int> days) => Go(async () =>
+    {
+        if (StudentKey.Length == 0 || days.Count == 0) return;
+        var path = Store.Doc("homework", StudentKey);
+        var catalog = JsonRead.Object(Store.ReadText(path)) ?? new JsonObject();
+        if (catalog["days"] is not JsonArray listed)
+        {
+            listed = new JsonArray();
+            catalog["days"] = listed;
+        }
+        var pairs = new List<(string Day, string Section)>();
+        var failed = false;
+        var found = false;
+        foreach (var day in days)
+        {
+            var remote = await Api.GetQueryAsync("/api/eoschool/curriculum/homework", new Dictionary<string, string>
+            {
+                ["studentKey"] = StudentKey,
+                ["planDay"] = day.ToString(),
+            });
+            if (!remote.Ok)
+            {
+                failed = true;
+                continue;
+            }
+            var sections = JsonRead.Array(JsonRead.Object(remote.Body), "sections");
+            if (sections == null || sections.Count == 0) continue;
+            found = true;
+            ReplaceCatalogDay(listed, day, sections);
+            foreach (var node in sections)
+            {
+                var id = JsonRead.Str(node, "id");
+                if (id.Length == 0) continue;
+                if (SheetFiles.HasInk(Store, StudentKey, day.ToString(), id)) continue;
+                pairs.Add((day.ToString(), id));
+            }
+        }
+        Store.WriteText(path, catalog.ToJsonString());
+        if (pairs.Count == 0)
+        {
+            Notice = found
+                ? "Las hojas de este día ya están en este equipo."
+                : failed ? "No se pudo descargar." : "Este día no tiene hojas.";
+            return;
+        }
+        var wrote = 0;
+        foreach (var (day, section) in pairs)
+        {
+            var remote = await Api.GetQueryAsync("/api/eoschool/curriculum/homework", new Dictionary<string, string>
+            {
+                ["studentKey"] = StudentKey,
+                ["planDay"] = day,
+                ["section"] = section,
+            });
+            if (!remote.Ok) continue;
+            if (!SheetFiles.HasInk(Store, StudentKey, day, section))
+            {
+                SheetFiles.Import(Store, StudentKey, day, section, remote.Body);
+                wrote += 1;
+            }
+            SheetFiles.KeepInks(Store, StudentKey, day, section, remote.Body);
+        }
+        Notice = wrote > 0 ? "Hojas guardadas en este equipo." : "No se pudo descargar.";
+    });
+
+    static void ReplaceCatalogDay(JsonArray days, int day, JsonArray sections)
+    {
+        for (var i = days.Count - 1; i >= 0; i--)
+        {
+            if (JsonRead.Int(days[i], "planDay") == day) days.RemoveAt(i);
+        }
+        days.Add(new JsonObject
+        {
+            ["planDay"] = day,
+            ["sections"] = sections.DeepClone(),
+        });
+    }
+
     public void AskBase(string student, IReadOnlyList<(string Day, string Section)> pairs, bool inked)
     {
         if (pairs.Count == 0) return;
