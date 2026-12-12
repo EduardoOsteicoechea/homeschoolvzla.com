@@ -19,6 +19,7 @@ type mppeCurriculumDaySheetJSON struct {
 		ID         string   `json:"id"`
 		Label      string   `json:"label"`
 		Objective  string   `json:"objective"`
+		TopicShort string   `json:"topicShort"`
 		Learning   string   `json:"learning"`
 		CanDo      string   `json:"canDo"`
 		Activities []string `json:"activities"`

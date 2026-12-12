@@ -129,7 +129,7 @@ function lessonCard(lesson) {
     missing.textContent = "La hoja de esta clase todavía no está.";
     card.append(missing);
   }
-  if (lesson.planDay && lesson.section) card.append(classButton(lesson));
+  if (lesson.hasSheet && lesson.planDay && lesson.section) card.append(classButton(lesson));
   return card;
 }
 

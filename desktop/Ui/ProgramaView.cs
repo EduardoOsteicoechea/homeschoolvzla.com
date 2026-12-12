@@ -85,7 +85,7 @@ public sealed class ProgramaView : DockPanel, ILiveView
             }
             if (row.Lesson is { } lesson)
             {
-                line.Children.Add(Chrome.Word("Abrir clase", () =>
+                line.Children.Add(Chrome.ComparisonLesson(lesson, () =>
                 {
                     if (_model.StudentKey.Length == 0)
                     {

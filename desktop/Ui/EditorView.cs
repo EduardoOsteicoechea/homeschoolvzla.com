@@ -1019,10 +1019,11 @@ public sealed class EditorView : Grid, ILiveView, IPageTools
                 Child = new TextBlock { Text = place.Title + "\n" + place.Fit + "\n" + place.Text, TextWrapping = TextWrapping.Wrap },
             });
         }
+        if (row.Lesson is { } lesson) places.Children.Add(Chrome.ComparisonLesson(lesson));
         var stack = new DockPanel();
         DockPanel.SetDock(line, Dock.Top);
         stack.Children.Add(line);
-        stack.Children.Add(new ScrollViewer { Content = places, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled });
+        stack.Children.Add(new ScrollViewer { Content = places, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
         _compare.Child = stack;
         _compare.Visibility = Visibility.Visible;
     }

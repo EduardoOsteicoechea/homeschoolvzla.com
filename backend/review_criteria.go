@@ -16,7 +16,7 @@ import (
 )
 
 const (
-	reviewCriteriaGrade = "3er-grado"
+	reviewCriteriaGrade    = "3er-grado"
 	reviewCriteriaMax      = 24
 	reviewCriteriaRunes    = 400
 	reviewCriteriaRevision = 2
@@ -654,7 +654,7 @@ func parseJudge(raw string) (score int, note, visto, cuento string, ok bool) {
 }
 
 func classTheme(planDay int, section string) string {
-	sections, err := readPlanDaySheet(planDay)
+	sections, err := readPlanDaySheet(comparisonHTMLRoot(), planDay)
 	if err != nil {
 		return ""
 	}
@@ -683,5 +683,5 @@ func classTheme(planDay int, section string) string {
 	if learning != "" {
 		return learning
 	}
-	return strings.TrimSpace(block.Objective)
+	return block.Tema
 }

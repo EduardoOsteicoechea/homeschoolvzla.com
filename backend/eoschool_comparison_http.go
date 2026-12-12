@@ -11,8 +11,6 @@ import (
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/EduardoOsteicoechea/homeschoolvzla.com/backend/pkg/pdf"
 )
 
 //go:embed grade3-standards-crosswalk.json
@@ -561,50 +559,6 @@ func matchComparisonRow(rows []comparisonRow, learning string) (int, bool) {
 	return found, found >= 0
 }
 
-func readPlanDaySheet(planDay int) (map[string]struct {
-	Objective  string `json:"objective"`
-	TopicShort string `json:"topicShort"`
-	Learning   string `json:"learning"`
-}, error) {
-	root := comparisonHTMLRoot()
-	if root == "" {
-		return nil, os.ErrNotExist
-	}
-	path := filepath.Join(root, "eoschool", "requirements", "curriculum", "day-sheets", "d"+strconv.Itoa(planDay)+".mppe-day.json")
-	body, err := os.ReadFile(path)
-	if err != nil {
-		return nil, err
-	}
-	var sheet struct {
-		Sections []struct {
-			ID         string `json:"id"`
-			Objective  string `json:"objective"`
-			TopicShort string `json:"topicShort"`
-			Learning   string `json:"learning"`
-		} `json:"sections"`
-	}
-	if err = json.Unmarshal(body, &sheet); err != nil {
-		return nil, err
-	}
-	out := map[string]struct {
-		Objective  string `json:"objective"`
-		TopicShort string `json:"topicShort"`
-		Learning   string `json:"learning"`
-	}{}
-	for _, section := range sheet.Sections {
-		id := strings.TrimSpace(section.ID)
-		if id == "" {
-			continue
-		}
-		out[id] = struct {
-			Objective  string `json:"objective"`
-			TopicShort string `json:"topicShort"`
-			Learning   string `json:"learning"`
-		}{Objective: section.Objective, TopicShort: section.TopicShort, Learning: section.Learning}
-	}
-	return out, nil
-}
-
 func (a *App) getEoschoolComparisonHandler(w http.ResponseWriter, r *http.Request) {
 	query := r.URL.Query()
 	planDay, _ := strconv.Atoi(strings.TrimSpace(query.Get("planDay")))
@@ -648,7 +602,7 @@ func (a *App) writeComparisonClass(w http.ResponseWriter, r *http.Request, doc c
 		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
 		return
 	}
-	sections, err := readPlanDaySheet(planDay)
+	sections, err := readPlanDaySheet(comparisonHTMLRoot(), planDay)
 	if err != nil {
 		if os.IsNotExist(err) {
 			a.writeSafeError(w, r, http.StatusNotFound, "not_found")
@@ -663,9 +617,9 @@ func (a *App) writeComparisonClass(w http.ResponseWriter, r *http.Request, doc c
 		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
 		return
 	}
-	tema := strings.TrimSpace(block.TopicShort)
+	tema := block.Topic
 	if tema == "" {
-		tema = strings.TrimSpace(block.Objective)
+		tema = block.Tema
 	}
 	resp := comparisonClassResponse{
 		PlanDay:  planDay,
@@ -673,6 +627,9 @@ func (a *App) writeComparisonClass(w http.ResponseWriter, r *http.Request, doc c
 		Tema:     tema,
 		Learning: strings.TrimSpace(block.Learning),
 		Places:   []comparisonPlace{},
+		// The standard can recur on many days; its example lesson is not
+		// necessarily the lesson the child opened.
+		Lesson: &block,
 	}
 	if _, known := comparisonAreas[section]; known {
 		if area, found := comparisonAreaByID(doc, section); found {
@@ -686,7 +643,6 @@ func (a *App) writeComparisonClass(w http.ResponseWriter, r *http.Request, doc c
 					resp.Tone = item.Tone
 					resp.Learning = item.Learning
 					resp.Places = item.Places
-					resp.Lesson = item.Lesson
 				}
 			}
 		}
@@ -694,7 +650,7 @@ func (a *App) writeComparisonClass(w http.ResponseWriter, r *http.Request, doc c
 	if len(resp.Places) == 0 {
 		text := strings.TrimSpace(block.Learning)
 		if text == "" {
-			text = strings.TrimSpace(block.Objective)
+			text = block.Tema
 		}
 		if text != "" {
 			resp.Places = []comparisonPlace{{
@@ -704,16 +660,6 @@ func (a *App) writeComparisonClass(w http.ResponseWriter, r *http.Request, doc c
 				Best:  true,
 			}}
 			resp.Learning = text
-		}
-	}
-	if resp.Lesson == nil && (strings.TrimSpace(block.Learning) != "" || strings.TrimSpace(block.Objective) != "") {
-		resp.Lesson = &comparisonLesson{
-			PlanDay:  planDay,
-			Section:  section,
-			Tema:     strings.TrimSpace(block.Objective),
-			Topic:    strings.TrimSpace(block.TopicShort),
-			Learning: strings.TrimSpace(block.Learning),
-			HasSheet: pdf.HomeworkHasSheet(planDay, section),
 		}
 	}
 	a.mustLogf(r, "curriculum.comparison.class", "day", planDay, "section", section, "places", len(resp.Places))

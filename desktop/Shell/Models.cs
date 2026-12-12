@@ -52,7 +52,8 @@ public sealed record RegionReading(string Key, string Prompt, string Answer, boo
 
 public sealed record PlaceCard(string Title, string Text, string Code, string Fit, int Stars, bool Best);
 
-public sealed record LessonCard(int PlanDay, string Section, string Label, string Tema, bool HasSheet);
+public sealed record LessonCard(int PlanDay, string Section, string Label, string Tema, string Topic,
+    string CanDo, IReadOnlyList<string> Activities, bool HasSheet);
 
 public sealed record CompareRow(string Id, string Code, string Learning, IReadOnlyList<PlaceCard> Places, LessonCard? Lesson);
 

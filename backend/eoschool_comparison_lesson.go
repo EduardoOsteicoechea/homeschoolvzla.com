@@ -48,53 +48,59 @@ func scanComparisonLessons(root string) []comparisonLesson {
 	if root == "" {
 		return nil
 	}
-	dir := filepath.Join(root, "eoschool", "requirements", "curriculum", "day-sheets")
 	var list []comparisonLesson
 	for day := 1; day <= 220; day++ {
-		body, err := os.ReadFile(filepath.Join(dir, "d"+strconv.Itoa(day)+".mppe-day.json"))
+		sections, err := readPlanDaySheet(root, day)
 		if err != nil {
 			continue
 		}
-		var sheet struct {
-			Sections []struct {
-				ID         string   `json:"id"`
-				Label      string   `json:"label"`
-				Objective  string   `json:"objective"`
-				TopicShort string   `json:"topicShort"`
-				Learning   string   `json:"learning"`
-				CanDo      string   `json:"canDo"`
-				Activities []string `json:"activities"`
-			} `json:"sections"`
-		}
-		if json.Unmarshal(body, &sheet) != nil {
-			continue
-		}
-		for _, section := range sheet.Sections {
-			id := strings.TrimSpace(section.ID)
-			if _, known := comparisonAreas[id]; !known {
-				continue
+		for id, lesson := range sections {
+			if _, known := comparisonAreas[id]; known {
+				list = append(list, lesson)
 			}
-			activities := make([]string, 0, len(section.Activities))
-			for _, activity := range section.Activities {
-				line := strings.TrimSpace(activity)
-				if line != "" {
-					activities = append(activities, line)
-				}
-			}
-			list = append(list, comparisonLesson{
-				PlanDay:    day,
-				Section:    id,
-				Label:      strings.TrimSpace(section.Label),
-				Tema:       strings.TrimSpace(section.Objective),
-				Topic:      strings.TrimSpace(section.TopicShort),
-				Learning:   strings.TrimSpace(section.Learning),
-				CanDo:      strings.TrimSpace(section.CanDo),
-				Activities: activities,
-				HasSheet:   pdf.HomeworkHasSheet(day, id),
-			})
 		}
 	}
 	return list
+}
+
+func readPlanDaySheet(root string, day int) (map[string]comparisonLesson, error) {
+	if root == "" {
+		return nil, os.ErrNotExist
+	}
+	path := filepath.Join(root, "eoschool", "requirements", "curriculum", "day-sheets", "d"+strconv.Itoa(day)+".mppe-day.json")
+	body, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	var sheet mppeCurriculumDaySheetJSON
+	if err := json.Unmarshal(body, &sheet); err != nil {
+		return nil, err
+	}
+	sections := make(map[string]comparisonLesson, len(sheet.Sections))
+	for _, section := range sheet.Sections {
+		id := strings.TrimSpace(section.ID)
+		if id == "" {
+			continue
+		}
+		activities := make([]string, 0, len(section.Activities))
+		for _, activity := range section.Activities {
+			if line := strings.TrimSpace(activity); line != "" {
+				activities = append(activities, line)
+			}
+		}
+		sections[id] = comparisonLesson{
+			PlanDay:    day,
+			Section:    id,
+			Label:      strings.TrimSpace(section.Label),
+			Tema:       strings.TrimSpace(section.Objective),
+			Topic:      strings.TrimSpace(section.TopicShort),
+			Learning:   strings.TrimSpace(section.Learning),
+			CanDo:      strings.TrimSpace(section.CanDo),
+			Activities: activities,
+			HasSheet:   pdf.HomeworkHasSheet(day, id),
+		}
+	}
+	return sections, nil
 }
 
 func lessonBetter(next, current comparisonLesson) bool {

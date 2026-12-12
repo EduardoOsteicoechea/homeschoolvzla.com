@@ -35,6 +35,8 @@ La ventana no tiene barra de título y arranca maximizada, ocupando el área de 
 
 En las semanas 11 a 40, la web y el escritorio leen `/eoschool/requirements/curriculum/day-sheets/d{día}.mppe-day.json`. Cada tarjeta muestra la fase y los temas. «Ver plan» abre la lectura en el panel principal y «Volver a la semana» recupera la fila de cinco días. Las materias del JSON no crean hojas ni notas: solo el catálogo de tareas habilita esas acciones. Los días 51 a 55 tienen también hojas; del 56 al 200 solo hay planificación.
 
+La comparación dentro de una clase conserva el día y la materia solicitados aunque el mismo aprendizaje aparezca antes. La ficha muestra tema, actividades y meta. En Programa, «Abrir clase» solo aparece si `hasSheet` es verdadero.
+
 ## Sesión
 
 Igual que `sesion-y-seguridad.md`. Si la renovación responde 401, se vuelve a Entrar. La tinta y la cola no se borran.

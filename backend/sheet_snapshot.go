@@ -311,6 +311,32 @@ var sheetFaces struct {
 	used map[string]font.Face
 }
 
+// oksvg draws the paths, but text is painted separately. Follow the nested
+// translations and scales emitted by the sheet renderer for illustration labels.
+func sheetGroupMatrix(parent rasterx.Matrix2D, transform string) rasterx.Matrix2D {
+	for _, op := range strings.Split(transform, ")") {
+		name, args, ok := strings.Cut(strings.TrimSpace(op), "(")
+		if !ok {
+			continue
+		}
+		var x, y float64
+		n, _ := fmt.Sscan(strings.ReplaceAll(args, ",", " "), &x, &y)
+		if n == 0 {
+			continue
+		}
+		switch name {
+		case "translate":
+			parent = parent.Translate(x, y)
+		case "scale":
+			if n == 1 {
+				y = x
+			}
+			parent = parent.Scale(x, y)
+		}
+	}
+	return parent
+}
+
 func drawSheetText(dst *image.RGBA, svg string, viewW, viewH float64) {
 	sheetFaces.once.Do(func() {
 		sheetFaces.reg, sheetFaces.err = opentype.Parse(sheetRalewayRegular)
@@ -326,6 +352,7 @@ func drawSheetText(dst *image.RGBA, svg string, viewW, viewH float64) {
 	b := dst.Bounds()
 	dec := xml.NewDecoder(strings.NewReader(svg))
 	var open *xml.StartElement
+	groups := []rasterx.Matrix2D{{A: 1, D: 1}}
 	for {
 		tok, err := dec.Token()
 		if err != nil {
@@ -333,12 +360,17 @@ func drawSheetText(dst *image.RGBA, svg string, viewW, viewH float64) {
 		}
 		switch t := tok.(type) {
 		case xml.StartElement:
-			if t.Name.Local == "text" {
+			if t.Name.Local == "g" {
+				parent := groups[len(groups)-1]
+				groups = append(groups, sheetGroupMatrix(parent, attrValue(t.Attr, "transform")))
+			} else if t.Name.Local == "text" {
 				el := t
 				open = &el
 			}
 		case xml.EndElement:
-			if t.Name.Local == "text" {
+			if t.Name.Local == "g" {
+				groups = groups[:len(groups)-1]
+			} else if t.Name.Local == "text" {
 				open = nil
 			}
 		case xml.CharData:
@@ -349,10 +381,10 @@ func drawSheetText(dst *image.RGBA, svg string, viewW, viewH float64) {
 			if text == "" {
 				continue
 			}
-			x := attrFloat(open.Attr, "x")
-			y := attrFloat(open.Attr, "y")
-			size := attrFloat(open.Attr, "font-size")
-			if size <= 0 {
+			group := groups[len(groups)-1]
+			x, y := group.Transform(attrFloat(open.Attr, "x"), attrFloat(open.Attr, "y"))
+			size := group.D * attrFloat(open.Attr, "font-size")
+			if !(size > 0 && size <= viewH) {
 				continue
 			}
 			px := size / viewW * float64(b.Dx())
@@ -368,6 +400,12 @@ func drawSheetText(dst *image.RGBA, svg string, viewW, viewH float64) {
 					X: fixed.Int26_6(x / viewW * float64(b.Dx()) * 64),
 					Y: fixed.Int26_6(y / viewH * float64(b.Dy()) * 64),
 				},
+			}
+			switch attrValue(open.Attr, "text-anchor") {
+			case "middle":
+				d.Dot.X -= d.MeasureString(text) / 2
+			case "end":
+				d.Dot.X -= d.MeasureString(text)
 			}
 			d.DrawString(text)
 		}

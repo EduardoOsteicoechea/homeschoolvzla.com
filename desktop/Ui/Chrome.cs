@@ -138,6 +138,20 @@ public static class Chrome
         };
     }
 
+    public static Border ComparisonLesson(LessonCard lesson, Action? open = null)
+    {
+        var lines = new List<string> { lesson.Tema, lesson.Topic };
+        lines.AddRange(lesson.Activities);
+        lines.Add(lesson.CanDo);
+        if (!lesson.HasSheet) lines.Add("La hoja de esta clase todavía no está.");
+        var card = Card($"Día {lesson.PlanDay} · {lesson.Label}",
+            string.Join("\n", lines.Where(text => !string.IsNullOrWhiteSpace(text))));
+        card.Width = 260;
+        if (lesson.HasSheet && open != null && card.Child is StackPanel panel)
+            panel.Children.Add(Word("Abrir clase", open));
+        return card;
+    }
+
     public static StackPanel Bar() => new() { Width = Rail };
 
     public static ScrollViewer Side(UIElement child) => new()

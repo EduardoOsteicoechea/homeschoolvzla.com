@@ -62,6 +62,9 @@ public static class CompareParse
                 JsonRead.Str(lessonNode, "section"),
                 JsonRead.Str(lessonNode, "label"),
                 JsonRead.Str(lessonNode, "tema"),
+                JsonRead.Str(lessonNode, "topic"),
+                JsonRead.Str(lessonNode, "canDo"),
+                JsonRead.Array(lessonNode, "activities")?.Select(item => item?.ToString() ?? "").ToArray() ?? [],
                 JsonRead.Bool(lessonNode, "hasSheet"));
         }
         return new CompareRow(JsonRead.Str(row, "id"), JsonRead.Str(row, "code"), JsonRead.Str(row, "learning"), places, lesson);
