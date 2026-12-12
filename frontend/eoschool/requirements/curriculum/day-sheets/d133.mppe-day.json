@@ -4,7 +4,7 @@
   "planDay": 133,
   "week": 27,
   "grade": "3er grado",
-  "title": "Día 133",
+  "title": "Día 133 · Aplicar",
   "dayKind": "teach",
   "calendarDate": "2027-04-07",
   "holidayName": null,
@@ -12,84 +12,141 @@
   "scheduledSections": [
     "bib",
     "len",
+    "ide",
     "cie",
     "mat",
+    "eng",
     "ia"
   ],
   "sections": [
     {
       "id": "bib",
       "label": "Biblia",
-      "objective": "Lectura bíblica diaria (tres pistas)",
+      "objective": "Aplicar: Las palabras que ayudan",
       "learning": "Gén–Ester: 2 Samuel 22, 23 · Job–Mal: Jeremías 17, 18, 19 · NT: Efesios 5",
-      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "canDo": "Explico una idea del pasaje y una aplicación concreta.",
       "mode": "directo",
       "activityKind": "bible",
       "minutesEstimate": 10,
-      "topicShort": "el tema del día",
+      "topicShort": "Las palabras que ayudan",
       "activities": [
-        "Lee la pista más corta en voz alta; subraya 1 verbo importante.",
-        "Escribe 1 pregunta de comprensión y respóndela con el texto. Cierra con 1 frase de aplicación en familia."
+        "Distingue lo que dice el texto de una forma de practicarlo en casa.",
+        "Dibuja un símbolo del pasaje."
+      ],
+      "references": [
+        "Elige un fragmento breve. Las tres pistas son una guía de lectura.",
+        "Pasaje de trabajo de la semana: Efesios 4:25-32."
       ]
     },
     {
       "id": "len",
       "label": "Lenguaje",
-      "objective": "Comentar con docentes y compañeros noticias de actualidad (Locales, nacionales e internacionales).",
-      "learning": "Participa en comentarios de grupo sobre noticias de especial interés.",
-      "canDo": "Al terminar puedes leer y escribir con oraciones completas sobre el tema.",
+      "objective": "Presenta el titular con apoyo visual y las señas aprendidas.",
+      "learning": "Comunica al grupo del salón información sobre temas de interés.",
+      "canDo": "Verifico el significado con el modelo de LSV.",
       "mode": "directo",
       "activityKind": "default",
       "minutesEstimate": 18,
-      "topicShort": "comentarios de grupo sobre noticias de especial interés",
+      "topicShort": "Una noticia accesible",
       "activities": [
-        "Lee un texto corto con un adulto; anota 3 ideas y escribe 4 oraciones con ellas.",
-        "Lista 5 palabras clave del texto y úsalas en 2 frases nuevas."
+        "Subraya una pista en la tarjeta ilustrada. ¿Qué palabra cambiarías para que se entienda mejor?",
+        "Revisa tu resultado y señala la prueba."
+      ],
+      "references": [
+        "EE. UU. SL.3.4 (directo) · Inglaterra En/Spoken (directo) · Australia AC9E3LY07 (directo)"
+      ]
+    },
+    {
+      "id": "ide",
+      "label": "Identidad",
+      "objective": "Propón dos vías para compartir una noticia respetando la diversidad.",
+      "learning": "Reconoce la diversidad cultural de la población venezolana y comprende el proceso de mestizaje en nuestra Historia.",
+      "canDo": "Justifico un cambio que facilita la participación.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 12,
+      "topicShort": "Comunicar para incluir",
+      "activities": [
+        "Marca una pista en la imagen o mapa. Distingue lo que muestra la fuente de lo que deduces.",
+        "Revisa tu resultado y señala la prueba."
+      ],
+      "references": [
+        "EE. UU. C3 D2.Geo.4.3-5 (nacional) · Inglaterra Ge/KS2/Place (nacional) · Australia AC9HS3K02 (nacional)"
       ]
     },
     {
       "id": "cie",
       "label": "Ciencias Naturales",
-      "objective": "Seres vivos — Las plantas",
+      "objective": "Explica con flechas que la planta usa luz para fabricar alimento.",
       "learning": "Comprende la importancia de la fotosíntesis para las plantas y otros seres vivos.",
-      "canDo": "Al terminar puedes observar una planta y registrar partes y función.",
+      "canDo": "Distingo lo que entra en la planta del alimento que produce.",
       "mode": "directo",
-      "activityKind": "plants",
-      "minutesEstimate": 18,
-      "topicShort": "la importancia de la fotosíntesis para las plantas y otros…",
+      "activityKind": "default",
+      "minutesEstimate": 15,
+      "topicShort": "La hoja y la luz",
       "activities": [
-        "Observa una planta 10 min; dibujo etiquetado (raíz, tallo, hoja).",
-        "2 frases: qué necesita para vivir según la importancia de la fotosíntesis para las plantas y otros…."
+        "Rotula el cambio en tu esquema. ¿Qué observación podría hacerte cambiar de idea?",
+        "Revisa tu resultado y señala la prueba."
+      ],
+      "references": [
+        "EE. UU. MS-LS1-6 (parcial) · Inglaterra Sc/Y3/Plants (parcial) · Australia AC9S3U01 (parcial)"
       ]
     },
     {
       "id": "mat",
-      "label": "Matemáticas",
-      "objective": "Magnitudes y medidas",
-      "learning": "Utiliza las medidas de longitud, masa, capacidad y tiempo para medir diferentes objetos.",
-      "canDo": "Al terminar puedes medir, registrar y comparar dos longitudes con unidades.",
+      "label": "Matemática",
+      "objective": "Dibuja las masas en barras y señala la mayor.",
+      "learning": "Recopila, organiza, clasifica y representa gráficamente datos.",
+      "canDo": "Redondeo y justifico qué referencia queda más cerca.",
       "mode": "directo",
-      "activityKind": "measurement",
-      "minutesEstimate": 18,
-      "topicShort": "utiliza las medidas de longitud, masa, capacidad y tiempo para…",
+      "activityKind": "default",
+      "minutesEstimate": 20,
+      "topicShort": "Estimaciones del huerto",
       "activities": [
-        "Mide 4 objetos con regla o cinta; tabla: objeto, medida, unidad.",
-        "Compara dos medidas: ¿cuánto más largo es uno? Escribe la resta."
+        "Dibuja o completa el modelo que lo demuestra. Comprueba con otra representación.",
+        "Revisa tu resultado y señala la prueba."
+      ],
+      "references": [
+        "EE. UU. 3.MD.B.3 (directo) · Inglaterra Ma/Y4/Statistics (directo) · Australia AC9M3ST03 (directo)"
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "Aplicar: Pregunta y respuesta en pasado",
+      "learning": "Modelo: What changed? The plant grew two leaves.",
+      "canDo": "Escribo y leo una versión propia que coincide con la imagen.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 12,
+      "topicShort": "Pregunta y respuesta en pasado",
+      "activities": [
+        "Une tus frases sobre el mismo tema. Revisa mayúscula y signo final.",
+        "Une cada frase con el detalle que describe."
+      ],
+      "references": [
+        "Inglés adicional · meta propia. Se evalúa la producción en inglés, no la traducción memorizada."
       ]
     },
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Revisión",
-      "learning": "Di un criterio y cuántos puntos vale.",
-      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
+      "objective": "Aplicar: Datos y fuentes",
+      "learning": "Aplica la regla al proyecto «Noticias accesibles del huerto». El niño decide y verifica; el agente solo registra.",
+      "canDo": "Cito la fuente y distingo lo que no se sabe.",
       "mode": "directo",
       "activityKind": "ai",
-      "minutesEstimate": 15,
-      "topicShort": "Revisión",
+      "minutesEstimate": 10,
+      "topicShort": "Datos y fuentes",
       "activities": [
-        "Di un criterio y cuántos puntos vale."
+        "Pide la corrección y verifica que no se alteró otro dato. Usa como ejemplo «Noticias accesibles del huerto».",
+        "Señala en la imagen el detalle que puedes comprobar."
+      ],
+      "references": [
+        "Taller propio de IA · se acepta el prototipo en papel, sin datos personales."
       ]
     }
-  ]
+  ],
+  "phase": "Aplicar",
+  "weekProject": "Noticias accesibles del huerto"
 }

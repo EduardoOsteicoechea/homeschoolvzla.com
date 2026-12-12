@@ -4,7 +4,7 @@
   "planDay": 108,
   "week": 22,
   "grade": "3er grado",
-  "title": "Día 108",
+  "title": "Día 108 · Aplicar",
   "dayKind": "teach",
   "calendarDate": "2027-03-03",
   "holidayName": null,
@@ -12,84 +12,141 @@
   "scheduledSections": [
     "bib",
     "len",
+    "ide",
     "cie",
     "mat",
+    "eng",
     "ia"
   ],
   "sections": [
     {
       "id": "bib",
       "label": "Biblia",
-      "objective": "Lectura bíblica diaria (tres pistas)",
+      "objective": "Aplicar: Elegir lo que conviene",
       "learning": "Gén–Ester: Rut 2, 3 · Job–Mal: Isaías 22, 23 · NT: 1 Corintios 7",
-      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "canDo": "Explico una idea del pasaje y una aplicación concreta.",
       "mode": "directo",
       "activityKind": "bible",
       "minutesEstimate": 10,
-      "topicShort": "el tema del día",
+      "topicShort": "Elegir lo que conviene",
       "activities": [
-        "Elige solo NT o AT si el día es muy largo; lee una sección.",
-        "Dibuja un símbolo del pasaje. Cierra con 1 frase de aplicación en familia."
+        "Distingue lo que dice el texto de una forma de practicarlo en casa.",
+        "Dibuja un símbolo del pasaje."
+      ],
+      "references": [
+        "Elige un fragmento breve. Las tres pistas son una guía de lectura.",
+        "Pasaje de trabajo de la semana: 1 Corintios 6:12."
       ]
     },
     {
       "id": "len",
       "label": "Lenguaje",
-      "objective": "Localizar datos en mapas y gráficos.",
+      "objective": "Compara el número de sonidos registrados en dos barras.",
       "learning": "Interpreta informaciones contenidas en diferentes representaciones gráficas.",
-      "canDo": "Al terminar puedes leer y escribir con oraciones completas sobre el tema.",
+      "canDo": "Uso la voz y leo dos datos del gráfico.",
       "mode": "directo",
       "activityKind": "default",
       "minutesEstimate": 18,
-      "topicShort": "interpreta informaciones contenidas en diferentes representaciones gráficas",
+      "topicShort": "Voces del bosque",
       "activities": [
-        "Lee un texto corto con un adulto; anota 3 ideas y escribe 4 oraciones con ellas.",
-        "Lista 5 palabras clave del texto y úsalas en 2 frases nuevas."
+        "Subraya una pista en la tarjeta ilustrada. ¿Qué palabra cambiarías para que se entienda mejor?",
+        "Revisa tu resultado y señala la prueba."
+      ],
+      "references": [
+        "EE. UU. 3.MD.B.3 (directo) · Inglaterra Ma/Y4/Statistics (directo) · Australia AC9M3ST02 (directo)"
+      ]
+    },
+    {
+      "id": "ide",
+      "label": "Identidad",
+      "objective": "Busca una tradición documentada de cada región sin atribuirla a todos.",
+      "learning": "Reconoce la diversidad cultural de la población venezolana y comprende el proceso de mestizaje en nuestra Historia.",
+      "canDo": "Relaciono una costumbre con su contexto, sin estereotipos.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 12,
+      "topicShort": "Paisajes habitados",
+      "activities": [
+        "Marca una pista en la imagen o mapa. Distingue lo que muestra la fuente de lo que deduces.",
+        "Revisa tu resultado y señala la prueba."
+      ],
+      "references": [
+        "EE. UU. C3 D2.Geo.4.3-5 (nacional) · Inglaterra Ge/KS2/Place (nacional) · Australia AC9HS3K02 (nacional)"
       ]
     },
     {
       "id": "cie",
       "label": "Ciencias Naturales",
-      "objective": "El ambiente y sus interacciones — Biodiversidad",
-      "learning": "Reconoce los efectos del cambio climático y sus consecuencias sobre la biodiversidad.",
-      "canDo": "Al terminar puedes nombrar 2 efectos del clima local y 1 acción de cuidado.",
+      "objective": "Escoge entre dos medidas de protección y justifica.",
+      "learning": "Valora y protege la biodiversidad.",
+      "canDo": "Explico una consecuencia posible y una acción de cuidado.",
       "mode": "directo",
-      "activityKind": "climate",
-      "minutesEstimate": 18,
-      "topicShort": "el clima y su cuidado",
+      "activityKind": "default",
+      "minutesEstimate": 15,
+      "topicShort": "Hábitats en cambio",
       "activities": [
-        "Observa el clima de hoy y de ayer; anota 2 efectos (lluvia, calor, viento) en tu cuaderno.",
-        "1 acción concreta para cuidar el ambiente (basura, agua, plantas) y 1 frase «porque»."
+        "Rotula el cambio en tu esquema. ¿Qué observación podría hacerte cambiar de idea?",
+        "Revisa tu resultado y señala la prueba."
+      ],
+      "references": [
+        "EE. UU. 3-LS4-4 (parcial) · Inglaterra Sc/Y4/Living (parcial) · Australia AC9S3H02 (parcial)"
       ]
     },
     {
       "id": "mat",
-      "label": "Matemáticas",
-      "objective": "Geometría",
-      "learning": "Diferencia rectas paralelas y perpendiculares.",
-      "canDo": "Al terminar puedes trazar rectas y puntos o clasificar figuras con vocabulario de geometría.",
+      "label": "Matemática",
+      "objective": "Construye barras con clave de dos y calcula la diferencia.",
+      "learning": "Recopila, organiza, clasifica y representa gráficamente datos.",
+      "canDo": "Leo una escala y respondo «cuántos más».",
       "mode": "directo",
-      "activityKind": "geometry",
-      "minutesEstimate": 18,
-      "topicShort": "diferencia rectas paralelas y perpendiculares",
+      "activityKind": "default",
+      "minutesEstimate": 20,
+      "topicShort": "Conteos por intervalos",
       "activities": [
-        "En cuadrícula, traza 3 rectas y marca 5 puntos; etiqueta rectas paralelas o perpendiculares si las hay.",
-        "Escribe 2 oraciones: «Una recta es…» y «Un punto es…» con tus palabras del cuaderno."
+        "Dibuja o completa el modelo que lo demuestra. Reparte 32 fichas en grupos de 4. ¿Cuántos grupos quedan?",
+        "Revisa tu resultado y señala la prueba."
+      ],
+      "references": [
+        "EE. UU. 3.MD.B.3 (directo) · Inglaterra Ma/Y4/Statistics (directo) · Australia AC9M3ST03 (directo)"
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "Aplicar: Contraste con but",
+      "learning": "Modelo: The birds need water, but the pond is dry.",
+      "canDo": "Escribo y leo una versión propia que coincide con la imagen.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 12,
+      "topicShort": "Contraste con but",
+      "activities": [
+        "Une tus frases sobre el mismo tema. Revisa mayúscula y signo final.",
+        "Une cada frase con el detalle que describe."
+      ],
+      "references": [
+        "Inglés adicional · meta propia. Se evalúa la producción en inglés, no la traducción memorizada."
       ]
     },
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Revisión",
-      "learning": "Di un criterio y cuántos puntos vale.",
-      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
+      "objective": "Aplicar: Instrucciones en orden",
+      "learning": "Aplica la regla al proyecto «Noticiero de los animales». El niño decide y verifica; el agente solo registra.",
+      "canDo": "Explico qué cambia cuando invierto dos pasos.",
       "mode": "directo",
       "activityKind": "ai",
-      "minutesEstimate": 15,
-      "topicShort": "Revisión",
+      "minutesEstimate": 10,
+      "topicShort": "Instrucciones en orden",
       "activities": [
-        "Di un criterio y cuántos puntos vale."
+        "Corrige el orden y asigna un punto a cada paso verificable. Usa como ejemplo «Noticiero de los animales».",
+        "Señala en la imagen el detalle que puedes comprobar."
+      ],
+      "references": [
+        "Taller propio de IA · se acepta el prototipo en papel, sin datos personales."
       ]
     }
-  ]
+  ],
+  "phase": "Aplicar",
+  "weekProject": "Noticiero de los animales"
 }

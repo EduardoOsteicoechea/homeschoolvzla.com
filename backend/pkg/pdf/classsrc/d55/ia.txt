@@ -1,0 +1,58 @@
+@@TITULO IA — De mi pedido a mi página
+@@SUB Día 55 · 18 de diciembre de 2026
+
+Lo que aprendes hoy: a presentar tu maqueta y su página en un minuto.
+@@EN What you learn today: how to present your model and its page in one minute.
+Esto es importante porque: puedes mostrar qué decidiste tú y qué comprobaste.
+@@EN Why this matters: you can show what you decided and what you checked.
+
+## El pedido
+@@EN The request
+Señala la primera tarjeta y cuenta qué imagen pediste al agente. Nombra la pirámide junto al Nilo y un objeto moderno que dejaste fuera. Así recuerdas las dos partes de tu pedido.
+@@EN Point to the first card and describe the picture you asked the agent for. Name the pyramid beside the Nile and one modern object you left out. This recalls both parts of your request.
+
+## La regla de las piezas
+@@EN The rule for pieces
+En la segunda tarjeta, recuerda qué hiciste cuando faltaron bloques amarillos. Explica por qué elegiste una fila completa de otro color. Cuenta qué debía hacer el agente si tampoco había suficientes piezas de ese color.
+@@EN On the second card, recall what you did when yellow blocks ran out. Explain why you chose a whole row of another color. Say what the agent should do if there were not enough blocks of that color either.
+
+@@COL
+## Los puntos
+@@EN The points
+Elige un criterio de revisión: base cuadrada o escena sin intrusos. Di cuántos puntos valía y cómo lo revisaste. Señala en la maqueta la parte que te sirvió para decidir.
+@@EN Choose one check: a square base or a scene without intruders. Say how many points it was worth and how you checked it. Point to the part of the model that helped you decide.
+
+## Un dato para cerrar
+@@EN One fact to finish
+Muestra en la tercera tarjeta un dato de la página del inventario que ya comprobaste. Di el tipo de pieza, el color y la cantidad. Termina explicando cómo comparaste la página con las piezas.
+@@EN On the third card, show a fact you already checked on the inventory page. Say the piece type, color and number. Finish by explaining how you compared the page with the pieces.
+@@HOJA
+@@TITULO Actividades
+@@SUB Día 55 · 18 de diciembre de 2026 · La respuesta está en la clase.
+
+## Actividades
+@@EN Activities
+1. Marca las tres tarjetas y anota una pista en cada una: pedido, regla de piezas y dato de la página. ¿Qué pediste que no saliera?
+@@EN Mark the three cards and write one clue on each: request, rule for pieces and fact from the page. What did you ask to leave out?
+@@FIG 55
+____________________________________
+
+2. ¿Qué fila y qué color mencionarás al explicar tu plan B?
+@@EN Which row and color will you mention when you explain plan B?
+____________________________________
+
+@@COL
+## Tu exposición
+@@EN Your presentation
+3. Anota el criterio que vas a mostrar y cuántos puntos vale.
+@@EN Note the criterion you will show and how many points it is worth.
+____________________________________
+
+## Escribe
+@@EN Write
+El dato comprobado que mostrarás en la página. En un minuto presenta tu pedido, el plan B, tu criterio y ese dato.
+@@EN Write the checked fact you will show on the page. In one minute present your request, plan B, your criterion and that fact.
+____________________________________
+____________________________________
+____________________________________
+____________________________________

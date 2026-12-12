@@ -4,8 +4,8 @@
   "planDay": 89,
   "week": 18,
   "grade": "3er grado",
-  "title": "Día 89",
-  "dayKind": "teach",
+  "title": "Día 89 · Repaso o recuperación",
+  "dayKind": "review",
   "calendarDate": "2027-02-04",
   "holidayName": null,
   "holidayDate": null,
@@ -13,83 +13,153 @@
     "bib",
     "len",
     "ide",
+    "cie",
     "mat",
+    "eng",
     "ia"
   ],
   "sections": [
     {
       "id": "bib",
       "label": "Biblia",
-      "objective": "Lectura bíblica diaria (tres pistas)",
+      "objective": "Recuperar: El aviso del sobrino de Pablo",
       "learning": "Gén–Ester: Josué 6, 7 · Job–Mal: Proverbios 26, 27 · NT: Hechos 26, 27",
-      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
-      "mode": "directo",
-      "activityKind": "bible",
-      "minutesEstimate": 10,
-      "topicShort": "el tema del día",
+      "canDo": "Explico una idea del pasaje y una aplicación concreta.",
+      "mode": "repaso",
+      "activityKind": "review",
+      "minutesEstimate": 4,
+      "topicShort": "El aviso del sobrino de Pablo",
       "activities": [
-        "Lee la pista más corta en voz alta; subraya 1 verbo importante.",
-        "Escribe 1 pregunta de comprensión y respóndela con el texto. Cierra con 1 frase de aplicación en familia."
+        "Si faltaste, recupera solo lo esencial del día pendiente. Si estás al día, une una imagen de tu lectura con el versículo que la explica.",
+        "Elige una imagen ya trabajada para el día 90. No repitas las demás tareas."
+      ],
+      "references": [
+        "Lectura familiar complementaria; sin evaluación de pasajes nuevos.",
+        "Pasaje de trabajo de la semana: Hechos 23:12-22."
       ]
     },
     {
       "id": "len",
       "label": "Lenguaje",
-      "objective": "Exponer informaciones sobre distintas áreas del conocimiento.",
-      "learning": "Comunica al grupo del salón información sobre temas de interés.",
-      "canDo": "Al terminar puedes leer y escribir con oraciones completas sobre el tema.",
-      "mode": "directo",
-      "activityKind": "default",
-      "minutesEstimate": 18,
-      "topicShort": "comunica al grupo del salón información sobre temas de interés",
+      "objective": "Recuperar: Un comienzo que atrapa",
+      "learning": "Vuelve a una sola evidencia del proyecto «Atlas de refugios y agua».",
+      "canDo": "Distingo un nombre, una cualidad y un hecho.",
+      "mode": "repaso",
+      "activityKind": "review",
+      "minutesEstimate": 4,
+      "topicShort": "Un comienzo que atrapa",
       "activities": [
-        "Lee un texto corto con un adulto; anota 3 ideas y escribe 4 oraciones con ellas.",
-        "Lista 5 palabras clave del texto y úsalas en 2 frases nuevas."
+        "Si faltaste, recupera solo lo esencial del día pendiente. Si estás al día, lee tu borrador sin la ayuda del modelo y corrige una frase.",
+        "Elige una imagen ya trabajada para el día 90. No repitas las demás tareas."
+      ],
+      "references": [
+        "EE. UU. SL.3.4 (parcial) · Inglaterra En/Y3-4/Reading (parcial) · Australia AC9E3LY07 (parcial)",
+        "EE. UU. L.3.1.a (directo) · Inglaterra En/Y4/Appendix2 (directo) · Australia AC9E3LA06 (parcial)",
+        "EE. UU. SL.3.4 (directo) · Inglaterra En/Spoken (directo) · Australia AC9E3LY07 (directo)"
       ]
     },
     {
       "id": "ide",
       "label": "Identidad",
-      "objective": "El mundo",
-      "learning": "En los grados 3–5 se usan mapas para localizar lugares y explicar cómo la geografía marca la vida de la gente.",
-      "canDo": "Al terminar puedes ubicar en un mapa 4 lugares del aprendizaje.",
-      "mode": "directo",
-      "activityKind": "mapPlaces",
-      "minutesEstimate": 18,
-      "topicShort": "en los grados 3–5 se usan mapas para localizar lugares…",
+      "objective": "Recuperar: Costa y llanos",
+      "learning": "Vuelve a una sola evidencia del proyecto «Atlas de refugios y agua».",
+      "canDo": "Sostengo una comparación con dos rasgos del paisaje.",
+      "mode": "repaso",
+      "activityKind": "review",
+      "minutesEstimate": 4,
+      "topicShort": "Costa y llanos",
       "activities": [
-        "Mapa de Venezuela; etiqueta 4 lugares del tema del día.",
-        "2 frases: «___ está al ___ de ___»."
+        "Si faltaste, recupera solo lo esencial del día pendiente. Si estás al día, busca una pista en tu mapa o fuente que apoye lo que dijiste.",
+        "Elige una imagen ya trabajada para el día 90. No repitas las demás tareas."
+      ],
+      "references": [
+        "EE. UU. 3-ESS3-1 (parcial) · Inglaterra Ge/KS2/Physical (parcial) · Australia AC9HS3K05 (parcial)",
+        "Ampliación de la malla: C3 D2.Geo.1.3-5 y D2.Geo.4.3-5 · ubicaciones y entorno.",
+        "EE. UU. C3 D2.Geo.8.3-5 (nacional) · Inglaterra Ge/KS2/Locational (nacional) · Australia AC9HS3K05 (nacional)"
+      ]
+    },
+    {
+      "id": "cie",
+      "label": "Ciencias Naturales",
+      "objective": "Recuperar: Agua y refugio",
+      "learning": "Vuelve a una sola evidencia del proyecto «Atlas de refugios y agua».",
+      "canDo": "Distingo una observación de una predicción.",
+      "mode": "repaso",
+      "activityKind": "review",
+      "minutesEstimate": 4,
+      "topicShort": "Agua y refugio",
+      "activities": [
+        "Si faltaste, recupera solo lo esencial del día pendiente. Si estás al día, separa con dos colores lo observado y lo que supones.",
+        "Elige una imagen ya trabajada para el día 90. No repitas las demás tareas."
+      ],
+      "references": [
+        "EE. UU. 3-LS4-3 (parcial) · Inglaterra Sc/Y4/Living (directo) · Australia AC9S3U01 (parcial)",
+        "EE. UU. 3-LS4-3 (parcial) · Inglaterra Sc/Y3/Plants (anterior) · Australia AC9S3U01 (parcial)"
       ]
     },
     {
       "id": "mat",
-      "label": "Matemáticas",
-      "objective": "Geometría",
-      "learning": "Diferencia recta y punto, y la traza en un plano.",
-      "canDo": "Al terminar puedes trazar rectas y puntos o clasificar figuras con vocabulario de geometría.",
-      "mode": "directo",
-      "activityKind": "geometry",
-      "minutesEstimate": 18,
-      "topicShort": "diferencia recta y punto, y la traza en un plano",
+      "label": "Matemática",
+      "objective": "Recuperar: Calles y canales",
+      "learning": "Vuelve a una sola evidencia del proyecto «Atlas de refugios y agua».",
+      "canDo": "Justifico el cruce con la esquina de una hoja.",
+      "mode": "repaso",
+      "activityKind": "review",
+      "minutesEstimate": 4,
+      "topicShort": "Calles y canales",
       "activities": [
-        "En cuadrícula, traza 3 rectas y marca 5 puntos; etiqueta rectas paralelas o perpendiculares si las hay.",
-        "Escribe 2 oraciones: «Una recta es…» y «Un punto es…» con tus palabras del cuaderno."
+        "Si faltaste, recupera solo lo esencial del día pendiente. Si estás al día, cubre la respuesta y comprueba tu razonamiento con otro dibujo.",
+        "Elige una imagen ya trabajada para el día 90. No repitas las demás tareas."
+      ],
+      "references": [
+        "EE. UU. 4.G.A.1 (parcial) · Inglaterra Ma/Y3/Geometry (anterior) · Australia AC9M3M05 (anterior)",
+        "EE. UU. 4.G.A.1 (parcial) · Inglaterra Ma/Y3/Geometry (anterior) · Australia AC9M3M05 (parcial)",
+        "EE. UU. C3 D2.Geo.1.3-5 (parcial) · Inglaterra Ge/KS2/Fieldwork (directo) · Australia AC9M3SP02 (directo)"
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "Recuperar: Comparar con smaller than",
+      "learning": "Modelo: This pond is smaller than that lake.",
+      "canDo": "Escribo y leo una versión propia que coincide con la imagen.",
+      "mode": "repaso",
+      "activityKind": "review",
+      "minutesEstimate": 4,
+      "topicShort": "Comparar con smaller than",
+      "activities": [
+        "Si faltaste, recupera solo lo esencial del día pendiente. Si estás al día, tapa el modelo. Corrige una palabra y lee tu frase sin traducirla.",
+        "Elige una imagen ya trabajada para el día 90. No repitas las demás tareas."
+      ],
+      "references": [
+        "Inglés adicional · meta propia. Se evalúa la producción en inglés, no la traducción memorizada."
       ]
     },
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Inventario",
-      "learning": "Describe una pieza: tipo, color y cantidad. Tú lo dices; el agente solo lo anota.",
-      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
-      "mode": "directo",
-      "activityKind": "ai",
-      "minutesEstimate": 15,
-      "topicShort": "Inventario",
+      "objective": "Recuperar: Inventario comprobado",
+      "learning": "Aplica la regla al proyecto «Atlas de refugios y agua». El niño decide y verifica; el agente solo registra.",
+      "canDo": "Detecto una cantidad inventada y dicto la correcta.",
+      "mode": "repaso",
+      "activityKind": "review",
+      "minutesEstimate": 4,
+      "topicShort": "Inventario comprobado",
       "activities": [
-        "Describe una pieza: tipo, color y cantidad. Tú lo dices; el agente solo lo anota."
+        "Si faltaste, recupera solo lo esencial del día pendiente. Si estás al día, compara tu dibujo y la ficha. Tacha un dato sin respaldo.",
+        "Elige una imagen ya trabajada para el día 90. No repitas las demás tareas."
+      ],
+      "references": [
+        "Taller propio de IA · se acepta el prototipo en papel, sin datos personales."
       ]
     }
-  ]
+  ],
+  "phase": "Repaso o recuperación",
+  "weekProject": "Atlas de refugios y agua",
+  "recoveryDays": [
+    86,
+    87,
+    88
+  ],
+  "presentationDay": 90
 }

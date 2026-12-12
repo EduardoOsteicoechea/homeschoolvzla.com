@@ -4,108 +4,162 @@
   "planDay": 195,
   "week": 39,
   "grade": "3er grado",
-  "title": "Día 195 · Exposiciones",
+  "title": "Día 195 · Exposición",
   "dayKind": "exposition",
   "calendarDate": "2027-07-02",
   "holidayName": null,
   "holidayDate": null,
   "scheduledSections": [
     "bib",
-    "ide",
     "len",
-    "mat",
+    "ide",
     "cie",
+    "mat",
+    "eng",
     "ia"
   ],
   "sections": [
     {
       "id": "bib",
-      "label": "Biblia · Exposición",
-      "objective": "Exposición bíblica (repaso de la semana)",
-      "learning": "Prepara una exposición breve sobre la lectura de la semana. Gén–Ester: Nehemías 11, 12 · Job–Mal: Zacarías 4, 5, 6 · NT: Apocalipsis 15, 16",
-      "canDo": "Al terminar puedes contar en 1 minuto la idea del pasaje y una aplicación en casa.",
+      "label": "Biblia",
+      "objective": "Explicar: Una acción de gracias",
+      "learning": "Gén–Ester: Nehemías 11, 12 · Job–Mal: Zacarías 4, 5, 6 · NT: Apocalipsis 15, 16",
+      "canDo": "Explico una idea del pasaje y una aplicación concreta.",
       "mode": "exposition",
       "activityKind": "exposition",
-      "minutesEstimate": 12,
-      "topicShort": "el tema del día",
+      "minutesEstimate": 2,
+      "topicShort": "Una acción de gracias",
       "activities": [
-        "Lee en voz alta el pasaje de la semana sobre el tema del día; subraya 3 palabras clave.",
-        "Ensayo oral: explica qué pasó, qué enseña y una frase que puedes aplicar hoy en casa."
-      ]
-    },
-    {
-      "id": "ide",
-      "label": "Identidad · Exposición",
-      "objective": "Exposición · Cultura Venezolana",
-      "learning": "Prepara una exposición sobre el foco de Identidad de la semana: Conoce a los grandes maestros venezolanos Simón Rodríguez y Luis Beltrán Prieto Figueroa y valora el día del Maestro.",
-      "canDo": "Al terminar puedes explicar el tema de Identidad de la semana con un ejemplo personal.",
-      "mode": "exposition",
-      "activityKind": "exposition",
-      "minutesEstimate": 18,
-      "topicShort": "a los grandes maestros venezolanos Simón Rodríguez y Luis Beltrán…",
-      "activities": [
-        "Prepara una exposición de 1 minuto sobre a los grandes maestros venezolanos Simón Rodríguez y Luis Beltrán…: 3…",
-        "Dibuja o etiqueta un apoyo visual (mapa, línea o cartel) y ensaya la exposición con un adulto."
+        "Señala tu símbolo. Nombra el pasaje, su idea y una aplicación en casa.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "Lectura familiar complementaria; sin evaluación de pasajes nuevos.",
+        "Pasaje de trabajo de la semana: Apocalipsis 11:15-17.",
+        "Criterio local de autonomía. Síntesis: contrasta tu primer intento con el actual y explica qué mejoró."
       ]
     },
     {
       "id": "len",
-      "label": "Lenguaje · Exposición",
-      "objective": "Exposición · Conocer y usar en la escritura la diferencia de género femenino/masculino. · Producir cuentos a partir de títulos o imágenes.",
-      "learning": "Prepara una exposición sobre lo visto esta semana: B) el género se diferencia usando palabras diferentes: hombre/mujer, caballo/yegua, vaca/toro. · Escribe cuentos a partir de títulos e imágenes.",
-      "canDo": "Al terminar puedes exponer el aprendizaje de Lenguaje con un ejemplo oral o escrito corto.",
+      "label": "Lenguaje",
+      "objective": "Explicar: Cuento a partir de una imagen",
+      "learning": "Explica a otra persona qué demostraste en «Museo de datos de Venezuela».",
+      "canDo": "Mi cuento conecta título, imagen y desenlace.",
       "mode": "exposition",
       "activityKind": "exposition",
-      "minutesEstimate": 18,
-      "topicShort": "b) el género se diferencia usando palabras diferentes",
+      "minutesEstimate": 2,
+      "topicShort": "Cuento a partir de una imagen",
       "activities": [
-        "Escribe 4 oraciones o un párrafo corto que resuma b) el género se diferencia usando palabras diferentes para tu…",
-        "Lee en voz alta tu texto; corrige mayúsculas y explica por qué importa lo que escribiste."
+        "Lee un fragmento de tu trabajo. Explica qué pista ayuda al lector.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "EE. UU. W.3.3 (directo) · Inglaterra En/Y3-4/Writing (directo) · Australia AC9E3LE05 (directo)",
+        "Criterio local de autonomía. Síntesis: contrasta tu primer intento con el actual y explica qué mejoró."
       ]
     },
     {
-      "id": "mat",
-      "label": "Matemáticas · Exposición",
-      "objective": "Exposición · Números y operaciones · Estadística y probabilidad",
-      "learning": "Prepara una exposición sobre lo visto esta semana: Realiza cálculos de multiplicaciones con dos dígitos y por la unidad seguida de cero. · Recopila, organiza, clasifica y representa gráficamente datos.",
-      "canDo": "Al terminar puedes mostrar un ejemplo resuelto y explicar los pasos en voz alta.",
+      "id": "ide",
+      "label": "Identidad",
+      "objective": "Explicar: Sala de memoria venezolana",
+      "learning": "Explica a otra persona qué demostraste en «Museo de datos de Venezuela».",
+      "canDo": "Identifico un aporte histórico y justifico un símbolo.",
       "mode": "exposition",
       "activityKind": "exposition",
-      "minutesEstimate": 18,
-      "topicShort": "realiza cálculos de multiplicaciones con dos dígitos y por la…",
+      "minutesEstimate": 2,
+      "topicShort": "Sala de memoria venezolana",
       "activities": [
-        "Resuelve en el cuaderno 1 problema o croquis sobre realiza cálculos de multiplicaciones con dos dígitos y por la… y…",
-        "Exposición: explica el procedimiento, compara con un adulto y corrige si hace falta."
+        "Usa tu mapa o fuente. Compara dos lugares, épocas o decisiones.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "EE. UU. C3 D2.His.3.3-5 (nacional) · Inglaterra Hi/KS2 (nacional) · Australia AC9HS3K01 (nacional)",
+        "EE. UU. C3 D2.Civ.10.3-5 (nacional) · Inglaterra Hi/KS2 (nacional) · Australia AC9HS3K02 (nacional)",
+        "Criterio local de autonomía. Síntesis: contrasta tu primer intento con el actual y explica qué mejoró."
       ]
     },
     {
       "id": "cie",
-      "label": "Ciencias Naturales · Exposición",
-      "objective": "Exposición · La Tierra en el universo — La fuerza de gravedad",
-      "learning": "Prepara una exposición sobre lo visto esta semana: Realiza actividades prácticas para observar los efectos de la fuerza de gravedad en diferentes objetos (caída libre, peso).",
-      "canDo": "Al terminar puedes explicar la idea científica de la semana con una evidencia u observación.",
+      "label": "Ciencias Naturales",
+      "objective": "Explicar: Registrar sin inventar",
+      "learning": "Explica a otra persona qué demostraste en «Museo de datos de Venezuela».",
+      "canDo": "Anoto hora, posición y una diferencia observable.",
       "mode": "exposition",
       "activityKind": "exposition",
-      "minutesEstimate": 18,
-      "topicShort": "realiza actividades prácticas para observar los efectos de la fuerza…",
+      "minutesEstimate": 2,
+      "topicShort": "Registrar sin inventar",
       "activities": [
-        "Prepara una exposición sobre realiza actividades prácticas para observar los efectos de la fuerza…: observa o…",
-        "Explica en voz alta tu conclusión y por qué crees que es así; dibuja un esquema de apoyo."
+        "Señala un registro. Di qué observaste y qué no puedes asegurar.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "EE. UU. 5-PS2-1 (parcial) · Inglaterra Sc/Y5/Forces (parcial) · Australia AC9S3I03 (parcial)",
+        "EE. UU. 5-ESS1-2 (parcial) · Inglaterra Sc/Y5/Earth (parcial) · Australia AC9S3I03 (parcial)",
+        "Criterio local de autonomía. Síntesis: contrasta tu primer intento con el actual y explica qué mejoró."
+      ]
+    },
+    {
+      "id": "mat",
+      "label": "Matemática",
+      "objective": "Explicar: Encuesta del museo",
+      "learning": "Explica a otra persona qué demostraste en «Museo de datos de Venezuela».",
+      "canDo": "Diferencio el dato observado de un reparto supuesto.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 2,
+      "topicShort": "Encuesta del museo",
+      "activities": [
+        "Señala el dibujo y muestra cómo comprobaste tu respuesta.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "EE. UU. 3.MD.B.3 (directo) · Inglaterra Ma/Y4/Statistics (directo) · Australia AC9M3ST03 (directo)",
+        "Ampliación de la malla: CCSS 3.OA.A.2 y 3.OA.B.6 · interpretar el cociente y comprobarlo.",
+        "Criterio local de autonomía. Síntesis: contrasta tu primer intento con el actual y explica qué mejoró."
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "Explicar: Leer una gráfica en voz alta",
+      "learning": "Modelo: Our chart shows that most visitors chose the map.",
+      "canDo": "Escribo y leo una versión propia que coincide con la imagen.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 2,
+      "topicShort": "Leer una gráfica en voz alta",
+      "activities": [
+        "Lee tu texto en inglés y responde una pregunta breve sobre tu imagen.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "Inglés adicional · meta propia. Se evalúa la producción en inglés, no la traducción memorizada.",
+        "Criterio local de autonomía. Síntesis: contrasta tu primer intento con el actual y explica qué mejoró."
       ]
     },
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Página",
-      "learning": "Decide un dato del inventario que la página muestra.",
-      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
-      "mode": "directo",
-      "activityKind": "ai",
-      "minutesEstimate": 15,
-      "topicShort": "Página",
+      "objective": "Explicar: Revisión independiente",
+      "learning": "Aplica la regla al proyecto «Museo de datos de Venezuela». El niño decide y verifica; el agente solo registra.",
+      "canDo": "Demuestro con un ejemplo por qué mi corrección funciona.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 2,
+      "topicShort": "Revisión independiente",
       "activities": [
-        "Decide un dato del inventario que la página muestra."
+        "Muestra la versión corregida. Nombra la regla y el dato que verificaste.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "Taller propio de IA · se acepta el prototipo en papel, sin datos personales.",
+        "Criterio local de autonomía. Síntesis: contrasta tu primer intento con el actual y explica qué mejoró."
       ]
     }
+  ],
+  "phase": "Exposición",
+  "weekProject": "Museo de datos de Venezuela",
+  "presentationWeeks": [
+    39
   ]
 }

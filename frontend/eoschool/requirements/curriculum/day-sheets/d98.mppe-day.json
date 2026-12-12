@@ -4,7 +4,7 @@
   "planDay": 98,
   "week": 20,
   "grade": "3er grado",
-  "title": "Día 98",
+  "title": "Día 98 · Aplicar",
   "dayKind": "teach",
   "calendarDate": "2027-02-17",
   "holidayName": null,
@@ -12,84 +12,141 @@
   "scheduledSections": [
     "bib",
     "len",
+    "ide",
     "cie",
     "mat",
+    "eng",
     "ia"
   ],
   "sections": [
     {
       "id": "bib",
       "label": "Biblia",
-      "objective": "Lectura bíblica diaria (tres pistas)",
+      "objective": "Aplicar: La espera con paciencia",
       "learning": "Gén–Ester: Jueces 1, 2, 3 · Job–Mal: Cantares 5, 6, 7 · NT: Romanos 10",
-      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "canDo": "Explico una idea del pasaje y una aplicación concreta.",
       "mode": "directo",
       "activityKind": "bible",
       "minutesEstimate": 10,
-      "topicShort": "el tema del día",
+      "topicShort": "La espera con paciencia",
       "activities": [
-        "Lee por turnos una pista cada persona.",
-        "Anota 2 palabras nuevas y su significado. Cierra con 1 frase de aplicación en familia."
+        "Distingue lo que dice el texto de una forma de practicarlo en casa.",
+        "Dibuja un símbolo del pasaje."
+      ],
+      "references": [
+        "Elige un fragmento breve. Las tres pistas son una guía de lectura.",
+        "Pasaje de trabajo de la semana: Romanos 8:24-25."
       ]
     },
     {
       "id": "len",
       "label": "Lenguaje",
-      "objective": "Interpretar palabras compuestas.",
-      "learning": "Comprende la composición de palabras en un repertorio de términos comunes (Cumpleaños, guardabosques, paraguas, lavaplatos, telaraña, saltamontes).",
-      "canDo": "Al terminar puedes resumir la idea central en 4 oraciones.",
-      "mode": "fragmentado",
+      "objective": "Crea una adivinanza para un afiche y pruébala.",
+      "learning": "Analiza algunas “curiosidades” de nuestra lengua. Palíndromos: palabras que se leen igual al derecho y al revés. Ej. Ana, ada, ojo, oro, radar, somos, rapar, reconocer, arepera. Palabras que repiten una misma vocal en todas las sílabas: maraca, cántara / monólogo, fósforo / efervescente, pelele / infringir, incidir… Palabras pentavocálicas (Contienen las cinco vocales). Ej.: aurelio, orquídea, riachuelo, murciélago, comunicarse, educación…",
+      "canDo": "Explico una palabra compuesta sin confundirla con un palíndromo.",
+      "mode": "directo",
       "activityKind": "default",
-      "minutesEstimate": 15,
-      "topicShort": "el agua y la vida",
+      "minutesEstimate": 18,
+      "topicShort": "Juegos para una campaña",
       "activities": [
-        "4 oraciones que expliquen la idea central de el agua y la vida; no todo el listado del plan.",
-        "Dibuja un ícono que represente la idea."
+        "Subraya una pista en la tarjeta ilustrada. Di la idea principal del cartel y un detalle que la apoya.",
+        "Revisa tu resultado y señala la prueba."
+      ],
+      "references": [
+        "EE. UU. RF.3.3 (parcial) · Inglaterra En/Y4/Spelling (parcial) · Australia AC9E3LY11 (parcial)"
+      ]
+    },
+    {
+      "id": "ide",
+      "label": "Identidad",
+      "objective": "Acuerda una regla familiar y distribuye dos responsabilidades.",
+      "learning": "Reconoce la importancia de las normas y reglas para la convivencia en la escuela y desarrolla habilidades para el trabajo en equipo, incluyendo la colaboración y la distribución de tareas.",
+      "canDo": "Explico cómo la planificación atiende una necesidad común.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 12,
+      "topicShort": "Agua para las familias",
+      "activities": [
+        "Marca una pista en la imagen o mapa. Distingue lo que muestra la fuente de lo que deduces.",
+        "Revisa tu resultado y señala la prueba."
+      ],
+      "references": [
+        "EE. UU. C3 D2.Civ.12.3-5 (parcial) · Inglaterra En/Spoken (parcial) · Australia AC9HS3K06 (parcial)"
       ]
     },
     {
       "id": "cie",
       "label": "Ciencias Naturales",
-      "objective": "El ambiente y sus interacciones — Biodiversidad",
-      "learning": "Participa en proyectos sobre conservación del agua y biodiversidad local.",
-      "canDo": "Al terminar puedes elegir 3 acciones de cuidado y realizar 1 hoy.",
+      "objective": "Explica a qué seres vivos beneficia y qué no puedes concluir.",
+      "learning": "Valora y protege la biodiversidad.",
+      "canDo": "Comparo dos datos para evaluar una acción.",
       "mode": "directo",
-      "activityKind": "conservation",
-      "minutesEstimate": 18,
-      "topicShort": "cuidar agua y vida en tu barrio",
+      "activityKind": "default",
+      "minutesEstimate": 15,
+      "topicShort": "Cuidar sin desperdiciar",
       "activities": [
-        "Lista 3 acciones concretas (agua, basura, plantas o animales); haz 1 hoy y anótala.",
-        "Escribe 2 oraciones: qué hiciste y por qué ayuda al ambiente."
+        "Rotula el cambio en tu esquema. Explica por qué el agua transparente no siempre es potable.",
+        "Revisa tu resultado y señala la prueba."
+      ],
+      "references": [
+        "EE. UU. 3-LS4-4 (parcial) · Inglaterra Sc/Y4/Living (parcial) · Australia AC9S3H02 (parcial)"
       ]
     },
     {
       "id": "mat",
-      "label": "Matemáticas",
-      "objective": "Geometría",
+      "label": "Matemática",
+      "objective": "Dibuja otra parcela de igual área con lados perpendiculares.",
       "learning": "Diferencia rectas paralelas y perpendiculares.",
-      "canDo": "Al terminar puedes trazar rectas y puntos o clasificar figuras con vocabulario de geometría.",
+      "canDo": "Distingo metros de cerca y metros cuadrados de suelo.",
       "mode": "directo",
-      "activityKind": "geometry",
-      "minutesEstimate": 18,
-      "topicShort": "diferencia rectas paralelas y perpendiculares",
+      "activityKind": "default",
+      "minutesEstimate": 20,
+      "topicShort": "Cerca y suelo",
       "activities": [
-        "En cuadrícula, traza 3 rectas y marca 5 puntos; etiqueta rectas paralelas o perpendiculares si las hay.",
-        "Escribe 2 oraciones: «Una recta es…» y «Un punto es…» con tus palabras del cuaderno."
+        "Dibuja o completa el modelo que lo demuestra. Compara dos mitades de parcelas del mismo tamaño.",
+        "Revisa tu resultado y señala la prueba."
+      ],
+      "references": [
+        "EE. UU. 4.G.A.1 (parcial) · Inglaterra Ma/Y3/Geometry (anterior) · Australia AC9M3M05 (parcial)"
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "Aplicar: Recomendación con should",
+      "learning": "Modelo: We should close the tap because water is precious.",
+      "canDo": "Escribo y leo una versión propia que coincide con la imagen.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 12,
+      "topicShort": "Recomendación con should",
+      "activities": [
+        "Une tus frases sobre el mismo tema. Revisa mayúscula y signo final.",
+        "Une cada frase con el detalle que describe."
+      ],
+      "references": [
+        "Inglés adicional · meta propia. Se evalúa la producción en inglés, no la traducción memorizada."
       ]
     },
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Revisión",
-      "learning": "Di un criterio y cuántos puntos vale.",
-      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
+      "objective": "Aplicar: Inventario comprobado",
+      "learning": "Aplica la regla al proyecto «Campaña familiar por el agua». El niño decide y verifica; el agente solo registra.",
+      "canDo": "Detecto una cantidad inventada y dicto la correcta.",
       "mode": "directo",
       "activityKind": "ai",
-      "minutesEstimate": 15,
-      "topicShort": "Revisión",
+      "minutesEstimate": 10,
+      "topicShort": "Inventario comprobado",
       "activities": [
-        "Di un criterio y cuántos puntos vale."
+        "Contrasta una fila con la imagen y da un punto solo si coincide. Usa como ejemplo «Campaña familiar por el agua».",
+        "Señala en la imagen el detalle que puedes comprobar."
+      ],
+      "references": [
+        "Taller propio de IA · se acepta el prototipo en papel, sin datos personales."
       ]
     }
-  ]
+  ],
+  "phase": "Aplicar",
+  "weekProject": "Campaña familiar por el agua"
 }

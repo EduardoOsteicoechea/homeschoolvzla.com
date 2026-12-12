@@ -4,108 +4,160 @@
   "planDay": 95,
   "week": 19,
   "grade": "3er grado",
-  "title": "Día 95 · Exposiciones",
+  "title": "Día 95 · Exposición",
   "dayKind": "exposition",
   "calendarDate": "2027-02-12",
   "holidayName": null,
   "holidayDate": null,
   "scheduledSections": [
     "bib",
-    "ide",
     "len",
-    "mat",
+    "ide",
     "cie",
+    "mat",
+    "eng",
     "ia"
   ],
   "sections": [
     {
       "id": "bib",
-      "label": "Biblia · Exposición",
-      "objective": "Exposición bíblica (repaso de la semana)",
-      "learning": "Prepara una exposición breve sobre la lectura de la semana. Gén–Ester: Josué 19, 20 · Job–Mal: Eclesiastés 10, 11 · NT: Romanos 6, 7",
-      "canDo": "Al terminar puedes contar en 1 minuto la idea del pasaje y una aplicación en casa.",
+      "label": "Biblia",
+      "objective": "Explicar: La confianza de Abraham",
+      "learning": "Gén–Ester: Josué 19, 20 · Job–Mal: Eclesiastés 10, 11 · NT: Romanos 6, 7",
+      "canDo": "Explico una idea del pasaje y una aplicación concreta.",
       "mode": "exposition",
       "activityKind": "exposition",
-      "minutesEstimate": 12,
-      "topicShort": "el tema del día",
+      "minutesEstimate": 2,
+      "topicShort": "La confianza de Abraham",
       "activities": [
-        "Lee en voz alta el pasaje de la semana sobre el tema del día; subraya 3 palabras clave.",
-        "Ensayo oral: explica qué pasó, qué enseña y una frase que puedes aplicar hoy en casa."
-      ]
-    },
-    {
-      "id": "ide",
-      "label": "Identidad · Exposición",
-      "objective": "Exposición · Cultura Venezolana",
-      "learning": "Prepara una exposición sobre el foco de Identidad de la semana: Conoce a los grandes maestros venezolanos Simón Rodríguez y Luis Beltrán Prieto Figueroa y valora el día del Maestro.",
-      "canDo": "Al terminar puedes explicar el tema de Identidad de la semana con un ejemplo personal.",
-      "mode": "exposition",
-      "activityKind": "exposition",
-      "minutesEstimate": 18,
-      "topicShort": "a los grandes maestros venezolanos Simón Rodríguez y Luis Beltrán…",
-      "activities": [
-        "Prepara una exposición de 1 minuto sobre a los grandes maestros venezolanos Simón Rodríguez y Luis Beltrán…: 3…",
-        "Dibuja o etiqueta un apoyo visual (mapa, línea o cartel) y ensaya la exposición con un adulto."
+        "Señala tu símbolo. Nombra el pasaje, su idea y una aplicación en casa.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "Lectura familiar complementaria; sin evaluación de pasajes nuevos.",
+        "Pasaje de trabajo de la semana: Romanos 4:18-21.",
+        "Criterio local de autonomía. Con una pista: elige entre dos opciones y explica el descarte."
       ]
     },
     {
       "id": "len",
-      "label": "Lenguaje · Exposición",
-      "objective": "Exposición · Exponer informaciones sobre distintas áreas del conocimiento. · Conocer algunas particularidades de la lengua.",
-      "learning": "Prepara una exposición sobre lo visto esta semana: Comunica al grupo del salón información sobre temas de interés. · Analiza algunas “curiosidades” de nuestra lengua. Palíndromos: palabras que se leen igual al derecho y al revés. Ej. Ana, ada, ojo, oro, radar, somos, rapar, reconocer, arepera. Palabras que repiten una misma vocal en todas las sílabas: maraca, cántara / monólogo, fósforo / efervescente, pelele / infringir, incidir… Palabras pentavocálicas (Contienen las cinco vocales). Ej.: aurelio, orquídea, riachuelo, murciélago, comunicarse, educación…",
-      "canDo": "Al terminar puedes exponer el aprendizaje de Lenguaje con un ejemplo oral o escrito corto.",
+      "label": "Lenguaje",
+      "objective": "Explicar: Palabras de ida y vuelta",
+      "learning": "Explica a otra persona qué demostraste en «Escuela de la naturaleza».",
+      "canDo": "Justifico un ejemplo y un contraejemplo.",
       "mode": "exposition",
       "activityKind": "exposition",
-      "minutesEstimate": 18,
-      "topicShort": "comunica al grupo del salón información sobre temas de interés.…",
+      "minutesEstimate": 2,
+      "topicShort": "Palabras de ida y vuelta",
       "activities": [
-        "Escribe 4 oraciones o un párrafo corto que resuma comunica al grupo del salón información sobre temas de interés.…",
-        "Lee en voz alta tu texto; corrige mayúsculas y explica por qué importa lo que escribiste."
+        "Lee un fragmento de tu trabajo. Explica qué pista ayuda al lector.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "EE. UU. RF.3.3 (parcial) · Inglaterra En/Y4/Spelling (parcial) · Australia AC9E3LY11 (parcial)",
+        "EE. UU. SL.3.4 (directo) · Inglaterra En/Spoken (directo) · Australia AC9E3LY07 (directo)",
+        "Criterio local de autonomía. Con una pista: elige entre dos opciones y explica el descarte."
       ]
     },
     {
-      "id": "mat",
-      "label": "Matemáticas · Exposición",
-      "objective": "Exposición · Geometría",
-      "learning": "Prepara una exposición sobre lo visto esta semana: Diferencia recta y punto, y la traza en un plano.",
-      "canDo": "Al terminar puedes mostrar un ejemplo resuelto y explicar los pasos en voz alta.",
+      "id": "ide",
+      "label": "Identidad",
+      "objective": "Explicar: Dos maestros venezolanos",
+      "learning": "Explica a otra persona qué demostraste en «Escuela de la naturaleza».",
+      "canDo": "Identifico una contribución de cada maestro.",
       "mode": "exposition",
       "activityKind": "exposition",
-      "minutesEstimate": 18,
-      "topicShort": "diferencia recta y punto, y la traza en un plano",
+      "minutesEstimate": 2,
+      "topicShort": "Dos maestros venezolanos",
       "activities": [
-        "Resuelve en el cuaderno 1 problema o croquis sobre diferencia recta y punto, y la traza en un plano y etiqueta los…",
-        "Exposición: explica el procedimiento, compara con un adulto y corrige si hace falta."
+        "Usa tu mapa o fuente. Compara dos lugares, épocas o decisiones.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "EE. UU. C3 D2.His.3.3-5 (nacional) · Inglaterra Hi/KS2 (nacional) · Australia AC9HS3K01 (nacional)",
+        "Criterio local de autonomía. Con una pista: elige entre dos opciones y explica el descarte."
       ]
     },
     {
       "id": "cie",
-      "label": "Ciencias Naturales · Exposición",
-      "objective": "Exposición · El ambiente y sus interacciones — Biodiversidad",
-      "learning": "Prepara una exposición sobre lo visto esta semana: Reconoce el papel fundamental del agua en la vida de los organismos.",
-      "canDo": "Al terminar puedes explicar la idea científica de la semana con una evidencia u observación.",
+      "label": "Ciencias Naturales",
+      "objective": "Explicar: Una planta en la escuela",
+      "learning": "Explica a otra persona qué demostraste en «Escuela de la naturaleza».",
+      "canDo": "Relaciono una necesidad con una medida concreta.",
       "mode": "exposition",
       "activityKind": "exposition",
-      "minutesEstimate": 18,
-      "topicShort": "el agua y la vida",
+      "minutesEstimate": 2,
+      "topicShort": "Una planta en la escuela",
       "activities": [
-        "Prepara una exposición sobre el agua y la vida: observa o recuerda una evidencia y anota 3 datos.",
-        "Explica en voz alta tu conclusión y por qué crees que es así; dibuja un esquema de apoyo."
+        "Señala un registro. Di qué observaste y qué no puedes asegurar.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "EE. UU. 3-LS4-3 (parcial) · Inglaterra Sc/Y3/Plants (anterior) · Australia AC9S3U01 (parcial)",
+        "Criterio local de autonomía. Con una pista: elige entre dos opciones y explica el descarte."
+      ]
+    },
+    {
+      "id": "mat",
+      "label": "Matemática",
+      "objective": "Explicar: El patio escolar",
+      "learning": "Explica a otra persona qué demostraste en «Escuela de la naturaleza».",
+      "canDo": "Reconozco las relaciones aunque gire el plano.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 2,
+      "topicShort": "El patio escolar",
+      "activities": [
+        "Señala el dibujo y muestra cómo comprobaste tu respuesta.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "EE. UU. 4.G.A.1 (parcial) · Inglaterra Ma/Y3/Geometry (anterior) · Australia AC9M3M05 (parcial)",
+        "Criterio local de autonomía. Con una pista: elige entre dos opciones y explica el descarte."
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "Explicar: Posibilidad con can",
+      "learning": "Modelo: We can save water.",
+      "canDo": "Escribo y leo una versión propia que coincide con la imagen.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 2,
+      "topicShort": "Posibilidad con can",
+      "activities": [
+        "Lee tu texto en inglés y responde una pregunta breve sobre tu imagen.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "Inglés adicional · meta propia. Se evalúa la producción en inglés, no la traducción memorizada.",
+        "Criterio local de autonomía. Con una pista: elige entre dos opciones y explica el descarte."
       ]
     },
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Página",
-      "learning": "Decide un dato del inventario que la página muestra.",
-      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
-      "mode": "directo",
-      "activityKind": "ai",
-      "minutesEstimate": 15,
-      "topicShort": "Página",
+      "objective": "Verificar un dato antes de usarlo.",
+      "learning": "Aplica la regla al proyecto «Escuela de la naturaleza». El niño decide y verifica; el agente solo registra.",
+      "canDo": "Corrijo un dato con una pista de la imagen.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 2,
+      "topicShort": "Comprobar un dato",
       "activities": [
-        "Decide un dato del inventario que la página muestra."
+        "Muestra la versión corregida. Nombra la regla y el dato que verificaste.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "Taller propio de IA · se acepta el prototipo en papel, sin datos personales.",
+        "Criterio local de autonomía. Con una pista: elige entre dos opciones y explica el descarte."
       ]
     }
+  ],
+  "phase": "Exposición",
+  "weekProject": "Escuela de la naturaleza",
+  "presentationWeeks": [
+    19
   ]
 }

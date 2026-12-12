@@ -4,108 +4,164 @@
   "planDay": 190,
   "week": 38,
   "grade": "3er grado",
-  "title": "Día 190 · Exposiciones",
+  "title": "Día 190 · Exposición",
   "dayKind": "exposition",
   "calendarDate": "2027-06-25",
   "holidayName": null,
   "holidayDate": null,
   "scheduledSections": [
     "bib",
-    "ide",
     "len",
-    "mat",
+    "ide",
     "cie",
+    "mat",
+    "eng",
     "ia"
   ],
   "sections": [
     {
       "id": "bib",
-      "label": "Biblia · Exposición",
-      "objective": "Exposición bíblica (repaso de la semana)",
-      "learning": "Prepara una exposición breve sobre la lectura de la semana. Gén–Ester: Esdras 10; Nehemías 1 · Job–Mal: Nahúm 3; Habacuc 1 · NT: Apocalipsis 9",
-      "canDo": "Al terminar puedes contar en 1 minuto la idea del pasaje y una aplicación en casa.",
+      "label": "Biblia",
+      "objective": "Explicar: La alabanza al Creador",
+      "learning": "Gén–Ester: Esdras 10; Nehemías 1 · Job–Mal: Nahúm 3; Habacuc 1 · NT: Apocalipsis 9",
+      "canDo": "Explico una idea del pasaje y una aplicación concreta.",
       "mode": "exposition",
       "activityKind": "exposition",
-      "minutesEstimate": 12,
-      "topicShort": "el tema del día",
+      "minutesEstimate": 2,
+      "topicShort": "La alabanza al Creador",
       "activities": [
-        "Lee en voz alta el pasaje de la semana sobre el tema del día; subraya 3 palabras clave.",
-        "Ensayo oral: explica qué pasó, qué enseña y una frase que puedes aplicar hoy en casa."
-      ]
-    },
-    {
-      "id": "ide",
-      "label": "Identidad · Exposición",
-      "objective": "Exposición · El mundo",
-      "learning": "Prepara una exposición sobre el foco de Identidad de la semana: En los grados 3–5 se usan mapas para localizar lugares y explicar cómo la geografía marca la vida de la gente.",
-      "canDo": "Al terminar puedes explicar el tema de Identidad de la semana con un ejemplo personal.",
-      "mode": "exposition",
-      "activityKind": "exposition",
-      "minutesEstimate": 18,
-      "topicShort": "en los grados 3–5 se usan mapas para localizar lugares…",
-      "activities": [
-        "Prepara una exposición de 1 minuto sobre en los grados 3–5 se usan mapas para localizar lugares…: 3 hechos y por…",
-        "Dibuja o etiqueta un apoyo visual (mapa, línea o cartel) y ensaya la exposición con un adulto."
+        "Señala tu símbolo. Nombra el pasaje, su idea y una aplicación en casa.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "Lectura familiar complementaria; sin evaluación de pasajes nuevos.",
+        "Pasaje de trabajo de la semana: Apocalipsis 4:8-11.",
+        "Criterio local de autonomía. Síntesis: contrasta tu primer intento con el actual y explica qué mejoró."
       ]
     },
     {
       "id": "len",
-      "label": "Lenguaje · Exposición",
-      "objective": "Exposición · Conocer y usar en la escritura la diferencia de género femenino/masculino.",
-      "learning": "Prepara una exposición sobre lo visto esta semana: Comprende y usa en la escritura la diferencia femenino/masculino, al menos en tres casos: · A) el femenino se forma agregando a al final de palabra o sustituyendo o por a: pintor/pintora; doctor/doctora; gato/gata; niño/niña; conejo/coneja.",
-      "canDo": "Al terminar puedes exponer el aprendizaje de Lenguaje con un ejemplo oral o escrito corto.",
+      "label": "Lenguaje",
+      "objective": "Explicar: Parejas de palabras",
+      "learning": "Explica a otra persona qué demostraste en «Bitácora de caídas y tiempos».",
+      "canDo": "Explico dos formas de expresar el género.",
       "mode": "exposition",
       "activityKind": "exposition",
-      "minutesEstimate": 18,
-      "topicShort": "y usa en la escritura la diferencia femenino/masculino, al menos…",
+      "minutesEstimate": 2,
+      "topicShort": "Parejas de palabras",
       "activities": [
-        "Escribe 4 oraciones o un párrafo corto que resuma y usa en la escritura la diferencia femenino/masculino, al menos…",
-        "Lee en voz alta tu texto; corrige mayúsculas y explica por qué importa lo que escribiste."
+        "Lee un fragmento de tu trabajo. Explica qué pista ayuda al lector.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "EE. UU. L.3.1.a (nacional) · Inglaterra En/Y4/Appendix2 (nacional) · Australia AC9E3LA10 (nacional)",
+        "EE. UU. L.3.5.b (nacional) · Inglaterra En/Y3-4/Reading (nacional) · Australia AC9E3LA10 (nacional)",
+        "Criterio local de autonomía. Síntesis: contrasta tu primer intento con el actual y explica qué mejoró."
       ]
     },
     {
-      "id": "mat",
-      "label": "Matemáticas · Exposición",
-      "objective": "Exposición · Números y operaciones",
-      "learning": "Prepara una exposición sobre lo visto esta semana: Realiza cálculos de multiplicaciones con dos dígitos y por la unidad seguida de cero.",
-      "canDo": "Al terminar puedes mostrar un ejemplo resuelto y explicar los pasos en voz alta.",
+      "id": "ide",
+      "label": "Identidad",
+      "objective": "Explicar: Planos de la feria",
+      "learning": "Explica a otra persona qué demostraste en «Bitácora de caídas y tiempos».",
+      "canDo": "Defiendo una ruta con dos referencias.",
       "mode": "exposition",
       "activityKind": "exposition",
-      "minutesEstimate": 18,
-      "topicShort": "realiza cálculos de multiplicaciones con dos dígitos y por la…",
+      "minutesEstimate": 2,
+      "topicShort": "Planos de la feria",
       "activities": [
-        "Resuelve en el cuaderno 1 problema o croquis sobre realiza cálculos de multiplicaciones con dos dígitos y por la… y…",
-        "Exposición: explica el procedimiento, compara con un adulto y corrige si hace falta."
+        "Usa tu mapa o fuente. Compara dos lugares, épocas o decisiones.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "Ampliación de la malla: C3 D2.Geo.1.3-5 y D2.Geo.4.3-5 · ubicaciones y entorno.",
+        "EE. UU. C3 D2.Geo.1.3-5 (parcial) · Inglaterra Ge/KS2/Fieldwork (parcial) · Australia AC9HS3K05 (parcial)",
+        "EE. UU. RI.3.7 (parcial) · Inglaterra Ge/KS2/Maps (parcial) · Australia AC9HS3S02 (parcial)",
+        "Criterio local de autonomía. Síntesis: contrasta tu primer intento con el actual y explica qué mejoró."
       ]
     },
     {
       "id": "cie",
-      "label": "Ciencias Naturales · Exposición",
-      "objective": "Exposición · La Tierra en el universo — La fuerza de gravedad",
-      "learning": "Prepara una exposición sobre lo visto esta semana: Comprende el origen y la importancia de la fuerza de gravedad para mantener a los objetos en su lugar tanto en la Tierra como en el espacio. · Realiza actividades prácticas para observar los efectos de la fuerza de gravedad en diferentes objetos (caída libre, peso).",
-      "canDo": "Al terminar puedes explicar la idea científica de la semana con una evidencia u observación.",
+      "label": "Ciencias Naturales",
+      "objective": "Explicar: Papel plano y arrugado",
+      "learning": "Explica a otra persona qué demostraste en «Bitácora de caídas y tiempos».",
+      "canDo": "Comparo tres ensayos sin atribuirlo todo al peso.",
       "mode": "exposition",
       "activityKind": "exposition",
-      "minutesEstimate": 18,
-      "topicShort": "el origen y la importancia de la fuerza de gravedad…",
+      "minutesEstimate": 2,
+      "topicShort": "Papel plano y arrugado",
       "activities": [
-        "Prepara una exposición sobre el origen y la importancia de la fuerza de gravedad…: observa o recuerda una evidencia…",
-        "Explica en voz alta tu conclusión y por qué crees que es así; dibuja un esquema de apoyo."
+        "Señala un registro. Di qué observaste y qué no puedes asegurar.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "EE. UU. 5-PS2-1 (parcial) · Inglaterra Sc/Y5/Forces (parcial) · Australia AC9S3I03 (parcial)",
+        "EE. UU. 5-PS2-1 (parcial) · Inglaterra Sc/Y5/Forces (parcial) · Australia AC9S3U03 (parcial)",
+        "Criterio local de autonomía. Síntesis: contrasta tu primer intento con el actual y explica qué mejoró."
+      ]
+    },
+    {
+      "id": "mat",
+      "label": "Matemática",
+      "objective": "Explicar: Tiempos observados",
+      "learning": "Explica a otra persona qué demostraste en «Bitácora de caídas y tiempos».",
+      "canDo": "El gráfico conserva unidades y cantidades.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 2,
+      "topicShort": "Tiempos observados",
+      "activities": [
+        "Señala el dibujo y muestra cómo comprobaste tu respuesta.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "EE. UU. 3.MD.B.3 (directo) · Inglaterra Ma/Y4/Statistics (directo) · Australia AC9M3ST03 (directo)",
+        "EE. UU. 3.MD.A.2 (parcial) · Inglaterra Ma/Y3/Measurement (anterior) · Australia AC9M3M02 (directo)",
+        "Criterio local de autonomía. Síntesis: contrasta tu primer intento con el actual y explica qué mejoró."
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "Explicar: Informe en pasado",
+      "learning": "Modelo: We dropped two sheets. One fell faster.",
+      "canDo": "Escribo y leo una versión propia que coincide con la imagen.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 2,
+      "topicShort": "Informe en pasado",
+      "activities": [
+        "Lee tu texto en inglés y responde una pregunta breve sobre tu imagen.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "Inglés adicional · meta propia. Se evalúa la producción en inglés, no la traducción memorizada.",
+        "Criterio local de autonomía. Síntesis: contrasta tu primer intento con el actual y explica qué mejoró."
       ]
     },
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Página",
-      "learning": "Decide un dato del inventario que la página muestra.",
-      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
-      "mode": "directo",
-      "activityKind": "ai",
-      "minutesEstimate": 15,
-      "topicShort": "Página",
+      "objective": "Explicar: Revisión independiente",
+      "learning": "Aplica la regla al proyecto «Bitácora de caídas y tiempos». El niño decide y verifica; el agente solo registra.",
+      "canDo": "Demuestro con un ejemplo por qué mi corrección funciona.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 2,
+      "topicShort": "Revisión independiente",
       "activities": [
-        "Decide un dato del inventario que la página muestra."
+        "Muestra la versión corregida. Nombra la regla y el dato que verificaste.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "Taller propio de IA · se acepta el prototipo en papel, sin datos personales.",
+        "Criterio local de autonomía. Síntesis: contrasta tu primer intento con el actual y explica qué mejoró."
       ]
     }
+  ],
+  "phase": "Exposición",
+  "weekProject": "Bitácora de caídas y tiempos",
+  "presentationWeeks": [
+    38
   ]
 }

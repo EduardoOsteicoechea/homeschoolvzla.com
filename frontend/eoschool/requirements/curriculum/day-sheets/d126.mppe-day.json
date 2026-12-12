@@ -4,7 +4,7 @@
   "planDay": 126,
   "week": 26,
   "grade": "3er grado",
-  "title": "Día 126",
+  "title": "Día 126 · Explorar",
   "dayKind": "teach",
   "calendarDate": "2027-03-29",
   "holidayName": null,
@@ -12,84 +12,141 @@
   "scheduledSections": [
     "bib",
     "len",
+    "ide",
     "cie",
     "mat",
+    "eng",
     "ia"
   ],
   "sections": [
     {
       "id": "bib",
       "label": "Biblia",
-      "objective": "Lectura bíblica diaria (tres pistas)",
+      "objective": "Reconocer: La unidad en Cristo",
       "learning": "Gén–Ester: 2 Samuel 7, 8 · Job–Mal: Isaías 66; Jeremías 1, 2 · NT: Gálatas 2",
-      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "canDo": "Explico una idea del pasaje y una aplicación concreta.",
       "mode": "directo",
       "activityKind": "bible",
       "minutesEstimate": 10,
-      "topicShort": "el tema del día",
+      "topicShort": "La unidad en Cristo",
       "activities": [
-        "Lee por turnos una pista cada persona.",
-        "Anota 2 palabras nuevas y su significado. Cierra con 1 frase de aplicación en familia."
+        "Lee con un adulto Gálatas 3:26-29. Localiza una palabra que ayude a explicar la unidad en Cristo.",
+        "Dibuja un símbolo del pasaje. Recuerda una idea de S25: Dar según lo que se tiene."
+      ],
+      "references": [
+        "Elige un fragmento breve. Las tres pistas son una guía de lectura.",
+        "Pasaje de trabajo de la semana: Gálatas 3:26-29."
       ]
     },
     {
       "id": "len",
       "label": "Lenguaje",
-      "objective": "Utilizar un repertorio de adjetivos para describir objetos y situaciones del entorno.",
-      "learning": "Utiliza un repertorio amplio de adjetivos para describir objetos y situaciones del entorno.",
-      "canDo": "Al terminar puedes leer y escribir con oraciones completas sobre el tema.",
+      "objective": "Busca un derecho en un fragmento de la Constitución.",
+      "learning": "Conoce algunos derechos fundamentales establecidos en la Constitución de la República Bolivariana de Venezuela.",
+      "canDo": "Distingo un derecho, un hecho y una opinión.",
       "mode": "directo",
       "activityKind": "default",
       "minutesEstimate": 18,
-      "topicShort": "utiliza un repertorio amplio de adjetivos para describir objetos y…",
+      "topicShort": "Derechos en una noticia",
       "activities": [
-        "Lee un texto corto con un adulto; anota 3 ideas y escribe 4 oraciones con ellas.",
-        "Lista 5 palabras clave del texto y úsalas en 2 frases nuevas."
+        "Subraya una pista en la tarjeta ilustrada. Recuerda una idea de S25: Retratos con fuentes.",
+        "¿En qué detalle te fijaste primero?"
+      ],
+      "references": [
+        "EE. UU. C3 D2.Civ.7.3-5 (nacional) · Inglaterra Hi/KS2 (nacional) · Australia AC9HS3K06 (nacional)"
+      ]
+    },
+    {
+      "id": "ide",
+      "label": "Identidad",
+      "objective": "Distingue bandera, escudo e himno y explica qué representan.",
+      "learning": "Describe los símbolos patrios y conoce su significado.",
+      "canDo": "Explico un símbolo y una acción ciudadana concreta.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 12,
+      "topicShort": "Símbolos y convivencia",
+      "activities": [
+        "Marca una pista en la imagen o mapa. Recuerda una idea de S25: Un compromiso histórico.",
+        "¿En qué detalle te fijaste primero?"
+      ],
+      "references": [
+        "EE. UU. C3 D2.Civ.10.3-5 (nacional) · Inglaterra Hi/KS2 (nacional) · Australia AC9HS3K02 (nacional)"
       ]
     },
     {
       "id": "cie",
       "label": "Ciencias Naturales",
-      "objective": "Seres vivos — Las plantas",
-      "learning": "Identifica y clasifica diferentes tipos de plantas de su entorno, y describe sus partes principales y sus funciones.",
-      "canDo": "Al terminar puedes observar una planta y registrar partes y función.",
+      "objective": "Ordena semilla, germinación, crecimiento, flor y fruto.",
+      "learning": "Reconoce las etapas del crecimiento y desarrollo de una planta.",
+      "canDo": "Explico cómo se repite el ciclo usando un modelo.",
       "mode": "directo",
-      "activityKind": "plants",
-      "minutesEstimate": 18,
-      "topicShort": "y clasifica diferentes tipos de plantas de su entorno, y…",
+      "activityKind": "default",
+      "minutesEstimate": 15,
+      "topicShort": "Ciclo de una planta",
       "activities": [
-        "Observa una planta 10 min; dibujo etiquetado (raíz, tallo, hoja).",
-        "2 frases: qué necesita para vivir según y clasifica diferentes tipos de plantas de su entorno, y…."
+        "Rotula el cambio en tu esquema. Recuerda una idea de S25: Del árbol a la semilla.",
+        "¿En qué detalle te fijaste primero?"
+      ],
+      "references": [
+        "EE. UU. 3-LS1-1 (directo) · Inglaterra Sc/Y3/Plants (anterior) · Australia AC9S3U01 (directo)"
       ]
     },
     {
       "id": "mat",
-      "label": "Matemáticas",
-      "objective": "Magnitudes y medidas",
-      "learning": "Utiliza su cuerpo para medir distintas superficies.",
-      "canDo": "Al terminar puedes medir, registrar y comparar dos longitudes con unidades.",
+      "label": "Matemática",
+      "objective": "Elige entre centímetros, gramos y mililitros para tres dibujos.",
+      "learning": "Utiliza las medidas de longitud, masa, capacidad y tiempo para medir diferentes objetos.",
+      "canDo": "Uso una unidad adecuada para cada magnitud.",
       "mode": "directo",
-      "activityKind": "measurement",
-      "minutesEstimate": 18,
-      "topicShort": "usar su cuerpo para medir distintas superficies",
+      "activityKind": "default",
+      "minutesEstimate": 20,
+      "topicShort": "Registro de crecimiento",
       "activities": [
-        "Mide 4 objetos con regla o cinta; tabla: objeto, medida, unidad.",
-        "Compara dos medidas: ¿cuánto más largo es uno? Escribe la resta."
+        "Dibuja o completa el modelo que lo demuestra. Recuerda una idea de S25: Altura de los árboles dibujados.",
+        "¿En qué detalle te fijaste primero?"
+      ],
+      "references": [
+        "EE. UU. 3.MD.A.2 (parcial) · Inglaterra Ma/Y3/Measurement (anterior) · Australia AC9M3M02 (directo)"
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "Reconocer: Cambios: opened y grew",
+      "learning": "Modelo: The seed opened. A root grew.",
+      "canDo": "Escribo y leo una versión propia que coincide con la imagen.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 12,
+      "topicShort": "Cambios: opened y grew",
+      "activities": [
+        "Señala en la ilustración qué describe el ejemplo. Escribe una frase parecida.",
+        "Une cada frase con el detalle que describe. Recuerda una idea de S25: Biografía en pasado."
+      ],
+      "references": [
+        "Inglés adicional · meta propia. Se evalúa la producción en inglés, no la traducción memorizada."
       ]
     },
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Imagen",
-      "learning": "Dicta qué quieres ver en la imagen y qué no debe salir.",
-      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
+      "objective": "Reconocer: Datos y fuentes",
+      "learning": "Aplica la regla al proyecto «Diario de una semilla». El niño decide y verifica; el agente solo registra.",
+      "canDo": "Cito la fuente y distingo lo que no se sabe.",
       "mode": "directo",
       "activityKind": "ai",
-      "minutesEstimate": 15,
-      "topicShort": "Imagen",
+      "minutesEstimate": 10,
+      "topicShort": "Datos y fuentes",
       "activities": [
-        "Dicta qué quieres ver en la imagen y qué no debe salir."
+        "Marca el dato del gráfico que sí puede copiar el asistente. Usa como ejemplo «Diario de una semilla».",
+        "Señala en la imagen el detalle que puedes comprobar. Recuerda una idea de S25: Instrucciones en orden."
+      ],
+      "references": [
+        "Taller propio de IA · se acepta el prototipo en papel, sin datos personales."
       ]
     }
-  ]
+  ],
+  "phase": "Explorar",
+  "weekProject": "Diario de una semilla"
 }

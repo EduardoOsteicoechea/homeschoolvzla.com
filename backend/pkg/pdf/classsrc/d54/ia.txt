@@ -1,0 +1,65 @@
+@@TITULO IA — Una página que no cuadra
+@@SUB Día 54 · 17 de diciembre de 2026
+
+Lo que aprendes hoy: a revisar una página del inventario antes de mostrarla.
+@@EN What you learn today: how to check an inventory page before showing it.
+Esto es importante porque: las filas pueden estar bien y el total estar mal.
+@@EN Why this matters: the rows can be right even when the total is wrong.
+
+Si te falta una clase, termínala hoy. Si estás al día, haz este repaso.
+@@EN If you missed a lesson, finish it today. If you are caught up, do this review.
+
+## De nuevo las piezas
+@@EN Back to the pieces
+Busca primero los bloques de dos filas de dos botones. Luego cuenta los de dos filas de cuatro y las piezas inclinadas. La marca de color te ayuda a distinguir cada grupo.
+@@EN First find the blocks with two rows of two studs. Then count those with two rows of four and the sloped pieces. The color mark helps you tell the groups apart.
+
+## Una fila a la vez
+@@EN One row at a time
+Tapa la lista con la mano y cuenta en el dibujo. Destapa una fila y compara la cantidad. Si coincide, ya tienes un dato que puedes mostrar sin inventar piezas.
+@@EN Cover the list with your hand and count the pieces in the picture. Uncover a row and compare the number. If it matches, you have a fact you can show without inventing pieces.
+
+@@COL
+## Todas juntas
+@@EN All together
+El total cuenta todas las piezas una sola vez. Suma las cantidades de los tres grupos y compara la suma con la última fila. Revisa el dibujo antes de cambiar un número.
+@@EN The total counts every piece just once. Add the numbers in the three groups and compare the sum with the last row. Check the drawing before changing a number.
+
+## Una orden precisa
+@@EN A precise instruction
+Si el número está mal, pide al agente que cambie solo ese dato. No añadas bloques al dibujo para que la lista parezca correcta. Recuerda que tú eliges qué dato compartir.
+@@EN If the number is wrong, ask the agent to change only that fact. Do not add blocks to the drawing to make the list look right. Remember that you choose which fact to share.
+@@HOJA
+@@TITULO Actividades
+@@SUB Día 54 · 17 de diciembre de 2026 · La respuesta está en la clase.
+
+## Actividades
+@@EN Activities
+1. Rodea una fila que puedas demostrar con el dibujo. Tacha la fila falsa y escribe la corrección.
+@@EN Circle one row you can prove with the drawing. Cross out the false row and write the correction.
+@@FIG 55
+____________________________________
+
+2. ¿Cuántas piezas tienen dos filas de cuatro botones?
+@@EN How many pieces have two rows of four studs?
+____________________________________
+
+@@COL
+## Usa las pistas
+@@EN Use the clues
+3. Escribe la suma de las cantidades de los tres grupos.
+@@EN Write the sum of the counts in all three groups.
+____________________________________
+
+4. El agente quiere dibujar otra pieza para arreglar la cuenta. ¿Qué le dirías?
+@@EN The agent wants to draw another piece to fix the count. What would you say?
+____________________________________
+
+## Escribe
+@@EN Write
+El dato que elegiste para mostrar en la página: tipo, color y cantidad. Añade cómo lo comprobaste.
+@@EN Write the fact you chose to show on the page: type, color and number. Add how you checked it.
+____________________________________
+____________________________________
+____________________________________
+____________________________________

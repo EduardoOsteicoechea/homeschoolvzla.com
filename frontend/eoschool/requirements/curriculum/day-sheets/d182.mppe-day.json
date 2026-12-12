@@ -4,7 +4,7 @@
   "planDay": 182,
   "week": 37,
   "grade": "3er grado",
-  "title": "Día 182",
+  "title": "Día 182 · Practicar",
   "dayKind": "teach",
   "calendarDate": "2027-06-15",
   "holidayName": null,
@@ -13,83 +13,140 @@
     "bib",
     "len",
     "ide",
+    "cie",
     "mat",
+    "eng",
     "ia"
   ],
   "sections": [
     {
       "id": "bib",
       "label": "Biblia",
-      "objective": "Lectura bíblica diaria (tres pistas)",
+      "objective": "Practicar: La hospitalidad",
       "learning": "Gén–Ester: 2 Crónicas 29, 30 · Job–Mal: Amós 4, 5, 6 · NT: 2 Juan 1; 3 Juan 1",
-      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "canDo": "Explico una idea del pasaje y una aplicación concreta.",
       "mode": "directo",
       "activityKind": "bible",
       "minutesEstimate": 10,
-      "topicShort": "el tema del día",
+      "topicShort": "La hospitalidad",
       "activities": [
-        "Lee por turnos una pista cada persona.",
-        "Anota 2 palabras nuevas y su significado. Cierra con 1 frase de aplicación en familia."
+        "Compara tu símbolo con el pasaje. Señala un detalle que el texto sí menciona.",
+        "Dibuja un símbolo del pasaje."
+      ],
+      "references": [
+        "Elige un fragmento breve. Las tres pistas son una guía de lectura.",
+        "Pasaje de trabajo de la semana: 3 Juan 1:5-8."
       ]
     },
     {
       "id": "len",
       "label": "Lenguaje",
-      "objective": "Cuidar la estética y legibilidad de la escritura con propósitos específicos.",
-      "learning": "Practica el trazo artístico de las letras con fines funcionales y de diseño. Utiliza la caligrafía como forma de expresión artística que vincula la escritura con otras artes como el dibujo y la pintura.",
-      "canDo": "Al terminar puedes leer y escribir con oraciones completas sobre el tema.",
+      "objective": "Cambia «papel» y «caja» al plural con su artículo.",
+      "learning": "Distingue la oposición singular/plural y la usa en la escritura, en los casos en que el plural se forma agregando s al singular y en casos conocidos en que se agrega un sufijo (Lápiz/lápices; cartel/carteles; letra/ letras).",
+      "canDo": "Mantengo la concordancia al cambiar el rótulo.",
       "mode": "directo",
       "activityKind": "default",
       "minutesEstimate": 18,
-      "topicShort": "practica el trazo artístico de las letras con fines funcionales…",
+      "topicShort": "Rótulos legibles",
       "activities": [
-        "Lee un texto corto con un adulto; anota 3 ideas y escribe 4 oraciones con ellas.",
-        "Lista 5 palabras clave del texto y úsalas en 2 frases nuevas."
+        "Subraya una pista en la tarjeta ilustrada.",
+        "Explica un paso a otra persona."
+      ],
+      "references": [
+        "EE. UU. L.3.1.b (directo) · Inglaterra En/Y1/GPS (anterior) · Australia AC9E3LA11 (anterior)"
       ]
     },
     {
       "id": "ide",
       "label": "Identidad",
-      "objective": "El mundo",
-      "learning": "En los grados 3–5 se usan mapas para localizar lugares y explicar cómo la geografía marca la vida de la gente.",
-      "canDo": "Al terminar puedes ubicar en un mapa 4 lugares del aprendizaje.",
+      "objective": "Compara un soporte de escritura antiguo con el papel de hoy.",
+      "learning": "En los grados 3–5 se compara cómo vivía la gente en otro tiempo y en otro lugar.",
+      "canDo": "Explico con fuentes cómo viajó una idea.",
       "mode": "directo",
-      "activityKind": "mapPlaces",
-      "minutesEstimate": 18,
-      "topicShort": "en los grados 3–5 se usan mapas para localizar lugares…",
+      "activityKind": "default",
+      "minutesEstimate": 12,
+      "topicShort": "Inventos que viajan",
       "activities": [
-        "Mapa de Venezuela; etiqueta 4 lugares del tema del día.",
-        "2 frases: «___ está al ___ de ___»."
+        "Marca una pista en la imagen o mapa.",
+        "Explica un paso a otra persona."
+      ],
+      "references": [
+        "Ampliación de la malla: C3 D2.His.2.3-5 · comparar épocas."
+      ]
+    },
+    {
+      "id": "cie",
+      "label": "Ciencias Naturales",
+      "objective": "Marca hacia dónde atrae la Tierra en dos lugares del globo.",
+      "learning": "Comprende el origen y la importancia de la fuerza de gravedad para mantener a los objetos en su lugar tanto en la Tierra como en el espacio.",
+      "canDo": "Represento la atracción hacia el centro de la Tierra.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 15,
+      "topicShort": "Dirección de la caída",
+      "activities": [
+        "Rotula el cambio en tu esquema.",
+        "Explica un paso a otra persona."
+      ],
+      "references": [
+        "EE. UU. 5-PS2-1 (parcial) · Inglaterra Sc/Y5/Forces (parcial) · Australia AC9S3U03 (parcial)"
       ]
     },
     {
       "id": "mat",
-      "label": "Matemáticas",
-      "objective": "Números y operaciones",
-      "learning": "Cuenta y lee cantidades hasta el diez mil.",
-      "canDo": "Al terminar puedes practicar el contenido de hoy con procedimiento escrito.",
+      "label": "Matemática",
+      "objective": "Reparte 96 tarjetas entre doce equipos y verifica.",
+      "learning": "Grade 3 entiende la división como un reparto en grupos iguales y la relaciona con la multiplicación.",
+      "canDo": "Relaciono filas, multiplicación y reparto.",
       "mode": "directo",
       "activityKind": "default",
-      "minutesEstimate": 18,
-      "topicShort": "cuenta y lee cantidades hasta el diez mil",
+      "minutesEstimate": 20,
+      "topicShort": "Puestos de la feria",
       "activities": [
-        "Resuelve: 1250 + 340 = 5000 − 1278 = 8 × 125 = 96 ÷ 8 =. Si no aplica, haz 4 ítems cortos del cuaderno del día.",
-        "Explica en 2 oraciones qué estrategia usaste."
+        "Dibuja o completa el modelo que lo demuestra.",
+        "Explica un paso a otra persona."
+      ],
+      "references": [
+        "Ampliación de la malla: CCSS 3.OA.A.2 y 3.OA.B.6 · interpretar el cociente y comprobarlo."
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "Practicar: Predicción con will",
+      "learning": "Modelo: I think the paper will fall slowly.",
+      "canDo": "Escribo y leo una versión propia que coincide con la imagen.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 12,
+      "topicShort": "Predicción con will",
+      "activities": [
+        "Cambia un detalle del dibujo y adapta la frase sin copiarla.",
+        "Une cada frase con el detalle que describe."
+      ],
+      "references": [
+        "Inglés adicional · meta propia. Se evalúa la producción en inglés, no la traducción memorizada."
       ]
     },
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Modelo",
-      "learning": "Di qué hacer si faltan piezas de un color.",
-      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
+      "objective": "Practicar: Revisión independiente",
+      "learning": "Aplica la regla al proyecto «Carteles para una feria de física». El niño decide y verifica; el agente solo registra.",
+      "canDo": "Demuestro con un ejemplo por qué mi corrección funciona.",
       "mode": "directo",
       "activityKind": "ai",
-      "minutesEstimate": 15,
-      "topicShort": "Modelo",
+      "minutesEstimate": 10,
+      "topicShort": "Revisión independiente",
       "activities": [
-        "Di qué hacer si faltan piezas de un color."
+        "Busca un caso que no cumpla la regla y corrige la instrucción. Usa como ejemplo «Carteles para una feria de física».",
+        "Señala en la imagen el detalle que puedes comprobar."
+      ],
+      "references": [
+        "Taller propio de IA · se acepta el prototipo en papel, sin datos personales."
       ]
     }
-  ]
+  ],
+  "phase": "Practicar",
+  "weekProject": "Carteles para una feria de física"
 }

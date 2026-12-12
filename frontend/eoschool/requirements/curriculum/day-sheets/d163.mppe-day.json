@@ -4,7 +4,7 @@
   "planDay": 163,
   "week": 33,
   "grade": "3er grado",
-  "title": "Día 163",
+  "title": "Día 163 · Aplicar",
   "dayKind": "teach",
   "calendarDate": "2027-05-19",
   "holidayName": null,
@@ -12,84 +12,141 @@
   "scheduledSections": [
     "bib",
     "len",
+    "ide",
     "cie",
     "mat",
+    "eng",
     "ia"
   ],
   "sections": [
     {
       "id": "bib",
       "label": "Biblia",
-      "objective": "Lectura bíblica diaria (tres pistas)",
+      "objective": "Aplicar: La constancia al ayudar",
       "learning": "Gén–Ester: 1 Crónicas 16, 17 · Job–Mal: Ezequiel 34, 35, 36 · NT: Hebreos 8",
-      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "canDo": "Explico una idea del pasaje y una aplicación concreta.",
       "mode": "directo",
       "activityKind": "bible",
       "minutesEstimate": 10,
-      "topicShort": "el tema del día",
+      "topicShort": "La constancia al ayudar",
       "activities": [
-        "Lee en silencio y marca un versículo clave (8–12 versículos si es largo).",
-        "Responde: ¿qué pasó? — 2 frases."
+        "Distingue lo que dice el texto de una forma de practicarlo en casa.",
+        "Dibuja un símbolo del pasaje."
+      ],
+      "references": [
+        "Elige un fragmento breve. Las tres pistas son una guía de lectura.",
+        "Pasaje de trabajo de la semana: Hebreos 6:10-12."
       ]
     },
     {
       "id": "len",
       "label": "Lenguaje",
-      "objective": "Usar en la escritura la noción de concordancia sustantivo-adjetivo.",
-      "learning": "Escribe pares de palabras, y usa en la escritura de textos, la noción de concordancia “sustantivo-adjetivo”: niña talentosa / camisa marrón / blusa pequeña / niño alto.",
-      "canDo": "Al terminar puedes leer y escribir con oraciones completas sobre el tema.",
+      "objective": "Acuerda con otra persona qué pedir y en qué orden.",
+      "learning": "Trabaja en equipo para planificar la escritura de textos que serán dictados a la/el docente o escritos por sí mismo.",
+      "canDo": "Justifico una corrección y organizo una petición.",
       "mode": "directo",
       "activityKind": "default",
       "minutesEstimate": 18,
-      "topicShort": "escribe pares de palabras, y usa en la escritura de…",
+      "topicShort": "Carta en colaboración",
       "activities": [
-        "Lee un texto corto con un adulto; anota 3 ideas y escribe 4 oraciones con ellas.",
-        "Lista 5 palabras clave del texto y úsalas en 2 frases nuevas."
+        "Subraya una pista en la tarjeta ilustrada. ¿Qué palabra cambiarías para que se entienda mejor?",
+        "Revisa tu resultado y señala la prueba."
+      ],
+      "references": [
+        "EE. UU. W.3.5 (directo) · Inglaterra En/Y3-4/Writing (directo) · Australia AC9E3LY06 (directo)"
+      ]
+    },
+    {
+      "id": "ide",
+      "label": "Identidad",
+      "objective": "Marca el lugar elegido y explica la decisión con el plano.",
+      "learning": "En los grados 3–5 se usan mapas para localizar lugares y explicar cómo la geografía marca la vida de la gente.",
+      "canDo": "Doy una razón y recojo una opinión diferente.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 12,
+      "topicShort": "Escuchar al barrio",
+      "activities": [
+        "Marca una pista en la imagen o mapa. Distingue lo que muestra la fuente de lo que deduces.",
+        "Revisa tu resultado y señala la prueba."
+      ],
+      "references": [
+        "Ampliación de la malla: C3 D2.Geo.1.3-5 y D2.Geo.4.3-5 · ubicaciones y entorno."
       ]
     },
     {
       "id": "cie",
       "label": "Ciencias Naturales",
-      "objective": "Energía – materia — La energía en las comunidades",
-      "learning": "Reconoce la importancia del acceso a la energía en el desarrollo comunitario.",
-      "canDo": "Al terminar puedes observar, registrar y comparar con una tabla.",
+      "objective": "Propón un ahorro que no impida prestar el servicio.",
+      "learning": "Demuestra una actitud responsable hacia el consumo de energía.",
+      "canDo": "Distingo un uso necesario de uno evitable.",
       "mode": "directo",
-      "activityKind": "observation",
-      "minutesEstimate": 18,
-      "topicShort": "la importancia del acceso a la energía en el desarrollo…",
+      "activityKind": "default",
+      "minutesEstimate": 15,
+      "topicShort": "Elegir prioridades",
       "activities": [
-        "Observa 15 min algo de la importancia del acceso a la energía en el desarrollo…; tabla con 3 filas de datos.",
-        "Compara 2 filas: similitud y diferencia."
+        "Rotula el cambio en tu esquema. ¿Qué cambiarías para comparar dos soluciones de forma justa?",
+        "Revisa tu resultado y señala la prueba."
+      ],
+      "references": [
+        "EE. UU. 4-ESS3-1 (parcial) · Inglaterra Sc/Y4/Electricity (parcial) · Australia AC9S3H02 (parcial)"
       ]
     },
     {
       "id": "mat",
-      "label": "Matemáticas",
-      "objective": "Números y operaciones",
-      "learning": "Realiza adiciones, sus propiedades y sustracciones con números hasta diez mil.",
-      "canDo": "Al terminar puedes resolver 4 ítems y explicar un procedimiento en el cuaderno.",
+      "label": "Matemática",
+      "objective": "Estima 846 menos 299 antes de resolver y compara.",
+      "learning": "Grade 3 redondea un número de hasta tres cifras a la decena o a la centena más cercana.",
+      "canDo": "Explico mi estrategia y detecto un resultado imposible.",
       "mode": "directo",
-      "activityKind": "operations",
+      "activityKind": "default",
       "minutesEstimate": 20,
-      "topicShort": "realiza adiciones, sus propiedades y sustracciones con números hasta diez…",
+      "topicShort": "Cuánto falta",
       "activities": [
-        "Resuelve en el cuaderno: 367 + 428 = 10000 − 4567 = 12 × 9 = 72 ÷ 6 =. Muestra el procedimiento en al menos 2.",
-        "Elige 1 resultado y explica con palabras por qué tiene sentido."
+        "Dibuja o completa el modelo que lo demuestra. Comprueba con otra representación.",
+        "Revisa tu resultado y señala la prueba."
+      ],
+      "references": [
+        "EE. UU. 3.NBT.A.1 (directo) · Inglaterra Ma/Y4/NPV (parcial) · Australia AC9M3N05 (parcial)"
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "Aplicar: Opinión con razón",
+      "learning": "Modelo: I think we need a lamp because the path is dark.",
+      "canDo": "Escribo y leo una versión propia que coincide con la imagen.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 12,
+      "topicShort": "Opinión con razón",
+      "activities": [
+        "Une tus frases sobre el mismo tema. Revisa mayúscula y signo final.",
+        "Une cada frase con el detalle que describe."
+      ],
+      "references": [
+        "Inglés adicional · meta propia. Se evalúa la producción en inglés, no la traducción memorizada."
       ]
     },
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Revisión",
-      "learning": "Di un criterio y cuántos puntos vale.",
-      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
+      "objective": "Aplicar: Dos soluciones",
+      "learning": "Aplica la regla al proyecto «Carta al consejo comunitario». El niño decide y verifica; el agente solo registra.",
+      "canDo": "Aplico los mismos criterios a ambas opciones.",
       "mode": "directo",
       "activityKind": "ai",
-      "minutesEstimate": 15,
-      "topicShort": "Revisión",
+      "minutesEstimate": 10,
+      "topicShort": "Dos soluciones",
       "activities": [
-        "Di un criterio y cuántos puntos vale."
+        "Puntúa las dos opciones con la misma regla y justifica tu elección. Usa como ejemplo «Carta al consejo comunitario».",
+        "Señala en la imagen el detalle que puedes comprobar."
+      ],
+      "references": [
+        "Taller propio de IA · se acepta el prototipo en papel, sin datos personales."
       ]
     }
-  ]
+  ],
+  "phase": "Aplicar",
+  "weekProject": "Carta al consejo comunitario"
 }

@@ -1,0 +1,66 @@
+@@TITULO IA — Una fila sin bloques amarillos
+@@SUB Día 52 · 15 de diciembre de 2026
+
+Lo que aprendes hoy: a dar otra regla cuando faltan piezas para la maqueta.
+@@EN What you learn today: how to give another rule when pieces for the model are missing.
+Esto es importante porque: el agente puede seguir tu idea sin inventar bloques.
+@@EN Why this matters: the agent can follow your idea without making up blocks.
+
+## Cuatro filas
+@@EN Four rows
+Quieres una pirámide con cuatro filas amarillas. Una fila es una línea de bloques, uno al lado del otro. El agente avisa que no hay amarillos para la fila marcada con el 2.
+@@EN You want a pyramid with four yellow rows. A row is a line of blocks side by side. The agent says there are no yellow blocks for the row marked 2.
+
+## Otra manera de construir
+@@EN Another way to build
+Hay suficientes bloques azules para toda esa fila. Usarlos en lugar de los amarillos es tu plan B, otra manera de seguir si falla la primera. Las demás filas quedan amarillas.
+@@EN There are enough blue blocks for that whole row. Using them instead of yellow blocks is your plan B, another way to continue if the first plan fails. The other rows stay yellow.
+
+@@COL
+## Los dos extremos
+@@EN Both ends
+Si cambias el color solo a la izquierda, los extremos se ven distintos. Imagina doblar el dibujo por el centro. Si ambos lados coinciden como en un espejo, hay simetría.
+@@EN If you change the color only on the left, the ends look different. Imagine folding the drawing down the middle. If both sides match like a mirror image, there is symmetry.
+
+## El límite del agente
+@@EN What the agent may do
+Tú decides qué fila cambia y de qué color será. Si tampoco hay suficientes azules, el agente debe parar y preguntar. No puede mezclar colores al azar, es decir, sin seguir una regla.
+@@EN You decide which row changes and what color it will be. If there are not enough blue blocks either, the agent must stop and ask. It cannot mix colors at random, that is, without a rule.
+@@HOJA
+@@TITULO Actividades
+@@SUB Día 52 · 15 de diciembre de 2026 · La respuesta está en la clase.
+
+## Actividades
+@@EN Activities
+1. Pinta las cuatro filas según el plan B. Comprueba los dos extremos y escribe qué fila cambió de color.
+@@EN Color the four rows according to plan B. Check both ends and write which row changed color.
+@@FIG 55
+____________________________________
+
+2. Elige: A, inventar amarillos; B, alternar colores; C, usar azul en toda la fila 2. ¿Cuál cumple la regla?
+@@EN Choose: A, invent yellow blocks; B, alternate colors; C, use blue for all of row 2. Which follows the rule?
+____________________________________
+
+@@COL
+## Usa las pistas
+@@EN Use the clues
+3. Completa: las otras tres filas siguen de color ___.
+@@EN Complete: the other three rows stay ___.
+____________________________________
+
+4. ¿Cómo comprobarías la simetría al doblar el dibujo?
+@@EN How would you check symmetry by folding the drawing?
+____________________________________
+
+5. ¿Qué debe hacer el agente si faltan azules también?
+@@EN What should the agent do if there are not enough blue blocks either?
+____________________________________
+
+## Escribe
+@@EN Write
+La orden para el agente. Di qué fila cambia, qué color usar y qué debe quedar igual.
+@@EN Write the instruction for the agent. Say which row changes, which color to use and what should stay the same.
+____________________________________
+____________________________________
+____________________________________
+____________________________________

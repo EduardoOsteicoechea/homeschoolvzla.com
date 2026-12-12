@@ -4,7 +4,7 @@
   "planDay": 167,
   "week": 34,
   "grade": "3er grado",
-  "title": "Día 167",
+  "title": "Día 167 · Practicar",
   "dayKind": "teach",
   "calendarDate": "2027-05-25",
   "holidayName": null,
@@ -13,83 +13,140 @@
     "bib",
     "len",
     "ide",
+    "cie",
     "mat",
+    "eng",
     "ia"
   ],
   "sections": [
     {
       "id": "bib",
       "label": "Biblia",
-      "objective": "Lectura bíblica diaria (tres pistas)",
+      "objective": "Practicar: Escuchar y actuar",
       "learning": "Gén–Ester: 1 Crónicas 25, 26 · Job–Mal: Ezequiel 44, 45, 46 · NT: Hebreos 13",
-      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "canDo": "Explico una idea del pasaje y una aplicación concreta.",
       "mode": "directo",
       "activityKind": "bible",
       "minutesEstimate": 10,
-      "topicShort": "el tema del día",
+      "topicShort": "Escuchar y actuar",
       "activities": [
-        "Lee en silencio y marca un versículo clave (8–12 versículos si es largo).",
-        "Responde: ¿qué pasó? — 2 frases."
+        "Compara tu símbolo con el pasaje. Señala un detalle que el texto sí menciona.",
+        "Dibuja un símbolo del pasaje."
+      ],
+      "references": [
+        "Elige un fragmento breve. Las tres pistas son una guía de lectura.",
+        "Pasaje de trabajo de la semana: Santiago 1:19-25."
       ]
     },
     {
       "id": "len",
       "label": "Lenguaje",
-      "objective": "Planificar la escritura de cuentos y otros textos.",
-      "learning": "Dicta textos intentando ajustar la voz y el ritmo a los requerimientos del destinatario.",
-      "canDo": "Al terminar puedes leer y escribir con oraciones completas sobre el tema.",
+      "objective": "Ordena «luz / la / apaga» y prueba la instrucción.",
+      "learning": "Construye textos ordenando entre tres y cinco palabras escritas sin orden lógico. Por ejemplo: Francisco de Miranda nació en Caracas / Venezuela es mi patria / me gusta mucho leer cuentos / el araguaney es el árbol nacional / la vaca es un animal mamífero.",
+      "canDo": "Distingo r y rr y doy una instrucción completa.",
       "mode": "directo",
       "activityKind": "default",
       "minutesEstimate": 18,
-      "topicShort": "dicta textos intentando ajustar la voz y el ritmo a…",
+      "topicShort": "Dictado de instrucciones",
       "activities": [
-        "Lee un texto corto con un adulto; anota 3 ideas y escribe 4 oraciones con ellas.",
-        "Lista 5 palabras clave del texto y úsalas en 2 frases nuevas."
+        "Subraya una pista en la tarjeta ilustrada.",
+        "Explica un paso a otra persona."
+      ],
+      "references": [
+        "EE. UU. L.1.1.j (anterior) · Inglaterra En/Y1/Writing (anterior) · Australia AC9E3LA06 (anterior)"
       ]
     },
     {
       "id": "ide",
       "label": "Identidad",
-      "objective": "El mundo",
-      "learning": "En los grados 3–5 se usan mapas para localizar lugares y explicar cómo la geografía marca la vida de la gente.",
-      "canDo": "Al terminar puedes ubicar en un mapa 4 lugares del aprendizaje.",
+      "objective": "Une mensajero, imprenta y teléfono con formas de difusión.",
+      "learning": "Identifica las distintas formas de comunicación y transmisión de conocimientos, historias y experiencias, desde las primeras culturas humanas, hasta la actualidad.",
+      "canDo": "Diferencio rapidez de fiabilidad.",
       "mode": "directo",
-      "activityKind": "mapPlaces",
-      "minutesEstimate": 18,
-      "topicShort": "en los grados 3–5 se usan mapas para localizar lugares…",
+      "activityKind": "default",
+      "minutesEstimate": 12,
+      "topicShort": "De la carta al aviso",
       "activities": [
-        "Mapa de Venezuela; etiqueta 4 lugares del tema del día.",
-        "2 frases: «___ está al ___ de ___»."
+        "Marca una pista en la imagen o mapa.",
+        "Explica un paso a otra persona."
+      ],
+      "references": [
+        "EE. UU. C3 D2.His.2.3-5 (parcial) · Inglaterra Hi/KS2 (parcial) · Australia AC9HS3K01 (parcial)"
+      ]
+    },
+    {
+      "id": "cie",
+      "label": "Ciencias Naturales",
+      "objective": "Cuenta minutos de uso en dos horarios ficticios.",
+      "learning": "Demuestra una actitud responsable hacia el consumo de energía.",
+      "canDo": "Explico cómo comprobaría si se redujo el tiempo de uso.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 15,
+      "topicShort": "Ahorro comprobable",
+      "activities": [
+        "Rotula el cambio en tu esquema.",
+        "Explica un paso a otra persona."
+      ],
+      "references": [
+        "EE. UU. 4-ESS3-1 (parcial) · Inglaterra Sc/Y4/Electricity (parcial) · Australia AC9S3H02 (parcial)"
       ]
     },
     {
       "id": "mat",
-      "label": "Matemáticas",
-      "objective": "Números y operaciones",
-      "learning": "Realiza adiciones, sus propiedades y sustracciones con números hasta diez mil.",
-      "canDo": "Al terminar puedes resolver 4 ítems y explicar un procedimiento en el cuaderno.",
+      "label": "Matemática",
+      "objective": "Calcula el cambio al pagar 85 Bs con 100 Bs.",
+      "learning": "Realiza cálculos con cambios de la moneda nacional.",
+      "canDo": "Interpreto una diferencia sin mezclar consumo y dinero.",
       "mode": "directo",
-      "activityKind": "operations",
+      "activityKind": "default",
       "minutesEstimate": 20,
-      "topicShort": "realiza adiciones, sus propiedades y sustracciones con números hasta diez…",
+      "topicShort": "Ahorro acumulado",
       "activities": [
-        "Resuelve en el cuaderno: 367 + 428 = 10000 − 4567 = 12 × 9 = 72 ÷ 6 =. Muestra el procedimiento en al menos 2.",
-        "Elige 1 resultado y explica con palabras por qué tiene sentido."
+        "Dibuja o completa el modelo que lo demuestra.",
+        "Explica un paso a otra persona."
+      ],
+      "references": [
+        "EE. UU. 4.MD.A.2 (parcial) · Inglaterra Ma/Y4/Measurement (parcial) · Australia AC9M3M06 (parcial)"
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "Practicar: Instrucción con when",
+      "learning": "Modelo: When you leave a room, turn off the light.",
+      "canDo": "Escribo y leo una versión propia que coincide con la imagen.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 12,
+      "topicShort": "Instrucción con when",
+      "activities": [
+        "Cambia un detalle del dibujo y adapta la frase sin copiarla.",
+        "Une cada frase con el detalle que describe."
+      ],
+      "references": [
+        "Inglés adicional · meta propia. Se evalúa la producción en inglés, no la traducción memorizada."
       ]
     },
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Modelo",
-      "learning": "Di qué hacer si faltan piezas de un color.",
-      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
+      "objective": "Practicar: Dos soluciones",
+      "learning": "Aplica la regla al proyecto «Manual de ahorro en casa». El niño decide y verifica; el agente solo registra.",
+      "canDo": "Aplico los mismos criterios a ambas opciones.",
       "mode": "directo",
       "activityKind": "ai",
-      "minutesEstimate": 15,
-      "topicShort": "Modelo",
+      "minutesEstimate": 10,
+      "topicShort": "Dos soluciones",
       "activities": [
-        "Di qué hacer si faltan piezas de un color."
+        "Elige dos criterios y reparte cuatro puntos entre ellos. Usa como ejemplo «Manual de ahorro en casa».",
+        "Señala en la imagen el detalle que puedes comprobar."
+      ],
+      "references": [
+        "Taller propio de IA · se acepta el prototipo en papel, sin datos personales."
       ]
     }
-  ]
+  ],
+  "phase": "Practicar",
+  "weekProject": "Manual de ahorro en casa"
 }

@@ -121,8 +121,15 @@ func ApplyClassRetryLines(src string, fills []ClassRetryAnswer) string {
 	return text
 }
 
+// The Spanish prompt remains the key for matching answers. Its translation
+// and figure belong to the same question and pass unchanged through retries.
+func isParallelMark(line string) bool {
+	return strings.HasPrefix(line, homeworkEnglishMark) || line == homeworkFigureMark
+}
+
 func applyClassRetryLines(src string, fills []ClassRetryAnswer) (string, []bool) {
 	lines := strings.Split(strings.ReplaceAll(src, "\r\n", "\n"), "\n")
+	bilingual := strings.Contains(src, "\n"+homeworkEnglishMark)
 	used := make([]bool, len(fills))
 	out := make([]string, 0, len(lines)+len(fills))
 	prev := ""
@@ -133,6 +140,12 @@ func applyClassRetryLines(src string, fills []ClassRetryAnswer) (string, []bool)
 			continue
 		}
 		if isUnderscoreLine(trim) {
+			// Additional writing rules have no prompt. An empty substring
+			// would otherwise match any remaining fill, including a math cell.
+			if bilingual && prev == "" {
+				out = append(out, line)
+				continue
+			}
 			fill, idx, ok := matchRetryFill(prev, fills, used)
 			if ok {
 				used[idx] = true
@@ -400,6 +413,16 @@ func renderClassSheet(src string) ([]string, error) {
 			continue
 		}
 		if strings.HasPrefix(line, "@@SUB ") || strings.TrimSpace(line) == "@@MAPA" {
+			continue
+		}
+		// The text-only PDF fallback has no SVG layer. Keep the translation
+		// readable and never print the figure directive as a question.
+		if isParallelMark(line) {
+			if english, ok := strings.CutPrefix(line, homeworkEnglishMark); ok {
+				lay.setFont(false, homeworkEnglishPt)
+				lay.writeLine(english, colW, maxY, leftX, rightX)
+				lay.setFont(false, classFontPt)
+			}
 			continue
 		}
 		if strings.TrimSpace(line) == "@@HOJA" {

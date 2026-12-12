@@ -4,7 +4,7 @@
   "planDay": 82,
   "week": 17,
   "grade": "3er grado",
-  "title": "Día 82",
+  "title": "Día 82 · Practicar",
   "dayKind": "teach",
   "calendarDate": "2027-01-26",
   "holidayName": null,
@@ -13,83 +13,140 @@
     "bib",
     "len",
     "ide",
+    "cie",
     "mat",
+    "eng",
     "ia"
   ],
   "sections": [
     {
       "id": "bib",
       "label": "Biblia",
-      "objective": "Lectura bíblica diaria (tres pistas)",
+      "objective": "Practicar: Las acciones de Pablo y Silas",
       "learning": "Gén–Ester: Deuteronomio 25, 26 · Job–Mal: Proverbios 9, 10 · NT: Hechos 17, 18",
-      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "canDo": "Explico una idea del pasaje y una aplicación concreta.",
       "mode": "directo",
       "activityKind": "bible",
       "minutesEstimate": 10,
-      "topicShort": "el tema del día",
+      "topicShort": "Las acciones de Pablo y Silas",
       "activities": [
-        "Lee por turnos una pista cada persona.",
-        "Anota 2 palabras nuevas y su significado. Cierra con 1 frase de aplicación en familia."
+        "Compara tu símbolo con el pasaje. Señala un detalle que el texto sí menciona.",
+        "Dibuja un símbolo del pasaje."
+      ],
+      "references": [
+        "Elige un fragmento breve. Las tres pistas son una guía de lectura.",
+        "Pasaje de trabajo de la semana: Hechos 16:25-34."
       ]
     },
     {
       "id": "len",
       "label": "Lenguaje",
-      "objective": "Narrar cuentos conocidos para distintas audiencias.",
-      "learning": "Narra cuentos conocidos siguiendo la secuencia de los hechos y utilizando descriptores para caracterizar personajes y otros recursos de la narración.",
-      "canDo": "Al terminar puedes escribir un párrafo narrativo de 6 líneas.",
+      "objective": "Marca dónde el personaje pregunta y dónde exclama.",
+      "learning": "Interpreta las funciones de los signos de interrogación y exclamación en la lectura de textos.",
+      "canDo": "Cambio la voz según los signos y conservo la secuencia.",
       "mode": "directo",
-      "activityKind": "narrative",
-      "minutesEstimate": 20,
-      "topicShort": "narra cuentos conocidos siguiendo la secuencia de los hechos y…",
+      "activityKind": "default",
+      "minutesEstimate": 18,
+      "topicShort": "El viaje de un animal",
       "activities": [
-        "Lee un texto corto del tema; escribe un final alternativo de 6 líneas.",
-        "Subraya verbo y sustantivo en 3 oraciones."
+        "Subraya una pista en la tarjeta ilustrada.",
+        "Explica un paso a otra persona."
+      ],
+      "references": [
+        "EE. UU. L.1.2.b (anterior) · Inglaterra En/Y2/GPS (anterior) · Australia AC9E3LA11 (anterior)"
       ]
     },
     {
       "id": "ide",
       "label": "Identidad",
-      "objective": "Otra civilización",
+      "objective": "Contrasta un registro histórico con una fuente actual del mismo pueblo.",
       "learning": "En los grados 3–5 se compara cómo vivía la gente en otro tiempo y en otro lugar.",
-      "canDo": "Al terminar puedes explicar 4 hechos concretos del tema con tus palabras.",
+      "canDo": "Distingo pasado y presente sin generalizar a todos los pueblos.",
       "mode": "directo",
       "activityKind": "default",
-      "minutesEstimate": 18,
-      "topicShort": "en los grados 3–5 se compara cómo vivía la gente…",
+      "minutesEstimate": 12,
+      "topicShort": "Tierra y comunidad",
       "activities": [
-        "Investiga con un adulto 4 hechos de Otra civilización; escríbelos en oraciones.",
-        "Conecta 1 hecho con tu vida: «Esto me importa porque…»."
+        "Marca una pista en la imagen o mapa.",
+        "Explica un paso a otra persona."
+      ],
+      "references": [
+        "Ampliación de la malla: C3 D2.His.2.3-5 · comparar épocas."
+      ]
+    },
+    {
+      "id": "cie",
+      "label": "Ciencias Naturales",
+      "objective": "Agrúpalos por un rasgo y explica qué aporta uno al entorno.",
+      "learning": "Observa y describe la biodiversidad y su importancia en los ecosistemas de su entorno.",
+      "canDo": "Describo dos seres vivos y una necesidad común.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 15,
+      "topicShort": "Vecinos del sendero",
+      "activities": [
+        "Rotula el cambio en tu esquema.",
+        "Explica un paso a otra persona."
+      ],
+      "references": [
+        "EE. UU. 3-LS4-3 (parcial) · Inglaterra Sc/Y4/Living (directo) · Australia AC9S3U01 (parcial)"
       ]
     },
     {
       "id": "mat",
-      "label": "Matemáticas",
-      "objective": "Geometría",
-      "learning": "Es capaz de trazar un croquis partiendo de un punto de referencia.",
-      "canDo": "Al terminar puedes trazar rectas y puntos o clasificar figuras con vocabulario de geometría.",
+      "label": "Matemática",
+      "objective": "Marca dos puntos y traza la recta que pasa por ellos.",
+      "learning": "Diferencia recta y punto, y la traza en un plano.",
+      "canDo": "Ubico puntos y explico dónde termina un segmento.",
       "mode": "directo",
-      "activityKind": "geometry",
-      "minutesEstimate": 18,
-      "topicShort": "es capaz de trazar un croquis partiendo de un punto…",
+      "activityKind": "default",
+      "minutesEstimate": 20,
+      "topicShort": "Puntos del sendero",
       "activities": [
-        "En cuadrícula, traza 3 rectas y marca 5 puntos; etiqueta rectas paralelas o perpendiculares si las hay.",
-        "Escribe 2 oraciones: «Una recta es…» y «Un punto es…» con tus palabras del cuaderno."
+        "Dibuja o completa el modelo que lo demuestra.",
+        "Explica un paso a otra persona."
+      ],
+      "references": [
+        "EE. UU. 4.G.A.1 (parcial) · Inglaterra Ma/Y3/Geometry (anterior) · Australia AC9M3M05 (anterior)"
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "Practicar: Una causa con because",
+      "learning": "Modelo: The bird lives here because it needs water.",
+      "canDo": "Escribo y leo una versión propia que coincide con la imagen.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 12,
+      "topicShort": "Una causa con because",
+      "activities": [
+        "Cambia un detalle del dibujo y adapta la frase sin copiarla.",
+        "Une cada frase con el detalle que describe."
+      ],
+      "references": [
+        "Inglés adicional · meta propia. Se evalúa la producción en inglés, no la traducción memorizada."
       ]
     },
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Modelo",
-      "learning": "Di qué hacer si faltan piezas de un color.",
-      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
+      "objective": "Practicar: Inventario comprobado",
+      "learning": "Aplica la regla al proyecto «Sendero de los seres vivos». El niño decide y verifica; el agente solo registra.",
+      "canDo": "Detecto una cantidad inventada y dicto la correcta.",
       "mode": "directo",
       "activityKind": "ai",
-      "minutesEstimate": 15,
-      "topicShort": "Modelo",
+      "minutesEstimate": 10,
+      "topicShort": "Inventario comprobado",
       "activities": [
-        "Di qué hacer si faltan piezas de un color."
+        "Cuenta los elementos por tipo y color. Propón un sustituto si falta uno. Usa como ejemplo «Sendero de los seres vivos».",
+        "Señala en la imagen el detalle que puedes comprobar."
+      ],
+      "references": [
+        "Taller propio de IA · se acepta el prototipo en papel, sin datos personales."
       ]
     }
-  ]
+  ],
+  "phase": "Practicar",
+  "weekProject": "Sendero de los seres vivos"
 }

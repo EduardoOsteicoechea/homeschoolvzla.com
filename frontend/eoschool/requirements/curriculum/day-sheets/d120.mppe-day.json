@@ -4,108 +4,165 @@
   "planDay": 120,
   "week": 24,
   "grade": "3er grado",
-  "title": "Día 120 · Exposiciones",
+  "title": "Día 120 · Exposición",
   "dayKind": "exposition",
   "calendarDate": "2027-03-19",
   "holidayName": null,
   "holidayDate": null,
   "scheduledSections": [
     "bib",
-    "ide",
     "len",
-    "mat",
+    "ide",
     "cie",
+    "mat",
+    "eng",
     "ia"
   ],
   "sections": [
     {
       "id": "bib",
-      "label": "Biblia · Exposición",
-      "objective": "Exposición bíblica (repaso de la semana)",
-      "learning": "Prepara una exposición breve sobre la lectura de la semana. Gén–Ester: 1 Samuel 24, 25, 26 · Job–Mal: Isaías 51, 52, 53 · NT: 2 Corintios 7",
-      "canDo": "Al terminar puedes contar en 1 minuto la idea del pasaje y una aplicación en casa.",
+      "label": "Biblia",
+      "objective": "Explicar: La imagen de los vasos de barro",
+      "learning": "Gén–Ester: 1 Samuel 24, 25, 26 · Job–Mal: Isaías 51, 52, 53 · NT: 2 Corintios 7",
+      "canDo": "Explico una idea del pasaje y una aplicación concreta.",
       "mode": "exposition",
       "activityKind": "exposition",
-      "minutesEstimate": 12,
-      "topicShort": "el tema del día",
+      "minutesEstimate": 2,
+      "topicShort": "La imagen de los vasos de barro",
       "activities": [
-        "Lee en voz alta el pasaje de la semana sobre el tema del día; subraya 3 palabras clave.",
-        "Ensayo oral: explica qué pasó, qué enseña y una frase que puedes aplicar hoy en casa."
-      ]
-    },
-    {
-      "id": "ide",
-      "label": "Identidad · Exposición",
-      "objective": "Exposición · Otra civilización",
-      "learning": "Prepara una exposición sobre el foco de Identidad de la semana: En los grados 3–5 se compara cómo vivía la gente en otro tiempo y en otro lugar. En los grados 3–5 se usan mapas para localizar lugares y explicar cómo la geografía marca la vida de la gente.",
-      "canDo": "Al terminar puedes explicar el tema de Identidad de la semana con un ejemplo personal.",
-      "mode": "exposition",
-      "activityKind": "exposition",
-      "minutesEstimate": 18,
-      "topicShort": "en los grados 3–5 se compara cómo vivía la gente…",
-      "activities": [
-        "Prepara una exposición de 1 minuto sobre en los grados 3–5 se compara cómo vivía la gente…: 3 hechos y por qué…",
-        "Dibuja o etiqueta un apoyo visual (mapa, línea o cartel) y ensaya la exposición con un adulto."
+        "Señala tu símbolo. Nombra el pasaje, su idea y una aplicación en casa.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "Lectura familiar complementaria; sin evaluación de pasajes nuevos.",
+        "Pasaje de trabajo de la semana: 2 Corintios 4:7-9.",
+        "Criterio local de autonomía. Sin modelo: aplica lo aprendido en otro ejemplo y muestra una prueba."
       ]
     },
     {
       "id": "len",
-      "label": "Lenguaje · Exposición",
-      "objective": "Exposición · Entender el significado de algunos elementos de la señalética. · Comentar acerca de textos y temas de interés.",
-      "learning": "Prepara una exposición sobre lo visto esta semana: Identifica algunas señales básicas: no pase, peligro, alta tensión, baño de damas / caballeros, algunas señales de tránsito. · Comenta con otras personas acerca de textos y temas de su interés.",
-      "canDo": "Al terminar puedes exponer el aprendizaje de Lenguaje con un ejemplo oral o escrito corto.",
+      "label": "Lenguaje",
+      "objective": "Explicar: Señales y mensajes",
+      "learning": "Explica a otra persona qué demostraste en «Guía de señales del jardín».",
+      "canDo": "Interpreto una señal y pido la información que falta.",
       "mode": "exposition",
       "activityKind": "exposition",
-      "minutesEstimate": 18,
-      "topicShort": "señales de seguridad y tránsito",
+      "minutesEstimate": 2,
+      "topicShort": "Señales y mensajes",
       "activities": [
-        "Escribe 4 oraciones o un párrafo corto que resuma señales de seguridad y tránsito para tu exposición.",
-        "Lee en voz alta tu texto; corrige mayúsculas y explica por qué importa lo que escribiste."
+        "Lee un fragmento de tu trabajo. Explica qué pista ayuda al lector.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "EE. UU. RI.3.7 (parcial) · Inglaterra En/Y3-4/Reading (parcial) · Australia AC9E3LY03 (parcial)",
+        "EE. UU. SL.3.1 (directo) · Inglaterra En/Y3-4/Reading (directo) · Australia AC9E3LY02 (directo)",
+        "EE. UU. SL.3.3 (directo) · Inglaterra En/Spoken (directo) · Australia AC9E3LY02 (directo)",
+        "Criterio local de autonomía. Sin modelo: aplica lo aprendido en otro ejemplo y muestra una prueba."
       ]
     },
     {
-      "id": "mat",
-      "label": "Matemáticas · Exposición",
-      "objective": "Exposición · Magnitudes y medidas",
-      "learning": "Prepara una exposición sobre lo visto esta semana: Diferencia medidas convencionales y no convencionales.",
-      "canDo": "Al terminar puedes mostrar un ejemplo resuelto y explicar los pasos en voz alta.",
+      "id": "ide",
+      "label": "Identidad",
+      "objective": "Explicar: Camino al jardín",
+      "learning": "Explica a otra persona qué demostraste en «Guía de señales del jardín».",
+      "canDo": "Interpreto las señales desde dos puntos de vista.",
       "mode": "exposition",
       "activityKind": "exposition",
-      "minutesEstimate": 18,
-      "topicShort": "diferencia medidas convencionales y no convencionales",
+      "minutesEstimate": 2,
+      "topicShort": "Camino al jardín",
       "activities": [
-        "Resuelve en el cuaderno 1 problema o croquis sobre diferencia medidas convencionales y no convencionales y etiqueta…",
-        "Exposición: explica el procedimiento, compara con un adulto y corrige si hace falta."
+        "Usa tu mapa o fuente. Compara dos lugares, épocas o decisiones.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "EE. UU. RI.3.7 (parcial) · Inglaterra Ge/KS2/Maps (parcial) · Australia AC9HS3S02 (parcial)",
+        "EE. UU. C3 D2.Geo.1.3-5 (parcial) · Inglaterra Ge/KS2/Fieldwork (parcial) · Australia AC9HS3K05 (parcial)",
+        "EE. UU. C3 D2.Civ.2.3-5 (parcial) · Inglaterra Ge/KS2/Fieldwork (parcial) · Australia AC9HS3K07 (parcial)",
+        "Criterio local de autonomía. Sin modelo: aplica lo aprendido en otro ejemplo y muestra una prueba."
       ]
     },
     {
       "id": "cie",
-      "label": "Ciencias Naturales · Exposición",
-      "objective": "Exposición · El ambiente y sus interacciones — Biodiversidad · Seres vivos — Las plantas",
-      "learning": "Prepara una exposición sobre lo visto esta semana: Valora y protege la biodiversidad. · Identifica y clasifica diferentes tipos de plantas de su entorno, y describe sus partes principales y sus funciones.",
-      "canDo": "Al terminar puedes explicar la idea científica de la semana con una evidencia u observación.",
+      "label": "Ciencias Naturales",
+      "objective": "Explicar: Partes de las plantas",
+      "learning": "Explica a otra persona qué demostraste en «Guía de señales del jardín».",
+      "canDo": "Clasifico dos plantas con un rasgo visible.",
       "mode": "exposition",
       "activityKind": "exposition",
-      "minutesEstimate": 18,
-      "topicShort": "valora y protege la biodiversidad. · Identifica y clasifica diferentes…",
+      "minutesEstimate": 2,
+      "topicShort": "Partes de las plantas",
       "activities": [
-        "Prepara una exposición sobre valora y protege la biodiversidad. · Identifica y clasifica diferentes…. · Identifica…",
-        "Explica en voz alta tu conclusión y por qué crees que es así; dibuja un esquema de apoyo."
+        "Señala un registro. Di qué observaste y qué no puedes asegurar.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "EE. UU. 4-LS1-1 (parcial) · Inglaterra Sc/Y3/Plants (anterior) · Australia AC9S3U01 (parcial)",
+        "EE. UU. 3-LS4-4 (parcial) · Inglaterra Sc/Y4/Living (parcial) · Australia AC9S3H02 (parcial)",
+        "Criterio local de autonomía. Sin modelo: aplica lo aprendido en otro ejemplo y muestra una prueba."
+      ]
+    },
+    {
+      "id": "mat",
+      "label": "Matemática",
+      "objective": "Explicar: Medidas del jardín",
+      "learning": "Explica a otra persona qué demostraste en «Guía de señales del jardín».",
+      "canDo": "Doy una estimación y una medida con unidad.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 2,
+      "topicShort": "Medidas del jardín",
+      "activities": [
+        "Señala el dibujo y muestra cómo comprobaste tu respuesta.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "EE. UU. 1.MD.A.2 (anterior) · Inglaterra Ma/Y1/Measurement (anterior) · Australia AC9M3M02 (anterior)",
+        "EE. UU. 3.MD.A.2 (parcial) · Inglaterra Ma/Y3/Measurement (anterior) · Australia AC9M3M02 (directo)",
+        "Criterio local de autonomía. Sin modelo: aplica lo aprendido en otro ejemplo y muestra una prueba."
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "Explicar: Instrucciones y prohibiciones",
+      "learning": "Modelo: Stop here. Do not step on the plants.",
+      "canDo": "Escribo y leo una versión propia que coincide con la imagen.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 2,
+      "topicShort": "Instrucciones y prohibiciones",
+      "activities": [
+        "Lee tu texto en inglés y responde una pregunta breve sobre tu imagen.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "Inglés adicional · meta propia. Se evalúa la producción en inglés, no la traducción memorizada.",
+        "Criterio local de autonomía. Sin modelo: aplica lo aprendido en otro ejemplo y muestra una prueba."
       ]
     },
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Página",
-      "learning": "Decide un dato del inventario que la página muestra.",
-      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
-      "mode": "directo",
-      "activityKind": "ai",
-      "minutesEstimate": 15,
-      "topicShort": "Página",
+      "objective": "Explicar: Instrucciones en orden",
+      "learning": "Aplica la regla al proyecto «Guía de señales del jardín». El niño decide y verifica; el agente solo registra.",
+      "canDo": "Explico qué cambia cuando invierto dos pasos.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 2,
+      "topicShort": "Instrucciones en orden",
       "activities": [
-        "Decide un dato del inventario que la página muestra."
+        "Muestra la versión corregida. Nombra la regla y el dato que verificaste.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "Taller propio de IA · se acepta el prototipo en papel, sin datos personales.",
+        "Criterio local de autonomía. Sin modelo: aplica lo aprendido en otro ejemplo y muestra una prueba."
       ]
     }
+  ],
+  "phase": "Exposición",
+  "weekProject": "Guía de señales del jardín",
+  "presentationWeeks": [
+    24
   ]
 }

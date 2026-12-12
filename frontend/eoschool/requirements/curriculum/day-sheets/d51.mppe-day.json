@@ -4,7 +4,7 @@
   "planDay": 51,
   "week": 11,
   "grade": "3er grado",
-  "title": "Día 51",
+  "title": "Día 51 · Explorar",
   "dayKind": "teach",
   "calendarDate": "2026-12-14",
   "holidayName": null,
@@ -12,84 +12,140 @@
   "scheduledSections": [
     "bib",
     "len",
+    "ide",
     "cie",
     "mat",
+    "eng",
     "ia"
   ],
   "sections": [
     {
       "id": "bib",
       "label": "Biblia",
-      "objective": "Lectura bíblica diaria (tres pistas)",
+      "objective": "Reconocer: Dos señales en la mesa",
       "learning": "Gén–Ester: Levítico 20, 21 · Job–Mal: Salmos 82, 83, 84 · NT: Lucas 22",
-      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "canDo": "Puedo explicar qué recuerdan el pan y la copa.",
       "mode": "directo",
       "activityKind": "bible",
       "minutesEstimate": 10,
-      "topicShort": "el tema del día",
+      "topicShort": "Dos señales en la mesa",
       "activities": [
-        "Lee en silencio y marca un versículo clave (8–12 versículos si es largo).",
-        "Responde: ¿qué pasó? — 2 frases."
+        "¿Verdadero o falso? Jesús guardó todo el pan para él.",
+        "Rodea las dos señales de la cena. Colorea los otros objetos y nombra las dos señales."
+      ],
+      "references": [
+        "Elige un fragmento breve. Las tres pistas son una guía de lectura."
       ]
     },
     {
       "id": "len",
       "label": "Lenguaje",
-      "objective": "Formular preguntas y emitir respuestas acerca de diversos temas.",
+      "objective": "Pregunta qué ves en la orilla y responde con una pista.",
       "learning": "Pregunta y responde sobre contenidos de estudio tratados en el aula.",
-      "canDo": "Al terminar puedes leer y escribir con oraciones completas sobre el tema.",
+      "canDo": "Puedo elegir la primera palabra de una pregunta.",
       "mode": "directo",
       "activityKind": "default",
       "minutesEstimate": 18,
-      "topicShort": "pregunta y responde sobre contenidos de estudio tratados en el…",
+      "topicShort": "Cuatro preguntas junto al Nilo",
       "activities": [
-        "Lee un texto corto con un adulto; anota 3 ideas y escribe 4 oraciones con ellas.",
-        "Lista 5 palabras clave del texto y úsalas en 2 frases nuevas."
+        "Busca los cuatro detalles numerados. Rodéalos y anota sus nombres en orden.",
+        "¿En qué detalle te fijaste primero?"
+      ],
+      "references": [
+        "EE. UU. SL.3.3 (directo) · Inglaterra En/Spoken (directo) · Australia AC9E3LY02 (directo)"
+      ]
+    },
+    {
+      "id": "ide",
+      "label": "Identidad",
+      "objective": "Ubica el Nilo y el Mediterráneo en el noreste de África.",
+      "learning": "En los grados 3–5 se usan mapas para localizar lugares y explicar cómo la geografía marca la vida de la gente.",
+      "canDo": "Puedo seguir el Nilo hasta el mar Mediterráneo.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 12,
+      "topicShort": "Del río al mar",
+      "activities": [
+        "Traza el río en azul hasta el mar. Pon una flecha en la dirección del agua y escribe el nombre del río.",
+        "¿En qué detalle te fijaste primero?"
+      ],
+      "references": [
+        "Ampliación de la malla: C3 D2.Geo.1.3-5 y D2.Geo.4.3-5 · ubicaciones y entorno."
       ]
     },
     {
       "id": "cie",
       "label": "Ciencias Naturales",
-      "objective": "Ciencia, tecnología y sociedad — Las mezclas",
+      "objective": "Señala capas y sedimentos en agua con aceite y agua con tierra.",
       "learning": "Describe las propiedades de las mezclas homogéneas y heterogéneas.",
-      "canDo": "Al terminar puedes probar 3 mezclas seguras y registrar qué pasa.",
+      "canDo": "Puedo comparar dos vasos de agua sin probarlos.",
       "mode": "directo",
-      "activityKind": "mixture",
-      "minutesEstimate": 18,
-      "topicShort": "describe las propiedades de las mezclas homogéneas y heterogéneas",
+      "activityKind": "default",
+      "minutesEstimate": 15,
+      "topicShort": "Lo que baja y lo que flota",
       "activities": [
-        "3 mezclas con agua, sal, aceite o azúcar (con adulto); tabla: materiales, qué observé.",
-        "Clasifica: ¿se disuelve o no? Una frase con evidencia."
+        "Pinta el limo de marrón, el agua de azul y el aceite de amarillo. Marca dónde baja el limo y dónde flota el aceite. ¿Qué queda arriba en el tercer vaso?",
+        "¿En qué detalle te fijaste primero?"
+      ],
+      "references": [
+        "EE. UU. 5-PS1-3 (parcial) · Inglaterra Sc/Y5/Materials (parcial) · Australia AC9S3U04 (parcial)"
       ]
     },
     {
       "id": "mat",
-      "label": "Matemáticas",
-      "objective": "Geometría",
+      "label": "Matemática",
+      "objective": "Rodea figuras cerradas de tres a seis lados rectos.",
       "learning": "Diferencia los polígonos de acuerdo al número de lados.",
-      "canDo": "Al terminar puedes clasificar figuras por lados y vértices y nombrarlas con precisión.",
+      "canDo": "Puedo reconocer figuras de tres a seis lados.",
       "mode": "directo",
-      "activityKind": "geometryShapes",
-      "minutesEstimate": 18,
-      "topicShort": "diferencia los polígonos de acuerdo al número de lados",
+      "activityKind": "default",
+      "minutesEstimate": 20,
+      "topicShort": "Las formas de una fachada",
       "activities": [
-        "Recorta o dibuja 6 figuras; ordena en tabla: nombre, número de lados, número de vértices.",
-        "Elige 2 figuras y explica en una oración qué las hace diferentes."
+        "Colorea por lados: 3 rojo, 4 azul, 5 verde, 6 amarillo. Deja los círculos sin pintar. Cuenta cada tipo de figura.",
+        "¿En qué detalle te fijaste primero?"
+      ],
+      "references": [
+        "EE. UU. 2.G.A.1 (anterior) · Inglaterra Ma/Y2/Geometry (anterior) · Australia AC9M3SP01 (anterior)"
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "Reconocer: Una frase para cada objeto",
+      "learning": "The river is long. The pyramid is big.",
+      "canDo": "Puedo decir en inglés cómo es una cosa.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 12,
+      "topicShort": "Una frase para cada objeto",
+      "activities": [
+        "Escribe en inglés: largo, grande, seco, mojado.",
+        "Colorea las cuatro escenas. Debajo de cada una pon su adjetivo en inglés. Escribe los cuatro en orden."
+      ],
+      "references": [
+        "Inglés adicional · meta propia. Se evalúa la producción en inglés, no la traducción memorizada."
       ]
     },
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Imagen",
-      "learning": "Dicta qué quieres ver en la imagen y qué no debe salir.",
-      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
+      "objective": "Reconocer: Una pirámide junto al Nilo",
+      "learning": "Aplica la regla al proyecto «Museo del Nilo». El niño decide y verifica; el agente solo registra.",
+      "canDo": "Puedo pedir una imagen y decir qué no debe aparecer.",
       "mode": "directo",
       "activityKind": "ai",
-      "minutesEstimate": 15,
-      "topicShort": "Imagen",
+      "minutesEstimate": 10,
+      "topicShort": "Una pirámide junto al Nilo",
       "activities": [
-        "Dicta qué quieres ver en la imagen y qué no debe salir."
+        "¿Quién decide qué pedir: tú o el agente?",
+        "Encuentra los tres intrusos modernos. Tacha cada uno con una X y escribe qué no debe aparecer."
+      ],
+      "references": [
+        "Taller propio de IA · se acepta el prototipo en papel, sin datos personales."
       ]
     }
-  ]
+  ],
+  "phase": "Explorar",
+  "weekProject": "Museo del Nilo"
 }

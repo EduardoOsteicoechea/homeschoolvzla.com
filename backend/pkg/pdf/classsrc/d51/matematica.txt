@@ -1,0 +1,66 @@
+@@TITULO Matemática — Las formas de una fachada
+@@SUB Día 51 · 14 de diciembre de 2026
+
+Lo que aprendes hoy: a reconocer figuras de tres a seis lados.
+@@EN What you learn today: how to recognize shapes with three to six sides.
+Esto es importante porque: puedes descubrir formas en el frente de un edificio.
+@@EN Why this matters: you can spot shapes on the front of a building.
+
+## El borde de una puerta
+@@EN The edge of a door
+Recorre los cuatro bordes rectos de una puerta hasta volver al inicio. Cada tramo recto es un lado. Una figura plana y cerrada con lados rectos que no se cruzan es un polígono.
+@@EN Follow the four straight edges of a door back to the start. Each straight stretch is a side. A flat, closed shape with straight sides that do not cross is a polygon.
+
+## Tres y cuatro
+@@EN Three and four
+Mira el frente del edificio, llamado fachada. Un adorno de tres lados es un triángulo. La puerta de cuatro lados es un cuadrilátero.
+@@EN Look at the front of the building, called the façade. A decoration with three sides is a triangle. The four-sided door is a quadrilateral.
+
+@@COL
+## Cinco y seis
+@@EN Five and six
+Imagina el borde de una casa con techo en punta. Sus cinco lados forman un pentágono. Una parcela, o terreno, con seis lados rectos que cierran el borde forma un hexágono.
+@@EN Picture the outline of a house with a pointed roof. Its five sides form a pentagon. A plot of land with six straight sides that close the outline forms a hexagon.
+
+## El sol y el borde abierto
+@@EN The sun and the open outline
+El disco del sol tiene un borde curvo. Una puerta dibujada sin el lado de abajo queda abierta. Ninguna de esas dos figuras es un polígono.
+@@EN The sun’s disk has a curved edge. A door drawn without its bottom side stays open. Neither shape is a polygon.
+@@HOJA
+@@TITULO Actividades
+@@SUB Día 51 · 14 de diciembre de 2026 · La respuesta está en la clase.
+
+## Actividades
+@@EN Activities
+1. Colorea por lados: 3 rojo, 4 azul, 5 verde, 6 amarillo. Deja los círculos sin pintar. Cuenta cada tipo de figura.
+@@EN Color by number of sides: 3 red, 4 blue, 5 green, 6 yellow. Leave circles uncolored. Count each kind of shape.
+@@FIG 55
+____________________________________
+
+2. ¿Cuántos lados tiene un hexágono?
+@@EN How many sides does a hexagon have?
+____________________________________
+
+@@COL
+## Usa las pistas
+@@EN Use the clues
+3. Empareja triángulo y pentágono con 5 y 3.
+@@EN Match triangle and pentagon to 5 and 3.
+____________________________________
+
+4. ¿Qué nombre recibe la puerta de cuatro lados?
+@@EN What is the name of the four-sided door shape?
+____________________________________
+
+5. Alguien contó el sol como polígono. ¿Qué pasó por alto?
+@@EN Someone counted the sun as a polygon. What did they miss?
+____________________________________
+
+## Escribe
+@@EN Write
+Qué lado añadirías a una puerta abierta por abajo y qué figura quedaría.
+@@EN Write which side you would add to a door outline open at the bottom and what shape you would get.
+____________________________________
+____________________________________
+____________________________________
+____________________________________

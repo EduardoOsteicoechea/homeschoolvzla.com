@@ -4,7 +4,7 @@
   "planDay": 68,
   "week": 14,
   "grade": "3er grado",
-  "title": "Día 68",
+  "title": "Día 68 · Aplicar",
   "dayKind": "teach",
   "calendarDate": "2027-01-06",
   "holidayName": null,
@@ -12,84 +12,141 @@
   "scheduledSections": [
     "bib",
     "len",
+    "ide",
     "cie",
     "mat",
+    "eng",
     "ia"
   ],
   "sections": [
     {
       "id": "bib",
       "label": "Biblia",
-      "objective": "Lectura bíblica diaria (tres pistas)",
+      "objective": "Aplicar: El mensaje de María",
       "learning": "Gén–Ester: Números 30, 31 · Job–Mal: Salmos 124, 125, 126 · NT: Juan 20",
-      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "canDo": "Explico una idea del pasaje y una aplicación concreta.",
       "mode": "directo",
       "activityKind": "bible",
       "minutesEstimate": 10,
-      "topicShort": "el tema del día",
+      "topicShort": "El mensaje de María",
       "activities": [
-        "Elige solo NT o AT si el día es muy largo; lee una sección.",
-        "Dibuja un símbolo del pasaje. Cierra con 1 frase de aplicación en familia."
+        "Distingue lo que dice el texto de una forma de practicarlo en casa.",
+        "Dibuja un símbolo del pasaje."
+      ],
+      "references": [
+        "Elige un fragmento breve. Las tres pistas son una guía de lectura.",
+        "Pasaje de trabajo de la semana: Juan 20:11-18."
       ]
     },
     {
       "id": "len",
       "label": "Lenguaje",
-      "objective": "Participar en cine foros.",
-      "learning": "Actúa como espectador de películas y, posteriormente, en comentarios grupales acerca de los contenidos.",
-      "canDo": "Al terminar puedes leer y escribir con oraciones completas sobre el tema.",
+      "objective": "Narra el desenlace y di qué cambió en la pantalla.",
+      "learning": "Narra cuentos conocidos siguiendo la secuencia de los hechos y utilizando descriptores para caracterizar personajes y otros recursos de la narración.",
+      "canDo": "Ordeno tres hechos y describo al protagonista.",
       "mode": "directo",
       "activityKind": "default",
       "minutesEstimate": 18,
-      "topicShort": "actúa como espectador de películas y, posteriormente, en comentarios grupales…",
+      "topicShort": "Trama en viñetas",
       "activities": [
-        "Lee un texto corto con un adulto; anota 3 ideas y escribe 4 oraciones con ellas.",
-        "Lista 5 palabras clave del texto y úsalas en 2 frases nuevas."
+        "Subraya una pista en la tarjeta ilustrada. Lee un diálogo en voz alta: haz una pausa donde cambia la voz.",
+        "Revisa tu resultado y señala la prueba."
+      ],
+      "references": [
+        "EE. UU. SL.3.4 (directo) · Inglaterra En/Y3-4/Reading (directo) · Australia AC9E3LY07 (directo)"
+      ]
+    },
+    {
+      "id": "ide",
+      "label": "Identidad",
+      "objective": "Localiza Grecia y Egipto a ambos lados del Mediterráneo.",
+      "learning": "En los grados 3–5 se usan mapas para localizar lugares y explicar cómo la geografía marca la vida de la gente.",
+      "canDo": "Ubico dos lugares y un cambio en la comunicación.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 12,
+      "topicShort": "Escenas de Grecia",
+      "activities": [
+        "Marca una pista en la imagen o mapa. Ubica el Nilo en relación con el Mediterráneo.",
+        "Revisa tu resultado y señala la prueba."
+      ],
+      "references": [
+        "Ampliación de la malla: C3 D2.Geo.1.3-5 y D2.Geo.4.3-5 · ubicaciones y entorno."
       ]
     },
     {
       "id": "cie",
       "label": "Ciencias Naturales",
-      "objective": "Ciencia, tecnología y sociedad — Las mezclas",
-      "learning": "Identifica diferentes métodos sencillos para separar componentes en mezclas y describe cómo funcionan.",
-      "canDo": "Al terminar puedes probar 3 mezclas seguras y registrar qué pasa.",
+      "objective": "Explica qué evidencia indica que la sal seguía allí.",
+      "learning": "Desarrolla habilidades para formular preguntas, hacer observaciones y sacar conclusiones basadas en la experiencia con mezclas y la separación de sus componentes.",
+      "canDo": "Elijo un método según lo que quiero recuperar.",
       "mode": "directo",
-      "activityKind": "mixture",
-      "minutesEstimate": 18,
-      "topicShort": "diferentes métodos sencillos para separar componentes en mezclas y describe…",
+      "activityKind": "default",
+      "minutesEstimate": 15,
+      "topicShort": "Una mezcla, dos decisiones",
       "activities": [
-        "3 mezclas con agua, sal, aceite o azúcar (con adulto); tabla: materiales, qué observé.",
-        "Clasifica: ¿se disuelve o no? Una frase con evidencia."
+        "Rotula el cambio en tu esquema.",
+        "Revisa tu resultado y señala la prueba."
+      ],
+      "references": [
+        "EE. UU. 5-PS1-4 (parcial) · Inglaterra Sc/Y3-4/WS (parcial) · Australia AC9S3I01 (parcial)"
       ]
     },
     {
       "id": "mat",
-      "label": "Matemáticas",
-      "objective": "Geometría",
-      "learning": "Diferencia círculo de una circunferencia.",
-      "canDo": "Al terminar puedes comparar círculo y circunferencia en objetos de la casa.",
-      "mode": "apalancado",
-      "activityKind": "geometryCircles",
+      "label": "Matemática",
+      "objective": "Explica por qué una sombra circular no identifica el objeto.",
+      "learning": "Identifica los elementos de los cuerpos geométricos.",
+      "canDo": "Distingo superficie, borde y cuerpo con dos ejemplos.",
+      "mode": "directo",
+      "activityKind": "default",
       "minutesEstimate": 20,
-      "topicShort": "diferencia círculo de una circunferencia",
+      "topicShort": "Disco, borde y cuerpo",
       "activities": [
-        "Busca 2 objetos (plato, aro, moneda); marca si ves círculo relleno o solo borde.",
-        "Tabla: objeto → círculo o circunferencia → por qué."
+        "Dibuja o completa el modelo que lo demuestra. ¿Qué diferencia hay entre una cara y un cuerpo?",
+        "Revisa tu resultado y señala la prueba."
+      ],
+      "references": [
+        "EE. UU. 2.G.A.1 (anterior) · Inglaterra Ma/Y2/Geometry (anterior) · Australia AC9M3SP01 (anterior)"
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "Aplicar: Existencia: there is / there are",
+      "learning": "Modelo: There is a circle. There are two boxes.",
+      "canDo": "Escribo y leo una versión propia que coincide con la imagen.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 12,
+      "topicShort": "Existencia: there is / there are",
+      "activities": [
+        "Une tus frases sobre el mismo tema. Revisa mayúscula y signo final.",
+        "Une cada frase con el detalle que describe."
+      ],
+      "references": [
+        "Inglés adicional · meta propia. Se evalúa la producción en inglés, no la traducción memorizada."
       ]
     },
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Revisión",
-      "learning": "Di un criterio y cuántos puntos vale.",
-      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
+      "objective": "Aplicar: Consignas y piezas",
+      "learning": "Aplica la regla al proyecto «Teatro de sombras y formas». El niño decide y verifica; el agente solo registra.",
+      "canDo": "Justifico una corrección con una pieza visible.",
       "mode": "directo",
       "activityKind": "ai",
-      "minutesEstimate": 15,
-      "topicShort": "Revisión",
+      "minutesEstimate": 10,
+      "topicShort": "Consignas y piezas",
       "activities": [
-        "Di un criterio y cuántos puntos vale."
+        "Dicta tipo, color y cantidad. Puntúa un criterio y elige un dato real de la página. Usa como ejemplo «Teatro de sombras y formas».",
+        "Señala en la imagen el detalle que puedes comprobar."
+      ],
+      "references": [
+        "Taller propio de IA · se acepta el prototipo en papel, sin datos personales."
       ]
     }
-  ]
+  ],
+  "phase": "Aplicar",
+  "weekProject": "Teatro de sombras y formas"
 }

@@ -9,6 +9,8 @@ public sealed class ClasesView : Grid, ILiveView, IPageTools
 {
     readonly AppModel _model;
     readonly StackPanel _body = new();
+    readonly ScrollViewer _scroll;
+    readonly Dictionary<int, Task<JsonObject?>> _plans = new();
     readonly Border _grade = new() { Visibility = Visibility.Collapsed, Background = new SolidColorBrush(Color.FromArgb(48, 0, 0, 0)) };
     int _week;
     bool _catalogAsked;
@@ -23,8 +25,9 @@ public sealed class ClasesView : Grid, ILiveView, IPageTools
     {
         _model = model;
         _week = SchoolCalendar.CurrentWeek();
-        var scroll = new ScrollViewer { Content = _body, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
-        Children.Add(scroll);
+        _scroll = Chrome.Side(_body);
+        Children.Add(_scroll);
+        Unloaded += (_, _) => _pass++;
         _grade.MouseLeftButtonDown += (_, e) =>
         {
             if (e.OriginalSource != _grade) return;
@@ -50,6 +53,8 @@ public sealed class ClasesView : Grid, ILiveView, IPageTools
     void ShowWeek(int week)
     {
         _week = week;
+        _scroll.Content = _body;
+        _scroll.ScrollToTop();
         Pull();
         ToolsChanged?.Invoke();
     }
@@ -72,7 +77,8 @@ public sealed class ClasesView : Grid, ILiveView, IPageTools
         }
         if (_model.StudentKey.Length == 0) return;
         var catalogFile = _model.Store.Doc("homework", _model.StudentKey);
-        if (!_catalogAsked && _model.Store.ReadText(catalogFile) == null)
+        // Una copia anterior a la publicación de S11 aún no contiene esas hojas.
+        if (!_catalogAsked && (_week == 11 || _model.Store.ReadText(catalogFile) == null))
         {
             _catalogAsked = true;
             _model.Pull("/api/eoschool/curriculum/homework", new Dictionary<string, string> { ["studentKey"] = _model.StudentKey }, catalogFile);
@@ -83,6 +89,7 @@ public sealed class ClasesView : Grid, ILiveView, IPageTools
             _progressAsked = true;
             _model.Pull("/api/eoschool/curriculum/progress", new Dictionary<string, string> { ["studentKey"] = _model.StudentKey }, progressFile);
         }
+        if (pass != _pass) return;
         var progress = JsonRead.Object(_model.Store.ReadText(progressFile));
         _body.Children.Add(new TextBlock
         {
@@ -104,16 +111,38 @@ public sealed class ClasesView : Grid, ILiveView, IPageTools
         var byDay = Days(catalog);
         var first = (_week - 1) * 5 + 1;
         for (var day = first; day < first + 5; day++)
-            row.Children.Add(DayCard(day, byDay.TryGetValue(day, out var found) ? found : null, progress));
+            row.Children.Add(DayCard(day, byDay.GetValueOrDefault(day), progress));
         _body.Children.Add(new ScrollViewer
         {
             HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
             VerticalScrollBarVisibility = ScrollBarVisibility.Disabled,
             Content = row,
         });
+        if (first >= 51) _ = FillPlansAsync(first, pass, row, byDay, progress);
     }
 
-    UIElement DayCard(int day, JsonObject? row, JsonObject? progress)
+    async Task<JsonObject?> ReadPlanAsync(int day)
+    {
+        var result = await _model.Api.GetAsync($"/eoschool/requirements/curriculum/day-sheets/d{day}.mppe-day.json");
+        var doc = result.Ok ? JsonRead.Object(result.Body) : null;
+        return doc?["sections"] is JsonArray ? doc : null;
+    }
+
+    async Task FillPlansAsync(int first, int pass, StackPanel row, Dictionary<int, JsonObject> days, JsonObject? progress)
+    {
+        for (var day = first; day < first + 5; day++)
+        {
+            if (!_plans.TryGetValue(day, out var load)) _plans[day] = load = ReadPlanAsync(day);
+            var plan = await load;
+            if (pass != _pass) return;
+            if (plan == null) _plans.Remove(day);
+            var index = day - first;
+            row.Children.RemoveAt(index);
+            row.Children.Insert(index, DayCard(day, days.GetValueOrDefault(day), progress, plan, loaded: true));
+        }
+    }
+
+    UIElement DayCard(int day, JsonObject? row, JsonObject? progress, JsonObject? plan = null, bool loaded = false)
     {
         var card = new StackPanel { Width = 220 };
         var title = new StackPanel { Orientation = Orientation.Horizontal };
@@ -121,10 +150,21 @@ public sealed class ClasesView : Grid, ILiveView, IPageTools
         title.Children.Add(new TextBlock { Text = SchoolCalendar.DateOf(day), Opacity = passed ? 0.55 : 1, VerticalAlignment = VerticalAlignment.Center });
         title.Children.Add(new TextBlock { Text = day.ToString(), FontWeight = FontWeights.Bold, Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center });
         var copy = day;
-        title.Children.Add(Chrome.Icon("\uE896", "Descargar el día", () => _model.DownloadDays(new[] { copy })));
-        card.Children.Add(title);
         var known = Sections(row);
-        if (known.Count == 0) card.Children.Add(Chrome.Note("Sin hoja"));
+        if (day <= 55 || known.Count > 0)
+            title.Children.Add(Chrome.Icon("\uE896", "Descargar el día", () => _model.DownloadDays(new[] { copy })));
+        card.Children.Add(title);
+        var topics = Sections(plan);
+        if (day < 51 && known.Count == 0) card.Children.Add(Chrome.Note("Sin hoja"));
+        if (day >= 51)
+        {
+            if (plan == null) card.Children.Add(Chrome.Note(loaded ? "No se pudo cargar el plan." : "Cargando…"));
+            if (JsonRead.Str(plan, "dayKind") == "holiday") card.Children.Add(Chrome.Note(JsonRead.Str(plan, "title")));
+            var phase = JsonRead.Str(plan, "phase");
+            if (phase.Length > 0) card.Children.Add(Chrome.Note("Fase: " + phase));
+            if (plan != null && topics.Count > 0)
+                card.Children.Add(Chrome.Primary("Ver plan", () => ShowPlan(plan)));
+        }
         foreach (var (id, label) in Subjects.All)
         {
             if (!known.ContainsKey(id)) continue;
@@ -183,6 +223,14 @@ public sealed class ClasesView : Grid, ILiveView, IPageTools
             Grid.SetColumn(score, 1);
             line.Children.Add(score);
             card.Children.Add(button);
+            var topic = JsonRead.Str(topics.GetValueOrDefault(id), "topicShort");
+            if (topic.Length > 0) card.Children.Add(Chrome.Note(topic));
+        }
+        foreach (var (id, item) in topics)
+        {
+            if (known.ContainsKey(id)) continue;
+            var topic = JsonRead.Str(item, "topicShort");
+            card.Children.Add(Chrome.Note(JsonRead.Str(item, "label") + ": " + (topic.Length > 0 ? topic : JsonRead.Str(item, "learning"))));
         }
         return new Border
         {
@@ -193,6 +241,50 @@ public sealed class ClasesView : Grid, ILiveView, IPageTools
             Width = 240,
             Margin = new Thickness(0, 0, 16, 0),
         };
+    }
+
+    void ShowPlan(JsonObject plan)
+    {
+        var body = new StackPanel { Margin = new Thickness(16) };
+        void Back()
+        {
+            _scroll.Content = _body;
+            _scroll.ScrollToTop();
+        }
+        body.Children.Add(Chrome.Word("Volver a la semana", Back));
+        body.Children.Add(new TextBlock
+        {
+            Text = $"Plan · S{_week} · {JsonRead.Str(plan, "title")}",
+            FontSize = 16,
+            TextWrapping = TextWrapping.Wrap,
+            Margin = new Thickness(0, 12, 0, 0),
+        });
+        var project = JsonRead.Str(plan, "weekProject");
+        var phase = JsonRead.Str(plan, "phase");
+        if (project.Length > 0) body.Children.Add(Chrome.Note("Proyecto de la semana: " + project));
+        if (phase.Length > 0) body.Children.Add(Chrome.Note("Fase: " + phase));
+        foreach (var item in Sections(plan).Values)
+        {
+            var title = JsonRead.Str(item, "label");
+            var minutes = JsonRead.Int(item, "minutesEstimate");
+            if (minutes > 0) title += $" · {minutes} min";
+            var lines = new List<string>();
+            foreach (var (key, label) in new[] { ("topicShort", "Tema"), ("objective", "Objetivo"), ("learning", "Aprendizaje"), ("canDo", "Al terminar") })
+            {
+                var text = JsonRead.Str(item, key);
+                if (text.Length > 0) lines.Add(label + ": " + text);
+            }
+            foreach (var (key, label) in new[] { ("activities", "Actividades"), ("references", "Referencias") })
+            {
+                if (item[key] is not JsonArray { Count: > 0 } entries) continue;
+                lines.Add(label);
+                for (var index = 0; index < entries.Count; index++) lines.Add($"{index + 1}. {entries[index]}");
+            }
+            body.Children.Add(Chrome.Card(title, string.Join("\n", lines)));
+        }
+        body.Children.Add(Chrome.Word("Volver a la semana", Back));
+        _scroll.Content = body;
+        _scroll.ScrollToTop();
     }
 
     readonly record struct GradeRead(int? Score, string Summary, JsonArray? Items);

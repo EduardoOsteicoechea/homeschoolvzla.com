@@ -4,7 +4,7 @@
   "planDay": 178,
   "week": 36,
   "grade": "3er grado",
-  "title": "Día 178",
+  "title": "Día 178 · Aplicar",
   "dayKind": "teach",
   "calendarDate": "2027-06-09",
   "holidayName": null,
@@ -12,84 +12,141 @@
   "scheduledSections": [
     "bib",
     "len",
+    "ide",
     "cie",
     "mat",
+    "eng",
     "ia"
   ],
   "sections": [
     {
       "id": "bib",
       "label": "Biblia",
-      "objective": "Lectura bíblica diaria (tres pistas)",
+      "objective": "Aplicar: Andar en la luz",
       "learning": "Gén–Ester: 2 Crónicas 20, 21 · Job–Mal: Oseas 11, 12, 13 · NT: 1 Juan 1",
-      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "canDo": "Explico una idea del pasaje y una aplicación concreta.",
       "mode": "directo",
       "activityKind": "bible",
       "minutesEstimate": 10,
-      "topicShort": "el tema del día",
+      "topicShort": "Andar en la luz",
       "activities": [
-        "Lee por turnos una pista cada persona.",
-        "Anota 2 palabras nuevas y su significado. Cierra con 1 frase de aplicación en familia."
+        "Distingue lo que dice el texto de una forma de practicarlo en casa.",
+        "Dibuja un símbolo del pasaje."
+      ],
+      "references": [
+        "Elige un fragmento breve. Las tres pistas son una guía de lectura.",
+        "Pasaje de trabajo de la semana: 1 Juan 1:5-9."
       ]
     },
     {
       "id": "len",
       "label": "Lenguaje",
-      "objective": "Revisar y corregir textos destinados a la publicación.",
-      "learning": "Aplica estrategias de revisión y edición de textos que serán publicados, trabajando en equipo con otros y con el apoyo de la/el docente.",
-      "canDo": "Al terminar puedes leer y escribir con oraciones completas sobre el tema.",
+      "objective": "Publica en papel el aviso revisado con mayúsculas y puntos.",
+      "learning": "Escribe utilizando algunos recursos ortográficos básicos: mayúsculas en nombres propios y de lugares, al inicio de un texto; el punto al final de un texto.",
+      "canDo": "Muestro el antes y el después de una corrección.",
       "mode": "directo",
       "activityKind": "default",
       "minutesEstimate": 18,
-      "topicShort": "aplica estrategias de revisión y edición de textos que serán…",
+      "topicShort": "Edición del boletín",
       "activities": [
-        "Lee un texto corto con un adulto; anota 3 ideas y escribe 4 oraciones con ellas.",
-        "Lista 5 palabras clave del texto y úsalas en 2 frases nuevas."
+        "Subraya una pista en la tarjeta ilustrada. Elimina un dato repetido sin cambiar el sentido.",
+        "Revisa tu resultado y señala la prueba."
+      ],
+      "references": [
+        "EE. UU. L.3.2 (parcial) · Inglaterra En/Y2/GPS (anterior) · Australia AC9E3LY06 (parcial)"
+      ]
+    },
+    {
+      "id": "ide",
+      "label": "Identidad",
+      "objective": "Distribuye roles y revisa si todos pueden intervenir.",
+      "learning": "Reconoce la importancia de las normas y reglas para la convivencia en la escuela y desarrolla habilidades para el trabajo en equipo, incluyendo la colaboración y la distribución de tareas.",
+      "canDo": "Diferencio una función de una decisión de grupo.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 12,
+      "topicShort": "Decisiones públicas",
+      "activities": [
+        "Marca una pista en la imagen o mapa. Distingue lo que muestra la fuente de lo que deduces.",
+        "Revisa tu resultado y señala la prueba."
+      ],
+      "references": [
+        "EE. UU. C3 D2.Civ.12.3-5 (parcial) · Inglaterra En/Spoken (parcial) · Australia AC9HS3K06 (parcial)"
       ]
     },
     {
       "id": "cie",
       "label": "Ciencias Naturales",
-      "objective": "Energía – materia — La energía en las comunidades",
+      "objective": "Corrige el boletín que promete ahorrar sin haber medido.",
       "learning": "Valorar la importancia de hacer buen uso de la energía en la comunidad para un uso sostenible de la misma.",
-      "canDo": "Al terminar puedes observar, registrar y comparar con una tabla.",
+      "canDo": "Diferencio un resultado medido de una propuesta.",
       "mode": "directo",
-      "activityKind": "observation",
-      "minutesEstimate": 18,
-      "topicShort": "valorar la importancia de hacer buen uso de la energía…",
+      "activityKind": "default",
+      "minutesEstimate": 15,
+      "topicShort": "Una recomendación con límites",
       "activities": [
-        "Observa 15 min algo de valorar la importancia de hacer buen uso de la energía…; tabla con 3 filas de datos.",
-        "Compara 2 filas: similitud y diferencia."
+        "Rotula el cambio en tu esquema. Señala una conclusión que los datos no permiten.",
+        "Revisa tu resultado y señala la prueba."
+      ],
+      "references": [
+        "EE. UU. 4-ESS3-1 (parcial) · Inglaterra Ge/KS2/Human (parcial) · Australia AC9S3H02 (parcial)"
       ]
     },
     {
       "id": "mat",
-      "label": "Matemáticas",
-      "objective": "Números y operaciones",
-      "learning": "Cuenta y lee cantidades hasta el diez mil.",
-      "canDo": "Al terminar puedes practicar el contenido de hoy con procedimiento escrito.",
+      "label": "Matemática",
+      "objective": "Prueba otra descomposición del mismo producto.",
+      "learning": "Realiza cálculos de multiplicaciones con dos dígitos y por la unidad seguida de cero.",
+      "canDo": "Explico un producto de dos cifras con un modelo.",
       "mode": "directo",
       "activityKind": "default",
-      "minutesEstimate": 18,
-      "topicShort": "cuenta y lee cantidades hasta el diez mil",
+      "minutesEstimate": 20,
+      "topicShort": "Mosaico de ahorro",
       "activities": [
-        "Resuelve: 1250 + 340 = 5000 − 1278 = 8 × 125 = 96 ÷ 8 =. Si no aplica, haz 4 ítems cortos del cuaderno del día.",
-        "Explica en 2 oraciones qué estrategia usaste."
+        "Dibuja o completa el modelo que lo demuestra. Compara el borde y el área de dos mosaicos de 24 cuadros.",
+        "Revisa tu resultado y señala la prueba."
+      ],
+      "references": [
+        "EE. UU. 4.NBT.B.5 (parcial) · Inglaterra Ma/Y4/Mul (parcial) · Australia AC9M3N04 (parcial)"
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "Aplicar: Decisión con because",
+      "learning": "Modelo: We chose this plan because it saves energy.",
+      "canDo": "Escribo y leo una versión propia que coincide con la imagen.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 12,
+      "topicShort": "Decisión con because",
+      "activities": [
+        "Une tus frases sobre el mismo tema. Revisa mayúscula y signo final.",
+        "Une cada frase con el detalle que describe."
+      ],
+      "references": [
+        "Inglés adicional · meta propia. Se evalúa la producción en inglés, no la traducción memorizada."
       ]
     },
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Revisión",
-      "learning": "Di un criterio y cuántos puntos vale.",
-      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
+      "objective": "Aplicar: Revisión independiente",
+      "learning": "Aplica la regla al proyecto «Boletín de decisiones responsables». El niño decide y verifica; el agente solo registra.",
+      "canDo": "Demuestro con un ejemplo por qué mi corrección funciona.",
       "mode": "directo",
       "activityKind": "ai",
-      "minutesEstimate": 15,
-      "topicShort": "Revisión",
+      "minutesEstimate": 10,
+      "topicShort": "Revisión independiente",
       "activities": [
-        "Di un criterio y cuántos puntos vale."
+        "Muestra el antes y el después. Verifica un dato y oculta información personal. Usa como ejemplo «Boletín de decisiones responsables».",
+        "Señala en la imagen el detalle que puedes comprobar."
+      ],
+      "references": [
+        "Taller propio de IA · se acepta el prototipo en papel, sin datos personales."
       ]
     }
-  ]
+  ],
+  "phase": "Aplicar",
+  "weekProject": "Boletín de decisiones responsables"
 }

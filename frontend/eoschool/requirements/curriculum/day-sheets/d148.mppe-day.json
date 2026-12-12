@@ -4,7 +4,7 @@
   "planDay": 148,
   "week": 30,
   "grade": "3er grado",
-  "title": "Día 148",
+  "title": "Día 148 · Aplicar",
   "dayKind": "teach",
   "calendarDate": "2027-04-28",
   "holidayName": null,
@@ -12,84 +12,141 @@
   "scheduledSections": [
     "bib",
     "len",
+    "ide",
     "cie",
     "mat",
+    "eng",
     "ia"
   ],
   "sections": [
     {
       "id": "bib",
       "label": "Biblia",
-      "objective": "Lectura bíblica diaria (tres pistas)",
+      "objective": "Aplicar: No cansarse de hacer el bien",
       "learning": "Gén–Ester: 2 Reyes 8, 9, 10 · Job–Mal: Lamentaciones 2, 3, 4 · NT: 1 Timoteo 2",
-      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "canDo": "Explico una idea del pasaje y una aplicación concreta.",
       "mode": "directo",
       "activityKind": "bible",
       "minutesEstimate": 10,
-      "topicShort": "el tema del día",
+      "topicShort": "No cansarse de hacer el bien",
       "activities": [
-        "Elige solo NT o AT si el día es muy largo; lee una sección.",
-        "Dibuja un símbolo del pasaje. Cierra con 1 frase de aplicación en familia."
+        "Distingue lo que dice el texto de una forma de practicarlo en casa.",
+        "Dibuja un símbolo del pasaje."
+      ],
+      "references": [
+        "Elige un fragmento breve. Las tres pistas son una guía de lectura.",
+        "Pasaje de trabajo de la semana: 2 Tesalonicenses 3:13."
       ]
     },
     {
       "id": "len",
       "label": "Lenguaje",
-      "objective": "Actuar como espectador en diversidad de espectáculos artísticos.",
-      "learning": "Mantiene el interés frente a espectáculos y emite opiniones sobre el contenido de las obras.",
-      "canDo": "Al terminar puedes leer y escribir con oraciones completas sobre el tema.",
+      "objective": "Escribe una reseña breve para otro espectador.",
+      "learning": "Recomienda obras literarias mediante breves reseñas escritas.",
+      "canDo": "Sostengo mi opinión con un detalle de la obra.",
       "mode": "directo",
       "activityKind": "default",
       "minutesEstimate": 18,
-      "topicShort": "mantiene el interés frente a espectáculos y emite opiniones sobre…",
+      "topicShort": "Reseña de un espectáculo",
       "activities": [
-        "Lee un texto corto con un adulto; anota 3 ideas y escribe 4 oraciones con ellas.",
-        "Lista 5 palabras clave del texto y úsalas en 2 frases nuevas."
+        "Subraya una pista en la tarjeta ilustrada. Contrasta un detalle de la reseña con el original.",
+        "Revisa tu resultado y señala la prueba."
+      ],
+      "references": [
+        "EE. UU. W.3.1 (directo) · Inglaterra En/Y3-4/Writing (parcial) · Australia AC9E3LY07 (directo)"
+      ]
+    },
+    {
+      "id": "ide",
+      "label": "Identidad",
+      "objective": "Identifica símbolos en dos monedas de épocas distintas.",
+      "learning": "Conoce el origen de nuestra moneda nacional, el Bolívar.",
+      "canDo": "Explico una continuidad y un cambio en el intercambio.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 12,
+      "topicShort": "El bolívar",
+      "activities": [
+        "Marca una pista en la imagen o mapa. Distingue lo que muestra la fuente de lo que deduces.",
+        "Revisa tu resultado y señala la prueba."
+      ],
+      "references": [
+        "EE. UU. 2.MD.C.8 (nacional) · Inglaterra Ma/Y4/Measurement (nacional) · Australia AC9M3M06 (nacional)"
       ]
     },
     {
       "id": "cie",
       "label": "Ciencias Naturales",
-      "objective": "Energía – materia — La energía en las comunidades",
-      "learning": "Comprende la presencia de la energía en el ambiente, sus diferentes formas y fuentes.",
-      "canDo": "Al terminar puedes observar, registrar y comparar con una tabla.",
+      "objective": "Compara la luz que recibe una hoja con la de una lámpara.",
+      "learning": "Reflexiona sobre la importancia de las plantas en el ambiente y su rol en la producción de oxígeno.",
+      "canDo": "Distingo fuente y efecto en dos ejemplos.",
       "mode": "directo",
-      "activityKind": "observation",
-      "minutesEstimate": 18,
-      "topicShort": "la presencia de la energía en el ambiente, sus diferentes…",
+      "activityKind": "default",
+      "minutesEstimate": 15,
+      "topicShort": "Cambios de energía",
       "activities": [
-        "Observa 15 min algo de la presencia de la energía en el ambiente, sus diferentes…; tabla con 3 filas de datos.",
-        "Compara 2 filas: similitud y diferencia."
+        "Rotula el cambio en tu esquema. Explica por qué una planta necesita luz.",
+        "Revisa tu resultado y señala la prueba."
+      ],
+      "references": [
+        "EE. UU. 5-LS2-1 (parcial) · Inglaterra Sc/Y4/Living (parcial) · Australia AC9S3U01 (parcial)"
       ]
     },
     {
       "id": "mat",
-      "label": "Matemáticas",
-      "objective": "Magnitudes y medidas",
+      "label": "Matemática",
+      "objective": "Escoge otra forma de pagar con billetes dibujados.",
       "learning": "Realiza cálculos con cambios de la moneda nacional.",
-      "canDo": "Al terminar puedes calcular un total y un vuelto con bolívares.",
+      "canDo": "Compruebo que el gasto más el vuelto iguala el pago.",
       "mode": "directo",
-      "activityKind": "money",
-      "minutesEstimate": 18,
-      "topicShort": "realiza cálculos con cambios de la moneda nacional",
+      "activityKind": "default",
+      "minutesEstimate": 20,
+      "topicShort": "Dos compras y un vuelto",
       "activities": [
-        "3 precios de realiza cálculos con cambios de la moneda nacional; suma el total y simula pago con billetes/monedas…",
-        "Un problema de vuelto en 2 pasos; muestra cuentas."
+        "Dibuja o completa el modelo que lo demuestra. Marca en una recta la mitad de 100 Bs.",
+        "Revisa tu resultado y señala la prueba."
+      ],
+      "references": [
+        "EE. UU. 4.MD.A.2 (parcial) · Inglaterra Ma/Y4/Measurement (parcial) · Australia AC9M3M06 (parcial)"
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "Aplicar: Relato con bought y paid",
+      "learning": "Modelo: I bought a lamp and paid in cash.",
+      "canDo": "Escribo y leo una versión propia que coincide con la imagen.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 12,
+      "topicShort": "Relato con bought y paid",
+      "activities": [
+        "Une tus frases sobre el mismo tema. Revisa mayúscula y signo final.",
+        "Une cada frase con el detalle que describe."
+      ],
+      "references": [
+        "Inglés adicional · meta propia. Se evalúa la producción en inglés, no la traducción memorizada."
       ]
     },
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Revisión",
-      "learning": "Di un criterio y cuántos puntos vale.",
-      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
+      "objective": "Aplicar: Datos y fuentes",
+      "learning": "Aplica la regla al proyecto «Mercado de inventos». El niño decide y verifica; el agente solo registra.",
+      "canDo": "Cito la fuente y distingo lo que no se sabe.",
       "mode": "directo",
       "activityKind": "ai",
-      "minutesEstimate": 15,
-      "topicShort": "Revisión",
+      "minutesEstimate": 10,
+      "topicShort": "Datos y fuentes",
       "activities": [
-        "Di un criterio y cuántos puntos vale."
+        "Pide la corrección y verifica que no se alteró otro dato. Usa como ejemplo «Mercado de inventos».",
+        "Señala en la imagen el detalle que puedes comprobar."
+      ],
+      "references": [
+        "Taller propio de IA · se acepta el prototipo en papel, sin datos personales."
       ]
     }
-  ]
+  ],
+  "phase": "Aplicar",
+  "weekProject": "Mercado de inventos"
 }

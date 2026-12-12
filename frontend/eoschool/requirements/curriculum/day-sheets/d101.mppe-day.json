@@ -4,7 +4,7 @@
   "planDay": 101,
   "week": 21,
   "grade": "3er grado",
-  "title": "Día 101",
+  "title": "Día 101 · Explorar",
   "dayKind": "teach",
   "calendarDate": "2027-02-22",
   "holidayName": null,
@@ -12,84 +12,141 @@
   "scheduledSections": [
     "bib",
     "len",
+    "ide",
     "cie",
     "mat",
+    "eng",
     "ia"
   ],
   "sections": [
     {
       "id": "bib",
       "label": "Biblia",
-      "objective": "Lectura bíblica diaria (tres pistas)",
+      "objective": "Reconocer: Cómo recibir al otro",
       "learning": "Gén–Ester: Jueces 8, 9 · Job–Mal: Isaías 5, 6 · NT: Romanos 14",
-      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "canDo": "Explico una idea del pasaje y una aplicación concreta.",
       "mode": "directo",
       "activityKind": "bible",
       "minutesEstimate": 10,
-      "topicShort": "el tema del día",
+      "topicShort": "Cómo recibir al otro",
       "activities": [
-        "Lee la pista más corta en voz alta; subraya 1 verbo importante.",
-        "Escribe 1 pregunta de comprensión y respóndela con el texto. Cierra con 1 frase de aplicación en familia."
+        "Lee con un adulto Romanos 15:1-7. Localiza una palabra que ayude a explicar cómo recibir al otro.",
+        "Dibuja un símbolo del pasaje. Recuerda una idea de S20: La espera con paciencia."
+      ],
+      "references": [
+        "Elige un fragmento breve. Las tres pistas son una guía de lectura.",
+        "Pasaje de trabajo de la semana: Romanos 15:1-7."
       ]
     },
     {
       "id": "len",
       "label": "Lenguaje",
-      "objective": "Participar en intercambios sobre la utilidad de la tecnología.",
-      "learning": "Participa en discusiones sobre la utilidad de la tecnología.",
-      "canDo": "Al terminar puedes leer y escribir con oraciones completas sobre el tema.",
+      "objective": "Lee dos estados, un río y el mar Caribe en un mapa.",
+      "learning": "Ubica y lee en el mapa de Venezuela los nombres de un amplio repertorio de estados, ríos, lagos principales y el mar Caribe.",
+      "canDo": "Cito un dato y su ubicación para sostener una opinión.",
       "mode": "directo",
       "activityKind": "default",
       "minutesEstimate": 18,
-      "topicShort": "discusiones sobre la utilidad de la tecnología",
+      "topicShort": "Mapa y pronóstico",
       "activities": [
-        "Lee un texto corto con un adulto; anota 3 ideas y escribe 4 oraciones con ellas.",
-        "Lista 5 palabras clave del texto y úsalas en 2 frases nuevas."
+        "Subraya una pista en la tarjeta ilustrada. Recuerda una idea de S20: Juegos para una campaña.",
+        "¿En qué detalle te fijaste primero?"
+      ],
+      "references": [
+        "EE. UU. RI.3.7 (nacional) · Inglaterra Ge/KS2/Maps (nacional) · Australia AC9HS3K03 (nacional)"
+      ]
+    },
+    {
+      "id": "ide",
+      "label": "Identidad",
+      "objective": "Localiza Caracas, dos estados y sus capitales.",
+      "learning": "Conoce superficie, estados y capitales; y la ciudad capital, Caracas.",
+      "canDo": "Uso una leyenda y distingo ciudad, estado y país.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 12,
+      "topicShort": "Venezuela en el Caribe",
+      "activities": [
+        "Marca una pista en la imagen o mapa. Recuerda una idea de S20: Agua para las familias.",
+        "¿En qué detalle te fijaste primero?"
+      ],
+      "references": [
+        "EE. UU. C3 D2.Geo.3.3-5 (nacional) · Inglaterra Ge/KS2/Locational (nacional) · Australia AC9HS3K03 (nacional)"
       ]
     },
     {
       "id": "cie",
       "label": "Ciencias Naturales",
-      "objective": "Tiempo y ciclo del agua",
+      "objective": "Lee una semana ilustrada de sol y lluvia y cuenta días húmedos.",
       "learning": "Grade 3 representa datos del tiempo de una estación y describe el clima de una región.",
-      "canDo": "Al terminar puedes observar, registrar y comparar con una tabla.",
+      "canDo": "Distingo el tiempo de hoy de un patrón de muchos años.",
       "mode": "directo",
-      "activityKind": "observation",
-      "minutesEstimate": 18,
-      "topicShort": "el clima y su cuidado",
+      "activityKind": "default",
+      "minutesEstimate": 15,
+      "topicShort": "Tiempo y clima",
       "activities": [
-        "Observa 15 min algo de el clima y su cuidado; tabla con 3 filas de datos.",
-        "Compara 2 filas: similitud y diferencia."
+        "Rotula el cambio en tu esquema. Recuerda una idea de S20: Cuidar sin desperdiciar.",
+        "¿En qué detalle te fijaste primero?"
+      ],
+      "references": [
+        "Ampliación de la malla: NGSS 3-ESS2-1 y 3-ESS2-2 · datos estacionales y clima."
       ]
     },
     {
       "id": "mat",
-      "label": "Matemáticas",
-      "objective": "Perímetro",
-      "learning": "Grade 3 halla el perímetro de un polígono a partir de sus lados y resuelve problemas con esa medida.",
-      "canDo": "Al terminar puedes clasificar figuras por lados y vértices y nombrarlas con precisión.",
+      "label": "Matemática",
+      "objective": "Compara las superficies de rectángulos de 2 por 6 y 3 por 4.",
+      "learning": "Grade 3 entiende el área como el número de unidades cuadradas que cubren una figura, sin huecos ni solapes.",
+      "canDo": "Muestro que áreas iguales pueden tener perímetros distintos.",
       "mode": "directo",
-      "activityKind": "geometryShapes",
-      "minutesEstimate": 18,
-      "topicShort": "grade 3 halla el perímetro de un polígono a partir…",
+      "activityKind": "default",
+      "minutesEstimate": 20,
+      "topicShort": "Parcelas de observación",
       "activities": [
-        "Recorta o dibuja 6 figuras; ordena en tabla: nombre, número de lados, número de vértices.",
-        "Elige 2 figuras y explica en una oración qué las hace diferentes."
+        "Dibuja o completa el modelo que lo demuestra. Recuerda una idea de S20: Cerca y suelo.",
+        "¿En qué detalle te fijaste primero?"
+      ],
+      "references": [
+        "Ampliación de la malla: CCSS 3.MD.C.5–6 · cubrir con cuadrados unidad."
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "Reconocer: Ayer y hoy: was / is",
+      "learning": "Modelo: It was sunny. Today it is cloudy.",
+      "canDo": "Escribo y leo una versión propia que coincide con la imagen.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 12,
+      "topicShort": "Ayer y hoy: was / is",
+      "activities": [
+        "Señala en la ilustración qué describe el ejemplo. Escribe una frase parecida.",
+        "Une cada frase con el detalle que describe. Recuerda una idea de S20: Recomendación con should."
+      ],
+      "references": [
+        "Inglés adicional · meta propia. Se evalúa la producción en inglés, no la traducción memorizada."
       ]
     },
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Imagen",
-      "learning": "Dicta qué quieres ver en la imagen y qué no debe salir.",
-      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
+      "objective": "Reconocer: Instrucciones en orden",
+      "learning": "Aplica la regla al proyecto «Estación del tiempo en Venezuela». El niño decide y verifica; el agente solo registra.",
+      "canDo": "Explico qué cambia cuando invierto dos pasos.",
       "mode": "directo",
       "activityKind": "ai",
-      "minutesEstimate": 15,
-      "topicShort": "Imagen",
+      "minutesEstimate": 10,
+      "topicShort": "Instrucciones en orden",
       "activities": [
-        "Dicta qué quieres ver en la imagen y qué no debe salir."
+        "Dicta dos pasos para construir el modelo del dibujo. Usa como ejemplo «Estación del tiempo en Venezuela».",
+        "Señala en la imagen el detalle que puedes comprobar. Recuerda una idea de S20: Inventario comprobado."
+      ],
+      "references": [
+        "Taller propio de IA · se acepta el prototipo en papel, sin datos personales."
       ]
     }
-  ]
+  ],
+  "phase": "Explorar",
+  "weekProject": "Estación del tiempo en Venezuela"
 }

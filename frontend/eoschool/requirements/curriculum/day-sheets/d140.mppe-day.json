@@ -4,108 +4,165 @@
   "planDay": 140,
   "week": 28,
   "grade": "3er grado",
-  "title": "Día 140 · Exposiciones",
+  "title": "Día 140 · Exposición",
   "dayKind": "exposition",
   "calendarDate": "2027-04-16",
   "holidayName": null,
   "holidayDate": null,
   "scheduledSections": [
     "bib",
-    "ide",
     "len",
-    "mat",
+    "ide",
     "cie",
+    "mat",
+    "eng",
     "ia"
   ],
   "sections": [
     {
       "id": "bib",
-      "label": "Biblia · Exposición",
-      "objective": "Exposición bíblica (repaso de la semana)",
-      "learning": "Prepara una exposición breve sobre la lectura de la semana. Gén–Ester: 1 Reyes 13, 14 · Job–Mal: Jeremías 35, 36 · NT: Colosenses 4",
-      "canDo": "Al terminar puedes contar en 1 minuto la idea del pasaje y una aplicación en casa.",
+      "label": "Biblia",
+      "objective": "Explicar: Los motivos para agradecer",
+      "learning": "Gén–Ester: 1 Reyes 13, 14 · Job–Mal: Jeremías 35, 36 · NT: Colosenses 4",
+      "canDo": "Explico una idea del pasaje y una aplicación concreta.",
       "mode": "exposition",
       "activityKind": "exposition",
-      "minutesEstimate": 12,
-      "topicShort": "el tema del día",
+      "minutesEstimate": 2,
+      "topicShort": "Los motivos para agradecer",
       "activities": [
-        "Lee en voz alta el pasaje de la semana sobre el tema del día; subraya 3 palabras clave.",
-        "Ensayo oral: explica qué pasó, qué enseña y una frase que puedes aplicar hoy en casa."
-      ]
-    },
-    {
-      "id": "ide",
-      "label": "Identidad · Exposición",
-      "objective": "Exposición · El mundo",
-      "learning": "Prepara una exposición sobre el foco de Identidad de la semana: En los grados 3–5 se usan mapas para localizar lugares y explicar cómo la geografía marca la vida de la gente. En los grados 3–5 se compara cómo vivía la gente en otro tiempo y en otro lugar.",
-      "canDo": "Al terminar puedes explicar el tema de Identidad de la semana con un ejemplo personal.",
-      "mode": "exposition",
-      "activityKind": "exposition",
-      "minutesEstimate": 18,
-      "topicShort": "en los grados 3–5 se usan mapas para localizar lugares…",
-      "activities": [
-        "Prepara una exposición de 1 minuto sobre en los grados 3–5 se usan mapas para localizar lugares…: 3 hechos y por…",
-        "Dibuja o etiqueta un apoyo visual (mapa, línea o cartel) y ensaya la exposición con un adulto."
+        "Señala tu símbolo. Nombra el pasaje, su idea y una aplicación en casa.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "Lectura familiar complementaria; sin evaluación de pasajes nuevos.",
+        "Pasaje de trabajo de la semana: Filipenses 4:4-9.",
+        "Criterio local de autonomía. Sin modelo: compara dos procedimientos y corrige un error."
       ]
     },
     {
       "id": "len",
-      "label": "Lenguaje · Exposición",
-      "objective": "Exposición · Interpretar y usar refranes, expresiones y dichos del repertorio popular venezolano. · Conocer la función de ciertos documentos legales.",
-      "learning": "Prepara una exposición sobre lo visto esta semana: Conoce el sentido y usa un repertorio de expresiones, dichos y refranes. Ejemplos: “el papá de los helados”, “hijo de gato, caza ratón”, “no dejes para mañana lo que puedes hacer hoy”, “el que madruga, recoge agua clara”, “en el camino se enderezan las cargas”. · Conoce el sentido de la partida de nacimiento y la cédula de identidad.",
-      "canDo": "Al terminar puedes exponer el aprendizaje de Lenguaje con un ejemplo oral o escrito corto.",
+      "label": "Lenguaje",
+      "objective": "Explicar: Nombres y documentos",
+      "learning": "Explica a otra persona qué demostraste en «Carné ficticio de una planta».",
+      "canDo": "Identifico para qué sirve cada documento sin usar datos reales.",
       "mode": "exposition",
       "activityKind": "exposition",
-      "minutesEstimate": 18,
-      "topicShort": "el agua y la vida",
+      "minutesEstimate": 2,
+      "topicShort": "Nombres y documentos",
       "activities": [
-        "Escribe 4 oraciones o un párrafo corto que resuma el agua y la vida para tu exposición.",
-        "Lee en voz alta tu texto; corrige mayúsculas y explica por qué importa lo que escribiste."
+        "Lee un fragmento de tu trabajo. Explica qué pista ayuda al lector.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "EE. UU. RI.3.5 (nacional) · Inglaterra En/Y3-4/Reading (nacional) · Australia AC9E3LA03 (nacional)",
+        "EE. UU. RL.3.4 (nacional) · Inglaterra En/Y3-4/Reading (nacional) · Australia AC9E3LE04 (nacional)",
+        "EE. UU. L.3.2 (parcial) · Inglaterra En/Y2/GPS (anterior) · Australia AC9E3LY06 (parcial)",
+        "Criterio local de autonomía. Sin modelo: compara dos procedimientos y corrige un error."
       ]
     },
     {
-      "id": "mat",
-      "label": "Matemáticas · Exposición",
-      "objective": "Exposición · Magnitudes y medidas",
-      "learning": "Prepara una exposición sobre lo visto esta semana: Utiliza las medidas de longitud, masa, capacidad y tiempo para medir diferentes objetos.",
-      "canDo": "Al terminar puedes mostrar un ejemplo resuelto y explicar los pasos en voz alta.",
+      "id": "ide",
+      "label": "Identidad",
+      "objective": "Explicar: Historias de familia",
+      "learning": "Explica a otra persona qué demostraste en «Carné ficticio de una planta».",
+      "canDo": "Distingo qué puede contar cada fuente.",
       "mode": "exposition",
       "activityKind": "exposition",
-      "minutesEstimate": 18,
-      "topicShort": "utiliza las medidas de longitud, masa, capacidad y tiempo para…",
+      "minutesEstimate": 2,
+      "topicShort": "Historias de familia",
       "activities": [
-        "Resuelve en el cuaderno 1 problema o croquis sobre utiliza las medidas de longitud, masa, capacidad y tiempo para…",
-        "Exposición: explica el procedimiento, compara con un adulto y corrige si hace falta."
+        "Usa tu mapa o fuente. Compara dos lugares, épocas o decisiones.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "EE. UU. C3 D2.Civ.10.3-5 (parcial) · Inglaterra NC/KS2 (parcial) · Australia AC9HP4P05 (parcial)",
+        "EE. UU. C3 D2.Geo.4.3-5 (nacional) · Inglaterra Ge/KS2/Place (nacional) · Australia AC9HS3K02 (nacional)",
+        "EE. UU. C3 D2.His.2.3-5 (parcial) · Inglaterra Hi/KS2 (parcial) · Australia AC9HS3K01 (parcial)",
+        "Criterio local de autonomía. Sin modelo: compara dos procedimientos y corrige un error."
       ]
     },
     {
       "id": "cie",
-      "label": "Ciencias Naturales · Exposición",
-      "objective": "Exposición · Seres vivos — Las plantas",
-      "learning": "Prepara una exposición sobre lo visto esta semana: Comprende la importancia de la fotosíntesis para las plantas y otros seres vivos.",
-      "canDo": "Al terminar puedes explicar la idea científica de la semana con una evidencia u observación.",
+      "label": "Ciencias Naturales",
+      "objective": "Explicar: Qué intercambia una hoja",
+      "learning": "Explica a otra persona qué demostraste en «Carné ficticio de una planta».",
+      "canDo": "Explico el proceso sin memorizar una fórmula.",
       "mode": "exposition",
       "activityKind": "exposition",
-      "minutesEstimate": 18,
-      "topicShort": "la importancia de la fotosíntesis para las plantas y otros…",
+      "minutesEstimate": 2,
+      "topicShort": "Qué intercambia una hoja",
       "activities": [
-        "Prepara una exposición sobre la importancia de la fotosíntesis para las plantas y otros…: observa o recuerda una…",
-        "Explica en voz alta tu conclusión y por qué crees que es así; dibuja un esquema de apoyo."
+        "Señala un registro. Di qué observaste y qué no puedes asegurar.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "EE. UU. MS-LS1-6 (parcial) · Inglaterra Sc/Y3/Plants (parcial) · Australia AC9S3U01 (parcial)",
+        "EE. UU. 5-LS2-1 (parcial) · Inglaterra Sc/Y4/Living (parcial) · Australia AC9S3U01 (parcial)",
+        "Criterio local de autonomía. Sin modelo: compara dos procedimientos y corrige un error."
+      ]
+    },
+    {
+      "id": "mat",
+      "label": "Matemática",
+      "objective": "Explicar: Fracciones de una unidad",
+      "learning": "Explica a otra persona qué demostraste en «Carné ficticio de una planta».",
+      "canDo": "Justifico la equivalencia con un mismo entero.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 2,
+      "topicShort": "Fracciones de una unidad",
+      "activities": [
+        "Señala el dibujo y muestra cómo comprobaste tu respuesta.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "Ampliación de la malla: CCSS 3.NF.A.1–2 · entero y recta numérica.",
+        "EE. UU. 3.MD.A.2 (parcial) · Inglaterra Ma/Y3/Measurement (anterior) · Australia AC9M3M02 (directo)",
+        "Criterio local de autonomía. Sin modelo: compara dos procedimientos y corrige un error."
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "Explicar: Lista con comas y and",
+      "learning": "Modelo: It needs light, water and air.",
+      "canDo": "Escribo y leo una versión propia que coincide con la imagen.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 2,
+      "topicShort": "Lista con comas y and",
+      "activities": [
+        "Lee tu texto en inglés y responde una pregunta breve sobre tu imagen.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "Inglés adicional · meta propia. Se evalúa la producción en inglés, no la traducción memorizada.",
+        "Criterio local de autonomía. Sin modelo: compara dos procedimientos y corrige un error."
       ]
     },
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Página",
-      "learning": "Decide un dato del inventario que la página muestra.",
-      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
-      "mode": "directo",
-      "activityKind": "ai",
-      "minutesEstimate": 15,
-      "topicShort": "Página",
+      "objective": "Explicar: Datos y fuentes",
+      "learning": "Aplica la regla al proyecto «Carné ficticio de una planta». El niño decide y verifica; el agente solo registra.",
+      "canDo": "Cito la fuente y distingo lo que no se sabe.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 2,
+      "topicShort": "Datos y fuentes",
       "activities": [
-        "Decide un dato del inventario que la página muestra."
+        "Muestra la versión corregida. Nombra la regla y el dato que verificaste.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "Taller propio de IA · se acepta el prototipo en papel, sin datos personales.",
+        "Criterio local de autonomía. Sin modelo: compara dos procedimientos y corrige un error."
       ]
     }
+  ],
+  "phase": "Exposición",
+  "weekProject": "Carné ficticio de una planta",
+  "presentationWeeks": [
+    28
   ]
 }

@@ -4,8 +4,8 @@
   "planDay": 84,
   "week": 17,
   "grade": "3er grado",
-  "title": "Día 84",
-  "dayKind": "teach",
+  "title": "Día 84 · Repaso o recuperación",
+  "dayKind": "review",
   "calendarDate": "2027-01-28",
   "holidayName": null,
   "holidayDate": null,
@@ -13,83 +13,152 @@
     "bib",
     "len",
     "ide",
+    "cie",
     "mat",
+    "eng",
     "ia"
   ],
   "sections": [
     {
       "id": "bib",
       "label": "Biblia",
-      "objective": "Lectura bíblica diaria (tres pistas)",
+      "objective": "Recuperar: Las acciones de Pablo y Silas",
       "learning": "Gén–Ester: Deuteronomio 29, 30 · Job–Mal: Proverbios 14, 15 · NT: Hechos 20",
-      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
-      "mode": "directo",
-      "activityKind": "bible",
-      "minutesEstimate": 10,
-      "topicShort": "el tema del día",
+      "canDo": "Explico una idea del pasaje y una aplicación concreta.",
+      "mode": "repaso",
+      "activityKind": "review",
+      "minutesEstimate": 4,
+      "topicShort": "Las acciones de Pablo y Silas",
       "activities": [
-        "Elige solo NT o AT si el día es muy largo; lee una sección.",
-        "Dibuja un símbolo del pasaje. Cierra con 1 frase de aplicación en familia."
+        "Si faltaste, recupera solo lo esencial del día pendiente. Si estás al día, une una imagen de tu lectura con el versículo que la explica.",
+        "Elige una imagen ya trabajada para el día 85. No repitas las demás tareas."
+      ],
+      "references": [
+        "Lectura familiar complementaria; sin evaluación de pasajes nuevos.",
+        "Pasaje de trabajo de la semana: Hechos 16:25-34."
       ]
     },
     {
       "id": "len",
       "label": "Lenguaje",
-      "objective": "Interpretar la función de ciertos signos ortográficos.",
-      "learning": "Interpreta las funciones de los signos de interrogación y exclamación en la lectura de textos.",
-      "canDo": "Al terminar puedes leer y escribir con oraciones completas sobre el tema.",
-      "mode": "directo",
-      "activityKind": "default",
-      "minutesEstimate": 18,
-      "topicShort": "ideas de un texto leído",
+      "objective": "Recuperar: El viaje de un animal",
+      "learning": "Vuelve a una sola evidencia del proyecto «Sendero de los seres vivos».",
+      "canDo": "Cambio la voz según los signos y conservo la secuencia.",
+      "mode": "repaso",
+      "activityKind": "review",
+      "minutesEstimate": 4,
+      "topicShort": "El viaje de un animal",
       "activities": [
-        "Lee un texto corto con un adulto; anota 3 ideas y escribe 4 oraciones con ellas.",
-        "Lista 5 palabras clave del texto y úsalas en 2 frases nuevas."
+        "Si faltaste, recupera solo lo esencial del día pendiente. Si estás al día, lee tu borrador sin la ayuda del modelo y corrige una frase.",
+        "Elige una imagen ya trabajada para el día 85. No repitas las demás tareas."
+      ],
+      "references": [
+        "EE. UU. SL.3.4 (directo) · Inglaterra En/Y3-4/Reading (directo) · Australia AC9E3LY07 (directo)",
+        "EE. UU. L.1.2.b (anterior) · Inglaterra En/Y2/GPS (anterior) · Australia AC9E3LA11 (anterior)",
+        "EE. UU. RL.3.3 (directo) · Inglaterra En/Y3-4/Reading (directo) · Australia AC9E3LE03 (directo)"
       ]
     },
     {
       "id": "ide",
       "label": "Identidad",
-      "objective": "El mundo",
-      "learning": "En los grados 3–5 se usan mapas para localizar lugares y explicar cómo la geografía marca la vida de la gente.",
-      "canDo": "Al terminar puedes ubicar en un mapa 4 lugares del aprendizaje.",
-      "mode": "directo",
-      "activityKind": "mapPlaces",
-      "minutesEstimate": 18,
-      "topicShort": "en los grados 3–5 se usan mapas para localizar lugares…",
+      "objective": "Recuperar: Tierra y comunidad",
+      "learning": "Vuelve a una sola evidencia del proyecto «Sendero de los seres vivos».",
+      "canDo": "Distingo pasado y presente sin generalizar a todos los pueblos.",
+      "mode": "repaso",
+      "activityKind": "review",
+      "minutesEstimate": 4,
+      "topicShort": "Tierra y comunidad",
       "activities": [
-        "Mapa de Venezuela; etiqueta 4 lugares del tema del día.",
-        "2 frases: «___ está al ___ de ___»."
+        "Si faltaste, recupera solo lo esencial del día pendiente. Si estás al día, busca una pista en tu mapa o fuente que apoye lo que dijiste.",
+        "Elige una imagen ya trabajada para el día 85. No repitas las demás tareas."
+      ],
+      "references": [
+        "Ampliación de la malla: C3 D2.Geo.1.3-5 y D2.Geo.4.3-5 · ubicaciones y entorno.",
+        "Ampliación de la malla: C3 D2.His.2.3-5 · comparar épocas.",
+        "EE. UU. C3 D2.His.3.3-5 (nacional) · Inglaterra Hi/KS2 (nacional) · Australia AC9HS3K04 (nacional)"
+      ]
+    },
+    {
+      "id": "cie",
+      "label": "Ciencias Naturales",
+      "objective": "Recuperar: Vecinos del sendero",
+      "learning": "Vuelve a una sola evidencia del proyecto «Sendero de los seres vivos».",
+      "canDo": "Describo dos seres vivos y una necesidad común.",
+      "mode": "repaso",
+      "activityKind": "review",
+      "minutesEstimate": 4,
+      "topicShort": "Vecinos del sendero",
+      "activities": [
+        "Si faltaste, recupera solo lo esencial del día pendiente. Si estás al día, separa con dos colores lo observado y lo que supones.",
+        "Elige una imagen ya trabajada para el día 85. No repitas las demás tareas."
+      ],
+      "references": [
+        "EE. UU. 3-LS4-3 (parcial) · Inglaterra Sc/Y4/Living (directo) · Australia AC9S3U01 (parcial)",
+        "EE. UU. 3-LS4-3 (parcial) · Inglaterra Sc/Y3/Plants (anterior) · Australia AC9S3U01 (parcial)"
       ]
     },
     {
       "id": "mat",
-      "label": "Matemáticas",
-      "objective": "Geometría",
-      "learning": "Es capaz de trazar un croquis partiendo de un punto de referencia.",
-      "canDo": "Al terminar puedes trazar rectas y puntos o clasificar figuras con vocabulario de geometría.",
-      "mode": "directo",
-      "activityKind": "geometry",
-      "minutesEstimate": 18,
-      "topicShort": "es capaz de trazar un croquis partiendo de un punto…",
+      "label": "Matemática",
+      "objective": "Recuperar: Puntos del sendero",
+      "learning": "Vuelve a una sola evidencia del proyecto «Sendero de los seres vivos».",
+      "canDo": "Ubico puntos y explico dónde termina un segmento.",
+      "mode": "repaso",
+      "activityKind": "review",
+      "minutesEstimate": 4,
+      "topicShort": "Puntos del sendero",
       "activities": [
-        "En cuadrícula, traza 3 rectas y marca 5 puntos; etiqueta rectas paralelas o perpendiculares si las hay.",
-        "Escribe 2 oraciones: «Una recta es…» y «Un punto es…» con tus palabras del cuaderno."
+        "Si faltaste, recupera solo lo esencial del día pendiente. Si estás al día, cubre la respuesta y comprueba tu razonamiento con otro dibujo.",
+        "Elige una imagen ya trabajada para el día 85. No repitas las demás tareas."
+      ],
+      "references": [
+        "EE. UU. C3 D2.Geo.1.3-5 (parcial) · Inglaterra Ge/KS2/Fieldwork (directo) · Australia AC9M3SP02 (directo)",
+        "EE. UU. 4.G.A.1 (parcial) · Inglaterra Ma/Y3/Geometry (anterior) · Australia AC9M3M05 (anterior)"
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "Recuperar: Una causa con because",
+      "learning": "Modelo: The bird lives here because it needs water.",
+      "canDo": "Escribo y leo una versión propia que coincide con la imagen.",
+      "mode": "repaso",
+      "activityKind": "review",
+      "minutesEstimate": 4,
+      "topicShort": "Una causa con because",
+      "activities": [
+        "Si faltaste, recupera solo lo esencial del día pendiente. Si estás al día, tapa el modelo. Corrige una palabra y lee tu frase sin traducirla.",
+        "Elige una imagen ya trabajada para el día 85. No repitas las demás tareas."
+      ],
+      "references": [
+        "Inglés adicional · meta propia. Se evalúa la producción en inglés, no la traducción memorizada."
       ]
     },
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Inventario",
-      "learning": "Describe una pieza: tipo, color y cantidad. Tú lo dices; el agente solo lo anota.",
-      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
-      "mode": "directo",
-      "activityKind": "ai",
-      "minutesEstimate": 15,
-      "topicShort": "Inventario",
+      "objective": "Recuperar: Inventario comprobado",
+      "learning": "Aplica la regla al proyecto «Sendero de los seres vivos». El niño decide y verifica; el agente solo registra.",
+      "canDo": "Detecto una cantidad inventada y dicto la correcta.",
+      "mode": "repaso",
+      "activityKind": "review",
+      "minutesEstimate": 4,
+      "topicShort": "Inventario comprobado",
       "activities": [
-        "Describe una pieza: tipo, color y cantidad. Tú lo dices; el agente solo lo anota."
+        "Si faltaste, recupera solo lo esencial del día pendiente. Si estás al día, compara tu dibujo y la ficha. Tacha un dato sin respaldo.",
+        "Elige una imagen ya trabajada para el día 85. No repitas las demás tareas."
+      ],
+      "references": [
+        "Taller propio de IA · se acepta el prototipo en papel, sin datos personales."
       ]
     }
-  ]
+  ],
+  "phase": "Repaso o recuperación",
+  "weekProject": "Sendero de los seres vivos",
+  "recoveryDays": [
+    81,
+    82,
+    83
+  ],
+  "presentationDay": 85
 }

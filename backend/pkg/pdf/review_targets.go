@@ -25,8 +25,17 @@ type ReviewTarget struct {
 	Miss     string
 }
 
-// HomeworkReviewTargets lists each activity crop in reading order.
+// HomeworkReviewTargets lists the required crops for a whole-class grade.
 func HomeworkReviewTargets(planDay int, section string) ([]ReviewTarget, bool) {
+	return homeworkTargets(planDay, section, false)
+}
+
+// HomeworkPracticeTargets also allows individual feedback on optional exercises.
+func HomeworkPracticeTargets(planDay int, section string) ([]ReviewTarget, bool) {
+	return homeworkTargets(planDay, section, true)
+}
+
+func homeworkTargets(planDay int, section string, includeOptional bool) ([]ReviewTarget, bool) {
 	pages, ok := HomeworkSectionPages(planDay, section)
 	if !ok {
 		return nil, false
@@ -38,8 +47,12 @@ func HomeworkReviewTargets(planDay int, section string) ([]ReviewTarget, bool) {
 			continue
 		}
 		if section == "mat" && planDay != 49 && i == len(pages)-1 {
-			seed, left, top, right, width, height, divideShort, roundRight, wideDiv := mathPracticeArgs(planDay)
-			cells := arithsheet.PracticeCells(seed, left, top, right, width, height, divideShort, roundRight, wideDiv)
+			// The review and presentation days keep the practice sheet for
+			// reference. Only the bilingual activity counts toward the grade.
+			if !includeOptional && optionalMathPractice(planDay) {
+				continue
+			}
+			cells := arithsheet.PracticeCells(mathPracticeArgs(planDay))
 			for j, region := range page.Regions {
 				item := ReviewTarget{
 					Page: i + 1,
@@ -130,6 +143,9 @@ func activityPrompt(src, id string) string {
 		parts := []string{trim}
 		for _, next := range lines[i+1:] {
 			nt := strings.TrimSpace(next)
+			if isParallelMark(nt) {
+				continue
+			}
 			if nt == "" || strings.HasPrefix(nt, "@@") || strings.HasPrefix(nt, "## ") || isUnderscoreLine(nt) {
 				break
 			}
@@ -162,6 +178,9 @@ func escribePrompt(lines []string) string {
 			continue
 		}
 		if !seen {
+			continue
+		}
+		if isParallelMark(trim) {
 			continue
 		}
 		if trim == "" || strings.HasPrefix(trim, "## ") || strings.HasPrefix(trim, "@@") || isUnderscoreLine(trim) {

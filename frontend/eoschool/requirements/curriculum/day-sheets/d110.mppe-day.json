@@ -4,108 +4,165 @@
   "planDay": 110,
   "week": 22,
   "grade": "3er grado",
-  "title": "Día 110 · Exposiciones",
+  "title": "Día 110 · Exposición",
   "dayKind": "exposition",
   "calendarDate": "2027-03-05",
   "holidayName": null,
   "holidayDate": null,
   "scheduledSections": [
     "bib",
-    "ide",
     "len",
-    "mat",
+    "ide",
     "cie",
+    "mat",
+    "eng",
     "ia"
   ],
   "sections": [
     {
       "id": "bib",
-      "label": "Biblia · Exposición",
-      "objective": "Exposición bíblica (repaso de la semana)",
-      "learning": "Prepara una exposición breve sobre la lectura de la semana. Gén–Ester: 1 Samuel 3, 4 · Job–Mal: Isaías 27, 28 · NT: 1 Corintios 10",
-      "canDo": "Al terminar puedes contar en 1 minuto la idea del pasaje y una aplicación en casa.",
+      "label": "Biblia",
+      "objective": "Explicar: Elegir lo que conviene",
+      "learning": "Gén–Ester: 1 Samuel 3, 4 · Job–Mal: Isaías 27, 28 · NT: 1 Corintios 10",
+      "canDo": "Explico una idea del pasaje y una aplicación concreta.",
       "mode": "exposition",
       "activityKind": "exposition",
-      "minutesEstimate": 12,
-      "topicShort": "el tema del día",
+      "minutesEstimate": 2,
+      "topicShort": "Elegir lo que conviene",
       "activities": [
-        "Lee en voz alta el pasaje de la semana sobre el tema del día; subraya 3 palabras clave.",
-        "Ensayo oral: explica qué pasó, qué enseña y una frase que puedes aplicar hoy en casa."
-      ]
-    },
-    {
-      "id": "ide",
-      "label": "Identidad · Exposición",
-      "objective": "Exposición · Otra civilización",
-      "learning": "Prepara una exposición sobre el foco de Identidad de la semana: En los grados 3–5 se compara cómo vivía la gente en otro tiempo y en otro lugar. En los grados 3–5 se usan mapas para localizar lugares y explicar cómo la geografía marca la vida de la gente.",
-      "canDo": "Al terminar puedes explicar el tema de Identidad de la semana con un ejemplo personal.",
-      "mode": "exposition",
-      "activityKind": "exposition",
-      "minutesEstimate": 18,
-      "topicShort": "en los grados 3–5 se compara cómo vivía la gente…",
-      "activities": [
-        "Prepara una exposición de 1 minuto sobre en los grados 3–5 se compara cómo vivía la gente…: 3 hechos y por qué…",
-        "Dibuja o etiqueta un apoyo visual (mapa, línea o cartel) y ensaya la exposición con un adulto."
+        "Señala tu símbolo. Nombra el pasaje, su idea y una aplicación en casa.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "Lectura familiar complementaria; sin evaluación de pasajes nuevos.",
+        "Pasaje de trabajo de la semana: 1 Corintios 6:12.",
+        "Criterio local de autonomía. Sin modelo: aplica lo aprendido en otro ejemplo y muestra una prueba."
       ]
     },
     {
       "id": "len",
-      "label": "Lenguaje · Exposición",
-      "objective": "Exposición · Cantar y declamar para diversas audiencias. · Localizar datos en mapas y gráficos. · Denominar sonidos que emiten animales conocidos.",
-      "learning": "Prepara una exposición sobre lo visto esta semana: Canta/declama un repertorio de canciones, poemas y coplas, previamente memorizadas, ajustando en lo posible los rasgos de la voz para distintos escenarios. · Interpreta informaciones contenidas en diferentes representaciones gráficas. · Conoce palabras para denominar sonidos de animales comunes. Además de los vistos en grados anteriores, incluye, por ejemplo: abeja, oveja, elefante, búho…",
-      "canDo": "Al terminar puedes exponer el aprendizaje de Lenguaje con un ejemplo oral o escrito corto.",
+      "label": "Lenguaje",
+      "objective": "Explicar: Voces del bosque",
+      "learning": "Explica a otra persona qué demostraste en «Noticiero de los animales».",
+      "canDo": "Uso la voz y leo dos datos del gráfico.",
       "mode": "exposition",
       "activityKind": "exposition",
-      "minutesEstimate": 18,
-      "topicShort": "canta/declama un repertorio de canciones, poemas y coplas, previamente memorizadas,…",
+      "minutesEstimate": 2,
+      "topicShort": "Voces del bosque",
       "activities": [
-        "Escribe 4 oraciones o un párrafo corto que resuma canta/declama un repertorio de canciones, poemas y coplas,…",
-        "Lee en voz alta tu texto; corrige mayúsculas y explica por qué importa lo que escribiste."
+        "Lee un fragmento de tu trabajo. Explica qué pista ayuda al lector.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "EE. UU. L.3.6 (parcial) · Inglaterra En/Y3-4/Reading (parcial) · Australia AC9E3LA10 (parcial)",
+        "EE. UU. RF.3.4.b (directo) · Inglaterra Mu/KS2 (parcial) · Australia AC9AMU4P01 (parcial)",
+        "EE. UU. 3.MD.B.3 (directo) · Inglaterra Ma/Y4/Statistics (directo) · Australia AC9M3ST02 (directo)",
+        "Criterio local de autonomía. Sin modelo: aplica lo aprendido en otro ejemplo y muestra una prueba."
       ]
     },
     {
-      "id": "mat",
-      "label": "Matemáticas · Exposición",
-      "objective": "Exposición · Geometría",
-      "learning": "Prepara una exposición sobre lo visto esta semana: Diferencia rectas paralelas y perpendiculares.",
-      "canDo": "Al terminar puedes mostrar un ejemplo resuelto y explicar los pasos en voz alta.",
+      "id": "ide",
+      "label": "Identidad",
+      "objective": "Explicar: Paisajes habitados",
+      "learning": "Explica a otra persona qué demostraste en «Noticiero de los animales».",
+      "canDo": "Relaciono una costumbre con su contexto, sin estereotipos.",
       "mode": "exposition",
       "activityKind": "exposition",
-      "minutesEstimate": 18,
-      "topicShort": "diferencia rectas paralelas y perpendiculares",
+      "minutesEstimate": 2,
+      "topicShort": "Paisajes habitados",
       "activities": [
-        "Resuelve en el cuaderno 1 problema o croquis sobre diferencia rectas paralelas y perpendiculares y etiqueta los pasos.",
-        "Exposición: explica el procedimiento, compara con un adulto y corrige si hace falta."
+        "Usa tu mapa o fuente. Compara dos lugares, épocas o decisiones.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "Ampliación de la malla: C3 D2.Geo.1.3-5 y D2.Geo.4.3-5 · ubicaciones y entorno.",
+        "Ampliación de la malla: C3 D2.His.2.3-5 · comparar épocas.",
+        "EE. UU. C3 D2.Geo.4.3-5 (nacional) · Inglaterra Ge/KS2/Place (nacional) · Australia AC9HS3K02 (nacional)",
+        "Criterio local de autonomía. Sin modelo: aplica lo aprendido en otro ejemplo y muestra una prueba."
       ]
     },
     {
       "id": "cie",
-      "label": "Ciencias Naturales · Exposición",
-      "objective": "Exposición · El ambiente y sus interacciones — Biodiversidad",
-      "learning": "Prepara una exposición sobre lo visto esta semana: Reconoce los efectos del cambio climático y sus consecuencias sobre la biodiversidad.",
-      "canDo": "Al terminar puedes explicar la idea científica de la semana con una evidencia u observación.",
+      "label": "Ciencias Naturales",
+      "objective": "Explicar: Hábitats en cambio",
+      "learning": "Explica a otra persona qué demostraste en «Noticiero de los animales».",
+      "canDo": "Explico una consecuencia posible y una acción de cuidado.",
       "mode": "exposition",
       "activityKind": "exposition",
-      "minutesEstimate": 18,
-      "topicShort": "el clima y su cuidado",
+      "minutesEstimate": 2,
+      "topicShort": "Hábitats en cambio",
       "activities": [
-        "Prepara una exposición sobre el clima y su cuidado: observa o recuerda una evidencia y anota 3 datos.",
-        "Explica en voz alta tu conclusión y por qué crees que es así; dibuja un esquema de apoyo."
+        "Señala un registro. Di qué observaste y qué no puedes asegurar.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "EE. UU. 3-LS4-4 (parcial) · Inglaterra Sc/Y4/Living (parcial) · Australia AC9S3H02 (parcial)",
+        "EE. UU. 3-LS4-3 (parcial) · Inglaterra Sc/Y4/Living (directo) · Australia AC9S3U01 (parcial)",
+        "Criterio local de autonomía. Sin modelo: aplica lo aprendido en otro ejemplo y muestra una prueba."
+      ]
+    },
+    {
+      "id": "mat",
+      "label": "Matemática",
+      "objective": "Explicar: Conteos por intervalos",
+      "learning": "Explica a otra persona qué demostraste en «Noticiero de los animales».",
+      "canDo": "Leo una escala y respondo «cuántos más».",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 2,
+      "topicShort": "Conteos por intervalos",
+      "activities": [
+        "Señala el dibujo y muestra cómo comprobaste tu respuesta.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "EE. UU. 3.MD.B.3 (directo) · Inglaterra Ma/Y4/Statistics (directo) · Australia AC9M3ST03 (directo)",
+        "EE. UU. 3.MD.A.2 (parcial) · Inglaterra Ma/Y3/Measurement (anterior) · Australia AC9M3M02 (directo)",
+        "Criterio local de autonomía. Sin modelo: aplica lo aprendido en otro ejemplo y muestra una prueba."
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "Explicar: Contraste con but",
+      "learning": "Modelo: The birds need water, but the pond is dry.",
+      "canDo": "Escribo y leo una versión propia que coincide con la imagen.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 2,
+      "topicShort": "Contraste con but",
+      "activities": [
+        "Lee tu texto en inglés y responde una pregunta breve sobre tu imagen.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "Inglés adicional · meta propia. Se evalúa la producción en inglés, no la traducción memorizada.",
+        "Criterio local de autonomía. Sin modelo: aplica lo aprendido en otro ejemplo y muestra una prueba."
       ]
     },
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Página",
-      "learning": "Decide un dato del inventario que la página muestra.",
-      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
-      "mode": "directo",
-      "activityKind": "ai",
-      "minutesEstimate": 15,
-      "topicShort": "Página",
+      "objective": "Explicar: Instrucciones en orden",
+      "learning": "Aplica la regla al proyecto «Noticiero de los animales». El niño decide y verifica; el agente solo registra.",
+      "canDo": "Explico qué cambia cuando invierto dos pasos.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 2,
+      "topicShort": "Instrucciones en orden",
       "activities": [
-        "Decide un dato del inventario que la página muestra."
+        "Muestra la versión corregida. Nombra la regla y el dato que verificaste.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "Taller propio de IA · se acepta el prototipo en papel, sin datos personales.",
+        "Criterio local de autonomía. Sin modelo: aplica lo aprendido en otro ejemplo y muestra una prueba."
       ]
     }
+  ],
+  "phase": "Exposición",
+  "weekProject": "Noticiero de los animales",
+  "presentationWeeks": [
+    22
   ]
 }

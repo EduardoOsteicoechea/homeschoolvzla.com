@@ -4,7 +4,7 @@
   "planDay": 73,
   "week": 15,
   "grade": "3er grado",
-  "title": "Día 73",
+  "title": "Día 73 · Aplicar",
   "dayKind": "teach",
   "calendarDate": "2027-01-13",
   "holidayName": null,
@@ -12,84 +12,141 @@
   "scheduledSections": [
     "bib",
     "len",
+    "ide",
     "cie",
     "mat",
+    "eng",
     "ia"
   ],
   "sections": [
     {
       "id": "bib",
       "label": "Biblia",
-      "objective": "Lectura bíblica diaria (tres pistas)",
+      "objective": "Aplicar: La ayuda a un hombre",
       "learning": "Gén–Ester: Deuteronomio 5, 6 · Job–Mal: Salmos 136, 137, 138 · NT: Hechos 6",
-      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "canDo": "Explico una idea del pasaje y una aplicación concreta.",
       "mode": "directo",
       "activityKind": "bible",
       "minutesEstimate": 10,
-      "topicShort": "el tema del día",
+      "topicShort": "La ayuda a un hombre",
       "activities": [
-        "Lee la pista más corta en voz alta; subraya 1 verbo importante.",
-        "Escribe 1 pregunta de comprensión y respóndela con el texto. Cierra con 1 frase de aplicación en familia."
+        "Distingue lo que dice el texto de una forma de practicarlo en casa.",
+        "Dibuja un símbolo del pasaje."
+      ],
+      "references": [
+        "Elige un fragmento breve. Las tres pistas son una guía de lectura.",
+        "Pasaje de trabajo de la semana: Hechos 3:1-10."
       ]
     },
     {
       "id": "len",
       "label": "Lenguaje",
-      "objective": "Resolver instrumentos de evaluación.",
-      "learning": "Resuelve problemas de lectura y escritura planteados en instrumentos de evaluación dirigidos a estimar los avances en el aprendizaje y los efectos de la enseñanza.",
-      "canDo": "Al terminar puedes leer y escribir con oraciones completas sobre el tema.",
+      "objective": "Añade una pregunta y una advertencia con sus signos.",
+      "learning": "Interpreta las funciones de los signos de interrogación y exclamación en la lectura de textos.",
+      "canDo": "Otro lector puede seguir mi versión.",
       "mode": "directo",
       "activityKind": "default",
       "minutesEstimate": 18,
-      "topicShort": "resuelve problemas de lectura y escritura planteados en instrumentos de…",
+      "topicShort": "Instrucciones que funcionan",
       "activities": [
-        "Lee un texto corto con un adulto; anota 3 ideas y escribe 4 oraciones con ellas.",
-        "Lista 5 palabras clave del texto y úsalas en 2 frases nuevas."
+        "Subraya una pista en la tarjeta ilustrada. ¿Qué palabra cambiarías para que se entienda mejor?",
+        "Revisa tu resultado y señala la prueba."
+      ],
+      "references": [
+        "EE. UU. L.1.2.b (anterior) · Inglaterra En/Y2/GPS (anterior) · Australia AC9E3LA11 (anterior)"
+      ]
+    },
+    {
+      "id": "ide",
+      "label": "Identidad",
+      "objective": "Dibuja un plano sencillo del mercado y sus accesos.",
+      "learning": "Reconoce las características de su vivienda y de un caserío campesino e identifica los elementos que conforman una comunidad, y elabora pequeños planos de su entorno.",
+      "canDo": "Uso una referencia para explicar la ruta y un cambio.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 12,
+      "topicShort": "Mesas y mercados",
+      "activities": [
+        "Marca una pista en la imagen o mapa. Distingue lo que muestra la fuente de lo que deduces.",
+        "Revisa tu resultado y señala la prueba."
+      ],
+      "references": [
+        "EE. UU. C3 D2.Geo.1.3-5 (parcial) · Inglaterra Ge/KS2/Fieldwork (parcial) · Australia AC9HS3K05 (parcial)"
       ]
     },
     {
       "id": "cie",
       "label": "Ciencias Naturales",
-      "objective": "Ciencia, tecnología y sociedad — Las mezclas",
-      "learning": "Desarrolla la curiosidad científica a través de la realización de experimentos simples que impliquen la mezcla de materiales, observando los cambios que ocurren.",
-      "canDo": "Al terminar puedes probar 3 mezclas seguras y registrar qué pasa.",
+      "objective": "Contrasta la predicción con lo que realmente viste.",
+      "learning": "Desarrolla habilidades para formular preguntas, hacer observaciones y sacar conclusiones basadas en la experiencia con mezclas y la separación de sus componentes.",
+      "canDo": "Digo qué cambié, qué mantuve y qué observé.",
       "mode": "directo",
-      "activityKind": "mixture",
-      "minutesEstimate": 18,
-      "topicShort": "la curiosidad científica a través de la realización de experimentos…",
+      "activityKind": "default",
+      "minutesEstimate": 15,
+      "topicShort": "Una comparación justa",
       "activities": [
-        "3 mezclas con agua, sal, aceite o azúcar (con adulto); tabla: materiales, qué observé.",
-        "Clasifica: ¿se disuelve o no? Una frase con evidencia."
+        "Rotula el cambio en tu esquema. ¿Qué observación podría hacerte cambiar de idea?",
+        "Revisa tu resultado y señala la prueba."
+      ],
+      "references": [
+        "EE. UU. 5-PS1-4 (parcial) · Inglaterra Sc/Y3-4/WS (parcial) · Australia AC9S3I01 (parcial)"
       ]
     },
     {
       "id": "mat",
-      "label": "Matemáticas",
-      "objective": "Geometría",
-      "learning": "Diferencia círculo de una circunferencia.",
-      "canDo": "Al terminar puedes comparar círculo y circunferencia en objetos de la casa.",
-      "mode": "apalancado",
-      "activityKind": "geometryCircles",
+      "label": "Matemática",
+      "objective": "Marca las bandejas en un croquis y comprueba con 4 × 6.",
+      "learning": "Es capaz de trazar un croquis partiendo de un punto de referencia.",
+      "canDo": "Diferencio cuántos grupos hay de cuántos hay en cada grupo.",
+      "mode": "directo",
+      "activityKind": "default",
       "minutesEstimate": 20,
-      "topicShort": "diferencia círculo de una circunferencia",
+      "topicShort": "Reparto en la mesa",
       "activities": [
-        "Busca 2 objetos (plato, aro, moneda); marca si ves círculo relleno o solo borde.",
-        "Tabla: objeto → círculo o circunferencia → por qué."
+        "Dibuja o completa el modelo que lo demuestra. Comprueba con otra representación.",
+        "Revisa tu resultado y señala la prueba."
+      ],
+      "references": [
+        "EE. UU. C3 D2.Geo.1.3-5 (parcial) · Inglaterra Ge/KS2/Fieldwork (directo) · Australia AC9M3SP02 (directo)"
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "Aplicar: Tres pasos en orden",
+      "learning": "Modelo: First, pour the water. Then, stir. Finally, wait.",
+      "canDo": "Escribo y leo una versión propia que coincide con la imagen.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 12,
+      "topicShort": "Tres pasos en orden",
+      "activities": [
+        "Une tus frases sobre el mismo tema. Revisa mayúscula y signo final.",
+        "Une cada frase con el detalle que describe."
+      ],
+      "references": [
+        "Inglés adicional · meta propia. Se evalúa la producción en inglés, no la traducción memorizada."
       ]
     },
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Revisión",
-      "learning": "Di un criterio y cuántos puntos vale.",
-      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
+      "objective": "Aplicar: Consignas y piezas",
+      "learning": "Aplica la regla al proyecto «Recetario de mezclas seguras». El niño decide y verifica; el agente solo registra.",
+      "canDo": "Justifico una corrección con una pieza visible.",
       "mode": "directo",
       "activityKind": "ai",
-      "minutesEstimate": 15,
-      "topicShort": "Revisión",
+      "minutesEstimate": 10,
+      "topicShort": "Consignas y piezas",
       "activities": [
-        "Di un criterio y cuántos puntos vale."
+        "Dicta tipo, color y cantidad. Puntúa un criterio y elige un dato real de la página. Usa como ejemplo «Recetario de mezclas seguras».",
+        "Señala en la imagen el detalle que puedes comprobar."
+      ],
+      "references": [
+        "Taller propio de IA · se acepta el prototipo en papel, sin datos personales."
       ]
     }
-  ]
+  ],
+  "phase": "Aplicar",
+  "weekProject": "Recetario de mezclas seguras"
 }

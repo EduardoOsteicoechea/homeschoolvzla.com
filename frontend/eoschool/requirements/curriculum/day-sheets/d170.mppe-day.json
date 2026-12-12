@@ -4,108 +4,166 @@
   "planDay": 170,
   "week": 34,
   "grade": "3er grado",
-  "title": "Día 170 · Exposiciones",
+  "title": "Día 170 · Exposición",
   "dayKind": "exposition",
   "calendarDate": "2027-05-28",
   "holidayName": null,
   "holidayDate": null,
   "scheduledSections": [
     "bib",
-    "ide",
     "len",
-    "mat",
+    "ide",
     "cie",
+    "mat",
+    "eng",
     "ia"
   ],
   "sections": [
     {
       "id": "bib",
-      "label": "Biblia · Exposición",
-      "objective": "Exposición bíblica (repaso de la semana)",
-      "learning": "Prepara una exposición breve sobre la lectura de la semana. Gén–Ester: 2 Crónicas 2, 3, 4 · Job–Mal: Daniel 4, 5 · NT: Santiago 4",
-      "canDo": "Al terminar puedes contar en 1 minuto la idea del pasaje y una aplicación en casa.",
+      "label": "Biblia",
+      "objective": "Explicar: Escuchar y actuar",
+      "learning": "Gén–Ester: 2 Crónicas 2, 3, 4 · Job–Mal: Daniel 4, 5 · NT: Santiago 4",
+      "canDo": "Explico una idea del pasaje y una aplicación concreta.",
       "mode": "exposition",
       "activityKind": "exposition",
-      "minutesEstimate": 12,
-      "topicShort": "el tema del día",
+      "minutesEstimate": 2,
+      "topicShort": "Escuchar y actuar",
       "activities": [
-        "Lee en voz alta el pasaje de la semana sobre el tema del día; subraya 3 palabras clave.",
-        "Ensayo oral: explica qué pasó, qué enseña y una frase que puedes aplicar hoy en casa."
-      ]
-    },
-    {
-      "id": "ide",
-      "label": "Identidad · Exposición",
-      "objective": "Exposición · El mundo",
-      "learning": "Prepara una exposición sobre el foco de Identidad de la semana: En los grados 3–5 se usan mapas para localizar lugares y explicar cómo la geografía marca la vida de la gente. En los grados 3–5 se compara cómo vivía la gente en otro tiempo y en otro lugar.",
-      "canDo": "Al terminar puedes explicar el tema de Identidad de la semana con un ejemplo personal.",
-      "mode": "exposition",
-      "activityKind": "exposition",
-      "minutesEstimate": 18,
-      "topicShort": "en los grados 3–5 se usan mapas para localizar lugares…",
-      "activities": [
-        "Prepara una exposición de 1 minuto sobre en los grados 3–5 se usan mapas para localizar lugares…: 3 hechos y por…",
-        "Dibuja o etiqueta un apoyo visual (mapa, línea o cartel) y ensaya la exposición con un adulto."
+        "Señala tu símbolo. Nombra el pasaje, su idea y una aplicación en casa.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "Lectura familiar complementaria; sin evaluación de pasajes nuevos.",
+        "Pasaje de trabajo de la semana: Santiago 1:19-25.",
+        "Criterio local de autonomía. Transferencia: defiende tu elección y responde una pregunta con evidencia."
       ]
     },
     {
       "id": "len",
-      "label": "Lenguaje · Exposición",
-      "objective": "Exposición · Planificar la escritura de cuentos y otros textos. · Ordenar conjuntos de palabras para formar oraciones (Previa información acerca de cuál es la oración que debe formarse).",
-      "learning": "Prepara una exposición sobre lo visto esta semana: Trabaja en equipo para planificar la escritura de textos que serán dictados a la/el docente o escritos por sí mismo. · Dicta textos intentando ajustar la voz y el ritmo a los requerimientos del destinatario. · Construye textos ordenando entre tres y cinco palabras escritas sin orden lógico. Por ejemplo: Francisco de Miranda nació en Caracas / Venezuela es mi patria / me gusta mucho leer cuentos / el araguaney es el árbol nacional / la vaca es un animal mamífero.",
-      "canDo": "Al terminar puedes exponer el aprendizaje de Lenguaje con un ejemplo oral o escrito corto.",
+      "label": "Lenguaje",
+      "objective": "Explicar: Dictado de instrucciones",
+      "learning": "Explica a otra persona qué demostraste en «Manual de ahorro en casa».",
+      "canDo": "Distingo r y rr y doy una instrucción completa.",
       "mode": "exposition",
       "activityKind": "exposition",
-      "minutesEstimate": 18,
-      "topicShort": "el agua y la vida",
+      "minutesEstimate": 2,
+      "topicShort": "Dictado de instrucciones",
       "activities": [
-        "Escribe 4 oraciones o un párrafo corto que resuma el agua y la vida para tu exposición.",
-        "Lee en voz alta tu texto; corrige mayúsculas y explica por qué importa lo que escribiste."
+        "Lee un fragmento de tu trabajo. Explica qué pista ayuda al lector.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "EE. UU. SL.3.4 (parcial) · Inglaterra En/Y3-4/Writing (directo) · Australia AC9E3LY07 (parcial)",
+        "EE. UU. L.1.1.j (anterior) · Inglaterra En/Y1/Writing (anterior) · Australia AC9E3LA06 (anterior)",
+        "EE. UU. L.3.2.f (nacional) · Inglaterra En/Y4/Spelling (nacional) · Australia AC9E3LY11 (nacional)",
+        "Criterio local de autonomía. Transferencia: defiende tu elección y responde una pregunta con evidencia."
       ]
     },
     {
-      "id": "mat",
-      "label": "Matemáticas · Exposición",
-      "objective": "Exposición · Números y operaciones",
-      "learning": "Prepara una exposición sobre lo visto esta semana: Realiza adiciones, sus propiedades y sustracciones con números hasta diez mil.",
-      "canDo": "Al terminar puedes mostrar un ejemplo resuelto y explicar los pasos en voz alta.",
+      "id": "ide",
+      "label": "Identidad",
+      "objective": "Explicar: De la carta al aviso",
+      "learning": "Explica a otra persona qué demostraste en «Manual de ahorro en casa».",
+      "canDo": "Diferencio rapidez de fiabilidad.",
       "mode": "exposition",
       "activityKind": "exposition",
-      "minutesEstimate": 18,
-      "topicShort": "realiza adiciones, sus propiedades y sustracciones con números hasta diez…",
+      "minutesEstimate": 2,
+      "topicShort": "De la carta al aviso",
       "activities": [
-        "Resuelve en el cuaderno 1 problema o croquis sobre realiza adiciones, sus propiedades y sustracciones con números…",
-        "Exposición: explica el procedimiento, compara con un adulto y corrige si hace falta."
+        "Usa tu mapa o fuente. Compara dos lugares, épocas o decisiones.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "Ampliación de la malla: C3 D2.His.2.3-5 · comparar épocas.",
+        "EE. UU. C3 D2.His.2.3-5 (parcial) · Inglaterra Hi/KS2 (parcial) · Australia AC9HS3K01 (parcial)",
+        "EE. UU. C3 D2.Civ.12.3-5 (parcial) · Inglaterra En/Spoken (parcial) · Australia AC9HS3K06 (parcial)",
+        "Criterio local de autonomía. Transferencia: defiende tu elección y responde una pregunta con evidencia."
       ]
     },
     {
       "id": "cie",
-      "label": "Ciencias Naturales · Exposición",
-      "objective": "Exposición · Energía – materia — La energía en las comunidades",
-      "learning": "Prepara una exposición sobre lo visto esta semana: Demuestra una actitud responsable hacia el consumo de energía.",
-      "canDo": "Al terminar puedes explicar la idea científica de la semana con una evidencia u observación.",
+      "label": "Ciencias Naturales",
+      "objective": "Explicar: Ahorro comprobable",
+      "learning": "Explica a otra persona qué demostraste en «Manual de ahorro en casa».",
+      "canDo": "Explico cómo comprobaría si se redujo el tiempo de uso.",
       "mode": "exposition",
       "activityKind": "exposition",
-      "minutesEstimate": 18,
-      "topicShort": "demuestra una actitud responsable hacia el consumo de energía",
+      "minutesEstimate": 2,
+      "topicShort": "Ahorro comprobable",
       "activities": [
-        "Prepara una exposición sobre demuestra una actitud responsable hacia el consumo de energía.",
-        "Explica en voz alta tu conclusión y por qué crees que es así; dibuja un esquema de apoyo."
+        "Señala un registro. Di qué observaste y qué no puedes asegurar.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "EE. UU. 4-ESS3-1 (parcial) · Inglaterra Sc/Y4/Electricity (parcial) · Australia AC9S3H02 (parcial)",
+        "EE. UU. 4-ESS3-1 (parcial) · Inglaterra Ge/KS2/Human (parcial) · Australia AC9S3H02 (parcial)",
+        "Criterio local de autonomía. Transferencia: defiende tu elección y responde una pregunta con evidencia."
+      ]
+    },
+    {
+      "id": "mat",
+      "label": "Matemática",
+      "objective": "Explicar: Ahorro acumulado",
+      "learning": "Explica a otra persona qué demostraste en «Manual de ahorro en casa».",
+      "canDo": "Interpreto una diferencia sin mezclar consumo y dinero.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 2,
+      "topicShort": "Ahorro acumulado",
+      "activities": [
+        "Señala el dibujo y muestra cómo comprobaste tu respuesta.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "EE. UU. 4.NBT.B.4 (parcial) · Inglaterra Ma/Y4/Add (parcial) · Australia AC9M3N03 (parcial)",
+        "EE. UU. 4.MD.A.2 (parcial) · Inglaterra Ma/Y4/Measurement (parcial) · Australia AC9M3M06 (parcial)",
+        "EE. UU. 3.MD.B.3 (directo) · Inglaterra Ma/Y4/Statistics (directo) · Australia AC9M3ST03 (directo)",
+        "Criterio local de autonomía. Transferencia: defiende tu elección y responde una pregunta con evidencia."
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "Explicar: Instrucción con when",
+      "learning": "Modelo: When you leave a room, turn off the light.",
+      "canDo": "Escribo y leo una versión propia que coincide con la imagen.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 2,
+      "topicShort": "Instrucción con when",
+      "activities": [
+        "Lee tu texto en inglés y responde una pregunta breve sobre tu imagen.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "Inglés adicional · meta propia. Se evalúa la producción en inglés, no la traducción memorizada.",
+        "Criterio local de autonomía. Transferencia: defiende tu elección y responde una pregunta con evidencia."
       ]
     },
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Página",
-      "learning": "Decide un dato del inventario que la página muestra.",
-      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
-      "mode": "directo",
-      "activityKind": "ai",
-      "minutesEstimate": 15,
-      "topicShort": "Página",
+      "objective": "Explicar: Dos soluciones",
+      "learning": "Aplica la regla al proyecto «Manual de ahorro en casa». El niño decide y verifica; el agente solo registra.",
+      "canDo": "Aplico los mismos criterios a ambas opciones.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 2,
+      "topicShort": "Dos soluciones",
       "activities": [
-        "Decide un dato del inventario que la página muestra."
+        "Muestra la versión corregida. Nombra la regla y el dato que verificaste.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "Taller propio de IA · se acepta el prototipo en papel, sin datos personales.",
+        "Criterio local de autonomía. Transferencia: defiende tu elección y responde una pregunta con evidencia."
       ]
     }
+  ],
+  "phase": "Exposición",
+  "weekProject": "Manual de ahorro en casa",
+  "presentationWeeks": [
+    34
   ]
 }

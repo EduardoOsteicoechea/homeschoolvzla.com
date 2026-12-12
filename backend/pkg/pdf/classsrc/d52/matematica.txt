@@ -1,0 +1,66 @@
+@@TITULO Matemática — Siete y ocho lados en un mosaico
+@@SUB Día 52 · 15 de diciembre de 2026
+
+Lo que aprendes hoy: a contar siete y ocho lados y comparar sus esquinas.
+@@EN What you learn today: how to count seven and eight sides and compare their corners.
+Esto es importante porque: dos figuras con el mismo nombre pueden tener formas distintas.
+@@EN Why this matters: two shapes with the same name can look different.
+
+## De una esquina a otra
+@@EN From corner to corner
+Juntas varias piezas de colores para formar un dibujo llamado mosaico. En cada pieza, el punto donde se unen dos lados es un vértice. La abertura entre ellos es un ángulo.
+@@EN You put colored pieces together to make a picture called a mosaic. On each piece, the point where two sides meet is a vertex. The opening between them is an angle.
+
+## Dos piezas nuevas
+@@EN Two new pieces
+Marca una esquina para no contarla dos veces. Una pieza cerrada de siete lados rectos es un heptágono. Con ocho lados es un octágono y tiene ocho vértices.
+@@EN Mark a corner so you do not count it twice. A closed piece with seven straight sides is a heptagon. With eight sides it is an octagon and has eight vertices.
+
+@@COL
+## Dos condiciones
+@@EN Two conditions
+En un cuadrado, todos los lados miden lo mismo y todos los ángulos tienen la misma abertura. Un polígono es regular cuando cumple las dos condiciones. Si falla una, es irregular.
+@@EN In a square, all sides have the same length and all angles have the same opening. A polygon is regular when it meets both conditions. If either fails, it is irregular.
+
+## La trampa de los lados
+@@EN The tricky part about sides
+Imagina un cuadrado hecho con cuatro palitos unidos por las puntas. Si lo inclinas sin cambiar los palitos, dos esquinas pueden abrirse más que las otras. Los lados siguen iguales, pero la figura ya no es regular.
+@@EN Imagine a square made of four sticks joined at the ends. If you push it sideways without changing the sticks, two corners can open wider than the others. The sides are still equal, but the shape is no longer regular.
+@@HOJA
+@@TITULO Actividades
+@@SUB Día 52 · 15 de diciembre de 2026 · La respuesta está en la clase.
+
+## Actividades
+@@EN Activities
+1. Une los puntos para cerrar las cuatro piezas. Compara lados y ángulos. Anota R si parece regular o I si parece irregular, en orden.
+@@EN Join the dots to close the four pieces. Compare sides and angles. Write R if each looks regular or I if it looks irregular, in order.
+@@FIG 55
+____________________________________
+
+2. ¿Cuántos vértices tiene un heptágono?
+@@EN How many vertices does a heptagon have?
+____________________________________
+
+@@COL
+## Usa las pistas
+@@EN Use the clues
+3. Empareja 6, 7 y 8 con octágono, hexágono y heptágono.
+@@EN Match 6, 7 and 8 to octagon, hexagon and heptagon.
+____________________________________
+
+4. ¿Qué mides al comparar la abertura entre dos lados?
+@@EN What do you measure when you compare the opening between two sides?
+____________________________________
+
+5. Una pieza tiene lados iguales y ángulos distintos. ¿Es regular? ¿Por qué?
+@@EN A piece has equal sides and different angles. Is it regular? Why?
+____________________________________
+
+## Escribe
+@@EN Write
+Las dos condiciones que comprobarías antes de llamar regular a un octágono.
+@@EN Write the two conditions you would check before calling an octagon regular.
+____________________________________
+____________________________________
+____________________________________
+____________________________________

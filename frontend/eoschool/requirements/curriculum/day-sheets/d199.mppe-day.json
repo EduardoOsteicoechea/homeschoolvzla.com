@@ -4,8 +4,8 @@
   "planDay": 199,
   "week": 40,
   "grade": "3er grado",
-  "title": "Día 199",
-  "dayKind": "teach",
+  "title": "Día 199 · Repaso o recuperación",
+  "dayKind": "review",
   "calendarDate": "2027-07-08",
   "holidayName": null,
   "holidayDate": null,
@@ -13,83 +13,148 @@
     "bib",
     "len",
     "ide",
+    "cie",
     "mat",
+    "eng",
     "ia"
   ],
   "sections": [
     {
       "id": "bib",
       "label": "Biblia",
-      "objective": "Lectura bíblica diaria (tres pistas)",
+      "objective": "Recuperar: La alegría de alabar",
       "learning": "Gén–Ester: Ester 7, 8 · Job–Mal: Zacarías 14; Malaquías 1, 2 · NT: Apocalipsis 20, 21",
-      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
-      "mode": "directo",
-      "activityKind": "bible",
-      "minutesEstimate": 10,
-      "topicShort": "el tema del día",
+      "canDo": "Explico una idea del pasaje y una aplicación concreta.",
+      "mode": "repaso",
+      "activityKind": "review",
+      "minutesEstimate": 4,
+      "topicShort": "La alegría de alabar",
       "activities": [
-        "Lee en silencio y marca un versículo clave (8–12 versículos si es largo).",
-        "Responde: ¿qué pasó? — 2 frases."
+        "Si faltaste, recupera solo lo esencial del día pendiente. Si estás al día, une una imagen de tu lectura con el versículo que la explica.",
+        "Elige una imagen ya trabajada para el día 200. No repitas las demás tareas."
+      ],
+      "references": [
+        "Lectura familiar complementaria; sin evaluación de pasajes nuevos.",
+        "Pasaje de trabajo de la semana: Apocalipsis 19:5-7."
       ]
     },
     {
       "id": "len",
       "label": "Lenguaje",
-      "objective": "Usar en la escritura ciertas restricciones del sistema de escritura alfabético. · Escribir reseñas de obras literarias. · Producir textos a partir de diferentes inicios. · Utilizar en la escritura recursos ortográficos fundamentales. · Conocer nociones ortográficas del sistema de escritura. · Escribir convencionalmente palabras con sílabas complejas.",
-      "learning": "Aplica a la escritura algunas restricciones del sistema de escritura alfabético: dígrafo gu en gue-gui; qu en que-qui.",
-      "canDo": "Al terminar puedes leer y escribir con oraciones completas sobre el tema.",
-      "mode": "directo",
-      "activityKind": "default",
-      "minutesEstimate": 18,
-      "topicShort": "aplica a la escritura algunas restricciones del sistema de escritura…",
+      "objective": "Recuperar: Nueva versión de un cuento",
+      "learning": "Vuelve a una sola evidencia del proyecto «Exposición final: de la Tierra al cielo».",
+      "canDo": "Presento mi versión y explico una corrección de gu o qu.",
+      "mode": "repaso",
+      "activityKind": "review",
+      "minutesEstimate": 4,
+      "topicShort": "Nueva versión de un cuento",
       "activities": [
-        "Lee un texto corto con un adulto; anota 3 ideas y escribe 4 oraciones con ellas.",
-        "Lista 5 palabras clave del texto y úsalas en 2 frases nuevas."
+        "Si faltaste, recupera solo lo esencial del día pendiente. Si estás al día, lee tu borrador sin la ayuda del modelo y corrige una frase.",
+        "Elige una imagen ya trabajada para el día 200. No repitas las demás tareas."
+      ],
+      "references": [
+        "EE. UU. W.3.3 (parcial) · Inglaterra En/Y3-4/Writing (parcial) · Australia AC9E3LE05 (parcial)",
+        "EE. UU. RF.3.3 (nacional) · Inglaterra En/Y4/Spelling (nacional) · Australia AC9E3LY11 (nacional)"
       ]
     },
     {
       "id": "ide",
       "label": "Identidad",
-      "objective": "Otra civilización",
-      "learning": "En los grados 3–5 se compara cómo vivía la gente en otro tiempo y en otro lugar.",
-      "canDo": "Al terminar puedes explicar 4 hechos concretos del tema con tus palabras.",
-      "mode": "directo",
-      "activityKind": "default",
-      "minutesEstimate": 18,
-      "topicShort": "en los grados 3–5 se compara cómo vivía la gente…",
+      "objective": "Recuperar: Del Nilo a mi comunidad",
+      "learning": "Vuelve a una sola evidencia del proyecto «Exposición final: de la Tierra al cielo».",
+      "canDo": "Explico un cambio y justifico una decisión de convivencia.",
+      "mode": "repaso",
+      "activityKind": "review",
+      "minutesEstimate": 4,
+      "topicShort": "Del Nilo a mi comunidad",
       "activities": [
-        "Investiga con un adulto 4 hechos de Otra civilización; escríbelos en oraciones.",
-        "Conecta 1 hecho con tu vida: «Esto me importa porque…»."
+        "Si faltaste, recupera solo lo esencial del día pendiente. Si estás al día, busca una pista en tu mapa o fuente que apoye lo que dijiste.",
+        "Elige una imagen ya trabajada para el día 200. No repitas las demás tareas."
+      ],
+      "references": [
+        "Ampliación de la malla: C3 D2.His.2.3-5 · comparar épocas.",
+        "EE. UU. C3 D2.Civ.12.3-5 (parcial) · Inglaterra En/Spoken (parcial) · Australia AC9HS3K06 (parcial)"
+      ]
+    },
+    {
+      "id": "cie",
+      "label": "Ciencias Naturales",
+      "objective": "Recuperar: Bitácora del cielo",
+      "learning": "Vuelve a una sola evidencia del proyecto «Exposición final: de la Tierra al cielo».",
+      "canDo": "Explico un cambio con dos fechas y reconozco un límite.",
+      "mode": "repaso",
+      "activityKind": "review",
+      "minutesEstimate": 4,
+      "topicShort": "Bitácora del cielo",
+      "activities": [
+        "Si faltaste, recupera solo lo esencial del día pendiente. Si estás al día, separa con dos colores lo observado y lo que supones.",
+        "Elige una imagen ya trabajada para el día 200. No repitas las demás tareas."
+      ],
+      "references": [
+        "EE. UU. 5-ESS1-2 (parcial) · Inglaterra Sc/Y5/Earth (parcial) · Australia AC9S3I03 (parcial)"
       ]
     },
     {
       "id": "mat",
-      "label": "Matemáticas",
-      "objective": "División",
-      "learning": "Grade 3 entiende la división como un reparto en grupos iguales y la relaciona con la multiplicación.",
-      "canDo": "Al terminar puedes resolver 4 ítems y explicar un procedimiento en el cuaderno.",
-      "mode": "directo",
-      "activityKind": "operations",
-      "minutesEstimate": 20,
-      "topicShort": "grade 3 entiende la división como un reparto en grupos…",
+      "label": "Matemática",
+      "objective": "Recuperar: Datos del observatorio",
+      "learning": "Vuelve a una sola evidencia del proyecto «Exposición final: de la Tierra al cielo».",
+      "canDo": "Justifico una lectura y compruebo un reparto sin ayuda.",
+      "mode": "repaso",
+      "activityKind": "review",
+      "minutesEstimate": 4,
+      "topicShort": "Datos del observatorio",
       "activities": [
-        "Resuelve en el cuaderno: 367 + 428 = 10000 − 4567 = 12 × 9 = 72 ÷ 6 =. Muestra el procedimiento en al menos 2.",
-        "Elige 1 resultado y explica con palabras por qué tiene sentido."
+        "Si faltaste, recupera solo lo esencial del día pendiente. Si estás al día, cubre la respuesta y comprueba tu razonamiento con otro dibujo.",
+        "Elige una imagen ya trabajada para el día 200. No repitas las demás tareas."
+      ],
+      "references": [
+        "EE. UU. 3.MD.B.3 (directo) · Inglaterra Ma/Y4/Statistics (directo) · Australia AC9M3ST03 (directo)",
+        "Ampliación de la malla: CCSS 3.OA.A.2 y 3.OA.B.6 · interpretar el cociente y comprobarlo."
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "Recuperar: Reflexión: at first / now",
+      "learning": "Modelo: At first I thought so. Now I can explain why.",
+      "canDo": "Escribo y leo una versión propia que coincide con la imagen.",
+      "mode": "repaso",
+      "activityKind": "review",
+      "minutesEstimate": 4,
+      "topicShort": "Reflexión: at first / now",
+      "activities": [
+        "Si faltaste, recupera solo lo esencial del día pendiente. Si estás al día, tapa el modelo. Corrige una palabra y lee tu frase sin traducirla.",
+        "Elige una imagen ya trabajada para el día 200. No repitas las demás tareas."
+      ],
+      "references": [
+        "Inglés adicional · meta propia. Se evalúa la producción en inglés, no la traducción memorizada."
       ]
     },
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Inventario",
-      "learning": "Describe una pieza: tipo, color y cantidad. Tú lo dices; el agente solo lo anota.",
-      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
-      "mode": "directo",
-      "activityKind": "ai",
-      "minutesEstimate": 15,
-      "topicShort": "Inventario",
+      "objective": "Recuperar: Revisión independiente",
+      "learning": "Aplica la regla al proyecto «Exposición final: de la Tierra al cielo». El niño decide y verifica; el agente solo registra.",
+      "canDo": "Demuestro con un ejemplo por qué mi corrección funciona.",
+      "mode": "repaso",
+      "activityKind": "review",
+      "minutesEstimate": 4,
+      "topicShort": "Revisión independiente",
       "activities": [
-        "Describe una pieza: tipo, color y cantidad. Tú lo dices; el agente solo lo anota."
+        "Si faltaste, recupera solo lo esencial del día pendiente. Si estás al día, compara tu dibujo y la ficha. Tacha un dato sin respaldo.",
+        "Elige una imagen ya trabajada para el día 200. No repitas las demás tareas."
+      ],
+      "references": [
+        "Taller propio de IA · se acepta el prototipo en papel, sin datos personales."
       ]
     }
-  ]
+  ],
+  "phase": "Repaso o recuperación",
+  "weekProject": "Exposición final: de la Tierra al cielo",
+  "recoveryDays": [
+    197,
+    198
+  ],
+  "presentationDay": 200
 }

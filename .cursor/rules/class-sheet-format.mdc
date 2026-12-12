@@ -8,7 +8,11 @@ alwaysApply: false
 
 La hoja es apaisada, dos columnas. El texto se lee. Un renglón por frase, sin aire, es un muro: no se entrega así. La voz, el arranque y las palabras nuevas están en `class-redaccion.mdc`.
 
-El render solo entiende esto: `## ` (negrita y un hueco), una línea en blanco (pausa corta), `@@COL` (la columna derecha empieza aquí), `@@HOJA` (otra hoja) y `____________________________________` (raya para escribir). No inventes otra marca.
+El formato base usa `## ` (negrita y un hueco), una línea en blanco (pausa corta), `@@COL` (la columna derecha empieza aquí), `@@HOJA` (otra hoja) y `____________________________________` (raya para escribir).
+
+Desde la semana 11, cada subtítulo, párrafo, pregunta e instrucción en español lleva debajo `@@EN ` y su traducción inglesa, sin una línea en blanco entre ambos. Conserva el sentido y el orden siempre que el inglés lo permita. Los dos idiomas comparten número, recuadro y respuesta. No dupliques la respuesta del niño.
+
+La primera pregunta de actividad lleva `@@FIG 55` después de su traducción y antes de la raya. La imagen de 55 mm de alto queda en el mismo recuadro. En S11 se selecciona por día y materia en `backend/pkg/pdf/sheet_figures.go`. Antes de activar otras semanas registra sus ilustraciones y fuentes; las fichas del calendario no son las hojas de clase.
 
 La primera hoja es clase. Lo que sigue a `@@HOJA` es actividad. La de fotos es evidencia. El zoom solo existe en la de actividad. El detalle está en `sheet-kinds.mdc`.
 
@@ -36,4 +40,4 @@ Inglés entra en la semana igual que las otras materias. El año enseña a escri
 
 ## Matemática
 
-La primera hoja sigue siendo la clase del día. La segunda no se escribe en el texto: es la planilla dibujada, y se queda así hasta que el niño la domine. A la izquierda, las tablas del 6 al 9, dos filas de productos de tres cifras en cuadrícula, una fila de producto por una cifra y una fila de divisiones exactas. A la derecha, una rejilla de cinco por diez: figuras y cuerpos arriba, objetos abajo, cada uno con su raya para el nombre. Cada día cambia los números y el orden de las figuras.
+La primera hoja sigue siendo la clase del día. En S11 la segunda es la actividad bilingüe ilustrada y la tercera es la planilla dibujada (hasta S10, la segunda). En D54 y D55 la planilla es referencia opcional y no se califica. A la izquierda, las tablas del 6 al 9, dos filas de productos de tres cifras en cuadrícula, una fila de producto por una cifra y una fila de divisiones exactas. A la derecha, una rejilla de cinco por diez: figuras y cuerpos arriba, objetos abajo, cada uno con su raya para el nombre. Cada día cambia los números y el orden de las figuras.

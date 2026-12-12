@@ -4,7 +4,7 @@
   "planDay": 191,
   "week": 39,
   "grade": "3er grado",
-  "title": "Día 191",
+  "title": "Día 191 · Explorar",
   "dayKind": "teach",
   "calendarDate": "2027-06-28",
   "holidayName": null,
@@ -12,84 +12,141 @@
   "scheduledSections": [
     "bib",
     "len",
+    "ide",
     "cie",
     "mat",
+    "eng",
     "ia"
   ],
   "sections": [
     {
       "id": "bib",
       "label": "Biblia",
-      "objective": "Lectura bíblica diaria (tres pistas)",
+      "objective": "Reconocer: Una acción de gracias",
       "learning": "Gén–Ester: Nehemías 2, 3 · Job–Mal: Habacuc 2, 3; Sofonías 1 · NT: Apocalipsis 10",
-      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "canDo": "Explico una idea del pasaje y una aplicación concreta.",
       "mode": "directo",
       "activityKind": "bible",
       "minutesEstimate": 10,
-      "topicShort": "el tema del día",
+      "topicShort": "Una acción de gracias",
       "activities": [
-        "Lee en silencio y marca un versículo clave (8–12 versículos si es largo).",
-        "Responde: ¿qué pasó? — 2 frases."
+        "Lee con un adulto Apocalipsis 11:15-17. Localiza una palabra que ayude a explicar una acción de gracias.",
+        "Dibuja un símbolo del pasaje. Recuerda una idea de S38: La alabanza al Creador."
+      ],
+      "references": [
+        "Elige un fragmento breve. Las tres pistas son una guía de lectura.",
+        "Pasaje de trabajo de la semana: Apocalipsis 11:15-17."
       ]
     },
     {
       "id": "len",
       "label": "Lenguaje",
-      "objective": "Conocer y usar en la escritura la diferencia de género femenino/masculino.",
-      "learning": "B) el género se diferencia usando palabras diferentes: hombre/mujer, caballo/yegua, vaca/toro.",
-      "canDo": "Al terminar puedes leer y escribir con oraciones completas sobre el tema.",
+      "objective": "Elige un título para una escena del museo.",
+      "learning": "Escribe cuentos a partir de títulos e imágenes.",
+      "canDo": "Mi cuento conecta título, imagen y desenlace.",
       "mode": "directo",
       "activityKind": "default",
       "minutesEstimate": 18,
-      "topicShort": "b) el género se diferencia usando palabras diferentes",
+      "topicShort": "Cuento a partir de una imagen",
       "activities": [
-        "Lee un texto corto con un adulto; anota 3 ideas y escribe 4 oraciones con ellas.",
-        "Lista 5 palabras clave del texto y úsalas en 2 frases nuevas."
+        "Subraya una pista en la tarjeta ilustrada. Recuerda una idea de S38: Parejas de palabras.",
+        "¿En qué detalle te fijaste primero?"
+      ],
+      "references": [
+        "EE. UU. W.3.3 (directo) · Inglaterra En/Y3-4/Writing (directo) · Australia AC9E3LE05 (directo)"
+      ]
+    },
+    {
+      "id": "ide",
+      "label": "Identidad",
+      "objective": "Prepara una ficha de un maestro venezolano y su aporte.",
+      "learning": "Conoce a los grandes maestros venezolanos Simón Rodríguez y Luis Beltrán Prieto Figueroa y valora el día del Maestro.",
+      "canDo": "Identifico un aporte histórico y justifico un símbolo.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 12,
+      "topicShort": "Sala de memoria venezolana",
+      "activities": [
+        "Marca una pista en la imagen o mapa. Recuerda una idea de S38: Planos de la feria.",
+        "¿En qué detalle te fijaste primero?"
+      ],
+      "references": [
+        "EE. UU. C3 D2.His.3.3-5 (nacional) · Inglaterra Hi/KS2 (nacional) · Australia AC9HS3K01 (nacional)"
       ]
     },
     {
       "id": "cie",
       "label": "Ciencias Naturales",
-      "objective": "La Tierra en el universo — La fuerza de gravedad",
+      "objective": "Compara dibujos de dos caídas y señala una condición que varió.",
       "learning": "Realiza actividades prácticas para observar los efectos de la fuerza de gravedad en diferentes objetos (caída libre, peso).",
-      "canDo": "Al terminar puedes registrar 3 caídas o empujes y describir la dirección.",
+      "canDo": "Anoto hora, posición y una diferencia observable.",
       "mode": "directo",
-      "activityKind": "forces",
-      "minutesEstimate": 18,
-      "topicShort": "realiza actividades prácticas para observar los efectos de la fuerza…",
+      "activityKind": "default",
+      "minutesEstimate": 15,
+      "topicShort": "Registrar sin inventar",
       "activities": [
-        "3 pruebas seguras de caída o rodar; anota altura y qué pasó.",
-        "Frase: «La fuerza de gravedad hace que…»."
+        "Rotula el cambio en tu esquema. Recuerda una idea de S38: Papel plano y arrugado.",
+        "¿En qué detalle te fijaste primero?"
+      ],
+      "references": [
+        "EE. UU. 5-PS2-1 (parcial) · Inglaterra Sc/Y5/Forces (parcial) · Australia AC9S3I03 (parcial)"
       ]
     },
     {
       "id": "mat",
-      "label": "Matemáticas",
-      "objective": "Números y operaciones",
-      "learning": "Realiza cálculos de multiplicaciones con dos dígitos y por la unidad seguida de cero.",
-      "canDo": "Al terminar puedes resolver 4 ítems y explicar un procedimiento en el cuaderno.",
+      "label": "Matemática",
+      "objective": "Clasifica 24 votos en categorías que no se solapen.",
+      "learning": "Recopila, organiza, clasifica y representa gráficamente datos.",
+      "canDo": "Diferencio el dato observado de un reparto supuesto.",
       "mode": "directo",
-      "activityKind": "operations",
+      "activityKind": "default",
       "minutesEstimate": 20,
-      "topicShort": "realiza cálculos de multiplicaciones con dos dígitos y por la…",
+      "topicShort": "Encuesta del museo",
       "activities": [
-        "Resuelve en el cuaderno: 367 + 428 = 10000 − 4567 = 12 × 9 = 72 ÷ 6 =. Muestra el procedimiento en al menos 2.",
-        "Elige 1 resultado y explica con palabras por qué tiene sentido."
+        "Dibuja o completa el modelo que lo demuestra. Recuerda una idea de S38: Tiempos observados.",
+        "¿En qué detalle te fijaste primero?"
+      ],
+      "references": [
+        "EE. UU. 3.MD.B.3 (directo) · Inglaterra Ma/Y4/Statistics (directo) · Australia AC9M3ST03 (directo)"
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "Reconocer: Leer una gráfica en voz alta",
+      "learning": "Modelo: Our chart shows that most visitors chose the map.",
+      "canDo": "Escribo y leo una versión propia que coincide con la imagen.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 12,
+      "topicShort": "Leer una gráfica en voz alta",
+      "activities": [
+        "Señala en la ilustración qué describe el ejemplo. Escribe una frase parecida.",
+        "Une cada frase con el detalle que describe. Recuerda una idea de S38: Informe en pasado."
+      ],
+      "references": [
+        "Inglés adicional · meta propia. Se evalúa la producción en inglés, no la traducción memorizada."
       ]
     },
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Imagen",
-      "learning": "Dicta qué quieres ver en la imagen y qué no debe salir.",
-      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
+      "objective": "Reconocer: Revisión independiente",
+      "learning": "Aplica la regla al proyecto «Museo de datos de Venezuela». El niño decide y verifica; el agente solo registra.",
+      "canDo": "Demuestro con un ejemplo por qué mi corrección funciona.",
       "mode": "directo",
       "activityKind": "ai",
-      "minutesEstimate": 15,
-      "topicShort": "Imagen",
+      "minutesEstimate": 10,
+      "topicShort": "Revisión independiente",
       "activities": [
-        "Dicta qué quieres ver en la imagen y qué no debe salir."
+        "Haz una predicción antes de leer la propuesta del asistente. Usa como ejemplo «Museo de datos de Venezuela».",
+        "Señala en la imagen el detalle que puedes comprobar. Recuerda una idea de S38: Revisión independiente."
+      ],
+      "references": [
+        "Taller propio de IA · se acepta el prototipo en papel, sin datos personales."
       ]
     }
-  ]
+  ],
+  "phase": "Explorar",
+  "weekProject": "Museo de datos de Venezuela"
 }

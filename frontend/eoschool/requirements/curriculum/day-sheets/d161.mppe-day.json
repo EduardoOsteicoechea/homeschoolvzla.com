@@ -4,7 +4,7 @@
   "planDay": 161,
   "week": 33,
   "grade": "3er grado",
-  "title": "Día 161",
+  "title": "Día 161 · Explorar",
   "dayKind": "teach",
   "calendarDate": "2027-05-17",
   "holidayName": null,
@@ -12,84 +12,141 @@
   "scheduledSections": [
     "bib",
     "len",
+    "ide",
     "cie",
     "mat",
+    "eng",
     "ia"
   ],
   "sections": [
     {
       "id": "bib",
       "label": "Biblia",
-      "objective": "Lectura bíblica diaria (tres pistas)",
+      "objective": "Reconocer: La constancia al ayudar",
       "learning": "Gén–Ester: 1 Crónicas 12, 13 · Job–Mal: Ezequiel 29, 30, 31 · NT: Hebreos 5",
-      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "canDo": "Explico una idea del pasaje y una aplicación concreta.",
       "mode": "directo",
       "activityKind": "bible",
       "minutesEstimate": 10,
-      "topicShort": "el tema del día",
+      "topicShort": "La constancia al ayudar",
       "activities": [
-        "Lee la pista más corta en voz alta; subraya 1 verbo importante.",
-        "Escribe 1 pregunta de comprensión y respóndela con el texto. Cierra con 1 frase de aplicación en familia."
+        "Lee con un adulto Hebreos 6:10-12. Localiza una palabra que ayude a explicar la constancia al ayudar.",
+        "Dibuja un símbolo del pasaje. Recuerda una idea de S32: Recibir a otra persona."
+      ],
+      "references": [
+        "Elige un fragmento breve. Las tres pistas son una guía de lectura.",
+        "Pasaje de trabajo de la semana: Hebreos 6:10-12."
       ]
     },
     {
       "id": "len",
       "label": "Lenguaje",
-      "objective": "Tomar conciencia de la duda ortográfica.",
+      "objective": "Busca en una fuente dos palabras dudosas.",
       "learning": "Tiene conciencia de nociones ortográficas básicas y resuelve sus dudas recurriendo a diversas fuentes (Preguntar a otros, consultar materiales escritos a disposición).",
-      "canDo": "Al terminar puedes leer y escribir con oraciones completas sobre el tema.",
+      "canDo": "Justifico una corrección y organizo una petición.",
       "mode": "directo",
       "activityKind": "default",
       "minutesEstimate": 18,
-      "topicShort": "tiene conciencia de nociones ortográficas básicas y resuelve sus dudas…",
+      "topicShort": "Carta en colaboración",
       "activities": [
-        "Lee un texto corto con un adulto; anota 3 ideas y escribe 4 oraciones con ellas.",
-        "Lista 5 palabras clave del texto y úsalas en 2 frases nuevas."
+        "Subraya una pista en la tarjeta ilustrada. Recuerda una idea de S32: Familias de palabras.",
+        "¿En qué detalle te fijaste primero?"
+      ],
+      "references": [
+        "EE. UU. L.3.2.g (directo) · Inglaterra En/Y3-4/Writing (directo) · Australia AC9E3LY06 (directo)"
+      ]
+    },
+    {
+      "id": "ide",
+      "label": "Identidad",
+      "objective": "Señala en un plano a quién afectaría la falta de iluminación.",
+      "learning": "Conoce qué es la comunidad, tipos y organizaciones comunitarias; identifica a la escuela como parte de una comunidad más amplia, y valora los diferentes roles de las personas en la comunidad escolar (maestros, estudiantes, personal obrero, etc.).",
+      "canDo": "Doy una razón y recojo una opinión diferente.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 12,
+      "topicShort": "Escuchar al barrio",
+      "activities": [
+        "Marca una pista en la imagen o mapa. Recuerda una idea de S32: Servicios en el tiempo.",
+        "¿En qué detalle te fijaste primero?"
+      ],
+      "references": [
+        "EE. UU. C3 D2.Civ.2.3-5 (parcial) · Inglaterra Ge/KS2/Fieldwork (parcial) · Australia AC9HS3K07 (parcial)"
       ]
     },
     {
       "id": "cie",
       "label": "Ciencias Naturales",
-      "objective": "Energía – materia — La energía en las comunidades",
+      "objective": "Marca en el plano servicios que deben funcionar de noche.",
       "learning": "Reconoce la importancia del acceso a la energía en el desarrollo comunitario.",
-      "canDo": "Al terminar puedes observar, registrar y comparar con una tabla.",
+      "canDo": "Distingo un uso necesario de uno evitable.",
       "mode": "directo",
-      "activityKind": "observation",
-      "minutesEstimate": 18,
-      "topicShort": "la importancia del acceso a la energía en el desarrollo…",
+      "activityKind": "default",
+      "minutesEstimate": 15,
+      "topicShort": "Elegir prioridades",
       "activities": [
-        "Observa 15 min algo de la importancia del acceso a la energía en el desarrollo…; tabla con 3 filas de datos.",
-        "Compara 2 filas: similitud y diferencia."
+        "Rotula el cambio en tu esquema. Recuerda una idea de S32: Servicios que necesitan energía.",
+        "¿En qué detalle te fijaste primero?"
+      ],
+      "references": [
+        "EE. UU. 4-ESS3-1 (parcial) · Inglaterra Ge/KS2/Human (parcial) · Australia AC9S3H02 (parcial)"
       ]
     },
     {
       "id": "mat",
-      "label": "Matemáticas",
-      "objective": "Números y operaciones",
-      "learning": "Utilizan el cartel de valores para ubicar números o cantidades, hasta el diez mil.",
-      "canDo": "Al terminar puedes resolver 4 ítems y explicar un procedimiento en el cuaderno.",
+      "label": "Matemática",
+      "objective": "Agrupa 125 + 240 + 75 para facilitar la cuenta.",
+      "learning": "Realiza adiciones, sus propiedades y sustracciones con números hasta diez mil.",
+      "canDo": "Explico mi estrategia y detecto un resultado imposible.",
       "mode": "directo",
-      "activityKind": "operations",
+      "activityKind": "default",
       "minutesEstimate": 20,
-      "topicShort": "utilizan el cartel de valores para ubicar números o cantidades,…",
+      "topicShort": "Cuánto falta",
       "activities": [
-        "Resuelve en el cuaderno: 234 + 156 = 8000 − 325 = 47 × 6 = 84 ÷ 4 =. Muestra el procedimiento en al menos 2.",
-        "Elige 1 resultado y explica con palabras por qué tiene sentido."
+        "Dibuja o completa el modelo que lo demuestra. Recuerda una idea de S32: Lecturas de un medidor.",
+        "¿En qué detalle te fijaste primero?"
+      ],
+      "references": [
+        "EE. UU. 4.NBT.B.4 (parcial) · Inglaterra Ma/Y4/Add (parcial) · Australia AC9M3N03 (parcial)"
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "Reconocer: Opinión con razón",
+      "learning": "Modelo: I think we need a lamp because the path is dark.",
+      "canDo": "Escribo y leo una versión propia que coincide con la imagen.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 12,
+      "topicShort": "Opinión con razón",
+      "activities": [
+        "Señala en la ilustración qué describe el ejemplo. Escribe una frase parecida.",
+        "Une cada frase con el detalle que describe. Recuerda una idea de S32: Propósito con to."
+      ],
+      "references": [
+        "Inglés adicional · meta propia. Se evalúa la producción en inglés, no la traducción memorizada."
       ]
     },
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Imagen",
-      "learning": "Dicta qué quieres ver en la imagen y qué no debe salir.",
-      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
+      "objective": "Reconocer: Dos soluciones",
+      "learning": "Aplica la regla al proyecto «Carta al consejo comunitario». El niño decide y verifica; el agente solo registra.",
+      "canDo": "Aplico los mismos criterios a ambas opciones.",
       "mode": "directo",
       "activityKind": "ai",
-      "minutesEstimate": 15,
-      "topicShort": "Imagen",
+      "minutesEstimate": 10,
+      "topicShort": "Dos soluciones",
       "activities": [
-        "Dicta qué quieres ver en la imagen y qué no debe salir."
+        "Dibuja dos versiones de la página con el mismo dato comprobado. Usa como ejemplo «Carta al consejo comunitario».",
+        "Señala en la imagen el detalle que puedes comprobar. Recuerda una idea de S32: Dos soluciones."
+      ],
+      "references": [
+        "Taller propio de IA · se acepta el prototipo en papel, sin datos personales."
       ]
     }
-  ]
+  ],
+  "phase": "Explorar",
+  "weekProject": "Carta al consejo comunitario"
 }

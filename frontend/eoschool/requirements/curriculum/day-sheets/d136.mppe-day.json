@@ -4,7 +4,7 @@
   "planDay": 136,
   "week": 28,
   "grade": "3er grado",
-  "title": "Día 136",
+  "title": "Día 136 · Explorar",
   "dayKind": "teach",
   "calendarDate": "2027-04-12",
   "holidayName": null,
@@ -12,84 +12,141 @@
   "scheduledSections": [
     "bib",
     "len",
+    "ide",
     "cie",
     "mat",
+    "eng",
     "ia"
   ],
   "sections": [
     {
       "id": "bib",
       "label": "Biblia",
-      "objective": "Lectura bíblica diaria (tres pistas)",
+      "objective": "Reconocer: Los motivos para agradecer",
       "learning": "Gén–Ester: 1 Reyes 4, 5 · Job–Mal: Jeremías 25, 26 · NT: Filipenses 3",
-      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "canDo": "Explico una idea del pasaje y una aplicación concreta.",
       "mode": "directo",
       "activityKind": "bible",
       "minutesEstimate": 10,
-      "topicShort": "el tema del día",
+      "topicShort": "Los motivos para agradecer",
       "activities": [
-        "Elige solo NT o AT si el día es muy largo; lee una sección.",
-        "Dibuja un símbolo del pasaje. Cierra con 1 frase de aplicación en familia."
+        "Lee con un adulto Filipenses 4:4-9. Localiza una palabra que ayude a explicar los motivos para agradecer.",
+        "Dibuja un símbolo del pasaje. Recuerda una idea de S27: Las palabras que ayudan."
+      ],
+      "references": [
+        "Elige un fragmento breve. Las tres pistas son una guía de lectura.",
+        "Pasaje de trabajo de la semana: Filipenses 4:4-9."
       ]
     },
     {
       "id": "len",
       "label": "Lenguaje",
-      "objective": "Interpretar y usar refranes, expresiones y dichos del repertorio popular venezolano.",
-      "learning": "Conoce el sentido y usa un repertorio de expresiones, dichos y refranes. Ejemplos: “el papá de los helados”, “hijo de gato, caza ratón”, “no dejes para mañana lo que puedes hacer hoy”, “el que madruga, recoge agua clara”, “en el camino se enderezan las cargas”.",
-      "canDo": "Al terminar puedes resumir la idea central en 4 oraciones.",
-      "mode": "fragmentado",
-      "activityKind": "proverb",
-      "minutesEstimate": 15,
-      "topicShort": "el agua y la vida",
+      "objective": "Distingue una partida y una cédula ficticias por su función.",
+      "learning": "Conoce el sentido de la partida de nacimiento y la cédula de identidad.",
+      "canDo": "Identifico para qué sirve cada documento sin usar datos reales.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 18,
+      "topicShort": "Nombres y documentos",
       "activities": [
-        "4 oraciones que expliquen la idea central de el agua y la vida; no todo el listado del plan.",
-        "Dibuja un ícono que represente la idea."
+        "Subraya una pista en la tarjeta ilustrada. Recuerda una idea de S27: Una noticia accesible.",
+        "¿En qué detalle te fijaste primero?"
+      ],
+      "references": [
+        "EE. UU. RI.3.5 (nacional) · Inglaterra En/Y3-4/Reading (nacional) · Australia AC9E3LA03 (nacional)"
+      ]
+    },
+    {
+      "id": "ide",
+      "label": "Identidad",
+      "objective": "Compara documentos ficticios de dos familias y una necesidad de cada una.",
+      "learning": "Reconoce la diversidad familiar, comprende la importancia de la planificación familiar, e identifica las necesidades básicas para el bienestar de las familias.",
+      "canDo": "Distingo qué puede contar cada fuente.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 12,
+      "topicShort": "Historias de familia",
+      "activities": [
+        "Marca una pista en la imagen o mapa. Recuerda una idea de S27: Comunicar para incluir.",
+        "¿En qué detalle te fijaste primero?"
+      ],
+      "references": [
+        "EE. UU. C3 D2.Civ.10.3-5 (parcial) · Inglaterra NC/KS2 (parcial) · Australia AC9HP4P05 (parcial)"
       ]
     },
     {
       "id": "cie",
       "label": "Ciencias Naturales",
-      "objective": "Seres vivos — Las plantas",
+      "objective": "Completa una hoja con flechas para agua, luz y dióxido de carbono.",
       "learning": "Comprende la importancia de la fotosíntesis para las plantas y otros seres vivos.",
-      "canDo": "Al terminar puedes observar una planta y registrar partes y función.",
+      "canDo": "Explico el proceso sin memorizar una fórmula.",
       "mode": "directo",
-      "activityKind": "plants",
-      "minutesEstimate": 18,
-      "topicShort": "la importancia de la fotosíntesis para las plantas y otros…",
+      "activityKind": "default",
+      "minutesEstimate": 15,
+      "topicShort": "Qué intercambia una hoja",
       "activities": [
-        "Observa una planta 10 min; dibujo etiquetado (raíz, tallo, hoja).",
-        "2 frases: qué necesita para vivir según la importancia de la fotosíntesis para las plantas y otros…."
+        "Rotula el cambio en tu esquema. Recuerda una idea de S27: La hoja y la luz.",
+        "¿En qué detalle te fijaste primero?"
+      ],
+      "references": [
+        "EE. UU. MS-LS1-6 (parcial) · Inglaterra Sc/Y3/Plants (parcial) · Australia AC9S3U01 (parcial)"
       ]
     },
     {
       "id": "mat",
-      "label": "Matemáticas",
-      "objective": "Magnitudes y medidas",
-      "learning": "Utiliza las medidas de longitud, masa, capacidad y tiempo para medir diferentes objetos.",
-      "canDo": "Al terminar puedes medir, registrar y comparar dos longitudes con unidades.",
+      "label": "Matemática",
+      "objective": "Divide una tira en cuatro partes iguales y marca un cuarto.",
+      "learning": "Grade 3 entiende una fracción como partes iguales de un entero y la ubica en la recta.",
+      "canDo": "Justifico la equivalencia con un mismo entero.",
       "mode": "directo",
-      "activityKind": "measurement",
-      "minutesEstimate": 18,
-      "topicShort": "utiliza las medidas de longitud, masa, capacidad y tiempo para…",
+      "activityKind": "default",
+      "minutesEstimate": 20,
+      "topicShort": "Fracciones de una unidad",
       "activities": [
-        "Mide 4 objetos con regla o cinta; tabla: objeto, medida, unidad.",
-        "Compara dos medidas: ¿cuánto más largo es uno? Escribe la resta."
+        "Dibuja o completa el modelo que lo demuestra. Recuerda una idea de S27: Estimaciones del huerto.",
+        "¿En qué detalle te fijaste primero?"
+      ],
+      "references": [
+        "Ampliación de la malla: CCSS 3.NF.A.1–2 · entero y recta numérica."
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "Reconocer: Lista con comas y and",
+      "learning": "Modelo: It needs light, water and air.",
+      "canDo": "Escribo y leo una versión propia que coincide con la imagen.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 12,
+      "topicShort": "Lista con comas y and",
+      "activities": [
+        "Señala en la ilustración qué describe el ejemplo. Escribe una frase parecida.",
+        "Une cada frase con el detalle que describe. Recuerda una idea de S27: Pregunta y respuesta en pasado."
+      ],
+      "references": [
+        "Inglés adicional · meta propia. Se evalúa la producción en inglés, no la traducción memorizada."
       ]
     },
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Imagen",
-      "learning": "Dicta qué quieres ver en la imagen y qué no debe salir.",
-      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
+      "objective": "Reconocer: Datos y fuentes",
+      "learning": "Aplica la regla al proyecto «Carné ficticio de una planta». El niño decide y verifica; el agente solo registra.",
+      "canDo": "Cito la fuente y distingo lo que no se sabe.",
       "mode": "directo",
       "activityKind": "ai",
-      "minutesEstimate": 15,
-      "topicShort": "Imagen",
+      "minutesEstimate": 10,
+      "topicShort": "Datos y fuentes",
       "activities": [
-        "Dicta qué quieres ver en la imagen y qué no debe salir."
+        "Marca el dato del gráfico que sí puede copiar el asistente. Usa como ejemplo «Carné ficticio de una planta».",
+        "Señala en la imagen el detalle que puedes comprobar. Recuerda una idea de S27: Datos y fuentes."
+      ],
+      "references": [
+        "Taller propio de IA · se acepta el prototipo en papel, sin datos personales."
       ]
     }
-  ]
+  ],
+  "phase": "Explorar",
+  "weekProject": "Carné ficticio de una planta"
 }

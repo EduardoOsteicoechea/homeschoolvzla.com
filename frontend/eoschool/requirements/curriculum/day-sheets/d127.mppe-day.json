@@ -4,7 +4,7 @@
   "planDay": 127,
   "week": 26,
   "grade": "3er grado",
-  "title": "Día 127",
+  "title": "Día 127 · Practicar",
   "dayKind": "teach",
   "calendarDate": "2027-03-30",
   "holidayName": null,
@@ -13,83 +13,140 @@
     "bib",
     "len",
     "ide",
+    "cie",
     "mat",
+    "eng",
     "ia"
   ],
   "sections": [
     {
       "id": "bib",
       "label": "Biblia",
-      "objective": "Lectura bíblica diaria (tres pistas)",
+      "objective": "Practicar: La unidad en Cristo",
       "learning": "Gén–Ester: 2 Samuel 9, 10 · Job–Mal: Jeremías 3, 4 · NT: Gálatas 3",
-      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "canDo": "Explico una idea del pasaje y una aplicación concreta.",
       "mode": "directo",
       "activityKind": "bible",
       "minutesEstimate": 10,
-      "topicShort": "el tema del día",
+      "topicShort": "La unidad en Cristo",
       "activities": [
-        "Lee en silencio y marca un versículo clave (8–12 versículos si es largo).",
-        "Responde: ¿qué pasó? — 2 frases."
+        "Compara tu símbolo con el pasaje. Señala un detalle que el texto sí menciona.",
+        "Dibuja un símbolo del pasaje."
+      ],
+      "references": [
+        "Elige un fragmento breve. Las tres pistas son una guía de lectura.",
+        "Pasaje de trabajo de la semana: Gálatas 3:26-29."
       ]
     },
     {
       "id": "len",
       "label": "Lenguaje",
-      "objective": "Conocer derechos fundamentales establecidos en la Constitución de la República Bolivariana de Venezuela.",
-      "learning": "Conoce algunos derechos fundamentales establecidos en la Constitución de la República Bolivariana de Venezuela.",
-      "canDo": "Al terminar puedes leer y escribir con oraciones completas sobre el tema.",
+      "objective": "Une titular y hecho de una noticia sobre educación.",
+      "learning": "Participa en comentarios de grupo sobre noticias de especial interés.",
+      "canDo": "Distingo un derecho, un hecho y una opinión.",
       "mode": "directo",
       "activityKind": "default",
       "minutesEstimate": 18,
-      "topicShort": "algunos derechos fundamentales establecidos en la Constitución de la República…",
+      "topicShort": "Derechos en una noticia",
       "activities": [
-        "Lee un texto corto con un adulto; anota 3 ideas y escribe 4 oraciones con ellas.",
-        "Lista 5 palabras clave del texto y úsalas en 2 frases nuevas."
+        "Subraya una pista en la tarjeta ilustrada.",
+        "Explica un paso a otra persona."
+      ],
+      "references": [
+        "EE. UU. SL.3.1 (parcial) · Inglaterra En/Spoken (parcial) · Australia AC9E3LY02 (parcial)"
       ]
     },
     {
       "id": "ide",
       "label": "Identidad",
-      "objective": "El mundo",
-      "learning": "En los grados 3–5 se usan mapas para localizar lugares y explicar cómo la geografía marca la vida de la gente.",
-      "canDo": "Al terminar puedes ubicar en un mapa 4 lugares del aprendizaje.",
+      "objective": "Compara respeto por un símbolo y cumplimiento de una norma.",
+      "learning": "Reconoce la importancia de las normas y reglas para la convivencia en la escuela y desarrolla habilidades para el trabajo en equipo, incluyendo la colaboración y la distribución de tareas.",
+      "canDo": "Explico un símbolo y una acción ciudadana concreta.",
       "mode": "directo",
-      "activityKind": "mapPlaces",
-      "minutesEstimate": 18,
-      "topicShort": "en los grados 3–5 se usan mapas para localizar lugares…",
+      "activityKind": "default",
+      "minutesEstimate": 12,
+      "topicShort": "Símbolos y convivencia",
       "activities": [
-        "Mapa de Venezuela; etiqueta 4 lugares del tema del día.",
-        "2 frases: «___ está al ___ de ___»."
+        "Marca una pista en la imagen o mapa.",
+        "Explica un paso a otra persona."
+      ],
+      "references": [
+        "EE. UU. C3 D2.Civ.12.3-5 (parcial) · Inglaterra En/Spoken (parcial) · Australia AC9HS3K06 (parcial)"
+      ]
+    },
+    {
+      "id": "cie",
+      "label": "Ciencias Naturales",
+      "objective": "Representa con flechas cómo una nueva semilla continúa el ciclo.",
+      "learning": "Reconoce las etapas del crecimiento y desarrollo de una planta.",
+      "canDo": "Explico cómo se repite el ciclo usando un modelo.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 15,
+      "topicShort": "Ciclo de una planta",
+      "activities": [
+        "Rotula el cambio en tu esquema.",
+        "Explica un paso a otra persona."
+      ],
+      "references": [
+        "EE. UU. 3-LS1-1 (directo) · Inglaterra Sc/Y3/Plants (anterior) · Australia AC9S3U01 (directo)"
       ]
     },
     {
       "id": "mat",
-      "label": "Matemáticas",
-      "objective": "Magnitudes y medidas",
-      "learning": "Utiliza su cuerpo para medir distintas superficies.",
-      "canDo": "Al terminar puedes medir, registrar y comparar dos longitudes con unidades.",
+      "label": "Matemática",
+      "objective": "Lee la escala de una jarra y mide un tallo dibujado.",
+      "learning": "Utiliza las medidas de longitud, masa, capacidad y tiempo para medir diferentes objetos.",
+      "canDo": "Uso una unidad adecuada para cada magnitud.",
       "mode": "directo",
-      "activityKind": "measurement",
-      "minutesEstimate": 18,
-      "topicShort": "usar su cuerpo para medir distintas superficies",
+      "activityKind": "default",
+      "minutesEstimate": 20,
+      "topicShort": "Registro de crecimiento",
       "activities": [
-        "Mide 4 objetos con regla o cinta; tabla: objeto, medida, unidad.",
-        "Compara dos medidas: ¿cuánto más largo es uno? Escribe la resta."
+        "Dibuja o completa el modelo que lo demuestra.",
+        "Explica un paso a otra persona."
+      ],
+      "references": [
+        "EE. UU. 3.MD.A.2 (parcial) · Inglaterra Ma/Y3/Measurement (anterior) · Australia AC9M3M02 (directo)"
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "Practicar: Cambios: opened y grew",
+      "learning": "Modelo: The seed opened. A root grew.",
+      "canDo": "Escribo y leo una versión propia que coincide con la imagen.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 12,
+      "topicShort": "Cambios: opened y grew",
+      "activities": [
+        "Cambia un detalle del dibujo y adapta la frase sin copiarla.",
+        "Une cada frase con el detalle que describe."
+      ],
+      "references": [
+        "Inglés adicional · meta propia. Se evalúa la producción en inglés, no la traducción memorizada."
       ]
     },
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Modelo",
-      "learning": "Di qué hacer si faltan piezas de un color.",
-      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
+      "objective": "Practicar: Datos y fuentes",
+      "learning": "Aplica la regla al proyecto «Diario de una semilla». El niño decide y verifica; el agente solo registra.",
+      "canDo": "Cito la fuente y distingo lo que no se sabe.",
       "mode": "directo",
       "activityKind": "ai",
-      "minutesEstimate": 15,
-      "topicShort": "Modelo",
+      "minutesEstimate": 10,
+      "topicShort": "Datos y fuentes",
       "activities": [
-        "Di qué hacer si faltan piezas de un color."
+        "Compara la ficha propuesta con el original y señala una omisión. Usa como ejemplo «Diario de una semilla».",
+        "Señala en la imagen el detalle que puedes comprobar."
+      ],
+      "references": [
+        "Taller propio de IA · se acepta el prototipo en papel, sin datos personales."
       ]
     }
-  ]
+  ],
+  "phase": "Practicar",
+  "weekProject": "Diario de una semilla"
 }

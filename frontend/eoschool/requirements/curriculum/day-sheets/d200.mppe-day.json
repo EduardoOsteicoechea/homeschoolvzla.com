@@ -4,108 +4,162 @@
   "planDay": 200,
   "week": 40,
   "grade": "3er grado",
-  "title": "Día 200 · Exposiciones",
+  "title": "Día 200 · Exposición",
   "dayKind": "exposition",
   "calendarDate": "2027-07-09",
   "holidayName": null,
   "holidayDate": null,
   "scheduledSections": [
     "bib",
-    "ide",
     "len",
-    "mat",
+    "ide",
     "cie",
+    "mat",
+    "eng",
     "ia"
   ],
   "sections": [
     {
       "id": "bib",
-      "label": "Biblia · Exposición",
-      "objective": "Exposición bíblica (repaso de la semana)",
-      "learning": "Prepara una exposición breve sobre la lectura de la semana. Gén–Ester: Ester 9, 10 · Job–Mal: Malaquías 3, 4 · NT: Apocalipsis 22",
-      "canDo": "Al terminar puedes contar en 1 minuto la idea del pasaje y una aplicación en casa.",
+      "label": "Biblia",
+      "objective": "Explicar: La alegría de alabar",
+      "learning": "Gén–Ester: Ester 9, 10 · Job–Mal: Malaquías 3, 4 · NT: Apocalipsis 22",
+      "canDo": "Explico una idea del pasaje y una aplicación concreta.",
       "mode": "exposition",
       "activityKind": "exposition",
-      "minutesEstimate": 12,
-      "topicShort": "el tema del día",
+      "minutesEstimate": 2,
+      "topicShort": "La alegría de alabar",
       "activities": [
-        "Lee en voz alta el pasaje de la semana sobre el tema del día; subraya 3 palabras clave.",
-        "Ensayo oral: explica qué pasó, qué enseña y una frase que puedes aplicar hoy en casa."
-      ]
-    },
-    {
-      "id": "ide",
-      "label": "Identidad · Exposición",
-      "objective": "Exposición · Cultura Venezolana · Territorio Productivo · Sociedad y Ciudadanía",
-      "learning": "Prepara una exposición sobre el foco de Identidad de la semana: Reconoce la importancia de las normas y reglas para la convivencia en la escuela y desarrolla habilidades para el trabajo en equipo, incluyendo la colaboración y la distribución de tareas. En los grados 3–5 se compara cómo vivía la gente en otro tiempo y en otro lugar.",
-      "canDo": "Al terminar puedes explicar el tema de Identidad de la semana con un ejemplo personal.",
-      "mode": "exposition",
-      "activityKind": "exposition",
-      "minutesEstimate": 18,
-      "topicShort": "normas de convivencia y trabajo en equipo",
-      "activities": [
-        "Prepara una exposición de 1 minuto sobre normas de convivencia y trabajo en equipo: 3 hechos y por qué importa en…",
-        "Dibuja o etiqueta un apoyo visual (mapa, línea o cartel) y ensaya la exposición con un adulto."
+        "Señala tu símbolo. Nombra el pasaje, su idea y una aplicación en casa.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "Lectura familiar complementaria; sin evaluación de pasajes nuevos.",
+        "Pasaje de trabajo de la semana: Apocalipsis 19:5-7.",
+        "Criterio local de autonomía. Síntesis: contrasta tu primer intento con el actual y explica qué mejoró."
       ]
     },
     {
       "id": "len",
-      "label": "Lenguaje · Exposición",
-      "objective": "Exposición · Crear nuevas versiones de cuentos conocidos. · Usar en la escritura ciertas restricciones del sistema de escritura alfabético. · Escribir reseñas de obras literarias. · Producir textos a partir de diferentes inicios. · Utilizar en la escritura recursos ortográficos fundamentales. · Conocer nociones ortográficas del sistema de escritura. · Escribir convencionalmente palabras con sílabas complejas.",
-      "learning": "Prepara una exposición sobre lo visto esta semana: Escribe nuevas versiones de cuentos conocidos. · Aplica a la escritura algunas restricciones del sistema de escritura alfabético: dígrafo gu en gue-gui; qu en que-qui. · Recomienda obras literarias mediante breves reseñas escritas. · Crea textos a partir de diferentes inicios: sueño con…; si yo fuera escritor/a…; cuando sea grande…; si yo fuera un caballo…; Simón Bolívar fue… · Escribe utilizando algunos recursos ortográficos básicos: mayúsculas en nombres propios y de lugares, al inicio de un texto; el punto al final de un texto. · Usa en la escritura ciertas reglas ortográficas básicas: al principio y al final de palabras siempre va una sola r (Rama, reto, risa, ruta, rosa / cantar, trepar, nacer, radar, hangar). Identifica cambios de significado según el uso de r/rr al interior de palabras: carro/ caro; perra/pera; cerro/cero. · Comienza a escribir convencionalmente las palabras que contienen sílabas del grupo consonante-consonante-vocal (CCV): clase, copla, tropa, fruta, flor, cobre, grama, drama, grillo…",
-      "canDo": "Al terminar puedes exponer el aprendizaje de Lenguaje con un ejemplo oral o escrito corto.",
+      "label": "Lenguaje",
+      "objective": "Explicar: Nueva versión de un cuento",
+      "learning": "Explica a otra persona qué demostraste en «Exposición final: de la Tierra al cielo».",
+      "canDo": "Presento mi versión y explico una corrección de gu o qu.",
       "mode": "exposition",
       "activityKind": "exposition",
-      "minutesEstimate": 18,
-      "topicShort": "reglas de r y rr en palabras",
+      "minutesEstimate": 2,
+      "topicShort": "Nueva versión de un cuento",
       "activities": [
-        "Escribe 4 oraciones o un párrafo corto que resuma reglas de r y rr en palabras para tu exposición.",
-        "Lee en voz alta tu texto; corrige mayúsculas y explica por qué importa lo que escribiste."
+        "Lee un fragmento de tu trabajo. Explica qué pista ayuda al lector.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "EE. UU. W.3.3 (parcial) · Inglaterra En/Y3-4/Writing (parcial) · Australia AC9E3LE05 (parcial)",
+        "EE. UU. RF.3.3 (nacional) · Inglaterra En/Y4/Spelling (nacional) · Australia AC9E3LY11 (nacional)",
+        "Criterio local de autonomía. Síntesis: contrasta tu primer intento con el actual y explica qué mejoró."
       ]
     },
     {
-      "id": "mat",
-      "label": "Matemáticas · Exposición",
-      "objective": "Exposición · Estadística y probabilidad · División",
-      "learning": "Prepara una exposición sobre lo visto esta semana: Recopila, organiza, clasifica y representa gráficamente datos. · Grade 3 entiende la división como un reparto en grupos iguales y la relaciona con la multiplicación.",
-      "canDo": "Al terminar puedes mostrar un ejemplo resuelto y explicar los pasos en voz alta.",
+      "id": "ide",
+      "label": "Identidad",
+      "objective": "Explicar: Del Nilo a mi comunidad",
+      "learning": "Explica a otra persona qué demostraste en «Exposición final: de la Tierra al cielo».",
+      "canDo": "Explico un cambio y justifico una decisión de convivencia.",
       "mode": "exposition",
       "activityKind": "exposition",
-      "minutesEstimate": 18,
-      "topicShort": "organiza, clasifica y representa gráficamente datos. · Grade 3 entiende…",
+      "minutesEstimate": 2,
+      "topicShort": "Del Nilo a mi comunidad",
       "activities": [
-        "Resuelve en el cuaderno 1 problema o croquis sobre organiza, clasifica y representa gráficamente datos. · Grade 3…",
-        "Exposición: explica el procedimiento, compara con un adulto y corrige si hace falta."
+        "Usa tu mapa o fuente. Compara dos lugares, épocas o decisiones.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "Ampliación de la malla: C3 D2.His.2.3-5 · comparar épocas.",
+        "EE. UU. C3 D2.Civ.12.3-5 (parcial) · Inglaterra En/Spoken (parcial) · Australia AC9HS3K06 (parcial)",
+        "Criterio local de autonomía. Síntesis: contrasta tu primer intento con el actual y explica qué mejoró."
       ]
     },
     {
       "id": "cie",
-      "label": "Ciencias Naturales · Exposición",
-      "objective": "Exposición · La Tierra en el universo — La fuerza de gravedad",
-      "learning": "Prepara una exposición sobre lo visto esta semana: Desarrolla habilidades para observar y registrar fenómenos astronómicos.",
-      "canDo": "Al terminar puedes explicar la idea científica de la semana con una evidencia u observación.",
+      "label": "Ciencias Naturales",
+      "objective": "Explicar: Bitácora del cielo",
+      "learning": "Explica a otra persona qué demostraste en «Exposición final: de la Tierra al cielo».",
+      "canDo": "Explico un cambio con dos fechas y reconozco un límite.",
       "mode": "exposition",
       "activityKind": "exposition",
-      "minutesEstimate": 18,
-      "topicShort": "observar y registrar fenómenos astronómicos",
+      "minutesEstimate": 2,
+      "topicShort": "Bitácora del cielo",
       "activities": [
-        "Prepara una exposición sobre observar y registrar fenómenos astronómicos: observa o recuerda una evidencia y anota…",
-        "Explica en voz alta tu conclusión y por qué crees que es así; dibuja un esquema de apoyo."
+        "Señala un registro. Di qué observaste y qué no puedes asegurar.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "EE. UU. 5-ESS1-2 (parcial) · Inglaterra Sc/Y5/Earth (parcial) · Australia AC9S3I03 (parcial)",
+        "Criterio local de autonomía. Síntesis: contrasta tu primer intento con el actual y explica qué mejoró."
+      ]
+    },
+    {
+      "id": "mat",
+      "label": "Matemática",
+      "objective": "Explicar: Datos del observatorio",
+      "learning": "Explica a otra persona qué demostraste en «Exposición final: de la Tierra al cielo».",
+      "canDo": "Justifico una lectura y compruebo un reparto sin ayuda.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 2,
+      "topicShort": "Datos del observatorio",
+      "activities": [
+        "Señala el dibujo y muestra cómo comprobaste tu respuesta.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "EE. UU. 3.MD.B.3 (directo) · Inglaterra Ma/Y4/Statistics (directo) · Australia AC9M3ST03 (directo)",
+        "Ampliación de la malla: CCSS 3.OA.A.2 y 3.OA.B.6 · interpretar el cociente y comprobarlo.",
+        "Criterio local de autonomía. Síntesis: contrasta tu primer intento con el actual y explica qué mejoró."
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "Explicar: Reflexión: at first / now",
+      "learning": "Modelo: At first I thought so. Now I can explain why.",
+      "canDo": "Escribo y leo una versión propia que coincide con la imagen.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 2,
+      "topicShort": "Reflexión: at first / now",
+      "activities": [
+        "Lee tu texto en inglés y responde una pregunta breve sobre tu imagen.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "Inglés adicional · meta propia. Se evalúa la producción en inglés, no la traducción memorizada.",
+        "Criterio local de autonomía. Síntesis: contrasta tu primer intento con el actual y explica qué mejoró."
       ]
     },
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Página",
-      "learning": "Decide un dato del inventario que la página muestra.",
-      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
-      "mode": "directo",
-      "activityKind": "ai",
-      "minutesEstimate": 15,
-      "topicShort": "Página",
+      "objective": "Explicar: Revisión independiente",
+      "learning": "Aplica la regla al proyecto «Exposición final: de la Tierra al cielo». El niño decide y verifica; el agente solo registra.",
+      "canDo": "Demuestro con un ejemplo por qué mi corrección funciona.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 2,
+      "topicShort": "Revisión independiente",
       "activities": [
-        "Decide un dato del inventario que la página muestra."
+        "Muestra la versión corregida. Nombra la regla y el dato que verificaste.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "Taller propio de IA · se acepta el prototipo en papel, sin datos personales.",
+        "Criterio local de autonomía. Síntesis: contrasta tu primer intento con el actual y explica qué mejoró."
       ]
     }
+  ],
+  "phase": "Exposición",
+  "weekProject": "Exposición final: de la Tierra al cielo",
+  "presentationWeeks": [
+    40
   ]
 }

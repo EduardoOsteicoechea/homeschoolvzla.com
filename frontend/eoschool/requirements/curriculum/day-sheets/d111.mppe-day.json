@@ -4,7 +4,7 @@
   "planDay": 111,
   "week": 23,
   "grade": "3er grado",
-  "title": "Día 111",
+  "title": "Día 111 · Explorar",
   "dayKind": "teach",
   "calendarDate": "2027-03-08",
   "holidayName": null,
@@ -12,84 +12,141 @@
   "scheduledSections": [
     "bib",
     "len",
+    "ide",
     "cie",
     "mat",
+    "eng",
     "ia"
   ],
   "sections": [
     {
       "id": "bib",
       "label": "Biblia",
-      "objective": "Lectura bíblica diaria (tres pistas)",
+      "objective": "Reconocer: Las partes de un cuerpo",
       "learning": "Gén–Ester: 1 Samuel 5, 6 · Job–Mal: Isaías 29, 30, 31 · NT: 1 Corintios 11",
-      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "canDo": "Explico una idea del pasaje y una aplicación concreta.",
       "mode": "directo",
       "activityKind": "bible",
       "minutesEstimate": 10,
-      "topicShort": "el tema del día",
+      "topicShort": "Las partes de un cuerpo",
       "activities": [
-        "Lee en silencio y marca un versículo clave (8–12 versículos si es largo).",
-        "Responde: ¿qué pasó? — 2 frases."
+        "Lee con un adulto 1 Corintios 12:14-22. Localiza una palabra que ayude a explicar las partes de un cuerpo.",
+        "Dibuja un símbolo del pasaje. Recuerda una idea de S22: Elegir lo que conviene."
+      ],
+      "references": [
+        "Elige un fragmento breve. Las tres pistas son una guía de lectura.",
+        "Pasaje de trabajo de la semana: 1 Corintios 12:14-22."
       ]
     },
     {
       "id": "len",
       "label": "Lenguaje",
-      "objective": "Localizar datos en mapas y gráficos.",
+      "objective": "Busca dos países y un océano en el mapamundi.",
       "learning": "Explora el mapamundi en busca de algunos países específicos y otros datos geográficos.",
-      "canDo": "Al terminar puedes localizar y etiquetar información en un mapa o esquema.",
+      "canDo": "Cuento una ruta con inicio, obstáculo y llegada.",
       "mode": "directo",
-      "activityKind": "map",
+      "activityKind": "default",
       "minutesEstimate": 18,
-      "topicShort": "explora el mapamundi en busca de algunos países específicos y…",
+      "topicShort": "Historieta viajera",
       "activities": [
-        "Dibuja o usa un mapa del tema; etiqueta 5 lugares y escribe 2 frases de ubicación.",
-        "Haz 3 preguntas «¿dónde está…?» y respóndelas con el mapa."
+        "Subraya una pista en la tarjeta ilustrada. Recuerda una idea de S22: Voces del bosque.",
+        "¿En qué detalle te fijaste primero?"
+      ],
+      "references": [
+        "EE. UU. RI.3.7 (parcial) · Inglaterra Ge/KS2/Locational (directo) · Australia AC9HS3S02 (directo)"
+      ]
+    },
+    {
+      "id": "ide",
+      "label": "Identidad",
+      "objective": "Traza en el mapa la relación entre África, el Caribe y Venezuela.",
+      "learning": "En los grados 3–5 se usan mapas para localizar lugares y explicar cómo la geografía marca la vida de la gente.",
+      "canDo": "Uso un mapa y una fuente para contar una historia con respeto.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 12,
+      "topicShort": "Viajes y memoria",
+      "activities": [
+        "Marca una pista en la imagen o mapa. Recuerda una idea de S22: Paisajes habitados.",
+        "¿En qué detalle te fijaste primero?"
+      ],
+      "references": [
+        "Ampliación de la malla: C3 D2.Geo.1.3-5 y D2.Geo.4.3-5 · ubicaciones y entorno."
       ]
     },
     {
       "id": "cie",
       "label": "Ciencias Naturales",
-      "objective": "El ambiente y sus interacciones — Biodiversidad",
+      "objective": "Detecta dos riesgos para la fauna en una historieta.",
       "learning": "Valora y protege la biodiversidad.",
-      "canDo": "Al terminar puedes clasificar evidencia local con criterio.",
-      "mode": "apalancado",
-      "activityKind": "biodiversity",
-      "minutesEstimate": 20,
-      "topicShort": "valora y protege la biodiversidad",
+      "canDo": "Justifico una decisión con evidencia del plano.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 15,
+      "topicShort": "Una ruta respetuosa",
       "activities": [
-        "Fotos o dibujos de 6 organismos; clasifica en 2 grupos y justifica.",
-        "Escribe 3 oraciones sobre biodiversidad en tu zona."
+        "Rotula el cambio en tu esquema. Recuerda una idea de S22: Hábitats en cambio.",
+        "¿En qué detalle te fijaste primero?"
+      ],
+      "references": [
+        "EE. UU. 3-LS4-4 (parcial) · Inglaterra Sc/Y4/Living (parcial) · Australia AC9S3H02 (parcial)"
       ]
     },
     {
       "id": "mat",
-      "label": "Matemáticas",
-      "objective": "Magnitudes y medidas",
+      "label": "Matemática",
+      "objective": "Mide un tramo del mapa con fichas iguales sin dejar huecos.",
       "learning": "Diferencia medidas convencionales y no convencionales.",
-      "canDo": "Al terminar puedes medir, registrar y comparar dos longitudes con unidades.",
+      "canDo": "Explico por qué cambia el número al cambiar la unidad.",
       "mode": "directo",
-      "activityKind": "measurement",
-      "minutesEstimate": 18,
-      "topicShort": "diferencia medidas convencionales y no convencionales",
+      "activityKind": "default",
+      "minutesEstimate": 20,
+      "topicShort": "Unidades del viajero",
       "activities": [
-        "Mide 4 objetos con regla o cinta; tabla: objeto, medida, unidad.",
-        "Compara dos medidas: ¿cuánto más largo es uno? Escribe la resta."
+        "Dibuja o completa el modelo que lo demuestra. Recuerda una idea de S22: Conteos por intervalos.",
+        "¿En qué detalle te fijaste primero?"
+      ],
+      "references": [
+        "EE. UU. 1.MD.A.2 (anterior) · Inglaterra Ma/Y1/Measurement (anterior) · Australia AC9M3M02 (anterior)"
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "Reconocer: Pasado: visited y saw",
+      "learning": "Modelo: We visited a forest. We saw a river.",
+      "canDo": "Escribo y leo una versión propia que coincide con la imagen.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 12,
+      "topicShort": "Pasado: visited y saw",
+      "activities": [
+        "Señala en la ilustración qué describe el ejemplo. Escribe una frase parecida.",
+        "Une cada frase con el detalle que describe. Recuerda una idea de S22: Contraste con but."
+      ],
+      "references": [
+        "Inglés adicional · meta propia. Se evalúa la producción en inglés, no la traducción memorizada."
       ]
     },
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Imagen",
-      "learning": "Dicta qué quieres ver en la imagen y qué no debe salir.",
-      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
+      "objective": "Reconocer: Instrucciones en orden",
+      "learning": "Aplica la regla al proyecto «Historieta de un viaje por el mundo». El niño decide y verifica; el agente solo registra.",
+      "canDo": "Explico qué cambia cuando invierto dos pasos.",
       "mode": "directo",
       "activityKind": "ai",
-      "minutesEstimate": 15,
-      "topicShort": "Imagen",
+      "minutesEstimate": 10,
+      "topicShort": "Instrucciones en orden",
       "activities": [
-        "Dicta qué quieres ver en la imagen y qué no debe salir."
+        "Dicta dos pasos para construir el modelo del dibujo. Usa como ejemplo «Historieta de un viaje por el mundo».",
+        "Señala en la imagen el detalle que puedes comprobar. Recuerda una idea de S22: Instrucciones en orden."
+      ],
+      "references": [
+        "Taller propio de IA · se acepta el prototipo en papel, sin datos personales."
       ]
     }
-  ]
+  ],
+  "phase": "Explorar",
+  "weekProject": "Historieta de un viaje por el mundo"
 }

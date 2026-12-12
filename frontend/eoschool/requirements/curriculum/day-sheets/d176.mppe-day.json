@@ -4,7 +4,7 @@
   "planDay": 176,
   "week": 36,
   "grade": "3er grado",
-  "title": "Día 176",
+  "title": "Día 176 · Explorar",
   "dayKind": "teach",
   "calendarDate": "2027-06-07",
   "holidayName": null,
@@ -12,84 +12,141 @@
   "scheduledSections": [
     "bib",
     "len",
+    "ide",
     "cie",
     "mat",
+    "eng",
     "ia"
   ],
   "sections": [
     {
       "id": "bib",
       "label": "Biblia",
-      "objective": "Lectura bíblica diaria (tres pistas)",
+      "objective": "Reconocer: Andar en la luz",
       "learning": "Gén–Ester: 2 Crónicas 16, 17 · Job–Mal: Oseas 6, 7, 8 · NT: 2 Pedro 2",
-      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "canDo": "Explico una idea del pasaje y una aplicación concreta.",
       "mode": "directo",
       "activityKind": "bible",
       "minutesEstimate": 10,
-      "topicShort": "el tema del día",
+      "topicShort": "Andar en la luz",
       "activities": [
-        "Elige solo NT o AT si el día es muy largo; lee una sección.",
-        "Dibuja un símbolo del pasaje. Cierra con 1 frase de aplicación en familia."
+        "Lee con un adulto 1 Juan 1:5-9. Localiza una palabra que ayude a explicar andar en la luz.",
+        "Dibuja un símbolo del pasaje. Recuerda una idea de S35: La paciencia del agricultor."
+      ],
+      "references": [
+        "Elige un fragmento breve. Las tres pistas son una guía de lectura.",
+        "Pasaje de trabajo de la semana: 1 Juan 1:5-9."
       ]
     },
     {
       "id": "len",
       "label": "Lenguaje",
-      "objective": "Tomar dictados con propósitos definidos.",
+      "objective": "Anota al dictado dos datos de un aviso.",
       "learning": "Toma dictado de textos cortos con propósitos específicos; por ejemplo, para comparar y corregir el escrito con un compañero/o; para registrar información de interés.",
-      "canDo": "Al terminar puedes escribir un dictado con ortografía revisada.",
+      "canDo": "Muestro el antes y el después de una corrección.",
       "mode": "directo",
-      "activityKind": "dictation",
+      "activityKind": "default",
       "minutesEstimate": 18,
-      "topicShort": "toma dictado de textos cortos con propósitos específicos",
+      "topicShort": "Edición del boletín",
       "activities": [
-        "Dictado: el adulto lee 8 palabras (tema del día); corrige y copia la versión final.",
-        "Elige 3 palabras y úsalas en oraciones propias."
+        "Subraya una pista en la tarjeta ilustrada. Recuerda una idea de S35: Lista y nota de compra.",
+        "¿En qué detalle te fijaste primero?"
+      ],
+      "references": [
+        "EE. UU. L.3.2.e (parcial) · Inglaterra En/Y4/Spelling (parcial) · Australia AC9E3LY11 (parcial)"
+      ]
+    },
+    {
+      "id": "ide",
+      "label": "Identidad",
+      "objective": "Compara dos formas documentadas de organizar una comunidad en épocas distintas.",
+      "learning": "En los grados 3–5 se compara cómo vivía la gente en otro tiempo y en otro lugar.",
+      "canDo": "Diferencio una función de una decisión de grupo.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 12,
+      "topicShort": "Decisiones públicas",
+      "activities": [
+        "Marca una pista en la imagen o mapa. Recuerda una idea de S35: Producción e intercambio.",
+        "¿En qué detalle te fijaste primero?"
+      ],
+      "references": [
+        "Ampliación de la malla: C3 D2.His.2.3-5 · comparar épocas."
       ]
     },
     {
       "id": "cie",
       "label": "Ciencias Naturales",
-      "objective": "Energía – materia — La energía en las comunidades",
+      "objective": "Señala la alternativa con menos horas de uso.",
       "learning": "Valorar la importancia de hacer buen uso de la energía en la comunidad para un uso sostenible de la misma.",
-      "canDo": "Al terminar puedes observar, registrar y comparar con una tabla.",
+      "canDo": "Diferencio un resultado medido de una propuesta.",
       "mode": "directo",
-      "activityKind": "observation",
-      "minutesEstimate": 18,
-      "topicShort": "valorar la importancia de hacer buen uso de la energía…",
+      "activityKind": "default",
+      "minutesEstimate": 15,
+      "topicShort": "Una recomendación con límites",
       "activities": [
-        "Observa 15 min algo de valorar la importancia de hacer buen uso de la energía…; tabla con 3 filas de datos.",
-        "Compara 2 filas: similitud y diferencia."
+        "Rotula el cambio en tu esquema. Recuerda una idea de S35: Dos planes de consumo.",
+        "¿En qué detalle te fijaste primero?"
+      ],
+      "references": [
+        "EE. UU. 4-ESS3-1 (parcial) · Inglaterra Ge/KS2/Human (parcial) · Australia AC9S3H02 (parcial)"
       ]
     },
     {
       "id": "mat",
-      "label": "Matemáticas",
-      "objective": "Números y operaciones",
-      "learning": "Cuenta y lee cantidades hasta el diez mil.",
-      "canDo": "Al terminar puedes practicar el contenido de hoy con procedimiento escrito.",
+      "label": "Matemática",
+      "objective": "Divide una cuadrícula de 12 por 13 en rectángulos fáciles.",
+      "learning": "Realiza cálculos de multiplicaciones con dos dígitos y por la unidad seguida de cero.",
+      "canDo": "Explico un producto de dos cifras con un modelo.",
       "mode": "directo",
       "activityKind": "default",
-      "minutesEstimate": 18,
-      "topicShort": "cuenta y lee cantidades hasta el diez mil",
+      "minutesEstimate": 20,
+      "topicShort": "Mosaico de ahorro",
       "activities": [
-        "Resuelve: 589 + 211 = 4500 − 1893 = 25 × 4 = 63 ÷ 7 =. Si no aplica, haz 4 ítems cortos del cuaderno del día.",
-        "Explica en 2 oraciones qué estrategia usaste."
+        "Dibuja o completa el modelo que lo demuestra. Recuerda una idea de S35: Paquetes escolares.",
+        "¿En qué detalle te fijaste primero?"
+      ],
+      "references": [
+        "EE. UU. 4.NBT.B.5 (parcial) · Inglaterra Ma/Y4/Mul (parcial) · Australia AC9M3N04 (parcial)"
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "Reconocer: Decisión con because",
+      "learning": "Modelo: We chose this plan because it saves energy.",
+      "canDo": "Escribo y leo una versión propia que coincide con la imagen.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 12,
+      "topicShort": "Decisión con because",
+      "activities": [
+        "Señala en la ilustración qué describe el ejemplo. Escribe una frase parecida.",
+        "Une cada frase con el detalle que describe. Recuerda una idea de S35: Comparación more … than."
+      ],
+      "references": [
+        "Inglés adicional · meta propia. Se evalúa la producción en inglés, no la traducción memorizada."
       ]
     },
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Imagen",
-      "learning": "Dicta qué quieres ver en la imagen y qué no debe salir.",
-      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
+      "objective": "Reconocer: Revisión independiente",
+      "learning": "Aplica la regla al proyecto «Boletín de decisiones responsables». El niño decide y verifica; el agente solo registra.",
+      "canDo": "Demuestro con un ejemplo por qué mi corrección funciona.",
       "mode": "directo",
       "activityKind": "ai",
-      "minutesEstimate": 15,
-      "topicShort": "Imagen",
+      "minutesEstimate": 10,
+      "topicShort": "Revisión independiente",
       "activities": [
-        "Dicta qué quieres ver en la imagen y qué no debe salir."
+        "Haz una predicción antes de leer la propuesta del asistente. Usa como ejemplo «Boletín de decisiones responsables».",
+        "Señala en la imagen el detalle que puedes comprobar. Recuerda una idea de S35: Dos soluciones."
+      ],
+      "references": [
+        "Taller propio de IA · se acepta el prototipo en papel, sin datos personales."
       ]
     }
-  ]
+  ],
+  "phase": "Explorar",
+  "weekProject": "Boletín de decisiones responsables"
 }

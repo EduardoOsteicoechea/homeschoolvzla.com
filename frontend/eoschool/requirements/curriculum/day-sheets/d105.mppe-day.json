@@ -4,108 +4,166 @@
   "planDay": 105,
   "week": 21,
   "grade": "3er grado",
-  "title": "Día 105 · Exposiciones",
+  "title": "Día 105 · Exposición",
   "dayKind": "exposition",
   "calendarDate": "2027-02-26",
   "holidayName": null,
   "holidayDate": null,
   "scheduledSections": [
     "bib",
-    "ide",
     "len",
-    "mat",
+    "ide",
     "cie",
+    "mat",
+    "eng",
     "ia"
   ],
   "sections": [
     {
       "id": "bib",
-      "label": "Biblia · Exposición",
-      "objective": "Exposición bíblica (repaso de la semana)",
-      "learning": "Prepara una exposición breve sobre la lectura de la semana. Gén–Ester: Jueces 17, 18 · Job–Mal: Isaías 14, 15, 16 · NT: 1 Corintios 3, 4",
-      "canDo": "Al terminar puedes contar en 1 minuto la idea del pasaje y una aplicación en casa.",
+      "label": "Biblia",
+      "objective": "Explicar: Cómo recibir al otro",
+      "learning": "Gén–Ester: Jueces 17, 18 · Job–Mal: Isaías 14, 15, 16 · NT: 1 Corintios 3, 4",
+      "canDo": "Explico una idea del pasaje y una aplicación concreta.",
       "mode": "exposition",
       "activityKind": "exposition",
-      "minutesEstimate": 12,
-      "topicShort": "el tema del día",
+      "minutesEstimate": 2,
+      "topicShort": "Cómo recibir al otro",
       "activities": [
-        "Lee en voz alta el pasaje de la semana sobre el tema del día; subraya 3 palabras clave.",
-        "Ensayo oral: explica qué pasó, qué enseña y una frase que puedes aplicar hoy en casa."
-      ]
-    },
-    {
-      "id": "ide",
-      "label": "Identidad · Exposición",
-      "objective": "Exposición · Otra civilización",
-      "learning": "Prepara una exposición sobre el foco de Identidad de la semana: En los grados 3–5 se compara cómo vivía la gente en otro tiempo y en otro lugar. En los grados 3–5 se usan mapas para localizar lugares y explicar cómo la geografía marca la vida de la gente.",
-      "canDo": "Al terminar puedes explicar el tema de Identidad de la semana con un ejemplo personal.",
-      "mode": "exposition",
-      "activityKind": "exposition",
-      "minutesEstimate": 18,
-      "topicShort": "en los grados 3–5 se compara cómo vivía la gente…",
-      "activities": [
-        "Prepara una exposición de 1 minuto sobre en los grados 3–5 se compara cómo vivía la gente…: 3 hechos y por qué…",
-        "Dibuja o etiqueta un apoyo visual (mapa, línea o cartel) y ensaya la exposición con un adulto."
+        "Señala tu símbolo. Nombra el pasaje, su idea y una aplicación en casa.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "Lectura familiar complementaria; sin evaluación de pasajes nuevos.",
+        "Pasaje de trabajo de la semana: Romanos 15:1-7.",
+        "Criterio local de autonomía. Sin modelo: aplica lo aprendido en otro ejemplo y muestra una prueba."
       ]
     },
     {
       "id": "len",
-      "label": "Lenguaje · Exposición",
-      "objective": "Exposición · Participar en intercambios sobre la utilidad de la tecnología. · Localizar datos en mapas y gráficos.",
-      "learning": "Prepara una exposición sobre lo visto esta semana: Participa en discusiones sobre la utilidad de la tecnología. · Ubica y lee en el mapa de Venezuela los nombres de un amplio repertorio de estados, ríos, lagos principales y el mar Caribe.",
-      "canDo": "Al terminar puedes exponer el aprendizaje de Lenguaje con un ejemplo oral o escrito corto.",
+      "label": "Lenguaje",
+      "objective": "Explicar: Mapa y pronóstico",
+      "learning": "Explica a otra persona qué demostraste en «Estación del tiempo en Venezuela».",
+      "canDo": "Cito un dato y su ubicación para sostener una opinión.",
       "mode": "exposition",
       "activityKind": "exposition",
-      "minutesEstimate": 18,
-      "topicShort": "discusiones sobre la utilidad de la tecnología. · Ubica y…",
+      "minutesEstimate": 2,
+      "topicShort": "Mapa y pronóstico",
       "activities": [
-        "Escribe 4 oraciones o un párrafo corto que resuma discusiones sobre la utilidad de la tecnología. · Ubica y… para…",
-        "Lee en voz alta tu texto; corrige mayúsculas y explica por qué importa lo que escribiste."
+        "Lee un fragmento de tu trabajo. Explica qué pista ayuda al lector.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "EE. UU. RI.3.7 (nacional) · Inglaterra Ge/KS2/Maps (nacional) · Australia AC9HS3K03 (nacional)",
+        "EE. UU. SL.3.1 (parcial) · Inglaterra Co/KS2 (parcial) · Australia AC9E3LY02 (parcial)",
+        "EE. UU. 3.MD.B.3 (directo) · Inglaterra Ma/Y4/Statistics (directo) · Australia AC9M3ST02 (directo)",
+        "Criterio local de autonomía. Sin modelo: aplica lo aprendido en otro ejemplo y muestra una prueba."
       ]
     },
     {
-      "id": "mat",
-      "label": "Matemáticas · Exposición",
-      "objective": "Exposición · Perímetro · Área · Geometría",
-      "learning": "Prepara una exposición sobre lo visto esta semana: Grade 3 halla el perímetro de un polígono a partir de sus lados y resuelve problemas con esa medida. · Grade 3 entiende el área como el número de unidades cuadradas que cubren una figura, sin huecos ni solapes. · Diferencia rectas paralelas y perpendiculares.",
-      "canDo": "Al terminar puedes mostrar un ejemplo resuelto y explicar los pasos en voz alta.",
+      "id": "ide",
+      "label": "Identidad",
+      "objective": "Explicar: Venezuela en el Caribe",
+      "learning": "Explica a otra persona qué demostraste en «Estación del tiempo en Venezuela».",
+      "canDo": "Uso una leyenda y distingo ciudad, estado y país.",
       "mode": "exposition",
       "activityKind": "exposition",
-      "minutesEstimate": 18,
-      "topicShort": "grade 3 halla el perímetro de un polígono a partir…",
+      "minutesEstimate": 2,
+      "topicShort": "Venezuela en el Caribe",
       "activities": [
-        "Resuelve en el cuaderno 1 problema o croquis sobre grade 3 halla el perímetro de un polígono a partir… y etiqueta…",
-        "Exposición: explica el procedimiento, compara con un adulto y corrige si hace falta."
+        "Usa tu mapa o fuente. Compara dos lugares, épocas o decisiones.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "EE. UU. C3 D2.Geo.3.3-5 (nacional) · Inglaterra Ge/KS2/Locational (nacional) · Australia AC9HS3K03 (nacional)",
+        "EE. UU. 3-ESS3-1 (parcial) · Inglaterra Ge/KS2/Physical (parcial) · Australia AC9HS3K05 (parcial)",
+        "Ampliación de la malla: C3 D2.Geo.1.3-5 y D2.Geo.4.3-5 · ubicaciones y entorno.",
+        "Criterio local de autonomía. Sin modelo: aplica lo aprendido en otro ejemplo y muestra una prueba."
       ]
     },
     {
       "id": "cie",
-      "label": "Ciencias Naturales · Exposición",
-      "objective": "Exposición · Tiempo y ciclo del agua · El ambiente y sus interacciones — Biodiversidad",
-      "learning": "Prepara una exposición sobre lo visto esta semana: Grade 3 representa datos del tiempo de una estación y describe el clima de una región. · Reconoce los efectos del cambio climático y sus consecuencias sobre la biodiversidad.",
-      "canDo": "Al terminar puedes explicar la idea científica de la semana con una evidencia u observación.",
+      "label": "Ciencias Naturales",
+      "objective": "Explicar: Tiempo y clima",
+      "learning": "Explica a otra persona qué demostraste en «Estación del tiempo en Venezuela».",
+      "canDo": "Distingo el tiempo de hoy de un patrón de muchos años.",
       "mode": "exposition",
       "activityKind": "exposition",
-      "minutesEstimate": 18,
-      "topicShort": "el clima y su cuidado",
+      "minutesEstimate": 2,
+      "topicShort": "Tiempo y clima",
       "activities": [
-        "Prepara una exposición sobre el clima y su cuidado: observa o recuerda una evidencia y anota 3 datos.",
-        "Explica en voz alta tu conclusión y por qué crees que es así; dibuja un esquema de apoyo."
+        "Señala un registro. Di qué observaste y qué no puedes asegurar.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "Ampliación de la malla: NGSS 3-ESS2-1 y 3-ESS2-2 · datos estacionales y clima.",
+        "EE. UU. 3-LS4-4 (parcial) · Inglaterra Sc/Y4/Living (parcial) · Australia AC9S3H02 (parcial)",
+        "Criterio local de autonomía. Sin modelo: aplica lo aprendido en otro ejemplo y muestra una prueba."
+      ]
+    },
+    {
+      "id": "mat",
+      "label": "Matemática",
+      "objective": "Explicar: Parcelas de observación",
+      "learning": "Explica a otra persona qué demostraste en «Estación del tiempo en Venezuela».",
+      "canDo": "Muestro que áreas iguales pueden tener perímetros distintos.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 2,
+      "topicShort": "Parcelas de observación",
+      "activities": [
+        "Señala el dibujo y muestra cómo comprobaste tu respuesta.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "Ampliación de la malla: CCSS 3.MD.C.5–6 · cubrir con cuadrados unidad.",
+        "Ampliación de la malla: CCSS 3.MD.D.8 · longitud del borde.",
+        "EE. UU. 3.MD.B.3 (directo) · Inglaterra Ma/Y4/Statistics (directo) · Australia AC9M3ST03 (directo)",
+        "Criterio local de autonomía. Sin modelo: aplica lo aprendido en otro ejemplo y muestra una prueba."
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "Explicar: Ayer y hoy: was / is",
+      "learning": "Modelo: It was sunny. Today it is cloudy.",
+      "canDo": "Escribo y leo una versión propia que coincide con la imagen.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 2,
+      "topicShort": "Ayer y hoy: was / is",
+      "activities": [
+        "Lee tu texto en inglés y responde una pregunta breve sobre tu imagen.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "Inglés adicional · meta propia. Se evalúa la producción en inglés, no la traducción memorizada.",
+        "Criterio local de autonomía. Sin modelo: aplica lo aprendido en otro ejemplo y muestra una prueba."
       ]
     },
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Página",
-      "learning": "Decide un dato del inventario que la página muestra.",
-      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
-      "mode": "directo",
-      "activityKind": "ai",
-      "minutesEstimate": 15,
-      "topicShort": "Página",
+      "objective": "Explicar: Instrucciones en orden",
+      "learning": "Aplica la regla al proyecto «Estación del tiempo en Venezuela». El niño decide y verifica; el agente solo registra.",
+      "canDo": "Explico qué cambia cuando invierto dos pasos.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 2,
+      "topicShort": "Instrucciones en orden",
       "activities": [
-        "Decide un dato del inventario que la página muestra."
+        "Muestra la versión corregida. Nombra la regla y el dato que verificaste.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "Taller propio de IA · se acepta el prototipo en papel, sin datos personales.",
+        "Criterio local de autonomía. Sin modelo: aplica lo aprendido en otro ejemplo y muestra una prueba."
       ]
     }
+  ],
+  "phase": "Exposición",
+  "weekProject": "Estación del tiempo en Venezuela",
+  "presentationWeeks": [
+    21
   ]
 }

@@ -4,7 +4,7 @@
   "planDay": 151,
   "week": 31,
   "grade": "3er grado",
-  "title": "Día 151",
+  "title": "Día 151 · Explorar",
   "dayKind": "teach",
   "calendarDate": "2027-05-03",
   "holidayName": null,
@@ -12,84 +12,141 @@
   "scheduledSections": [
     "bib",
     "len",
+    "ide",
     "cie",
     "mat",
+    "eng",
     "ia"
   ],
   "sections": [
     {
       "id": "bib",
       "label": "Biblia",
-      "objective": "Lectura bíblica diaria (tres pistas)",
+      "objective": "Reconocer: La enseñanza en familia",
       "learning": "Gén–Ester: 2 Reyes 15, 16 · Job–Mal: Ezequiel 5, 6 · NT: 1 Timoteo 6",
-      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "canDo": "Explico una idea del pasaje y una aplicación concreta.",
       "mode": "directo",
       "activityKind": "bible",
       "minutesEstimate": 10,
-      "topicShort": "el tema del día",
+      "topicShort": "La enseñanza en familia",
       "activities": [
-        "Lee en silencio y marca un versículo clave (8–12 versículos si es largo).",
-        "Responde: ¿qué pasó? — 2 frases."
+        "Lee con un adulto 2 Timoteo 1:5-7. Localiza una palabra que ayude a explicar la enseñanza en familia.",
+        "Dibuja un símbolo del pasaje. Recuerda una idea de S30: No cansarse de hacer el bien."
+      ],
+      "references": [
+        "Elige un fragmento breve. Las tres pistas son una guía de lectura.",
+        "Pasaje de trabajo de la semana: 2 Timoteo 1:5-7."
       ]
     },
     {
       "id": "len",
       "label": "Lenguaje",
-      "objective": "Escribir sus nombres y apellidos, y los de otras personas de su entorno cercano.",
+      "objective": "Corrige nombres de lugares en un cartel.",
       "learning": "Conoce y usa la mayúscula inicial en la escritura de nombres propios de personas y lugares.",
-      "canDo": "Al terminar puedes leer y escribir con oraciones completas sobre el tema.",
+      "canDo": "Redacto una norma clara y reviso nombres y tildes.",
       "mode": "directo",
       "activityKind": "default",
       "minutesEstimate": 18,
-      "topicShort": "y usa la mayúscula inicial en la escritura de nombres…",
+      "topicShort": "Acuerdos del aula",
       "activities": [
-        "Lee un texto corto con un adulto; anota 3 ideas y escribe 4 oraciones con ellas.",
-        "Lista 5 palabras clave del texto y úsalas en 2 frases nuevas."
+        "Subraya una pista en la tarjeta ilustrada. Recuerda una idea de S30: Reseña de un espectáculo.",
+        "¿En qué detalle te fijaste primero?"
+      ],
+      "references": [
+        "EE. UU. L.2.2.a (anterior) · Inglaterra En/Y2/GPS (anterior) · Australia AC9E3LY06 (anterior)"
+      ]
+    },
+    {
+      "id": "ide",
+      "label": "Identidad",
+      "objective": "Distingue una regla de aula de una preferencia.",
+      "learning": "Reconoce la importancia de las normas y reglas para la convivencia en la escuela y desarrolla habilidades para el trabajo en equipo, incluyendo la colaboración y la distribución de tareas.",
+      "canDo": "Justifico una norma con un beneficio colectivo.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 12,
+      "topicShort": "Responsabilidad compartida",
+      "activities": [
+        "Marca una pista en la imagen o mapa. Recuerda una idea de S30: El bolívar.",
+        "¿En qué detalle te fijaste primero?"
+      ],
+      "references": [
+        "EE. UU. C3 D2.Civ.12.3-5 (parcial) · Inglaterra En/Spoken (parcial) · Australia AC9HS3K06 (parcial)"
       ]
     },
     {
       "id": "cie",
       "label": "Ciencias Naturales",
-      "objective": "Fuerzas e imanes",
+      "objective": "Predice qué pasa al acercar dos imanes grandes de aula sin tocarlos.",
       "learning": "Grade 3 pregunta cómo un imán atrae o repele a otro sin tocarlo.",
-      "canDo": "Al terminar puedes observar, registrar y comparar con una tabla.",
+      "canDo": "Formulo una pregunta y registro dos resultados sin contacto.",
       "mode": "directo",
-      "activityKind": "observation",
-      "minutesEstimate": 18,
-      "topicShort": "grade 3 pregunta cómo un imán atrae o repele a…",
+      "activityKind": "default",
+      "minutesEstimate": 15,
+      "topicShort": "Imanes y movimiento",
       "activities": [
-        "Observa 15 min algo de grade 3 pregunta cómo un imán atrae o repele a…; tabla con 3 filas de datos.",
-        "Compara 2 filas: similitud y diferencia."
+        "Rotula el cambio en tu esquema. Recuerda una idea de S30: Cambios de energía.",
+        "¿En qué detalle te fijaste primero?"
+      ],
+      "references": [
+        "Ampliación de la malla: NGSS 3-PS2-3 · preguntas sobre fuerzas sin contacto."
       ]
     },
     {
       "id": "mat",
-      "label": "Matemáticas",
-      "objective": "Fracciones",
-      "learning": "Grade 3 entiende una fracción como partes iguales de un entero y la ubica en la recta.",
-      "canDo": "Al terminar puedes trazar rectas y puntos o clasificar figuras con vocabulario de geometría.",
+      "label": "Matemática",
+      "objective": "Ubica 4 095 en el cartel y cambia una cifra.",
+      "learning": "Utilizan el cartel de valores para ubicar números o cantidades, hasta el diez mil.",
+      "canDo": "Doy el valor de cada cifra y leo el número completo.",
       "mode": "directo",
-      "activityKind": "geometry",
-      "minutesEstimate": 18,
-      "topicShort": "grade 3 entiende una fracción como partes iguales de un…",
+      "activityKind": "default",
+      "minutesEstimate": 20,
+      "topicShort": "Contador de energía",
       "activities": [
-        "En cuadrícula, traza 3 rectas y marca 5 puntos; etiqueta rectas paralelas o perpendiculares si las hay.",
-        "Escribe 2 oraciones: «Una recta es…» y «Un punto es…» con tus palabras del cuaderno."
+        "Dibuja o completa el modelo que lo demuestra. Recuerda una idea de S30: Dos compras y un vuelto.",
+        "¿En qué detalle te fijaste primero?"
+      ],
+      "references": [
+        "EE. UU. 4.NBT.A.2 (parcial) · Inglaterra Ma/Y4/NPV (directo) · Australia AC9M3N01 (directo)"
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "Reconocer: Condición con if",
+      "learning": "Modelo: If we leave, we turn off the lights.",
+      "canDo": "Escribo y leo una versión propia que coincide con la imagen.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 12,
+      "topicShort": "Condición con if",
+      "activities": [
+        "Señala en la ilustración qué describe el ejemplo. Escribe una frase parecida.",
+        "Une cada frase con el detalle que describe. Recuerda una idea de S30: Relato con bought y paid."
+      ],
+      "references": [
+        "Inglés adicional · meta propia. Se evalúa la producción en inglés, no la traducción memorizada."
       ]
     },
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Imagen",
-      "learning": "Dicta qué quieres ver en la imagen y qué no debe salir.",
-      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
+      "objective": "Reconocer: Dos soluciones",
+      "learning": "Aplica la regla al proyecto «Acuerdos para un aula con energía». El niño decide y verifica; el agente solo registra.",
+      "canDo": "Aplico los mismos criterios a ambas opciones.",
       "mode": "directo",
       "activityKind": "ai",
-      "minutesEstimate": 15,
-      "topicShort": "Imagen",
+      "minutesEstimate": 10,
+      "topicShort": "Dos soluciones",
       "activities": [
-        "Dicta qué quieres ver en la imagen y qué no debe salir."
+        "Dibuja dos versiones de la página con el mismo dato comprobado. Usa como ejemplo «Acuerdos para un aula con energía».",
+        "Señala en la imagen el detalle que puedes comprobar. Recuerda una idea de S30: Datos y fuentes."
+      ],
+      "references": [
+        "Taller propio de IA · se acepta el prototipo en papel, sin datos personales."
       ]
     }
-  ]
+  ],
+  "phase": "Explorar",
+  "weekProject": "Acuerdos para un aula con energía"
 }

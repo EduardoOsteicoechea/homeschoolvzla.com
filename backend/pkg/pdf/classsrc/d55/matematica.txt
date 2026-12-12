@@ -1,0 +1,58 @@
+@@TITULO Matemática — Cuatro flechas para mi exposición
+@@SUB Día 55 · 18 de diciembre de 2026
+
+Lo que aprendes hoy: a presentar cuatro polígonos en un minuto.
+@@EN What you learn today: how to present four polygons in one minute.
+Esto es importante porque: puedes mostrar cómo sabes el nombre de cada figura.
+@@EN Why this matters: you can show how you know each shape’s name.
+
+## Una cara de la pirámide
+@@EN One face of the pyramid
+Empieza por el dibujo de la pirámide. Sigue con el dedo los lados de la cara que ves de frente. Hablas de un triángulo plano, no de toda la pirámide.
+@@EN Start with the picture of the pyramid. Trace the sides of the face you see from the front. You are talking about a flat triangle, not the whole pyramid.
+
+## La columna
+@@EN The column
+Mueve el dedo hacia la columna del templo que tiene una flecha. Cuenta sus cuatro lados en el dibujo. Explica por qué su borde forma un cuadrilátero aunque dos lados sean más largos.
+@@EN Move your finger to the temple column marked with an arrow. Count its four sides in the drawing. Explain why its outline forms a quadrilateral even though two sides are longer.
+
+@@COL
+## Dos adornos
+@@EN Two decorations
+En el centro hay dos adornos. Marca una esquina de cada uno y cuenta hasta regresar al inicio. Recuerda que cinco lados forman un pentágono y ocho forman un octágono.
+@@EN There are two decorations in the middle. Mark a corner on each and count until you are back at the start. Remember that five sides make a pentagon and eight make an octagon.
+
+## Una prueba para terminar
+@@EN One check to finish
+Elige uno de los dos adornos para mostrar cómo comprobaste tu cuenta. Señala cada vértice una sola vez. Termina diciendo si obtuviste el mismo número de lados y de vértices.
+@@EN Choose one decoration to show how you checked your count. Point to each vertex just once. Finish by saying whether you got the same number of sides and vertices.
+@@HOJA
+@@TITULO Actividades
+@@SUB Día 55 · 18 de diciembre de 2026 · La respuesta está en la clase.
+
+## Actividades
+@@EN Activities
+1. Colorea las cuatro figuras con flechas y escribe sus nombres en las líneas. ¿Con cuál empezarás a hablar?
+@@EN Color the four shapes marked with arrows and write their names on the lines. Which one will you talk about first?
+@@FIG 55
+____________________________________
+
+2. ¿Cuántos lados señalarás en la cara de la pirámide y en la columna?
+@@EN How many sides will you point to on the pyramid face and on the column?
+____________________________________
+
+@@COL
+## Tu exposición
+@@EN Your presentation
+3. Elige un adorno para demostrar tu cuenta. Anota el nombre y los vértices que vas a señalar.
+@@EN Choose a decoration to show your count. Note its name and how many vertices you will point to.
+____________________________________
+
+## Escribe
+@@EN Write
+El orden de tus cuatro figuras. Preséntalas en un minuto: señala, cuenta y nombra cada una.
+@@EN Write the order of your four shapes. Present them in one minute: point to each, count its sides and name it.
+____________________________________
+____________________________________
+____________________________________
+____________________________________

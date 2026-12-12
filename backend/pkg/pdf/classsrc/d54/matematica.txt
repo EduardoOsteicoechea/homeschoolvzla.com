@@ -1,0 +1,69 @@
+@@TITULO Matemática — Un camino del templo al río
+@@SUB Día 54 · 17 de diciembre de 2026
+
+Lo que aprendes hoy: a revisar un camino usando el número de lados.
+@@EN What you learn today: how to check a path by counting sides.
+Esto es importante porque: una figura puede ser un polígono sin servir para este camino.
+@@EN Why this matters: a shape can be a polygon without belonging on this path.
+
+Si te falta una clase, termínala hoy. Si estás al día, haz este repaso.
+@@EN If you missed a lesson, finish it today. If you are caught up, do this review.
+
+## Antes de contar
+@@EN Before counting
+Una figura abierta deja un hueco en el borde. Un círculo se cierra, pero tiene una curva. Ninguno de los dos es un polígono.
+@@EN An open shape has a gap in its outline. A circle is closed, but its edge is curved. Neither is a polygon.
+
+## Dos que se quedan fuera
+@@EN Two to leave out
+Un triángulo sí es un polígono de tres lados. Un cuadrilátero también lo es y tiene cuatro. Para el camino de hoy necesitas por lo menos cinco lados.
+@@EN A triangle is a polygon with three sides. A quadrilateral is one too and has four. For today’s path you need at least five sides.
+
+@@COL
+## Cuatro nombres para avanzar
+@@EN Four names to move forward
+Con cinco lados pasas por un pentágono y con seis por un hexágono. Con siete pasas por un heptágono y con ocho por un octágono. Cuenta desde un vértice marcado y no lo cuentes dos veces.
+@@EN With five sides you cross a pentagon and with six a hexagon. With seven you cross a heptagon and with eight an octagon. Start at a marked vertex and do not count it twice.
+
+## La regla de este recorrido
+@@EN The rule for this path
+Pasa de una casilla a otra por un lado compartido, sin saltar por las esquinas. Pueden entrar polígonos regulares o irregulares. Aquí importa que tengan de cinco a ocho lados.
+@@EN Move between squares that share a side, without jumping across corners. Both regular and irregular polygons can be on the path. What matters here is that they have five to eight sides.
+@@HOJA
+@@TITULO Actividades
+@@SUB Día 54 · 17 de diciembre de 2026 · La respuesta está en la clase.
+
+## Actividades
+@@EN Activities
+1. Pinta el camino del templo al río por polígonos de 5 a 8 lados. Anota en orden los números de lados.
+@@EN Color the path from the temple to the river through polygons with 5 to 8 sides. Write the side counts in order.
+@@FIG 55
+____________________________________
+
+2. ¿Qué figura del camino tiene siete vértices?
+@@EN Which shape on the path has seven vertices?
+____________________________________
+
+@@COL
+## Usa las pistas
+@@EN Use the clues
+3. ¿Por qué el triángulo no sirve para este camino aunque es un polígono?
+@@EN Why is a triangle left off this path even though it is a polygon?
+____________________________________
+
+4. Corrige: «Un círculo es un polígono porque se cierra».
+@@EN Correct this: “A circle is a polygon because it is closed.”
+____________________________________
+
+5. ¿Qué dos cosas deben ser iguales en un polígono regular?
+@@EN Which two features must be equal in a regular polygon?
+____________________________________
+
+## Escribe
+@@EN Write
+El nombre de la primera figura del camino y el de la última. Explica cómo las reconociste.
+@@EN Write the names of the first and last shapes on the path. Explain how you recognized them.
+____________________________________
+____________________________________
+____________________________________
+____________________________________

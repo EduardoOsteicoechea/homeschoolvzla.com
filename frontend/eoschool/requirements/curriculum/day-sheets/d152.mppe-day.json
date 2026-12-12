@@ -4,7 +4,7 @@
   "planDay": 152,
   "week": 31,
   "grade": "3er grado",
-  "title": "Día 152",
+  "title": "Día 152 · Practicar",
   "dayKind": "teach",
   "calendarDate": "2027-05-04",
   "holidayName": null,
@@ -13,83 +13,140 @@
     "bib",
     "len",
     "ide",
+    "cie",
     "mat",
+    "eng",
     "ia"
   ],
   "sections": [
     {
       "id": "bib",
       "label": "Biblia",
-      "objective": "Lectura bíblica diaria (tres pistas)",
+      "objective": "Practicar: La enseñanza en familia",
       "learning": "Gén–Ester: 2 Reyes 17, 18 · Job–Mal: Ezequiel 7, 8, 9 · NT: 2 Timoteo 1, 2",
-      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "canDo": "Explico una idea del pasaje y una aplicación concreta.",
       "mode": "directo",
       "activityKind": "bible",
       "minutesEstimate": 10,
-      "topicShort": "el tema del día",
+      "topicShort": "La enseñanza en familia",
       "activities": [
-        "Elige solo NT o AT si el día es muy largo; lee una sección.",
-        "Dibuja un símbolo del pasaje. Cierra con 1 frase de aplicación en familia."
+        "Compara tu símbolo con el pasaje. Señala un detalle que el texto sí menciona.",
+        "Dibuja un símbolo del pasaje."
+      ],
+      "references": [
+        "Elige un fragmento breve. Las tres pistas son una guía de lectura.",
+        "Pasaje de trabajo de la semana: 2 Timoteo 1:5-7."
       ]
     },
     {
       "id": "len",
       "label": "Lenguaje",
-      "objective": "Escribir sus nombres y apellidos, y los de otras personas de su entorno cercano.",
+      "objective": "Consulta las tildes de dos nombres de ejemplo.",
       "learning": "Usa la tilde en la escritura de sus nombres y apellidos, y en un repertorio de palabras familiares.",
-      "canDo": "Al terminar puedes leer y escribir con oraciones completas sobre el tema.",
+      "canDo": "Redacto una norma clara y reviso nombres y tildes.",
       "mode": "directo",
       "activityKind": "default",
       "minutesEstimate": 18,
-      "topicShort": "usa la tilde en la escritura de sus nombres y…",
+      "topicShort": "Acuerdos del aula",
       "activities": [
-        "Lee un texto corto con un adulto; anota 3 ideas y escribe 4 oraciones con ellas.",
-        "Lista 5 palabras clave del texto y úsalas en 2 frases nuevas."
+        "Subraya una pista en la tarjeta ilustrada.",
+        "Explica un paso a otra persona."
+      ],
+      "references": [
+        "EE. UU. L.3.2.e (nacional) · Inglaterra En/Y4/Spelling (nacional) · Australia AC9E3LY11 (nacional)"
       ]
     },
     {
       "id": "ide",
       "label": "Identidad",
-      "objective": "El mundo",
-      "learning": "En los grados 3–5 se usan mapas para localizar lugares y explicar cómo la geografía marca la vida de la gente.",
-      "canDo": "Al terminar puedes ubicar en un mapa 4 lugares del aprendizaje.",
+      "objective": "Asigna a cada rol escolar una tarea de cuidado de la energía.",
+      "learning": "Conoce qué es la comunidad, tipos y organizaciones comunitarias; identifica a la escuela como parte de una comunidad más amplia, y valora los diferentes roles de las personas en la comunidad escolar (maestros, estudiantes, personal obrero, etc.).",
+      "canDo": "Justifico una norma con un beneficio colectivo.",
       "mode": "directo",
-      "activityKind": "mapPlaces",
-      "minutesEstimate": 18,
-      "topicShort": "en los grados 3–5 se usan mapas para localizar lugares…",
+      "activityKind": "default",
+      "minutesEstimate": 12,
+      "topicShort": "Responsabilidad compartida",
       "activities": [
-        "Mapa de Venezuela; etiqueta 4 lugares del tema del día.",
-        "2 frases: «___ está al ___ de ___»."
+        "Marca una pista en la imagen o mapa.",
+        "Explica un paso a otra persona."
+      ],
+      "references": [
+        "EE. UU. C3 D2.Civ.2.3-5 (parcial) · Inglaterra Ge/KS2/Fieldwork (parcial) · Australia AC9HS3K07 (parcial)"
+      ]
+    },
+    {
+      "id": "cie",
+      "label": "Ciencias Naturales",
+      "objective": "Con un adulto invierte uno y registra atracción o repulsión. No uses imanes pequeños.",
+      "learning": "Grade 3 pregunta cómo un imán atrae o repele a otro sin tocarlo.",
+      "canDo": "Formulo una pregunta y registro dos resultados sin contacto.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 15,
+      "topicShort": "Imanes y movimiento",
+      "activities": [
+        "Rotula el cambio en tu esquema.",
+        "Explica un paso a otra persona."
+      ],
+      "references": [
+        "Ampliación de la malla: NGSS 3-PS2-3 · preguntas sobre fuerzas sin contacto."
       ]
     },
     {
       "id": "mat",
-      "label": "Matemáticas",
-      "objective": "Magnitudes y medidas",
-      "learning": "Realiza cálculos con cambios de la moneda nacional.",
-      "canDo": "Al terminar puedes calcular un total y un vuelto con bolívares.",
+      "label": "Matemática",
+      "objective": "Cuenta de diez en diez al pasar de 4 990 a 5 010.",
+      "learning": "Cuenta y lee cantidades hasta el diez mil.",
+      "canDo": "Doy el valor de cada cifra y leo el número completo.",
       "mode": "directo",
-      "activityKind": "money",
-      "minutesEstimate": 18,
-      "topicShort": "realiza cálculos con cambios de la moneda nacional",
+      "activityKind": "default",
+      "minutesEstimate": 20,
+      "topicShort": "Contador de energía",
       "activities": [
-        "3 precios de realiza cálculos con cambios de la moneda nacional; suma el total y simula pago con billetes/monedas…",
-        "Un problema de vuelto en 2 pasos; muestra cuentas."
+        "Dibuja o completa el modelo que lo demuestra.",
+        "Explica un paso a otra persona."
+      ],
+      "references": [
+        "EE. UU. 4.NBT.A.2 (parcial) · Inglaterra Ma/Y4/NPV (directo) · Australia AC9M3N01 (directo)"
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "Practicar: Condición con if",
+      "learning": "Modelo: If we leave, we turn off the lights.",
+      "canDo": "Escribo y leo una versión propia que coincide con la imagen.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 12,
+      "topicShort": "Condición con if",
+      "activities": [
+        "Cambia un detalle del dibujo y adapta la frase sin copiarla.",
+        "Une cada frase con el detalle que describe."
+      ],
+      "references": [
+        "Inglés adicional · meta propia. Se evalúa la producción en inglés, no la traducción memorizada."
       ]
     },
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Modelo",
-      "learning": "Di qué hacer si faltan piezas de un color.",
-      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
+      "objective": "Practicar: Dos soluciones",
+      "learning": "Aplica la regla al proyecto «Acuerdos para un aula con energía». El niño decide y verifica; el agente solo registra.",
+      "canDo": "Aplico los mismos criterios a ambas opciones.",
       "mode": "directo",
       "activityKind": "ai",
-      "minutesEstimate": 15,
-      "topicShort": "Modelo",
+      "minutesEstimate": 10,
+      "topicShort": "Dos soluciones",
       "activities": [
-        "Di qué hacer si faltan piezas de un color."
+        "Elige dos criterios y reparte cuatro puntos entre ellos. Usa como ejemplo «Acuerdos para un aula con energía».",
+        "Señala en la imagen el detalle que puedes comprobar."
+      ],
+      "references": [
+        "Taller propio de IA · se acepta el prototipo en papel, sin datos personales."
       ]
     }
-  ]
+  ],
+  "phase": "Practicar",
+  "weekProject": "Acuerdos para un aula con energía"
 }

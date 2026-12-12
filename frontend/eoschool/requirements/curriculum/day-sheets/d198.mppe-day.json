@@ -4,7 +4,7 @@
   "planDay": 198,
   "week": 40,
   "grade": "3er grado",
-  "title": "Día 198",
+  "title": "Día 198 · Aplicación guiada",
   "dayKind": "teach",
   "calendarDate": "2027-07-07",
   "holidayName": null,
@@ -12,84 +12,141 @@
   "scheduledSections": [
     "bib",
     "len",
+    "ide",
     "cie",
     "mat",
+    "eng",
     "ia"
   ],
   "sections": [
     {
       "id": "bib",
       "label": "Biblia",
-      "objective": "Lectura bíblica diaria (tres pistas)",
+      "objective": "Practicar: La alegría de alabar",
       "learning": "Gén–Ester: Ester 4, 5, 6 · Job–Mal: Zacarías 12, 13 · NT: Apocalipsis 19",
-      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "canDo": "Explico una idea del pasaje y una aplicación concreta.",
       "mode": "directo",
       "activityKind": "bible",
       "minutesEstimate": 10,
-      "topicShort": "el tema del día",
+      "topicShort": "La alegría de alabar",
       "activities": [
-        "Lee por turnos una pista cada persona.",
-        "Anota 2 palabras nuevas y su significado. Cierra con 1 frase de aplicación en familia."
+        "Compara tu símbolo con el pasaje. Señala un detalle que el texto sí menciona.",
+        "Dibuja un símbolo del pasaje."
+      ],
+      "references": [
+        "Elige un fragmento breve. Las tres pistas son una guía de lectura.",
+        "Pasaje de trabajo de la semana: Apocalipsis 19:5-7."
       ]
     },
     {
       "id": "len",
       "label": "Lenguaje",
-      "objective": "Usar en la escritura ciertas restricciones del sistema de escritura alfabético.",
+      "objective": "Revisa «guía», «guerra», «queso» y «equipo» en carteles.",
       "learning": "Aplica a la escritura algunas restricciones del sistema de escritura alfabético: dígrafo gu en gue-gui; qu en que-qui.",
-      "canDo": "Al terminar puedes leer y escribir con oraciones completas sobre el tema.",
+      "canDo": "Presento mi versión y explico una corrección de gu o qu.",
       "mode": "directo",
       "activityKind": "default",
       "minutesEstimate": 18,
-      "topicShort": "aplica a la escritura algunas restricciones del sistema de escritura…",
+      "topicShort": "Nueva versión de un cuento",
       "activities": [
-        "Lee un texto corto con un adulto; anota 3 ideas y escribe 4 oraciones con ellas.",
-        "Lista 5 palabras clave del texto y úsalas en 2 frases nuevas."
+        "Subraya una pista en la tarjeta ilustrada. Defiende tu final con dos pistas del relato.",
+        "Explica un paso a otra persona."
+      ],
+      "references": [
+        "EE. UU. RF.3.3 (nacional) · Inglaterra En/Y4/Spelling (nacional) · Australia AC9E3LY11 (nacional)"
+      ]
+    },
+    {
+      "id": "ide",
+      "label": "Identidad",
+      "objective": "Acuerda una regla de colaboración y explica quién se beneficia.",
+      "learning": "Reconoce la importancia de las normas y reglas para la convivencia en la escuela y desarrolla habilidades para el trabajo en equipo, incluyendo la colaboración y la distribución de tareas.",
+      "canDo": "Explico un cambio y justifico una decisión de convivencia.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 12,
+      "topicShort": "Del Nilo a mi comunidad",
+      "activities": [
+        "Marca una pista en la imagen o mapa. Explica qué prueba aporta cada mapa, no solo su nombre.",
+        "Explica un paso a otra persona."
+      ],
+      "references": [
+        "EE. UU. C3 D2.Civ.12.3-5 (parcial) · Inglaterra En/Spoken (parcial) · Australia AC9HS3K06 (parcial)"
       ]
     },
     {
       "id": "cie",
       "label": "Ciencias Naturales",
-      "objective": "La Tierra en el universo — La fuerza de gravedad",
+      "objective": "Compara dos observaciones y formula una pregunta para otro día.",
       "learning": "Desarrolla habilidades para observar y registrar fenómenos astronómicos.",
-      "canDo": "Al terminar puedes registrar 3 caídas o empujes y describir la dirección.",
+      "canDo": "Explico un cambio con dos fechas y reconozco un límite.",
       "mode": "directo",
-      "activityKind": "forces",
-      "minutesEstimate": 18,
-      "topicShort": "observar y registrar fenómenos astronómicos",
+      "activityKind": "default",
+      "minutesEstimate": 15,
+      "topicShort": "Bitácora del cielo",
       "activities": [
-        "3 pruebas seguras de caída o rodar; anota altura y qué pasó.",
-        "Frase: «La fuerza de gravedad hace que…»."
+        "Rotula el cambio en tu esquema. ¿Qué dato necesitarías para repetir la observación?",
+        "Explica un paso a otra persona."
+      ],
+      "references": [
+        "EE. UU. 5-ESS1-2 (parcial) · Inglaterra Sc/Y5/Earth (parcial) · Australia AC9S3I03 (parcial)"
       ]
     },
     {
       "id": "mat",
-      "label": "Matemáticas",
-      "objective": "Estadística y probabilidad",
-      "learning": "Recopila, organiza, clasifica y representa gráficamente datos.",
-      "canDo": "Al terminar puedes armar un pictograma o barras con 4 datos y leerlo.",
+      "label": "Matemática",
+      "objective": "Agrupa 36 registros en seis carpetas y verifica con un producto.",
+      "learning": "Grade 3 entiende la división como un reparto en grupos iguales y la relaciona con la multiplicación.",
+      "canDo": "Justifico una lectura y compruebo un reparto sin ayuda.",
       "mode": "directo",
-      "activityKind": "data",
-      "minutesEstimate": 18,
-      "topicShort": "organiza, clasifica y representa gráficamente datos",
+      "activityKind": "default",
+      "minutesEstimate": 20,
+      "topicShort": "Datos del observatorio",
       "activities": [
-        "Encuesta a 4 personas: «¿Cuál es tu fruta favorita?»; registra y haz barras o pictograma.",
-        "Escribe 2 preguntas que se respondan mirando tu gráfico."
+        "Dibuja o completa el modelo que lo demuestra. ¿Qué fracción de los registros contiene una carpeta?",
+        "Explica un paso a otra persona."
+      ],
+      "references": [
+        "Ampliación de la malla: CCSS 3.OA.A.2 y 3.OA.B.6 · interpretar el cociente y comprobarlo."
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "Practicar: Reflexión: at first / now",
+      "learning": "Modelo: At first I thought so. Now I can explain why.",
+      "canDo": "Escribo y leo una versión propia que coincide con la imagen.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 12,
+      "topicShort": "Reflexión: at first / now",
+      "activities": [
+        "Cambia un detalle del dibujo y adapta la frase sin copiarla.",
+        "Une cada frase con el detalle que describe."
+      ],
+      "references": [
+        "Inglés adicional · meta propia. Se evalúa la producción en inglés, no la traducción memorizada."
       ]
     },
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Revisión",
-      "learning": "Di un criterio y cuántos puntos vale.",
-      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
+      "objective": "Practicar: Revisión independiente",
+      "learning": "Aplica la regla al proyecto «Exposición final: de la Tierra al cielo». El niño decide y verifica; el agente solo registra.",
+      "canDo": "Demuestro con un ejemplo por qué mi corrección funciona.",
       "mode": "directo",
       "activityKind": "ai",
-      "minutesEstimate": 15,
-      "topicShort": "Revisión",
+      "minutesEstimate": 10,
+      "topicShort": "Revisión independiente",
       "activities": [
-        "Di un criterio y cuántos puntos vale."
+        "Busca un caso que no cumpla la regla y corrige la instrucción. Usa como ejemplo «Exposición final: de la Tierra al cielo».",
+        "Señala en la imagen el detalle que puedes comprobar."
+      ],
+      "references": [
+        "Taller propio de IA · se acepta el prototipo en papel, sin datos personales."
       ]
     }
-  ]
+  ],
+  "phase": "Aplicación guiada",
+  "weekProject": "Exposición final: de la Tierra al cielo"
 }

@@ -4,108 +4,166 @@
   "planDay": 130,
   "week": 26,
   "grade": "3er grado",
-  "title": "Día 130 · Exposiciones",
+  "title": "Día 130 · Exposición",
   "dayKind": "exposition",
   "calendarDate": "2027-04-02",
   "holidayName": null,
   "holidayDate": null,
   "scheduledSections": [
     "bib",
-    "ide",
     "len",
-    "mat",
+    "ide",
     "cie",
+    "mat",
+    "eng",
     "ia"
   ],
   "sections": [
     {
       "id": "bib",
-      "label": "Biblia · Exposición",
-      "objective": "Exposición bíblica (repaso de la semana)",
-      "learning": "Prepara una exposición breve sobre la lectura de la semana. Gén–Ester: 2 Samuel 15, 16 · Job–Mal: Jeremías 10, 11 · NT: Efesios 1",
-      "canDo": "Al terminar puedes contar en 1 minuto la idea del pasaje y una aplicación en casa.",
+      "label": "Biblia",
+      "objective": "Explicar: La unidad en Cristo",
+      "learning": "Gén–Ester: 2 Samuel 15, 16 · Job–Mal: Jeremías 10, 11 · NT: Efesios 1",
+      "canDo": "Explico una idea del pasaje y una aplicación concreta.",
       "mode": "exposition",
       "activityKind": "exposition",
-      "minutesEstimate": 12,
-      "topicShort": "el tema del día",
+      "minutesEstimate": 2,
+      "topicShort": "La unidad en Cristo",
       "activities": [
-        "Lee en voz alta el pasaje de la semana sobre el tema del día; subraya 3 palabras clave.",
-        "Ensayo oral: explica qué pasó, qué enseña y una frase que puedes aplicar hoy en casa."
-      ]
-    },
-    {
-      "id": "ide",
-      "label": "Identidad · Exposición",
-      "objective": "Exposición · El mundo",
-      "learning": "Prepara una exposición sobre el foco de Identidad de la semana: En los grados 3–5 se usan mapas para localizar lugares y explicar cómo la geografía marca la vida de la gente. En los grados 3–5 se compara cómo vivía la gente en otro tiempo y en otro lugar.",
-      "canDo": "Al terminar puedes explicar el tema de Identidad de la semana con un ejemplo personal.",
-      "mode": "exposition",
-      "activityKind": "exposition",
-      "minutesEstimate": 18,
-      "topicShort": "en los grados 3–5 se usan mapas para localizar lugares…",
-      "activities": [
-        "Prepara una exposición de 1 minuto sobre en los grados 3–5 se usan mapas para localizar lugares…: 3 hechos y por…",
-        "Dibuja o etiqueta un apoyo visual (mapa, línea o cartel) y ensaya la exposición con un adulto."
+        "Señala tu símbolo. Nombra el pasaje, su idea y una aplicación en casa.",
+        "Con una imagen, conecta esta semana y una muestra de S25. Un solo minuto."
+      ],
+      "references": [
+        "Lectura familiar complementaria; sin evaluación de pasajes nuevos.",
+        "Pasaje de trabajo de la semana: Gálatas 3:26-29.",
+        "Criterio local de autonomía. Sin modelo: compara dos procedimientos y corrige un error."
       ]
     },
     {
       "id": "len",
-      "label": "Lenguaje · Exposición",
-      "objective": "Exposición · Utilizar un repertorio de adjetivos para describir objetos y situaciones del entorno. · Conocer derechos fundamentales establecidos en la Constitución de la República Bolivariana de Venezuela. · Comentar con docentes y compañeros noticias de actualidad (Locales, nacionales e internacionales).",
-      "learning": "Prepara una exposición sobre lo visto esta semana: Utiliza un repertorio amplio de adjetivos para describir objetos y situaciones del entorno. · Conoce algunos derechos fundamentales establecidos en la Constitución de la República Bolivariana de Venezuela. · Participa en comentarios de grupo sobre noticias de especial interés.",
-      "canDo": "Al terminar puedes exponer el aprendizaje de Lenguaje con un ejemplo oral o escrito corto.",
+      "label": "Lenguaje",
+      "objective": "Explicar: Derechos en una noticia",
+      "learning": "Explica a otra persona qué demostraste en «Diario de una semilla».",
+      "canDo": "Distingo un derecho, un hecho y una opinión.",
       "mode": "exposition",
       "activityKind": "exposition",
-      "minutesEstimate": 18,
-      "topicShort": "utiliza un repertorio amplio de adjetivos para describir objetos y…",
+      "minutesEstimate": 2,
+      "topicShort": "Derechos en una noticia",
       "activities": [
-        "Escribe 4 oraciones o un párrafo corto que resuma utiliza un repertorio amplio de adjetivos para describir objetos…",
-        "Lee en voz alta tu texto; corrige mayúsculas y explica por qué importa lo que escribiste."
+        "Lee un fragmento de tu trabajo. Explica qué pista ayuda al lector.",
+        "Con una imagen, conecta esta semana y una muestra de S25. Un solo minuto."
+      ],
+      "references": [
+        "EE. UU. C3 D2.Civ.7.3-5 (nacional) · Inglaterra Hi/KS2 (nacional) · Australia AC9HS3K06 (nacional)",
+        "EE. UU. SL.3.1 (parcial) · Inglaterra En/Spoken (parcial) · Australia AC9E3LY02 (parcial)",
+        "EE. UU. SL.3.3 (directo) · Inglaterra En/Spoken (directo) · Australia AC9E3LY02 (directo)",
+        "Criterio local de autonomía. Sin modelo: compara dos procedimientos y corrige un error."
       ]
     },
     {
-      "id": "mat",
-      "label": "Matemáticas · Exposición",
-      "objective": "Exposición · Magnitudes y medidas",
-      "learning": "Prepara una exposición sobre lo visto esta semana: Utiliza su cuerpo para medir distintas superficies.",
-      "canDo": "Al terminar puedes mostrar un ejemplo resuelto y explicar los pasos en voz alta.",
+      "id": "ide",
+      "label": "Identidad",
+      "objective": "Explicar: Símbolos y convivencia",
+      "learning": "Explica a otra persona qué demostraste en «Diario de una semilla».",
+      "canDo": "Explico un símbolo y una acción ciudadana concreta.",
       "mode": "exposition",
       "activityKind": "exposition",
-      "minutesEstimate": 18,
-      "topicShort": "usar su cuerpo para medir distintas superficies",
+      "minutesEstimate": 2,
+      "topicShort": "Símbolos y convivencia",
       "activities": [
-        "Resuelve en el cuaderno 1 problema o croquis sobre usar su cuerpo para medir distintas superficies y etiqueta los…",
-        "Exposición: explica el procedimiento, compara con un adulto y corrige si hace falta."
+        "Usa tu mapa o fuente. Compara dos lugares, épocas o decisiones.",
+        "Con una imagen, conecta esta semana y una muestra de S25. Un solo minuto."
+      ],
+      "references": [
+        "EE. UU. C3 D2.Civ.10.3-5 (nacional) · Inglaterra Hi/KS2 (nacional) · Australia AC9HS3K02 (nacional)",
+        "EE. UU. C3 D2.Civ.12.3-5 (parcial) · Inglaterra En/Spoken (parcial) · Australia AC9HS3K06 (parcial)",
+        "EE. UU. C3 D2.Civ.2.3-5 (parcial) · Inglaterra Ge/KS2/Fieldwork (parcial) · Australia AC9HS3K07 (parcial)",
+        "Criterio local de autonomía. Sin modelo: compara dos procedimientos y corrige un error."
       ]
     },
     {
       "id": "cie",
-      "label": "Ciencias Naturales · Exposición",
-      "objective": "Exposición · Seres vivos — Las plantas",
-      "learning": "Prepara una exposición sobre lo visto esta semana: Identifica y clasifica diferentes tipos de plantas de su entorno, y describe sus partes principales y sus funciones. · Reconoce las etapas del crecimiento y desarrollo de una planta.",
-      "canDo": "Al terminar puedes explicar la idea científica de la semana con una evidencia u observación.",
+      "label": "Ciencias Naturales",
+      "objective": "Explicar: Ciclo de una planta",
+      "learning": "Explica a otra persona qué demostraste en «Diario de una semilla».",
+      "canDo": "Explico cómo se repite el ciclo usando un modelo.",
       "mode": "exposition",
       "activityKind": "exposition",
-      "minutesEstimate": 18,
-      "topicShort": "y clasifica diferentes tipos de plantas de su entorno, y…",
+      "minutesEstimate": 2,
+      "topicShort": "Ciclo de una planta",
       "activities": [
-        "Prepara una exposición sobre y clasifica diferentes tipos de plantas de su entorno, y…: observa o recuerda una…",
-        "Explica en voz alta tu conclusión y por qué crees que es así; dibuja un esquema de apoyo."
+        "Señala un registro. Di qué observaste y qué no puedes asegurar.",
+        "Con una imagen, conecta esta semana y una muestra de S25. Un solo minuto."
+      ],
+      "references": [
+        "EE. UU. 3-LS1-1 (directo) · Inglaterra Sc/Y3/Plants (anterior) · Australia AC9S3U01 (directo)",
+        "EE. UU. 5-PS1-4 (parcial) · Inglaterra Sc/Y3-4/WS (parcial) · Australia AC9S3I01 (parcial)",
+        "Criterio local de autonomía. Sin modelo: compara dos procedimientos y corrige un error."
+      ]
+    },
+    {
+      "id": "mat",
+      "label": "Matemática",
+      "objective": "Explicar: Registro de crecimiento",
+      "learning": "Explica a otra persona qué demostraste en «Diario de una semilla».",
+      "canDo": "Uso una unidad adecuada para cada magnitud.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 2,
+      "topicShort": "Registro de crecimiento",
+      "activities": [
+        "Señala el dibujo y muestra cómo comprobaste tu respuesta.",
+        "Con una imagen, conecta esta semana y una muestra de S25. Un solo minuto."
+      ],
+      "references": [
+        "EE. UU. 3.MD.A.2 (parcial) · Inglaterra Ma/Y3/Measurement (anterior) · Australia AC9M3M02 (directo)",
+        "EE. UU. 3.MD.A.1 (parcial) · Inglaterra Ma/Y4/Measurement (parcial) · Australia AC9M3M03 (parcial)",
+        "Criterio local de autonomía. Sin modelo: compara dos procedimientos y corrige un error."
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "Explicar: Cambios: opened y grew",
+      "learning": "Modelo: The seed opened. A root grew.",
+      "canDo": "Escribo y leo una versión propia que coincide con la imagen.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 2,
+      "topicShort": "Cambios: opened y grew",
+      "activities": [
+        "Lee tu texto en inglés y responde una pregunta breve sobre tu imagen.",
+        "Con una imagen, conecta esta semana y una muestra de S25. Un solo minuto."
+      ],
+      "references": [
+        "Inglés adicional · meta propia. Se evalúa la producción en inglés, no la traducción memorizada.",
+        "Criterio local de autonomía. Sin modelo: compara dos procedimientos y corrige un error."
       ]
     },
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Página",
-      "learning": "Decide un dato del inventario que la página muestra.",
-      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
-      "mode": "directo",
-      "activityKind": "ai",
-      "minutesEstimate": 15,
-      "topicShort": "Página",
+      "objective": "Explicar: Datos y fuentes",
+      "learning": "Aplica la regla al proyecto «Diario de una semilla». El niño decide y verifica; el agente solo registra.",
+      "canDo": "Cito la fuente y distingo lo que no se sabe.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 2,
+      "topicShort": "Datos y fuentes",
       "activities": [
-        "Decide un dato del inventario que la página muestra."
+        "Muestra la versión corregida. Nombra la regla y el dato que verificaste.",
+        "Con una imagen, conecta esta semana y una muestra de S25. Un solo minuto."
+      ],
+      "references": [
+        "Taller propio de IA · se acepta el prototipo en papel, sin datos personales.",
+        "Criterio local de autonomía. Sin modelo: compara dos procedimientos y corrige un error."
       ]
     }
+  ],
+  "phase": "Exposición",
+  "weekProject": "Diario de una semilla",
+  "presentationWeeks": [
+    25,
+    26
   ]
 }

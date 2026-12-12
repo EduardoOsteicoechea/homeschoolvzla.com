@@ -6,7 +6,7 @@ import (
 )
 
 // MPPE curriculum day sheet: one US Letter portrait page (EoschoolPage*), 1 cm margins,
-// variable cards (3 / 4 / 5) from scheduledSections.
+// One card per scheduled subject, including English and AI.
 //
 // Layout policy (measure ≡ draw): row heights are the max measured card height per row — never
 // uniformly scaled below measured content (that caused silent clipping). If the grid exceeds the
@@ -21,7 +21,7 @@ const (
 	mppeDayHeaderBelowMm        = 10.0
 )
 
-// MPPECurriculumDaySection is one of the five daily areas on the sheet.
+// MPPECurriculumDaySection is one daily area on the sheet.
 type MPPECurriculumDaySection struct {
 	ID         string
 	Label      string
@@ -174,9 +174,6 @@ func mppeDayPositions(n int) (cols int, positions [][2]int) {
 	if n < 1 {
 		n = 1
 	}
-	if n > 5 {
-		n = 5
-	}
 	switch n {
 	case 1:
 		return 1, [][2]int{{0, 0}}
@@ -186,8 +183,12 @@ func mppeDayPositions(n int) (cols int, positions [][2]int) {
 		return 3, [][2]int{{0, 0}, {1, 0}, {2, 0}}
 	case 4:
 		return 2, [][2]int{{0, 0}, {1, 0}, {0, 1}, {1, 1}}
-	default: // 5
-		return 3, [][2]int{{0, 0}, {1, 0}, {2, 0}, {0, 1}, {1, 1}}
+	default:
+		positions = make([][2]int, n)
+		for i := range positions {
+			positions[i] = [2]int{i % 3, i / 3}
+		}
+		return 3, positions
 	}
 }
 
@@ -196,8 +197,8 @@ func planMPPECurriculumDayGrid(doc MPPECurriculumDayDoc, pageW, pageH, margin, g
 	if len(secs) == 0 {
 		secs = []MPPECurriculumDaySection{{}}
 	}
-	if len(secs) > 5 {
-		secs = secs[:5]
+	if len(secs) > 7 {
+		secs = secs[:7]
 	}
 	cols, positions := mppeDayPositions(len(secs))
 	usableW := pageW - 2*margin

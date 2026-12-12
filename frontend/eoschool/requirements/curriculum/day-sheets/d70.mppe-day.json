@@ -4,108 +4,168 @@
   "planDay": 70,
   "week": 14,
   "grade": "3er grado",
-  "title": "Día 70 · Exposiciones",
+  "title": "Día 70 · Exposición",
   "dayKind": "exposition",
   "calendarDate": "2027-01-08",
   "holidayName": null,
   "holidayDate": null,
   "scheduledSections": [
     "bib",
-    "ide",
     "len",
-    "mat",
+    "ide",
     "cie",
+    "mat",
+    "eng",
     "ia"
   ],
   "sections": [
     {
       "id": "bib",
-      "label": "Biblia · Exposición",
-      "objective": "Exposición bíblica (repaso de la semana)",
-      "learning": "Prepara una exposición breve sobre la lectura de la semana. Gén–Ester: Números 34, 35, 36 · Job–Mal: Salmos 129, 130, 131 · NT: Hechos 2",
-      "canDo": "Al terminar puedes contar en 1 minuto la idea del pasaje y una aplicación en casa.",
+      "label": "Biblia",
+      "objective": "Explicar: El mensaje de María",
+      "learning": "Gén–Ester: Números 34, 35, 36 · Job–Mal: Salmos 129, 130, 131 · NT: Hechos 2",
+      "canDo": "Explico una idea del pasaje y una aplicación concreta.",
       "mode": "exposition",
       "activityKind": "exposition",
-      "minutesEstimate": 12,
-      "topicShort": "el tema del día",
+      "minutesEstimate": 2,
+      "topicShort": "El mensaje de María",
       "activities": [
-        "Lee en voz alta el pasaje de la semana sobre el tema del día; subraya 3 palabras clave.",
-        "Ensayo oral: explica qué pasó, qué enseña y una frase que puedes aplicar hoy en casa."
-      ]
-    },
-    {
-      "id": "ide",
-      "label": "Identidad · Exposición",
-      "objective": "Exposición · Otra civilización",
-      "learning": "Prepara una exposición sobre el foco de Identidad de la semana: En los grados 3–5 se compara cómo vivía la gente en otro tiempo y en otro lugar. En los grados 3–5 se usan mapas para localizar lugares y explicar cómo la geografía marca la vida de la gente.",
-      "canDo": "Al terminar puedes explicar el tema de Identidad de la semana con un ejemplo personal.",
-      "mode": "exposition",
-      "activityKind": "exposition",
-      "minutesEstimate": 18,
-      "topicShort": "en los grados 3–5 se compara cómo vivía la gente…",
-      "activities": [
-        "Prepara una exposición de 1 minuto sobre en los grados 3–5 se compara cómo vivía la gente…: 3 hechos y por qué…",
-        "Dibuja o etiqueta un apoyo visual (mapa, línea o cartel) y ensaya la exposición con un adulto."
+        "Señala tu símbolo. Nombra el pasaje, su idea y una aplicación en casa.",
+        "Con una imagen, conecta esta semana y una muestra de S12 o S13. Un solo minuto."
+      ],
+      "references": [
+        "Lectura familiar complementaria; sin evaluación de pasajes nuevos.",
+        "Pasaje de trabajo de la semana: Juan 20:11-18.",
+        "Criterio local de autonomía. Con modelo: señala una pista y explica qué representa."
       ]
     },
     {
       "id": "len",
-      "label": "Lenguaje · Exposición",
-      "objective": "Exposición · Comprender la estructura de textos narrativos. · Participar en cine foros.",
-      "learning": "Prepara una exposición sobre lo visto esta semana: Conoce la estructura de la trama y demás rasgos de los textos narrativos: personajes, escenarios, diálogos. · Actúa como espectador de películas y, posteriormente, en comentarios grupales acerca de los contenidos.",
-      "canDo": "Al terminar puedes exponer el aprendizaje de Lenguaje con un ejemplo oral o escrito corto.",
+      "label": "Lenguaje",
+      "objective": "Explicar: Trama en viñetas",
+      "learning": "Explica a otra persona qué demostraste en «Teatro de sombras y formas».",
+      "canDo": "Ordeno tres hechos y describo al protagonista.",
       "mode": "exposition",
       "activityKind": "exposition",
-      "minutesEstimate": 18,
-      "topicShort": "la estructura de la trama y demás rasgos de los…",
+      "minutesEstimate": 2,
+      "topicShort": "Trama en viñetas",
       "activities": [
-        "Escribe 4 oraciones o un párrafo corto que resuma la estructura de la trama y demás rasgos de los… para tu exposición.",
-        "Lee en voz alta tu texto; corrige mayúsculas y explica por qué importa lo que escribiste."
+        "Lee un fragmento de tu trabajo. Explica qué pista ayuda al lector.",
+        "Con una imagen, conecta esta semana y una muestra de S12 o S13. Un solo minuto."
+      ],
+      "references": [
+        "EE. UU. RL.3.3 (directo) · Inglaterra En/Y3-4/Reading (directo) · Australia AC9E3LE03 (directo)",
+        "EE. UU. SL.3.2 (directo) · Inglaterra En/Spoken (parcial) · Australia AC9E3LE02 (parcial)",
+        "EE. UU. SL.3.4 (directo) · Inglaterra En/Y3-4/Reading (directo) · Australia AC9E3LY07 (directo)",
+        "Criterio local de autonomía. Con modelo: señala una pista y explica qué representa."
       ]
     },
     {
-      "id": "mat",
-      "label": "Matemáticas · Exposición",
-      "objective": "Exposición · Geometría",
-      "learning": "Prepara una exposición sobre lo visto esta semana: Identifica los elementos de los cuerpos geométricos. · Diferencia círculo de una circunferencia.",
-      "canDo": "Al terminar puedes mostrar un ejemplo resuelto y explicar los pasos en voz alta.",
+      "id": "ide",
+      "label": "Identidad",
+      "objective": "Explicar: Escenas de Grecia",
+      "learning": "Explica a otra persona qué demostraste en «Teatro de sombras y formas».",
+      "canDo": "Ubico dos lugares y un cambio en la comunicación.",
       "mode": "exposition",
       "activityKind": "exposition",
-      "minutesEstimate": 18,
-      "topicShort": "los elementos de los cuerpos geométricos. · Diferencia círculo de…",
+      "minutesEstimate": 2,
+      "topicShort": "Escenas de Grecia",
       "activities": [
-        "Resuelve en el cuaderno 1 problema o croquis sobre los elementos de los cuerpos geométricos. · Diferencia círculo…",
-        "Exposición: explica el procedimiento, compara con un adulto y corrige si hace falta."
+        "Usa tu mapa o fuente. Compara dos lugares, épocas o decisiones.",
+        "Con una imagen, conecta esta semana y una muestra de S12 o S13. Un solo minuto."
+      ],
+      "references": [
+        "Ampliación de la malla: C3 D2.His.2.3-5 · comparar épocas.",
+        "EE. UU. C3 D2.His.2.3-5 (parcial) · Inglaterra Hi/KS2 (parcial) · Australia AC9HS3K01 (parcial)",
+        "Ampliación de la malla: C3 D2.Geo.1.3-5 y D2.Geo.4.3-5 · ubicaciones y entorno.",
+        "Criterio local de autonomía. Con modelo: señala una pista y explica qué representa."
       ]
     },
     {
       "id": "cie",
-      "label": "Ciencias Naturales · Exposición",
-      "objective": "Exposición · Ciencia, tecnología y sociedad — Las mezclas",
-      "learning": "Prepara una exposición sobre lo visto esta semana: Identifica diferentes métodos sencillos para separar componentes en mezclas y describe cómo funcionan.",
-      "canDo": "Al terminar puedes explicar la idea científica de la semana con una evidencia u observación.",
+      "label": "Ciencias Naturales",
+      "objective": "Explicar: Una mezcla, dos decisiones",
+      "learning": "Explica a otra persona qué demostraste en «Teatro de sombras y formas».",
+      "canDo": "Elijo un método según lo que quiero recuperar.",
       "mode": "exposition",
       "activityKind": "exposition",
-      "minutesEstimate": 18,
-      "topicShort": "diferentes métodos sencillos para separar componentes en mezclas y describe…",
+      "minutesEstimate": 2,
+      "topicShort": "Una mezcla, dos decisiones",
       "activities": [
-        "Prepara una exposición sobre diferentes métodos sencillos para separar componentes en mezclas y describe…: observa…",
-        "Explica en voz alta tu conclusión y por qué crees que es así; dibuja un esquema de apoyo."
+        "Señala un registro. Di qué observaste y qué no puedes asegurar.",
+        "Con una imagen, conecta esta semana y una muestra de S12 o S13. Un solo minuto."
+      ],
+      "references": [
+        "EE. UU. 5-PS1-4 (parcial) · Inglaterra Sc/Y5/Materials (parcial) · Australia AC9S3U04 (parcial)",
+        "EE. UU. 5-PS1-3 (parcial) · Inglaterra Sc/Y5/Materials (parcial) · Australia AC9S3U04 (parcial)",
+        "EE. UU. 5-PS1-4 (parcial) · Inglaterra Sc/Y3-4/WS (parcial) · Australia AC9S3I01 (parcial)",
+        "Criterio local de autonomía. Con modelo: señala una pista y explica qué representa."
+      ]
+    },
+    {
+      "id": "mat",
+      "label": "Matemática",
+      "objective": "Explicar: Disco, borde y cuerpo",
+      "learning": "Explica a otra persona qué demostraste en «Teatro de sombras y formas».",
+      "canDo": "Distingo superficie, borde y cuerpo con dos ejemplos.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 2,
+      "topicShort": "Disco, borde y cuerpo",
+      "activities": [
+        "Señala el dibujo y muestra cómo comprobaste tu respuesta.",
+        "Con una imagen, conecta esta semana y una muestra de S12 o S13. Un solo minuto."
+      ],
+      "references": [
+        "EE. UU. 3.G.A.1 (parcial) · Inglaterra Ma/Y4/Geometry (parcial) · Australia AC9M3SP01 (parcial)",
+        "EE. UU. 2.G.A.1 (anterior) · Inglaterra Ma/Y2/Geometry (anterior) · Australia AC9M3SP01 (anterior)",
+        "Criterio local de autonomía. Con modelo: señala una pista y explica qué representa."
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "Explicar: Existencia: there is / there are",
+      "learning": "Modelo: There is a circle. There are two boxes.",
+      "canDo": "Escribo y leo una versión propia que coincide con la imagen.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 2,
+      "topicShort": "Existencia: there is / there are",
+      "activities": [
+        "Lee tu texto en inglés y responde una pregunta breve sobre tu imagen.",
+        "Con una imagen, conecta esta semana y una muestra de S12 o S13. Un solo minuto."
+      ],
+      "references": [
+        "Inglés adicional · meta propia. Se evalúa la producción en inglés, no la traducción memorizada.",
+        "Criterio local de autonomía. Con modelo: señala una pista y explica qué representa."
       ]
     },
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Página",
-      "learning": "Decide un dato del inventario que la página muestra.",
-      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
-      "mode": "directo",
-      "activityKind": "ai",
-      "minutesEstimate": 15,
-      "topicShort": "Página",
+      "objective": "Explicar: Consignas y piezas",
+      "learning": "Aplica la regla al proyecto «Teatro de sombras y formas». El niño decide y verifica; el agente solo registra.",
+      "canDo": "Justifico una corrección con una pieza visible.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 2,
+      "topicShort": "Consignas y piezas",
       "activities": [
-        "Decide un dato del inventario que la página muestra."
+        "Muestra la versión corregida. Nombra la regla y el dato que verificaste.",
+        "Con una imagen, conecta esta semana y una muestra de S12 o S13. Un solo minuto."
+      ],
+      "references": [
+        "Taller propio de IA · se acepta el prototipo en papel, sin datos personales.",
+        "Criterio local de autonomía. Con modelo: señala una pista y explica qué representa."
       ]
     }
+  ],
+  "phase": "Exposición",
+  "weekProject": "Teatro de sombras y formas",
+  "presentationWeeks": [
+    12,
+    13,
+    14
   ]
 }

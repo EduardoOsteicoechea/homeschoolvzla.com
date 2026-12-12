@@ -4,108 +4,165 @@
   "planDay": 180,
   "week": 36,
   "grade": "3er grado",
-  "title": "Día 180 · Exposiciones",
+  "title": "Día 180 · Exposición",
   "dayKind": "exposition",
   "calendarDate": "2027-06-11",
   "holidayName": null,
   "holidayDate": null,
   "scheduledSections": [
     "bib",
-    "ide",
     "len",
-    "mat",
+    "ide",
     "cie",
+    "mat",
+    "eng",
     "ia"
   ],
   "sections": [
     {
       "id": "bib",
-      "label": "Biblia · Exposición",
-      "objective": "Exposición bíblica (repaso de la semana)",
-      "learning": "Prepara una exposición breve sobre la lectura de la semana. Gén–Ester: 2 Crónicas 24, 25 · Job–Mal: Joel 2, 3; Amós 1 · NT: 1 Juan 4",
-      "canDo": "Al terminar puedes contar en 1 minuto la idea del pasaje y una aplicación en casa.",
+      "label": "Biblia",
+      "objective": "Explicar: Andar en la luz",
+      "learning": "Gén–Ester: 2 Crónicas 24, 25 · Job–Mal: Joel 2, 3; Amós 1 · NT: 1 Juan 4",
+      "canDo": "Explico una idea del pasaje y una aplicación concreta.",
       "mode": "exposition",
       "activityKind": "exposition",
-      "minutesEstimate": 12,
-      "topicShort": "el tema del día",
+      "minutesEstimate": 2,
+      "topicShort": "Andar en la luz",
       "activities": [
-        "Lee en voz alta el pasaje de la semana sobre el tema del día; subraya 3 palabras clave.",
-        "Ensayo oral: explica qué pasó, qué enseña y una frase que puedes aplicar hoy en casa."
-      ]
-    },
-    {
-      "id": "ide",
-      "label": "Identidad · Exposición",
-      "objective": "Exposición · El mundo",
-      "learning": "Prepara una exposición sobre el foco de Identidad de la semana: En los grados 3–5 se usan mapas para localizar lugares y explicar cómo la geografía marca la vida de la gente. En los grados 3–5 se compara cómo vivía la gente en otro tiempo y en otro lugar.",
-      "canDo": "Al terminar puedes explicar el tema de Identidad de la semana con un ejemplo personal.",
-      "mode": "exposition",
-      "activityKind": "exposition",
-      "minutesEstimate": 18,
-      "topicShort": "en los grados 3–5 se usan mapas para localizar lugares…",
-      "activities": [
-        "Prepara una exposición de 1 minuto sobre en los grados 3–5 se usan mapas para localizar lugares…: 3 hechos y por…",
-        "Dibuja o etiqueta un apoyo visual (mapa, línea o cartel) y ensaya la exposición con un adulto."
+        "Señala tu símbolo. Nombra el pasaje, su idea y una aplicación en casa.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "Lectura familiar complementaria; sin evaluación de pasajes nuevos.",
+        "Pasaje de trabajo de la semana: 1 Juan 1:5-9.",
+        "Criterio local de autonomía. Síntesis: contrasta tu primer intento con el actual y explica qué mejoró."
       ]
     },
     {
       "id": "len",
-      "label": "Lenguaje · Exposición",
-      "objective": "Exposición · Tomar dictados con propósitos definidos. · Revisar y corregir textos destinados a la publicación.",
-      "learning": "Prepara una exposición sobre lo visto esta semana: Toma dictado de textos cortos con propósitos específicos; por ejemplo, para comparar y corregir el escrito con un compañero/o; para registrar información de interés. · Aplica estrategias de revisión y edición de textos que serán publicados, trabajando en equipo con otros y con el apoyo de la/el docente.",
-      "canDo": "Al terminar puedes exponer el aprendizaje de Lenguaje con un ejemplo oral o escrito corto.",
+      "label": "Lenguaje",
+      "objective": "Explicar: Edición del boletín",
+      "learning": "Explica a otra persona qué demostraste en «Boletín de decisiones responsables».",
+      "canDo": "Muestro el antes y el después de una corrección.",
       "mode": "exposition",
       "activityKind": "exposition",
-      "minutesEstimate": 18,
-      "topicShort": "toma dictado de textos cortos con propósitos específicos",
+      "minutesEstimate": 2,
+      "topicShort": "Edición del boletín",
       "activities": [
-        "Escribe 4 oraciones o un párrafo corto que resuma toma dictado de textos cortos con propósitos específicos para tu…",
-        "Lee en voz alta tu texto; corrige mayúsculas y explica por qué importa lo que escribiste."
+        "Lee un fragmento de tu trabajo. Explica qué pista ayuda al lector.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "EE. UU. L.3.2.e (parcial) · Inglaterra En/Y4/Spelling (parcial) · Australia AC9E3LY11 (parcial)",
+        "EE. UU. W.3.5 (directo) · Inglaterra En/Y3-4/Writing (directo) · Australia AC9E3LY06 (directo)",
+        "EE. UU. L.3.2 (parcial) · Inglaterra En/Y2/GPS (anterior) · Australia AC9E3LY06 (parcial)",
+        "Criterio local de autonomía. Síntesis: contrasta tu primer intento con el actual y explica qué mejoró."
       ]
     },
     {
-      "id": "mat",
-      "label": "Matemáticas · Exposición",
-      "objective": "Exposición · Números y operaciones",
-      "learning": "Prepara una exposición sobre lo visto esta semana: Cuenta y lee cantidades hasta el diez mil.",
-      "canDo": "Al terminar puedes mostrar un ejemplo resuelto y explicar los pasos en voz alta.",
+      "id": "ide",
+      "label": "Identidad",
+      "objective": "Explicar: Decisiones públicas",
+      "learning": "Explica a otra persona qué demostraste en «Boletín de decisiones responsables».",
+      "canDo": "Diferencio una función de una decisión de grupo.",
       "mode": "exposition",
       "activityKind": "exposition",
-      "minutesEstimate": 18,
-      "topicShort": "cuenta y lee cantidades hasta el diez mil",
+      "minutesEstimate": 2,
+      "topicShort": "Decisiones públicas",
       "activities": [
-        "Resuelve en el cuaderno 1 problema o croquis sobre cuenta y lee cantidades hasta el diez mil y etiqueta los pasos.",
-        "Exposición: explica el procedimiento, compara con un adulto y corrige si hace falta."
+        "Usa tu mapa o fuente. Compara dos lugares, épocas o decisiones.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "Ampliación de la malla: C3 D2.His.2.3-5 · comparar épocas.",
+        "EE. UU. C3 D2.Civ.2.3-5 (parcial) · Inglaterra Ge/KS2/Fieldwork (parcial) · Australia AC9HS3K07 (parcial)",
+        "EE. UU. C3 D2.Civ.12.3-5 (parcial) · Inglaterra En/Spoken (parcial) · Australia AC9HS3K06 (parcial)",
+        "Criterio local de autonomía. Síntesis: contrasta tu primer intento con el actual y explica qué mejoró."
       ]
     },
     {
       "id": "cie",
-      "label": "Ciencias Naturales · Exposición",
-      "objective": "Exposición · Energía – materia — La energía en las comunidades",
-      "learning": "Prepara una exposición sobre lo visto esta semana: Valorar la importancia de hacer buen uso de la energía en la comunidad para un uso sostenible de la misma.",
-      "canDo": "Al terminar puedes explicar la idea científica de la semana con una evidencia u observación.",
+      "label": "Ciencias Naturales",
+      "objective": "Explicar: Una recomendación con límites",
+      "learning": "Explica a otra persona qué demostraste en «Boletín de decisiones responsables».",
+      "canDo": "Diferencio un resultado medido de una propuesta.",
       "mode": "exposition",
       "activityKind": "exposition",
-      "minutesEstimate": 18,
-      "topicShort": "valorar la importancia de hacer buen uso de la energía…",
+      "minutesEstimate": 2,
+      "topicShort": "Una recomendación con límites",
       "activities": [
-        "Prepara una exposición sobre valorar la importancia de hacer buen uso de la energía…: observa o recuerda una…",
-        "Explica en voz alta tu conclusión y por qué crees que es así; dibuja un esquema de apoyo."
+        "Señala un registro. Di qué observaste y qué no puedes asegurar.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "EE. UU. 4-ESS3-1 (parcial) · Inglaterra Ge/KS2/Human (parcial) · Australia AC9S3H02 (parcial)",
+        "EE. UU. 5-PS1-4 (parcial) · Inglaterra Sc/Y3-4/WS (parcial) · Australia AC9S3I01 (parcial)",
+        "Criterio local de autonomía. Síntesis: contrasta tu primer intento con el actual y explica qué mejoró."
+      ]
+    },
+    {
+      "id": "mat",
+      "label": "Matemática",
+      "objective": "Explicar: Mosaico de ahorro",
+      "learning": "Explica a otra persona qué demostraste en «Boletín de decisiones responsables».",
+      "canDo": "Explico un producto de dos cifras con un modelo.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 2,
+      "topicShort": "Mosaico de ahorro",
+      "activities": [
+        "Señala el dibujo y muestra cómo comprobaste tu respuesta.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "EE. UU. 4.NBT.B.5 (parcial) · Inglaterra Ma/Y4/Mul (parcial) · Australia AC9M3N04 (parcial)",
+        "EE. UU. 4.NBT.B.4 (parcial) · Inglaterra Ma/Y4/Add (parcial) · Australia AC9M3N03 (parcial)",
+        "Criterio local de autonomía. Síntesis: contrasta tu primer intento con el actual y explica qué mejoró."
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "Explicar: Decisión con because",
+      "learning": "Modelo: We chose this plan because it saves energy.",
+      "canDo": "Escribo y leo una versión propia que coincide con la imagen.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 2,
+      "topicShort": "Decisión con because",
+      "activities": [
+        "Lee tu texto en inglés y responde una pregunta breve sobre tu imagen.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "Inglés adicional · meta propia. Se evalúa la producción en inglés, no la traducción memorizada.",
+        "Criterio local de autonomía. Síntesis: contrasta tu primer intento con el actual y explica qué mejoró."
       ]
     },
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Página",
-      "learning": "Decide un dato del inventario que la página muestra.",
-      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
-      "mode": "directo",
-      "activityKind": "ai",
-      "minutesEstimate": 15,
-      "topicShort": "Página",
+      "objective": "Explicar: Revisión independiente",
+      "learning": "Aplica la regla al proyecto «Boletín de decisiones responsables». El niño decide y verifica; el agente solo registra.",
+      "canDo": "Demuestro con un ejemplo por qué mi corrección funciona.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 2,
+      "topicShort": "Revisión independiente",
       "activities": [
-        "Decide un dato del inventario que la página muestra."
+        "Muestra la versión corregida. Nombra la regla y el dato que verificaste.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "Taller propio de IA · se acepta el prototipo en papel, sin datos personales.",
+        "Criterio local de autonomía. Síntesis: contrasta tu primer intento con el actual y explica qué mejoró."
       ]
     }
+  ],
+  "phase": "Exposición",
+  "weekProject": "Boletín de decisiones responsables",
+  "presentationWeeks": [
+    36
   ]
 }

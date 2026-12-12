@@ -4,7 +4,7 @@
   "planDay": 83,
   "week": 17,
   "grade": "3er grado",
-  "title": "Día 83",
+  "title": "Día 83 · Aplicar",
   "dayKind": "teach",
   "calendarDate": "2027-01-27",
   "holidayName": null,
@@ -12,84 +12,141 @@
   "scheduledSections": [
     "bib",
     "len",
+    "ide",
     "cie",
     "mat",
+    "eng",
     "ia"
   ],
   "sections": [
     {
       "id": "bib",
       "label": "Biblia",
-      "objective": "Lectura bíblica diaria (tres pistas)",
+      "objective": "Aplicar: Las acciones de Pablo y Silas",
       "learning": "Gén–Ester: Deuteronomio 27, 28 · Job–Mal: Proverbios 11, 12, 13 · NT: Hechos 19",
-      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "canDo": "Explico una idea del pasaje y una aplicación concreta.",
       "mode": "directo",
       "activityKind": "bible",
       "minutesEstimate": 10,
-      "topicShort": "el tema del día",
+      "topicShort": "Las acciones de Pablo y Silas",
       "activities": [
-        "Lee en silencio y marca un versículo clave (8–12 versículos si es largo).",
-        "Responde: ¿qué pasó? — 2 frases."
+        "Distingue lo que dice el texto de una forma de practicarlo en casa.",
+        "Dibuja un símbolo del pasaje."
+      ],
+      "references": [
+        "Elige un fragmento breve. Las tres pistas son una guía de lectura.",
+        "Pasaje de trabajo de la semana: Hechos 16:25-34."
       ]
     },
     {
       "id": "len",
       "label": "Lenguaje",
-      "objective": "Interpretar la función de ciertos signos ortográficos.",
-      "learning": "Interpreta las funciones de los signos de interrogación y exclamación en la lectura de textos.",
-      "canDo": "Al terminar puedes leer y escribir con oraciones completas sobre el tema.",
+      "objective": "Cambia el refugio y cuenta qué problema aparece.",
+      "learning": "Conoce la estructura de la trama y demás rasgos de los textos narrativos: personajes, escenarios, diálogos.",
+      "canDo": "Cambio la voz según los signos y conservo la secuencia.",
       "mode": "directo",
       "activityKind": "default",
       "minutesEstimate": 18,
-      "topicShort": "ideas de un texto leído",
+      "topicShort": "El viaje de un animal",
       "activities": [
-        "Lee un texto corto con un adulto; anota 3 ideas y escribe 4 oraciones con ellas.",
-        "Lista 5 palabras clave del texto y úsalas en 2 frases nuevas."
+        "Subraya una pista en la tarjeta ilustrada. ¿Qué teme el protagonista? Señala dos pistas.",
+        "Revisa tu resultado y señala la prueba."
+      ],
+      "references": [
+        "EE. UU. RL.3.3 (directo) · Inglaterra En/Y3-4/Reading (directo) · Australia AC9E3LE03 (directo)"
+      ]
+    },
+    {
+      "id": "ide",
+      "label": "Identidad",
+      "objective": "Busca en una ficha de Guaicaipuro qué defendía y a quién representaba.",
+      "learning": "Comprende el significado y la importancia de la resistencia indígena y conoce cómo es el cacicazgo y quiénes fueron las principales lideresas y líderes que enfrentaron a la invasión europea.",
+      "canDo": "Distingo pasado y presente sin generalizar a todos los pueblos.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 12,
+      "topicShort": "Tierra y comunidad",
+      "activities": [
+        "Marca una pista en la imagen o mapa. Distingue lo que muestra la fuente de lo que deduces.",
+        "Revisa tu resultado y señala la prueba."
+      ],
+      "references": [
+        "EE. UU. C3 D2.His.3.3-5 (nacional) · Inglaterra Hi/KS2 (nacional) · Australia AC9HS3K04 (nacional)"
       ]
     },
     {
       "id": "cie",
       "label": "Ciencias Naturales",
-      "objective": "El ambiente y sus interacciones — Biodiversidad",
-      "learning": "Observa y describe la biodiversidad y su importancia en los ecosistemas de su entorno.",
-      "canDo": "Al terminar puedes listar 5 seres vivos locales y su hábitat.",
+      "objective": "Localiza dónde podrían obtener agua y justifica tu elección.",
+      "learning": "Reconoce el papel fundamental del agua en la vida de los organismos.",
+      "canDo": "Describo dos seres vivos y una necesidad común.",
       "mode": "directo",
-      "activityKind": "biodiversity",
-      "minutesEstimate": 18,
-      "topicShort": "observa y describe la biodiversidad y su importancia en los…",
+      "activityKind": "default",
+      "minutesEstimate": 15,
+      "topicShort": "Vecinos del sendero",
       "activities": [
-        "Camina o mira por la ventana; lista 5 seres y hábitat.",
-        "¿Cuál depende de otro? Una frase causa-efecto."
+        "Rotula el cambio en tu esquema. ¿Qué observación podría hacerte cambiar de idea?",
+        "Revisa tu resultado y señala la prueba."
+      ],
+      "references": [
+        "EE. UU. 3-LS4-3 (parcial) · Inglaterra Sc/Y3/Plants (anterior) · Australia AC9S3U01 (parcial)"
       ]
     },
     {
       "id": "mat",
-      "label": "Matemáticas",
-      "objective": "Geometría",
-      "learning": "Es capaz de trazar un croquis partiendo de un punto de referencia.",
-      "canDo": "Al terminar puedes trazar rectas y puntos o clasificar figuras con vocabulario de geometría.",
+      "label": "Matemática",
+      "objective": "Distingue la recta de la parte entre los dos puntos.",
+      "learning": "Diferencia recta y punto, y la traza en un plano.",
+      "canDo": "Ubico puntos y explico dónde termina un segmento.",
       "mode": "directo",
-      "activityKind": "geometry",
-      "minutesEstimate": 18,
-      "topicShort": "es capaz de trazar un croquis partiendo de un punto…",
+      "activityKind": "default",
+      "minutesEstimate": 20,
+      "topicShort": "Puntos del sendero",
       "activities": [
-        "En cuadrícula, traza 3 rectas y marca 5 puntos; etiqueta rectas paralelas o perpendiculares si las hay.",
-        "Escribe 2 oraciones: «Una recta es…» y «Un punto es…» con tus palabras del cuaderno."
+        "Dibuja o completa el modelo que lo demuestra. Comprueba con otra representación.",
+        "Revisa tu resultado y señala la prueba."
+      ],
+      "references": [
+        "EE. UU. 4.G.A.1 (parcial) · Inglaterra Ma/Y3/Geometry (anterior) · Australia AC9M3M05 (anterior)"
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "Aplicar: Una causa con because",
+      "learning": "Modelo: The bird lives here because it needs water.",
+      "canDo": "Escribo y leo una versión propia que coincide con la imagen.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 12,
+      "topicShort": "Una causa con because",
+      "activities": [
+        "Une tus frases sobre el mismo tema. Revisa mayúscula y signo final.",
+        "Une cada frase con el detalle que describe."
+      ],
+      "references": [
+        "Inglés adicional · meta propia. Se evalúa la producción en inglés, no la traducción memorizada."
       ]
     },
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Revisión",
-      "learning": "Di un criterio y cuántos puntos vale.",
-      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
+      "objective": "Aplicar: Inventario comprobado",
+      "learning": "Aplica la regla al proyecto «Sendero de los seres vivos». El niño decide y verifica; el agente solo registra.",
+      "canDo": "Detecto una cantidad inventada y dicto la correcta.",
       "mode": "directo",
       "activityKind": "ai",
-      "minutesEstimate": 15,
-      "topicShort": "Revisión",
+      "minutesEstimate": 10,
+      "topicShort": "Inventario comprobado",
       "activities": [
-        "Di un criterio y cuántos puntos vale."
+        "Contrasta una fila con la imagen y da un punto solo si coincide. Usa como ejemplo «Sendero de los seres vivos».",
+        "Señala en la imagen el detalle que puedes comprobar."
+      ],
+      "references": [
+        "Taller propio de IA · se acepta el prototipo en papel, sin datos personales."
       ]
     }
-  ]
+  ],
+  "phase": "Aplicar",
+  "weekProject": "Sendero de los seres vivos"
 }

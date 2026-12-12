@@ -100,7 +100,7 @@ func (a *App) postHomeworkReviewRegionHandler(w http.ResponseWriter, r *http.Req
 		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
 		return
 	}
-	targets, found := pdf.HomeworkReviewTargets(planDay, section)
+	targets, found := pdf.HomeworkPracticeTargets(planDay, section)
 	if !found {
 		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
 		return

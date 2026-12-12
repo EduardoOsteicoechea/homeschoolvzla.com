@@ -4,7 +4,7 @@
   "planDay": 86,
   "week": 18,
   "grade": "3er grado",
-  "title": "Día 86",
+  "title": "Día 86 · Explorar",
   "dayKind": "teach",
   "calendarDate": "2027-02-01",
   "holidayName": null,
@@ -12,84 +12,141 @@
   "scheduledSections": [
     "bib",
     "len",
+    "ide",
     "cie",
     "mat",
+    "eng",
     "ia"
   ],
   "sections": [
     {
       "id": "bib",
       "label": "Biblia",
-      "objective": "Lectura bíblica diaria (tres pistas)",
+      "objective": "Reconocer: El aviso del sobrino de Pablo",
       "learning": "Gén–Ester: Deuteronomio 33, 34 · Job–Mal: Proverbios 19, 20 · NT: Hechos 23",
-      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "canDo": "Explico una idea del pasaje y una aplicación concreta.",
       "mode": "directo",
       "activityKind": "bible",
       "minutesEstimate": 10,
-      "topicShort": "el tema del día",
+      "topicShort": "El aviso del sobrino de Pablo",
       "activities": [
-        "Lee por turnos una pista cada persona.",
-        "Anota 2 palabras nuevas y su significado. Cierra con 1 frase de aplicación en familia."
+        "Lee con un adulto Hechos 23:12-22. Localiza una palabra que ayude a explicar el aviso del sobrino de Pablo.",
+        "Dibuja un símbolo del pasaje. Recuerda una idea de S17: Las acciones de Pablo y Silas."
+      ],
+      "references": [
+        "Elige un fragmento breve. Las tres pistas son una guía de lectura.",
+        "Pasaje de trabajo de la semana: Hechos 23:12-22."
       ]
     },
     {
       "id": "len",
       "label": "Lenguaje",
-      "objective": "Narrar cuentos conocidos para distintas audiencias.",
+      "objective": "Elige un inicio para la historia del refugio.",
       "learning": "Utiliza algunas fórmulas de inicio propias de la narración, al relatar sus propios cuentos: había una vez… / En un lugar llamado… / Hace mucho tiempo…",
-      "canDo": "Al terminar puedes escribir un párrafo narrativo de 6 líneas.",
+      "canDo": "Distingo un nombre, una cualidad y un hecho.",
       "mode": "directo",
-      "activityKind": "narrative",
-      "minutesEstimate": 20,
-      "topicShort": "utiliza algunas fórmulas de inicio propias de la narración, al…",
+      "activityKind": "default",
+      "minutesEstimate": 18,
+      "topicShort": "Un comienzo que atrapa",
       "activities": [
-        "Lee un texto corto del tema; escribe un final alternativo de 6 líneas.",
-        "Subraya verbo y sustantivo en 3 oraciones."
+        "Subraya una pista en la tarjeta ilustrada. Recuerda una idea de S17: El viaje de un animal.",
+        "¿En qué detalle te fijaste primero?"
+      ],
+      "references": [
+        "EE. UU. SL.3.4 (parcial) · Inglaterra En/Y3-4/Reading (parcial) · Australia AC9E3LY07 (parcial)"
+      ]
+    },
+    {
+      "id": "ide",
+      "label": "Identidad",
+      "objective": "Marca en el Caribe una actividad de pesca y una de navegación.",
+      "learning": "Conoce el mar Caribe, la navegación y pesca en sus espacios, así como el fenómeno de los ciclones y aprende a utilizar responsablemente el agua potable, conociendo la importancia de cuidar el planeta Tierra.",
+      "canDo": "Sostengo una comparación con dos rasgos del paisaje.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 12,
+      "topicShort": "Costa y llanos",
+      "activities": [
+        "Marca una pista en la imagen o mapa. Recuerda una idea de S17: Tierra y comunidad.",
+        "¿En qué detalle te fijaste primero?"
+      ],
+      "references": [
+        "EE. UU. 3-ESS3-1 (parcial) · Inglaterra Ge/KS2/Physical (parcial) · Australia AC9HS3K05 (parcial)"
       ]
     },
     {
       "id": "cie",
       "label": "Ciencias Naturales",
-      "objective": "El ambiente y sus interacciones — Biodiversidad",
+      "objective": "Compara la vida visible en una charca y un terreno seco.",
       "learning": "Observa y describe la biodiversidad y su importancia en los ecosistemas de su entorno.",
-      "canDo": "Al terminar puedes listar 5 seres vivos locales y su hábitat.",
+      "canDo": "Distingo una observación de una predicción.",
       "mode": "directo",
-      "activityKind": "biodiversity",
-      "minutesEstimate": 18,
-      "topicShort": "observa y describe la biodiversidad y su importancia en los…",
+      "activityKind": "default",
+      "minutesEstimate": 15,
+      "topicShort": "Agua y refugio",
       "activities": [
-        "Camina o mira por la ventana; lista 5 seres y hábitat.",
-        "¿Cuál depende de otro? Una frase causa-efecto."
+        "Rotula el cambio en tu esquema. Recuerda una idea de S17: Vecinos del sendero.",
+        "¿En qué detalle te fijaste primero?"
+      ],
+      "references": [
+        "EE. UU. 3-LS4-3 (parcial) · Inglaterra Sc/Y4/Living (directo) · Australia AC9S3U01 (parcial)"
       ]
     },
     {
       "id": "mat",
-      "label": "Matemáticas",
-      "objective": "Geometría",
-      "learning": "Es capaz de trazar un croquis partiendo de un punto de referencia.",
-      "canDo": "Al terminar puedes trazar rectas y puntos o clasificar figuras con vocabulario de geometría.",
+      "label": "Matemática",
+      "objective": "Traza dos caminos rectos entre refugios.",
+      "learning": "Diferencia recta y punto, y la traza en un plano.",
+      "canDo": "Justifico el cruce con la esquina de una hoja.",
       "mode": "directo",
-      "activityKind": "geometry",
-      "minutesEstimate": 18,
-      "topicShort": "es capaz de trazar un croquis partiendo de un punto…",
+      "activityKind": "default",
+      "minutesEstimate": 20,
+      "topicShort": "Calles y canales",
       "activities": [
-        "En cuadrícula, traza 3 rectas y marca 5 puntos; etiqueta rectas paralelas o perpendiculares si las hay.",
-        "Escribe 2 oraciones: «Una recta es…» y «Un punto es…» con tus palabras del cuaderno."
+        "Dibuja o completa el modelo que lo demuestra. Recuerda una idea de S17: Puntos del sendero.",
+        "¿En qué detalle te fijaste primero?"
+      ],
+      "references": [
+        "EE. UU. 4.G.A.1 (parcial) · Inglaterra Ma/Y3/Geometry (anterior) · Australia AC9M3M05 (anterior)"
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "Reconocer: Comparar con smaller than",
+      "learning": "Modelo: This pond is smaller than that lake.",
+      "canDo": "Escribo y leo una versión propia que coincide con la imagen.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 12,
+      "topicShort": "Comparar con smaller than",
+      "activities": [
+        "Señala en la ilustración qué describe el ejemplo. Escribe una frase parecida.",
+        "Une cada frase con el detalle que describe. Recuerda una idea de S17: Una causa con because."
+      ],
+      "references": [
+        "Inglés adicional · meta propia. Se evalúa la producción en inglés, no la traducción memorizada."
       ]
     },
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Imagen",
-      "learning": "Dicta qué quieres ver en la imagen y qué no debe salir.",
-      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
+      "objective": "Reconocer: Inventario comprobado",
+      "learning": "Aplica la regla al proyecto «Atlas de refugios y agua». El niño decide y verifica; el agente solo registra.",
+      "canDo": "Detecto una cantidad inventada y dicto la correcta.",
       "mode": "directo",
       "activityKind": "ai",
-      "minutesEstimate": 15,
-      "topicShort": "Imagen",
+      "minutesEstimate": 10,
+      "topicShort": "Inventario comprobado",
       "activities": [
-        "Dicta qué quieres ver en la imagen y qué no debe salir."
+        "Describe el dibujo con dos requisitos y una exclusión. Usa como ejemplo «Atlas de refugios y agua».",
+        "Señala en la imagen el detalle que puedes comprobar. Recuerda una idea de S17: Inventario comprobado."
+      ],
+      "references": [
+        "Taller propio de IA · se acepta el prototipo en papel, sin datos personales."
       ]
     }
-  ]
+  ],
+  "phase": "Explorar",
+  "weekProject": "Atlas de refugios y agua"
 }

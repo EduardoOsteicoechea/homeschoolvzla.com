@@ -1,7 +1,7 @@
 package pdf
 
 import (
-	_ "embed"
+	"embed"
 	"fmt"
 	"strings"
 	"time"
@@ -21,6 +21,12 @@ const (
 	HomeworkGutterMm     = 20.0
 	homeworkLineHmm      = 4.55
 	homeworkFontPt       = 9.0
+	homeworkEnglishPt    = 7.5
+	homeworkEnglishHmm   = 3.65
+	homeworkEnglishPadMm = 2.0
+	homeworkFigureHmm    = 55.0
+	homeworkEnglishMark  = "@@EN "
+	homeworkFigureMark   = "@@FIG 55"
 	homeworkHeadCutMm    = 3.5 // 0.35 cm off the metadata band
 	homeworkBodyTopMm    = 24.0 - homeworkHeadCutMm
 	// 0.25 cm between the column border and the text or the writing rules.
@@ -215,6 +221,27 @@ var homeworkD50Ingles string
 //go:embed classsrc/d50/ia.txt
 var homeworkD50IA string
 
+//go:embed classsrc/d5[1-5]/*.txt
+var week11Files embed.FS
+
+var week11Sources = func() map[int]map[string]string {
+	files := map[string]string{
+		"bib": "biblia", "len": "lenguaje", "ide": "identidad", "cie": "ciencias",
+		"mat": "matematica", "eng": "ingles", "ia": "ia",
+	}
+	days := make(map[int]map[string]string, 5)
+	for day := 51; day <= 55; day++ {
+		days[day] = make(map[string]string, len(files))
+		for id, name := range files {
+			path := fmt.Sprintf("classsrc/d%d/%s.txt", day, name)
+			if text, err := week11Files.ReadFile(path); err == nil {
+				days[day][id] = string(text)
+			}
+		}
+	}
+	return days
+}()
+
 // HomeworkColumn is one writable half of the landscape sheet, in mm from the top-left.
 type HomeworkColumn struct {
 	X float64 `json:"x"`
@@ -226,10 +253,10 @@ type HomeworkColumn struct {
 // HomeworkRegion is one question on an activity sheet, in page millimetres.
 // The box covers the question and its answer so the immersive view shows both.
 type HomeworkRegion struct {
-	ID string  `json:"id"`
-	X  float64 `json:"x"`
-	Y  float64 `json:"y"`
-	W  float64 `json:"w"`
+	ID      string  `json:"id"`
+	X       float64 `json:"x"`
+	Y       float64 `json:"y"`
+	W       float64 `json:"w"`
 	H       float64 `json:"h"`
 	PromptH float64 `json:"promptH,omitempty"`
 }
@@ -388,7 +415,7 @@ func homeworkSources(planDay int) map[string]string {
 			"ia":  homeworkD50IA,
 		}
 	default:
-		return nil
+		return week11Sources[planDay]
 	}
 }
 
@@ -437,7 +464,7 @@ func HomeworkSectionPages(planDay int, section string) ([]HomeworkPage, bool) {
 		}
 		return pages, true
 	}
-	if section == "mat" {
+	if section == "mat" && week11Sources[planDay] == nil {
 		if cut := strings.Index(text, "@@HOJA"); cut >= 0 {
 			text = strings.TrimSpace(text[:cut])
 		}
@@ -470,6 +497,21 @@ func HomeworkReviewPages(planDay int, section string, fills []ClassRetryAnswer) 
 	if !ok {
 		return nil, false
 	}
+	// Practice cells have their own printed page. They aren't unmatched
+	// questions to insert between the bilingual activity and that page.
+	if section == "mat" && week11Sources[planDay] != nil && len(fills) > 0 {
+		practice := make(map[string]bool)
+		for _, cell := range arithsheet.PracticeCells(mathPracticeArgs(planDay)) {
+			practice[cell.Prompt] = true
+		}
+		written := make([]ClassRetryAnswer, 0, len(fills))
+		for _, fill := range fills {
+			if !practice[fill.Prompt] {
+				written = append(written, fill)
+			}
+		}
+		fills = written
+	}
 	text, used := applyClassRetryLines(text, fills)
 	text = AppendUnmatchedRetry(text, fills, used)
 	if planDay == 49 {
@@ -499,6 +541,10 @@ func homeworkPageSVGs(pages []HomeworkPage) []string {
 	return out
 }
 
+func optionalMathPractice(planDay int) bool {
+	return planDay == 54 || planDay == 55
+}
+
 func renderMathPractice(planDay int, head homeworkHead, page int) (string, []HomeworkRegion) {
 	var b strings.Builder
 	fmt.Fprintf(&b, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %.2f %.2f">`, HomeworkPageWidthMm, HomeworkPageHeightMm)
@@ -506,6 +552,9 @@ func renderMathPractice(planDay int, head homeworkHead, page int) (string, []Hom
 	headY, headH, _, _ := homeworkFrames()
 	_, _, leftX, rightX := homeworkGeom()
 	label := fmt.Sprintf("%s . S%d . D%d . %s . p%d", head.subject, head.week, head.day, head.date, page)
+	if optionalMathPractice(planDay) {
+		label += " . Referencia opcional / Optional reference"
+	}
 	sizeMm := homeworkFontPt * 25.4 / 72.0
 	y := headY + (headH-sizeMm)/2 + sizeMm*0.8
 	for _, x := range []float64{leftX, rightX} {
@@ -540,6 +589,7 @@ func mathPracticeArgs(planDay int) (seed int64, left, top, right, width, height 
 }
 
 type homeworkHead struct {
+	section string
 	subject string
 	week    int
 	day     int
@@ -584,6 +634,7 @@ func homeworkHeadFor(planDay int, section string) homeworkHead {
 	}
 	day := HomeworkCalendar(planDay)
 	return homeworkHead{
+		section: section,
 		subject: names[section],
 		week:    (planDay + 4) / 5,
 		day:     planDay,
@@ -683,6 +734,14 @@ func renderHomeworkPages(src string, head homeworkHead) ([]HomeworkPage, error) 
 				lay.endItem()
 			}
 			lay.gap(homeworkLineHmm * 0.35)
+			continue
+		}
+		if i+1 < len(lines) && strings.HasPrefix(lines[i+1], homeworkEnglishMark) {
+			n, err := lay.writeBilingual(lines[i:], colW, maxY, leftX, rightX)
+			if err != nil {
+				return nil, err
+			}
+			i += n - 1
 			continue
 		}
 		if strings.HasPrefix(line, "## ") {
@@ -910,6 +969,132 @@ func (l *homeworkLayout) drawBanner(_, _ string) {
 	l.rightY = homeworkBodyTopMm
 	l.side = "left"
 	l.setFont(false, homeworkFontPt)
+}
+
+// Keep the instruction under Escribe, the figure, retry notes and all
+// writing rules with their question, up to the next item or column.
+func bilingualBlock(lines []string, activity bool) (string, int) {
+	id := ""
+	if activity {
+		id, _ = activityNumber(lines[0])
+		if lines[0] == "## Escribe" {
+			id = "escribe"
+		}
+	}
+	n := 2
+	for id != "" && n < len(lines) {
+		line := strings.TrimSpace(lines[n])
+		_, numbered := activityNumber(line)
+		nextQuestion := numbered && n+1 < len(lines) && strings.HasPrefix(lines[n+1], homeworkEnglishMark)
+		if nextQuestion || strings.HasPrefix(line, "## ") || (line == "" && id != "escribe") {
+			break
+		}
+		if strings.HasPrefix(line, "@@") && !isParallelMark(line) {
+			break
+		}
+		n++
+	}
+	return id, n
+}
+
+type bilingualRow struct {
+	mark, text string
+	y          float64
+}
+
+func bilingualRows(lines []string, width float64) ([]bilingualRow, float64) {
+	var rows []bilingualRow
+	var height float64
+	for _, line := range lines {
+		line = strings.TrimSpace(line)
+		switch {
+		case line == "":
+			height += homeworkLineHmm * 0.35
+		case line == homeworkFigureMark:
+			rows = append(rows, bilingualRow{mark: line, y: height})
+			height += homeworkFigureHmm
+		case isUnderscoreLine(line):
+			rows = append(rows, bilingualRow{text: line, y: height})
+			height += homeworkLineHmm
+		default:
+			face, pt, w, h := liberationRegular, homeworkFontPt, width, homeworkLineHmm
+			prefix := ""
+			if strings.HasPrefix(line, homeworkEnglishMark) {
+				prefix = homeworkEnglishMark
+				pt, w, h = homeworkEnglishPt, width-homeworkEnglishPadMm, homeworkEnglishHmm
+			} else if strings.HasPrefix(line, "## ") {
+				prefix = "## "
+				face, pt = liberationBold, 11
+			}
+			for _, part := range wrapClassLine(face, pt, strings.TrimPrefix(line, prefix), w) {
+				rows = append(rows, bilingualRow{prefix, part, height})
+				height += h
+			}
+		}
+	}
+	return rows, height
+}
+
+// Measure the pair and any answer area before choosing a column. The same
+// wrapped rows drive both the drawing and the single zoom/review rectangle.
+func (l *homeworkLayout) writeBilingual(lines []string, colW, maxY, leftX, rightX float64) (int, error) {
+	l.endItem()
+	id, n := bilingualBlock(lines, l.onActivity)
+	width := colW - 2*homeworkPadMm
+	rows, height := bilingualRows(lines[:n], width)
+	heading := strings.HasPrefix(lines[0], "## ")
+	if heading {
+		l.gap(homeworkLineHmm * 0.55)
+	}
+	if height > maxY-homeworkBodyTopMm {
+		return 0, fmt.Errorf("homework item %q exceeds column height", id)
+	}
+	if l.side == "left" && l.leftY+height > maxY {
+		l.side = "right"
+	}
+	if l.side == "right" && l.rightY+height > maxY {
+		l.newSheet()
+	}
+	x, top := leftX, &l.leftY
+	if l.side == "right" {
+		x, top = rightX, &l.rightY
+	}
+	for _, r := range rows {
+		y := *top + r.y
+		switch r.mark {
+		case homeworkFigureMark:
+			figure := week11Figure(l.head.day, l.head.section)
+			if figure == "" {
+				return 0, fmt.Errorf("missing figure for day %d %s", l.head.day, l.head.section)
+			}
+			scale := min(width/220, homeworkFigureHmm/100)
+			fmt.Fprintf(&l.cur, `<rect x="%.2f" y="%.2f" width="%.2f" height="%.2f" fill="none" stroke="#cccccc" stroke-width="0.2"/>`,
+				x+homeworkPadMm, y, width, homeworkFigureHmm)
+			fmt.Fprintf(&l.cur, `<g transform="translate(%.3f %.3f) scale(%.6f)">%s</g>`,
+				x+(colW-220*scale)/2, y+(homeworkFigureHmm-100*scale)/2, scale, figure)
+		case homeworkEnglishMark:
+			l.setFont(false, homeworkEnglishPt)
+			fmt.Fprintf(&l.cur, `<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke="#cccccc" stroke-width="0.25"/><g fill="#555555">`,
+				x+homeworkPadMm, y, x+homeworkPadMm, y+homeworkEnglishHmm)
+			l.drawText(x+homeworkPadMm+homeworkEnglishPadMm, y, r.text)
+			l.cur.WriteString(`</g>`)
+		case "## ":
+			l.setFont(true, 11)
+			l.paintLine(x, y, colW, r.text)
+		default:
+			l.setFont(false, homeworkFontPt)
+			l.paintLine(x, y, colW, r.text)
+		}
+	}
+	l.setFont(false, homeworkFontPt)
+	if id != "" {
+		l.curRegions = append(l.curRegions, HomeworkRegion{ID: id, X: x + homeworkPadMm, Y: *top, W: width, H: height})
+	}
+	*top += height
+	if heading {
+		l.gap(homeworkLineHmm * 0.55)
+	}
+	return n, nil
 }
 
 func (l *homeworkLayout) writeLine(text string, colW, maxY, leftX, rightX float64) {

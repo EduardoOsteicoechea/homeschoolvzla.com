@@ -4,8 +4,8 @@
   "planDay": 54,
   "week": 11,
   "grade": "3er grado",
-  "title": "Día 54",
-  "dayKind": "teach",
+  "title": "Día 54 · Repaso o recuperación",
+  "dayKind": "review",
   "calendarDate": "2026-12-17",
   "holidayName": null,
   "holidayDate": null,
@@ -13,83 +13,148 @@
     "bib",
     "len",
     "ide",
+    "cie",
     "mat",
+    "eng",
     "ia"
   ],
   "sections": [
     {
       "id": "bib",
       "label": "Biblia",
-      "objective": "Lectura bíblica diaria (tres pistas)",
+      "objective": "Recuperar: Cuatro palabras en seis tinajas",
       "learning": "Gén–Ester: Levítico 27; Números 1 · Job–Mal: Salmos 90, 91 · NT: Juan 2",
-      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
-      "mode": "directo",
-      "activityKind": "bible",
-      "minutesEstimate": 10,
-      "topicShort": "el tema del día",
+      "canDo": "Puedo recordar una escena de la semana con una sola palabra.",
+      "mode": "repaso",
+      "activityKind": "review",
+      "minutesEstimate": 4,
+      "topicShort": "Cuatro palabras en seis tinajas",
       "activities": [
-        "Lee por turnos una pista cada persona.",
-        "Anota 2 palabras nuevas y su significado. Cierra con 1 frase de aplicación en familia."
+        "Si faltaste, recupera el aprendizaje pendiente en lugar de hacer este repaso.",
+        "Colorea solo las tinajas con palabras de la cena, la resurrección o la luz. Escribe las cuatro palabras."
+      ],
+      "references": [
+        "Lectura familiar complementaria; sin evaluación de pasajes nuevos."
       ]
     },
     {
       "id": "len",
       "label": "Lenguaje",
-      "objective": "Formular preguntas y emitir respuestas acerca de diversos temas.",
-      "learning": "Pregunta para solicitar la información requerida en diversas situaciones.",
-      "canDo": "Al terminar puedes leer y escribir con oraciones completas sobre el tema.",
-      "mode": "directo",
-      "activityKind": "default",
-      "minutesEstimate": 18,
-      "topicShort": "pregunta para solicitar la información requerida en diversas situaciones",
+      "objective": "Recuperar: Cada texto en su buzón",
+      "learning": "Vuelve a una sola evidencia del proyecto «Museo del Nilo».",
+      "canDo": "Puedo corregir preguntas y nombres de textos.",
+      "mode": "repaso",
+      "activityKind": "review",
+      "minutesEstimate": 4,
+      "topicShort": "Cada texto en su buzón",
       "activities": [
-        "Lee un texto corto con un adulto; anota 3 ideas y escribe 4 oraciones con ellas.",
-        "Lista 5 palabras clave del texto y úsalas en 2 frases nuevas."
+        "Si faltaste, recupera el aprendizaje pendiente en lugar de hacer este repaso.",
+        "Une las cuatro tarjetas con sus buzones. Escribe los tipos de texto en el orden de las tarjetas."
+      ],
+      "references": [
+        "EE. UU. SL.3.3 (directo) · Inglaterra En/Spoken (directo) · Australia AC9E3LY02 (directo)",
+        "EE. UU. RL.3.5 (parcial) · Inglaterra En/Y3-4/Reading (directo) · Australia AC9E3LY03 (directo)"
       ]
     },
     {
       "id": "ide",
       "label": "Identidad",
-      "objective": "El mundo",
-      "learning": "En los grados 3–5 se usan mapas para localizar lugares y explicar cómo la geografía marca la vida de la gente.",
-      "canDo": "Al terminar puedes ubicar en un mapa 4 lugares del aprendizaje.",
-      "mode": "directo",
-      "activityKind": "mapPlaces",
-      "minutesEstimate": 18,
-      "topicShort": "en los grados 3–5 se usan mapas para localizar lugares…",
+      "objective": "Recuperar: Dos errores en el mapa",
+      "learning": "Vuelve a una sola evidencia del proyecto «Museo del Nilo».",
+      "canDo": "Puedo corregir un mapa con las pistas del Nilo.",
+      "mode": "repaso",
+      "activityKind": "review",
+      "minutesEstimate": 4,
+      "topicShort": "Dos errores en el mapa",
       "activities": [
-        "Mapa de Venezuela; etiqueta 4 lugares del tema del día.",
-        "2 frases: «___ está al ___ de ___»."
+        "Si faltaste, recupera el aprendizaje pendiente en lugar de hacer este repaso.",
+        "Rodea los dos errores: las letras cambiadas y el nombre sobre el río. Corrígelos y anota qué cambiaste."
+      ],
+      "references": [
+        "Ampliación de la malla: C3 D2.Geo.1.3-5 y D2.Geo.4.3-5 · ubicaciones y entorno.",
+        "Ampliación de la malla: C3 D2.His.2.3-5 · comparar épocas."
+      ]
+    },
+    {
+      "id": "cie",
+      "label": "Ciencias Naturales",
+      "objective": "Recuperar: Cuatro vasos y dos grupos",
+      "learning": "Vuelve a una sola evidencia del proyecto «Museo del Nilo».",
+      "canDo": "Puedo revisar cómo agrupaste cuatro mezclas con agua.",
+      "mode": "repaso",
+      "activityKind": "review",
+      "minutesEstimate": 4,
+      "topicShort": "Cuatro vasos y dos grupos",
+      "activities": [
+        "Si faltaste, recupera el aprendizaje pendiente en lugar de hacer este repaso.",
+        "Une cada vaso con su grupo. Une la arena, la sal y el azúcar con el filtro o el sol. Rodea la capa de aceite. ¿Qué dos mezclas son homogéneas?"
+      ],
+      "references": [
+        "EE. UU. 5-PS1-3 (parcial) · Inglaterra Sc/Y5/Materials (parcial) · Australia AC9S3U04 (parcial)",
+        "EE. UU. 5-PS1-4 (parcial) · Inglaterra Sc/Y5/Materials (parcial) · Australia AC9S3U04 (parcial)"
       ]
     },
     {
       "id": "mat",
-      "label": "Matemáticas",
-      "objective": "Geometría",
-      "learning": "Diferencia los polígonos de acuerdo al número de lados.",
-      "canDo": "Al terminar puedes clasificar figuras por lados y vértices y nombrarlas con precisión.",
-      "mode": "directo",
-      "activityKind": "geometryShapes",
-      "minutesEstimate": 18,
-      "topicShort": "diferencia los polígonos de acuerdo al número de lados",
+      "label": "Matemática",
+      "objective": "Recuperar: Un camino del templo al río",
+      "learning": "Vuelve a una sola evidencia del proyecto «Museo del Nilo».",
+      "canDo": "Puedo revisar un camino usando el número de lados.",
+      "mode": "repaso",
+      "activityKind": "review",
+      "minutesEstimate": 4,
+      "topicShort": "Un camino del templo al río",
       "activities": [
-        "Recorta o dibuja 6 figuras; ordena en tabla: nombre, número de lados, número de vértices.",
-        "Elige 2 figuras y explica en una oración qué las hace diferentes."
+        "Si faltaste, recupera el aprendizaje pendiente en lugar de hacer este repaso.",
+        "Pinta el camino del templo al río por polígonos de 5 a 8 lados. Anota en orden los números de lados."
+      ],
+      "references": [
+        "EE. UU. 2.G.A.1 (anterior) · Inglaterra Ma/Y2/Geometry (anterior) · Australia AC9M3SP01 (anterior)"
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "Recuperar: Un párrafo con errores",
+      "learning": "Modelo: The river is long. Egypt has a river. People live near it because they need water.",
+      "canDo": "Puedo reparar un párrafo en inglés sobre el Nilo.",
+      "mode": "repaso",
+      "activityKind": "review",
+      "minutesEstimate": 4,
+      "topicShort": "Un párrafo con errores",
+      "activities": [
+        "Si faltaste, recupera el aprendizaje pendiente en lugar de hacer este repaso.",
+        "Rodea la palabra inglesa que no coincide con la casa del dibujo. Escribe la oración correcta en inglés."
+      ],
+      "references": [
+        "Inglés adicional · meta propia. Se evalúa la producción en inglés, no la traducción memorizada."
       ]
     },
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Inventario",
-      "learning": "Describe una pieza: tipo, color y cantidad. Tú lo dices; el agente solo lo anota.",
-      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
-      "mode": "directo",
-      "activityKind": "ai",
-      "minutesEstimate": 15,
-      "topicShort": "Inventario",
+      "objective": "Recuperar: Una página que no cuadra",
+      "learning": "Aplica la regla al proyecto «Museo del Nilo». El niño decide y verifica; el agente solo registra.",
+      "canDo": "Puedo revisar una página del inventario antes de mostrarla.",
+      "mode": "repaso",
+      "activityKind": "review",
+      "minutesEstimate": 4,
+      "topicShort": "Una página que no cuadra",
       "activities": [
-        "Describe una pieza: tipo, color y cantidad. Tú lo dices; el agente solo lo anota."
+        "Si faltaste, recupera el aprendizaje pendiente en lugar de hacer este repaso.",
+        "Rodea una fila que puedas demostrar con el dibujo. Tacha la fila falsa y escribe la corrección."
+      ],
+      "references": [
+        "Taller propio de IA · se acepta el prototipo en papel, sin datos personales."
       ]
     }
-  ]
+  ],
+  "phase": "Repaso o recuperación",
+  "weekProject": "Museo del Nilo",
+  "recoveryDays": [
+    51,
+    52,
+    53
+  ],
+  "presentationDay": 55
 }

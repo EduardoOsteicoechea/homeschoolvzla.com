@@ -1,0 +1,62 @@
+@@TITULO IA — Una pirámide junto al Nilo
+@@SUB Día 51 · 14 de diciembre de 2026
+
+Lo que aprendes hoy: a pedir una imagen y decir qué no debe aparecer.
+@@EN What you learn today: how to ask for a picture and say what must stay out.
+Esto es importante porque: puedes detectar lo que sobra antes de aceptar el dibujo.
+@@EN Why this matters: you can spot what does not belong before accepting the drawing.
+
+## Una escena en pequeño
+@@EN A scene in miniature
+Imagina una pirámide de bloques junto a una franja azul que representa el Nilo. Esa copia pequeña de un lugar se llama maqueta. Hoy vas a pedir una imagen de la maqueta.
+@@EN Imagine a pyramid of blocks beside a blue strip that stands for the Nile. This small copy of a place is called a model. Today you will ask for a picture of the model.
+
+## Quién da la orden
+@@EN Who gives the instruction
+Tú dices qué debe verse. El agente es el programa que recibe tu pedido y lo escribe. A ese pedido se le llama prompt.
+@@EN You say what should appear. The agent is the program that receives your request and writes it down. That request is called a prompt.
+
+@@COL
+## Dos frases tuyas
+@@EN Two sentences of your own
+En la primera frase, di cuántas pirámides quieres, de qué están hechas y junto a qué río van. En la segunda, nombra tres cosas de hoy que no pertenecen al antiguo Egipto.
+@@EN In the first sentence, say how many pyramids you want, what they are made of and which river they stand beside. In the second, name three things from today that do not belong in ancient Egypt.
+
+## La revisión
+@@EN Checking the picture
+Si pediste una pirámide y ves dos, sobra una. Un objeto que se coló sin permiso es un intruso. Compara el dibujo con tus dos frases y pide que quiten lo que sobra.
+@@EN If you asked for one pyramid and see two, one is extra. An object that slipped in without permission is an intruder. Compare the drawing with your two sentences and ask to remove anything extra.
+@@HOJA
+@@TITULO Actividades
+@@SUB Día 51 · 14 de diciembre de 2026 · La respuesta está en la clase.
+
+## Actividades
+@@EN Activities
+1. Encuentra los tres intrusos modernos. Tacha cada uno con una X y escribe qué no debe aparecer.
+@@EN Find the three modern intruders. Cross each one out with an X and write what must stay out.
+@@FIG 55
+____________________________________
+
+2. ¿Quién decide qué pedir: tú o el agente?
+@@EN Who decides what to ask for: you or the agent?
+____________________________________
+
+@@COL
+## Usa las pistas
+@@EN Use the clues
+3. ¿Qué representa la franja azul de la maqueta?
+@@EN What does the blue strip on the model stand for?
+____________________________________
+
+4. Pediste una pirámide y salieron dos. ¿Qué cambio pides?
+@@EN You asked for one pyramid and got two. What change do you request?
+____________________________________
+
+## Escribe
+@@EN Write
+Tu pedido en dos frases. Di al agente qué maqueta quieres junto al Nilo y qué tres objetos debe dejar fuera.
+@@EN Write your request in two sentences. Tell the agent what model you want beside the Nile and which three objects to leave out.
+____________________________________
+____________________________________
+____________________________________
+____________________________________

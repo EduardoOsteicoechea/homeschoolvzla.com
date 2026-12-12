@@ -4,7 +4,7 @@
   "planDay": 186,
   "week": 38,
   "grade": "3er grado",
-  "title": "Día 186",
+  "title": "Día 186 · Taller esencial",
   "dayKind": "teach",
   "calendarDate": "2027-06-21",
   "holidayName": null,
@@ -12,84 +12,141 @@
   "scheduledSections": [
     "bib",
     "len",
+    "ide",
     "cie",
     "mat",
+    "eng",
     "ia"
   ],
   "sections": [
     {
       "id": "bib",
       "label": "Biblia",
-      "objective": "Lectura bíblica diaria (tres pistas)",
+      "objective": "Reconocer: La alabanza al Creador",
       "learning": "Gén–Ester: Esdras 1, 2 · Job–Mal: Jonás 4; Miqueas 1 · NT: Apocalipsis 4",
-      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "canDo": "Explico una idea del pasaje y una aplicación concreta.",
       "mode": "directo",
       "activityKind": "bible",
       "minutesEstimate": 10,
-      "topicShort": "el tema del día",
+      "topicShort": "La alabanza al Creador",
       "activities": [
-        "Lee por turnos una pista cada persona.",
-        "Anota 2 palabras nuevas y su significado. Cierra con 1 frase de aplicación en familia."
+        "Lee con un adulto Apocalipsis 4:8-11. Localiza una palabra que ayude a explicar la alabanza al Creador.",
+        "Dibuja un símbolo del pasaje."
+      ],
+      "references": [
+        "Elige un fragmento breve. Las tres pistas son una guía de lectura.",
+        "Pasaje de trabajo de la semana: Apocalipsis 4:8-11."
       ]
     },
     {
       "id": "len",
       "label": "Lenguaje",
-      "objective": "Conocer y usar en la escritura la diferencia de género femenino/masculino.",
-      "learning": "Comprende y usa en la escritura la diferencia femenino/masculino, al menos en tres casos:",
-      "canDo": "Al terminar puedes leer y escribir con oraciones completas sobre el tema.",
+      "objective": "Une «pintor» y «doctor» con sus formas femeninas.",
+      "learning": "A) el femenino se forma agregando a al final de palabra o sustituyendo o por a: pintor/pintora; doctor/doctora; gato/gata; niño/niña; conejo/coneja.",
+      "canDo": "Explico dos formas de expresar el género.",
       "mode": "directo",
       "activityKind": "default",
       "minutesEstimate": 18,
-      "topicShort": "y usa en la escritura la diferencia femenino/masculino, al menos…",
+      "topicShort": "Parejas de palabras",
       "activities": [
-        "Lee un texto corto con un adulto; anota 3 ideas y escribe 4 oraciones con ellas.",
-        "Lista 5 palabras clave del texto y úsalas en 2 frases nuevas."
+        "Subraya una pista en la tarjeta ilustrada.",
+        "¿En qué detalle te fijaste primero?"
+      ],
+      "references": [
+        "EE. UU. L.3.1.a (nacional) · Inglaterra En/Y4/Appendix2 (nacional) · Australia AC9E3LA10 (nacional)"
+      ]
+    },
+    {
+      "id": "ide",
+      "label": "Identidad",
+      "objective": "Orienta la entrada de un plano con una flecha al norte.",
+      "learning": "En los grados 3–5 se usan mapas para localizar lugares y explicar cómo la geografía marca la vida de la gente.",
+      "canDo": "Defiendo una ruta con dos referencias.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 12,
+      "topicShort": "Planos de la feria",
+      "activities": [
+        "Marca una pista en la imagen o mapa.",
+        "¿En qué detalle te fijaste primero?"
+      ],
+      "references": [
+        "Ampliación de la malla: C3 D2.Geo.1.3-5 y D2.Geo.4.3-5 · ubicaciones y entorno."
       ]
     },
     {
       "id": "cie",
       "label": "Ciencias Naturales",
-      "objective": "La Tierra en el universo — La fuerza de gravedad",
-      "learning": "Comprende el origen y la importancia de la fuerza de gravedad para mantener a los objetos en su lugar tanto en la Tierra como en el espacio.",
-      "canDo": "Al terminar puedes registrar 3 caídas o empujes y describir la dirección.",
+      "objective": "Elige dos hojas iguales y marca la misma altura baja.",
+      "learning": "Realiza actividades prácticas para observar los efectos de la fuerza de gravedad en diferentes objetos (caída libre, peso).",
+      "canDo": "Comparo tres ensayos sin atribuirlo todo al peso.",
       "mode": "directo",
-      "activityKind": "forces",
-      "minutesEstimate": 18,
-      "topicShort": "el origen y la importancia de la fuerza de gravedad…",
+      "activityKind": "default",
+      "minutesEstimate": 15,
+      "topicShort": "Papel plano y arrugado",
       "activities": [
-        "3 pruebas seguras de caída o rodar; anota altura y qué pasó.",
-        "Frase: «La fuerza de gravedad hace que…»."
+        "Rotula el cambio en tu esquema.",
+        "¿En qué detalle te fijaste primero?"
+      ],
+      "references": [
+        "EE. UU. 5-PS2-1 (parcial) · Inglaterra Sc/Y5/Forces (parcial) · Australia AC9S3I03 (parcial)"
       ]
     },
     {
       "id": "mat",
-      "label": "Matemáticas",
-      "objective": "Números y operaciones",
-      "learning": "Realiza cálculos de multiplicaciones con dos dígitos y por la unidad seguida de cero.",
-      "canDo": "Al terminar puedes resolver 4 ítems y explicar un procedimiento en el cuaderno.",
+      "label": "Matemática",
+      "objective": "Registra en una tabla los resultados de tres ensayos.",
+      "learning": "Recopila, organiza, clasifica y representa gráficamente datos.",
+      "canDo": "El gráfico conserva unidades y cantidades.",
       "mode": "directo",
-      "activityKind": "operations",
+      "activityKind": "default",
       "minutesEstimate": 20,
-      "topicShort": "realiza cálculos de multiplicaciones con dos dígitos y por la…",
+      "topicShort": "Tiempos observados",
       "activities": [
-        "Resuelve en el cuaderno: 1250 + 340 = 5000 − 1278 = 8 × 125 = 96 ÷ 8 =. Muestra el procedimiento en al menos 2.",
-        "Elige 1 resultado y explica con palabras por qué tiene sentido."
+        "Dibuja o completa el modelo que lo demuestra.",
+        "¿En qué detalle te fijaste primero?"
+      ],
+      "references": [
+        "EE. UU. 3.MD.B.3 (directo) · Inglaterra Ma/Y4/Statistics (directo) · Australia AC9M3ST03 (directo)"
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "Reconocer: Informe en pasado",
+      "learning": "Modelo: We dropped two sheets. One fell faster.",
+      "canDo": "Escribo y leo una versión propia que coincide con la imagen.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 12,
+      "topicShort": "Informe en pasado",
+      "activities": [
+        "Señala en la ilustración qué describe el ejemplo. Escribe una frase parecida.",
+        "Une cada frase con el detalle que describe."
+      ],
+      "references": [
+        "Inglés adicional · meta propia. Se evalúa la producción en inglés, no la traducción memorizada."
       ]
     },
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Imagen",
-      "learning": "Dicta qué quieres ver en la imagen y qué no debe salir.",
-      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
+      "objective": "Reconocer: Revisión independiente",
+      "learning": "Aplica la regla al proyecto «Bitácora de caídas y tiempos». El niño decide y verifica; el agente solo registra.",
+      "canDo": "Demuestro con un ejemplo por qué mi corrección funciona.",
       "mode": "directo",
       "activityKind": "ai",
-      "minutesEstimate": 15,
-      "topicShort": "Imagen",
+      "minutesEstimate": 10,
+      "topicShort": "Revisión independiente",
       "activities": [
-        "Dicta qué quieres ver en la imagen y qué no debe salir."
+        "Haz una predicción antes de leer la propuesta del asistente. Usa como ejemplo «Bitácora de caídas y tiempos».",
+        "Señala en la imagen el detalle que puedes comprobar."
+      ],
+      "references": [
+        "Taller propio de IA · se acepta el prototipo en papel, sin datos personales."
       ]
     }
-  ]
+  ],
+  "phase": "Taller esencial",
+  "weekProject": "Bitácora de caídas y tiempos"
 }

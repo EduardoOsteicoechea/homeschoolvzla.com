@@ -4,7 +4,7 @@
   "planDay": 57,
   "week": 12,
   "grade": "3er grado",
-  "title": "Día 57",
+  "title": "Día 57 · Aplicación guiada",
   "dayKind": "teach",
   "calendarDate": "2026-12-22",
   "holidayName": null,
@@ -13,83 +13,140 @@
     "bib",
     "len",
     "ide",
+    "cie",
     "mat",
+    "eng",
     "ia"
   ],
   "sections": [
     {
       "id": "bib",
       "label": "Biblia",
-      "objective": "Lectura bíblica diaria (tres pistas)",
+      "objective": "Practicar: La comida compartida",
       "learning": "Gén–Ester: Números 6, 7 · Job–Mal: Salmos 97, 98, 99 · NT: Juan 6",
-      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "canDo": "Explico una idea del pasaje y una aplicación concreta.",
       "mode": "directo",
       "activityKind": "bible",
       "minutesEstimate": 10,
-      "topicShort": "el tema del día",
+      "topicShort": "La comida compartida",
       "activities": [
-        "Lee la pista más corta en voz alta; subraya 1 verbo importante.",
-        "Escribe 1 pregunta de comprensión y respóndela con el texto. Cierra con 1 frase de aplicación en familia."
+        "Compara tu símbolo con el pasaje. Señala un detalle que el texto sí menciona.",
+        "Dibuja un símbolo del pasaje."
+      ],
+      "references": [
+        "Elige un fragmento breve. Las tres pistas son una guía de lectura.",
+        "Pasaje de trabajo de la semana: Juan 6:1-13."
       ]
     },
     {
       "id": "len",
       "label": "Lenguaje",
-      "objective": "Recomendar obras literarias.",
-      "learning": "Recomienda obras literarias informando títulos y autores/autoras de un repertorio de cuentos y poemas que conoce.",
-      "canDo": "Al terminar puedes escribir un párrafo narrativo de 6 líneas.",
+      "objective": "Compara dos reseñas y marca la que da una razón.",
+      "learning": "Participa en la comparación de respuestas a instrumentos de evaluación mediante intercambios con el grupo de compañeras/ os y docente.",
+      "canDo": "Doy título, autor y motivo de elección.",
       "mode": "directo",
-      "activityKind": "narrative",
-      "minutesEstimate": 20,
-      "topicShort": "obras literarias informando títulos y autores/autoras de un repertorio de…",
+      "activityKind": "default",
+      "minutesEstimate": 18,
+      "topicShort": "Dos recomendaciones",
       "activities": [
-        "Lee un texto corto del tema; escribe un final alternativo de 6 líneas.",
-        "Subraya verbo y sustantivo en 3 oraciones."
+        "Subraya una pista en la tarjeta ilustrada.",
+        "Explica un paso a otra persona."
+      ],
+      "references": [
+        "EE. UU. SL.3.1 (parcial) · Inglaterra En/Spoken (parcial) · Australia AC9E3LY02 (parcial)"
       ]
     },
     {
       "id": "ide",
       "label": "Identidad",
-      "objective": "Otra civilización",
+      "objective": "Compara cómo un escriba y un vendedor de hoy registran cantidades.",
       "learning": "En los grados 3–5 se compara cómo vivía la gente en otro tiempo y en otro lugar.",
-      "canDo": "Al terminar puedes explicar 4 hechos concretos del tema con tus palabras.",
+      "canDo": "Explico qué cambió y qué necesidad permanece.",
       "mode": "directo",
       "activityKind": "default",
-      "minutesEstimate": 18,
-      "topicShort": "en los grados 3–5 se compara cómo vivía la gente…",
+      "minutesEstimate": 12,
+      "topicShort": "Del papiro a la caja",
       "activities": [
-        "Investiga con un adulto 4 hechos de Otra civilización; escríbelos en oraciones.",
-        "Conecta 1 hecho con tu vida: «Esto me importa porque…»."
+        "Marca una pista en la imagen o mapa.",
+        "Explica un paso a otra persona."
+      ],
+      "references": [
+        "Ampliación de la malla: C3 D2.His.2.3-5 · comparar épocas."
+      ]
+    },
+    {
+      "id": "cie",
+      "label": "Ciencias Naturales",
+      "objective": "Elige uno para separar grava del agua y dibuja qué queda.",
+      "learning": "Identifica diferentes métodos sencillos para separar componentes en mezclas y describe cómo funcionan.",
+      "canDo": "Relaciono el tamaño del material con el paso por el filtro.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 15,
+      "topicShort": "Filtros a escala",
+      "activities": [
+        "Rotula el cambio en tu esquema.",
+        "Explica un paso a otra persona."
+      ],
+      "references": [
+        "EE. UU. 5-PS1-4 (parcial) · Inglaterra Sc/Y5/Materials (parcial) · Australia AC9S3U04 (parcial)"
       ]
     },
     {
       "id": "mat",
-      "label": "Matemáticas",
-      "objective": "Geometría",
+      "label": "Matemática",
+      "objective": "Marca aristas y vértices sin contar dos veces.",
       "learning": "Identifica los elementos de los cuerpos geométricos.",
-      "canDo": "Al terminar puedes practicar el contenido de hoy con procedimiento escrito.",
+      "canDo": "Distingo una cara, una arista y un vértice.",
       "mode": "directo",
       "activityKind": "default",
-      "minutesEstimate": 18,
-      "topicShort": "identificar los elementos de los cuerpos geométricos",
+      "minutesEstimate": 20,
+      "topicShort": "Caras y esquinas",
       "activities": [
-        "Resuelve: 234 + 156 = 8000 − 325 = 47 × 6 = 84 ÷ 4 =. Si no aplica, haz 4 ítems cortos del cuaderno del día.",
-        "Explica en 2 oraciones qué estrategia usaste."
+        "Dibuja o completa el modelo que lo demuestra.",
+        "Explica un paso a otra persona."
+      ],
+      "references": [
+        "EE. UU. 2.G.A.1 (anterior) · Inglaterra Ma/Y2/Geometry (anterior) · Australia AC9M3SP01 (anterior)"
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "Practicar: Singular y plural: it y these",
+      "learning": "Modelo: It has six faces. These are the edges.",
+      "canDo": "Escribo y leo una versión propia que coincide con la imagen.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 12,
+      "topicShort": "Singular y plural: it y these",
+      "activities": [
+        "Cambia un detalle del dibujo y adapta la frase sin copiarla.",
+        "Une cada frase con el detalle que describe."
+      ],
+      "references": [
+        "Inglés adicional · meta propia. Se evalúa la producción en inglés, no la traducción memorizada."
       ]
     },
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Modelo",
-      "learning": "Di qué hacer si faltan piezas de un color.",
-      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
+      "objective": "Practicar: Consignas y piezas",
+      "learning": "Aplica la regla al proyecto «Taller de cajas y filtros». El niño decide y verifica; el agente solo registra.",
+      "canDo": "Justifico una corrección con una pieza visible.",
       "mode": "directo",
       "activityKind": "ai",
-      "minutesEstimate": 15,
-      "topicShort": "Modelo",
+      "minutesEstimate": 10,
+      "topicShort": "Consignas y piezas",
       "activities": [
-        "Di qué hacer si faltan piezas de un color."
+        "Si falta un color, dicta un reemplazo y conserva la forma. Usa como ejemplo «Taller de cajas y filtros».",
+        "Señala en la imagen el detalle que puedes comprobar."
+      ],
+      "references": [
+        "Taller propio de IA · se acepta el prototipo en papel, sin datos personales."
       ]
     }
-  ]
+  ],
+  "phase": "Aplicación guiada",
+  "weekProject": "Taller de cajas y filtros"
 }

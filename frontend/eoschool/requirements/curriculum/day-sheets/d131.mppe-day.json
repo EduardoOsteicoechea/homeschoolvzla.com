@@ -4,7 +4,7 @@
   "planDay": 131,
   "week": 27,
   "grade": "3er grado",
-  "title": "Día 131",
+  "title": "Día 131 · Explorar",
   "dayKind": "teach",
   "calendarDate": "2027-04-05",
   "holidayName": null,
@@ -12,84 +12,141 @@
   "scheduledSections": [
     "bib",
     "len",
+    "ide",
     "cie",
     "mat",
+    "eng",
     "ia"
   ],
   "sections": [
     {
       "id": "bib",
       "label": "Biblia",
-      "objective": "Lectura bíblica diaria (tres pistas)",
+      "objective": "Reconocer: Las palabras que ayudan",
       "learning": "Gén–Ester: 2 Samuel 17, 18, 19 · Job–Mal: Jeremías 12, 13, 14 · NT: Efesios 2",
-      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "canDo": "Explico una idea del pasaje y una aplicación concreta.",
       "mode": "directo",
       "activityKind": "bible",
       "minutesEstimate": 10,
-      "topicShort": "el tema del día",
+      "topicShort": "Las palabras que ayudan",
       "activities": [
-        "Lee en silencio y marca un versículo clave (8–12 versículos si es largo).",
-        "Responde: ¿qué pasó? — 2 frases."
+        "Lee con un adulto Efesios 4:25-32. Localiza una palabra que ayude a explicar las palabras que ayudan.",
+        "Dibuja un símbolo del pasaje. Recuerda una idea de S26: La unidad en Cristo."
+      ],
+      "references": [
+        "Elige un fragmento breve. Las tres pistas son una guía de lectura.",
+        "Pasaje de trabajo de la semana: Efesios 4:25-32."
       ]
     },
     {
       "id": "len",
       "label": "Lenguaje",
-      "objective": "Conocer sobre la existencia de la Lengua de Señas Venezolana.",
+      "objective": "Observa dos señas en un recurso de Lengua de Señas Venezolana.",
       "learning": "Comprende el significado e imita algunos gestos básicos de la Lengua de Señas Venezolana.",
-      "canDo": "Al terminar puedes leer y escribir con oraciones completas sobre el tema.",
+      "canDo": "Verifico el significado con el modelo de LSV.",
       "mode": "directo",
       "activityKind": "default",
       "minutesEstimate": 18,
-      "topicShort": "el significado e imita algunos gestos básicos de la Lengua…",
+      "topicShort": "Una noticia accesible",
       "activities": [
-        "Lee un texto corto con un adulto; anota 3 ideas y escribe 4 oraciones con ellas.",
-        "Lista 5 palabras clave del texto y úsalas en 2 frases nuevas."
+        "Subraya una pista en la tarjeta ilustrada. Recuerda una idea de S26: Derechos en una noticia.",
+        "¿En qué detalle te fijaste primero?"
+      ],
+      "references": [
+        "EE. UU. SL.3.1 (nacional) · Inglaterra En/Spoken (nacional) · Australia AC9E3LY02 (nacional)"
+      ]
+    },
+    {
+      "id": "ide",
+      "label": "Identidad",
+      "objective": "Identifica quiénes intervienen en una noticia de la comunidad.",
+      "learning": "Conoce qué es la comunidad, tipos y organizaciones comunitarias; identifica a la escuela como parte de una comunidad más amplia, y valora los diferentes roles de las personas en la comunidad escolar (maestros, estudiantes, personal obrero, etc.).",
+      "canDo": "Justifico un cambio que facilita la participación.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 12,
+      "topicShort": "Comunicar para incluir",
+      "activities": [
+        "Marca una pista en la imagen o mapa. Recuerda una idea de S26: Símbolos y convivencia.",
+        "¿En qué detalle te fijaste primero?"
+      ],
+      "references": [
+        "EE. UU. C3 D2.Civ.2.3-5 (parcial) · Inglaterra Ge/KS2/Fieldwork (parcial) · Australia AC9HS3K07 (parcial)"
       ]
     },
     {
       "id": "cie",
       "label": "Ciencias Naturales",
-      "objective": "Seres vivos — Las plantas",
+      "objective": "Distingue en una serie de fotos qué cambió al crecer la planta.",
       "learning": "Reconoce las etapas del crecimiento y desarrollo de una planta.",
-      "canDo": "Al terminar puedes observar una planta y registrar partes y función.",
+      "canDo": "Distingo lo que entra en la planta del alimento que produce.",
       "mode": "directo",
-      "activityKind": "plants",
-      "minutesEstimate": 18,
-      "topicShort": "las etapas del crecimiento y desarrollo de una planta",
+      "activityKind": "default",
+      "minutesEstimate": 15,
+      "topicShort": "La hoja y la luz",
       "activities": [
-        "Observa una planta 10 min; dibujo etiquetado (raíz, tallo, hoja).",
-        "2 frases: qué necesita para vivir según las etapas del crecimiento y desarrollo de una planta."
+        "Rotula el cambio en tu esquema. Recuerda una idea de S26: Ciclo de una planta.",
+        "¿En qué detalle te fijaste primero?"
+      ],
+      "references": [
+        "EE. UU. 3-LS1-1 (directo) · Inglaterra Sc/Y3/Plants (anterior) · Australia AC9S3U01 (directo)"
       ]
     },
     {
       "id": "mat",
-      "label": "Matemáticas",
-      "objective": "Magnitudes y medidas",
-      "learning": "Utiliza las medidas de longitud, masa, capacidad y tiempo para medir diferentes objetos.",
-      "canDo": "Al terminar puedes medir, registrar y comparar dos longitudes con unidades.",
+      "label": "Matemática",
+      "objective": "Ubica 247 entre dos decenas y entre dos centenas.",
+      "learning": "Grade 3 redondea un número de hasta tres cifras a la decena o a la centena más cercana.",
+      "canDo": "Redondeo y justifico qué referencia queda más cerca.",
       "mode": "directo",
-      "activityKind": "measurement",
-      "minutesEstimate": 18,
-      "topicShort": "utiliza las medidas de longitud, masa, capacidad y tiempo para…",
+      "activityKind": "default",
+      "minutesEstimate": 20,
+      "topicShort": "Estimaciones del huerto",
       "activities": [
-        "Mide 4 objetos con regla o cinta; tabla: objeto, medida, unidad.",
-        "Compara dos medidas: ¿cuánto más largo es uno? Escribe la resta."
+        "Dibuja o completa el modelo que lo demuestra. Recuerda una idea de S26: Registro de crecimiento.",
+        "¿En qué detalle te fijaste primero?"
+      ],
+      "references": [
+        "EE. UU. 3.NBT.A.1 (directo) · Inglaterra Ma/Y4/NPV (parcial) · Australia AC9M3N05 (parcial)"
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "Reconocer: Pregunta y respuesta en pasado",
+      "learning": "Modelo: What changed? The plant grew two leaves.",
+      "canDo": "Escribo y leo una versión propia que coincide con la imagen.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 12,
+      "topicShort": "Pregunta y respuesta en pasado",
+      "activities": [
+        "Señala en la ilustración qué describe el ejemplo. Escribe una frase parecida.",
+        "Une cada frase con el detalle que describe. Recuerda una idea de S26: Cambios: opened y grew."
+      ],
+      "references": [
+        "Inglés adicional · meta propia. Se evalúa la producción en inglés, no la traducción memorizada."
       ]
     },
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Imagen",
-      "learning": "Dicta qué quieres ver en la imagen y qué no debe salir.",
-      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
+      "objective": "Reconocer: Datos y fuentes",
+      "learning": "Aplica la regla al proyecto «Noticias accesibles del huerto». El niño decide y verifica; el agente solo registra.",
+      "canDo": "Cito la fuente y distingo lo que no se sabe.",
       "mode": "directo",
       "activityKind": "ai",
-      "minutesEstimate": 15,
-      "topicShort": "Imagen",
+      "minutesEstimate": 10,
+      "topicShort": "Datos y fuentes",
       "activities": [
-        "Dicta qué quieres ver en la imagen y qué no debe salir."
+        "Marca el dato del gráfico que sí puede copiar el asistente. Usa como ejemplo «Noticias accesibles del huerto».",
+        "Señala en la imagen el detalle que puedes comprobar. Recuerda una idea de S26: Datos y fuentes."
+      ],
+      "references": [
+        "Taller propio de IA · se acepta el prototipo en papel, sin datos personales."
       ]
     }
-  ]
+  ],
+  "phase": "Explorar",
+  "weekProject": "Noticias accesibles del huerto"
 }

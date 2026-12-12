@@ -4,92 +4,158 @@
   "planDay": 123,
   "week": 25,
   "grade": "3er grado",
-  "title": "Día 123",
-  "dayKind": "teach",
+  "title": "Día 123 · Repaso o recuperación",
+  "dayKind": "review",
   "calendarDate": "2027-03-24",
   "holidayName": null,
   "holidayDate": null,
   "scheduledSections": [
     "bib",
     "len",
+    "ide",
     "cie",
     "mat",
+    "eng",
     "ia"
   ],
   "sections": [
     {
       "id": "bib",
       "label": "Biblia",
-      "objective": "Lectura bíblica diaria (tres pistas)",
+      "objective": "Recuperar: Dar según lo que se tiene",
       "learning": "Gén–Ester: 1 Samuel 31; 2 Samuel 1 · Job–Mal: Isaías 59, 60 · NT: 2 Corintios 11",
-      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
-      "mode": "directo",
-      "activityKind": "bible",
-      "minutesEstimate": 10,
-      "topicShort": "el tema del día",
+      "canDo": "Explico una idea del pasaje y una aplicación concreta.",
+      "mode": "repaso",
+      "activityKind": "review",
+      "minutesEstimate": 4,
+      "topicShort": "Dar según lo que se tiene",
       "activities": [
-        "Lee en silencio y marca un versículo clave (8–12 versículos si es largo).",
-        "Responde: ¿qué pasó? — 2 frases."
+        "Si faltaste, recupera solo lo esencial del día pendiente. Si estás al día, une una imagen de tu lectura con el versículo que la explica.",
+        "Elige una imagen ya trabajada para el día 130. No repitas las demás tareas."
+      ],
+      "references": [
+        "Lectura familiar complementaria; sin evaluación de pasajes nuevos.",
+        "Pasaje de trabajo de la semana: 2 Corintios 8:12-15."
       ]
     },
     {
       "id": "len",
       "label": "Lenguaje",
-      "objective": "Utilizar un repertorio de adjetivos para describir objetos y situaciones del entorno.",
-      "learning": "Utiliza un repertorio amplio de adjetivos para describir objetos y situaciones del entorno.",
-      "canDo": "Al terminar puedes leer y escribir con oraciones completas sobre el tema.",
-      "mode": "directo",
-      "activityKind": "default",
-      "minutesEstimate": 18,
-      "topicShort": "utiliza un repertorio amplio de adjetivos para describir objetos y…",
+      "objective": "Recuperar: Retratos con fuentes",
+      "learning": "Vuelve a una sola evidencia del proyecto «Álbum de árboles y personas».",
+      "canDo": "Vinculo cada personaje con un hecho verificable.",
+      "mode": "repaso",
+      "activityKind": "review",
+      "minutesEstimate": 4,
+      "topicShort": "Retratos con fuentes",
       "activities": [
-        "Lee un texto corto con un adulto; anota 3 ideas y escribe 4 oraciones con ellas.",
-        "Lista 5 palabras clave del texto y úsalas en 2 frases nuevas."
+        "Si faltaste, recupera solo lo esencial del día pendiente. Si estás al día, lee tu borrador sin la ayuda del modelo y corrige una frase.",
+        "Elige una imagen ya trabajada para el día 130. No repitas las demás tareas."
+      ],
+      "references": [
+        "EE. UU. C3 D2.His.3.3-5 (nacional) · Inglaterra Hi/KS2 (nacional) · Australia AC9HS3K01 (nacional)",
+        "EE. UU. L.3.1.a (directo) · Inglaterra En/Y4/Appendix2 (directo) · Australia AC9E3LA10 (directo)"
+      ]
+    },
+    {
+      "id": "ide",
+      "label": "Identidad",
+      "objective": "Recuperar: Un compromiso histórico",
+      "learning": "Vuelve a una sola evidencia del proyecto «Álbum de árboles y personas».",
+      "canDo": "Distingo una promesa de los hechos posteriores.",
+      "mode": "repaso",
+      "activityKind": "review",
+      "minutesEstimate": 4,
+      "topicShort": "Un compromiso histórico",
+      "activities": [
+        "Si faltaste, recupera solo lo esencial del día pendiente. Si estás al día, busca una pista en tu mapa o fuente que apoye lo que dijiste.",
+        "Elige una imagen ya trabajada para el día 130. No repitas las demás tareas."
+      ],
+      "references": [
+        "EE. UU. C3 D2.His.3.3-5 (nacional) · Inglaterra Hi/KS2 (nacional) · Australia AC9HS3K01 (nacional)",
+        "EE. UU. C3 D2.His.3.3-5 (nacional) · Inglaterra Hi/KS2 (nacional) · Australia AC9HS3K02 (nacional)"
       ]
     },
     {
       "id": "cie",
       "label": "Ciencias Naturales",
-      "objective": "Seres vivos — Las plantas",
-      "learning": "Identifica y clasifica diferentes tipos de plantas de su entorno, y describe sus partes principales y sus funciones.",
-      "canDo": "Al terminar puedes observar una planta y registrar partes y función.",
-      "mode": "directo",
-      "activityKind": "plants",
-      "minutesEstimate": 18,
-      "topicShort": "y clasifica diferentes tipos de plantas de su entorno, y…",
+      "objective": "Recuperar: Del árbol a la semilla",
+      "learning": "Vuelve a una sola evidencia del proyecto «Álbum de árboles y personas».",
+      "canDo": "Relaciono una parte con una etapa del ciclo.",
+      "mode": "repaso",
+      "activityKind": "review",
+      "minutesEstimate": 4,
+      "topicShort": "Del árbol a la semilla",
       "activities": [
-        "Observa una planta 10 min; dibujo etiquetado (raíz, tallo, hoja).",
-        "2 frases: qué necesita para vivir según y clasifica diferentes tipos de plantas de su entorno, y…."
+        "Si faltaste, recupera solo lo esencial del día pendiente. Si estás al día, separa con dos colores lo observado y lo que supones.",
+        "Elige una imagen ya trabajada para el día 130. No repitas las demás tareas."
+      ],
+      "references": [
+        "EE. UU. 4-LS1-1 (parcial) · Inglaterra Sc/Y3/Plants (anterior) · Australia AC9S3U01 (parcial)",
+        "EE. UU. 3-LS1-1 (directo) · Inglaterra Sc/Y3/Plants (anterior) · Australia AC9S3U01 (directo)"
       ]
     },
     {
       "id": "mat",
-      "label": "Matemáticas",
-      "objective": "Magnitudes y medidas",
-      "learning": "Utiliza su cuerpo para medir distintas superficies.",
-      "canDo": "Al terminar puedes medir, registrar y comparar dos longitudes con unidades.",
-      "mode": "directo",
-      "activityKind": "measurement",
-      "minutesEstimate": 18,
-      "topicShort": "usar su cuerpo para medir distintas superficies",
+      "label": "Matemática",
+      "objective": "Recuperar: Altura de los árboles dibujados",
+      "learning": "Vuelve a una sola evidencia del proyecto «Álbum de árboles y personas».",
+      "canDo": "Comparo dos medidas tomadas con la misma unidad.",
+      "mode": "repaso",
+      "activityKind": "review",
+      "minutesEstimate": 4,
+      "topicShort": "Altura de los árboles dibujados",
       "activities": [
-        "Mide 4 objetos con regla o cinta; tabla: objeto, medida, unidad.",
-        "Compara dos medidas: ¿cuánto más largo es uno? Escribe la resta."
+        "Si faltaste, recupera solo lo esencial del día pendiente. Si estás al día, cubre la respuesta y comprueba tu razonamiento con otro dibujo.",
+        "Elige una imagen ya trabajada para el día 130. No repitas las demás tareas."
+      ],
+      "references": [
+        "EE. UU. 1.MD.A.2 (anterior) · Inglaterra Ma/Y1/Measurement (anterior) · Australia AC9M3M02 (anterior)",
+        "EE. UU. 3.MD.A.2 (parcial) · Inglaterra Ma/Y3/Measurement (anterior) · Australia AC9M3M02 (directo)"
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "Recuperar: Biografía en pasado",
+      "learning": "Modelo: He lived in Caracas. He taught children.",
+      "canDo": "Escribo y leo una versión propia que coincide con la imagen.",
+      "mode": "repaso",
+      "activityKind": "review",
+      "minutesEstimate": 4,
+      "topicShort": "Biografía en pasado",
+      "activities": [
+        "Si faltaste, recupera solo lo esencial del día pendiente. Si estás al día, tapa el modelo. Corrige una palabra y lee tu frase sin traducirla.",
+        "Elige una imagen ya trabajada para el día 130. No repitas las demás tareas."
+      ],
+      "references": [
+        "Inglés adicional · meta propia. Se evalúa la producción en inglés, no la traducción memorizada."
       ]
     },
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Revisión",
-      "learning": "Di un criterio y cuántos puntos vale.",
-      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
-      "mode": "directo",
-      "activityKind": "ai",
-      "minutesEstimate": 15,
-      "topicShort": "Revisión",
+      "objective": "Recuperar: Instrucciones en orden",
+      "learning": "Aplica la regla al proyecto «Álbum de árboles y personas». El niño decide y verifica; el agente solo registra.",
+      "canDo": "Explico qué cambia cuando invierto dos pasos.",
+      "mode": "repaso",
+      "activityKind": "review",
+      "minutesEstimate": 4,
+      "topicShort": "Instrucciones en orden",
       "activities": [
-        "Di un criterio y cuántos puntos vale."
+        "Si faltaste, recupera solo lo esencial del día pendiente. Si estás al día, compara tu dibujo y la ficha. Tacha un dato sin respaldo.",
+        "Elige una imagen ya trabajada para el día 130. No repitas las demás tareas."
+      ],
+      "references": [
+        "Taller propio de IA · se acepta el prototipo en papel, sin datos personales."
       ]
     }
-  ]
+  ],
+  "phase": "Repaso o recuperación",
+  "weekProject": "Álbum de árboles y personas",
+  "recoveryDays": [
+    121,
+    122
+  ],
+  "presentationDay": 130
 }

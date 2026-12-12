@@ -1,7 +1,7 @@
 {
   "format": "mppe-curriculum-day-manifest",
   "version": 3,
-  "contentRevision": 10,
+  "contentRevision": 11,
   "grade": "3er grado",
   "schoolYearStart": "2026-09-21",
   "schoolYearEnd": "2027-07-09",
@@ -1106,5 +1106,28 @@
       "week": 40,
       "jsonUrl": "/eoschool/requirements/curriculum/day-sheets/d200.mppe-day.json"
     }
-  ]
+  ],
+  "weeklyPatternFromDay51": {
+    "sections": [
+      "bib",
+      "len",
+      "ide",
+      "cie",
+      "mat",
+      "eng",
+      "ia"
+    ],
+    "phases": [
+      "explore",
+      "practice",
+      "apply",
+      "review",
+      "exposition"
+    ],
+    "holidayOverride": [
+      "bib"
+    ],
+    "reserve": "Último día lectivo de los cuatro primeros. Sustituye el repaso por recuperación si hubo ausencia.",
+    "presentation": "Quinto día de la semana. Si es feriado, una muestra integrada el siguiente viernes hábil."
+  }
 }

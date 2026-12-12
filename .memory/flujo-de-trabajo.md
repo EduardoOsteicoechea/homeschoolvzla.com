@@ -22,7 +22,9 @@ No hay `npm run build`: el frontend es estático y se sube tal cual.
 
 Si no subes el service worker, los navegadores siguen con el JS viejo en caché.
 
-Valores actuales (2.18): `?v=48`, `hs-shell-v34`, `versionCode = 29`, `versionName = "2.18"`.
+Valores actuales: `?v=49`, `hs-shell-v35`, `versionCode = 29`, `versionName = "2.18"`.
+
+La programación de tercero desde D51 está en `frontend/eoschool/requirements/curriculum/day-sheets/`. Al cambiar las fichas sube `contentRevision` en `day-sheets-manifest.json`. El calendario, los feriados y la correspondencia entre áreas se explican en [la guía de las semanas 11 a 40](../docs/tercero-semanas-11-40.md).
 
 ## Commit y push (PowerShell)
 

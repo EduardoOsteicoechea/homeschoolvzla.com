@@ -4,7 +4,7 @@
   "planDay": 93,
   "week": 19,
   "grade": "3er grado",
-  "title": "Día 93",
+  "title": "Día 93 · Taller esencial",
   "dayKind": "teach",
   "calendarDate": "2027-02-10",
   "holidayName": null,
@@ -12,84 +12,142 @@
   "scheduledSections": [
     "bib",
     "len",
+    "ide",
     "cie",
     "mat",
+    "eng",
     "ia"
   ],
   "sections": [
     {
       "id": "bib",
       "label": "Biblia",
-      "objective": "Lectura bíblica diaria (tres pistas)",
+      "objective": "Reconocer: La confianza de Abraham",
       "learning": "Gén–Ester: Josué 15, 16 · Job–Mal: Eclesiastés 5, 6 · NT: Romanos 4",
-      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "canDo": "Explico una idea del pasaje y una aplicación concreta.",
       "mode": "directo",
       "activityKind": "bible",
       "minutesEstimate": 10,
-      "topicShort": "el tema del día",
+      "topicShort": "La confianza de Abraham",
       "activities": [
-        "Lee la pista más corta en voz alta; subraya 1 verbo importante.",
-        "Escribe 1 pregunta de comprensión y respóndela con el texto. Cierra con 1 frase de aplicación en familia."
+        "Lee Romanos 4:18-21. Dibuja un símbolo de confianza y di cómo aplicarlo.",
+        "Señala en el pasaje la palabra que te ayudó."
+      ],
+      "references": [
+        "Elige un fragmento breve. Las tres pistas son una guía de lectura.",
+        "Pasaje de trabajo de la semana: Romanos 4:18-21."
       ]
     },
     {
       "id": "len",
       "label": "Lenguaje",
-      "objective": "Exponer informaciones sobre distintas áreas del conocimiento.",
-      "learning": "Comunica al grupo del salón información sobre temas de interés.",
-      "canDo": "Al terminar puedes leer y escribir con oraciones completas sobre el tema.",
+      "objective": "Lee «ojo» y «agua» en ambos sentidos. Muestra a otro cómo comprobar cuál se lee igual.",
+      "learning": "Analiza algunas “curiosidades” de nuestra lengua. Palíndromos: palabras que se leen igual al derecho y al revés. Ej. Ana, ada, ojo, oro, radar, somos, rapar, reconocer, arepera. Palabras que repiten una misma vocal en todas las sílabas: maraca, cántara / monólogo, fósforo / efervescente, pelele / infringir, incidir… Palabras pentavocálicas (Contienen las cinco vocales). Ej.: aurelio, orquídea, riachuelo, murciélago, comunicarse, educación…",
+      "canDo": "Justifico un ejemplo y un contraejemplo.",
       "mode": "directo",
       "activityKind": "default",
       "minutesEstimate": 18,
-      "topicShort": "comunica al grupo del salón información sobre temas de interés",
+      "topicShort": "Palabras de ida y vuelta",
       "activities": [
-        "Lee un texto corto con un adulto; anota 3 ideas y escribe 4 oraciones con ellas.",
-        "Lista 5 palabras clave del texto y úsalas en 2 frases nuevas."
+        "Subraya una pista en la tarjeta ilustrada.",
+        "¿En qué detalle te fijaste primero?"
+      ],
+      "references": [
+        "EE. UU. RF.3.3 (parcial) · Inglaterra En/Y4/Spelling (parcial) · Australia AC9E3LY11 (parcial)",
+        "EE. UU. SL.3.4 (directo) · Inglaterra En/Spoken (directo) · Australia AC9E3LY07 (directo)"
+      ]
+    },
+    {
+      "id": "ide",
+      "label": "Identidad",
+      "objective": "En dos retratos con fecha, señala un aporte de cada maestro y recuerda el Día del Maestro.",
+      "learning": "Conoce a los grandes maestros venezolanos Simón Rodríguez y Luis Beltrán Prieto Figueroa y valora el día del Maestro.",
+      "canDo": "Identifico una contribución de cada maestro.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 12,
+      "topicShort": "Dos maestros venezolanos",
+      "activities": [
+        "Marca una pista en la imagen o mapa.",
+        "¿En qué detalle te fijaste primero?"
+      ],
+      "references": [
+        "EE. UU. C3 D2.His.3.3-5 (nacional) · Inglaterra Hi/KS2 (nacional) · Australia AC9HS3K01 (nacional)"
       ]
     },
     {
       "id": "cie",
       "label": "Ciencias Naturales",
-      "objective": "El ambiente y sus interacciones — Biodiversidad",
+      "objective": "Dibuja cómo usan el agua una planta y un ave y elige una forma de cuidarlas.",
       "learning": "Reconoce el papel fundamental del agua en la vida de los organismos.",
-      "canDo": "Al terminar puedes explicar por qué el agua es vital con evidencia de observación.",
+      "canDo": "Relaciono una necesidad con una medida concreta.",
       "mode": "directo",
-      "activityKind": "water",
-      "minutesEstimate": 18,
-      "topicShort": "el agua y la vida",
+      "activityKind": "default",
+      "minutesEstimate": 15,
+      "topicShort": "Una planta en la escuela",
       "activities": [
-        "Observa cómo usas el agua en casa hoy; anota 4 usos en lista.",
-        "Escribe 2 oraciones: «Los seres vivos necesitan agua porque…» con un ejemplo que viste."
+        "Rotula el cambio en tu esquema.",
+        "¿En qué detalle te fijaste primero?"
+      ],
+      "references": [
+        "EE. UU. 3-LS4-3 (parcial) · Inglaterra Sc/Y3/Plants (anterior) · Australia AC9S3U01 (parcial)"
       ]
     },
     {
       "id": "mat",
-      "label": "Matemáticas",
-      "objective": "Geometría",
-      "learning": "Diferencia recta y punto, y la traza en un plano.",
-      "canDo": "Al terminar puedes trazar rectas y puntos o clasificar figuras con vocabulario de geometría.",
+      "label": "Matemática",
+      "objective": "En un plano escolar, señala un par de paralelas y comprueba un cruce con una esquina de papel.",
+      "learning": "Diferencia rectas paralelas y perpendiculares.",
+      "canDo": "Reconozco las relaciones aunque gire el plano.",
       "mode": "directo",
-      "activityKind": "geometry",
-      "minutesEstimate": 18,
-      "topicShort": "diferencia recta y punto, y la traza en un plano",
+      "activityKind": "default",
+      "minutesEstimate": 20,
+      "topicShort": "El patio escolar",
       "activities": [
-        "En cuadrícula, traza 3 rectas y marca 5 puntos; etiqueta rectas paralelas o perpendiculares si las hay.",
-        "Escribe 2 oraciones: «Una recta es…» y «Un punto es…» con tus palabras del cuaderno."
+        "Dibuja o completa el modelo que lo demuestra.",
+        "¿En qué detalle te fijaste primero?"
+      ],
+      "references": [
+        "EE. UU. 4.G.A.1 (parcial) · Inglaterra Ma/Y3/Geometry (anterior) · Australia AC9M3M05 (parcial)"
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "Reconocer: Posibilidad con can",
+      "learning": "Modelo: We can save water.",
+      "canDo": "Escribo y leo una versión propia que coincide con la imagen.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 12,
+      "topicShort": "Posibilidad con can",
+      "activities": [
+        "Completa «We can …» con una acción de cuidado que veas en la imagen.",
+        "Une cada frase con el detalle que describe."
+      ],
+      "references": [
+        "Inglés adicional · meta propia. Se evalúa la producción en inglés, no la traducción memorizada."
       ]
     },
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Revisión",
-      "learning": "Di un criterio y cuántos puntos vale.",
-      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
+      "objective": "Verificar un dato antes de usarlo.",
+      "learning": "Aplica la regla al proyecto «Escuela de la naturaleza». El niño decide y verifica; el agente solo registra.",
+      "canDo": "Corrijo un dato con una pista de la imagen.",
       "mode": "directo",
       "activityKind": "ai",
-      "minutesEstimate": 15,
-      "topicShort": "Revisión",
+      "minutesEstimate": 10,
+      "topicShort": "Comprobar un dato",
       "activities": [
-        "Di un criterio y cuántos puntos vale."
+        "Señala un dato de la imagen y corrige una copia equivocada citando la fuente. Usa como ejemplo «Escuela de la naturaleza».",
+        "Señala en la imagen el detalle que puedes comprobar."
+      ],
+      "references": [
+        "Taller propio de IA · se acepta el prototipo en papel, sin datos personales."
       ]
     }
-  ]
+  ],
+  "phase": "Taller esencial",
+  "weekProject": "Escuela de la naturaleza"
 }

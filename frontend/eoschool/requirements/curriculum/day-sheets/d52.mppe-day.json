@@ -4,7 +4,7 @@
   "planDay": 52,
   "week": 11,
   "grade": "3er grado",
-  "title": "Día 52",
+  "title": "Día 52 · Practicar",
   "dayKind": "teach",
   "calendarDate": "2026-12-15",
   "holidayName": null,
@@ -13,83 +13,139 @@
     "bib",
     "len",
     "ide",
+    "cie",
     "mat",
+    "eng",
     "ia"
   ],
   "sections": [
     {
       "id": "bib",
       "label": "Biblia",
-      "objective": "Lectura bíblica diaria (tres pistas)",
+      "objective": "Practicar: Del camino a la mesa",
       "learning": "Gén–Ester: Levítico 22, 23 · Job–Mal: Salmos 85, 86 · NT: Lucas 23, 24",
-      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "canDo": "Puedo contar qué recordaba Israel y qué pasó en Emaús.",
       "mode": "directo",
       "activityKind": "bible",
       "minutesEstimate": 10,
-      "topicShort": "el tema del día",
+      "topicShort": "Del camino a la mesa",
       "activities": [
-        "Elige solo NT o AT si el día es muy largo; lee una sección.",
-        "Dibuja un símbolo del pasaje. Cierra con 1 frase de aplicación en familia."
+        "Empareja Pascua y resurrección con salida de Egipto y vuelta a la vida.",
+        "Completa la cruz, la tumba abierta y el pan. Únelos con «murió», «está vacía» y «lo reconocieron». ¿Qué pasó al final?"
+      ],
+      "references": [
+        "Elige un fragmento breve. Las tres pistas son una guía de lectura."
       ]
     },
     {
       "id": "len",
       "label": "Lenguaje",
-      "objective": "Diferenciar entre diversos tipos de textos: cuentos, poemas, coplas, adivinanzas, noticias, biografías, informativos.",
+      "objective": "Une cuento, poema, copla y adivinanza con sus rasgos.",
       "learning": "Diferencia entre diversos tipos de textos: cuentos, poemas, coplas, adivinanzas, noticias, biografías, informativos, y expresa algunos rasgos que los distinguen.",
-      "canDo": "Al terminar puedes escribir 5 oraciones de un relato del tema.",
-      "mode": "fragmentado",
-      "activityKind": "narrative",
+      "canDo": "Puedo distinguir un cuento, un poema y una adivinanza.",
+      "mode": "directo",
+      "activityKind": "default",
       "minutesEstimate": 18,
-      "topicShort": "diferencia entre diversos tipos de textos",
+      "topicShort": "Tres maneras de escribir sobre el río",
       "activities": [
-        "5 oraciones solamente; personaje y problema claros sobre diferencia entre diversos tipos de textos.",
-        "Título creativo en una línea."
+        "Pinta los bordes: cuento en rojo, poema en azul y adivinanza en verde. Nombra los tres textos en orden.",
+        "Explica un paso a otra persona."
+      ],
+      "references": [
+        "EE. UU. RL.3.5 (parcial) · Inglaterra En/Y3-4/Reading (directo) · Australia AC9E3LY03 (directo)"
       ]
     },
     {
       "id": "ide",
       "label": "Identidad",
-      "objective": "Otra civilización",
+      "objective": "Relaciona canal, granero y escriba con la vida del antiguo Egipto.",
       "learning": "En los grados 3–5 se compara cómo vivía la gente en otro tiempo y en otro lugar.",
-      "canDo": "Al terminar puedes explicar 4 hechos concretos del tema con tus palabras.",
+      "canDo": "Puedo explicar cómo el río ayudaba a una aldea.",
       "mode": "directo",
       "activityKind": "default",
-      "minutesEstimate": 18,
-      "topicShort": "en los grados 3–5 se compara cómo vivía la gente…",
+      "minutesEstimate": 12,
+      "topicShort": "Una aldea del antiguo Egipto",
       "activities": [
-        "Investiga con un adulto 4 hechos de Otra civilización; escríbelos en oraciones.",
-        "Conecta 1 hecho con tu vida: «Esto me importa porque…»."
+        "Une cada cosa con su nombre: canal, casa de adobe, barca, granero y escriba. ¿Dónde guardaban el grano?",
+        "Explica un paso a otra persona."
+      ],
+      "references": [
+        "Ampliación de la malla: C3 D2.His.2.3-5 · comparar épocas."
+      ]
+    },
+    {
+      "id": "cie",
+      "label": "Ciencias Naturales",
+      "objective": "Compara el aspecto del agua con sal disuelta y del agua con aceite.",
+      "learning": "Describe las propiedades de las mezclas homogéneas y heterogéneas.",
+      "canDo": "Puedo distinguir la sal disuelta de una capa de aceite.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 15,
+      "topicShort": "Dos vasos que parecen iguales",
+      "activities": [
+        "Colorea de amarillo solo la capa de aceite. Rodea el vaso con sal disuelta. ¿En cuál ves dos capas?",
+        "Explica un paso a otra persona."
+      ],
+      "references": [
+        "EE. UU. 5-PS1-3 (parcial) · Inglaterra Sc/Y5/Materials (parcial) · Australia AC9S3U04 (parcial)"
       ]
     },
     {
       "id": "mat",
-      "label": "Matemáticas",
-      "objective": "Geometría",
+      "label": "Matemática",
+      "objective": "Cierra figuras de siete y ocho lados. Compara lados y ángulos.",
       "learning": "Diferencia los polígonos de acuerdo al número de lados.",
-      "canDo": "Al terminar puedes clasificar figuras por lados y vértices y nombrarlas con precisión.",
+      "canDo": "Puedo contar siete y ocho lados y comparar sus esquinas.",
       "mode": "directo",
-      "activityKind": "geometryShapes",
-      "minutesEstimate": 18,
-      "topicShort": "diferencia los polígonos de acuerdo al número de lados",
+      "activityKind": "default",
+      "minutesEstimate": 20,
+      "topicShort": "Siete y ocho lados en un mosaico",
       "activities": [
-        "Recorta o dibuja 6 figuras; ordena en tabla: nombre, número de lados, número de vértices.",
-        "Elige 2 figuras y explica en una oración qué las hace diferentes."
+        "Une los puntos para cerrar las cuatro piezas. Compara lados y ángulos. Anota R si parece regular o I si parece irregular, en orden.",
+        "Explica un paso a otra persona."
+      ],
+      "references": [
+        "EE. UU. 2.G.A.1 (anterior) · Inglaterra Ma/Y2/Geometry (anterior) · Australia AC9M3SP01 (anterior)"
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "Practicar: Qué hay y dónde está",
+      "learning": "Egypt has a long river. The boat is in the water. The house is near the river.",
+      "canDo": "Puedo escribir en inglés qué tiene un lugar y dónde queda algo.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 12,
+      "topicShort": "Qué hay y dónde está",
+      "activities": [
+        "Elige has o is: Egypt ___ a long river.",
+        "Dibuja un sol sobre la palmera y una piedra cerca del río. Completa en inglés: The stone is ___ the river."
+      ],
+      "references": [
+        "Inglés adicional · meta propia. Se evalúa la producción en inglés, no la traducción memorizada."
       ]
     },
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Modelo",
-      "learning": "Di qué hacer si faltan piezas de un color.",
-      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
+      "objective": "Practicar: Una fila sin bloques amarillos",
+      "learning": "Aplica la regla al proyecto «Museo del Nilo». El niño decide y verifica; el agente solo registra.",
+      "canDo": "Puedo dar otra regla cuando faltan piezas para la maqueta.",
       "mode": "directo",
       "activityKind": "ai",
-      "minutesEstimate": 15,
-      "topicShort": "Modelo",
+      "minutesEstimate": 10,
+      "topicShort": "Una fila sin bloques amarillos",
       "activities": [
-        "Di qué hacer si faltan piezas de un color."
+        "Elige: A, inventar amarillos; B, alternar colores; C, usar azul en toda la fila 2. ¿Cuál cumple la regla?",
+        "Pinta las cuatro filas según el plan B. Comprueba los dos extremos y escribe qué fila cambió de color."
+      ],
+      "references": [
+        "Taller propio de IA · se acepta el prototipo en papel, sin datos personales."
       ]
     }
-  ]
+  ],
+  "phase": "Practicar",
+  "weekProject": "Museo del Nilo"
 }

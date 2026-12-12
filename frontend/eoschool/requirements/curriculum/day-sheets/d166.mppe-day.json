@@ -4,7 +4,7 @@
   "planDay": 166,
   "week": 34,
   "grade": "3er grado",
-  "title": "Día 166",
+  "title": "Día 166 · Explorar",
   "dayKind": "teach",
   "calendarDate": "2027-05-24",
   "holidayName": null,
@@ -12,84 +12,141 @@
   "scheduledSections": [
     "bib",
     "len",
+    "ide",
     "cie",
     "mat",
+    "eng",
     "ia"
   ],
   "sections": [
     {
       "id": "bib",
       "label": "Biblia",
-      "objective": "Lectura bíblica diaria (tres pistas)",
+      "objective": "Reconocer: Escuchar y actuar",
       "learning": "Gén–Ester: 1 Crónicas 23, 24 · Job–Mal: Ezequiel 42, 43 · NT: Hebreos 12",
-      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "canDo": "Explico una idea del pasaje y una aplicación concreta.",
       "mode": "directo",
       "activityKind": "bible",
       "minutesEstimate": 10,
-      "topicShort": "el tema del día",
+      "topicShort": "Escuchar y actuar",
       "activities": [
-        "Lee por turnos una pista cada persona.",
-        "Anota 2 palabras nuevas y su significado. Cierra con 1 frase de aplicación en familia."
+        "Lee con un adulto Santiago 1:19-25. Localiza una palabra que ayude a explicar escuchar y actuar.",
+        "Dibuja un símbolo del pasaje. Recuerda una idea de S33: La constancia al ayudar."
+      ],
+      "references": [
+        "Elige un fragmento breve. Las tres pistas son una guía de lectura.",
+        "Pasaje de trabajo de la semana: Santiago 1:19-25."
       ]
     },
     {
       "id": "len",
       "label": "Lenguaje",
-      "objective": "Planificar la escritura de cuentos y otros textos.",
-      "learning": "Trabaja en equipo para planificar la escritura de textos que serán dictados a la/el docente o escritos por sí mismo.",
-      "canDo": "Al terminar puedes escribir un dictado con ortografía revisada.",
+      "objective": "Dicta un paso despacio y comprueba qué oyó el adulto.",
+      "learning": "Dicta textos intentando ajustar la voz y el ritmo a los requerimientos del destinatario.",
+      "canDo": "Distingo r y rr y doy una instrucción completa.",
       "mode": "directo",
-      "activityKind": "dictation",
+      "activityKind": "default",
       "minutesEstimate": 18,
-      "topicShort": "trabaja en equipo para planificar la escritura de textos que…",
+      "topicShort": "Dictado de instrucciones",
       "activities": [
-        "Dictado: el adulto lee 8 palabras (tema del día); corrige y copia la versión final.",
-        "Elige 3 palabras y úsalas en oraciones propias."
+        "Subraya una pista en la tarjeta ilustrada. Recuerda una idea de S33: Carta en colaboración.",
+        "¿En qué detalle te fijaste primero?"
+      ],
+      "references": [
+        "EE. UU. SL.3.4 (parcial) · Inglaterra En/Y3-4/Writing (directo) · Australia AC9E3LY07 (parcial)"
+      ]
+    },
+    {
+      "id": "ide",
+      "label": "Identidad",
+      "objective": "Compara un aviso manuscrito antiguo con uno digital.",
+      "learning": "En los grados 3–5 se compara cómo vivía la gente en otro tiempo y en otro lugar.",
+      "canDo": "Diferencio rapidez de fiabilidad.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 12,
+      "topicShort": "De la carta al aviso",
+      "activities": [
+        "Marca una pista en la imagen o mapa. Recuerda una idea de S33: Escuchar al barrio.",
+        "¿En qué detalle te fijaste primero?"
+      ],
+      "references": [
+        "Ampliación de la malla: C3 D2.His.2.3-5 · comparar épocas."
       ]
     },
     {
       "id": "cie",
       "label": "Ciencias Naturales",
-      "objective": "Energía – materia — La energía en las comunidades",
+      "objective": "Detecta una luz encendida en una habitación vacía de la ilustración.",
       "learning": "Demuestra una actitud responsable hacia el consumo de energía.",
-      "canDo": "Al terminar puedes observar, registrar y comparar con una tabla.",
+      "canDo": "Explico cómo comprobaría si se redujo el tiempo de uso.",
       "mode": "directo",
-      "activityKind": "observation",
-      "minutesEstimate": 18,
-      "topicShort": "demuestra una actitud responsable hacia el consumo de energía",
+      "activityKind": "default",
+      "minutesEstimate": 15,
+      "topicShort": "Ahorro comprobable",
       "activities": [
-        "Observa 15 min algo de demuestra una actitud responsable hacia el consumo de energía; tabla con 3 filas de datos.",
-        "Compara 2 filas: similitud y diferencia."
+        "Rotula el cambio en tu esquema. Recuerda una idea de S33: Elegir prioridades.",
+        "¿En qué detalle te fijaste primero?"
+      ],
+      "references": [
+        "EE. UU. 4-ESS3-1 (parcial) · Inglaterra Sc/Y4/Electricity (parcial) · Australia AC9S3H02 (parcial)"
       ]
     },
     {
       "id": "mat",
-      "label": "Matemáticas",
-      "objective": "Números y operaciones",
+      "label": "Matemática",
+      "objective": "Compara dos consumos ficticios de 1 260 y 1 085 unidades.",
       "learning": "Realiza adiciones, sus propiedades y sustracciones con números hasta diez mil.",
-      "canDo": "Al terminar puedes resolver 4 ítems y explicar un procedimiento en el cuaderno.",
+      "canDo": "Interpreto una diferencia sin mezclar consumo y dinero.",
       "mode": "directo",
-      "activityKind": "operations",
+      "activityKind": "default",
       "minutesEstimate": 20,
-      "topicShort": "realiza adiciones, sus propiedades y sustracciones con números hasta diez…",
+      "topicShort": "Ahorro acumulado",
       "activities": [
-        "Resuelve en el cuaderno: 1250 + 340 = 5000 − 1278 = 8 × 125 = 96 ÷ 8 =. Muestra el procedimiento en al menos 2.",
-        "Elige 1 resultado y explica con palabras por qué tiene sentido."
+        "Dibuja o completa el modelo que lo demuestra. Recuerda una idea de S33: Cuánto falta.",
+        "¿En qué detalle te fijaste primero?"
+      ],
+      "references": [
+        "EE. UU. 4.NBT.B.4 (parcial) · Inglaterra Ma/Y4/Add (parcial) · Australia AC9M3N03 (parcial)"
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "Reconocer: Instrucción con when",
+      "learning": "Modelo: When you leave a room, turn off the light.",
+      "canDo": "Escribo y leo una versión propia que coincide con la imagen.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 12,
+      "topicShort": "Instrucción con when",
+      "activities": [
+        "Señala en la ilustración qué describe el ejemplo. Escribe una frase parecida.",
+        "Une cada frase con el detalle que describe. Recuerda una idea de S33: Opinión con razón."
+      ],
+      "references": [
+        "Inglés adicional · meta propia. Se evalúa la producción en inglés, no la traducción memorizada."
       ]
     },
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Imagen",
-      "learning": "Dicta qué quieres ver en la imagen y qué no debe salir.",
-      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
+      "objective": "Reconocer: Dos soluciones",
+      "learning": "Aplica la regla al proyecto «Manual de ahorro en casa». El niño decide y verifica; el agente solo registra.",
+      "canDo": "Aplico los mismos criterios a ambas opciones.",
       "mode": "directo",
       "activityKind": "ai",
-      "minutesEstimate": 15,
-      "topicShort": "Imagen",
+      "minutesEstimate": 10,
+      "topicShort": "Dos soluciones",
       "activities": [
-        "Dicta qué quieres ver en la imagen y qué no debe salir."
+        "Dibuja dos versiones de la página con el mismo dato comprobado. Usa como ejemplo «Manual de ahorro en casa».",
+        "Señala en la imagen el detalle que puedes comprobar. Recuerda una idea de S33: Dos soluciones."
+      ],
+      "references": [
+        "Taller propio de IA · se acepta el prototipo en papel, sin datos personales."
       ]
     }
-  ]
+  ],
+  "phase": "Explorar",
+  "weekProject": "Manual de ahorro en casa"
 }

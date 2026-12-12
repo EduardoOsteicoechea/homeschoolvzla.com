@@ -4,8 +4,8 @@
   "planDay": 119,
   "week": 24,
   "grade": "3er grado",
-  "title": "Día 119",
-  "dayKind": "teach",
+  "title": "Día 119 · Repaso o recuperación",
+  "dayKind": "review",
   "calendarDate": "2027-03-18",
   "holidayName": null,
   "holidayDate": null,
@@ -13,83 +13,152 @@
     "bib",
     "len",
     "ide",
+    "cie",
     "mat",
+    "eng",
     "ia"
   ],
   "sections": [
     {
       "id": "bib",
       "label": "Biblia",
-      "objective": "Lectura bíblica diaria (tres pistas)",
+      "objective": "Recuperar: La imagen de los vasos de barro",
       "learning": "Gén–Ester: 1 Samuel 22, 23 · Job–Mal: Isaías 49, 50 · NT: 2 Corintios 5, 6",
-      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
-      "mode": "directo",
-      "activityKind": "bible",
-      "minutesEstimate": 10,
-      "topicShort": "el tema del día",
+      "canDo": "Explico una idea del pasaje y una aplicación concreta.",
+      "mode": "repaso",
+      "activityKind": "review",
+      "minutesEstimate": 4,
+      "topicShort": "La imagen de los vasos de barro",
       "activities": [
-        "Lee en silencio y marca un versículo clave (8–12 versículos si es largo).",
-        "Responde: ¿qué pasó? — 2 frases."
+        "Si faltaste, recupera solo lo esencial del día pendiente. Si estás al día, une una imagen de tu lectura con el versículo que la explica.",
+        "Elige una imagen ya trabajada para el día 120. No repitas las demás tareas."
+      ],
+      "references": [
+        "Lectura familiar complementaria; sin evaluación de pasajes nuevos.",
+        "Pasaje de trabajo de la semana: 2 Corintios 4:7-9."
       ]
     },
     {
       "id": "len",
       "label": "Lenguaje",
-      "objective": "Comentar acerca de textos y temas de interés.",
-      "learning": "Comenta con otras personas acerca de textos y temas de su interés.",
-      "canDo": "Al terminar puedes leer y escribir con oraciones completas sobre el tema.",
-      "mode": "directo",
-      "activityKind": "default",
-      "minutesEstimate": 18,
-      "topicShort": "comenta con otras personas acerca de textos y temas de…",
+      "objective": "Recuperar: Señales y mensajes",
+      "learning": "Vuelve a una sola evidencia del proyecto «Guía de señales del jardín».",
+      "canDo": "Interpreto una señal y pido la información que falta.",
+      "mode": "repaso",
+      "activityKind": "review",
+      "minutesEstimate": 4,
+      "topicShort": "Señales y mensajes",
       "activities": [
-        "Lee un texto corto con un adulto; anota 3 ideas y escribe 4 oraciones con ellas.",
-        "Lista 5 palabras clave del texto y úsalas en 2 frases nuevas."
+        "Si faltaste, recupera solo lo esencial del día pendiente. Si estás al día, lee tu borrador sin la ayuda del modelo y corrige una frase.",
+        "Elige una imagen ya trabajada para el día 120. No repitas las demás tareas."
+      ],
+      "references": [
+        "EE. UU. RI.3.7 (parcial) · Inglaterra En/Y3-4/Reading (parcial) · Australia AC9E3LY03 (parcial)",
+        "EE. UU. SL.3.1 (directo) · Inglaterra En/Y3-4/Reading (directo) · Australia AC9E3LY02 (directo)",
+        "EE. UU. SL.3.3 (directo) · Inglaterra En/Spoken (directo) · Australia AC9E3LY02 (directo)"
       ]
     },
     {
       "id": "ide",
       "label": "Identidad",
-      "objective": "El mundo",
-      "learning": "En los grados 3–5 se usan mapas para localizar lugares y explicar cómo la geografía marca la vida de la gente.",
-      "canDo": "Al terminar puedes ubicar en un mapa 4 lugares del aprendizaje.",
-      "mode": "directo",
-      "activityKind": "mapPlaces",
-      "minutesEstimate": 18,
-      "topicShort": "en los grados 3–5 se usan mapas para localizar lugares…",
+      "objective": "Recuperar: Camino al jardín",
+      "learning": "Vuelve a una sola evidencia del proyecto «Guía de señales del jardín».",
+      "canDo": "Interpreto las señales desde dos puntos de vista.",
+      "mode": "repaso",
+      "activityKind": "review",
+      "minutesEstimate": 4,
+      "topicShort": "Camino al jardín",
       "activities": [
-        "Mapa de Venezuela; etiqueta 4 lugares del tema del día.",
-        "2 frases: «___ está al ___ de ___»."
+        "Si faltaste, recupera solo lo esencial del día pendiente. Si estás al día, busca una pista en tu mapa o fuente que apoye lo que dijiste.",
+        "Elige una imagen ya trabajada para el día 120. No repitas las demás tareas."
+      ],
+      "references": [
+        "EE. UU. RI.3.7 (parcial) · Inglaterra Ge/KS2/Maps (parcial) · Australia AC9HS3S02 (parcial)",
+        "EE. UU. C3 D2.Geo.1.3-5 (parcial) · Inglaterra Ge/KS2/Fieldwork (parcial) · Australia AC9HS3K05 (parcial)",
+        "EE. UU. C3 D2.Civ.2.3-5 (parcial) · Inglaterra Ge/KS2/Fieldwork (parcial) · Australia AC9HS3K07 (parcial)"
+      ]
+    },
+    {
+      "id": "cie",
+      "label": "Ciencias Naturales",
+      "objective": "Recuperar: Partes de las plantas",
+      "learning": "Vuelve a una sola evidencia del proyecto «Guía de señales del jardín».",
+      "canDo": "Clasifico dos plantas con un rasgo visible.",
+      "mode": "repaso",
+      "activityKind": "review",
+      "minutesEstimate": 4,
+      "topicShort": "Partes de las plantas",
+      "activities": [
+        "Si faltaste, recupera solo lo esencial del día pendiente. Si estás al día, separa con dos colores lo observado y lo que supones.",
+        "Elige una imagen ya trabajada para el día 120. No repitas las demás tareas."
+      ],
+      "references": [
+        "EE. UU. 4-LS1-1 (parcial) · Inglaterra Sc/Y3/Plants (anterior) · Australia AC9S3U01 (parcial)",
+        "EE. UU. 3-LS4-4 (parcial) · Inglaterra Sc/Y4/Living (parcial) · Australia AC9S3H02 (parcial)"
       ]
     },
     {
       "id": "mat",
-      "label": "Matemáticas",
-      "objective": "Magnitudes y medidas",
-      "learning": "Diferencia medidas convencionales y no convencionales.",
-      "canDo": "Al terminar puedes medir, registrar y comparar dos longitudes con unidades.",
-      "mode": "directo",
-      "activityKind": "measurement",
-      "minutesEstimate": 18,
-      "topicShort": "diferencia medidas convencionales y no convencionales",
+      "label": "Matemática",
+      "objective": "Recuperar: Medidas del jardín",
+      "learning": "Vuelve a una sola evidencia del proyecto «Guía de señales del jardín».",
+      "canDo": "Doy una estimación y una medida con unidad.",
+      "mode": "repaso",
+      "activityKind": "review",
+      "minutesEstimate": 4,
+      "topicShort": "Medidas del jardín",
       "activities": [
-        "Mide 4 objetos con regla o cinta; tabla: objeto, medida, unidad.",
-        "Compara dos medidas: ¿cuánto más largo es uno? Escribe la resta."
+        "Si faltaste, recupera solo lo esencial del día pendiente. Si estás al día, cubre la respuesta y comprueba tu razonamiento con otro dibujo.",
+        "Elige una imagen ya trabajada para el día 120. No repitas las demás tareas."
+      ],
+      "references": [
+        "EE. UU. 1.MD.A.2 (anterior) · Inglaterra Ma/Y1/Measurement (anterior) · Australia AC9M3M02 (anterior)",
+        "EE. UU. 3.MD.A.2 (parcial) · Inglaterra Ma/Y3/Measurement (anterior) · Australia AC9M3M02 (directo)"
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "Recuperar: Instrucciones y prohibiciones",
+      "learning": "Modelo: Stop here. Do not step on the plants.",
+      "canDo": "Escribo y leo una versión propia que coincide con la imagen.",
+      "mode": "repaso",
+      "activityKind": "review",
+      "minutesEstimate": 4,
+      "topicShort": "Instrucciones y prohibiciones",
+      "activities": [
+        "Si faltaste, recupera solo lo esencial del día pendiente. Si estás al día, tapa el modelo. Corrige una palabra y lee tu frase sin traducirla.",
+        "Elige una imagen ya trabajada para el día 120. No repitas las demás tareas."
+      ],
+      "references": [
+        "Inglés adicional · meta propia. Se evalúa la producción en inglés, no la traducción memorizada."
       ]
     },
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Inventario",
-      "learning": "Describe una pieza: tipo, color y cantidad. Tú lo dices; el agente solo lo anota.",
-      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
-      "mode": "directo",
-      "activityKind": "ai",
-      "minutesEstimate": 15,
-      "topicShort": "Inventario",
+      "objective": "Recuperar: Instrucciones en orden",
+      "learning": "Aplica la regla al proyecto «Guía de señales del jardín». El niño decide y verifica; el agente solo registra.",
+      "canDo": "Explico qué cambia cuando invierto dos pasos.",
+      "mode": "repaso",
+      "activityKind": "review",
+      "minutesEstimate": 4,
+      "topicShort": "Instrucciones en orden",
       "activities": [
-        "Describe una pieza: tipo, color y cantidad. Tú lo dices; el agente solo lo anota."
+        "Si faltaste, recupera solo lo esencial del día pendiente. Si estás al día, compara tu dibujo y la ficha. Tacha un dato sin respaldo.",
+        "Elige una imagen ya trabajada para el día 120. No repitas las demás tareas."
+      ],
+      "references": [
+        "Taller propio de IA · se acepta el prototipo en papel, sin datos personales."
       ]
     }
-  ]
+  ],
+  "phase": "Repaso o recuperación",
+  "weekProject": "Guía de señales del jardín",
+  "recoveryDays": [
+    116,
+    117,
+    118
+  ],
+  "presentationDay": 120
 }

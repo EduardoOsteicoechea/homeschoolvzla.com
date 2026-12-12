@@ -4,108 +4,165 @@
   "planDay": 155,
   "week": 31,
   "grade": "3er grado",
-  "title": "Día 155 · Exposiciones",
+  "title": "Día 155 · Exposición",
   "dayKind": "exposition",
   "calendarDate": "2027-05-07",
   "holidayName": null,
   "holidayDate": null,
   "scheduledSections": [
     "bib",
-    "ide",
     "len",
-    "mat",
+    "ide",
     "cie",
+    "mat",
+    "eng",
     "ia"
   ],
   "sections": [
     {
       "id": "bib",
-      "label": "Biblia · Exposición",
-      "objective": "Exposición bíblica (repaso de la semana)",
-      "learning": "Prepara una exposición breve sobre la lectura de la semana. Gén–Ester: 2 Reyes 24, 25 · Job–Mal: Ezequiel 15, 16 · NT: Tito 1, 2",
-      "canDo": "Al terminar puedes contar en 1 minuto la idea del pasaje y una aplicación en casa.",
+      "label": "Biblia",
+      "objective": "Explicar: La enseñanza en familia",
+      "learning": "Gén–Ester: 2 Reyes 24, 25 · Job–Mal: Ezequiel 15, 16 · NT: Tito 1, 2",
+      "canDo": "Explico una idea del pasaje y una aplicación concreta.",
       "mode": "exposition",
       "activityKind": "exposition",
-      "minutesEstimate": 12,
-      "topicShort": "el tema del día",
+      "minutesEstimate": 2,
+      "topicShort": "La enseñanza en familia",
       "activities": [
-        "Lee en voz alta el pasaje de la semana sobre el tema del día; subraya 3 palabras clave.",
-        "Ensayo oral: explica qué pasó, qué enseña y una frase que puedes aplicar hoy en casa."
-      ]
-    },
-    {
-      "id": "ide",
-      "label": "Identidad · Exposición",
-      "objective": "Exposición · El mundo",
-      "learning": "Prepara una exposición sobre el foco de Identidad de la semana: En los grados 3–5 se usan mapas para localizar lugares y explicar cómo la geografía marca la vida de la gente. En los grados 3–5 se compara cómo vivía la gente en otro tiempo y en otro lugar.",
-      "canDo": "Al terminar puedes explicar el tema de Identidad de la semana con un ejemplo personal.",
-      "mode": "exposition",
-      "activityKind": "exposition",
-      "minutesEstimate": 18,
-      "topicShort": "en los grados 3–5 se usan mapas para localizar lugares…",
-      "activities": [
-        "Prepara una exposición de 1 minuto sobre en los grados 3–5 se usan mapas para localizar lugares…: 3 hechos y por…",
-        "Dibuja o etiqueta un apoyo visual (mapa, línea o cartel) y ensaya la exposición con un adulto."
+        "Señala tu símbolo. Nombra el pasaje, su idea y una aplicación en casa.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "Lectura familiar complementaria; sin evaluación de pasajes nuevos.",
+        "Pasaje de trabajo de la semana: 2 Timoteo 1:5-7.",
+        "Criterio local de autonomía. Transferencia: defiende tu elección y responde una pregunta con evidencia."
       ]
     },
     {
       "id": "len",
-      "label": "Lenguaje · Exposición",
-      "objective": "Exposición · Escribir sus nombres y apellidos, y los de otras personas de su entorno cercano. · Participar en la escritura de normas de convivencia y deberes.",
-      "learning": "Prepara una exposición sobre lo visto esta semana: Conoce y usa la mayúscula inicial en la escritura de nombres propios de personas y lugares. · Usa la tilde en la escritura de sus nombres y apellidos, y en un repertorio de palabras familiares. · Participa en la revisión permanente y rescritura de las normas de convivencia en la escuela, los deberes con respecto a las demás personas, el cuido del ambiente y el respeto a la patria.",
-      "canDo": "Al terminar puedes exponer el aprendizaje de Lenguaje con un ejemplo oral o escrito corto.",
+      "label": "Lenguaje",
+      "objective": "Explicar: Acuerdos del aula",
+      "learning": "Explica a otra persona qué demostraste en «Acuerdos para un aula con energía».",
+      "canDo": "Redacto una norma clara y reviso nombres y tildes.",
       "mode": "exposition",
       "activityKind": "exposition",
-      "minutesEstimate": 18,
-      "topicShort": "normas de convivencia y trabajo en equipo",
+      "minutesEstimate": 2,
+      "topicShort": "Acuerdos del aula",
       "activities": [
-        "Escribe 4 oraciones o un párrafo corto que resuma normas de convivencia y trabajo en equipo para tu exposición.",
-        "Lee en voz alta tu texto; corrige mayúsculas y explica por qué importa lo que escribiste."
+        "Lee un fragmento de tu trabajo. Explica qué pista ayuda al lector.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "EE. UU. L.2.2.a (anterior) · Inglaterra En/Y2/GPS (anterior) · Australia AC9E3LY06 (anterior)",
+        "EE. UU. L.3.2.e (nacional) · Inglaterra En/Y4/Spelling (nacional) · Australia AC9E3LY11 (nacional)",
+        "EE. UU. W.3.2 (parcial) · Inglaterra En/Y3-4/Writing (parcial) · Australia AC9HS3K06 (parcial)",
+        "Criterio local de autonomía. Transferencia: defiende tu elección y responde una pregunta con evidencia."
       ]
     },
     {
-      "id": "mat",
-      "label": "Matemáticas · Exposición",
-      "objective": "Exposición · Fracciones · Magnitudes y medidas · Números y operaciones",
-      "learning": "Prepara una exposición sobre lo visto esta semana: Grade 3 entiende una fracción como partes iguales de un entero y la ubica en la recta. · Realiza cálculos con cambios de la moneda nacional. · Utilizan el cartel de valores para ubicar números o cantidades, hasta el diez mil.",
-      "canDo": "Al terminar puedes mostrar un ejemplo resuelto y explicar los pasos en voz alta.",
+      "id": "ide",
+      "label": "Identidad",
+      "objective": "Explicar: Responsabilidad compartida",
+      "learning": "Explica a otra persona qué demostraste en «Acuerdos para un aula con energía».",
+      "canDo": "Justifico una norma con un beneficio colectivo.",
       "mode": "exposition",
       "activityKind": "exposition",
-      "minutesEstimate": 18,
-      "topicShort": "grade 3 entiende una fracción como partes iguales de un…",
+      "minutesEstimate": 2,
+      "topicShort": "Responsabilidad compartida",
       "activities": [
-        "Resuelve en el cuaderno 1 problema o croquis sobre grade 3 entiende una fracción como partes iguales de un… y…",
-        "Exposición: explica el procedimiento, compara con un adulto y corrige si hace falta."
+        "Usa tu mapa o fuente. Compara dos lugares, épocas o decisiones.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "EE. UU. C3 D2.Civ.12.3-5 (parcial) · Inglaterra En/Spoken (parcial) · Australia AC9HS3K06 (parcial)",
+        "EE. UU. C3 D2.Civ.2.3-5 (parcial) · Inglaterra Ge/KS2/Fieldwork (parcial) · Australia AC9HS3K07 (parcial)",
+        "Ampliación de la malla: C3 D2.Geo.1.3-5 y D2.Geo.4.3-5 · ubicaciones y entorno.",
+        "Criterio local de autonomía. Transferencia: defiende tu elección y responde una pregunta con evidencia."
       ]
     },
     {
       "id": "cie",
-      "label": "Ciencias Naturales · Exposición",
-      "objective": "Exposición · Fuerzas e imanes · Energía – materia — La energía en las comunidades",
-      "learning": "Prepara una exposición sobre lo visto esta semana: Grade 3 pregunta cómo un imán atrae o repele a otro sin tocarlo. · Comprende la presencia de la energía en el ambiente, sus diferentes formas y fuentes.",
-      "canDo": "Al terminar puedes explicar la idea científica de la semana con una evidencia u observación.",
+      "label": "Ciencias Naturales",
+      "objective": "Explicar: Imanes y movimiento",
+      "learning": "Explica a otra persona qué demostraste en «Acuerdos para un aula con energía».",
+      "canDo": "Formulo una pregunta y registro dos resultados sin contacto.",
       "mode": "exposition",
       "activityKind": "exposition",
-      "minutesEstimate": 18,
-      "topicShort": "grade 3 pregunta cómo un imán atrae o repele a…",
+      "minutesEstimate": 2,
+      "topicShort": "Imanes y movimiento",
       "activities": [
-        "Prepara una exposición sobre grade 3 pregunta cómo un imán atrae o repele a…: observa o recuerda una evidencia y…",
-        "Explica en voz alta tu conclusión y por qué crees que es así; dibuja un esquema de apoyo."
+        "Señala un registro. Di qué observaste y qué no puedes asegurar.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "Ampliación de la malla: NGSS 3-PS2-3 · preguntas sobre fuerzas sin contacto.",
+        "EE. UU. 4-ESS3-1 (parcial) · Inglaterra Sc/Y4/Electricity (parcial) · Australia AC9S3U03 (parcial)",
+        "Criterio local de autonomía. Transferencia: defiende tu elección y responde una pregunta con evidencia."
+      ]
+    },
+    {
+      "id": "mat",
+      "label": "Matemática",
+      "objective": "Explicar: Contador de energía",
+      "learning": "Explica a otra persona qué demostraste en «Acuerdos para un aula con energía».",
+      "canDo": "Doy el valor de cada cifra y leo el número completo.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 2,
+      "topicShort": "Contador de energía",
+      "activities": [
+        "Señala el dibujo y muestra cómo comprobaste tu respuesta.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "EE. UU. 4.NBT.A.2 (parcial) · Inglaterra Ma/Y4/NPV (directo) · Australia AC9M3N01 (directo)",
+        "EE. UU. 3.NBT.A.1 (directo) · Inglaterra Ma/Y4/NPV (parcial) · Australia AC9M3N05 (parcial)",
+        "Criterio local de autonomía. Transferencia: defiende tu elección y responde una pregunta con evidencia."
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "Explicar: Condición con if",
+      "learning": "Modelo: If we leave, we turn off the lights.",
+      "canDo": "Escribo y leo una versión propia que coincide con la imagen.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 2,
+      "topicShort": "Condición con if",
+      "activities": [
+        "Lee tu texto en inglés y responde una pregunta breve sobre tu imagen.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "Inglés adicional · meta propia. Se evalúa la producción en inglés, no la traducción memorizada.",
+        "Criterio local de autonomía. Transferencia: defiende tu elección y responde una pregunta con evidencia."
       ]
     },
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Página",
-      "learning": "Decide un dato del inventario que la página muestra.",
-      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
-      "mode": "directo",
-      "activityKind": "ai",
-      "minutesEstimate": 15,
-      "topicShort": "Página",
+      "objective": "Explicar: Dos soluciones",
+      "learning": "Aplica la regla al proyecto «Acuerdos para un aula con energía». El niño decide y verifica; el agente solo registra.",
+      "canDo": "Aplico los mismos criterios a ambas opciones.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 2,
+      "topicShort": "Dos soluciones",
       "activities": [
-        "Decide un dato del inventario que la página muestra."
+        "Muestra la versión corregida. Nombra la regla y el dato que verificaste.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "Taller propio de IA · se acepta el prototipo en papel, sin datos personales.",
+        "Criterio local de autonomía. Transferencia: defiende tu elección y responde una pregunta con evidencia."
       ]
     }
+  ],
+  "phase": "Exposición",
+  "weekProject": "Acuerdos para un aula con energía",
+  "presentationWeeks": [
+    31
   ]
 }

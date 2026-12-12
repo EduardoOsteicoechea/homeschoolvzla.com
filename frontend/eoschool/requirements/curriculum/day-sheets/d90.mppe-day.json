@@ -4,108 +4,166 @@
   "planDay": 90,
   "week": 18,
   "grade": "3er grado",
-  "title": "Día 90 · Exposiciones",
+  "title": "Día 90 · Exposición",
   "dayKind": "exposition",
   "calendarDate": "2027-02-05",
   "holidayName": null,
   "holidayDate": null,
   "scheduledSections": [
     "bib",
-    "ide",
     "len",
-    "mat",
+    "ide",
     "cie",
+    "mat",
+    "eng",
     "ia"
   ],
   "sections": [
     {
       "id": "bib",
-      "label": "Biblia · Exposición",
-      "objective": "Exposición bíblica (repaso de la semana)",
-      "learning": "Prepara una exposición breve sobre la lectura de la semana. Gén–Ester: Josué 8, 9 · Job–Mal: Proverbios 28, 29, 30 · NT: Hechos 28",
-      "canDo": "Al terminar puedes contar en 1 minuto la idea del pasaje y una aplicación en casa.",
+      "label": "Biblia",
+      "objective": "Explicar: El aviso del sobrino de Pablo",
+      "learning": "Gén–Ester: Josué 8, 9 · Job–Mal: Proverbios 28, 29, 30 · NT: Hechos 28",
+      "canDo": "Explico una idea del pasaje y una aplicación concreta.",
       "mode": "exposition",
       "activityKind": "exposition",
-      "minutesEstimate": 12,
-      "topicShort": "el tema del día",
+      "minutesEstimate": 2,
+      "topicShort": "El aviso del sobrino de Pablo",
       "activities": [
-        "Lee en voz alta el pasaje de la semana sobre el tema del día; subraya 3 palabras clave.",
-        "Ensayo oral: explica qué pasó, qué enseña y una frase que puedes aplicar hoy en casa."
-      ]
-    },
-    {
-      "id": "ide",
-      "label": "Identidad · Exposición",
-      "objective": "Exposición · Otra civilización",
-      "learning": "Prepara una exposición sobre el foco de Identidad de la semana: En los grados 3–5 se compara cómo vivía la gente en otro tiempo y en otro lugar. En los grados 3–5 se usan mapas para localizar lugares y explicar cómo la geografía marca la vida de la gente.",
-      "canDo": "Al terminar puedes explicar el tema de Identidad de la semana con un ejemplo personal.",
-      "mode": "exposition",
-      "activityKind": "exposition",
-      "minutesEstimate": 18,
-      "topicShort": "en los grados 3–5 se compara cómo vivía la gente…",
-      "activities": [
-        "Prepara una exposición de 1 minuto sobre en los grados 3–5 se compara cómo vivía la gente…: 3 hechos y por qué…",
-        "Dibuja o etiqueta un apoyo visual (mapa, línea o cartel) y ensaya la exposición con un adulto."
+        "Señala tu símbolo. Nombra el pasaje, su idea y una aplicación en casa.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "Lectura familiar complementaria; sin evaluación de pasajes nuevos.",
+        "Pasaje de trabajo de la semana: Hechos 23:12-22.",
+        "Criterio local de autonomía. Con una pista: elige entre dos opciones y explica el descarte."
       ]
     },
     {
       "id": "len",
-      "label": "Lenguaje · Exposición",
-      "objective": "Exposición · Narrar cuentos conocidos para distintas audiencias. · Diferenciar clases de palabras fundamentales. · Exponer informaciones sobre distintas áreas del conocimiento.",
-      "learning": "Prepara una exposición sobre lo visto esta semana: Utiliza algunas fórmulas de inicio propias de la narración, al relatar sus propios cuentos: había una vez… / En un lugar llamado… / Hace mucho tiempo… · Conoce las funciones de sustantivos y adjetivos. · Comunica al grupo del salón información sobre temas de interés.",
-      "canDo": "Al terminar puedes exponer el aprendizaje de Lenguaje con un ejemplo oral o escrito corto.",
+      "label": "Lenguaje",
+      "objective": "Explicar: Un comienzo que atrapa",
+      "learning": "Explica a otra persona qué demostraste en «Atlas de refugios y agua».",
+      "canDo": "Distingo un nombre, una cualidad y un hecho.",
       "mode": "exposition",
       "activityKind": "exposition",
-      "minutesEstimate": 18,
-      "topicShort": "utiliza algunas fórmulas de inicio propias de la narración, al…",
+      "minutesEstimate": 2,
+      "topicShort": "Un comienzo que atrapa",
       "activities": [
-        "Escribe 4 oraciones o un párrafo corto que resuma utiliza algunas fórmulas de inicio propias de la narración, al…",
-        "Lee en voz alta tu texto; corrige mayúsculas y explica por qué importa lo que escribiste."
+        "Lee un fragmento de tu trabajo. Explica qué pista ayuda al lector.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "EE. UU. SL.3.4 (parcial) · Inglaterra En/Y3-4/Reading (parcial) · Australia AC9E3LY07 (parcial)",
+        "EE. UU. L.3.1.a (directo) · Inglaterra En/Y4/Appendix2 (directo) · Australia AC9E3LA06 (parcial)",
+        "EE. UU. SL.3.4 (directo) · Inglaterra En/Spoken (directo) · Australia AC9E3LY07 (directo)",
+        "Criterio local de autonomía. Con una pista: elige entre dos opciones y explica el descarte."
       ]
     },
     {
-      "id": "mat",
-      "label": "Matemáticas · Exposición",
-      "objective": "Exposición · Geometría",
-      "learning": "Prepara una exposición sobre lo visto esta semana: Es capaz de trazar un croquis partiendo de un punto de referencia. · Diferencia recta y punto, y la traza en un plano.",
-      "canDo": "Al terminar puedes mostrar un ejemplo resuelto y explicar los pasos en voz alta.",
+      "id": "ide",
+      "label": "Identidad",
+      "objective": "Explicar: Costa y llanos",
+      "learning": "Explica a otra persona qué demostraste en «Atlas de refugios y agua».",
+      "canDo": "Sostengo una comparación con dos rasgos del paisaje.",
       "mode": "exposition",
       "activityKind": "exposition",
-      "minutesEstimate": 18,
-      "topicShort": "es capaz de trazar un croquis partiendo de un punto…",
+      "minutesEstimate": 2,
+      "topicShort": "Costa y llanos",
       "activities": [
-        "Resuelve en el cuaderno 1 problema o croquis sobre es capaz de trazar un croquis partiendo de un punto….",
-        "Exposición: explica el procedimiento, compara con un adulto y corrige si hace falta."
+        "Usa tu mapa o fuente. Compara dos lugares, épocas o decisiones.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "EE. UU. 3-ESS3-1 (parcial) · Inglaterra Ge/KS2/Physical (parcial) · Australia AC9HS3K05 (parcial)",
+        "Ampliación de la malla: C3 D2.Geo.1.3-5 y D2.Geo.4.3-5 · ubicaciones y entorno.",
+        "EE. UU. C3 D2.Geo.8.3-5 (nacional) · Inglaterra Ge/KS2/Locational (nacional) · Australia AC9HS3K05 (nacional)",
+        "Criterio local de autonomía. Con una pista: elige entre dos opciones y explica el descarte."
       ]
     },
     {
       "id": "cie",
-      "label": "Ciencias Naturales · Exposición",
-      "objective": "Exposición · El ambiente y sus interacciones — Biodiversidad",
-      "learning": "Prepara una exposición sobre lo visto esta semana: Observa y describe la biodiversidad y su importancia en los ecosistemas de su entorno. · Reconoce el papel fundamental del agua en la vida de los organismos.",
-      "canDo": "Al terminar puedes explicar la idea científica de la semana con una evidencia u observación.",
+      "label": "Ciencias Naturales",
+      "objective": "Explicar: Agua y refugio",
+      "learning": "Explica a otra persona qué demostraste en «Atlas de refugios y agua».",
+      "canDo": "Distingo una observación de una predicción.",
       "mode": "exposition",
       "activityKind": "exposition",
-      "minutesEstimate": 18,
-      "topicShort": "observa y describe la biodiversidad y su importancia en los…",
+      "minutesEstimate": 2,
+      "topicShort": "Agua y refugio",
       "activities": [
-        "Prepara una exposición sobre observa y describe la biodiversidad y su importancia en los…: observa o recuerda una…",
-        "Explica en voz alta tu conclusión y por qué crees que es así; dibuja un esquema de apoyo."
+        "Señala un registro. Di qué observaste y qué no puedes asegurar.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "EE. UU. 3-LS4-3 (parcial) · Inglaterra Sc/Y4/Living (directo) · Australia AC9S3U01 (parcial)",
+        "EE. UU. 3-LS4-3 (parcial) · Inglaterra Sc/Y3/Plants (anterior) · Australia AC9S3U01 (parcial)",
+        "Criterio local de autonomía. Con una pista: elige entre dos opciones y explica el descarte."
+      ]
+    },
+    {
+      "id": "mat",
+      "label": "Matemática",
+      "objective": "Explicar: Calles y canales",
+      "learning": "Explica a otra persona qué demostraste en «Atlas de refugios y agua».",
+      "canDo": "Justifico el cruce con la esquina de una hoja.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 2,
+      "topicShort": "Calles y canales",
+      "activities": [
+        "Señala el dibujo y muestra cómo comprobaste tu respuesta.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "EE. UU. 4.G.A.1 (parcial) · Inglaterra Ma/Y3/Geometry (anterior) · Australia AC9M3M05 (anterior)",
+        "EE. UU. 4.G.A.1 (parcial) · Inglaterra Ma/Y3/Geometry (anterior) · Australia AC9M3M05 (parcial)",
+        "EE. UU. C3 D2.Geo.1.3-5 (parcial) · Inglaterra Ge/KS2/Fieldwork (directo) · Australia AC9M3SP02 (directo)",
+        "Criterio local de autonomía. Con una pista: elige entre dos opciones y explica el descarte."
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "Explicar: Comparar con smaller than",
+      "learning": "Modelo: This pond is smaller than that lake.",
+      "canDo": "Escribo y leo una versión propia que coincide con la imagen.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 2,
+      "topicShort": "Comparar con smaller than",
+      "activities": [
+        "Lee tu texto en inglés y responde una pregunta breve sobre tu imagen.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "Inglés adicional · meta propia. Se evalúa la producción en inglés, no la traducción memorizada.",
+        "Criterio local de autonomía. Con una pista: elige entre dos opciones y explica el descarte."
       ]
     },
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Página",
-      "learning": "Decide un dato del inventario que la página muestra.",
-      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
-      "mode": "directo",
-      "activityKind": "ai",
-      "minutesEstimate": 15,
-      "topicShort": "Página",
+      "objective": "Explicar: Inventario comprobado",
+      "learning": "Aplica la regla al proyecto «Atlas de refugios y agua». El niño decide y verifica; el agente solo registra.",
+      "canDo": "Detecto una cantidad inventada y dicto la correcta.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 2,
+      "topicShort": "Inventario comprobado",
       "activities": [
-        "Decide un dato del inventario que la página muestra."
+        "Muestra la versión corregida. Nombra la regla y el dato que verificaste.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "Taller propio de IA · se acepta el prototipo en papel, sin datos personales.",
+        "Criterio local de autonomía. Con una pista: elige entre dos opciones y explica el descarte."
       ]
     }
+  ],
+  "phase": "Exposición",
+  "weekProject": "Atlas de refugios y agua",
+  "presentationWeeks": [
+    18
   ]
 }

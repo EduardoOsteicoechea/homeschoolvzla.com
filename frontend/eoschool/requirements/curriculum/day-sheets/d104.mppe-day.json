@@ -4,8 +4,8 @@
   "planDay": 104,
   "week": 21,
   "grade": "3er grado",
-  "title": "Día 104",
-  "dayKind": "teach",
+  "title": "Día 104 · Repaso o recuperación",
+  "dayKind": "review",
   "calendarDate": "2027-02-25",
   "holidayName": null,
   "holidayDate": null,
@@ -13,83 +13,153 @@
     "bib",
     "len",
     "ide",
+    "cie",
     "mat",
+    "eng",
     "ia"
   ],
   "sections": [
     {
       "id": "bib",
       "label": "Biblia",
-      "objective": "Lectura bíblica diaria (tres pistas)",
+      "objective": "Recuperar: Cómo recibir al otro",
       "learning": "Gén–Ester: Jueces 15, 16 · Job–Mal: Isaías 12, 13 · NT: 1 Corintios 2",
-      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
-      "mode": "directo",
-      "activityKind": "bible",
-      "minutesEstimate": 10,
-      "topicShort": "el tema del día",
+      "canDo": "Explico una idea del pasaje y una aplicación concreta.",
+      "mode": "repaso",
+      "activityKind": "review",
+      "minutesEstimate": 4,
+      "topicShort": "Cómo recibir al otro",
       "activities": [
-        "Elige solo NT o AT si el día es muy largo; lee una sección.",
-        "Dibuja un símbolo del pasaje. Cierra con 1 frase de aplicación en familia."
+        "Si faltaste, recupera solo lo esencial del día pendiente. Si estás al día, une una imagen de tu lectura con el versículo que la explica.",
+        "Elige una imagen ya trabajada para el día 105. No repitas las demás tareas."
+      ],
+      "references": [
+        "Lectura familiar complementaria; sin evaluación de pasajes nuevos.",
+        "Pasaje de trabajo de la semana: Romanos 15:1-7."
       ]
     },
     {
       "id": "len",
       "label": "Lenguaje",
-      "objective": "Localizar datos en mapas y gráficos.",
-      "learning": "Ubica y lee en el mapa de Venezuela los nombres de un amplio repertorio de estados, ríos, lagos principales y el mar Caribe.",
-      "canDo": "Al terminar puedes localizar y etiquetar información en un mapa o esquema.",
-      "mode": "directo",
-      "activityKind": "map",
-      "minutesEstimate": 18,
-      "topicShort": "ubica y lee en el mapa de Venezuela los nombres…",
+      "objective": "Recuperar: Mapa y pronóstico",
+      "learning": "Vuelve a una sola evidencia del proyecto «Estación del tiempo en Venezuela».",
+      "canDo": "Cito un dato y su ubicación para sostener una opinión.",
+      "mode": "repaso",
+      "activityKind": "review",
+      "minutesEstimate": 4,
+      "topicShort": "Mapa y pronóstico",
       "activities": [
-        "Dibuja o usa un mapa del tema; etiqueta 5 lugares y escribe 2 frases de ubicación.",
-        "Haz 3 preguntas «¿dónde está…?» y respóndelas con el mapa."
+        "Si faltaste, recupera solo lo esencial del día pendiente. Si estás al día, lee tu borrador sin la ayuda del modelo y corrige una frase.",
+        "Elige una imagen ya trabajada para el día 105. No repitas las demás tareas."
+      ],
+      "references": [
+        "EE. UU. RI.3.7 (nacional) · Inglaterra Ge/KS2/Maps (nacional) · Australia AC9HS3K03 (nacional)",
+        "EE. UU. SL.3.1 (parcial) · Inglaterra Co/KS2 (parcial) · Australia AC9E3LY02 (parcial)",
+        "EE. UU. 3.MD.B.3 (directo) · Inglaterra Ma/Y4/Statistics (directo) · Australia AC9M3ST02 (directo)"
       ]
     },
     {
       "id": "ide",
       "label": "Identidad",
-      "objective": "El mundo",
-      "learning": "En los grados 3–5 se usan mapas para localizar lugares y explicar cómo la geografía marca la vida de la gente.",
-      "canDo": "Al terminar puedes ubicar en un mapa 4 lugares del aprendizaje.",
-      "mode": "directo",
-      "activityKind": "mapPlaces",
-      "minutesEstimate": 18,
-      "topicShort": "en los grados 3–5 se usan mapas para localizar lugares…",
+      "objective": "Recuperar: Venezuela en el Caribe",
+      "learning": "Vuelve a una sola evidencia del proyecto «Estación del tiempo en Venezuela».",
+      "canDo": "Uso una leyenda y distingo ciudad, estado y país.",
+      "mode": "repaso",
+      "activityKind": "review",
+      "minutesEstimate": 4,
+      "topicShort": "Venezuela en el Caribe",
       "activities": [
-        "Mapa de Venezuela; etiqueta 4 lugares del tema del día.",
-        "2 frases: «___ está al ___ de ___»."
+        "Si faltaste, recupera solo lo esencial del día pendiente. Si estás al día, busca una pista en tu mapa o fuente que apoye lo que dijiste.",
+        "Elige una imagen ya trabajada para el día 105. No repitas las demás tareas."
+      ],
+      "references": [
+        "EE. UU. C3 D2.Geo.3.3-5 (nacional) · Inglaterra Ge/KS2/Locational (nacional) · Australia AC9HS3K03 (nacional)",
+        "EE. UU. 3-ESS3-1 (parcial) · Inglaterra Ge/KS2/Physical (parcial) · Australia AC9HS3K05 (parcial)",
+        "Ampliación de la malla: C3 D2.Geo.1.3-5 y D2.Geo.4.3-5 · ubicaciones y entorno."
+      ]
+    },
+    {
+      "id": "cie",
+      "label": "Ciencias Naturales",
+      "objective": "Recuperar: Tiempo y clima",
+      "learning": "Vuelve a una sola evidencia del proyecto «Estación del tiempo en Venezuela».",
+      "canDo": "Distingo el tiempo de hoy de un patrón de muchos años.",
+      "mode": "repaso",
+      "activityKind": "review",
+      "minutesEstimate": 4,
+      "topicShort": "Tiempo y clima",
+      "activities": [
+        "Si faltaste, recupera solo lo esencial del día pendiente. Si estás al día, separa con dos colores lo observado y lo que supones.",
+        "Elige una imagen ya trabajada para el día 105. No repitas las demás tareas."
+      ],
+      "references": [
+        "Ampliación de la malla: NGSS 3-ESS2-1 y 3-ESS2-2 · datos estacionales y clima.",
+        "EE. UU. 3-LS4-4 (parcial) · Inglaterra Sc/Y4/Living (parcial) · Australia AC9S3H02 (parcial)"
       ]
     },
     {
       "id": "mat",
-      "label": "Matemáticas",
-      "objective": "Geometría",
-      "learning": "Diferencia rectas paralelas y perpendiculares.",
-      "canDo": "Al terminar puedes trazar rectas y puntos o clasificar figuras con vocabulario de geometría.",
-      "mode": "directo",
-      "activityKind": "geometry",
-      "minutesEstimate": 18,
-      "topicShort": "diferencia rectas paralelas y perpendiculares",
+      "label": "Matemática",
+      "objective": "Recuperar: Parcelas de observación",
+      "learning": "Vuelve a una sola evidencia del proyecto «Estación del tiempo en Venezuela».",
+      "canDo": "Muestro que áreas iguales pueden tener perímetros distintos.",
+      "mode": "repaso",
+      "activityKind": "review",
+      "minutesEstimate": 4,
+      "topicShort": "Parcelas de observación",
       "activities": [
-        "En cuadrícula, traza 3 rectas y marca 5 puntos; etiqueta rectas paralelas o perpendiculares si las hay.",
-        "Escribe 2 oraciones: «Una recta es…» y «Un punto es…» con tus palabras del cuaderno."
+        "Si faltaste, recupera solo lo esencial del día pendiente. Si estás al día, cubre la respuesta y comprueba tu razonamiento con otro dibujo.",
+        "Elige una imagen ya trabajada para el día 105. No repitas las demás tareas."
+      ],
+      "references": [
+        "Ampliación de la malla: CCSS 3.MD.C.5–6 · cubrir con cuadrados unidad.",
+        "Ampliación de la malla: CCSS 3.MD.D.8 · longitud del borde.",
+        "EE. UU. 3.MD.B.3 (directo) · Inglaterra Ma/Y4/Statistics (directo) · Australia AC9M3ST03 (directo)"
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "Recuperar: Ayer y hoy: was / is",
+      "learning": "Modelo: It was sunny. Today it is cloudy.",
+      "canDo": "Escribo y leo una versión propia que coincide con la imagen.",
+      "mode": "repaso",
+      "activityKind": "review",
+      "minutesEstimate": 4,
+      "topicShort": "Ayer y hoy: was / is",
+      "activities": [
+        "Si faltaste, recupera solo lo esencial del día pendiente. Si estás al día, tapa el modelo. Corrige una palabra y lee tu frase sin traducirla.",
+        "Elige una imagen ya trabajada para el día 105. No repitas las demás tareas."
+      ],
+      "references": [
+        "Inglés adicional · meta propia. Se evalúa la producción en inglés, no la traducción memorizada."
       ]
     },
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Inventario",
-      "learning": "Describe una pieza: tipo, color y cantidad. Tú lo dices; el agente solo lo anota.",
-      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
-      "mode": "directo",
-      "activityKind": "ai",
-      "minutesEstimate": 15,
-      "topicShort": "Inventario",
+      "objective": "Recuperar: Instrucciones en orden",
+      "learning": "Aplica la regla al proyecto «Estación del tiempo en Venezuela». El niño decide y verifica; el agente solo registra.",
+      "canDo": "Explico qué cambia cuando invierto dos pasos.",
+      "mode": "repaso",
+      "activityKind": "review",
+      "minutesEstimate": 4,
+      "topicShort": "Instrucciones en orden",
       "activities": [
-        "Describe una pieza: tipo, color y cantidad. Tú lo dices; el agente solo lo anota."
+        "Si faltaste, recupera solo lo esencial del día pendiente. Si estás al día, compara tu dibujo y la ficha. Tacha un dato sin respaldo.",
+        "Elige una imagen ya trabajada para el día 105. No repitas las demás tareas."
+      ],
+      "references": [
+        "Taller propio de IA · se acepta el prototipo en papel, sin datos personales."
       ]
     }
-  ]
+  ],
+  "phase": "Repaso o recuperación",
+  "weekProject": "Estación del tiempo en Venezuela",
+  "recoveryDays": [
+    101,
+    102,
+    103
+  ],
+  "presentationDay": 105
 }

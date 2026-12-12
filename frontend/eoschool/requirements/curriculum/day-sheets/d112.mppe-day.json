@@ -4,7 +4,7 @@
   "planDay": 112,
   "week": 23,
   "grade": "3er grado",
-  "title": "Día 112",
+  "title": "Día 112 · Practicar",
   "dayKind": "teach",
   "calendarDate": "2027-03-09",
   "holidayName": null,
@@ -13,83 +13,140 @@
     "bib",
     "len",
     "ide",
+    "cie",
     "mat",
+    "eng",
     "ia"
   ],
   "sections": [
     {
       "id": "bib",
       "label": "Biblia",
-      "objective": "Lectura bíblica diaria (tres pistas)",
+      "objective": "Practicar: Las partes de un cuerpo",
       "learning": "Gén–Ester: 1 Samuel 7, 8 · Job–Mal: Isaías 32, 33 · NT: 1 Corintios 12, 13",
-      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "canDo": "Explico una idea del pasaje y una aplicación concreta.",
       "mode": "directo",
       "activityKind": "bible",
       "minutesEstimate": 10,
-      "topicShort": "el tema del día",
+      "topicShort": "Las partes de un cuerpo",
       "activities": [
-        "Elige solo NT o AT si el día es muy largo; lee una sección.",
-        "Dibuja un símbolo del pasaje. Cierra con 1 frase de aplicación en familia."
+        "Compara tu símbolo con el pasaje. Señala un detalle que el texto sí menciona.",
+        "Dibuja un símbolo del pasaje."
+      ],
+      "references": [
+        "Elige un fragmento breve. Las tres pistas son una guía de lectura.",
+        "Pasaje de trabajo de la semana: 1 Corintios 12:14-22."
       ]
     },
     {
       "id": "len",
       "label": "Lenguaje",
-      "objective": "Localizar datos en mapas y gráficos.",
-      "learning": "Explora el mapamundi en busca de algunos países específicos y otros datos geográficos.",
-      "canDo": "Al terminar puedes localizar y etiquetar información en un mapa o esquema.",
+      "objective": "Ordena escenas del viaje y añade bocadillos de diálogo.",
+      "learning": "Expresa verbalmente historietas y cuentos creados a partir de imágenes.",
+      "canDo": "Cuento una ruta con inicio, obstáculo y llegada.",
       "mode": "directo",
-      "activityKind": "map",
+      "activityKind": "default",
       "minutesEstimate": 18,
-      "topicShort": "explora el mapamundi en busca de algunos países específicos y…",
+      "topicShort": "Historieta viajera",
       "activities": [
-        "Dibuja o usa un mapa del tema; etiqueta 5 lugares y escribe 2 frases de ubicación.",
-        "Haz 3 preguntas «¿dónde está…?» y respóndelas con el mapa."
+        "Subraya una pista en la tarjeta ilustrada.",
+        "Explica un paso a otra persona."
+      ],
+      "references": [
+        "EE. UU. SL.3.4 (directo) · Inglaterra En/Spoken (directo) · Australia AC9E3LY07 (directo)"
       ]
     },
     {
       "id": "ide",
       "label": "Identidad",
-      "objective": "Otra civilización",
+      "objective": "Compara una fuente histórica y una actual sobre comunidades afrovenezolanas.",
       "learning": "En los grados 3–5 se compara cómo vivía la gente en otro tiempo y en otro lugar.",
-      "canDo": "Al terminar puedes explicar 4 hechos concretos del tema con tus palabras.",
+      "canDo": "Uso un mapa y una fuente para contar una historia con respeto.",
       "mode": "directo",
       "activityKind": "default",
-      "minutesEstimate": 18,
-      "topicShort": "en los grados 3–5 se compara cómo vivía la gente…",
+      "minutesEstimate": 12,
+      "topicShort": "Viajes y memoria",
       "activities": [
-        "Investiga con un adulto 4 hechos de Otra civilización; escríbelos en oraciones.",
-        "Conecta 1 hecho con tu vida: «Esto me importa porque…»."
+        "Marca una pista en la imagen o mapa.",
+        "Explica un paso a otra persona."
+      ],
+      "references": [
+        "Ampliación de la malla: C3 D2.His.2.3-5 · comparar épocas."
+      ]
+    },
+    {
+      "id": "cie",
+      "label": "Ciencias Naturales",
+      "objective": "Compara senderos por la cantidad de refugios que atraviesan.",
+      "learning": "Observa y describe la biodiversidad y su importancia en los ecosistemas de su entorno.",
+      "canDo": "Justifico una decisión con evidencia del plano.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 15,
+      "topicShort": "Una ruta respetuosa",
+      "activities": [
+        "Rotula el cambio en tu esquema.",
+        "Explica un paso a otra persona."
+      ],
+      "references": [
+        "EE. UU. 3-LS4-3 (parcial) · Inglaterra Sc/Y4/Living (directo) · Australia AC9S3U01 (parcial)"
       ]
     },
     {
       "id": "mat",
-      "label": "Matemáticas",
-      "objective": "Magnitudes y medidas",
+      "label": "Matemática",
+      "objective": "Repite en centímetros y escribe la unidad.",
       "learning": "Diferencia medidas convencionales y no convencionales.",
-      "canDo": "Al terminar puedes medir, registrar y comparar dos longitudes con unidades.",
+      "canDo": "Explico por qué cambia el número al cambiar la unidad.",
       "mode": "directo",
-      "activityKind": "measurement",
-      "minutesEstimate": 18,
-      "topicShort": "diferencia medidas convencionales y no convencionales",
+      "activityKind": "default",
+      "minutesEstimate": 20,
+      "topicShort": "Unidades del viajero",
       "activities": [
-        "Mide 4 objetos con regla o cinta; tabla: objeto, medida, unidad.",
-        "Compara dos medidas: ¿cuánto más largo es uno? Escribe la resta."
+        "Dibuja o completa el modelo que lo demuestra.",
+        "Explica un paso a otra persona."
+      ],
+      "references": [
+        "EE. UU. 1.MD.A.2 (anterior) · Inglaterra Ma/Y1/Measurement (anterior) · Australia AC9M3M02 (anterior)"
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "Practicar: Pasado: visited y saw",
+      "learning": "Modelo: We visited a forest. We saw a river.",
+      "canDo": "Escribo y leo una versión propia que coincide con la imagen.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 12,
+      "topicShort": "Pasado: visited y saw",
+      "activities": [
+        "Cambia un detalle del dibujo y adapta la frase sin copiarla.",
+        "Une cada frase con el detalle que describe."
+      ],
+      "references": [
+        "Inglés adicional · meta propia. Se evalúa la producción en inglés, no la traducción memorizada."
       ]
     },
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Modelo",
-      "learning": "Di qué hacer si faltan piezas de un color.",
-      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
+      "objective": "Practicar: Instrucciones en orden",
+      "learning": "Aplica la regla al proyecto «Historieta de un viaje por el mundo». El niño decide y verifica; el agente solo registra.",
+      "canDo": "Explico qué cambia cuando invierto dos pasos.",
       "mode": "directo",
       "activityKind": "ai",
-      "minutesEstimate": 15,
-      "topicShort": "Modelo",
+      "minutesEstimate": 10,
+      "topicShort": "Instrucciones en orden",
       "activities": [
-        "Di qué hacer si faltan piezas de un color."
+        "Intercambia los pasos en papel y busca dónde fallaría el resultado. Usa como ejemplo «Historieta de un viaje por el mundo».",
+        "Señala en la imagen el detalle que puedes comprobar."
+      ],
+      "references": [
+        "Taller propio de IA · se acepta el prototipo en papel, sin datos personales."
       ]
     }
-  ]
+  ],
+  "phase": "Practicar",
+  "weekProject": "Historieta de un viaje por el mundo"
 }

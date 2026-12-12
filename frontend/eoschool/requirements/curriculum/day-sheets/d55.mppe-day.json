@@ -4,108 +4,161 @@
   "planDay": 55,
   "week": 11,
   "grade": "3er grado",
-  "title": "Día 55 · Exposiciones",
+  "title": "Día 55 · Exposición",
   "dayKind": "exposition",
   "calendarDate": "2026-12-18",
   "holidayName": null,
   "holidayDate": null,
   "scheduledSections": [
     "bib",
-    "ide",
     "len",
-    "mat",
+    "ide",
     "cie",
+    "mat",
+    "eng",
     "ia"
   ],
   "sections": [
     {
       "id": "bib",
-      "label": "Biblia · Exposición",
-      "objective": "Exposición bíblica (repaso de la semana)",
-      "learning": "Prepara una exposición breve sobre la lectura de la semana. Gén–Ester: Números 2, 3 · Job–Mal: Salmos 92, 93, 94 · NT: Juan 3, 4",
-      "canDo": "Al terminar puedes contar en 1 minuto la idea del pasaje y una aplicación en casa.",
+      "label": "Biblia",
+      "objective": "Explicar: Un minuto desde el campamento",
+      "learning": "Gén–Ester: Números 2, 3 · Job–Mal: Salmos 92, 93, 94 · NT: Juan 3, 4",
+      "canDo": "Puedo contar en un minuto lo que recuerdas del campamento y de Jesús.",
       "mode": "exposition",
       "activityKind": "exposition",
-      "minutesEstimate": 12,
-      "topicShort": "el tema del día",
+      "minutesEstimate": 2,
+      "topicShort": "Un minuto desde el campamento",
       "activities": [
-        "Lee en voz alta el pasaje de la semana sobre el tema del día; subraya 3 palabras clave.",
-        "Ensayo oral: explica qué pasó, qué enseña y una frase que puedes aplicar hoy en casa."
-      ]
-    },
-    {
-      "id": "ide",
-      "label": "Identidad · Exposición",
-      "objective": "Exposición · Otra civilización",
-      "learning": "Prepara una exposición sobre el foco de Identidad de la semana: En los grados 3–5 se compara cómo vivía la gente en otro tiempo y en otro lugar. En los grados 3–5 se usan mapas para localizar lugares y explicar cómo la geografía marca la vida de la gente.",
-      "canDo": "Al terminar puedes explicar el tema de Identidad de la semana con un ejemplo personal.",
-      "mode": "exposition",
-      "activityKind": "exposition",
-      "minutesEstimate": 18,
-      "topicShort": "en los grados 3–5 se compara cómo vivía la gente…",
-      "activities": [
-        "Prepara una exposición de 1 minuto sobre en los grados 3–5 se compara cómo vivía la gente…: 3 hechos y por qué…",
-        "Dibuja o etiqueta un apoyo visual (mapa, línea o cartel) y ensaya la exposición con un adulto."
+        "Señala tu símbolo. Nombra el pasaje, su idea y una aplicación en casa.",
+        "Rodea la tienda central y pon su nombre. Marca los cuatro lados del campamento y dibuja una llama. ¿Dónde empezarás a señalar?"
+      ],
+      "references": [
+        "Lectura familiar complementaria; sin evaluación de pasajes nuevos.",
+        "Criterio local de autonomía. Con modelo: señala una pista y explica qué representa."
       ]
     },
     {
       "id": "len",
-      "label": "Lenguaje · Exposición",
-      "objective": "Exposición · Formular preguntas y emitir respuestas acerca de diversos temas. · Diferenciar entre diversos tipos de textos: cuentos, poemas, coplas, adivinanzas, noticias, biografías, informativos.",
-      "learning": "Prepara una exposición sobre lo visto esta semana: Pregunta y responde sobre contenidos de estudio tratados en el aula. · Diferencia entre diversos tipos de textos: cuentos, poemas, coplas, adivinanzas, noticias, biografías, informativos, y expresa algunos rasgos que los distinguen. · Pregunta para solicitar la información requerida en diversas situaciones.",
-      "canDo": "Al terminar puedes exponer el aprendizaje de Lenguaje con un ejemplo oral o escrito corto.",
+      "label": "Lenguaje",
+      "objective": "Explicar: Dos textos para mi público",
+      "learning": "Explica a otra persona qué demostraste en «Museo del Nilo».",
+      "canDo": "Puedo presentar dos textos y hacer una pregunta en un minuto.",
       "mode": "exposition",
       "activityKind": "exposition",
-      "minutesEstimate": 18,
-      "topicShort": "juegos de palabras y cuentos cortos",
+      "minutesEstimate": 2,
+      "topicShort": "Dos textos para mi público",
       "activities": [
-        "Escribe 4 oraciones o un párrafo corto que resuma juegos de palabras y cuentos cortos para tu exposición.",
-        "Lee en voz alta tu texto; corrige mayúsculas y explica por qué importa lo que escribiste."
+        "Lee un fragmento de tu trabajo. Explica qué pista ayuda al lector.",
+        "Pon un tipo de texto en A y otro en B. Anota el comienzo de tu pregunta en la tercera tarjeta. ¿Qué dos tipos elegiste?"
+      ],
+      "references": [
+        "EE. UU. SL.3.3 (directo) · Inglaterra En/Spoken (directo) · Australia AC9E3LY02 (directo)",
+        "EE. UU. RL.3.5 (parcial) · Inglaterra En/Y3-4/Reading (directo) · Australia AC9E3LY03 (directo)",
+        "Criterio local de autonomía. Con modelo: señala una pista y explica qué representa."
       ]
     },
     {
-      "id": "mat",
-      "label": "Matemáticas · Exposición",
-      "objective": "Exposición · Geometría",
-      "learning": "Prepara una exposición sobre lo visto esta semana: Diferencia los polígonos de acuerdo al número de lados.",
-      "canDo": "Al terminar puedes mostrar un ejemplo resuelto y explicar los pasos en voz alta.",
+      "id": "ide",
+      "label": "Identidad",
+      "objective": "Explicar: Mi cartel de Egipto",
+      "learning": "Explica a otra persona qué demostraste en «Museo del Nilo».",
+      "canDo": "Puedo presentar en un minuto un viaje del Nilo a tu casa.",
       "mode": "exposition",
       "activityKind": "exposition",
-      "minutesEstimate": 18,
-      "topicShort": "diferencia los polígonos de acuerdo al número de lados",
+      "minutesEstimate": 2,
+      "topicShort": "Mi cartel de Egipto",
       "activities": [
-        "Resuelve en el cuaderno 1 problema o croquis sobre diferencia los polígonos de acuerdo al número de lados y…",
-        "Exposición: explica el procedimiento, compara con un adulto y corrige si hace falta."
+        "Usa tu mapa o fuente. Compara dos lugares, épocas o decisiones.",
+        "Pinta el Nilo de azul y los cultivos de verde. Pon un título corto a cada dibujo. ¿Qué título elegiste para el mapa?"
+      ],
+      "references": [
+        "Ampliación de la malla: C3 D2.Geo.1.3-5 y D2.Geo.4.3-5 · ubicaciones y entorno.",
+        "Ampliación de la malla: C3 D2.His.2.3-5 · comparar épocas.",
+        "Criterio local de autonomía. Con modelo: señala una pista y explica qué representa."
       ]
     },
     {
       "id": "cie",
-      "label": "Ciencias Naturales · Exposición",
-      "objective": "Exposición · Ciencia, tecnología y sociedad — Las mezclas",
-      "learning": "Prepara una exposición sobre lo visto esta semana: Describe las propiedades de las mezclas homogéneas y heterogéneas.",
-      "canDo": "Al terminar puedes explicar la idea científica de la semana con una evidencia u observación.",
+      "label": "Ciencias Naturales",
+      "objective": "Explicar: Dos vasos para explicar una diferencia",
+      "learning": "Explica a otra persona qué demostraste en «Museo del Nilo».",
+      "canDo": "Puedo mostrar en un minuto cómo distingues dos mezclas.",
       "mode": "exposition",
       "activityKind": "exposition",
-      "minutesEstimate": 18,
-      "topicShort": "describe las propiedades de las mezclas homogéneas y heterogéneas",
+      "minutesEstimate": 2,
+      "topicShort": "Dos vasos para explicar una diferencia",
       "activities": [
-        "Prepara una exposición sobre describe las propiedades de las mezclas homogéneas y heterogéneas: observa o recuerda…",
-        "Explica en voz alta tu conclusión y por qué crees que es así; dibuja un esquema de apoyo."
+        "Señala un registro. Di qué observaste y qué no puedes asegurar.",
+        "Colorea la arena. Completa las casillas de cada vaso: color, capas y método, es decir, cómo separar. ¿Qué mezcla va a la izquierda?"
+      ],
+      "references": [
+        "EE. UU. 5-PS1-3 (parcial) · Inglaterra Sc/Y5/Materials (parcial) · Australia AC9S3U04 (parcial)",
+        "EE. UU. 5-PS1-4 (parcial) · Inglaterra Sc/Y5/Materials (parcial) · Australia AC9S3U04 (parcial)",
+        "Criterio local de autonomía. Con modelo: señala una pista y explica qué representa."
+      ]
+    },
+    {
+      "id": "mat",
+      "label": "Matemática",
+      "objective": "Explicar: Cuatro flechas para mi exposición",
+      "learning": "Explica a otra persona qué demostraste en «Museo del Nilo».",
+      "canDo": "Puedo presentar cuatro polígonos en un minuto.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 2,
+      "topicShort": "Cuatro flechas para mi exposición",
+      "activities": [
+        "Señala el dibujo y muestra cómo comprobaste tu respuesta.",
+        "Colorea las cuatro figuras con flechas y escribe sus nombres en las líneas. ¿Con cuál empezarás a hablar?"
+      ],
+      "references": [
+        "EE. UU. 2.G.A.1 (anterior) · Inglaterra Ma/Y2/Geometry (anterior) · Australia AC9M3SP01 (anterior)",
+        "Criterio local de autonomía. Con modelo: señala una pista y explica qué representa."
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "Explicar: Tres oraciones para leer en voz alta",
+      "learning": "Modelo: The river is long. Egypt has a river. People live near it because they need water.",
+      "canDo": "Puedo presentar tu párrafo en inglés en un minuto.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 2,
+      "topicShort": "Tres oraciones para leer en voz alta",
+      "activities": [
+        "Lee tu texto en inglés y responde una pregunta breve sobre tu imagen.",
+        "Colorea la tarjeta. Une cada globo con su dibujo y anota las tres palabras en inglés en el orden en que hablarás."
+      ],
+      "references": [
+        "Inglés adicional · meta propia. Se evalúa la producción en inglés, no la traducción memorizada.",
+        "Criterio local de autonomía. Con modelo: señala una pista y explica qué representa."
       ]
     },
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Página",
-      "learning": "Decide un dato del inventario que la página muestra.",
-      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
-      "mode": "directo",
-      "activityKind": "ai",
-      "minutesEstimate": 15,
-      "topicShort": "Página",
+      "objective": "Explicar: De mi pedido a mi página",
+      "learning": "Aplica la regla al proyecto «Museo del Nilo». El niño decide y verifica; el agente solo registra.",
+      "canDo": "Puedo presentar tu maqueta y su página en un minuto.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 2,
+      "topicShort": "De mi pedido a mi página",
       "activities": [
-        "Decide un dato del inventario que la página muestra."
+        "Muestra la versión corregida. Nombra la regla y el dato que verificaste.",
+        "Marca las tres tarjetas y anota una pista en cada una: pedido, regla de piezas y dato de la página. ¿Qué pediste que no saliera?"
+      ],
+      "references": [
+        "Taller propio de IA · se acepta el prototipo en papel, sin datos personales.",
+        "Criterio local de autonomía. Con modelo: señala una pista y explica qué representa."
       ]
     }
+  ],
+  "phase": "Exposición",
+  "weekProject": "Museo del Nilo",
+  "presentationWeeks": [
+    11
   ]
 }

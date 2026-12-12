@@ -4,7 +4,7 @@
   "planDay": 122,
   "week": 25,
   "grade": "3er grado",
-  "title": "Día 122",
+  "title": "Día 122 · Aplicación guiada",
   "dayKind": "teach",
   "calendarDate": "2027-03-23",
   "holidayName": null,
@@ -13,83 +13,140 @@
     "bib",
     "len",
     "ide",
+    "cie",
     "mat",
+    "eng",
     "ia"
   ],
   "sections": [
     {
       "id": "bib",
       "label": "Biblia",
-      "objective": "Lectura bíblica diaria (tres pistas)",
+      "objective": "Practicar: Dar según lo que se tiene",
       "learning": "Gén–Ester: 1 Samuel 29, 30 · Job–Mal: Isaías 56, 57, 58 · NT: 2 Corintios 9, 10",
-      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "canDo": "Explico una idea del pasaje y una aplicación concreta.",
       "mode": "directo",
       "activityKind": "bible",
       "minutesEstimate": 10,
-      "topicShort": "el tema del día",
+      "topicShort": "Dar según lo que se tiene",
       "activities": [
-        "Lee por turnos una pista cada persona.",
-        "Anota 2 palabras nuevas y su significado. Cierra con 1 frase de aplicación en familia."
+        "Compara tu símbolo con el pasaje. Señala un detalle que el texto sí menciona.",
+        "Dibuja un símbolo del pasaje."
+      ],
+      "references": [
+        "Elige un fragmento breve. Las tres pistas son una guía de lectura.",
+        "Pasaje de trabajo de la semana: 2 Corintios 8:12-15."
       ]
     },
     {
       "id": "len",
       "label": "Lenguaje",
-      "objective": "Conocer personajes destacados de la historia venezolana.",
-      "learning": "Conoce nombres y datos fundamentales de tres o cuatro venezolanos(As) ilustres: Simón Bolívar, Simón Rodríguez, Francisco de Miranda. Si es el caso, epónimos de la escuela, el estado, municipio o parroquia donde reside.",
-      "canDo": "Al terminar puedes resumir la idea central en 4 oraciones.",
-      "mode": "fragmentado",
+      "objective": "Elige un hecho por persona y añade un adjetivo justificado.",
+      "learning": "Utiliza un repertorio amplio de adjetivos para describir objetos y situaciones del entorno.",
+      "canDo": "Vinculo cada personaje con un hecho verificable.",
+      "mode": "directo",
       "activityKind": "default",
-      "minutesEstimate": 15,
-      "topicShort": "nombres y datos fundamentales de tres o cuatro venezolanos(As) ilustres:…",
+      "minutesEstimate": 18,
+      "topicShort": "Retratos con fuentes",
       "activities": [
-        "4 oraciones que expliquen la idea central de nombres y datos fundamentales de tres o cuatro venezolanos(As)…",
-        "Dibuja un ícono que represente la idea."
+        "Subraya una pista en la tarjeta ilustrada.",
+        "Explica un paso a otra persona."
+      ],
+      "references": [
+        "EE. UU. L.3.1.a (directo) · Inglaterra En/Y4/Appendix2 (directo) · Australia AC9E3LA10 (directo)"
       ]
     },
     {
       "id": "ide",
       "label": "Identidad",
-      "objective": "Otra civilización",
-      "learning": "En los grados 3–5 se compara cómo vivía la gente en otro tiempo y en otro lugar.",
-      "canDo": "Al terminar puedes explicar 4 hechos concretos del tema con tus palabras.",
+      "objective": "Localiza Roma y explica el compromiso de Monte Sacro en 1805.",
+      "learning": "Conoce el Juramento en el Monte Sacro como el compromiso que hace Bolívar con la Libertad de América y vida hasta 1810.",
+      "canDo": "Distingo una promesa de los hechos posteriores.",
       "mode": "directo",
       "activityKind": "default",
-      "minutesEstimate": 18,
-      "topicShort": "en los grados 3–5 se compara cómo vivía la gente…",
+      "minutesEstimate": 12,
+      "topicShort": "Un compromiso histórico",
       "activities": [
-        "Investiga con un adulto 4 hechos de Otra civilización; escríbelos en oraciones.",
-        "Conecta 1 hecho con tu vida: «Esto me importa porque…»."
+        "Marca una pista en la imagen o mapa. Traza un recorrido entre dos lugares de la biografía.",
+        "Explica un paso a otra persona."
+      ],
+      "references": [
+        "EE. UU. C3 D2.His.3.3-5 (nacional) · Inglaterra Hi/KS2 (nacional) · Australia AC9HS3K02 (nacional)"
+      ]
+    },
+    {
+      "id": "cie",
+      "label": "Ciencias Naturales",
+      "objective": "Ordena imágenes de una semilla, un brote y un árbol adulto.",
+      "learning": "Reconoce las etapas del crecimiento y desarrollo de una planta.",
+      "canDo": "Relaciono una parte con una etapa del ciclo.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 15,
+      "topicShort": "Del árbol a la semilla",
+      "activities": [
+        "Rotula el cambio en tu esquema.",
+        "Explica un paso a otra persona."
+      ],
+      "references": [
+        "EE. UU. 3-LS1-1 (directo) · Inglaterra Sc/Y3/Plants (anterior) · Australia AC9S3U01 (directo)"
       ]
     },
     {
       "id": "mat",
-      "label": "Matemáticas",
-      "objective": "Magnitudes y medidas",
-      "learning": "Utiliza su cuerpo para medir distintas superficies.",
-      "canDo": "Al terminar puedes medir, registrar y comparar dos longitudes con unidades.",
+      "label": "Matemática",
+      "objective": "Mide en centímetros y calcula la diferencia.",
+      "learning": "Utiliza las medidas de longitud, masa, capacidad y tiempo para medir diferentes objetos.",
+      "canDo": "Comparo dos medidas tomadas con la misma unidad.",
       "mode": "directo",
-      "activityKind": "measurement",
-      "minutesEstimate": 18,
-      "topicShort": "usar su cuerpo para medir distintas superficies",
+      "activityKind": "default",
+      "minutesEstimate": 20,
+      "topicShort": "Altura de los árboles dibujados",
       "activities": [
-        "Mide 4 objetos con regla o cinta; tabla: objeto, medida, unidad.",
-        "Compara dos medidas: ¿cuánto más largo es uno? Escribe la resta."
+        "Dibuja o completa el modelo que lo demuestra.",
+        "Explica un paso a otra persona."
+      ],
+      "references": [
+        "EE. UU. 3.MD.A.2 (parcial) · Inglaterra Ma/Y3/Measurement (anterior) · Australia AC9M3M02 (directo)"
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "Practicar: Biografía en pasado",
+      "learning": "Modelo: He lived in Caracas. He taught children.",
+      "canDo": "Escribo y leo una versión propia que coincide con la imagen.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 12,
+      "topicShort": "Biografía en pasado",
+      "activities": [
+        "Cambia un detalle del dibujo y adapta la frase sin copiarla.",
+        "Une cada frase con el detalle que describe."
+      ],
+      "references": [
+        "Inglés adicional · meta propia. Se evalúa la producción en inglés, no la traducción memorizada."
       ]
     },
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Modelo",
-      "learning": "Di qué hacer si faltan piezas de un color.",
-      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
+      "objective": "Practicar: Instrucciones en orden",
+      "learning": "Aplica la regla al proyecto «Álbum de árboles y personas». El niño decide y verifica; el agente solo registra.",
+      "canDo": "Explico qué cambia cuando invierto dos pasos.",
       "mode": "directo",
       "activityKind": "ai",
-      "minutesEstimate": 15,
-      "topicShort": "Modelo",
+      "minutesEstimate": 10,
+      "topicShort": "Instrucciones en orden",
       "activities": [
-        "Di qué hacer si faltan piezas de un color."
+        "Intercambia los pasos en papel y busca dónde fallaría el resultado. Usa como ejemplo «Álbum de árboles y personas».",
+        "Señala en la imagen el detalle que puedes comprobar."
+      ],
+      "references": [
+        "Taller propio de IA · se acepta el prototipo en papel, sin datos personales."
       ]
     }
-  ]
+  ],
+  "phase": "Aplicación guiada",
+  "weekProject": "Álbum de árboles y personas"
 }

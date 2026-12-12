@@ -4,7 +4,7 @@
   "planDay": 173,
   "week": 35,
   "grade": "3er grado",
-  "title": "Día 173",
+  "title": "Día 173 · Aplicar",
   "dayKind": "teach",
   "calendarDate": "2027-06-02",
   "holidayName": null,
@@ -12,84 +12,141 @@
   "scheduledSections": [
     "bib",
     "len",
+    "ide",
     "cie",
     "mat",
+    "eng",
     "ia"
   ],
   "sections": [
     {
       "id": "bib",
       "label": "Biblia",
-      "objective": "Lectura bíblica diaria (tres pistas)",
+      "objective": "Aplicar: La paciencia del agricultor",
       "learning": "Gén–Ester: 2 Crónicas 9, 10 · Job–Mal: Daniel 11, 12 · NT: 1 Pedro 3",
-      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "canDo": "Explico una idea del pasaje y una aplicación concreta.",
       "mode": "directo",
       "activityKind": "bible",
       "minutesEstimate": 10,
-      "topicShort": "el tema del día",
+      "topicShort": "La paciencia del agricultor",
       "activities": [
-        "Lee la pista más corta en voz alta; subraya 1 verbo importante.",
-        "Escribe 1 pregunta de comprensión y respóndela con el texto. Cierra con 1 frase de aplicación en familia."
+        "Distingue lo que dice el texto de una forma de practicarlo en casa.",
+        "Dibuja un símbolo del pasaje."
+      ],
+      "references": [
+        "Elige un fragmento breve. Las tres pistas son una guía de lectura.",
+        "Pasaje de trabajo de la semana: Santiago 5:7-8."
       ]
     },
     {
       "id": "len",
       "label": "Lenguaje",
-      "objective": "Escribir de manera relativamente legible de acuerdo con las convenciones básicas del sistema de escritura.",
-      "learning": "Escribe por sí mismo diferentes tipos de textos de extensiones variables (En una o varias sesiones), de acuerdo con su nivel de escritura: listas de nombres propios, de animales, lugares, etc., cuentos, carteles, entre otros.",
-      "canDo": "Al terminar puedes escribir 5 oraciones de un relato del tema.",
-      "mode": "fragmentado",
-      "activityKind": "narrative",
+      "objective": "Ordena cinco palabras para explicar la compra.",
+      "learning": "Construye textos ordenando entre tres y cinco palabras escritas sin orden lógico. Por ejemplo: Francisco de Miranda nació en Caracas / Venezuela es mi patria / me gusta mucho leer cuentos / el araguaney es el árbol nacional / la vaca es un animal mamífero.",
+      "canDo": "Uso una lista y una oración con fines distintos.",
+      "mode": "directo",
+      "activityKind": "default",
       "minutesEstimate": 18,
-      "topicShort": "escribe por sí mismo diferentes tipos de textos de extensiones…",
+      "topicShort": "Lista y nota de compra",
       "activities": [
-        "5 oraciones solamente; personaje y problema claros sobre escribe por sí mismo diferentes tipos de textos de…",
-        "Título creativo en una línea."
+        "Subraya una pista en la tarjeta ilustrada. ¿Qué palabra cambiarías para que se entienda mejor?",
+        "Revisa tu resultado y señala la prueba."
+      ],
+      "references": [
+        "EE. UU. L.1.1.j (anterior) · Inglaterra En/Y1/Writing (anterior) · Australia AC9E3LA06 (anterior)"
+      ]
+    },
+    {
+      "id": "ide",
+      "label": "Identidad",
+      "objective": "Explica para qué sirve una moneda común al comparar precios.",
+      "learning": "Conoce el origen de nuestra moneda nacional, el Bolívar.",
+      "canDo": "Relaciono origen, trayecto y precio de un producto.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 12,
+      "topicShort": "Producción e intercambio",
+      "activities": [
+        "Marca una pista en la imagen o mapa. Distingue lo que muestra la fuente de lo que deduces.",
+        "Revisa tu resultado y señala la prueba."
+      ],
+      "references": [
+        "EE. UU. 2.MD.C.8 (nacional) · Inglaterra Ma/Y4/Measurement (nacional) · Australia AC9M3M06 (nacional)"
       ]
     },
     {
       "id": "cie",
       "label": "Ciencias Naturales",
-      "objective": "Energía – materia — La energía en las comunidades",
-      "learning": "Valorar la importancia de hacer buen uso de la energía en la comunidad para un uso sostenible de la misma.",
-      "canDo": "Al terminar puedes observar, registrar y comparar con una tabla.",
+      "objective": "Explica cómo la propuesta protege el servicio y ahorra energía.",
+      "learning": "Reconoce la importancia del acceso a la energía en el desarrollo comunitario.",
+      "canDo": "Elijo una opción y cito un dato y una necesidad.",
       "mode": "directo",
-      "activityKind": "observation",
-      "minutesEstimate": 18,
-      "topicShort": "valorar la importancia de hacer buen uso de la energía…",
+      "activityKind": "default",
+      "minutesEstimate": 15,
+      "topicShort": "Dos planes de consumo",
       "activities": [
-        "Observa 15 min algo de valorar la importancia de hacer buen uso de la energía…; tabla con 3 filas de datos.",
-        "Compara 2 filas: similitud y diferencia."
+        "Rotula el cambio en tu esquema. ¿Qué observación podría hacerte cambiar de idea?",
+        "Revisa tu resultado y señala la prueba."
+      ],
+      "references": [
+        "EE. UU. 4-ESS3-1 (parcial) · Inglaterra Ge/KS2/Human (parcial) · Australia AC9S3H02 (parcial)"
       ]
     },
     {
       "id": "mat",
-      "label": "Matemáticas",
-      "objective": "Números y operaciones",
-      "learning": "Cuenta y lee cantidades hasta el diez mil.",
-      "canDo": "Al terminar puedes practicar el contenido de hoy con procedimiento escrito.",
+      "label": "Matemática",
+      "objective": "Comprueba el primer total repartiéndolo entre seis.",
+      "learning": "Grade 3 entiende la división como un reparto en grupos iguales y la relaciona con la multiplicación.",
+      "canDo": "Uso la distribución y la operación inversa.",
       "mode": "directo",
       "activityKind": "default",
-      "minutesEstimate": 18,
-      "topicShort": "cuenta y lee cantidades hasta el diez mil",
+      "minutesEstimate": 20,
+      "topicShort": "Paquetes escolares",
       "activities": [
-        "Resuelve: 234 + 156 = 8000 − 325 = 47 × 6 = 84 ÷ 4 =. Si no aplica, haz 4 ítems cortos del cuaderno del día.",
-        "Explica en 2 oraciones qué estrategia usaste."
+        "Dibuja o completa el modelo que lo demuestra. Comprueba con otra representación.",
+        "Revisa tu resultado y señala la prueba."
+      ],
+      "references": [
+        "Ampliación de la malla: CCSS 3.OA.A.2 y 3.OA.B.6 · interpretar el cociente y comprobarlo."
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "Aplicar: Comparación more … than",
+      "learning": "Modelo: We saved more this week than last week.",
+      "canDo": "Escribo y leo una versión propia que coincide con la imagen.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 12,
+      "topicShort": "Comparación more … than",
+      "activities": [
+        "Une tus frases sobre el mismo tema. Revisa mayúscula y signo final.",
+        "Une cada frase con el detalle que describe."
+      ],
+      "references": [
+        "Inglés adicional · meta propia. Se evalúa la producción en inglés, no la traducción memorizada."
       ]
     },
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Revisión",
-      "learning": "Di un criterio y cuántos puntos vale.",
-      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
+      "objective": "Aplicar: Dos soluciones",
+      "learning": "Aplica la regla al proyecto «Presupuesto para una escuela». El niño decide y verifica; el agente solo registra.",
+      "canDo": "Aplico los mismos criterios a ambas opciones.",
       "mode": "directo",
       "activityKind": "ai",
-      "minutesEstimate": 15,
-      "topicShort": "Revisión",
+      "minutesEstimate": 10,
+      "topicShort": "Dos soluciones",
       "activities": [
-        "Di un criterio y cuántos puntos vale."
+        "Puntúa las dos opciones con la misma regla y justifica tu elección. Usa como ejemplo «Presupuesto para una escuela».",
+        "Señala en la imagen el detalle que puedes comprobar."
+      ],
+      "references": [
+        "Taller propio de IA · se acepta el prototipo en papel, sin datos personales."
       ]
     }
-  ]
+  ],
+  "phase": "Aplicar",
+  "weekProject": "Presupuesto para una escuela"
 }

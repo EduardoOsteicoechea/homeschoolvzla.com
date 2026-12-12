@@ -254,7 +254,7 @@ let viewTicket = 0;
 const state = {
   payload: null,
   days: [],
-  themes: new Map(),
+  dayPlans: new Map(),
   scores: null,
   records: null,
   attempts: null,
@@ -4931,7 +4931,7 @@ function resetSheet() {
   sheetLoads.clear();
   state.days = [];
   state.scores = null;
-  state.themes = new Map();
+  state.dayPlans.clear();
   state.payload = null;
   state.undo = [];
   state.layers = emptyHomeworkLayers();
@@ -5162,35 +5162,52 @@ function openWeeks() {
   marked?.focus();
 }
 
-function themeLines(day, id) {
-  const text = state.themes.get(day)?.get(id) || "";
-  if (!text) return [];
-  if (id === "bib" && text.includes("·")) {
-    return text.split("·").map((part) => {
-      const cut = part.split(":");
-      return (cut.length > 1 ? cut.slice(1).join(":") : part).trim();
-    }).filter(Boolean);
-  }
-  return [text.trim()];
-}
-
-async function loadThemes(days) {
+async function loadDayPlans(days) {
   await Promise.all(days.map(async (day) => {
-    if (state.themes.has(day)) return;
-    const map = new Map();
+    if (state.dayPlans.has(day)) return;
     try {
       const res = await fetch(`/eoschool/requirements/curriculum/day-sheets/d${day}.mppe-day.json`);
-      if (res.ok) {
-        const data = await res.json();
-        for (const section of data.sections || []) {
-          if (section?.id && section.learning) map.set(section.id, String(section.learning));
-        }
+      if (!res.ok) return;
+      const doc = await res.json();
+      if (Array.isArray(doc?.sections)) {
+        state.dayPlans.set(day, { ...doc, sections: doc.sections.filter((item) => item?.id) });
       }
     } catch {
-      /* the card still opens without the theme line */
+      /* Las hojas del catálogo siguen disponibles. Al volver a la semana se reintenta. */
     }
-    state.themes.set(day, map);
   }));
+}
+
+function showDayPlan(day, doc) {
+  modalStep = "plan";
+  modalTitle.textContent = `Plan · S${state.modalWeek} · ${doc.title || `Día ${day}`}`;
+  setBack("Volver a la semana", false);
+  modalBody.className = "item-list";
+  modalBody.replaceChildren();
+  if (doc.weekProject) modalBody.append(el("strong", {}, `Proyecto de la semana: ${doc.weekProject}`));
+  if (doc.phase) modalBody.append(el("span", {}, `Fase: ${doc.phase}`));
+  for (const item of doc.sections) {
+    const card = el("article", { class: "product-dash__card" });
+    const time = item.minutesEstimate ? ` · ${item.minutesEstimate} min` : "";
+    card.append(el("h3", { class: "product-dash__card-title" }, `${item.label || item.id}${time}`));
+    for (const [label, text] of [
+      ["Tema", item.topicShort], ["Objetivo", item.objective],
+      ["Aprendizaje", item.learning], ["Al terminar", item.canDo],
+    ]) {
+      if (text) card.append(el("span", {}, `${label}: ${text}`));
+    }
+    for (const [label, entries] of [["Actividades", item.activities], ["Referencias", item.references]]) {
+      if (!entries?.length) continue;
+      card.append(el("strong", {}, label));
+      entries.forEach((text, index) => card.append(el("span", {}, `${index + 1}. ${text}`)));
+    }
+    modalBody.append(card);
+  }
+  const back = el("button", { class: "btn", type: "button" }, "Volver a la semana");
+  back.addEventListener("click", () => showWeek(state.modalWeek));
+  modalBody.append(back);
+  modalBack.focus();
+  modalBody.parentElement.scrollTo(0, 0);
 }
 
 function forgetScores() {
@@ -5244,7 +5261,8 @@ async function showWeek(week) {
   }
   const first = (week - 1) * 5 + 1;
   const days = [0, 1, 2, 3, 4].map((index) => first + index);
-  await loadThemes(days);
+  modalBody.replaceChildren(el("p", { class: "homework-task__empty" }, "Cargando…"));
+  await loadDayPlans(days);
   if (state.modalWeek !== week) return;
   paintWeek(days);
   await Promise.all([
@@ -5256,7 +5274,17 @@ async function showWeek(week) {
 }
 
 function paintWeek(days) {
-  modalBody.replaceChildren(...days.map((day) => dayCard(day)));
+  if (modalStep !== "days") return;
+  const cards = days.map((day) => dayCard(day));
+  if (days[0] < 51) {
+    modalBody.replaceChildren(...cards);
+    return;
+  }
+  const row = el("div", { class: "homework-task__days" });
+  row.style.gridTemplateColumns = "repeat(5, minmax(14rem, 1fr))";
+  row.append(...cards);
+  modalBody.className = "item-list";
+  modalBody.replaceChildren(row);
 }
 
 function dayCard(day) {
@@ -5281,13 +5309,27 @@ function dayCard(day) {
   });
   downloadDay.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "cloud_download"));
   downloadDay.addEventListener("click", () => { void downloadBase([day]); });
-  head.append(el("p", { class: "homework-task__day-date" }, dayDate(day)), downloadDay, bubble);
-  body.append(head);
   const sections = dayRow(day)?.sections || [];
   const known = new Map(sections.map((item) => [item.id, item]));
-  const themeMap = state.themes.get(day) || new Map();
-  const rows = SUBJECTS.filter(([id]) => known.has(id) || themeMap.has(id));
-  if (!rows.length) body.append(el("p", { class: "homework-task__empty" }, "Sin hoja"));
+  head.append(el("p", { class: "homework-task__day-date" }, dayDate(day)));
+  if (day <= 55 || known.size) head.append(downloadDay);
+  head.append(bubble);
+  body.append(head);
+  const doc = state.dayPlans.get(day);
+  const topics = new Map((doc?.sections || []).map((item) => [item.id, item]));
+  if (day >= 51) {
+    if (!doc) body.append(el("p", { class: "hint" }, "No se pudo cargar el plan."));
+    if (doc?.dayKind === "holiday") body.append(el("strong", {}, doc.title));
+    if (doc?.phase) body.append(el("strong", { class: "product-dash__card-title" }, `Fase: ${doc.phase}`));
+    if (topics.size) {
+      const plan = el("button", { type: "button", class: "btn", "aria-label": `Ver plan del día ${day}` }, "Ver plan");
+      plan.addEventListener("click", () => showDayPlan(day, doc));
+      body.append(plan);
+    }
+  }
+  // Desde la semana 11 solo el catálogo de hojas habilita abrir materias y ver notas.
+  const rows = SUBJECTS.filter(([id]) => known.has(id) || (day < 51 && topics.get(id)?.learning));
+  if (day < 51 && !rows.length) body.append(el("p", { class: "homework-task__empty" }, "Sin hoja"));
   for (const [id, label] of rows) {
     const scoreKey = `d${day}:${id}`;
     const fromAttempt = latestAttempt(state.attempts?.[scoreKey])?.score;
@@ -5321,6 +5363,14 @@ function dayCard(day) {
       openSheet(day, id);
     });
     body.append(row);
+    const topic = topics.get(id)?.topicShort;
+    if (day >= 51 && topic) body.append(el("p", { class: "hint" }, topic));
+  }
+  if (day >= 51) {
+    for (const [id, item] of topics) {
+      if (known.has(id)) continue;
+      body.append(el("p", { class: "hint" }, `${item.label || id}: ${item.topicShort || item.learning}`));
+    }
   }
   const openable = rows.find(([id]) => known.has(id));
   bubble.addEventListener("click", () => {
@@ -5638,7 +5688,8 @@ function buildModal() {
   modalBack = el("button", { type: "button", title: "Semanas", "aria-label": "Volver a las semanas", hidden: "" });
   modalBack.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "arrow_back"));
   modalBack.addEventListener("click", () => {
-    if (modalStep === "days") openWeeks();
+    if (modalStep === "plan") void showWeek(state.modalWeek);
+    else if (modalStep === "days") openWeeks();
     else if (modalStep === "weeks" && seesClassFilters()) openLevels();
     else if (seesClassFilters()) void openStudents();
   });
@@ -5671,7 +5722,8 @@ function buildModal() {
       closeColorModal();
       return;
     }
-    if (modal && !modal.hidden) closeModal();
+    if (modal && !modal.hidden && modalStep === "plan") void showWeek(state.modalWeek);
+    else if (modal && !modal.hidden) closeModal();
   });
   root.append(modal);
 }

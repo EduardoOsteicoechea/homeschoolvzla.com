@@ -4,108 +4,166 @@
   "planDay": 100,
   "week": 20,
   "grade": "3er grado",
-  "title": "Día 100 · Exposiciones",
+  "title": "Día 100 · Exposición",
   "dayKind": "exposition",
   "calendarDate": "2027-02-19",
   "holidayName": null,
   "holidayDate": null,
   "scheduledSections": [
     "bib",
-    "ide",
     "len",
-    "mat",
+    "ide",
     "cie",
+    "mat",
+    "eng",
     "ia"
   ],
   "sections": [
     {
       "id": "bib",
-      "label": "Biblia · Exposición",
-      "objective": "Exposición bíblica (repaso de la semana)",
-      "learning": "Prepara una exposición breve sobre la lectura de la semana. Gén–Ester: Jueces 6, 7 · Job–Mal: Isaías 2, 3, 4 · NT: Romanos 13",
-      "canDo": "Al terminar puedes contar en 1 minuto la idea del pasaje y una aplicación en casa.",
+      "label": "Biblia",
+      "objective": "Explicar: La espera con paciencia",
+      "learning": "Gén–Ester: Jueces 6, 7 · Job–Mal: Isaías 2, 3, 4 · NT: Romanos 13",
+      "canDo": "Explico una idea del pasaje y una aplicación concreta.",
       "mode": "exposition",
       "activityKind": "exposition",
-      "minutesEstimate": 12,
-      "topicShort": "el tema del día",
+      "minutesEstimate": 2,
+      "topicShort": "La espera con paciencia",
       "activities": [
-        "Lee en voz alta el pasaje de la semana sobre el tema del día; subraya 3 palabras clave.",
-        "Ensayo oral: explica qué pasó, qué enseña y una frase que puedes aplicar hoy en casa."
-      ]
-    },
-    {
-      "id": "ide",
-      "label": "Identidad · Exposición",
-      "objective": "Exposición · Cultura Venezolana · Territorio Productivo · Sociedad y Ciudadanía",
-      "learning": "Prepara una exposición sobre el foco de Identidad de la semana: Reconoce la diversidad familiar, comprende la importancia de la planificación familiar, e identifica las necesidades básicas para el bienestar de las familias.",
-      "canDo": "Al terminar puedes explicar el tema de Identidad de la semana con un ejemplo personal.",
-      "mode": "exposition",
-      "activityKind": "exposition",
-      "minutesEstimate": 18,
-      "topicShort": "la diversidad familiar, comprende la importancia de la planificación familiar,…",
-      "activities": [
-        "Prepara una exposición de 1 minuto sobre la diversidad familiar, comprende la importancia de la planificación…",
-        "Dibuja o etiqueta un apoyo visual (mapa, línea o cartel) y ensaya la exposición con un adulto."
+        "Señala tu símbolo. Nombra el pasaje, su idea y una aplicación en casa.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "Lectura familiar complementaria; sin evaluación de pasajes nuevos.",
+        "Pasaje de trabajo de la semana: Romanos 8:24-25.",
+        "Criterio local de autonomía. Con una pista: elige entre dos opciones y explica el descarte."
       ]
     },
     {
       "id": "len",
-      "label": "Lenguaje · Exposición",
-      "objective": "Exposición · Conocer algunas particularidades de la lengua. · Divertirse y entretener a otros con diversas expresiones lúdicas del lenguaje. · Interpretar palabras compuestas.",
-      "learning": "Prepara una exposición sobre lo visto esta semana: Analiza algunas “curiosidades” de nuestra lengua. Palíndromos: palabras que se leen igual al derecho y al revés. Ej. Ana, ada, ojo, oro, radar, somos, rapar, reconocer, arepera. Palabras que repiten una misma vocal en todas las sílabas: maraca, cántara / monólogo, fósforo / efervescente, pelele / infringir, incidir… Palabras pentavocálicas (Contienen las cinco vocales). Ej.: aurelio, orquídea, riachuelo, murciélago, comunicarse, educación… · Conoce y comparte con otras personas un repertorio de expresiones lúdicas de la lengua: chistes, trabalenguas, adivinanzas, cuentos de nunca acabar, retahílas… · Comprende la composición de palabras en un repertorio de términos comunes (Cumpleaños, guardabosques, paraguas, lavaplatos, telaraña, saltamontes).",
-      "canDo": "Al terminar puedes exponer el aprendizaje de Lenguaje con un ejemplo oral o escrito corto.",
+      "label": "Lenguaje",
+      "objective": "Explicar: Juegos para una campaña",
+      "learning": "Explica a otra persona qué demostraste en «Campaña familiar por el agua».",
+      "canDo": "Explico una palabra compuesta sin confundirla con un palíndromo.",
       "mode": "exposition",
       "activityKind": "exposition",
-      "minutesEstimate": 18,
-      "topicShort": "analiza algunas “curiosidades” de nuestra lengua. Palíndromos",
+      "minutesEstimate": 2,
+      "topicShort": "Juegos para una campaña",
       "activities": [
-        "Escribe 4 oraciones o un párrafo corto que resuma analiza algunas “curiosidades” de nuestra lengua. Palíndromos…",
-        "Lee en voz alta tu texto; corrige mayúsculas y explica por qué importa lo que escribiste."
+        "Lee un fragmento de tu trabajo. Explica qué pista ayuda al lector.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "EE. UU. SL.3.4 (parcial) · Inglaterra En/Y3-4/Reading (parcial) · Australia AC9E3LE04 (parcial)",
+        "EE. UU. L.2.4.d (anterior) · Inglaterra En/Y3-4/Reading (parcial) · Australia AC9E3LY10 (parcial)",
+        "EE. UU. RF.3.3 (parcial) · Inglaterra En/Y4/Spelling (parcial) · Australia AC9E3LY11 (parcial)",
+        "Criterio local de autonomía. Con una pista: elige entre dos opciones y explica el descarte."
       ]
     },
     {
-      "id": "mat",
-      "label": "Matemáticas · Exposición",
-      "objective": "Exposición · Geometría",
-      "learning": "Prepara una exposición sobre lo visto esta semana: Diferencia recta y punto, y la traza en un plano. · Diferencia rectas paralelas y perpendiculares.",
-      "canDo": "Al terminar puedes mostrar un ejemplo resuelto y explicar los pasos en voz alta.",
+      "id": "ide",
+      "label": "Identidad",
+      "objective": "Explicar: Agua para las familias",
+      "learning": "Explica a otra persona qué demostraste en «Campaña familiar por el agua».",
+      "canDo": "Explico cómo la planificación atiende una necesidad común.",
       "mode": "exposition",
       "activityKind": "exposition",
-      "minutesEstimate": 18,
-      "topicShort": "diferencia recta y punto, y la traza en un plano.…",
+      "minutesEstimate": 2,
+      "topicShort": "Agua para las familias",
       "activities": [
-        "Resuelve en el cuaderno 1 problema o croquis sobre diferencia recta y punto, y la traza en un plano.… y etiqueta…",
-        "Exposición: explica el procedimiento, compara con un adulto y corrige si hace falta."
+        "Usa tu mapa o fuente. Compara dos lugares, épocas o decisiones.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "EE. UU. C3 D2.Civ.10.3-5 (parcial) · Inglaterra NC/KS2 (parcial) · Australia AC9HP4P05 (parcial)",
+        "EE. UU. C3 D2.Civ.2.3-5 (parcial) · Inglaterra Ge/KS2/Fieldwork (parcial) · Australia AC9HS3K07 (parcial)",
+        "EE. UU. C3 D2.Civ.12.3-5 (parcial) · Inglaterra En/Spoken (parcial) · Australia AC9HS3K06 (parcial)",
+        "Criterio local de autonomía. Con una pista: elige entre dos opciones y explica el descarte."
       ]
     },
     {
       "id": "cie",
-      "label": "Ciencias Naturales · Exposición",
-      "objective": "Exposición · El ambiente y sus interacciones — Biodiversidad",
-      "learning": "Prepara una exposición sobre lo visto esta semana: Participa en proyectos sobre conservación del agua y biodiversidad local.",
-      "canDo": "Al terminar puedes explicar la idea científica de la semana con una evidencia u observación.",
+      "label": "Ciencias Naturales",
+      "objective": "Explicar: Cuidar sin desperdiciar",
+      "learning": "Explica a otra persona qué demostraste en «Campaña familiar por el agua».",
+      "canDo": "Comparo dos datos para evaluar una acción.",
       "mode": "exposition",
       "activityKind": "exposition",
-      "minutesEstimate": 18,
-      "topicShort": "cuidar agua y vida en tu barrio",
+      "minutesEstimate": 2,
+      "topicShort": "Cuidar sin desperdiciar",
       "activities": [
-        "Prepara una exposición sobre cuidar agua y vida en tu barrio: observa o recuerda una evidencia y anota 3 datos.",
-        "Explica en voz alta tu conclusión y por qué crees que es así; dibuja un esquema de apoyo."
+        "Señala un registro. Di qué observaste y qué no puedes asegurar.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "EE. UU. 3-LS4-4 (parcial) · Inglaterra Sc/Y4/Living (directo) · Australia AC9S3H02 (parcial)",
+        "EE. UU. 3-LS4-4 (parcial) · Inglaterra Sc/Y4/Living (parcial) · Australia AC9S3H02 (parcial)",
+        "Criterio local de autonomía. Con una pista: elige entre dos opciones y explica el descarte."
+      ]
+    },
+    {
+      "id": "mat",
+      "label": "Matemática",
+      "objective": "Explicar: Cerca y suelo",
+      "learning": "Explica a otra persona qué demostraste en «Campaña familiar por el agua».",
+      "canDo": "Distingo metros de cerca y metros cuadrados de suelo.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 2,
+      "topicShort": "Cerca y suelo",
+      "activities": [
+        "Señala el dibujo y muestra cómo comprobaste tu respuesta.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "Ampliación de la malla: CCSS 3.MD.D.8 · longitud del borde.",
+        "Ampliación de la malla: CCSS 3.MD.C.5–6 · cubrir con cuadrados unidad.",
+        "EE. UU. 4.G.A.1 (parcial) · Inglaterra Ma/Y3/Geometry (anterior) · Australia AC9M3M05 (parcial)",
+        "Criterio local de autonomía. Con una pista: elige entre dos opciones y explica el descarte."
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "Explicar: Recomendación con should",
+      "learning": "Modelo: We should close the tap because water is precious.",
+      "canDo": "Escribo y leo una versión propia que coincide con la imagen.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 2,
+      "topicShort": "Recomendación con should",
+      "activities": [
+        "Lee tu texto en inglés y responde una pregunta breve sobre tu imagen.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "Inglés adicional · meta propia. Se evalúa la producción en inglés, no la traducción memorizada.",
+        "Criterio local de autonomía. Con una pista: elige entre dos opciones y explica el descarte."
       ]
     },
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Página",
-      "learning": "Decide un dato del inventario que la página muestra.",
-      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
-      "mode": "directo",
-      "activityKind": "ai",
-      "minutesEstimate": 15,
-      "topicShort": "Página",
+      "objective": "Explicar: Inventario comprobado",
+      "learning": "Aplica la regla al proyecto «Campaña familiar por el agua». El niño decide y verifica; el agente solo registra.",
+      "canDo": "Detecto una cantidad inventada y dicto la correcta.",
+      "mode": "exposition",
+      "activityKind": "exposition",
+      "minutesEstimate": 2,
+      "topicShort": "Inventario comprobado",
       "activities": [
-        "Decide un dato del inventario que la página muestra."
+        "Muestra la versión corregida. Nombra la regla y el dato que verificaste.",
+        "Usa una imagen ya preparada. Máximo un minuto, sin material nuevo."
+      ],
+      "references": [
+        "Taller propio de IA · se acepta el prototipo en papel, sin datos personales.",
+        "Criterio local de autonomía. Con una pista: elige entre dos opciones y explica el descarte."
       ]
     }
+  ],
+  "phase": "Exposición",
+  "weekProject": "Campaña familiar por el agua",
+  "presentationWeeks": [
+    20
   ]
 }

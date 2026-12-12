@@ -4,8 +4,8 @@
   "planDay": 194,
   "week": 39,
   "grade": "3er grado",
-  "title": "Día 194",
-  "dayKind": "teach",
+  "title": "Día 194 · Repaso o recuperación",
+  "dayKind": "review",
   "calendarDate": "2027-07-01",
   "holidayName": null,
   "holidayDate": null,
@@ -13,83 +13,149 @@
     "bib",
     "len",
     "ide",
+    "cie",
     "mat",
+    "eng",
     "ia"
   ],
   "sections": [
     {
       "id": "bib",
       "label": "Biblia",
-      "objective": "Lectura bíblica diaria (tres pistas)",
+      "objective": "Recuperar: Una acción de gracias",
       "learning": "Gén–Ester: Nehemías 9, 10 · Job–Mal: Zacarías 2, 3 · NT: Apocalipsis 14",
-      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
-      "mode": "directo",
-      "activityKind": "bible",
-      "minutesEstimate": 10,
-      "topicShort": "el tema del día",
+      "canDo": "Explico una idea del pasaje y una aplicación concreta.",
+      "mode": "repaso",
+      "activityKind": "review",
+      "minutesEstimate": 4,
+      "topicShort": "Una acción de gracias",
       "activities": [
-        "Lee por turnos una pista cada persona.",
-        "Anota 2 palabras nuevas y su significado. Cierra con 1 frase de aplicación en familia."
+        "Si faltaste, recupera solo lo esencial del día pendiente. Si estás al día, une una imagen de tu lectura con el versículo que la explica.",
+        "Elige una imagen ya trabajada para el día 195. No repitas las demás tareas."
+      ],
+      "references": [
+        "Lectura familiar complementaria; sin evaluación de pasajes nuevos.",
+        "Pasaje de trabajo de la semana: Apocalipsis 11:15-17."
       ]
     },
     {
       "id": "len",
       "label": "Lenguaje",
-      "objective": "Producir cuentos a partir de títulos o imágenes.",
-      "learning": "Escribe cuentos a partir de títulos e imágenes.",
-      "canDo": "Al terminar puedes escribir un párrafo narrativo de 6 líneas.",
-      "mode": "directo",
-      "activityKind": "narrative",
-      "minutesEstimate": 20,
-      "topicShort": "escribir cuentos a partir de títulos e imágenes",
+      "objective": "Recuperar: Cuento a partir de una imagen",
+      "learning": "Vuelve a una sola evidencia del proyecto «Museo de datos de Venezuela».",
+      "canDo": "Mi cuento conecta título, imagen y desenlace.",
+      "mode": "repaso",
+      "activityKind": "review",
+      "minutesEstimate": 4,
+      "topicShort": "Cuento a partir de una imagen",
       "activities": [
-        "Lee un texto corto del tema; escribe un final alternativo de 6 líneas.",
-        "Subraya verbo y sustantivo en 3 oraciones."
+        "Si faltaste, recupera solo lo esencial del día pendiente. Si estás al día, lee tu borrador sin la ayuda del modelo y corrige una frase.",
+        "Elige una imagen ya trabajada para el día 195. No repitas las demás tareas."
+      ],
+      "references": [
+        "EE. UU. W.3.3 (directo) · Inglaterra En/Y3-4/Writing (directo) · Australia AC9E3LE05 (directo)"
       ]
     },
     {
       "id": "ide",
       "label": "Identidad",
-      "objective": "Cultura Venezolana",
-      "learning": "Conoce a los grandes maestros venezolanos Simón Rodríguez y Luis Beltrán Prieto Figueroa y valora el día del Maestro.",
-      "canDo": "Al terminar puedes explicar 4 hechos concretos del tema con tus palabras.",
-      "mode": "directo",
-      "activityKind": "default",
-      "minutesEstimate": 18,
-      "topicShort": "a los grandes maestros venezolanos Simón Rodríguez y Luis Beltrán…",
+      "objective": "Recuperar: Sala de memoria venezolana",
+      "learning": "Vuelve a una sola evidencia del proyecto «Museo de datos de Venezuela».",
+      "canDo": "Identifico un aporte histórico y justifico un símbolo.",
+      "mode": "repaso",
+      "activityKind": "review",
+      "minutesEstimate": 4,
+      "topicShort": "Sala de memoria venezolana",
       "activities": [
-        "Investiga con un adulto 4 hechos de Cultura Venezolana; escríbelos en oraciones.",
-        "Conecta 1 hecho con tu vida: «Esto me importa porque…»."
+        "Si faltaste, recupera solo lo esencial del día pendiente. Si estás al día, busca una pista en tu mapa o fuente que apoye lo que dijiste.",
+        "Elige una imagen ya trabajada para el día 195. No repitas las demás tareas."
+      ],
+      "references": [
+        "EE. UU. C3 D2.His.3.3-5 (nacional) · Inglaterra Hi/KS2 (nacional) · Australia AC9HS3K01 (nacional)",
+        "EE. UU. C3 D2.Civ.10.3-5 (nacional) · Inglaterra Hi/KS2 (nacional) · Australia AC9HS3K02 (nacional)"
+      ]
+    },
+    {
+      "id": "cie",
+      "label": "Ciencias Naturales",
+      "objective": "Recuperar: Registrar sin inventar",
+      "learning": "Vuelve a una sola evidencia del proyecto «Museo de datos de Venezuela».",
+      "canDo": "Anoto hora, posición y una diferencia observable.",
+      "mode": "repaso",
+      "activityKind": "review",
+      "minutesEstimate": 4,
+      "topicShort": "Registrar sin inventar",
+      "activities": [
+        "Si faltaste, recupera solo lo esencial del día pendiente. Si estás al día, separa con dos colores lo observado y lo que supones.",
+        "Elige una imagen ya trabajada para el día 195. No repitas las demás tareas."
+      ],
+      "references": [
+        "EE. UU. 5-PS2-1 (parcial) · Inglaterra Sc/Y5/Forces (parcial) · Australia AC9S3I03 (parcial)",
+        "EE. UU. 5-ESS1-2 (parcial) · Inglaterra Sc/Y5/Earth (parcial) · Australia AC9S3I03 (parcial)"
       ]
     },
     {
       "id": "mat",
-      "label": "Matemáticas",
-      "objective": "Estadística y probabilidad",
-      "learning": "Recopila, organiza, clasifica y representa gráficamente datos.",
-      "canDo": "Al terminar puedes armar un pictograma o barras con 4 datos y leerlo.",
-      "mode": "directo",
-      "activityKind": "data",
-      "minutesEstimate": 18,
-      "topicShort": "organiza, clasifica y representa gráficamente datos",
+      "label": "Matemática",
+      "objective": "Recuperar: Encuesta del museo",
+      "learning": "Vuelve a una sola evidencia del proyecto «Museo de datos de Venezuela».",
+      "canDo": "Diferencio el dato observado de un reparto supuesto.",
+      "mode": "repaso",
+      "activityKind": "review",
+      "minutesEstimate": 4,
+      "topicShort": "Encuesta del museo",
       "activities": [
-        "Encuesta a 4 personas: «¿Cuál es tu fruta favorita?»; registra y haz barras o pictograma.",
-        "Escribe 2 preguntas que se respondan mirando tu gráfico."
+        "Si faltaste, recupera solo lo esencial del día pendiente. Si estás al día, cubre la respuesta y comprueba tu razonamiento con otro dibujo.",
+        "Elige una imagen ya trabajada para el día 195. No repitas las demás tareas."
+      ],
+      "references": [
+        "EE. UU. 3.MD.B.3 (directo) · Inglaterra Ma/Y4/Statistics (directo) · Australia AC9M3ST03 (directo)",
+        "Ampliación de la malla: CCSS 3.OA.A.2 y 3.OA.B.6 · interpretar el cociente y comprobarlo."
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "Recuperar: Leer una gráfica en voz alta",
+      "learning": "Modelo: Our chart shows that most visitors chose the map.",
+      "canDo": "Escribo y leo una versión propia que coincide con la imagen.",
+      "mode": "repaso",
+      "activityKind": "review",
+      "minutesEstimate": 4,
+      "topicShort": "Leer una gráfica en voz alta",
+      "activities": [
+        "Si faltaste, recupera solo lo esencial del día pendiente. Si estás al día, tapa el modelo. Corrige una palabra y lee tu frase sin traducirla.",
+        "Elige una imagen ya trabajada para el día 195. No repitas las demás tareas."
+      ],
+      "references": [
+        "Inglés adicional · meta propia. Se evalúa la producción en inglés, no la traducción memorizada."
       ]
     },
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Inventario",
-      "learning": "Describe una pieza: tipo, color y cantidad. Tú lo dices; el agente solo lo anota.",
-      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
-      "mode": "directo",
-      "activityKind": "ai",
-      "minutesEstimate": 15,
-      "topicShort": "Inventario",
+      "objective": "Recuperar: Revisión independiente",
+      "learning": "Aplica la regla al proyecto «Museo de datos de Venezuela». El niño decide y verifica; el agente solo registra.",
+      "canDo": "Demuestro con un ejemplo por qué mi corrección funciona.",
+      "mode": "repaso",
+      "activityKind": "review",
+      "minutesEstimate": 4,
+      "topicShort": "Revisión independiente",
       "activities": [
-        "Describe una pieza: tipo, color y cantidad. Tú lo dices; el agente solo lo anota."
+        "Si faltaste, recupera solo lo esencial del día pendiente. Si estás al día, compara tu dibujo y la ficha. Tacha un dato sin respaldo.",
+        "Elige una imagen ya trabajada para el día 195. No repitas las demás tareas."
+      ],
+      "references": [
+        "Taller propio de IA · se acepta el prototipo en papel, sin datos personales."
       ]
     }
-  ]
+  ],
+  "phase": "Repaso o recuperación",
+  "weekProject": "Museo de datos de Venezuela",
+  "recoveryDays": [
+    191,
+    192,
+    193
+  ],
+  "presentationDay": 195
 }

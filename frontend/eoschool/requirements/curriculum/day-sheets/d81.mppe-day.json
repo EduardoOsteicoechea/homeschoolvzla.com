@@ -4,7 +4,7 @@
   "planDay": 81,
   "week": 17,
   "grade": "3er grado",
-  "title": "Día 81",
+  "title": "Día 81 · Explorar",
   "dayKind": "teach",
   "calendarDate": "2027-01-25",
   "holidayName": null,
@@ -12,84 +12,141 @@
   "scheduledSections": [
     "bib",
     "len",
+    "ide",
     "cie",
     "mat",
+    "eng",
     "ia"
   ],
   "sections": [
     {
       "id": "bib",
       "label": "Biblia",
-      "objective": "Lectura bíblica diaria (tres pistas)",
+      "objective": "Reconocer: Las acciones de Pablo y Silas",
       "learning": "Gén–Ester: Deuteronomio 22, 23, 24 · Job–Mal: Proverbios 6, 7, 8 · NT: Hechos 16",
-      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "canDo": "Explico una idea del pasaje y una aplicación concreta.",
       "mode": "directo",
       "activityKind": "bible",
       "minutesEstimate": 10,
-      "topicShort": "el tema del día",
+      "topicShort": "Las acciones de Pablo y Silas",
       "activities": [
-        "Lee la pista más corta en voz alta; subraya 1 verbo importante.",
-        "Escribe 1 pregunta de comprensión y respóndela con el texto. Cierra con 1 frase de aplicación en familia."
+        "Lee con un adulto Hechos 16:25-34. Localiza una palabra que ayude a explicar las acciones de Pablo y Silas.",
+        "Dibuja un símbolo del pasaje. Recuerda una idea de S16: La importancia de no hacer distinciones."
+      ],
+      "references": [
+        "Elige un fragmento breve. Las tres pistas son una guía de lectura.",
+        "Pasaje de trabajo de la semana: Hechos 16:25-34."
       ]
     },
     {
       "id": "len",
       "label": "Lenguaje",
-      "objective": "Narrar cuentos conocidos para distintas audiencias.",
+      "objective": "Ordena tres escenas de un cuento conocido.",
       "learning": "Narra cuentos conocidos siguiendo la secuencia de los hechos y utilizando descriptores para caracterizar personajes y otros recursos de la narración.",
-      "canDo": "Al terminar puedes escribir un párrafo narrativo de 6 líneas.",
+      "canDo": "Cambio la voz según los signos y conservo la secuencia.",
       "mode": "directo",
-      "activityKind": "narrative",
-      "minutesEstimate": 20,
-      "topicShort": "narra cuentos conocidos siguiendo la secuencia de los hechos y…",
+      "activityKind": "default",
+      "minutesEstimate": 18,
+      "topicShort": "El viaje de un animal",
       "activities": [
-        "Lee un texto corto del tema; escribe un final alternativo de 6 líneas.",
-        "Subraya verbo y sustantivo en 3 oraciones."
+        "Subraya una pista en la tarjeta ilustrada. Recuerda una idea de S16: Metáforas en el camino.",
+        "¿En qué detalle te fijaste primero?"
+      ],
+      "references": [
+        "EE. UU. SL.3.4 (directo) · Inglaterra En/Y3-4/Reading (directo) · Australia AC9E3LY07 (directo)"
+      ]
+    },
+    {
+      "id": "ide",
+      "label": "Identidad",
+      "objective": "Localiza la región de un pueblo indígena venezolano con un mapa documentado.",
+      "learning": "En los grados 3–5 se usan mapas para localizar lugares y explicar cómo la geografía marca la vida de la gente.",
+      "canDo": "Distingo pasado y presente sin generalizar a todos los pueblos.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 12,
+      "topicShort": "Tierra y comunidad",
+      "activities": [
+        "Marca una pista en la imagen o mapa. Recuerda una idea de S16: Caminos andinos.",
+        "¿En qué detalle te fijaste primero?"
+      ],
+      "references": [
+        "Ampliación de la malla: C3 D2.Geo.1.3-5 y D2.Geo.4.3-5 · ubicaciones y entorno."
       ]
     },
     {
       "id": "cie",
       "label": "Ciencias Naturales",
-      "objective": "El ambiente y sus interacciones — Biodiversidad",
+      "objective": "Busca tres seres vivos en una imagen del patio.",
       "learning": "Observa y describe la biodiversidad y su importancia en los ecosistemas de su entorno.",
-      "canDo": "Al terminar puedes listar 5 seres vivos locales y su hábitat.",
+      "canDo": "Describo dos seres vivos y una necesidad común.",
       "mode": "directo",
-      "activityKind": "biodiversity",
-      "minutesEstimate": 18,
-      "topicShort": "observa y describe la biodiversidad y su importancia en los…",
+      "activityKind": "default",
+      "minutesEstimate": 15,
+      "topicShort": "Vecinos del sendero",
       "activities": [
-        "Camina o mira por la ventana; lista 5 seres y hábitat.",
-        "¿Cuál depende de otro? Una frase causa-efecto."
+        "Rotula el cambio en tu esquema. Recuerda una idea de S16: Prueba y conclusión.",
+        "¿En qué detalle te fijaste primero?"
+      ],
+      "references": [
+        "EE. UU. 3-LS4-3 (parcial) · Inglaterra Sc/Y4/Living (directo) · Australia AC9S3U01 (parcial)"
       ]
     },
     {
       "id": "mat",
-      "label": "Matemáticas",
-      "objective": "Geometría",
+      "label": "Matemática",
+      "objective": "Dibuja el sendero desde un árbol de referencia.",
       "learning": "Es capaz de trazar un croquis partiendo de un punto de referencia.",
-      "canDo": "Al terminar puedes trazar rectas y puntos o clasificar figuras con vocabulario de geometría.",
+      "canDo": "Ubico puntos y explico dónde termina un segmento.",
       "mode": "directo",
-      "activityKind": "geometry",
-      "minutesEstimate": 18,
-      "topicShort": "es capaz de trazar un croquis partiendo de un punto…",
+      "activityKind": "default",
+      "minutesEstimate": 20,
+      "topicShort": "Puntos del sendero",
       "activities": [
-        "En cuadrícula, traza 3 rectas y marca 5 puntos; etiqueta rectas paralelas o perpendiculares si las hay.",
-        "Escribe 2 oraciones: «Una recta es…» y «Un punto es…» con tus palabras del cuaderno."
+        "Dibuja o completa el modelo que lo demuestra. Recuerda una idea de S16: Rutas desde un punto.",
+        "¿En qué detalle te fijaste primero?"
+      ],
+      "references": [
+        "EE. UU. C3 D2.Geo.1.3-5 (parcial) · Inglaterra Ge/KS2/Fieldwork (directo) · Australia AC9M3SP02 (directo)"
+      ]
+    },
+    {
+      "id": "eng",
+      "label": "Inglés",
+      "objective": "Reconocer: Una causa con because",
+      "learning": "Modelo: The bird lives here because it needs water.",
+      "canDo": "Escribo y leo una versión propia que coincide con la imagen.",
+      "mode": "directo",
+      "activityKind": "default",
+      "minutesEstimate": 12,
+      "topicShort": "Una causa con because",
+      "activities": [
+        "Señala en la ilustración qué describe el ejemplo. Escribe una frase parecida.",
+        "Une cada frase con el detalle que describe. Recuerda una idea de S16: Preguntar y ubicar con where."
+      ],
+      "references": [
+        "Inglés adicional · meta propia. Se evalúa la producción en inglés, no la traducción memorizada."
       ]
     },
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Imagen",
-      "learning": "Dicta qué quieres ver en la imagen y qué no debe salir.",
-      "canDo": "Al terminar puedes decir la respuesta con tus palabras.",
+      "objective": "Reconocer: Inventario comprobado",
+      "learning": "Aplica la regla al proyecto «Sendero de los seres vivos». El niño decide y verifica; el agente solo registra.",
+      "canDo": "Detecto una cantidad inventada y dicto la correcta.",
       "mode": "directo",
       "activityKind": "ai",
-      "minutesEstimate": 15,
-      "topicShort": "Imagen",
+      "minutesEstimate": 10,
+      "topicShort": "Inventario comprobado",
       "activities": [
-        "Dicta qué quieres ver en la imagen y qué no debe salir."
+        "Describe el dibujo con dos requisitos y una exclusión. Usa como ejemplo «Sendero de los seres vivos».",
+        "Señala en la imagen el detalle que puedes comprobar. Recuerda una idea de S16: Inventario comprobado."
+      ],
+      "references": [
+        "Taller propio de IA · se acepta el prototipo en papel, sin datos personales."
       ]
     }
-  ]
+  ],
+  "phase": "Explorar",
+  "weekProject": "Sendero de los seres vivos"
 }
