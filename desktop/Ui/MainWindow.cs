@@ -24,6 +24,7 @@ public sealed class MainWindow : Window
     Border? _centerBar;
     Border? _shade;
     Button? _maxButton;
+    Button? _menuButton;
     UIElement? _page;
     IPageTools? _pageTools;
 
@@ -72,6 +73,13 @@ public sealed class MainWindow : Window
         PreviewKeyDown += (_, e) =>
         {
             if (e.Key != Key.Escape || !_menusOpen) return;
+            ToggleMenus();
+            e.Handled = true;
+        };
+        PreviewMouseLeftButtonDown += (_, e) =>
+        {
+            if (!_menusOpen || e.OriginalSource is not DependencyObject source) return;
+            if (Inside(_left, source) || Inside(_right, source) || Inside(_centerBar, source) || Inside(_menuButton, source)) return;
             ToggleMenus();
             e.Handled = true;
         };
@@ -193,7 +201,6 @@ public sealed class MainWindow : Window
             Background = Brushes.White,
             BorderBrush = Brushes.Gray,
             BorderThickness = new Thickness(1, 0, 0, 0),
-            Margin = new Thickness(0, 83, 0, 0),
             Visibility = _menusOpen && tools ? Visibility.Visible : Visibility.Collapsed,
             Child = new ScrollViewer { Content = _tools, VerticalScrollBarVisibility = ScrollBarVisibility.Auto },
         };
@@ -205,7 +212,6 @@ public sealed class MainWindow : Window
             Background = Brushes.White,
             BorderBrush = Brushes.Gray,
             BorderThickness = new Thickness(1, 0, 1, 0),
-            Margin = new Thickness(0, 83, 0, 0),
             Visibility = Visibility.Collapsed,
             Child = new ScrollViewer { Content = _center, VerticalScrollBarVisibility = ScrollBarVisibility.Auto },
         };
@@ -228,6 +234,7 @@ public sealed class MainWindow : Window
         _shade.StylusDown += (_, e) => CloseFromOutside(e);
         Panel.SetZIndex(_shade, 7);
         var opener = MenuButton();
+        _menuButton = opener;
         host.Children.Add(_shade);
         host.Children.Add(_left);
         host.Children.Add(_centerBar);
@@ -308,6 +315,16 @@ public sealed class MainWindow : Window
             if (found != null) return found;
         }
         return null;
+    }
+
+    static bool Inside(DependencyObject? root, DependencyObject? node)
+    {
+        while (node != null)
+        {
+            if (ReferenceEquals(node, root)) return true;
+            node = node is Visual ? VisualTreeHelper.GetParent(node) : LogicalTreeHelper.GetParent(node);
+        }
+        return false;
     }
 
     void CloseFromOutside(InputEventArgs e)
