@@ -229,6 +229,7 @@ type unitFlow struct {
 	pages   [][]SheetUnit
 	regions [][]HomeworkRegion
 	kinds   []string
+	blocked [][]bool
 	col     int
 	row     int
 	section string
@@ -245,10 +246,15 @@ func (f *unitFlow) advance() {
 	f.col++
 	f.row = unitContent
 	if f.col >= len(f.cols) {
+		kind := "clase"
+		if n := len(f.kinds); n > 0 {
+			kind = f.kinds[n-1]
+		}
 		f.pages = append(f.pages, nil)
 		f.regions = append(f.regions, nil)
-		f.kinds = append(f.kinds, "clase")
+		f.kinds = append(f.kinds, kind)
 		f.col = 0
+		f.blocked = nil
 	}
 }
 
@@ -319,8 +325,45 @@ func blockHeight(rows int) float64 {
 	return snapMm(float64(rows)*unitRow + float64(rows-1)*unitRowGap)
 }
 
+func (f *unitFlow) skip(n int) {
+	if n < 1 {
+		n = 1
+	}
+	if f.blocked == nil {
+		f.reserve(n)
+		return
+	}
+	limit := len(f.bands)*len(f.cols)*2 + 4
+	for step := 0; step < limit; step++ {
+		if f.row+n <= len(f.bands) && !f.blockedSpan(f.col, f.row, n) {
+			return
+		}
+		if f.row+n > len(f.bands) {
+			f.advance()
+			if f.blocked == nil {
+				return
+			}
+			continue
+		}
+		f.row++
+	}
+}
+
+func (f *unitFlow) blockedSpan(col, row, n int) bool {
+	if f.blocked == nil || col < 0 || col >= len(f.blocked) {
+		return false
+	}
+	for i := 0; i < n; i++ {
+		r := row + i
+		if r >= 0 && r < len(f.blocked[col]) && f.blocked[col][r] {
+			return true
+		}
+	}
+	return false
+}
+
 func (f *unitFlow) place(kind, body string, rows int, bold bool) SheetUnit {
-	f.reserve(rows)
+	f.skip(rows)
 	left := f.cols[f.col][0]
 	top := f.bands[f.row].top
 	width := snapMm(f.cols[f.col][1] - left)
@@ -432,15 +475,6 @@ func (f *unitFlow) placeAt(col, row int, kind, body string, rows int) SheetUnit 
 	return unit
 }
 
-func figureRows(width float64) int {
-	h := 100 * (width / 220)
-	n := int(math.Ceil((h + 1) / (unitRow + unitRowGap)))
-	if n < 1 {
-		n = 1
-	}
-	return n
-}
-
 func (f *unitFlow) figureBody(width, height float64) (string, error) {
 	figure := week11Figure(f.day, f.section)
 	if figure == "" {
@@ -458,28 +492,6 @@ func (f *unitFlow) figureBody(width, height float64) (string, error) {
 		0.4, 0.4, width-0.8, height-0.8, x, y, scale, figure,
 	)
 	return body, nil
-}
-
-func (f *unitFlow) placePromptAndFigure(item unitItem) (HomeworkRegion, error) {
-	width := f.spanWidth()
-	lines := wrapItem(item.text, item.english, width-2*unitInset, false)
-	rows := figureRows(width)
-	if f.row+len(lines)+rows > len(f.bands) {
-		f.newLatticePage()
-	}
-	prompt := f.placeWide("question", textBodyLines(lines), len(lines))
-	body, err := f.figureBody(prompt.W, blockHeight(rows))
-	if err != nil {
-		return HomeworkRegion{}, err
-	}
-	fig := f.placeWide("figure", body, rows)
-	box := unionBox(prompt, fig)
-	region := HomeworkRegion{ID: prompt.ID, X: box.X, Y: box.Y, W: box.W, H: box.H, PromptH: prompt.H}
-	sheet := prompt.Sheet - 1
-	if sheet >= 0 && sheet < len(f.regions) {
-		f.regions[sheet] = append(f.regions[sheet], region)
-	}
-	return region, nil
 }
 
 func (f *unitFlow) placeBand(items []unitItem) {
@@ -632,7 +644,16 @@ func figureAhead(items []unitItem) bool {
 
 // RenderSheetUnits lays the sheet on the four-column, 3 mm grid used on day 49.
 // The orange lattice is not drawn. Days 51–55 use that same grid.
+// A disposition file places the saved boxes. Without one, the figure waits for a box.
 func RenderSheetUnits(planDay int, section, src string) ([]HomeworkPage, error) {
+	var layout *SheetLayout
+	if saved, ok := LoadSheetLayout(planDay, section); ok {
+		layout = &saved
+	}
+	return renderSheetUnits(planDay, section, src, layout)
+}
+
+func renderSheetUnits(planDay int, section, src string, layout *SheetLayout) ([]HomeworkPage, error) {
 	level, week, date, ok := latticeMeta(planDay)
 	if !ok {
 		return nil, fmt.Errorf("sin retícula para el día %d", planDay)
@@ -659,10 +680,11 @@ func RenderSheetUnits(planDay int, section, src string) ([]HomeworkPage, error) 
 			return
 		}
 		region := HomeworkRegion{ID: open.ID, X: open.X, Y: open.Y, W: open.W, H: open.H, PromptH: open.H}
+		acc := SheetUnit{X: open.X, Y: open.Y, W: open.W, H: open.H}
 		for _, ans := range answers {
-			box := unionBox(*open, ans)
+			box := unionBox(acc, ans)
+			acc.X, acc.Y, acc.W, acc.H = box.X, box.Y, box.W, box.H
 			region.X, region.Y, region.W, region.H = box.X, box.Y, box.W, box.H
-			region.ID = open.ID
 		}
 		sheet := open.Sheet - 1
 		if sheet >= 0 && sheet < len(flow.regions) {
@@ -672,23 +694,47 @@ func RenderSheetUnits(planDay int, section, src string) ([]HomeworkPage, error) 
 		answers = nil
 	}
 	items := parseUnitItems(src)
+	consumed := map[int]bool{}
+	pinned := false
+	flowQuestion := func(item unitItem, extra int) {
+		lines := wrapItem(item.text, item.english, flow.width(), false)
+		rules := item.rules + extra
+		if rules > 0 {
+			flow.skip(len(lines) + rules)
+		}
+		q := flow.place("question", textBodyLines(lines), len(lines), false)
+		open = &q
+		if rules > 0 {
+			ans := flow.place("answer", ruleBody(rules, q.W), rules, false)
+			answers = []SheetUnit{ans}
+			closeQuestion()
+		}
+	}
 	for i := 0; i < len(items); {
+		if consumed[i] {
+			i++
+			continue
+		}
 		item := items[i]
 		if item.group > 0 && (item.kind == "question" || item.kind == "answer") {
-			closeQuestion()
+			start := i
+			for start > 0 && items[start-1].group == item.group {
+				start--
+			}
 			j := i + 1
 			for j < len(items) && items[j].group == item.group {
 				j++
 			}
-			flow.placeBand(items[i:j])
-			i = j
-			continue
+			if !groupPinned(consumed, start, j) {
+				closeQuestion()
+				flow.placeBand(items[i:j])
+				i = j
+				continue
+			}
 		}
 		if item.kind == "question" && i+1 < len(items) && items[i+1].kind == "figure" {
 			closeQuestion()
-			if _, err := flow.placePromptAndFigure(item); err != nil {
-				return nil, err
-			}
+			flowQuestion(item, 0)
 			i += 2
 			continue
 		}
@@ -696,20 +742,22 @@ func RenderSheetUnits(planDay int, section, src string) ([]HomeworkPage, error) 
 		case "sheet":
 			closeQuestion()
 			flow.sheet()
+			if layout != nil && !pinned {
+				var err error
+				consumed, err = flow.applyLayout(items, layout)
+				if err != nil {
+					return nil, err
+				}
+				pinned = true
+			}
 		case "gap":
 			closeQuestion()
 			flow.gap()
 		case "figure":
 			closeQuestion()
-			rows := figureRows(flow.spanWidth())
-			body, err := flow.figureBody(snapMm(flow.spanWidth()), blockHeight(rows))
-			if err != nil {
-				return nil, err
-			}
-			flow.placeWide("figure", body, rows)
 		case "heading":
 			closeQuestion()
-			wide := item.text == "Actividades" && figureAhead(items[i+1:])
+			wide := layout == nil && item.text == "Actividades" && figureAhead(items[i+1:])
 			inner := flow.width()
 			if wide {
 				inner = flow.spanWidth() - 2*unitInset
@@ -730,18 +778,14 @@ func RenderSheetUnits(planDay int, section, src string) ([]HomeworkPage, error) 
 			flow.place("paragraph", textBodyLines(lines), len(lines), false)
 		case "question":
 			closeQuestion()
-			lines := wrapItem(item.text, item.english, flow.width(), false)
-			rules := item.rules
-			if rules > 0 {
-				flow.reserve(len(lines) + rules)
+			extra := 0
+			j := i + 1
+			for j < len(items) && items[j].kind == "answer" {
+				consumed[j] = true
+				extra++
+				j++
 			}
-			q := flow.place("question", textBodyLines(lines), len(lines), false)
-			open = &q
-			if rules > 0 {
-				ans := flow.place("answer", ruleBody(rules, q.W), rules, false)
-				answers = []SheetUnit{ans}
-				closeQuestion()
-			}
+			flowQuestion(item, extra)
 		case "answer":
 			width := flow.cols[flow.col][1] - flow.cols[flow.col][0]
 			ans := flow.place("answer", ruleBody(1, width), 1, false)

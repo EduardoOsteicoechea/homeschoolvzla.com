@@ -1,0 +1,726 @@
+using System.Globalization;
+using System.Text;
+using System.Text.Json.Nodes;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+
+namespace Homeschool;
+
+public sealed class PreparacionView : DockPanel, ILiveView, IPageTools
+{
+    readonly AppModel _model;
+    readonly ComboBox _days = new() { MinWidth = 72, MinHeight = 32, Margin = new Thickness(0, 4, 8, 0) };
+    readonly ComboBox _subjects = new() { MinWidth = 160, MinHeight = 32, Margin = new Thickness(0, 4, 8, 0) };
+    readonly TextBlock _readout = new() { Margin = new Thickness(12, 4, 12, 4), FontSize = 16 };
+    readonly LayoutBoard _board = new();
+    readonly Button _gridButton;
+    bool _ready;
+    bool _grid;
+    int _load;
+
+    public event Action? ToolsChanged;
+
+    public PreparacionView(AppModel model)
+    {
+        _model = model;
+        var row = new StackPanel { Orientation = Orientation.Horizontal };
+        row.Children.Add(Label("Día"));
+        foreach (var day in new[] { 49, 51, 52, 53, 54, 55 }) _days.Items.Add(day);
+        _days.SelectedIndex = 1;
+        row.Children.Add(_days);
+        row.Children.Add(Label("Materia"));
+        foreach (var (id, label) in Subjects.All)
+            _subjects.Items.Add(new ComboBoxItem { Content = label, Tag = id });
+        foreach (ComboBoxItem item in _subjects.Items)
+        {
+            if (item.Tag as string == "len") _subjects.SelectedItem = item;
+        }
+        _gridButton = Chrome.Word("Ver cuadrícula", ToggleGrid);
+        row.Children.Add(_gridButton);
+        row.Children.Add(Chrome.Word("Agregar rectángulo", AddBox));
+        row.Children.Add(Chrome.Word("Agregar imagen", AddImage));
+        row.Children.Add(Chrome.Word("Guardar", Save));
+        var scroll = new ScrollViewer
+        {
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Disabled,
+            VerticalAlignment = VerticalAlignment.Top,
+            Height = 64,
+            Content = row,
+        };
+        DockPanel.SetDock(scroll, Dock.Top);
+        DockPanel.SetDock(_readout, Dock.Top);
+        Children.Add(scroll);
+        Children.Add(_readout);
+        Children.Add(_board);
+        _days.SelectionChanged += (_, _) => { if (_ready) Reload(); };
+        _subjects.SelectionChanged += (_, _) => { if (_ready) Reload(); };
+        _board.GeometryChanged += () => Preview();
+        _board.SelectionChanged += ShowReadout;
+        _board.Sentence += text =>
+        {
+            _readout.Text = text;
+            Note(text);
+        };
+        _ready = true;
+        ToolsChanged?.Invoke();
+        Reload();
+    }
+
+    public void Pull() { }
+
+    public void FillTools(Panel host)
+    {
+        host.Children.Add(new TextBlock
+        {
+            Text = "El día, la materia y las cajas están sobre la hoja.",
+            TextWrapping = TextWrapping.Wrap,
+            Margin = new Thickness(8),
+        });
+    }
+
+    public void FillCenter(Panel host) { }
+
+    public bool ReleaseSelection()
+    {
+        if (!_board.Release()) return false;
+        ShowReadout();
+        return true;
+    }
+
+    static TextBlock Label(string text) => new()
+    {
+        Text = text,
+        VerticalAlignment = VerticalAlignment.Center,
+        Margin = new Thickness(8, 0, 4, 0),
+    };
+
+    void ToggleGrid()
+    {
+        _grid = !_grid;
+        _gridButton.FontWeight = _grid ? FontWeights.Bold : FontWeights.Normal;
+        _board.GridOn = _grid;
+        _board.InvalidateVisual();
+    }
+
+    int Day() => _days.SelectedItem is int day ? day : 51;
+
+    string Section() => (_subjects.SelectedItem as ComboBoxItem)?.Tag as string ?? "len";
+
+    string Path() => "/api/eoschool/curriculum/sheet-layout?day=" + Day() + "&section=" + Section();
+
+    void Reload() => Dispatch(async ticket =>
+    {
+        var result = await _model.Api.GetAsync(Path());
+        if (ticket != _load) return;
+        if (result.Code != 200)
+        {
+            Note(Message(result));
+            return;
+        }
+        _board.ApplyDocument(result.Body);
+        ShowReadout();
+    });
+
+    void Preview() => Dispatch(async ticket =>
+    {
+        var result = await _model.Api.PostJsonAsync("/api/eoschool/curriculum/sheet-layout/preview?day=" + Day() + "&section=" + Section(), _board.LayoutJson());
+        if (ticket != _load) return;
+        if (result.Code != 200)
+        {
+            Note(Message(result));
+            return;
+        }
+        _board.ApplySheet(result.Body);
+    });
+
+    void Save() => Dispatch(async ticket =>
+    {
+        var result = await _model.Api.PutJsonAsync(Path(), _board.LayoutJson());
+        if (ticket != _load) return;
+        if (result.Code != 200)
+        {
+            Note(Message(result));
+            return;
+        }
+        _board.ApplyDocument(result.Body);
+        ShowReadout();
+        Note("Disposición guardada.");
+    });
+
+    void AddBox() => Add("pregunta", "escribe", "No queda una pregunta sin caja.");
+
+    void AddImage() => Add("imagen", "", "No queda una imagen sin caja.");
+
+    void Add(string first, string second, string empty)
+    {
+        if (!_board.AddNext(first, second))
+        {
+            Note(empty);
+            return;
+        }
+        ShowReadout();
+        Preview();
+    }
+
+    void ShowReadout() => _readout.Text = _board.Readout();
+
+    async void Dispatch(Func<int, Task> work)
+    {
+        var ticket = ++_load;
+        try
+        {
+            await work(ticket);
+        }
+        catch (Exception ex)
+        {
+            if (ticket == _load) Note("No se pudo completar.");
+            ActionLog.Write("preparacion", ex.GetType().Name);
+        }
+    }
+
+    void Note(string text)
+    {
+        _model.Notice = text;
+        _model.Touch();
+    }
+
+    static string Message(HttpResult result)
+    {
+        var message = JsonRead.Str(JsonRead.Object(result.Body), "message");
+        return message.Length == 0 ? "No se pudo completar." : message;
+    }
+}
+
+sealed class LayoutBox
+{
+    public string Id = "";
+    public string Type = "";
+    public double X;
+    public double Y;
+    public double W;
+    public double H;
+    public double PromptH;
+    public List<int> Cols = new();
+
+    public LayoutBox Copy() => new()
+    {
+        Id = Id,
+        Type = Type,
+        X = X,
+        Y = Y,
+        W = W,
+        H = H,
+        PromptH = PromptH,
+        Cols = new List<int>(Cols),
+    };
+}
+
+sealed class LayoutItem
+{
+    public string Id = "";
+    public string Type = "";
+    public string Label = "";
+    public int Lines;
+}
+
+sealed class LayoutBoard : FrameworkElement
+{
+    public event Action? GeometryChanged;
+    public event Action? SelectionChanged;
+    public event Action<string>? Sentence;
+
+    public bool GridOn;
+    readonly List<LayoutBox> _rects = new();
+    readonly List<LayoutItem> _items = new();
+    List<LayoutBox> _before = new();
+    (double L, double R)[] _cols = Array.Empty<(double, double)>();
+    double[] _tops = Array.Empty<double>();
+    double _contentTop = 14;
+    double _row = 3;
+    double _gap = 1;
+    string _svg = "";
+    string _selected = "";
+    string _mode = "";
+    Point _down;
+    ImageSource? _paper;
+    string _paperSvg = "";
+    int _paperPx;
+
+    public LayoutBoard()
+    {
+        Focusable = true;
+    }
+
+    public bool Release()
+    {
+        if (_selected.Length == 0) return false;
+        _selected = "";
+        InvalidateVisual();
+        SelectionChanged?.Invoke();
+        return true;
+    }
+
+    public string Readout()
+    {
+        var box = Selected();
+        if (box == null) return "Ninguna caja elegida.";
+        var item = _items.FirstOrDefault(row => row.Id == box.Id);
+        var name = item == null ? box.Id : item.Label;
+        return name + "    x " + Num(box.X) + "    y " + Num(box.Y) + "    w " + Num(box.W) + "    h " + Num(box.H) + "    promptH " + Num(box.PromptH);
+    }
+
+    public void ApplyDocument(string json)
+    {
+        var root = JsonRead.Object(json);
+        ReadLattice(root);
+        _items.Clear();
+        if (JsonRead.Array(root, "items") is { } items)
+        {
+            foreach (var node in items)
+            {
+                _items.Add(new LayoutItem
+                {
+                    Id = JsonRead.Str(node, "id"),
+                    Type = JsonRead.Str(node, "type"),
+                    Label = JsonRead.Str(node, "label"),
+                    Lines = JsonRead.Int(node, "lines", 1),
+                });
+            }
+        }
+        _rects.Clear();
+        if (root?["layout"] is JsonObject layout && layout["rects"] is JsonArray rects)
+        {
+            foreach (var node in rects) _rects.Add(ReadBox(node));
+        }
+        _selected = "";
+        ApplySheet(json);
+        SelectionChanged?.Invoke();
+    }
+
+    public void ApplySheet(string json)
+    {
+        var svg = JsonRead.Str(JsonRead.Object(json), "svg");
+        if (svg.Contains("<svg", StringComparison.Ordinal)) _svg = svg;
+        _paper = null;
+        InvalidateVisual();
+    }
+
+    public string LayoutJson()
+    {
+        var b = new StringBuilder();
+        b.Append("{\"grid\":\"day49\",\"w\":279.4,\"h\":215.9,\"rects\":[");
+        for (var i = 0; i < _rects.Count; i++)
+        {
+            if (i > 0) b.Append(',');
+            var box = _rects[i];
+            b.Append("{\"id\":\"").Append(box.Id).Append("\",\"type\":\"").Append(box.Type).Append("\",");
+            b.Append("\"x\":").Append(Plain(box.X)).Append(",\"y\":").Append(Plain(box.Y)).Append(',');
+            b.Append("\"w\":").Append(Plain(box.W)).Append(",\"h\":").Append(Plain(box.H)).Append(',');
+            b.Append("\"promptH\":").Append(Plain(box.PromptH)).Append(",\"cols\":[");
+            for (var c = 0; c < box.Cols.Count; c++)
+            {
+                if (c > 0) b.Append(',');
+                b.Append(box.Cols[c].ToString(CultureInfo.InvariantCulture));
+            }
+            b.Append("]}");
+        }
+        b.Append("]}");
+        return b.ToString();
+    }
+
+    public bool AddNext(string first, string second)
+    {
+        var item = _items.FirstOrDefault(row => (row.Type == first || row.Type == second) && _rects.All(box => box.Id != row.Id));
+        if (item == null || _cols.Length == 0 || _tops.Length == 0) return false;
+        var promptBands = item.Type == "imagen" ? 0 : Math.Max(1, item.Lines);
+        var bands = item.Type == "imagen" ? Math.Max(1, item.Lines) : promptBands + 2;
+        var slot = FreeSlot(bands, 1);
+        if (slot == null) return false;
+        slot.Id = item.Id;
+        slot.Type = item.Type;
+        slot.PromptH = item.Type == "imagen" ? 0 : Block(promptBands);
+        _rects.Add(slot);
+        _selected = slot.Id;
+        InvalidateVisual();
+        return true;
+    }
+
+    protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
+    {
+        Focus();
+        CaptureMouse();
+        _before = _rects.Select(box => box.Copy()).ToList();
+        _down = ToMm(e.GetPosition(this));
+        _mode = Hit(_down, e.GetPosition(this));
+        e.Handled = true;
+        InvalidateVisual();
+        SelectionChanged?.Invoke();
+    }
+
+    protected override void OnMouseMove(MouseEventArgs e)
+    {
+        if (!IsMouseCaptured || _mode.Length == 0) return;
+        var now = ToMm(e.GetPosition(this));
+        MoveSelected(now.X - _down.X, now.Y - _down.Y);
+        InvalidateVisual();
+        SelectionChanged?.Invoke();
+    }
+
+    protected override void OnMouseLeftButtonUp(MouseButtonEventArgs e)
+    {
+        if (!IsMouseCaptured) return;
+        ReleaseMouseCapture();
+        var changed = !Same(_before, _rects);
+        if (_mode.Length > 0 && Overlaps())
+        {
+            _rects.Clear();
+            _rects.AddRange(_before);
+            _mode = "";
+            InvalidateVisual();
+            SelectionChanged?.Invoke();
+            Sentence?.Invoke("Ese rectángulo tapa otra respuesta.");
+            return;
+        }
+        _mode = "";
+        if (changed) GeometryChanged?.Invoke();
+    }
+
+    static string Num(double value) => value.ToString("0.00", CultureInfo.InvariantCulture).Replace('.', ',');
+
+    static string Plain(double value) => Math.Round(value, 2).ToString("0.##", CultureInfo.InvariantCulture);
+
+    static bool Same(List<LayoutBox> a, List<LayoutBox> b)
+    {
+        if (a.Count != b.Count) return false;
+        for (var i = 0; i < a.Count; i++)
+        {
+            if (a[i].Id != b[i].Id || Math.Abs(a[i].X - b[i].X) > 0.001 || Math.Abs(a[i].Y - b[i].Y) > 0.001
+                || Math.Abs(a[i].W - b[i].W) > 0.001 || Math.Abs(a[i].H - b[i].H) > 0.001
+                || Math.Abs(a[i].PromptH - b[i].PromptH) > 0.001) return false;
+        }
+        return true;
+    }
+
+    void ReadLattice(JsonObject? root)
+    {
+        if (root?["lattice"] is not JsonObject lattice) return;
+        _contentTop = JsonRead.Num(lattice, "contentTop");
+        _row = JsonRead.Num(lattice, "row");
+        if (_row <= 0) _row = 3;
+        _gap = JsonRead.Num(lattice, "gap");
+        if (lattice["columns"] is JsonArray columns)
+        {
+            var list = new List<(double, double)>();
+            foreach (var node in columns)
+            {
+                if (node is not JsonArray pair || pair.Count < 2) continue;
+                list.Add((pair[0]!.GetValue<double>(), pair[1]!.GetValue<double>()));
+            }
+            _cols = list.ToArray();
+        }
+        if (lattice["bandTops"] is JsonArray tops)
+        {
+            var list = new List<double>();
+            foreach (var node in tops)
+            {
+                if (node != null) list.Add(node.GetValue<double>());
+            }
+            _tops = list.ToArray();
+        }
+    }
+
+    static LayoutBox ReadBox(JsonNode? node) 
+    {
+        var box = new LayoutBox
+        {
+            Id = JsonRead.Str(node, "id"),
+            Type = JsonRead.Str(node, "type"),
+            X = JsonRead.Num(node, "x"),
+            Y = JsonRead.Num(node, "y"),
+            W = JsonRead.Num(node, "w"),
+            H = JsonRead.Num(node, "h"),
+            PromptH = JsonRead.Num(node, "promptH"),
+        };
+        if (node is JsonObject obj && obj["cols"] is JsonArray cols)
+        {
+            foreach (var col in cols)
+            {
+                if (col != null) box.Cols.Add(col.GetValue<int>());
+            }
+        }
+        return box;
+    }
+
+    LayoutBox? Selected() => _rects.FirstOrDefault(box => box.Id == _selected);
+
+    LayoutBox? FreeSlot(int bands, int span)
+    {
+        if (span < 1 || bands < 1) return null;
+        for (var col = 0; col <= _cols.Length - span; col++)
+        {
+            var (x, w, cols) = Span(col, span);
+            for (var band = 0; band <= _tops.Length - bands; band++)
+            {
+                if (_tops[band] + 0.01 < _contentTop) continue;
+                var box = new LayoutBox { X = x, Y = _tops[band], W = w, H = Block(bands), Cols = cols };
+                if (_rects.All(other => !Overlap(box, other))) return box;
+            }
+        }
+        return null;
+    }
+
+    (double X, double W, List<int> Cols) Span(int start, int count)
+    {
+        var cols = new List<int>();
+        for (var i = 0; i < count; i++) cols.Add(start + i + 1);
+        return (_cols[start].L, _cols[start + count - 1].R - _cols[start].L, cols);
+    }
+
+    int BandCount(double height) => Math.Max(1, (int)Math.Round((height + _gap) / (_row + _gap)));
+
+    double Block(int bands) => bands * _row + (bands - 1) * _gap;
+
+    int NearestStart(double x, int span)
+    {
+        var best = 0;
+        var dist = double.MaxValue;
+        for (var i = 0; i <= _cols.Length - span; i++)
+        {
+            var gap = Math.Abs(_cols[i].L - x);
+            if (gap < dist)
+            {
+                dist = gap;
+                best = i;
+            }
+        }
+        return best;
+    }
+
+    int IndexOfTop(double y)
+    {
+        var best = 0;
+        var dist = double.MaxValue;
+        for (var i = 0; i < _tops.Length; i++)
+        {
+            var gap = Math.Abs(_tops[i] - y);
+            if (gap < dist)
+            {
+                dist = gap;
+                best = i;
+            }
+        }
+        return best;
+    }
+
+    int NearestBand(double y, int bands)
+    {
+        var first = 0;
+        while (first < _tops.Length && _tops[first] + 0.01 < _contentTop) first++;
+        var last = Math.Max(first, _tops.Length - bands);
+        var best = first;
+        var dist = double.MaxValue;
+        for (var i = first; i <= last; i++)
+        {
+            var gap = Math.Abs(_tops[i] - y);
+            if (gap < dist)
+            {
+                dist = gap;
+                best = i;
+            }
+        }
+        return best;
+    }
+
+    void MoveSelected(double dx, double dy)
+    {
+        var origin = _before.FirstOrDefault(box => box.Id == _selected);
+        var box = Selected();
+        if (origin == null || box == null || _cols.Length == 0) return;
+        if (_mode == "prompt")
+        {
+            var total = BandCount(origin.H);
+            var k = BandCount(Math.Max(_row, origin.PromptH + dy));
+            if (k < 1) k = 1;
+            if (k >= total) k = total - 1;
+            box.PromptH = Block(k);
+            return;
+        }
+        if (_mode == "right")
+        {
+            var start = Math.Max(0, origin.Cols.Min() - 1);
+            var right = origin.X + origin.W + dx;
+            var end = start;
+            var dist = double.MaxValue;
+            for (var i = start; i < _cols.Length; i++)
+            {
+                var gap = Math.Abs(_cols[i].R - right);
+                if (gap < dist)
+                {
+                    dist = gap;
+                    end = i;
+                }
+            }
+            var span = Span(start, end - start + 1);
+            box.X = span.X;
+            box.W = span.W;
+            box.Cols = span.Cols;
+            return;
+        }
+        if (_mode == "bottom")
+        {
+            var start = IndexOfTop(origin.Y);
+            var totalMin = box.Type == "imagen" ? 1 : BandCount(origin.PromptH) + 1;
+            var bottom = origin.Y + origin.H + dy;
+            var end = start;
+            var dist = double.MaxValue;
+            for (var i = start + totalMin - 1; i < _tops.Length; i++)
+            {
+                var edge = _tops[i] + _row;
+                var gap = Math.Abs(edge - bottom);
+                if (gap < dist)
+                {
+                    dist = gap;
+                    end = i;
+                }
+            }
+            var count = Math.Max(totalMin, end - start + 1);
+            box.H = Block(count);
+            return;
+        }
+        var spanCount = Math.Max(1, origin.Cols.Count);
+        var col = NearestStart(origin.X + dx, spanCount);
+        var placed = Span(col, spanCount);
+        var bands = BandCount(origin.H);
+        var top = NearestBand(origin.Y + dy, bands);
+        box.X = placed.X;
+        box.Y = _tops[top];
+        box.W = placed.W;
+        box.H = Block(bands);
+        box.Cols = placed.Cols;
+    }
+
+    string Hit(Point mm, Point px)
+    {
+        var selected = Selected();
+        if (selected != null)
+        {
+            var frame = SheetFrame();
+            var rect = ToRect(selected, frame);
+            if (selected.Type != "imagen")
+            {
+                var cut = frame.Y + (selected.Y + selected.PromptH) / InkSvg.PageH * frame.Height;
+                if (Math.Abs(px.Y - cut) <= 8 && px.X >= rect.X && px.X <= rect.Right) return "prompt";
+            }
+            if (Math.Abs(px.X - rect.Right) <= 8 && px.Y >= rect.Y && px.Y <= rect.Bottom) return "right";
+            if (Math.Abs(px.Y - rect.Bottom) <= 8 && px.X >= rect.X && px.X <= rect.Right) return "bottom";
+        }
+        for (var i = _rects.Count - 1; i >= 0; i--)
+        {
+            var box = _rects[i];
+            if (mm.X >= box.X && mm.X <= box.X + box.W && mm.Y >= box.Y && mm.Y <= box.Y + box.H)
+            {
+                _selected = box.Id;
+                return "move";
+            }
+        }
+        _selected = "";
+        return "";
+    }
+
+    static bool Overlap(LayoutBox a, LayoutBox b) =>
+        a.X < b.X + b.W - 0.02 && b.X < a.X + a.W - 0.02 && a.Y < b.Y + b.H - 0.02 && b.Y < a.Y + a.H - 0.02;
+
+    bool Overlaps()
+    {
+        for (var i = 0; i < _rects.Count; i++)
+        {
+            for (var j = i + 1; j < _rects.Count; j++)
+            {
+                if (Overlap(_rects[i], _rects[j])) return true;
+            }
+        }
+        return false;
+    }
+
+    Rect SheetFrame()
+    {
+        const double pad = 12;
+        var availW = Math.Max(1, ActualWidth - pad * 2);
+        var availH = Math.Max(1, ActualHeight - pad * 2);
+        var aspect = InkSvg.PageW / InkSvg.PageH;
+        var width = availW;
+        var height = width / aspect;
+        if (height > availH)
+        {
+            height = availH;
+            width = height * aspect;
+        }
+        return new Rect(pad + (availW - width) / 2, pad + (availH - height) / 2, width, height);
+    }
+
+    Point ToMm(Point at)
+    {
+        var frame = SheetFrame();
+        return new Point(
+            (at.X - frame.X) / Math.Max(1, frame.Width) * InkSvg.PageW,
+            (at.Y - frame.Y) / Math.Max(1, frame.Height) * InkSvg.PageH);
+    }
+
+    Rect ToRect(LayoutBox box, Rect frame) => new(
+        frame.X + box.X / InkSvg.PageW * frame.Width,
+        frame.Y + box.Y / InkSvg.PageH * frame.Height,
+        box.W / InkSvg.PageW * frame.Width,
+        box.H / InkSvg.PageH * frame.Height);
+
+    protected override void OnRender(DrawingContext dc)
+    {
+        var frame = SheetFrame();
+        dc.DrawRectangle(Brushes.White, new Pen(Brushes.Gray, 1), frame);
+        var px = Math.Max(1, (int)frame.Width);
+        if (_paper == null || _paperSvg != _svg || _paperPx != px)
+        {
+            _paperSvg = _svg;
+            _paperPx = px;
+            _paper = _svg.Contains("<svg", StringComparison.Ordinal) ? SheetRaster.Paper(_svg, px) : null;
+        }
+        if (_paper != null) dc.DrawImage(_paper, frame);
+        if (GridOn) DrawGrid(dc, frame);
+        foreach (var box in _rects)
+        {
+            var rect = ToRect(box, frame);
+            var chosen = box.Id == _selected;
+            dc.DrawRectangle(null, new Pen(chosen ? Brushes.Black : new SolidColorBrush(Color.FromArgb(90, 0, 0, 0)), chosen ? 1.5 : 1), rect);
+            if (!chosen || box.Type == "imagen") continue;
+            var cut = frame.Y + (box.Y + box.PromptH) / InkSvg.PageH * frame.Height;
+            dc.DrawLine(new Pen(Brushes.Black, 1), new Point(rect.X, cut), new Point(rect.Right, cut));
+        }
+    }
+
+    void DrawGrid(DrawingContext dc, Rect frame)
+    {
+        var band = new Pen(new SolidColorBrush(Color.FromArgb(70, 0, 0, 0)), 1);
+        var code = new Pen(new SolidColorBrush(Color.FromArgb(140, 0, 0, 0)), 1);
+        band.Freeze();
+        code.Freeze();
+        double X(double mm) => frame.X + mm / InkSvg.PageW * frame.Width;
+        double Y(double mm) => frame.Y + mm / InkSvg.PageH * frame.Height;
+        if (_cols.Length == 0) return;
+        var left = _cols[0].L;
+        var right = _cols[^1].R;
+        foreach (var top in _tops)
+        {
+            var pen = top + 0.01 < _contentTop ? code : band;
+            dc.DrawLine(pen, new Point(X(left), Y(top)), new Point(X(right), Y(top)));
+            dc.DrawLine(pen, new Point(X(left), Y(top + _row)), new Point(X(right), Y(top + _row)));
+        }
+        foreach (var col in _cols)
+        {
+            var y0 = _tops.Length == 0 ? _contentTop : _tops[0];
+            var y1 = _tops.Length == 0 ? InkSvg.PageH - 6 : _tops[^1] + _row;
+            dc.DrawRectangle(null, band, new Rect(new Point(X(col.L), Y(y0)), new Point(X(col.R), Y(y1))));
+        }
+    }
+}

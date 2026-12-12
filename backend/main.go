@@ -166,6 +166,9 @@ func main() {
 		}
 	}()
 
+	mux.HandleFunc("GET /api/eoschool/curriculum/sheet-layout", app.getSheetLayoutHandler)
+	mux.HandleFunc("PUT /api/eoschool/curriculum/sheet-layout", app.putSheetLayoutHandler)
+	mux.HandleFunc("POST /api/eoschool/curriculum/sheet-layout/preview", app.previewSheetLayoutHandler)
 	mux.HandleFunc("GET /api/eoschool/curriculum/homework", app.getEoschoolHomeworkHandler)
 	mux.HandleFunc("PUT /api/eoschool/curriculum/homework/unit", app.putSheetUnitHandler)
 	mux.HandleFunc("GET /api/eoschool/curriculum/homework/unit", app.getSheetUnitHandler)

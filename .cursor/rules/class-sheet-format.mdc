@@ -12,7 +12,7 @@ El formato base usa `## ` (negrita y un hueco), una línea en blanco (pausa cort
 
 Desde la semana 11, cada subtítulo, párrafo, pregunta e instrucción en español lleva debajo `@@EN ` y su traducción inglesa, sin una línea en blanco entre ambos. Conserva el sentido y el orden siempre que el inglés lo permita. Los dos idiomas comparten número, recuadro y respuesta. No dupliques la respuesta del niño.
 
-La primera pregunta de actividad lleva `@@FIG 55` después de su traducción y antes de la raya. La imagen de 55 mm de alto queda en el mismo recuadro. En S11 se selecciona por día y materia en `backend/pkg/pdf/sheet_figures.go`. Antes de activar otras semanas registra sus ilustraciones y fuentes. Esas marcas envuelven el contenido de la ficha del día: el proyecto, la fase, el objetivo y las dos actividades se conservan como indica `update-class.mdc`. La ficha no sustituye a la hoja.
+La primera pregunta de actividad lleva `@@FIG 55` después de su traducción y antes de la raya. `55` es la marca de la imagen; la caja la fija Preparación. En S11 se selecciona por día y materia en `backend/pkg/pdf/sheet_figures.go`. Antes de activar otras semanas registra sus ilustraciones y fuentes. Esas marcas envuelven el contenido de la ficha del día: el proyecto, la fase, el objetivo y las dos actividades se conservan como indica `update-class.mdc`. La ficha no sustituye a la hoja.
 
 La primera hoja es clase. Lo que sigue a `@@HOJA` es actividad. La de fotos es evidencia. El zoom solo existe en la de actividad. El detalle está en `sheet-kinds.mdc`.
 
@@ -34,9 +34,9 @@ La hoja de la semana 10, la del día 49, no es un texto de dos columnas anchas. 
 
 Van en la hoja siguiente, separadas de la clase con `@@HOJA`.
 
-- La imagen va en la pregunta 1, con `@@FIG 55` después de su `@@EN`. Ocupa el ancho de las cuatro columnas, para que cada lugar del dibujo caiga sobre una columna. El recuadro de zoom incluye la pregunta y la imagen.
-- `@@TRES` pone las cuatro respuestas siguientes, una en cada columna de la retícula, de izquierda a derecha. `@@|` separa una columna de la otra. Cada una lleva un rótulo corto, su `@@EN` y la raya. No pongas `@@FIG` dentro de esas cuatro columnas.
-- Lo que sigue, incluida `## Escribe`, vuelve a bajar por las cuatro columnas.
+- La imagen va en la pregunta 1, con `@@FIG 55` después de su `@@EN`. La caja la fija el adulto en Preparación y se guarda en `*.disp.json`, al lado del texto, solo con coordenadas. Sin ese archivo la imagen no se dibuja y la pregunta baja en una columna. El dibujo entra en la caja con una sola escala, centrado, y el papel que sobra queda en blanco. El recuadro de zoom es esa caja.
+- `@@TRES` pone las respuestas siguientes, una en cada columna, de izquierda a derecha, cuando ninguna de ese grupo está fijada. `@@|` separa una columna de la otra. Cada una lleva un rótulo corto, su `@@EN` y la raya. Si alguna ya tiene caja, las demás bajan solas por las columnas libres. No pongas `@@FIG` dentro de esas cuatro columnas.
+- Lo que no está fijado, incluida `## Escribe`, baja por las columnas que la disposición dejó libres.
 
 ```text
 1. Rodea en la imagen los cuatro lugares numerados.
@@ -63,7 +63,7 @@ ____________________________________
 ```
 
 ❌ BAD: dos columnas anchas, o cuatro celdas metidas dentro de una sola de esas columnas
-✅ GOOD: la clase y las preguntas recorren las cuatro columnas de la retícula, y la imagen queda encima de esas cuatro columnas
+✅ GOOD: la clase recorre las cuatro columnas, y la imagen de la actividad queda en la caja que el adulto soltó en Preparación
 
 ## Inglés
 

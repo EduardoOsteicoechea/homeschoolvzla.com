@@ -14,4 +14,4 @@ Cada hoja que abre el niño es de un solo tipo. El tipo viaja en `kind` junto co
 
 ## Al cambiar una hoja de actividad
 
-Los recuadros salen del mismo paso que dibuja la hoja. Si cambias las preguntas, las rayas o la planilla, los recuadros cambian ahí mismo: las preguntas del texto, o las celdas que devuelve `PracticePage`. No dejes una lista de cajas aparte, ni un recuadro de la hoja anterior.
+Los recuadros salen del mismo paso que dibuja la hoja. Si cambias las preguntas, las rayas o la planilla, los recuadros cambian ahí mismo: las preguntas del texto, o las celdas que devuelve `PracticePage`. Si esa hoja tiene un `*.disp.json`, los recuadros son esas cajas y salen en el mismo paso. No dejes una lista de cajas aparte, ni un recuadro de la hoja anterior.

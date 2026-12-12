@@ -72,7 +72,13 @@ public sealed class MainWindow : Window
         };
         PreviewKeyDown += (_, e) =>
         {
-            if (e.Key != Key.Escape || !_menusOpen) return;
+            if (e.Key != Key.Escape) return;
+            if (_page is PreparacionView prep && prep.ReleaseSelection())
+            {
+                e.Handled = true;
+                return;
+            }
+            if (!_menusOpen) return;
             ToggleMenus();
             e.Handled = true;
         };
@@ -429,6 +435,7 @@ public sealed class MainWindow : Window
             Dest.Usuarios => new UsuariosView(_model),
             Dest.Claves => new ClavesView(_model),
             Dest.Agentes => new AgentesView(_model),
+            Dest.Preparacion => new PreparacionView(_model),
             _ => new ClasesView(_model),
         };
     }
