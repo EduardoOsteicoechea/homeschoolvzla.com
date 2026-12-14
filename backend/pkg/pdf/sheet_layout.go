@@ -22,12 +22,13 @@ var week11Layouts embed.FS
 // SheetLayout is the adult's placement for the sheets of one class.
 // The class text stays in the .txt. This file stores boxes and sheet kinds.
 type SheetLayout struct {
-	Grid     string        `json:"grid"`
-	W        float64       `json:"w"`
-	H        float64       `json:"h"`
-	Sheets   []LayoutSheet `json:"sheets,omitempty"`
-	Rects    []LayoutRect  `json:"rects"`
-	HideText *bool         `json:"hideText,omitempty"`
+	Grid      string        `json:"grid"`
+	W         float64       `json:"w"`
+	H         float64       `json:"h"`
+	Sheets    []LayoutSheet `json:"sheets,omitempty"`
+	SheetsSet bool          `json:"sheetsSet,omitempty"`
+	Rects     []LayoutRect  `json:"rects"`
+	HideText  *bool         `json:"hideText,omitempty"`
 }
 
 // LayoutSheet is one page in preparation: clase, preguntas, or evidencias.

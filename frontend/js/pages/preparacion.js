@@ -283,12 +283,68 @@ function freshPart(kind) {
   return { kind, body: "", local: "", x: 0, y: 0, w: 0, h: 0, panX: 0, panY: 0, scale: 1, url: "", nw: 0, nh: 0, file: null };
 }
 
+function renderedKinds() {
+  const kinds = [];
+  if (state.classSvg) kinds.push("clase");
+  state.activitySvg.forEach(() => kinds.push("preguntas"));
+  if (!kinds.length) kinds.push("preguntas");
+  return kinds;
+}
+
+function sheetsCover(stored, kinds) {
+  const have = {};
+  stored.forEach((sheet) => { have[sheet.kind] = (have[sheet.kind] || 0) + 1; });
+  const need = {};
+  kinds.forEach((kind) => { need[kind] = (need[kind] || 0) + 1; });
+  return Object.keys(need).every((kind) => (have[kind] || 0) >= need[kind]);
+}
+
+function takeSheet(pool, kind, id) {
+  const prev = (pool[kind] || []).shift();
+  const next = blankSheet(id, kind);
+  (prev?.photos || []).slice(0, 6).forEach((photo, slot) => { next.photos[slot] = photo || ""; });
+  return { next, from: prev?.id || "" };
+}
+
+function alignSheets(stored, explicit) {
+  const kinds = renderedKinds();
+  if (explicit || sheetsCover(stored, kinds)) {
+    return {
+      sheets: stored.map((sheet, index) => {
+        const next = blankSheet(sheet.id || String(index + 1), sheet.kind);
+        (sheet.photos || []).slice(0, 6).forEach((photo, slot) => { next.photos[slot] = photo || ""; });
+        return next;
+      }),
+      remap: new Map(),
+    };
+  }
+  const pool = { clase: [], preguntas: [], evidencias: [] };
+  stored.forEach((sheet) => {
+    const kind = pool[sheet.kind] ? sheet.kind : "preguntas";
+    pool[kind].push(sheet);
+  });
+  const sheets = [];
+  const remap = new Map();
+  const push = (kind) => {
+    const id = String(sheets.length + 1);
+    const got = takeSheet(pool, kind, id);
+    if (got.from && got.from !== id) remap.set(got.from, id);
+    sheets.push(got.next);
+  };
+  kinds.forEach(push);
+  ["clase", "preguntas", "evidencias"].forEach((kind) => {
+    while ((pool[kind] || []).length) push(kind);
+  });
+  return { sheets, remap };
+}
+
 function payload() {
   return {
     grid: "day49",
     w: PAGE_W,
     h: PAGE_H,
     hideText: state.week >= 11 && state.hideText,
+    sheetsSet: true,
     sheets: state.sheets.map((sheet) => ({
       id: sheet.id,
       kind: sheet.kind,
@@ -414,16 +470,15 @@ function applyView(data, keepDraft) {
   }
   dropUrls();
   const layout = data.layout;
-  const sheets = Array.isArray(layout?.sheets) && layout.sheets.length ? layout.sheets : [{ id: "1", kind: "preguntas" }];
-  state.sheets = sheets.map((sheet, index) => {
-    const next = blankSheet(sheet.id || String(index + 1), sheet.kind);
-    (sheet.photos || []).slice(0, 6).forEach((photo, slot) => { next.photos[slot] = photo || ""; });
-    return next;
-  });
-  state.sheet = 0;
-  const stored = layout != null && Object.prototype.hasOwnProperty.call(layout, "hideText");
-  state.hideText = state.week >= 11 && (stored ? Boolean(layout.hideText) : true);
-  state.clean = stored && state.hideText;
+  const stored = Array.isArray(layout?.sheets) ? layout.sheets : [];
+  const aligned = alignSheets(stored, Boolean(layout?.sheetsSet));
+  state.sheets = aligned.sheets;
+  const home = state.sheets.find((sheet) => sheet.kind === "preguntas")?.id || state.sheets[0]?.id || "1";
+  const open = state.sheets.findIndex((sheet) => sheet.kind === "preguntas");
+  state.sheet = open >= 0 ? open : 0;
+  const textStored = layout != null && Object.prototype.hasOwnProperty.call(layout, "hideText");
+  state.hideText = state.week >= 11 && (textStored ? Boolean(layout.hideText) : true);
+  state.clean = textStored && state.hideText;
   state.rects = (layout?.rects || []).map((box) => ({
     id: box.id,
     type: box.type,
@@ -433,7 +488,7 @@ function applyView(data, keepDraft) {
     h: Number(box.h) || 0,
     promptH: Number(box.promptH) || 0,
     cols: Array.isArray(box.cols) ? box.cols.map(Number) : [],
-    sheet: box.sheet || state.sheets[0].id,
+    sheet: aligned.remap.get(box.sheet || "") || box.sheet || home,
     heading: box.heading || "",
     answerH: Number(box.answerH) || 0,
     parts: (box.parts || []).map((part) => ({
@@ -976,6 +1031,36 @@ function paintSheet() {
     else if (drag?.draft && drag.mode === "draft") paintBox(overlay, { ...drag.draft, type: "libre", heading: "", parts: [], answerH: 0 }, true);
   }
   host.append(bg, overlay);
+  if (currentSheet()) host.append(deleteSheetButton());
+}
+
+function deleteSheetButton() {
+  const button = iconButton("Quitar esta hoja", "delete", false);
+  button.classList.add("prep__delete");
+  button.addEventListener("pointerdown", (event) => {
+    event.stopPropagation();
+  });
+  button.addEventListener("click", (event) => {
+    event.stopPropagation();
+    event.preventDefault();
+    const sheet = currentSheet();
+    if (!sheet) return;
+    if (!window.confirm("¿Quitas esta hoja?")) return;
+    (sheet.urls || []).forEach((url) => {
+      if (url && url.startsWith("blob:")) URL.revokeObjectURL(url);
+    });
+    const id = sheet.id;
+    state.rects = state.rects.filter((box) => box.sheet !== id);
+    state.sheets.splice(state.sheet, 1);
+    if (state.sheet >= state.sheets.length) state.sheet = Math.max(0, state.sheets.length - 1);
+    state.selected = "";
+    state.placeAnswer = false;
+    state.draw = false;
+    paintChrome();
+    paintSheet();
+    paintSide();
+  });
+  return button;
 }
 
 function bindSheet() {
@@ -1207,8 +1292,7 @@ function paintChrome() {
   save.disabled = state.busy;
   save.addEventListener("click", () => { void save(); });
 
-  drawHost.replaceChildren();
-  const tools = [grid, addBox, addImage, save];
+  drawHost.replaceChildren(grid, addBox, addImage, save);
 
   sheetsHost.replaceChildren();
   const add = iconButton("Añadir hoja", "add", false);
@@ -1221,7 +1305,7 @@ function paintChrome() {
     paintSheet();
     paintSide();
   });
-  tools.push(add);
+  sheetsHost.append(add);
   state.sheets.forEach((sheet, index) => {
     const button = iconButton(`Hoja ${sheet.id}`, "description", index === state.sheet);
     button.textContent = "";
@@ -1236,9 +1320,8 @@ function paintChrome() {
       paintSheet();
       paintSide();
     });
-    tools.push(button);
+    sheetsHost.append(button);
   });
-  drawHost.append(...tools);
 }
 
 onAstroPageLoad("preparacion", async () => {
