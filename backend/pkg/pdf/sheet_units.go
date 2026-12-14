@@ -312,6 +312,9 @@ type unitFlow struct {
 	row          int
 	colMin       int
 	colMax       int
+	evenEvery    int
+	evenLeft     int
+	evenUsed     int
 	evidencePage int
 	section      string
 	day          int
@@ -453,6 +456,15 @@ func (f *unitFlow) blockedSpan(col, row, n int) bool {
 }
 
 func (f *unitFlow) place(kind, body string, rows int, bold bool) SheetUnit {
+	if f.evenEvery > 0 && f.evenLeft > 0 && kind != "answer" && f.evenUsed >= f.evenEvery {
+		f.advance()
+		f.evenUsed = 0
+		f.evenLeft--
+		if f.evenLeft == 0 {
+			f.evenEvery = 0
+		}
+	}
+	f.evenUsed += rows
 	f.skip(rows)
 	left := f.cols[f.col][0]
 	top := f.bands[f.row].top
@@ -721,6 +733,111 @@ func scienceEvidenceFrames() [][4]float64 {
 	return frames
 }
 
+func itemsUntil(items []unitItem, kind string) []unitItem {
+	for i, item := range items {
+		if item.kind == kind {
+			return items[:i]
+		}
+	}
+	return items
+}
+
+func bandRows(items []unitItem, width float64) int {
+	total := 0
+	for i := 0; i < len(items); i++ {
+		item := items[i]
+		switch item.kind {
+		case "gap":
+			total++
+		case "heading":
+			n := len(wrapItem(item.text, item.english, width, true))
+			if n < 1 {
+				n = 1
+			}
+			total += n
+		case "paragraph":
+			total += len(wrapItem(item.text, item.english, width, false))
+		case "question":
+			n := len(wrapItem(item.text, item.english, width, false))
+			if n < 1 {
+				n = 1
+			}
+			extra := 0
+			j := i + 1
+			for j < len(items) && items[j].kind == "answer" {
+				extra++
+				j++
+			}
+			total += n + unitPromptPad + extra
+			i = j - 1
+		}
+	}
+	return total
+}
+
+func (f *unitFlow) armEven(items []unitItem, cols int) {
+	f.evenEvery = 0
+	f.evenLeft = 0
+	f.evenUsed = 0
+	if cols < 2 {
+		return
+	}
+	width := f.cols[0][1] - f.cols[0][0] - 2*unitInset
+	every := bandRows(items, width) / cols
+	if every < 8 {
+		return
+	}
+	f.evenEvery = every
+	f.evenLeft = cols - 1
+}
+
+func (f *unitFlow) paintFigure(page int, x, y, w, h float64) {
+	if page < 0 || page >= len(f.pages) || w < 20 || h < 28 {
+		return
+	}
+	body, err := f.figureBody(w, h)
+	if err != nil {
+		return
+	}
+	f.pages[page] = append(f.pages[page], SheetUnit{
+		ID:    fmt.Sprintf("d%d-%s-s%d-figura", f.day, f.section, page+1),
+		Kind:  "figure",
+		Sheet: page + 1,
+		X:     snapMm(x),
+		Y:     snapMm(y),
+		W:     snapMm(w),
+		H:     snapMm(h),
+		Rev:   1,
+		SVG:   unitSVG(w, h, body),
+	})
+}
+
+func (f *unitFlow) paintSideFigure(page int) {
+	x := f.cols[2][0]
+	w := f.cols[3][1] - x
+	top := f.bands[unitContent].top
+	h := unitPageH - unitMargin - top
+	f.paintFigure(page, x, top, w, h)
+}
+
+func (f *unitFlow) paintBottomFigure(page int) {
+	if page < 0 || page >= len(f.pages) {
+		return
+	}
+	top := f.bands[unitContent].top
+	for _, unit := range f.pages[page] {
+		if unit.Kind == "code" || unit.Kind == "figure" {
+			continue
+		}
+		if bottom := unit.Y + unit.H; bottom > top {
+			top = bottom
+		}
+	}
+	top += 4
+	bot := unitPageH - unitMargin
+	f.paintFigure(page, unitMargin, top, unitPageW-2*unitMargin, bot-top)
+}
+
 func (f *unitFlow) paintEvidence(page int) {
 	for i, frame := range scienceEvidenceFrames() {
 		body := fmt.Sprintf(
@@ -829,6 +946,15 @@ func renderSheetUnits(planDay int, section, src string, layout *SheetLayout) ([]
 		answers = nil
 	}
 	items := parseUnitItems(src)
+	spread := planDay >= 51 && planDay <= 55
+	if strings.Contains(src, "@@MEDIO") {
+		flow.armEven(itemsUntil(items, "half"), 2)
+	} else if spread && (section == "ia" || section == "cie") {
+		flow.colMax = 2
+		flow.armEven(itemsUntil(items, "sheet"), 2)
+	} else if spread && section == "bib" {
+		flow.armEven(items, 4)
+	}
 	consumed := map[int]bool{}
 	pinned := false
 	flowQuestion := func(item unitItem, extra int) {
@@ -899,6 +1025,7 @@ func renderSheetUnits(planDay int, section, src string, layout *SheetLayout) ([]
 			flow.colMax = 4
 			flow.col = 2
 			flow.row = unitContent
+			flow.armEven(items[i+1:], 2)
 		case "sheet":
 			closeQuestion()
 			flow.sheet()
@@ -907,6 +1034,7 @@ func renderSheetUnits(planDay int, section, src string, layout *SheetLayout) ([]
 				flow.colMax = 2
 				flow.col = 0
 				flow.evidencePage = len(flow.pages) - 1
+				flow.armEven(items[i+1:], 2)
 			}
 			if layout != nil && !pinned {
 				var err error
@@ -967,6 +1095,14 @@ func renderSheetUnits(planDay int, section, src string, layout *SheetLayout) ([]
 	}
 	if flow.evidencePage >= 0 && flow.evidencePage < len(flow.pages) {
 		flow.paintEvidence(flow.evidencePage)
+	}
+	if planDay >= 51 && planDay <= 55 {
+		switch section {
+		case "ia", "cie":
+			flow.paintSideFigure(0)
+		case "eng", "bib":
+			flow.paintBottomFigure(0)
+		}
 	}
 	if pinned && layout != nil {
 		if err := flow.appendPreguntaPages(items, layout); err != nil {
