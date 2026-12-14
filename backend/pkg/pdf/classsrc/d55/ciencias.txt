@@ -1,80 +1,45 @@
-@@TITULO Ciencias — Dos vasos para explicar una diferencia
+@@TITULO Ciencias — Dos vasos para explicar
 @@SUB Día 55 · 18 de diciembre de 2026
 
-Lo que aprendes hoy: a mostrar en un minuto cómo distingues dos mezclas.
-@@EN What you learn today: how to show in one minute how you tell two mixtures apart.
-Esto es importante porque: quien te escucha puede ver la misma pista que tú.
-@@EN Why this matters: the person listening can see the same clue you see.
+Lo que aprendes hoy: a explicar, con dos vasos, la diferencia entre una mezcla homogénea y una heterogénea.
+Esto es importante porque: en un minuto tienes que decir qué se ve y por qué no es lo mismo.
 
-## El vaso de la izquierda
-@@EN The glass on the left
-Usa el dibujo para representar agua con sal disuelta. Señala la parte de arriba y la de abajo. Cuenta que se ven iguales y explica por qué llamas homogénea a la mezcla.
-@@EN Use the drawing to stand for water with dissolved salt. Point to the top and the bottom. Say they look the same and explain why you call the mixture homogeneous.
+## El vaso que se ve igual
+Un vaso lleva agua con sal, bien revuelta. No se ve la sal. Dices: esta mezcla es homogénea porque se ve igual en todas partes. La sal está, aunque no se distinga.
 
-Ver el fondo no prueba que solo hay agua. La sal sigue allí, aunque no se vea.
-@@EN Seeing the bottom does not prove there is only water. The salt is still there, even if you cannot see it.
+Homogénea no quiere decir que solo hay agua. Quiere decir que no puedes señalar una parte distinta de otra.
 
-## El vaso de la derecha
-@@EN The glass on the right
-En este dibujo hay agua con arena gruesa. Muestra el color de los granos y la capa que forman al bajar al fondo. Explica por qué se distinguen las partes de esta mezcla heterogénea.
-@@EN This drawing shows water with coarse sand. Show the color of the grains and the layer they form when they sink. Explain why you can tell the parts of this heterogeneous mixture apart.
+## El vaso que se ve en partes
+El otro vaso lleva agua y aceite. Señalas la capa de arriba. Dices: esta mezcla es heterogénea porque el aceite y el agua se distinguen.
 
-Los granos se ven. Por eso no es el mismo caso que la sal.
-@@EN The grains can be seen. That is why this is not the same case as the salt.
+Si agitas y salen gotas, sigue siendo heterogénea. Las gotas son partes que se ven.
 
-@@COL
-## Dos maneras de separar
-@@EN Two ways to separate
-Señala el dibujo de la arena al hablar del filtro de papel. Pasa al otro vaso y recuerda el plato al sol. Explica dónde queda la sal después de que el agua se evapora.
-@@EN Point to the sand drawing when you talk about the paper filter. Move to the other glass and recall the dish in the sun. Explain where the salt remains after the water evaporates.
+## Tu minuto
+No pruebas. Señalas un vaso, dices el nombre y das la razón. Luego el otro. Si dices el nombre sin mirar el vaso, la explicación no sirve.
 
-Arena en el papel. Sal en el plato. No intercambies los métodos.
-@@EN Sand on the paper. Salt in the dish. Do not swap the methods.
-
-## La pista que convence
-@@EN The clue that convinces
-Termina mostrando la diferencia que se ve incluso sin mover los vasos. Puedes señalar la capa de arena junto al fondo. Usa solo tu cartel y no pruebes nada.
-@@EN Finish by showing the difference you can see even without moving the glasses. You can point to the layer of sand near the bottom. Use only your poster and do not taste anything.
-
-Una frase basta: en un vaso distingo partes y en el otro no.
-@@EN One sentence is enough: in one glass I can tell the parts apart and in the other I cannot.
+La evidencia son las fotos de esos dos vasos y de la diferencia que señalaste.
 @@HOJA
-@@TITULO Actividades
-@@SUB Día 55 · 18 de diciembre de 2026 · La respuesta está en la clase.
-
-## Actividades
-@@EN Activities
-1. En los dos vasos, completa color, capas y método. La cuarta columna es el nombre del grupo.
-@@EN On the two glasses, complete color, layers and method. The fourth column is the name of the group.
-@@FIG 55
-@@TRES
-2. Color
-@@EN Color
-____________________________________
-@@|
-3. Capas
-@@EN Layers
-____________________________________
-@@|
-4. Método
-@@EN Method
-____________________________________
-@@|
-5. Nombre
-@@EN Name
-____________________________________
-@@COL
-## Tu exposición
-@@EN Your presentation
-6. En un minuto, señala el vaso de la sal y el de la arena. No pruebes nada.
-@@EN In one minute, point to the salt glass and the sand glass. Do not taste anything.
+## Preguntas
+1. ¿Qué hay en el vaso que se ve igual?
 ____________________________________
 
-## Escribe
-@@EN Write
-La frase final: qué mezcla es homogénea, cuál es heterogénea y qué método usa cada una.
-@@EN Write the closing sentence: which mixture is homogeneous, which is heterogeneous and which method each one uses.
+2. ¿Ese vaso es homogéneo o heterogéneo?
 ____________________________________
+
+3. ¿Homogénea quiere decir que no hay sal?
 ____________________________________
+
+4. ¿Qué hay en el vaso de la capa?
 ____________________________________
+
+5. ¿Por qué ese vaso es heterogéneo?
+____________________________________
+
+6. Si agitas el aceite, ¿deja de ser heterogéneo?
+____________________________________
+
+7. ¿Pruebas los vasos para explicarlos?
+____________________________________
+
+8. ¿Qué señalas primero en tu minuto?
 ____________________________________

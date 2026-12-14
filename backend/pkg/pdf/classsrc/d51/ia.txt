@@ -1,55 +1,18 @@
-@@TITULO IA — Tres ladrillos que se ensamblan
+@@TITULO Inteligencia artificial — Tres ladrillos
 @@SUB Día 51 · 14 de diciembre de 2026
 
-Lo que aprendes hoy: a dar las órdenes, una por una, para que tres ladrillos se ensamblen en un video.
-Esto es importante porque: el agente hace solo la orden que acabas de decir, y tú miras antes de la siguiente.
+Lo que aprendes hoy: a pedir tres ladrillos de Lego y a guardar el modelo, el render y el video.
+Esto es importante porque: das una orden clara y el modelo queda en un archivo que puedes abrir otra vez.
 
-## Un solo programa
-Hoy armas tres ladrillos para el Museo del Nilo. El programa se llama Blender: ahí la pieza tiene volumen y caras planas. Sculpt, que significa esculpir, empuja la forma como plastilina, y un ladrillo no se hace así.
+## La orden
+Pides tres ladrillos, uno encima de otro, como una torre corta. Tú decides el color de cada uno. La orden dice el color, el orden y que se toquen.
 
-Tú dices una orden. El agente es el programa que la recibe y la hace en esta computadora. Miras lo que quedó y después dices la siguiente.
+Una orden es una frase que se puede hacer. «Haz algo bonito» no se puede ejecutar. «Pon un ladrillo rojo, uno azul y uno amarillo, en ese orden» sí.
 
-## Tres módulos
-Un módulo es un tipo de ladrillo. Un tachón es el circulito de arriba. El primero es rojo y tiene 2 tachones, y lo dejas aparte para verlo solo.
+## Lo que guardas
+El archivo del modelo se llama blend: es el archivo de Blender, el programa donde vive el modelo. El render es la foto del modelo ya calculada. El video muestra cómo se arma la torre.
 
-El segundo es amarillo y tiene 4 tachones. El tercero es azul y tiene 8 tachones. Los tres se quedan separados hasta que veas los tres tamaños.
+Subes las tres cosas como evidencia de esta clase. La foto del render, el archivo blend y el video. No subas un dibujo de otra materia.
 
-## Ensamblar
-Ensamblar es poner una pieza encima de otra. El azul va abajo, porque es el más largo. El amarillo va en medio y el rojo va arriba.
-
-Una animación es el movimiento grabado. En esa animación baja primero el azul, después el amarillo y al final el rojo. La torre se queda quieta.
-
-## El video
-El video es el archivo para ver ese movimiento después. El agente lo guarda aquí, en esta computadora. Tú lo miras entero.
-
-En el video tienen que verse tres ladrillos distintos, en este orden: azul, amarillo, rojo. Si falta uno, repites la orden de ese ladrillo y no pasas al siguiente.
-@@HOJA
-@@TITULO Actividades
-@@SUB Día 51 · 14 de diciembre de 2026 · La respuesta está en la clase.
-
-## Actividades
-1. En la imagen, rodea los tres ladrillos: el rojo de 2 tachones, el amarillo de 4 y el azul de 8.
-@@FIG 55
-@@TRES
-2. Rojo
-____________________________________
-@@|
-3. Amarillo
-____________________________________
-@@|
-4. Azul
-____________________________________
-@@|
-5. Abajo
-____________________________________
-
-## Usa las pistas
-6. ¿Cuántas órdenes dices a la vez?
-____________________________________
-
-7. ¿Cuál ladrillo va abajo y cuál va arriba?
-____________________________________
-
-## Escribe
-Si en el video falta el amarillo, escribe la orden que repites.
-____________________________________
+## Cómo lo compruebas
+Abres el archivo y cuentas tres ladrillos. Si hay dos, la orden no se cumplió. Si los colores no son los que pediste, repites la orden con los colores escritos.

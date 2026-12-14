@@ -2,54 +2,44 @@
 @@SUB Día 51 · 14 de diciembre de 2026
 
 Lo que aprendes hoy: a decir en inglés cómo es una cosa.
-Esto es importante porque: una frase puede ayudar a reconocer un dibujo.
+Esto es importante porque: con una frase puedes reconocer el dibujo sin que nadie te lo traduzca.
 
 ## Un río largo
-«El río es largo» se dice «The river is long». The river es el río, is significa es o está y long quiere decir largo. Long es un adjetivo, una palabra que dice cómo es algo.
+Imagina el río del Nilo, largo de verdad. En inglés dices «The river is long». The river es el río. Is significa es. Long quiere decir largo.
 
-Puedes usar esa frase con el río del primer recuadro. Si el dibujo mostrara un río corto, long ya no le serviría.
+Long es un adjetivo, una palabra que dice cómo es algo. Si el río del dibujo fuera corto, long ya no le serviría. Lees la frase y miras si el dibujo coincide.
 
 ## Una pirámide grande
-«La pirámide es grande» se dice «The pyramid is big». Pyramid es pirámide y big es grande. Cambia el objeto y la palabra que lo describe.
+Ahora la pirámide. «The pyramid is big» dice que la pirámide es grande. Pyramid es pirámide. Big es grande.
 
-The pyramid is big nombra el último recuadro. Si señalaras la palmera de al lado, tendrías que cambiar la palabra pyramid.
+No sirve la misma frase para la palmera de al lado. Cambias la palabra pyramid si señalas otra cosa. Lees despacio y compruebas el objeto.
 
 ## Seco y mojado
-«El desierto es seco» se dice «The desert is dry». Desert es desierto y dry es seco. En el vaso con agua, el interior está mojado: wet quiere decir mojado.
+El desierto se dice «The desert is dry». Desert es desierto y dry es seco. El vaso con agua se dice «The glass is wet». Glass es vaso y wet es mojado.
 
-The desert is dry va con el recuadro del sol y la arena. The glass is wet va con el vaso. No intercambies esas dos frases.
-
-## Una frase completa
-«The glass is wet» dice que el vaso está mojado. Glass es vaso. Empieza con mayúscula, pon is entre el objeto y el adjetivo y termina con un punto.
-
-Sin el punto, la frase queda abierta. Sin is, solo quedan dos palabras y no dicen cómo es la cosa.
-@@HOJA
-@@TITULO Actividades
-@@SUB Día 51 · 14 de diciembre de 2026 · La respuesta está en la clase.
-
-## Actividades
-1. En cada recuadro de la imagen, escribe la frase inglesa que le corresponde. Empieza con The y termina con punto.
-@@FIG 55
-@@TRES
-2. Río
-____________________________________
-@@|
-3. Desierto
-____________________________________
-@@|
-4. Vaso
-____________________________________
-@@|
-5. Pirámide
+No intercambies esas dos frases. La frase empieza con mayúscula, lleva is en el medio y termina con un punto.
+@@MEDIO
+## Practica
+1. ¿Qué significa long?
 ____________________________________
 
-## Usa las pistas
-6. ¿Qué significa long y qué significa big?
+2. Escribe en inglés: el río es largo.
 ____________________________________
 
-7. ¿Dónde va la palabra is en la frase?
+3. ¿Big describe la pirámide o el vaso?
 ____________________________________
 
-## Escribe
-Dos frases nuevas con el mismo modelo: una sobre la palmera y otra sobre la barca. Usa is y un adjetivo.
+4. Escribe en inglés: la pirámide es grande.
+____________________________________
+
+5. ¿Dry quiere decir seco o mojado?
+____________________________________
+
+6. Escribe en inglés: el desierto es seco.
+____________________________________
+
+7. ¿Qué palabra inglesa es vaso?
+____________________________________
+
+8. Completa: The glass is ___.
 ____________________________________

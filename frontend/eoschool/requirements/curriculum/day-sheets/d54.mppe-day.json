@@ -30,8 +30,8 @@
       "minutesEstimate": 4,
       "topicShort": "Cuatro palabras en seis tinajas",
       "activities": [
-        "Si faltaste, recupera el aprendizaje pendiente en lugar de hacer este repaso.",
-        "Colorea solo las tinajas con palabras de la cena, la resurrección o la luz. Escribe las cuatro palabras."
+        "Lee las citas del enunciado.",
+        "Responde las quince preguntas: cinco del Antiguo Testamento, cinco de los Salmos y cinco del Nuevo Testamento."
       ],
       "references": [
         "Lectura familiar complementaria; sin evaluación de pasajes nuevos."
@@ -86,8 +86,8 @@
       "minutesEstimate": 4,
       "topicShort": "Cuatro vasos y dos grupos",
       "activities": [
-        "Si faltaste, recupera el aprendizaje pendiente en lugar de hacer este repaso.",
-        "Une cada vaso con su grupo. Une la arena, la sal y el azúcar con el filtro o el sol. Rodea la capa de aceite. ¿Qué dos mezclas son homogéneas?"
+        "Ordena cuatro vasos: los que se ven iguales y los que se ven en partes.",
+        "Responde las preguntas de la izquierda y sube tres fotos a la derecha."
       ],
       "references": [
         "EE. UU. 5-PS1-3 (parcial) · Inglaterra Sc/Y5/Materials (parcial) · Australia AC9S3U04 (parcial)",
@@ -105,8 +105,8 @@
       "minutesEstimate": 4,
       "topicShort": "Un camino del templo al río",
       "activities": [
-        "Si faltaste, recupera el aprendizaje pendiente en lugar de hacer este repaso.",
-        "Pinta el camino del templo al río por polígonos de 5 a 8 lados. Anota en orden los números de lados."
+        "En la planilla, resuelve las tablas, los productos y las divisiones de hoy.",
+        "Separa las figuras que entran de las que se quedan fuera."
       ],
       "references": [
         "EE. UU. 2.G.A.1 (anterior) · Inglaterra Ma/Y2/Geometry (anterior) · Australia AC9M3SP01 (anterior)"
@@ -123,8 +123,8 @@
       "minutesEstimate": 4,
       "topicShort": "Un párrafo con errores",
       "activities": [
-        "Si faltaste, recupera el aprendizaje pendiente en lugar de hacer este repaso.",
-        "Rodea la palabra inglesa que no coincide con la casa del dibujo. Escribe la oración correcta en inglés."
+        "Lee las dos columnas de la izquierda.",
+        "Responde las preguntas de las dos columnas de la derecha."
       ],
       "references": [
         "Inglés adicional · meta propia. Se evalúa la producción en inglés, no la traducción memorizada."
@@ -133,19 +133,19 @@
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Recuperar: Una página que no cuadra",
-      "learning": "Aplica la regla al proyecto «Museo del Nilo». El niño decide y verifica; el agente solo registra.",
-      "canDo": "Puedo revisar una página del inventario antes de mostrarla.",
+      "objective": "Corregir una sola pieza que no coincide con la orden.",
+      "learning": "El niño decide y verifica. El agente hace en Blender solo la orden que el niño acaba de decir.",
+      "canDo": "Puedo revisar el modelo y corregir una pieza.",
       "mode": "repaso",
       "activityKind": "review",
       "minutesEstimate": 4,
-      "topicShort": "Una página que no cuadra",
+      "topicShort": "Una pieza que no coincide",
       "activities": [
-        "Si faltaste, recupera el aprendizaje pendiente en lugar de hacer este repaso.",
-        "Rodea una fila que puedas demostrar con el dibujo. Tacha la fila falsa y escribe la corrección."
+        "Si faltaste, recupera el modelo pendiente. Si estás al día, corrige una sola pieza.",
+        "Sube el blend corregido, el render y el video."
       ],
       "references": [
-        "Taller propio de IA · se acepta el prototipo en papel, sin datos personales."
+        "Taller propio de IA. La evidencia es el render, el archivo blend y el video."
       ]
     }
   ],

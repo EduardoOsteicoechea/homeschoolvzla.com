@@ -2,83 +2,44 @@
 @@SUB Día 53 · 16 de diciembre de 2026
 
 Lo que aprendes hoy: a unir tres oraciones en inglés sobre Egipto.
-@@EN What you learn today: how to put three English sentences together about Egypt.
-Esto es importante porque: puedes contar cómo es un lugar y por qué vive gente allí.
-@@EN Why this matters: you can describe a place and say why people live there.
+Esto es importante porque: una frase sola nombra algo. Tres frases cuentan una idea.
 
-## La primera frase
-@@EN The first sentence
-«Egipto es seco» se dice «Egypt is dry». Para decir «Las pirámides son grandes» usas «The pyramids are big». Pyramids es pirámides y are significa son o están cuando hablas de varias cosas.
-@@EN “Egipto es seco” means “Egypt is dry.” To say “Las pirámides son grandes,” use “The pyramids are big.” Pyramids means pirámides, and are means son or están when talking about several things.
+## La primera
+«The river is long» ya la conoces. Es la frase del río largo. Sirve de inicio porque el que lee sabe de qué lugar hablas.
 
-El lunes usabas is con una sola cosa. Are entra cuando hay varias, como las pirámides.
-@@EN On Monday you used is with one thing. Are comes in when there are several, such as the pyramids.
+No la cambies por una lista de palabras. River, long, Egypt no es una frase. Falta is y falta el punto.
 
-## Una idea más
-@@EN One more idea
-«Tiene el Nilo» se dice «It has the Nile». It se refiere a Egipto y the Nile es el Nilo. Si quieres unir dos ideas, and significa y, mientras que but significa pero y marca una diferencia.
-@@EN “Tiene el Nilo” means “It has the Nile.” It refers to Egypt, and the Nile means el Nilo. To join ideas, and means y, while but means pero and shows a contrast.
+## La segunda y la tercera
+«Egypt has a river» dice que Egipto tiene un río. «People live near it because they need water» dice que la gente vive cerca porque necesita agua.
 
-Egypt is dry but it has the Nile. But avisa que la segunda idea no sigue el camino de la primera.
-@@EN Egypt is dry but it has the Nile. But warns that the second idea does not simply continue the first.
+People es la gente. Live es viven. Because quiere decir porque. It, aquí, es el río que ya nombraste. Las tres frases se leen en ese orden: cómo es, quién lo tiene, por qué viven cerca.
 
-@@COL
-## La razón
-@@EN The reason
-«La gente vive cerca del río porque necesita agua» se dice «People live near the river because they need water». People live es la gente vive; because es porque. They need water significa que necesitan agua.
-@@EN “La gente vive cerca del río porque necesita agua” means “People live near the river because they need water.” People live means la gente vive; because means porque. They need water means necesitan agua.
+## Cómo las lees
+Lees la primera, paras en el punto, y sigues. Si because queda al principio y sin la razón, la tercera frase no se entiende.
 
-Because da la causa. Near, que viste ayer, solo dice el lugar. Las dos pueden ir en la misma frase.
-@@EN Because gives the cause. Near, which you saw yesterday, only gives the place. Both can go in the same sentence.
-
-## Un solo tema
-@@EN One topic
-Primero presenta el país, después su río y al final la razón para vivir cerca. Esas tres frases juntas forman un párrafo. Usa mayúscula al empezar cada oración y un punto al terminarla.
-@@EN Introduce the country first, then its river and finally the reason to live nearby. Those three sentences together form a paragraph. Use a capital letter to start each sentence and a period to end it.
-
-Un párrafo de hoy no mezcla la pirámide, la barca y el desierto en desorden. Las tres frases hablan de Egipto, del río y de la gente.
-@@EN Today’s paragraph does not mix the pyramid, the boat and the desert out of order. The three sentences are about Egypt, the river and the people.
-@@HOJA
-@@TITULO Actividades
-@@SUB Día 53 · 16 de diciembre de 2026 · La respuesta está en la clase.
-
-## Actividades
-@@EN Activities
-1. Cada recuadro de la imagen es una frase del párrafo. Escribe la palabra inglesa que falta.
-@@EN Each box in the picture is one sentence of the paragraph. Write the missing English word.
-@@FIG 55
-@@TRES
-2. Seco
-@@EN Dry
-____________________________________
-@@|
-3. Río
-@@EN River
-____________________________________
-@@|
-4. Casa
-@@EN House
-____________________________________
-@@|
-5. Trigo
-@@EN Grain
-____________________________________
-@@COL
-## Usa las pistas
-@@EN Use the clues
-6. Completa: Egypt is dry ___ it has the Nile.
-@@EN Complete: Egypt is dry ___ it has the Nile.
+Hoy escribes las tres. No repitas solo la del lunes.
+@@MEDIO
+## Practica
+1. Ordena: is / The river / long.
 ____________________________________
 
-7. ¿Cuándo usas are y cuándo usas is?
-@@EN When do you use are and when do you use is?
+2. Escribe la segunda frase: Egypt has a river.
 ____________________________________
 
-## Escribe
-@@EN Write
-El párrafo de tres frases: Egypt is dry. It has the Nile. People live near the river because they need water.
-@@EN Write the three-sentence paragraph: Egypt is dry. It has the Nile. People live near the river because they need water.
+3. ¿Because quiere decir porque?
 ____________________________________
+
+4. ¿It, en la tercera frase, es el río?
 ____________________________________
+
+5. Escribe: People live near it.
 ____________________________________
+
+6. ¿Por qué viven cerca? Escríbelo en inglés.
+____________________________________
+
+7. ¿Una lista de palabras es una frase?
+____________________________________
+
+8. Copia las tres frases en orden.
 ____________________________________

@@ -1,80 +1,20 @@
-@@TITULO Matemática — Cuatro flechas para mi exposición
+@@TITULO Matemática — Cuatro figuras en un minuto
 @@SUB Día 55 · 18 de diciembre de 2026
 
-Lo que aprendes hoy: a presentar cuatro polígonos en un minuto.
-@@EN What you learn today: how to present four polygons in one minute.
-Esto es importante porque: puedes mostrar cómo sabes el nombre de cada figura.
-@@EN Why this matters: you can show how you know the name of each shape.
+Lo que aprendes hoy: nombras cuatro figuras por el borde, en un minuto.
+Esto es importante porque: el nombre sale de los lados que cuentas, no del tamaño.
 
-## Una cara de la pirámide
-@@EN One face of the pyramid
-Empieza por el dibujo de la pirámide. Sigue con el dedo los lados de la cara que ves de frente. Hablas de un triángulo plano, no de toda la pirámide.
-@@EN Start with the drawing of the pyramid. Trace with your finger the sides of the face you see from the front. You are talking about a flat triangle, not the whole pyramid.
+## Lo que señalas
+Señalas una casa de cinco lados. Dices pentágono. Señalas un patio de seis. Dices hexágono.
 
-La pirámide entera es un cuerpo. La cara que señalas es la figura plana de tres lados.
-@@EN The whole pyramid is a solid. The face you point to is the flat shape with three sides.
+Un círculo lo dices aparte: no entra al montón. Una figura con un hueco tampoco entra, hasta que cierres el lado que falta.
 
-## La columna
-@@EN The column
-Mueve el dedo hacia la columna del templo que tiene una flecha. Cuenta sus cuatro lados en el dibujo. Explica por qué su borde forma un cuadrilátero aunque dos lados sean más largos.
-@@EN Move your finger to the temple column that has an arrow. Count its four sides in the drawing. Explain why its outline is a quadrilateral even if two sides are longer.
+## Cómo lo compruebas
+Marcas una esquina y cuentas hasta volver. No cuentas esa esquina dos veces. El número de lados y el de esquinas tienen que coincidir.
 
-Lados iguales no hacen falta para el nombre. Hacen falta para llamarlo regular.
-@@EN Equal sides are not required for the name. They are required if you call it regular.
+Lados iguales no hacen falta para el nombre. Hacen falta solo si quieres decir que la figura es regular, es decir, que lados y aberturas son iguales.
 
-@@COL
-## Dos adornos
-@@EN Two decorations
-En el centro hay dos adornos. Marca una esquina de cada uno y cuenta hasta regresar al inicio. Recuerda que cinco lados forman un pentágono y ocho forman un octágono.
-@@EN In the center there are two decorations. Mark one corner of each and count until you return to the start. Remember that five sides make a pentagon and eight make an octagon.
+## La planilla
+Antes de hablar, haces la planilla del día 49 con los números de hoy. Después nombras las cuatro figuras.
 
-No cuentes la esquina dos veces. El número de vértices y el de lados tienen que coincidir.
-@@EN Do not count the corner twice. The number of vertices and the number of sides have to match.
-
-## Una prueba para terminar
-@@EN A check to finish
-Elige uno de los dos adornos para mostrar cómo comprobaste tu cuenta. Señala cada vértice una sola vez. Termina diciendo si obtuviste el mismo número de lados y de vértices.
-@@EN Choose one of the two decorations to show how you checked your count. Point to each vertex only once. Finish by saying whether you got the same number of sides and vertices.
-
-Si el sol o un círculo aparece en el dibujo, dilo aparte: no es un polígono.
-@@EN If the sun or a circle appears in the drawing, say so separately: it is not a polygon.
-@@HOJA
-@@TITULO Actividades
-@@SUB Día 55 · 18 de diciembre de 2026 · La respuesta está en la clase.
-
-## Actividades
-@@EN Activities
-1. Cada flecha señala una figura. Escribe su nombre en la columna, de izquierda a derecha.
-@@EN Each arrow points to a shape. Write its name in the column, from left to right.
-@@FIG 55
-@@TRES
-2. Tres
-@@EN Three
-____________________________________
-@@|
-3. Cuatro
-@@EN Four
-____________________________________
-@@|
-4. Cinco
-@@EN Five
-____________________________________
-@@|
-5. Ocho
-@@EN Eight
-____________________________________
-@@COL
-## Tu exposición
-@@EN Your presentation
-6. En un minuto, recorre las cuatro flechas y di el nombre de cada figura.
-@@EN In one minute, follow the four arrows and say the name of each shape.
-____________________________________
-
-## Escribe
-@@EN Write
-Cómo comprobaste una de ellas: desde qué vértice contaste y qué número obtuviste.
-@@EN Write how you checked one of them: which vertex you counted from and what number you got.
-____________________________________
-____________________________________
-____________________________________
-____________________________________
+En un minuto: la casa, el patio, el círculo y la figura abierta. Cada una en su lugar.

@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"path/filepath"
 	"regexp"
 	"sort"
 	"strconv"
@@ -40,7 +41,7 @@ const (
 
 var errEoschoolActivityPhotoLimit = errors.New("activity photo limit")
 
-var eoschoolActivityPhotoFileRe = regexp.MustCompile(`^p[0-9a-f]{16}\.webp$`)
+var eoschoolActivityPhotoFileRe = regexp.MustCompile(`^p[0-9a-f]{16}\.(?:webp|mp4|webm|blend)$`)
 
 func validEoschoolActivityPhotoName(name string) bool {
 	return name == eoschoolActivityPhotoName || eoschoolActivityPhotoFileRe.MatchString(name)
@@ -484,6 +485,15 @@ func placeActivityPhoto(slots []string, slot int, name string) ([]string, error)
 }
 
 func activityPhotoLimit(sectionOrKey string) int {
+	section := sectionOrKey
+	day := 0
+	if cut := strings.Index(sectionOrKey, ":"); cut >= 0 {
+		day = planDayOf(sectionOrKey[:cut])
+		section = sectionOrKey[cut+1:]
+	}
+	if day >= 51 && day <= 55 && section == "cie" {
+		return 3
+	}
 	return sheetPhotoMax
 }
 
@@ -503,6 +513,48 @@ func eoschoolActivityPhotoNames(doc EoschoolCurriculumProgressDoc, key string) [
 		return []string{name}
 	}
 	return nil
+}
+
+func sniffEvidenceFile(data []byte) (ext, mime string, ok bool) {
+	if len(data) >= 12 && string(data[4:8]) == "ftyp" {
+		return ".mp4", "video/mp4", true
+	}
+	if len(data) >= 4 && data[0] == 0x1a && data[1] == 0x45 && data[2] == 0xdf && data[3] == 0xa3 {
+		return ".webm", "video/webm", true
+	}
+	if len(data) >= 7 && string(data[:7]) == "BLENDER" {
+		return ".blend", "application/octet-stream", true
+	}
+	return "", "", false
+}
+
+func evidenceContentType(name string) string {
+	switch strings.ToLower(filepath.Ext(name)) {
+	case ".mp4":
+		return "video/mp4"
+	case ".webm":
+		return "video/webm"
+	case ".blend":
+		return "application/octet-stream"
+	default:
+		return "image/webp"
+	}
+}
+
+func prepareClassEvidence(planDay int, section string, data []byte) ([]byte, string, error) {
+	if planDay >= 51 && planDay <= 55 && section == "ia" {
+		if ext, _, ok := sniffEvidenceFile(data); ok {
+			if int64(len(data)) > eoschoolCurriculumStudentMaxPhoto {
+				return nil, "", errAvatarTooLarge
+			}
+			return data, ext, nil
+		}
+	}
+	out, err := prepareEoschoolActivityPhoto(data)
+	if err != nil {
+		return nil, "", err
+	}
+	return out, ".webp", nil
 }
 
 func prepareEoschoolActivityPhoto(data []byte) ([]byte, error) {
@@ -559,13 +611,14 @@ func (a *App) postEoschoolCurriculumActivityPhotoHandler(w http.ResponseWriter, 
 		a.writeSafeError(w, r, http.StatusRequestEntityTooLarge, "payload_too_large")
 		return
 	}
-	prepared, prepErr := prepareEoschoolActivityPhoto(data)
+	planDay := planDayOf(dayID)
+	prepared, ext, prepErr := prepareClassEvidence(planDay, sectionID, data)
 	if prepErr != nil {
 		status, code := mapEoschoolStudentPhotoErr(prepErr)
 		a.writeSafeError(w, r, status, code)
 		return
 	}
-	name := "p" + randomID(8) + ".webp"
+	name := "p" + randomID(8) + ext
 	key := eoschoolCurriculumSectionKey(dayID, sectionID)
 	if _, err = a.eoschoolCurriculum.GetOrCreate(r.Context(), ownerID, studentKey); err != nil {
 		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
@@ -576,7 +629,7 @@ func (a *App) postEoschoolCurriculumActivityPhotoHandler(w http.ResponseWriter, 
 		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
 		return
 	}
-	if activityPhotosFilled(eoschoolActivityPhotoNames(current, key)) >= activityPhotoLimit(sectionID) {
+	if activityPhotosFilled(eoschoolActivityPhotoNames(current, key)) >= activityPhotoLimit(key) {
 		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
 		return
 	}
@@ -728,7 +781,7 @@ func (a *App) getEoschoolCurriculumActivityPhotoHandler(w http.ResponseWriter, r
 		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
 		return
 	}
-	w.Header().Set("Content-Type", "image/webp")
+	w.Header().Set("Content-Type", evidenceContentType(name))
 	w.Header().Set("Cache-Control", "private, no-store")
 	if r.URL.Query().Get("download") == "1" {
 		w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="%s-%s.webp"`, dayID, sectionID))

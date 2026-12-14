@@ -1,84 +1,18 @@
-@@TITULO IA — Una fila sin bloques amarillos
+@@TITULO Inteligencia artificial — Una condición que cambia
 @@SUB Día 52 · 15 de diciembre de 2026
 
-Lo que aprendes hoy: a dar otra regla cuando faltan piezas para la maqueta.
-@@EN What you learn today: how to give another rule when pieces for the model are missing.
-Esto es importante porque: el agente puede seguir tu idea sin inventar bloques.
-@@EN Why this matters: the agent can follow your idea without making up blocks.
+Lo que aprendes hoy: a cambiar una sola condición de la torre de ayer.
+Esto es importante porque: si cambias todo a la vez, no sabes qué orden produjo el modelo nuevo.
 
-## Cuatro filas
-@@EN Four rows
-Quieres una pirámide con cuatro filas amarillas. Una fila es una línea de bloques, uno al lado del otro. El agente avisa que no hay amarillos para la fila marcada con el 2.
-@@EN You want a pyramid with four yellow rows. A row is a line of blocks side by side. The agent says there are no yellow blocks for the row marked 2.
+## Qué cambia
+Ayer había tres ladrillos. Hoy quitas un color o dejas un hueco en una fila. El resto se queda igual: los mismos ladrillos que no tocaste siguen en su sitio.
 
-La fila 1 es la de arriba y la fila 4 la de abajo. El aviso habla solo de la fila 2. Las otras tres siguen en amarillo.
-@@EN Row 1 is the top row and row 4 is the bottom row. The notice is only about row 2. The other three stay yellow.
+Condición es la parte de la orden que decides cambiar. Una condición, no tres. Si cambias color, alto y hueco juntos, el modelo nuevo no se puede comparar con el de ayer.
 
-## Otra manera de construir
-@@EN Another way to build
-Hay suficientes bloques azules para toda esa fila. Usarlos en lugar de los amarillos es tu plan B, otra manera de seguir si falla la primera. Las demás filas quedan amarillas.
-@@EN There are enough blue blocks for that whole row. Using them instead of yellow blocks is your plan B, another way to continue if the first plan fails. The other rows stay yellow.
+## La orden
+Escribes qué se queda y qué cambia. Por ejemplo: «Deja la torre de tres. Quita el ladrillo azul». Quien ejecuta no inventa un cuarto ladrillo.
 
-El plan B no cambia la forma de la pirámide. Cambia el color de una sola fila, la que no tiene piezas.
-@@EN Plan B does not change the shape of the pyramid. It changes the color of only one row, the one that has no pieces.
+Guardas el blend nuevo, el render de la torre cambiada y el video corto de ese cambio.
 
-@@COL
-## Los dos extremos
-@@EN Both ends
-Si cambias el color solo a la izquierda, los extremos se ven distintos. Imagina doblar el dibujo por el centro. Si ambos lados coinciden como en un espejo, hay simetría.
-@@EN If you change the color only on the left, the ends look different. Imagine folding the drawing down the middle. If both sides match like a mirror image, there is symmetry.
-
-La fila 2 completa, de punta a punta, sigue siendo simétrica. Un solo bloque azul a la izquierda la rompe.
-@@EN Row 2, finished from end to end, stays symmetrical. One blue block only on the left breaks that match.
-
-## El límite del agente
-@@EN What the agent may do
-Tú decides qué fila cambia y de qué color será. Si tampoco hay suficientes azules, el agente debe parar y preguntar. No puede mezclar colores al azar, es decir, sin seguir una regla.
-@@EN You decide which row changes and what color it will be. If there are not enough blue blocks either, the agent must stop and ask. It cannot mix colors at random, that is, without a rule.
-
-Parar y preguntar es parte de la orden. Inventar un tercer color no es un plan B: es saltarse la regla.
-@@EN Stopping to ask is part of the instruction. Inventing a third color is not a plan B: it breaks the rule.
-@@HOJA
-@@TITULO Actividades
-@@SUB Día 52 · 15 de diciembre de 2026 · La respuesta está en la clase.
-
-## Actividades
-@@EN Activities
-1. En la pirámide de la imagen, la fila 2 no tiene amarillo. Escribe el color de cada fila.
-@@EN In the pyramid in the picture, row 2 has no yellow. Write the color of each row.
-@@FIG 55
-@@TRES
-2. Fila 1
-@@EN Row 1
-____________________________________
-@@|
-3. Fila 2
-@@EN Row 2
-____________________________________
-@@|
-4. Fila 3
-@@EN Row 3
-____________________________________
-@@|
-5. Fila 4
-@@EN Row 4
-____________________________________
-@@COL
-## Usa las pistas
-@@EN Use the clues
-6. ¿Qué es un plan B y qué fila lo necesita?
-@@EN What is a plan B, and which row needs it?
-____________________________________
-
-7. Si tampoco hay azules, ¿qué debe hacer el agente?
-@@EN If there are no blue blocks either, what must the agent do?
-____________________________________
-
-## Escribe
-@@EN Write
-La regla nueva en dos frases: qué fila cambia, de qué color queda y qué no puede inventar el agente.
-@@EN Write the new rule in two sentences: which row changes, what color it becomes and what the agent must not invent.
-____________________________________
-____________________________________
-____________________________________
-____________________________________
+## La evidencia
+La foto muestra la torre de hoy, no la de ayer. El archivo blend abre ese modelo. El video enseña el antes y el después de la única condición que cambiaste.

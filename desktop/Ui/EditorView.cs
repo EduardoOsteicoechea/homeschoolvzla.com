@@ -6,6 +6,7 @@ using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using Microsoft.Win32;
 
@@ -13,6 +14,9 @@ namespace Homeschool;
 
 public sealed class EditorView : Grid, ILiveView, IPageTools
 {
+    bool Week11(string section) =>
+        _target.Section == section && int.TryParse(_target.Day, out var day) && day is >= 51 and <= 55;
+
     readonly AppModel _model;
     readonly ClassTarget _target;
     readonly SheetSurface _sheet = new();
@@ -336,7 +340,9 @@ public sealed class EditorView : Grid, ILiveView, IPageTools
         _saved.Clear();
         _saved.AddRange(InkSvg.Parse(SheetFiles.Ink(_model.Store, _target.Student, _target.Day, _target.Section, _page)));
         _sheet.Configure(background, _saved, _remote, _questions, _kind == "evidencia", _model.Dark, "Día " + _target.Day + " · " + Subjects.Label(_target.Section));
-        if (_kind == "evidencia")
+        var sidePhotos = Week11("cie") && _kind == "actividad";
+        _sheet.SetSidePhotos(sidePhotos);
+        if (_kind == "evidencia" || sidePhotos)
         {
             ShowLocalEvidence();
             var ticket = ++_photoTicket;
@@ -887,9 +893,11 @@ public sealed class EditorView : Grid, ILiveView, IPageTools
         ImageSource? image;
         try { image = SheetRaster.FromBytes(bytes); }
         catch { image = null; }
+        if (image == null && Week11("ia"))
+            image = SheetSurface.EvidenceMark(bytes);
         if (image == null)
         {
-            _model.Notice = "No se pudo leer la imagen.";
+            _model.Notice = "No se pudo leer el archivo.";
             _model.Touch();
             return;
         }
@@ -951,10 +959,16 @@ public sealed class EditorView : Grid, ILiveView, IPageTools
                 ["name"] = server,
             });
             if (bytes is not { Length: > 0 } || ticket != _photoTicket) continue;
+            ImageSource? marked = null;
+            try { marked = SheetRaster.FromBytes(bytes); }
+            catch { marked = null; }
+            if (marked == null) marked = SheetSurface.EvidenceMark(bytes);
+            if (marked == null) continue;
+            var show = marked;
             SheetFiles.WriteEvidence(_model.Store, student, day, section, slot, server, bytes);
             await Dispatcher.InvokeAsync(() =>
             {
-                if (ticket == _photoTicket && _page == page) _sheet.SetPhoto(slot, SheetRaster.FromBytes(bytes));
+                if (ticket == _photoTicket && _page == page) _sheet.SetPhoto(slot, show);
             });
         }
     }
@@ -971,7 +985,7 @@ public sealed class EditorView : Grid, ILiveView, IPageTools
         var owner = Window.GetWindow(this);
         var dialog = new Window
         {
-            Title = "Cargar imagen",
+            Title = Week11("ia") ? "Cargar evidencia" : "Cargar imagen",
             Width = 360,
             SizeToContent = SizeToContent.Height,
             ResizeMode = ResizeMode.NoResize,
@@ -996,7 +1010,8 @@ public sealed class EditorView : Grid, ILiveView, IPageTools
 
     void LoadPhotoFromFile(int slot, Window? owner)
     {
-        var pick = new OpenFileDialog { Filter = "Imágenes|*.png;*.jpg;*.jpeg;*.webp;*.bmp" };
+        var lego = Week11("ia");
+        var pick = new OpenFileDialog { Filter = lego ? "Evidencia|*.png;*.jpg;*.jpeg;*.webp;*.bmp;*.mp4;*.webm;*.blend" : "Imágenes|*.png;*.jpg;*.jpeg;*.webp;*.bmp" };
         bool? ok;
         try
         {
@@ -1213,6 +1228,13 @@ public sealed class SheetSurface : FrameworkElement
     List<InkStroke> _remote = new();
     List<ActivityQuestion> _questions = new();
     bool _photo;
+    bool _sidePhotos;
+
+    public void SetSidePhotos(bool on)
+    {
+        _sidePhotos = on;
+        InvalidateVisual();
+    }
     readonly ImageSource?[] _photos = new ImageSource?[6];
     bool _dark;
     string _missing = "";
@@ -1482,6 +1504,11 @@ public sealed class SheetSurface : FrameworkElement
 
     void End()
     {
+        if (_sidePhotos && !_drag && HitPhoto(ToMm(_downAt)) is int side && !PhotoFilled(side))
+        {
+            PhotoHit?.Invoke(side);
+            return;
+        }
         if (_photo)
         {
             if (!_drag && HitPhoto(ToMm(_downAt)) is int slot && !PhotoFilled(slot))
@@ -1529,6 +1556,43 @@ public sealed class SheetSurface : FrameworkElement
         InvalidateVisual();
     }
 
+    (double X, double Y, double W, double H)[] ActiveFrames()
+    {
+        if (!_sidePhotos) return PhotoFrames();
+        const double pageW = 279.4;
+        const double pageH = 215.9;
+        const double margin = 6;
+        var x = pageW / 2 + margin;
+        var w = pageW - margin - x;
+        var top = margin + 2 * (3 + 1);
+        var bottom = pageH - margin;
+        const double gap = 4;
+        var h = (bottom - top - 2 * gap) / 3;
+        var frames = new (double X, double Y, double W, double H)[3];
+        for (var i = 0; i < 3; i++)
+            frames[i] = (x, top + i * (h + gap), w, h);
+        return frames;
+    }
+
+    public static ImageSource? EvidenceMark(byte[] bytes)
+    {
+        string word;
+        if (bytes.Length >= 12 && System.Text.Encoding.ASCII.GetString(bytes, 4, 4) == "ftyp") word = "Video";
+        else if (bytes.Length >= 4 && bytes[0] == 0x1A && bytes[1] == 0x45 && bytes[2] == 0xDF && bytes[3] == 0xA3) word = "Video";
+        else if (bytes.Length >= 7 && System.Text.Encoding.ASCII.GetString(bytes, 0, 7) == "BLENDER") word = "Blender";
+        else return null;
+        var visual = new DrawingVisual();
+        using (var dc = visual.RenderOpen())
+        {
+            dc.DrawRectangle(Brushes.White, new Pen(Brushes.Gray, 1), new Rect(0, 0, 320, 180));
+            dc.DrawText(new FormattedText(word, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface("Segoe UI"), 28, Brushes.Black, 1), new Point(24, 70));
+        }
+        var bmp = new RenderTargetBitmap(320, 180, 96, 96, PixelFormats.Pbgra32);
+        bmp.Render(visual);
+        bmp.Freeze();
+        return bmp;
+    }
+
     static (double X, double Y, double W, double H)[] PhotoFrames()
     {
         const double margin = 10;
@@ -1550,7 +1614,7 @@ public sealed class SheetSurface : FrameworkElement
 
     int? HitPhoto(InkPoint mm)
     {
-        var frames = PhotoFrames();
+        var frames = ActiveFrames();
         for (var i = 0; i < frames.Length; i++)
         {
             var frame = frames[i];
@@ -1562,7 +1626,7 @@ public sealed class SheetSurface : FrameworkElement
 
     void DrawPhotos(DrawingContext dc, Rect page)
     {
-        var frames = PhotoFrames();
+        var frames = ActiveFrames();
         const double pad = 1.5;
         for (var i = 0; i < frames.Length; i++)
         {
@@ -1655,7 +1719,7 @@ public sealed class SheetSurface : FrameworkElement
         if (_paper != null) dc.DrawImage(_paper, PaperRect(frame));
         else if (_missing.Length > 0)
             dc.DrawText(new FormattedText(_missing + "\nEsta hoja no está en este equipo.", CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface("Segoe UI"), 16, Brushes.Black, 1), new Point(frame.X + 16, frame.Y + 16));
-        if (_photo) DrawPhotos(dc, frame);
+        if (_photo || _sidePhotos) DrawPhotos(dc, frame);
         foreach (var stroke in _saved.Concat(_remote)) DrawStroke(dc, stroke, frame);
         if (_live != null) DrawStroke(dc, _live, frame);
         dc.Pop();

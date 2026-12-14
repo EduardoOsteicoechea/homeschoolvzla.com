@@ -1,55 +1,45 @@
 @@TITULO Ciencias — Lo que baja y lo que flota
 @@SUB Día 51 · 14 de diciembre de 2026
 
-Lo que aprendes hoy: a comparar dos vasos de agua sin probarlos.
-Esto es importante porque: una mezcla puede cambiar de aspecto al dejarla quieta.
+Lo que aprendes hoy: a ver qué pasa cuando el agua se junta con tierra y cuando se junta con aceite.
+Esto es importante porque: no todo lo que echas en un vaso se queda igual. Unas mezclas se separan solas y otras no se ven iguales de un lado a otro.
 
-## Agua del río
-El Nilo lleva granitos de tierra muy fina llamados limo. Al revolver agua con limo, cuesta ver el fondo. Decimos que el agua está turbia.
+## El vaso de tierra
+Llena un vaso con agua clara. Echa un poco de tierra o de limo, esa tierra muy fina que el río arrastra. Revuelve una vez y deja el vaso quieto.
 
-Si dejas ese vaso quieto, los granitos empiezan a bajar. El primer dibujo dice 0 min porque acaba de revolverlo.
+Al principio el agua se pone turbia. Turbia quiere decir que ya no ves a través. Si esperas, la tierra baja al fondo. Lo que baja solo se llama sedimento. El agua de arriba se aclara un poco, pero no queda como al principio.
 
-## Diez minutos después
-En el segundo dibujo, parte del limo ya bajó al fondo. Otra parte sigue en el agua. Cuando los granitos bajan y se juntan en el fondo ocurre la sedimentación.
+## El vaso de aceite
+En otro vaso echas agua y, después, un chorrito de aceite. El aceite no se mezcla: se queda arriba, en una capa. Capa es una franja que se distingue de la otra.
 
-Ese dibujo dice 10 min. El fondo se ve más cargado porque allí se juntó el limo. Arriba el agua empieza a aclararse.
+El agua y el aceite no se vuelven una sola cosa. Si agitas, salen gotas, y al rato el aceite vuelve arriba. Esa mezcla se ve distinta en cada parte. Se llama heterogénea. Heterogénea quiere decir que no es igual en todas partes.
 
-## Una franja arriba
-En el tercer vaso hay agua y aceite. Al dejarlos quietos, el aceite flota y forma una capa, una franja que se distingue del agua de abajo.
+## Qué miras
+No pruebes las mezclas. Solo miras. En el vaso de tierra, lo pesado baja. En el de aceite, lo que no se mezcla flota.
 
-El aceite no baja como el limo. Aunque esperes más de diez minutos, la franja sigue arriba.
-
-## Dos pistas distintas
-En un vaso hay granitos y en otro hay capas. Si puedes distinguir partes diferentes, la mezcla es heterogénea. Usa los ojos: nunca pruebes las mezclas.
-
-El vaso de la derecha todavía lleva una pregunta. Tú miras si ves granos, una capa o las dos cosas. No lo pruebes para decidir.
+Si los dos vasos se vieran iguales de arriba abajo, no estarías viendo estas dos mezclas. Anota cuál baja y cuál se queda en una capa.
 @@HOJA
-@@TITULO Actividades
-@@SUB Día 51 · 14 de diciembre de 2026 · La respuesta está en la clase.
-
-## Actividades
-1. En cada vaso, marca lo que ves: granos abajo o una franja arriba. No pruebes nada.
-@@FIG 55
-@@TRES
-2. 0 min
-____________________________________
-@@|
-3. 10 min
-____________________________________
-@@|
-4. Aceite
-____________________________________
-@@|
-5. Pregunta
+## Preguntas
+1. ¿Qué echaste en el primer vaso, además de agua?
 ____________________________________
 
-## Usa las pistas
-6. ¿Cómo se llama lo que pasa cuando el limo baja al fondo?
+2. ¿La tierra se quedó arriba o bajó?
 ____________________________________
 
-7. ¿Por qué el aceite no es un ejemplo de sedimentación?
+3. ¿Cómo se llama lo que baja al fondo?
 ____________________________________
 
-## Escribe
-Dos pistas para reconocer una mezcla heterogénea sin probarla: una sobre granos y otra sobre capas.
+4. ¿El aceite se mezcló con el agua?
+____________________________________
+
+5. ¿Dónde quedó el aceite?
+____________________________________
+
+6. ¿Heterogénea quiere decir igual en todas partes?
+____________________________________
+
+7. ¿Probaste las mezclas?
+____________________________________
+
+8. ¿Cuál vaso se separó en una capa de arriba?
 ____________________________________

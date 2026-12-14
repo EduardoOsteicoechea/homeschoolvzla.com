@@ -217,6 +217,11 @@ func parseUnitItems(src string) []unitItem {
 			}
 			continue
 		}
+		if raw == "@@MEDIO" {
+			inGroup = false
+			items = append(items, unitItem{kind: "half"})
+			continue
+		}
 		if raw == "@@HOJA" {
 			inGroup = false
 			items = append(items, unitItem{kind: "sheet"})
@@ -297,17 +302,20 @@ func wrapItem(text, _ string, width float64, bold bool) []unitLine {
 }
 
 type unitFlow struct {
-	bands   []unitBand
-	cols    [4][2]float64
-	pages   [][]SheetUnit
-	regions [][]HomeworkRegion
-	kinds   []string
-	blocked [][]bool
-	col     int
-	row     int
-	section string
-	day     int
-	seq     int
+	bands        []unitBand
+	cols         [4][2]float64
+	pages        [][]SheetUnit
+	regions      [][]HomeworkRegion
+	kinds        []string
+	blocked      [][]bool
+	col          int
+	row          int
+	colMin       int
+	colMax       int
+	evidencePage int
+	section      string
+	day          int
+	seq          int
 }
 
 func (f *unitFlow) width() float64 {
@@ -318,17 +326,26 @@ func (f *unitFlow) width() float64 {
 func (f *unitFlow) advance() {
 	f.col++
 	f.row = unitContent
-	if f.col >= len(f.cols) {
-		kind := "clase"
-		if n := len(f.kinds); n > 0 {
-			kind = f.kinds[n-1]
-		}
-		f.pages = append(f.pages, nil)
-		f.regions = append(f.regions, nil)
-		f.kinds = append(f.kinds, kind)
-		f.col = 0
-		f.blocked = nil
+	limit := len(f.cols)
+	if f.colMax > 0 {
+		limit = f.colMax
 	}
+	if f.col < limit {
+		return
+	}
+	kind := "clase"
+	if n := len(f.kinds); n > 0 {
+		kind = f.kinds[n-1]
+	}
+	f.pages = append(f.pages, nil)
+	f.regions = append(f.regions, nil)
+	f.kinds = append(f.kinds, kind)
+	f.blocked = nil
+	if f.colMin > 0 {
+		f.col = f.colMin
+		return
+	}
+	f.col = 0
 }
 
 func (f *unitFlow) reserve(n int) {
@@ -689,6 +706,42 @@ func unionBox(a, b SheetUnit) HomeworkRegion {
 	return HomeworkRegion{ID: a.ID, X: snapMm(x1), Y: snapMm(y1), W: snapMm(x2 - x1), H: snapMm(y2 - y1)}
 }
 
+func scienceEvidenceFrames() [][4]float64 {
+	cols := unitColumns()
+	x := cols[2][0]
+	w := cols[3][1] - x
+	top := unitBands()[unitContent].top
+	bottom := unitPageH - unitMargin
+	const gap = 4.0
+	h := (bottom - top - 2*gap) / 3
+	frames := make([][4]float64, 3)
+	for i := 0; i < 3; i++ {
+		frames[i] = [4]float64{x, top + float64(i)*(h+gap), w, h}
+	}
+	return frames
+}
+
+func (f *unitFlow) paintEvidence(page int) {
+	for i, frame := range scienceEvidenceFrames() {
+		body := fmt.Sprintf(
+			`<rect x="0.40" y="0.40" width="%.2f" height="%.2f" fill="#ffffff" stroke="#bbbbbb" stroke-width="0.30"/>`+
+				`<text x="2.00" y="6.00" font-size="3.00" font-family="Raleway, Liberation Sans, sans-serif">Evidencia %d</text>`,
+			frame[2]-0.8, frame[3]-0.8, i+1,
+		)
+		f.pages[page] = append(f.pages[page], SheetUnit{
+			ID:    fmt.Sprintf("d%d-%s-s%d-evidencia-%d", f.day, f.section, page+1, i+1),
+			Kind:  "photo",
+			Sheet: page + 1,
+			X:     snapMm(frame[0]),
+			Y:     snapMm(frame[1]),
+			W:     snapMm(frame[2]),
+			H:     snapMm(frame[3]),
+			Rev:   1,
+			SVG:   unitSVG(frame[2], frame[3], body),
+		})
+	}
+}
+
 func latticeMeta(planDay int) (level string, week int, date string, ok bool) {
 	switch planDay {
 	case 49:
@@ -736,20 +789,24 @@ func renderSheetUnits(planDay int, section, src string, layout *SheetLayout) ([]
 	if !ok {
 		return nil, fmt.Errorf("sin retícula para el día %d", planDay)
 	}
-	if planDay == 49 && section == "mat" {
+	if section == "mat" && (planDay == 49 || (planDay >= 51 && planDay <= 55)) {
 		if cut := strings.Index(src, "\n@@HOJA"); cut >= 0 {
 			src = src[:cut]
 		}
 	}
 	flow := &unitFlow{
-		bands:   unitBands(),
-		cols:    unitColumns(),
-		pages:   [][]SheetUnit{nil},
-		regions: [][]HomeworkRegion{nil},
-		kinds:   []string{"clase"},
-		row:     unitContent,
-		section: section,
-		day:     planDay,
+		bands:        unitBands(),
+		cols:         unitColumns(),
+		pages:        [][]SheetUnit{nil},
+		regions:      [][]HomeworkRegion{nil},
+		kinds:        []string{"clase"},
+		row:          unitContent,
+		section:      section,
+		day:          planDay,
+		evidencePage: -1,
+	}
+	if strings.Contains(src, "@@MEDIO") {
+		flow.colMax = 2
 	}
 	var open *SheetUnit
 	var answers []SheetUnit
@@ -818,9 +875,21 @@ func renderSheetUnits(planDay int, section, src string, layout *SheetLayout) ([]
 			continue
 		}
 		switch item.kind {
+		case "half":
+			closeQuestion()
+			flow.colMin = 2
+			flow.colMax = 4
+			flow.col = 2
+			flow.row = unitContent
 		case "sheet":
 			closeQuestion()
 			flow.sheet()
+			if planDay >= 51 && planDay <= 55 && section == "cie" {
+				flow.colMin = 0
+				flow.colMax = 2
+				flow.col = 0
+				flow.evidencePage = len(flow.pages) - 1
+			}
 			if layout != nil && !pinned {
 				var err error
 				consumed, err = flow.applyLayout(items, layout)
@@ -875,8 +944,11 @@ func renderSheetUnits(planDay int, section, src string, layout *SheetLayout) ([]
 		i++
 	}
 	closeQuestion()
-	if planDay == 49 && section == "mat" {
+	if section == "mat" && (planDay == 49 || (planDay >= 51 && planDay <= 55)) {
 		flow.attachMathPractice()
+	}
+	if flow.evidencePage >= 0 && flow.evidencePage < len(flow.pages) {
+		flow.paintEvidence(flow.evidencePage)
 	}
 	for len(flow.pages) > 1 && len(flow.pages[len(flow.pages)-1]) == 0 {
 		flow.pages = flow.pages[:len(flow.pages)-1]

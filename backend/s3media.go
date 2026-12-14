@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"time"
@@ -29,7 +30,7 @@ var s3ObjectKeyRe = regexp.MustCompile(`^(?:` +
 	`app/[a-z0-9-]{1,64}/[a-z0-9-]{1,64}/[1-9][0-9]*/[1-9][0-9]*/[a-z]{2,8}/p[0-9a-f]{16}\.webp|` +
 	`app/[0-9a-f]{24}(?:[0-9a-f]{8})?_perfil\.webp|` +
 	`app/[0-9a-f]{24}(?:[0-9a-f]{8})?_[a-z0-9]{1,64}_perfil\.webp|` +
-	`app/[0-9a-f]{24}(?:[0-9a-f]{8})?_[a-z0-9]{1,64}_[12][0-9]{3}_s[12]_[a-z0-9]{1,24}_[1-9][0-9]*_[1-9][0-9]*_[a-z]{2,8}_[1-9][0-9]*_[1-9][0-9]*\.webp|` +
+	`app/[0-9a-f]{24}(?:[0-9a-f]{8})?_[a-z0-9]{1,64}_[12][0-9]{3}_s[12]_[a-z0-9]{1,24}_[1-9][0-9]*_[1-9][0-9]*_[a-z]{2,8}_[1-9][0-9]*_[1-9][0-9]*\.(?:webp|mp4|webm|blend)|` +
 	`app/[0-9a-f]{24}(?:[0-9a-f]{8})?_[a-z0-9]{1,64}_salida_[0-9a-f]{8,40}_(?:drawing|photo)_p[0-9a-f]{16}\.webp` +
 	`)$`)
 
@@ -147,6 +148,15 @@ func profileObjectKey(userID, studentKey string) (string, error) {
 }
 
 func classObjectKey(userID, studentKey, grade, section string, year, planDay, attempt, page int) (string, error) {
+	return classEvidenceKey(userID, studentKey, grade, section, year, planDay, attempt, page, ".webp")
+}
+
+func classEvidenceKey(userID, studentKey, grade, section string, year, planDay, attempt, page int, ext string) (string, error) {
+	switch ext {
+	case ".webp", ".mp4", ".webm", ".blend":
+	default:
+		return "", fmt.Errorf("invalid class key")
+	}
 	user := s3UserToken(userID)
 	student := studentFileToken(studentKey)
 	level := gradeFileToken(grade)
@@ -155,7 +165,7 @@ func classObjectKey(userID, studentKey, grade, section string, year, planDay, at
 		return "", fmt.Errorf("invalid class key")
 	}
 	week := (planDay-1)/5 + 1
-	key := fmt.Sprintf("app/%s_%s_%d_%s_%s_%d_%d_%s_%d_%d.webp", user, student, year, studyPeriod(planDay), level, week, planDay, sec, attempt, page)
+	key := fmt.Sprintf("app/%s_%s_%d_%s_%s_%d_%d_%s_%d_%d%s", user, student, year, studyPeriod(planDay), level, week, planDay, sec, attempt, page, ext)
 	if !validS3ObjectKey(key) {
 		return "", fmt.Errorf("invalid class key")
 	}
@@ -223,14 +233,19 @@ func (a *App) readOutingImage(ctx context.Context, ownerID, studentKey, outingID
 
 func nextClassPhotoPage(doc EoschoolCurriculumProgressDoc, userID, studentKey, grade, section string, year, planDay, attempt int) int {
 	for page := 1; page <= eoschoolActivityPhotoMax; page++ {
-		key, err := classObjectKey(userID, studentKey, grade, section, year, planDay, attempt, page)
-		if err != nil {
-			return page
-		}
 		used := false
-		for _, stored := range doc.ActivityPhotoObjects {
-			if stored == key {
-				used = true
+		for _, ext := range []string{".webp", ".mp4", ".webm", ".blend"} {
+			key, err := classEvidenceKey(userID, studentKey, grade, section, year, planDay, attempt, page, ext)
+			if err != nil {
+				return page
+			}
+			for _, stored := range doc.ActivityPhotoObjects {
+				if stored == key {
+					used = true
+					break
+				}
+			}
+			if used {
 				break
 			}
 		}
@@ -435,11 +450,15 @@ func (a *App) putClassPhoto(ctx context.Context, ownerID, studentKey, dayID, sec
 	}
 	year := time.Now().UTC().Year()
 	page := nextClassPhotoPage(doc, owner.ID, studentKey, doc.Grade, section, year, planDay, attempt)
-	key, err := classObjectKey(owner.ID, studentKey, doc.Grade, section, year, planDay, attempt, page)
+	ext := strings.ToLower(filepath.Ext(name))
+	if ext == "" {
+		ext = ".webp"
+	}
+	key, err := classEvidenceKey(owner.ID, studentKey, doc.Grade, section, year, planDay, attempt, page, ext)
 	if err != nil {
 		return "", a.curriculumMaterialsFS.put(ownerID, studentKey, dayID, section, name, body)
 	}
-	if err = a.s3media.put(ctx, key, body, "image/webp"); err != nil {
+	if err = a.s3media.put(ctx, key, body, evidenceContentType(name)); err != nil {
 		return "", a.curriculumMaterialsFS.put(ownerID, studentKey, dayID, section, name, body)
 	}
 	return key, nil

@@ -2,83 +2,44 @@
 @@SUB Día 52 · 15 de diciembre de 2026
 
 Lo que aprendes hoy: a escribir en inglés qué tiene un lugar y dónde queda algo.
-@@EN What you learn today: how to write in English about what a place has and where something is.
-Esto es importante porque: un lector puede colocar cada cosa en su dibujo.
-@@EN Why this matters: a reader can put each thing in the right place in a drawing.
+Esto es importante porque: ayer decías cómo es una cosa. Hoy dices si está ahí y dónde.
 
-## Lo que tiene Egipto
-@@EN What Egypt has
-«Egipto tiene un río largo» se dice «Egypt has a long river». Egypt es Egipto, has es tiene y a es un o una. Aquí long va antes de river.
-@@EN “Egipto tiene un río largo” means “Egypt has a long river.” Egypt means Egipto, has means tiene, and a means un or una. Here long comes before river.
+## Egipto tiene un río
+«Egypt has a long river» dice que Egipto tiene un río largo. Egypt es Egipto. Has significa tiene. No es lo mismo que is, que significa es.
 
-Ayer decías The river is long. Hoy la frase empieza por el lugar: Egypt has. Has dice lo que ese lugar tiene.
-@@EN Yesterday you said The river is long. Today the sentence starts with the place: Egypt has. Has says what that place has.
+Ayer decías «The river is long». Hoy el país tiene ese río. Lees has cuando algo pertenece a un lugar, e is cuando dices cómo es.
 
-## En el agua
-@@EN In the water
-«La barca está en el agua» se dice «The boat is in the water». Boat es barca y water es agua. Usa in, que significa en o dentro de, para situar la barca.
-@@EN “La barca está en el agua” means “The boat is in the water.” Boat means barca and water means agua. Use in, meaning en or dentro de, to show where the boat is.
+## En el agua y cerca
+«The boat is in the water» dice que la barca está en el agua. Boat es barca. In quiere decir dentro o en.
 
-In no sirve para la casa. La casa no está dentro del río. Para la barca sí, porque flota en el agua.
-@@EN In does not work for the house. The house is not inside the river. It does work for the boat, because the boat floats on the water.
+«The house is near the river» dice que la casa está cerca del río. Near quiere decir cerca. No es lo mismo que in. Cerca no es adentro.
 
-@@COL
-## Cerca de la orilla
-@@EN Near the bank
-«La casa está cerca del río» se dice «The house is near the river». House es casa y near significa cerca de. La casa no está dentro del agua.
-@@EN “La casa está cerca del río” means “The house is near the river.” House means casa and near means cerca de. The house is not in the water.
+## Una frase que se lee
+Cada frase empieza con mayúscula y termina con punto. Si falta has o is, quedan palabras sueltas y no se entiende dónde está la cosa.
 
-Si escribes The house is in the river, pones la casa en el agua. Near la deja en la orilla, que es lo que muestra el dibujo.
-@@EN If you write The house is in the river, you put the house in the water. Near leaves it on the bank, which is what the picture shows.
-
-## Dos instrucciones
-@@EN Two instructions
-«Dibuja un sol sobre la palmera» se dice «Draw a sun above the palm tree». Draw es dibuja, sun es sol, above es sobre y palm tree es palmera. Para pedir una piedra cerca del río, usa stone, que significa piedra, y near.
-@@EN “Dibuja un sol sobre la palmera” means “Draw a sun above the palm tree.” Draw means dibuja, sun means sol, above means sobre and palm tree means palmera. To ask for a stone near the river, use stone, meaning piedra, and near.
-
-Above pone una cosa más arriba que otra. Near la pone al lado. No uses las dos para el mismo lugar.
-@@EN Above puts one thing higher than another. Near puts it beside something. Do not use both for the same place.
-@@HOJA
-@@TITULO Actividades
-@@SUB Día 52 · 15 de diciembre de 2026 · La respuesta está en la clase.
-
-## Actividades
-@@EN Activities
-1. Mira la casa, la barca, la palmera y el río. Escribe en cada columna la palabra inglesa del lugar.
-@@EN Look at the house, the boat, the palm and the river. In each column write the English word for that place.
-@@FIG 55
-@@TRES
-2. Casa
-@@EN House
-____________________________________
-@@|
-3. Barca
-@@EN Boat
-____________________________________
-@@|
-4. Palmera
-@@EN Palm
-____________________________________
-@@|
-5. Río
-@@EN River
-____________________________________
-@@COL
-## Usa las pistas
-@@EN Use the clues
-6. Completa: Egypt ___ a long river. The boat is ___ the water.
-@@EN Complete: Egypt ___ a long river. The boat is ___ the water.
+Lee la frase en voz baja antes de escribir la tuya. Si el dibujo muestra la barca en la arena, in the water ya no sirve.
+@@MEDIO
+## Practica
+1. ¿Has significa tiene o es?
 ____________________________________
 
-7. ¿Por qué la casa usa near y no in?
-@@EN Why does the house use near and not in?
+2. Completa: Egypt ___ a long river.
 ____________________________________
 
-## Escribe
-@@EN Write
-Dos frases: Egypt has a long river. The house is near the river. Añade una tercera con above y la palmera.
-@@EN Write two sentences: Egypt has a long river. The house is near the river. Add a third one with above and the palm.
+3. ¿In quiere decir dentro o cerca?
 ____________________________________
+
+4. Escribe: The boat is in the water.
 ____________________________________
+
+5. ¿Near quiere decir cerca?
 ____________________________________
+
+6. Completa: The house is ___ the river.
+____________________________________
+
+7. ¿Is y has se usan para lo mismo?
+____________________________________
+
+8. Escribe una frase: la piedra está cerca del río.
 ____________________________________

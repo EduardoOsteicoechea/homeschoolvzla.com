@@ -30,8 +30,8 @@
       "minutesEstimate": 10,
       "topicShort": "Una lámpara y la luz verdadera",
       "activities": [
-        "Une Levítico 24 y Juan 1 con «luz verdadera» y «aceite para las lámparas».",
-        "Colorea las llamas y sigue los puntos de luz hasta la tienda. Evita las piedras. ¿Cuántas llamas ves?"
+        "Lee las citas del enunciado.",
+        "Responde las quince preguntas: cinco del Antiguo Testamento, cinco de los Salmos y cinco del Nuevo Testamento."
       ],
       "references": [
         "Elige un fragmento breve. Las tres pistas son una guía de lectura."
@@ -84,8 +84,8 @@
       "minutesEstimate": 15,
       "topicShort": "Qué pasa por el papel",
       "activities": [
-        "Dibuja flechas para seguir el agua por el filtro y hacia el aire. Dibuja lo que queda en el papel y en el plato. Nombra ambos restos.",
-        "Revisa tu resultado y señala la prueba."
+        "Separa la arena con un filtro y la sal dejando evaporar el agua.",
+        "Responde las preguntas de la izquierda y sube tres fotos a la derecha."
       ],
       "references": [
         "EE. UU. 5-PS1-4 (parcial) · Inglaterra Sc/Y5/Materials (parcial) · Australia AC9S3U04 (parcial)"
@@ -102,8 +102,8 @@
       "minutesEstimate": 20,
       "topicShort": "Dos números equivocados",
       "activities": [
-        "Rodea los dos números equivocados del plano. Corrígelos y escribe el nombre de cada figura corregida.",
-        "Revisa tu resultado y señala la prueba."
+        "En la planilla, resuelve las tablas, los productos y las divisiones de hoy.",
+        "Cuenta el borde del patio de seis. El círculo y el borde abierto no entran."
       ],
       "references": [
         "EE. UU. 2.G.A.1 (anterior) · Inglaterra Ma/Y2/Geometry (anterior) · Australia AC9M3SP01 (anterior)"
@@ -120,8 +120,8 @@
       "minutesEstimate": 12,
       "topicShort": "Tres frases que van juntas",
       "activities": [
-        "Ordena en inglés: dry / Egypt / is.",
-        "Colorea de verde los cultivos. Pon una oración en inglés bajo cada escena y copia la del río."
+        "Lee las dos columnas de la izquierda.",
+        "Responde las preguntas de las dos columnas de la derecha."
       ],
       "references": [
         "Inglés adicional · meta propia. Se evalúa la producción en inglés, no la traducción memorizada."
@@ -130,19 +130,19 @@
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Aplicar: Puntos, piezas y un dato de la página",
-      "learning": "Aplica la regla al proyecto «Museo del Nilo». El niño decide y verifica; el agente solo registra.",
-      "canDo": "Puedo revisar una maqueta y comprobar un dato de su página.",
+      "objective": "Unir los ladrillos en un ensamble y guardar su render.",
+      "learning": "El niño decide y verifica. El agente hace en Blender solo la orden que el niño acaba de decir.",
+      "canDo": "Puedo pedir el conjunto unido y guardar la foto de ese ensamble.",
       "mode": "directo",
       "activityKind": "ai",
       "minutesEstimate": 10,
-      "topicShort": "Puntos, piezas y un dato de la página",
+      "topicShort": "El ensamble de los ladrillos",
       "activities": [
-        "Completa los criterios: base cuadrada, ___ puntos; sin intrusos, ___ puntos.",
-        "Cuenta las piezas de cada tipo y anota las cantidades. Tacha la fila falsa de la lista y escribe el dato correcto."
+        "Pide el ensamble de los ladrillos, sin cambiar los colores.",
+        "Sube el render del ensamble, el blend y el video."
       ],
       "references": [
-        "Taller propio de IA · se acepta el prototipo en papel, sin datos personales."
+        "Taller propio de IA. La evidencia es el render, el archivo blend y el video."
       ]
     }
   ],

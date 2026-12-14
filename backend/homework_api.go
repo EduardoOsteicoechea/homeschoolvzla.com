@@ -396,7 +396,7 @@ func (a *App) getHomeworkPhotoHandler(w http.ResponseWriter, r *http.Request) {
 		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
 		return
 	}
-	w.Header().Set("Content-Type", "image/webp")
+	w.Header().Set("Content-Type", evidenceContentType(name))
 	w.Header().Set("Cache-Control", "private, no-store")
 	http.ServeContent(w, r, name, time.Time{}, bytes.NewReader(body))
 }
@@ -497,13 +497,13 @@ func (a *App) postHomeworkEvidenceHandler(w http.ResponseWriter, r *http.Request
 		a.writeSafeError(w, r, http.StatusRequestEntityTooLarge, "payload_too_large")
 		return
 	}
-	prepared, prepErr := prepareEoschoolActivityPhoto(data)
+	prepared, ext, prepErr := prepareClassEvidence(planDay, section, data)
 	if prepErr != nil {
 		status, code := mapEoschoolStudentPhotoErr(prepErr)
 		a.writeSafeError(w, r, status, code)
 		return
 	}
-	name := "p" + randomID(8) + ".webp"
+	name := "p" + randomID(8) + ext
 	key := eoschoolCurriculumSectionKey(dayID, section)
 	head, names, found, err := a.eoschoolCurriculum.ActivityPhotoHead(r.Context(), ownerID, studentKey, key)
 	if err != nil {
@@ -514,7 +514,7 @@ func (a *App) postHomeworkEvidenceHandler(w http.ResponseWriter, r *http.Request
 		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
 		return
 	}
-	if len(names) >= activityPhotoLimit(section) {
+	if len(names) >= activityPhotoLimit(eoschoolCurriculumSectionKey(dayID, section)) {
 		writeErr(w, r, http.StatusConflict, "conflict", "Esa materia ya tiene todas las evidencias que caben.")
 		return
 	}

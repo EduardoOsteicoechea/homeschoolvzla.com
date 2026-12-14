@@ -1,87 +1,45 @@
-@@TITULO Ciencias — Cuatro vasos y dos grupos
+@@TITULO Ciencias — Cuatro vasos, dos grupos
 @@SUB Día 54 · 17 de diciembre de 2026
 
-Lo que aprendes hoy: a revisar cómo agrupaste cuatro mezclas con agua.
-@@EN What you learn today: how to check the way you grouped four mixtures with water.
-Esto es importante porque: ver capas o granos te ayuda a explicar tu elección.
-@@EN Why this matters: seeing layers or grains helps you explain your choice.
+Lo que aprendes hoy: a ordenar cuatro vasos en dos grupos: los que se ven iguales y los que se ven en partes.
+Esto es importante porque: si faltó un experimento, lo recuperas hoy. Si estás al día, compruebas el nombre de cada mezcla.
 
 Si te falta una clase, termínala hoy. Si estás al día, haz este repaso.
-@@EN If you missed a lesson, finish it today. If you are caught up, do this review.
 
-## Arena y aceite
-@@EN Sand and oil
-Los granos de arena gruesa quedan abajo. El aceite forma una capa arriba. Aunque uno baja y el otro flota, las dos mezclas son heterogéneas porque se distinguen sus partes.
-@@EN Grains of coarse sand stay at the bottom. Oil makes a layer at the top. Although one sinks and the other floats, both mixtures are heterogeneous because you can tell their parts apart.
+## Los cuatro vasos
+Preparas agua con sal, agua sola, agua con aceite y agua con arena. Los miras sin probarlos.
 
-No las juntes en un solo grupo por estar en agua. El grupo lo decide lo que tus ojos distinguen.
-@@EN Do not put them in one group just because both are in water. The group is decided by what your eyes can tell apart.
+El agua con sal, bien revuelta, se ve igual en todas partes: homogénea. El agua sola también se ve igual, y no es una mezcla de dos cosas. El agua con aceite muestra capa: heterogénea. El agua con arena, si no esperaste a que baje, se ve turbia y con partes: también heterogénea.
 
-## Sal y azúcar
-@@EN Salt and sugar
-En dos vasos se disolvieron por completo la sal y el azúcar, cada una por separado. Cada mezcla se ve igual de arriba abajo y es homogénea. Nunca pruebes una mezcla para reconocerla.
-@@EN Salt and sugar dissolved completely in two separate glasses. Each mixture looks the same from top to bottom and is homogeneous. Never taste a mixture to identify it.
+## El grupo
+Pones juntos los que se ven iguales. Pones juntos los que muestran partes o capa. No agrupes por el color del vaso ni por cuál te gusta más.
 
-Que el vaso se vea transparente no borra la sal ni el azúcar. Siguen en el agua, repartidos.
-@@EN A glass that looks clear does not erase the salt or the sugar. They are still in the water, spread through it.
+Si la arena ya bajó, el vaso tiene sedimento abajo y agua más clara arriba. Sigue siendo heterogénea: las partes se distinguen.
 
-@@COL
-## El papel y el sol
-@@EN Paper and sun
-El filtro de papel retiene la arena gruesa, pero la sal y el azúcar disueltas pasan con el agua. Si el agua se evapora al sol, queda en cada plato lo que se había disuelto.
-@@EN A paper filter traps coarse sand, but dissolved salt and sugar pass through with the water. If the water evaporates in the sun, what had dissolved remains in each dish.
-
-Arena con filtro. Sal y azúcar con sol. El método sigue a la mezcla, no al revés.
-@@EN Sand with the filter. Salt and sugar with the sun. The method follows the mixture, not the other way around.
-
-## El vaso que queda
-@@EN The glass left over
-El aceite no es un grano de arena ni está disuelto como la sal. En este repaso basta señalar su capa. No necesitas unir ese vaso con el filtro ni con el sol.
-@@EN Oil is not a grain of sand or dissolved like salt. For this review, just point out its layer. You do not need to connect that glass to the filter or the sun.
-
-Su grupo es heterogéneo, junto con la arena, aunque no baje al fondo.
-@@EN Its group is heterogeneous, together with the sand, even though it does not sink.
+## La palabra
+Homogénea: igual en todas partes. Heterogénea: se distinguen las partes. Escribe el grupo de cada vaso antes de la foto.
 @@HOJA
-@@TITULO Actividades
-@@SUB Día 54 · 17 de diciembre de 2026 · La respuesta está en la clase.
-
-## Actividades
-@@EN Activities
-1. Une cada vaso con homogénea o heterogénea. La arena y el azúcar se unen después al filtro o al sol.
-@@EN Match each glass to homogeneous or heterogeneous. Then match sand and sugar to the filter or the sun.
-@@FIG 55
-@@TRES
-2. Arena
-@@EN Sand
-____________________________________
-@@|
-3. Aceite
-@@EN Oil
-____________________________________
-@@|
-4. Sal
-@@EN Salt
-____________________________________
-@@|
-5. Azúcar
-@@EN Sugar
-____________________________________
-@@COL
-## Usa las pistas
-@@EN Use the clues
-6. ¿Qué queda en el papel al filtrar agua con arena gruesa?
-@@EN What stays on the paper when you filter water with coarse sand?
+## Preguntas
+1. ¿Cuántos vasos preparaste?
 ____________________________________
 
-7. Corrige: «Si el agua con sal se ve transparente, la sal se fue».
-@@EN Correct this: “If salt water looks clear, the salt is gone.”
+2. ¿El agua con sal bien revuelta es homogénea?
 ____________________________________
 
-## Escribe
-@@EN Write
-Si faltaste, explica el vaso que no estudiaste. Si estás al día, una pista de mezcla heterogénea y cómo recuperarías la sal. No pruebes nada.
-@@EN If you missed a lesson, explain the glass you did not study. If you are caught up, write one clue for a heterogeneous mixture and how you would recover the salt. Do not taste anything.
+3. ¿El agua con aceite muestra capa?
 ____________________________________
+
+4. ¿Esa capa hace la mezcla heterogénea?
 ____________________________________
+
+5. ¿Agrupas por el color del vaso?
 ____________________________________
+
+6. Si la arena bajó, ¿la mezcla ya es homogénea?
+____________________________________
+
+7. ¿Qué palabra quiere decir igual en todas partes?
+____________________________________
+
+8. ¿Probaste los vasos?
 ____________________________________

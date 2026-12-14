@@ -1,80 +1,18 @@
-@@TITULO IA — De mi pedido a mi página
+@@TITULO Inteligencia artificial — Un minuto con el video
 @@SUB Día 55 · 18 de diciembre de 2026
 
-Lo que aprendes hoy: a presentar tu maqueta y su página en un minuto.
-@@EN What you learn today: how to present your model and its page in one minute.
-Esto es importante porque: puedes mostrar qué decidiste tú y qué comprobaste.
-@@EN Why this matters: you can show what you decided and what you checked.
+Lo que aprendes hoy: a mostrar en un minuto el video del ensamble y a decir qué orden lo produjo.
+Esto es importante porque: el archivo y el render sirven si puedes explicarlos, no solo si existen.
 
-## El pedido
-@@EN The request
-Señala la primera tarjeta y cuenta qué imagen pediste al agente. Nombra la pirámide junto al Nilo y un objeto moderno que dejaste fuera. Así recuerdas las dos partes de tu pedido.
-@@EN Point to the first card and tell what picture you asked the agent for. Name the pyramid by the Nile and one modern object you left out. That way you remember both parts of your request.
+## Qué enseñas
+Pones el video. Dices cuántos ladrillos hay, en qué orden y cuál condición cambiaste el martes. Señalas el render del ensamble mientras hablas.
 
-El pedido incluye y excluye. Una sola frase no basta si no dice qué queda fuera.
-@@EN The request includes and excludes. One sentence is not enough if it does not say what stays out.
+No vuelves a modelar la torre hoy. El trabajo es mostrar lo que ya guardaste: blend, render y video.
 
-## La regla de las piezas
-@@EN The rule for the pieces
-En la segunda tarjeta, recuerda qué hiciste cuando faltaron bloques amarillos. Explica por qué elegiste una fila completa de otro color. Cuenta qué debía hacer el agente si tampoco había suficientes piezas de ese color.
-@@EN On the second card, recall what you did when yellow blocks were missing. Explain why you chose a whole row of another color. Tell what the agent had to do if there were not enough pieces of that color either.
+## La frase
+Una frase basta para la orden: «Pedí tres ladrillos, cambié un color y los dejé unidos». Si el video muestra otra cosa, paras y dices qué no coincide.
 
-Esa regla es el plan B. Inventar un color no cuenta como plan.
-@@EN That rule is plan B. Inventing a color does not count as a plan.
+Ensamble, render y blend son las tres palabras de la evidencia. Ensamble es el conjunto unido. Render es la foto calculada. Blend es el archivo de Blender.
 
-@@COL
-## Los puntos
-@@EN The points
-Elige un criterio de revisión: base cuadrada o escena sin intrusos. Di cuántos puntos valía y cómo lo revisaste. Señala en la maqueta la parte que te sirvió para decidir.
-@@EN Choose one review criterion: a square base or a scene with no intruders. Say how many points it was worth and how you checked it. Point to the part of the model that helped you decide.
-
-Un criterio que no se cumple vale 0. No regales los puntos porque la pirámide se ve bien.
-@@EN A criterion that is not met scores 0. Do not give the points away because the pyramid looks fine.
-
-## Un dato para cerrar
-@@EN One fact to close
-Muestra en la tercera tarjeta un dato de la página del inventario que ya comprobaste. Di el tipo de pieza, el color y la cantidad. Termina explicando cómo comparaste la página con las piezas.
-@@EN On the third card, show one inventory fact you already checked. Say the type of piece, the color and the number. Finish by explaining how you compared the page with the pieces.
-
-Si el total no cuadra, dices que la página se corrige. No añades bloques para salvar el número.
-@@EN If the total does not match, you say the page gets corrected. You do not add blocks to save the number.
-@@HOJA
-@@TITULO Actividades
-@@SUB Día 55 · 18 de diciembre de 2026 · La respuesta está en la clase.
-
-## Actividades
-@@EN Activities
-1. Marca en las tres tarjetas el orden de tu minuto. La cuarta columna es la frase con la que cierras.
-@@EN On the three cards, mark the order of your minute. The fourth column is the sentence you close with.
-@@FIG 55
-@@TRES
-2. Pedido
-@@EN Request
-____________________________________
-@@|
-3. Regla
-@@EN Rule
-____________________________________
-@@|
-4. Dato
-@@EN Fact
-____________________________________
-@@|
-5. Minuto
-@@EN Minute
-____________________________________
-@@COL
-## Tu exposición
-@@EN Your presentation
-6. En un minuto, muestra el pedido, la regla de las piezas y un dato que sí contaste.
-@@EN In one minute, show the request, the rule for the pieces and one fact you actually counted.
-____________________________________
-
-## Escribe
-@@EN Write
-La frase final: qué decidiste tú y qué número de la página comprobaste.
-@@EN Write the closing sentence: what you decided and which number on the page you checked.
-____________________________________
-____________________________________
-____________________________________
-____________________________________
+## Lo que subes
+Si falta uno de los tres, lo guardas antes de hablar. La evidencia de hoy es el video que muestras, el render del ensamble y el blend que abre ese modelo.

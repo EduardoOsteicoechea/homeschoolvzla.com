@@ -50,10 +50,7 @@ func (f *unitFlow) attachMathPractice() {
 func (f *unitFlow) mathPractice() ([]SheetUnit, []HomeworkRegion) {
 	var units []SheetUnit
 	var regions []HomeworkRegion
-	mults := [][2]int{
-		{1234, 121}, {2405, 112}, {3012, 203},
-		{1420, 314}, {2130, 122},
-	}
+	mults, left, thirds, fourths := f.practiceNumbers()
 	const multH = 6 * mathStep
 	pitch := (mathBottom - mathTop - multH) / 4
 	fourthY := mathTop + 3*pitch
@@ -61,8 +58,8 @@ func (f *unitFlow) mathPractice() ([]SheetUnit, []HomeworkRegion) {
 	facts, factRegions := f.tableColumn(fourthY)
 	units = append(units, facts...)
 	regions = append(regions, factRegions...)
-	leftA := f.multUnit(0, 4013, 111, fourthY)
-	leftB := f.multUnit(0, 3214, 112, fifthY)
+	leftA := f.multUnit(0, left[0][0], left[0][1], fourthY)
+	leftB := f.multUnit(0, left[1][0], left[1][1], fifthY)
 	units = append(units, leftA, leftB)
 	regions = append(regions, practiceBox(leftA, 10), practiceBox(leftB, 10))
 	for i, item := range mults {
@@ -70,19 +67,52 @@ func (f *unitFlow) mathPractice() ([]SheetUnit, []HomeworkRegion) {
 		units = append(units, unit)
 		regions = append(regions, practiceBox(unit, 10))
 	}
-	thirds := [][2]int{{735, 5}, {612, 3}, {948, 4}, {864, 4}}
 	for i, item := range thirds {
 		unit := f.longDiv(2, 14+float64(i)*48, 46, item[0], item[1])
 		units = append(units, unit)
 		regions = append(regions, practiceBox(unit, 12))
 	}
-	fourths := [][2]int{{4824, 6}, {3612, 3}, {5082, 6}}
 	for i, item := range fourths {
 		unit := f.longDiv(3, 14+float64(i)*64, 62, item[0], item[1])
 		units = append(units, unit)
 		regions = append(regions, practiceBox(unit, 12))
 	}
 	return units, regions
+}
+
+func (f *unitFlow) practiceNumbers() (mults, left, thirds, fourths [][2]int) {
+	switch f.day {
+	case 51:
+		return [][2]int{{1324, 121}, {2506, 112}, {3102, 203}, {1520, 211}, {2231, 122}},
+			[][2]int{{4123, 111}, {3314, 121}},
+			[][2]int{{864, 6}, {735, 5}, {612, 3}, {948, 4}},
+			[][2]int{{4812, 6}, {3609, 3}, {5076, 6}}
+	case 52:
+		return [][2]int{{2143, 112}, {1608, 203}, {3412, 121}, {2504, 212}, {1320, 311}},
+			[][2]int{{4216, 112}, {3108, 211}},
+			[][2]int{{756, 6}, {845, 5}, {936, 4}, {824, 4}},
+			[][2]int{{5418, 6}, {4806, 3}, {3618, 6}}
+	case 53:
+		return [][2]int{{1532, 213}, {2408, 122}, {3215, 112}, {4102, 203}, {1624, 121}},
+			[][2]int{{3512, 111}, {2406, 212}},
+			[][2]int{{972, 6}, {615, 5}, {848, 4}, {723, 3}},
+			[][2]int{{4218, 6}, {5106, 3}, {4812, 6}}
+	case 54:
+		return [][2]int{{2314, 121}, {1602, 312}, {3405, 112}, {2510, 203}, {1423, 122}},
+			[][2]int{{4012, 121}, {3204, 112}},
+			[][2]int{{648, 6}, {925, 5}, {736, 4}, {519, 3}},
+			[][2]int{{3612, 6}, {4509, 3}, {5082, 6}}
+	case 55:
+		return [][2]int{{1246, 213}, {3104, 122}, {2415, 112}, {1608, 203}, {3520, 121}},
+			[][2]int{{4312, 111}, {2508, 212}},
+			[][2]int{{534, 6}, {815, 5}, {624, 4}, {936, 3}},
+			[][2]int{{4818, 6}, {2706, 3}, {3612, 6}}
+	default:
+		return [][2]int{{1234, 121}, {2405, 112}, {3012, 203}, {1420, 314}, {2130, 122}},
+			[][2]int{{4013, 111}, {3214, 112}},
+			[][2]int{{735, 5}, {612, 3}, {948, 4}, {864, 4}},
+			[][2]int{{4824, 6}, {3612, 3}, {5082, 6}}
+	}
 }
 
 func practiceBox(unit SheetUnit, promptH float64) HomeworkRegion {
@@ -129,7 +159,11 @@ func (f *unitFlow) tableColumn(bottomY float64) ([]SheetUnit, []HomeworkRegion) 
 			facts = append(facts, [2]int{n, k})
 		}
 	}
-	r := rand.New(rand.NewSource(49))
+	seed := int64(49)
+	if f.day >= 51 && f.day <= 55 {
+		seed = int64(f.day)
+	}
+	r := rand.New(rand.NewSource(seed))
 	r.Shuffle(len(facts), func(i, j int) { facts[i], facts[j] = facts[j], facts[i] })
 	for i := 1; i < len(facts); i++ {
 		if facts[i][0] != facts[i-1][0] {

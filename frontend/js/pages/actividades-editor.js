@@ -629,6 +629,36 @@ function stepZoom(factor) {
 
 const PHOTO_MAX = 6;
 const PHOTO_ROWS = 3;
+
+function scienceSide(item) {
+  const page = item || sheet();
+  return section === "cie" && planDay >= 51 && planDay <= 55 && page?.kind === "actividad";
+}
+
+function legoEvidence() {
+  return section === "ia" && planDay >= 51 && planDay <= 55;
+}
+
+function activePhotoMax(item) {
+  return scienceSide(item) ? 3 : PHOTO_MAX;
+}
+
+function scienceEvidenceFrames() {
+  const pageW = 279.4;
+  const pageH = 215.9;
+  const margin = 6;
+  const x = pageW / 2 + margin;
+  const w = pageW - margin - x;
+  const top = margin + 2 * (3 + 1);
+  const bottom = pageH - margin;
+  const gap = 4;
+  const h = (bottom - top - 2 * gap) / 3;
+  const frames = [];
+  for (let i = 0; i < 3; i += 1) {
+    frames.push({ x, y: top + i * (h + gap), w, h });
+  }
+  return frames;
+}
 const PHOTO_MM = 66 / 279.4;
 
 function photoControl(event) {
@@ -656,7 +686,7 @@ function photoCount() {
 }
 
 function photosOnSheet(item) {
-  if (!item || !evidenceSheet(item)) return [];
+  if (!item || (!evidenceSheet(item) && !scienceSide(item))) return [];
   return photoSlots();
 }
 
@@ -725,11 +755,11 @@ async function photoDataURLs(names) {
 function paintPhotoLayer() {
   if (!photosLayer || !ink) return;
   const item = sheet();
-  const on = evidenceSheet(item);
-  ink.style.pointerEvents = on ? "none" : "";
+  const on = evidenceSheet(item) || scienceSide(item);
+  ink.style.pointerEvents = evidenceSheet(item) ? "none" : "";
   photosLayer.replaceChildren();
   if (!on) return;
-  const frames = photoFramesMm();
+  const frames = scienceSide(item) ? scienceEvidenceFrames() : photoFramesMm();
   const names = photosOnSheet(item);
   frames.forEach((frame, i) => {
     const name = names[i];
@@ -740,13 +770,24 @@ function paintPhotoLayer() {
     slot.style.top = `${frame.y * PHOTO_MM}rem`;
     slot.style.width = `${frame.w * PHOTO_MM}rem`;
     slot.style.height = `${frame.h * PHOTO_MM}rem`;
-    const img = el("img", { alt: "" });
-    img.src = name ? curriculumActivityPhotoURL(studentKey, `d${planDay}`, section, name) : preview;
-    img.style.left = "0.15rem";
-    img.style.top = "0.15rem";
-    img.style.width = `${frame.w * PHOTO_MM - 0.3}rem`;
-    img.style.height = `${frame.h * PHOTO_MM - 0.3}rem`;
-    slot.append(img);
+    const src = name ? curriculumActivityPhotoURL(studentKey, `d${planDay}`, section, name) : preview;
+    const label = (name || state.photoPreview?.name || "").toLowerCase();
+    const previewType = state.photoPreview?.type || "";
+    const boxW = `${frame.w * PHOTO_MM - 0.3}rem`;
+    const boxH = `${frame.h * PHOTO_MM - 0.3}rem`;
+    let view;
+    if (label.endsWith(".mp4") || label.endsWith(".webm") || previewType.startsWith("video/")) {
+      view = el("video", { controls: "", src });
+    } else if (label.endsWith(".blend")) {
+      view = el("p", { class: "homework-photo__file" }, "Archivo de Blender");
+    } else {
+      view = el("img", { alt: "", src });
+    }
+    view.style.left = "0.15rem";
+    view.style.top = "0.15rem";
+    view.style.width = boxW;
+    view.style.height = boxH;
+    slot.append(view);
     if (name && !locked() && !state.reviewOn) {
       const remove = el("button", {
         class: "homework-photo__delete",
@@ -766,7 +807,7 @@ function paintPhotoLayer() {
     }
     photosLayer.append(slot);
   });
-  if (locked() || state.reviewOn || photoCount() >= PHOTO_MAX) return;
+  if (locked() || state.reviewOn || photoCount() >= activePhotoMax(item)) return;
   frames.forEach((frame, i) => {
     if (names[i] || (state.photoPreview && state.photoPreview.index === i)) return;
     const hit = el("button", {
@@ -786,7 +827,7 @@ function paintPhotoLayer() {
 
 function openPhotoPicker(slot) {
   const index = Number.isInteger(slot) ? slot : photoSlots().findIndex((name) => !name);
-  if (locked() || photoCount() >= PHOTO_MAX || index < 0 || photoSlots()[index]) return;
+  if (locked() || photoCount() >= activePhotoMax() || index < 0 || photoSlots()[index]) return;
   const host = el("div", { class: "homework-task__modal" });
   const dialog = el("div", {
     class: "homework-task__dialog",
@@ -795,7 +836,7 @@ function openPhotoPicker(slot) {
     "aria-labelledby": "homework-photo-title",
   });
   const head = el("div", { class: "homework-task__dialog-head" });
-  const title = el("p", { class: "homework-task__dialog-title", id: "homework-photo-title" }, "Cargar imagen");
+  const title = el("p", { class: "homework-task__dialog-title", id: "homework-photo-title" }, legoEvidence() ? "Cargar evidencia" : "Cargar imagen");
   const close = el("button", { type: "button", title: "Cerrar", "aria-label": "Cerrar" });
   close.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "close"));
   const closeHost = () => {
@@ -811,13 +852,14 @@ function openPhotoPicker(slot) {
     input.addEventListener("change", () => {
       const picked = input.files && input.files[0];
       const copy = picked ? picked.slice(0, picked.size, picked.type || "application/octet-stream") : null;
+      if (copy && picked) copy.evidenceName = picked.name;
       input.value = "";
       photoGuardUntil = Date.now() + 800;
       closeHost();
       if (copy) void enqueueSheetPhoto(copy, index);
     });
   };
-  const file = el("input", { type: "file", accept: "image/*", hidden: "" });
+  const file = el("input", { type: "file", accept: legoEvidence() ? "image/*,video/mp4,video/webm,.blend" : "image/*", hidden: "" });
   const camera = el("input", { type: "file", accept: "image/*", capture: "environment", hidden: "" });
   take(file);
   take(camera);
@@ -865,8 +907,8 @@ async function reloadSheetPhotos(placement) {
 
 async function enqueueSheetPhoto(picked, slot) {
   const index = Number.isInteger(slot) ? slot : photoSlots().findIndex((name) => !name);
-  if (locked() || !picked || index < 0 || index >= PHOTO_MAX || photoSlots()[index]) return;
-  if (photoNames().length + photoWait.length >= PHOTO_MAX) return;
+  if (locked() || !picked || index < 0 || index >= activePhotoMax() || photoSlots()[index]) return;
+  if (photoNames().length + photoWait.length >= activePhotoMax()) return;
   photoWait.push({ file: picked, slot: index });
   if (photoBusy) {
     paintPhotoLayer();
@@ -874,7 +916,7 @@ async function enqueueSheetPhoto(picked, slot) {
   }
   photoBusy = true;
   try {
-    while (photoWait.length && photoNames().length < PHOTO_MAX) {
+    while (photoWait.length && photoNames().length < activePhotoMax()) {
       const job = photoWait.shift();
       await addSheetPhoto(job.file, job.slot);
     }
@@ -887,10 +929,10 @@ async function enqueueSheetPhoto(picked, slot) {
 
 async function addSheetPhoto(picked, slot) {
   const index = Number.isInteger(slot) ? slot : photoSlots().findIndex((name) => !name);
-  if (locked() || !picked || index < 0 || photoSlots()[index] || photoNames().length >= PHOTO_MAX) return;
+  if (locked() || !picked || index < 0 || index >= activePhotoMax() || photoSlots()[index] || photoNames().length >= activePhotoMax()) return;
   const localUrl = URL.createObjectURL(picked);
   const before = new Set(photoNames());
-  state.photoPreview = { index, url: localUrl };
+  state.photoPreview = { index, url: localUrl, name: picked.evidenceName || picked.name || "", type: picked.type || "" };
   paintPhotoLayer();
   let savedName = "";
   try {

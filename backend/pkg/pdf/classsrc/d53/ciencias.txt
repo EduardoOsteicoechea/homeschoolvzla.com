@@ -1,84 +1,43 @@
-@@TITULO Ciencias — Qué pasa por el papel
+@@TITULO Ciencias — Separar lo que se mezcló
 @@SUB Día 53 · 16 de diciembre de 2026
 
-Lo que aprendes hoy: a elegir entre un filtro de papel y un plato al sol.
-@@EN What you learn today: how to choose between a paper filter and a dish in the sun.
-Esto es importante porque: un grano de arena y la sal disuelta no se separan igual.
-@@EN Why this matters: a grain of sand and dissolved salt cannot be separated the same way.
+Lo que aprendes hoy: a separar arena con un filtro y a separar sal dejando que el agua se evapore.
+Esto es importante porque: una mezcla homogénea y una heterogénea no se separan del mismo modo.
 
-## Arena gruesa y agua
-@@EN Coarse sand and water
-En el dibujo, el agua atraviesa un papel con agujeros muy pequeños. Los granos grandes de arena quedan en el papel. Ese papel que deja pasar el agua y retiene la arena es un filtro.
-@@EN In the picture, water passes through paper with tiny holes. Large grains of sand stay on the paper. This paper that lets water through and holds back sand is a filter.
+## El filtro
+Doblas un papel de filtro, o un papel que deje pasar el agua y detenga la arena, y lo pones como cono sobre un vaso. Echas agua con arena.
 
-Ayer la arena gruesa se veía en el fondo del vaso. Hoy el filtro la detiene. El colador de la cocina no es este ejemplo: los agujeros del papel son los que importan.
-@@EN Yesterday the coarse sand could be seen at the bottom of the glass. Today the filter stops it. A kitchen colander is not this example: the holes in the paper are what matter.
+El agua pasa. La arena se queda en el papel. Filtrar es separar con algo que deja pasar una parte y detiene la otra. La arena no se había disuelto: por eso el papel puede atraparla.
 
-## La sal atraviesa el filtro
-@@EN Salt passes through the filter
-La sal disuelta se reparte por toda el agua. Las partes de sal son tan pequeñas que pasan con el agua por el papel. El líquido que llega al vaso sigue teniendo sal.
-@@EN Dissolved salt spreads throughout the water. The bits of salt are so small that they pass through the paper with the water. The liquid that reaches the glass still contains salt.
+## La evaporación
+En un plato poco hondo pones agua con sal, de la que ayer se veía igual en todas partes. Lo dejas quieto, al sol o junto a una ventana.
 
-Si el vaso de abajo se ve transparente, la sal no se quedó en el papel. Sigue disuelta, como ayer.
-@@EN If the glass below looks clear, the salt did not stay on the paper. It is still dissolved, as it was yesterday.
+El agua se evapora. Evaporar es pasar de líquido a vapor, sin que la veas hervir a borbotones. La sal se queda en el plato, en granos otra vez. El filtro no habría separado esa sal, porque estaba disuelta y habría pasado con el agua.
 
-@@COL
-## Un plato al sol
-@@EN A dish in the sun
-En un plato al sol, el agua pasa poco a poco al aire como vapor, un gas que no vemos. Este cambio se llama evaporación. Cuando se va el agua, queda la sal en el plato.
-@@EN In a dish in the sun, water slowly moves into the air as vapor, a gas we cannot see. This change is called evaporation. When the water is gone, salt remains in the dish.
-
-El sol no crea la sal. Solo se lleva el agua. Lo que ya estaba disuelto se queda en el plato.
-@@EN The sun does not create the salt. It only takes the water away. What was already dissolved stays in the dish.
-
-## Lo que queda
-@@EN What stays behind
-La sal no apareció por arte de magia: ya estaba en la mezcla. Si se evapora el agua con azúcar disuelta, también queda el azúcar. Observa solo los dibujos y nunca pruebes las mezclas.
-@@EN The salt did not appear by magic: it was already in the mixture. If water with dissolved sugar evaporates, the sugar stays behind too. Look only at the pictures and never taste the mixtures.
-
-Arena gruesa: filtro. Sal o azúcar disueltas: sol. Elegir el método al revés no separa lo que quieres guardar.
-@@EN Coarse sand: filter. Dissolved salt or sugar: sun. Choosing the method the other way around does not separate what you want to keep.
+## Qué guardas
+No pruebes. Guardas el papel con arena y el plato con sal como evidencia. Cada uno muestra un modo distinto de separar.
 @@HOJA
-@@TITULO Actividades
-@@SUB Día 53 · 16 de diciembre de 2026 · La respuesta está en la clase.
-
-## Actividades
-@@EN Activities
-1. A la izquierda de la imagen está el filtro. A la derecha, el plato al sol. Une cada mezcla con su método.
-@@EN On the left of the picture is the filter. On the right, the dish in the sun. Match each mixture to its method.
-@@FIG 55
-@@TRES
-2. Arena
-@@EN Sand
-____________________________________
-@@|
-3. Filtro
-@@EN Filter
-____________________________________
-@@|
-4. Sal
-@@EN Salt
-____________________________________
-@@|
-5. Sol
-@@EN Sun
-____________________________________
-@@COL
-## Usa las pistas
-@@EN Use the clues
-6. ¿Qué queda en el papel y qué pasa al vaso de abajo cuando filtras agua con sal?
-@@EN What stays on the paper, and what reaches the glass below, when you filter salt water?
+## Preguntas
+1. ¿Qué detuvo el papel: el agua o la arena?
 ____________________________________
 
-7. ¿Por qué el sol no sirve para separar arena gruesa?
-@@EN Why does the sun not separate coarse sand?
+2. ¿Filtrar es dejar pasar una parte y detener la otra?
 ____________________________________
 
-## Escribe
-@@EN Write
-Cuándo usarías el filtro y cuándo el plato al sol. No digas que probaste la mezcla.
-@@EN Write when you would use the filter and when you would use the dish in the sun. Do not say that you tasted the mixture.
+3. ¿La arena estaba disuelta?
 ____________________________________
+
+4. ¿Qué le pasó al agua del plato?
 ____________________________________
+
+5. ¿Evaporar es que el agua pase a vapor?
 ____________________________________
+
+6. ¿La sal se fue con el vapor o se quedó?
+____________________________________
+
+7. ¿El filtro separa la sal disuelta?
+____________________________________
+
+8. ¿Qué dos evidencias guardas?
 ____________________________________

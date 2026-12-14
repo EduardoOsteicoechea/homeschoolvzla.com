@@ -30,8 +30,8 @@
       "minutesEstimate": 10,
       "topicShort": "Dos señales en la mesa",
       "activities": [
-        "¿Verdadero o falso? Jesús guardó todo el pan para él.",
-        "Rodea las dos señales de la cena. Colorea los otros objetos y nombra las dos señales."
+        "Lee las citas del enunciado.",
+        "Responde las quince preguntas: cinco del Antiguo Testamento, cinco de los Salmos y cinco del Nuevo Testamento."
       ],
       "references": [
         "Elige un fragmento breve. Las tres pistas son una guía de lectura."
@@ -84,8 +84,8 @@
       "minutesEstimate": 15,
       "topicShort": "Lo que baja y lo que flota",
       "activities": [
-        "Pinta el limo de marrón, el agua de azul y el aceite de amarillo. Marca dónde baja el limo y dónde flota el aceite. ¿Qué queda arriba en el tercer vaso?",
-        "¿En qué detalle te fijaste primero?"
+        "Prepara agua con tierra y agua con aceite. No las pruebes.",
+        "Responde las preguntas de la izquierda y sube tres fotos del experimento a la derecha."
       ],
       "references": [
         "EE. UU. 5-PS1-3 (parcial) · Inglaterra Sc/Y5/Materials (parcial) · Australia AC9S3U04 (parcial)"
@@ -102,8 +102,8 @@
       "minutesEstimate": 20,
       "topicShort": "Las formas de una fachada",
       "activities": [
-        "Colorea por lados: 3 rojo, 4 azul, 5 verde, 6 amarillo. Deja los círculos sin pintar. Cuenta cada tipo de figura.",
-        "¿En qué detalle te fijaste primero?"
+        "En la planilla, resuelve las tablas, los productos y las divisiones de hoy.",
+        "Deja fuera el círculo y la figura abierta. La casa de cinco lados entra al montón."
       ],
       "references": [
         "EE. UU. 2.G.A.1 (anterior) · Inglaterra Ma/Y2/Geometry (anterior) · Australia AC9M3SP01 (anterior)"
@@ -120,8 +120,8 @@
       "minutesEstimate": 12,
       "topicShort": "Una frase para cada objeto",
       "activities": [
-        "Escribe en inglés: largo, grande, seco, mojado.",
-        "Colorea las cuatro escenas. Debajo de cada una pon su adjetivo en inglés. Escribe los cuatro en orden."
+        "Lee las dos columnas de la izquierda.",
+        "Responde las preguntas de las dos columnas de la derecha."
       ],
       "references": [
         "Inglés adicional · meta propia. Se evalúa la producción en inglés, no la traducción memorizada."
@@ -138,11 +138,11 @@
       "minutesEstimate": 10,
       "topicShort": "Tres ladrillos que se ensamblan",
       "activities": [
-        "Di una orden. Espera a ver el resultado. Luego di la siguiente.",
-        "Si en el video falta un ladrillo, repite la orden de ese ladrillo."
+        "Da una orden para tres ladrillos y espera el resultado.",
+        "Sube el render, el archivo blend y el video."
       ],
       "references": [
-        "Taller propio de IA · se acepta el prototipo en papel, sin datos personales."
+        "Taller propio de IA. La evidencia es el render, el archivo blend y el video."
       ]
     }
   ],

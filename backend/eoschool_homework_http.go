@@ -343,8 +343,8 @@ func homeworkPhotoNamesFrom(doc EoschoolCurriculumProgressDoc, planDay int, sect
 	}
 	key := eoschoolCurriculumSectionKey("d"+strconv.Itoa(planDay), section)
 	names := eoschoolActivityPhotoSlots(doc, key)
-	if len(names) > activityPhotoLimit(section) {
-		names = names[:activityPhotoLimit(section)]
+	if len(names) > activityPhotoLimit(key) {
+		names = names[:activityPhotoLimit(key)]
 	}
 	if names == nil {
 		return []string{}
@@ -365,6 +365,9 @@ func (a *App) homeworkPhotoNames(ctx context.Context, ownerID, studentKey string
 
 func appendPhotoSheets(planDay int, section string, sheets []map[string]any) []map[string]any {
 	if !eoschoolCurriculumSectionIDs[section] || len(sheets) == 0 {
+		return sheets
+	}
+	if planDay >= 51 && planDay <= 55 && (section == "bib" || section == "cie") {
 		return sheets
 	}
 	start := len(sheets)

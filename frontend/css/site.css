@@ -5786,9 +5786,16 @@ html[data-theme="dark"] .homework-task__zoom-bg:not([data-photo]) {
   cursor: pointer;
 }
 
-.homework-photo__slot img {
+.homework-photo__slot img,
+.homework-photo__slot video {
   position: absolute;
   object-fit: contain;
+}
+
+.homework-photo__file {
+  margin: 0;
+  padding: var(--space-padding);
+  font-size: var(--font-size-sm);
 }
 
 .homework-photo__upload,

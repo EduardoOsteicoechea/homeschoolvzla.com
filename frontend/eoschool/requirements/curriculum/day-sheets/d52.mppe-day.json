@@ -30,8 +30,8 @@
       "minutesEstimate": 10,
       "topicShort": "Del camino a la mesa",
       "activities": [
-        "Empareja Pascua y resurrección con salida de Egipto y vuelta a la vida.",
-        "Completa la cruz, la tumba abierta y el pan. Únelos con «murió», «está vacía» y «lo reconocieron». ¿Qué pasó al final?"
+        "Lee las citas del enunciado.",
+        "Responde las quince preguntas: cinco del Antiguo Testamento, cinco de los Salmos y cinco del Nuevo Testamento."
       ],
       "references": [
         "Elige un fragmento breve. Las tres pistas son una guía de lectura."
@@ -84,8 +84,8 @@
       "minutesEstimate": 15,
       "topicShort": "Dos vasos que parecen iguales",
       "activities": [
-        "Colorea de amarillo solo la capa de aceite. Rodea el vaso con sal disuelta. ¿En cuál ves dos capas?",
-        "Explica un paso a otra persona."
+        "Compara el vaso de sal disuelta con el vaso de aceite. No los pruebes.",
+        "Responde las preguntas de la izquierda y sube tres fotos a la derecha."
       ],
       "references": [
         "EE. UU. 5-PS1-3 (parcial) · Inglaterra Sc/Y5/Materials (parcial) · Australia AC9S3U04 (parcial)"
@@ -102,8 +102,8 @@
       "minutesEstimate": 20,
       "topicShort": "Siete y ocho lados en un mosaico",
       "activities": [
-        "Une los puntos para cerrar las cuatro piezas. Compara lados y ángulos. Anota R si parece regular o I si parece irregular, en orden.",
-        "Explica un paso a otra persona."
+        "En la planilla, resuelve las tablas, los productos y las divisiones de hoy.",
+        "Abre un lado de la casa. Esa figura y el círculo se quedan fuera."
       ],
       "references": [
         "EE. UU. 2.G.A.1 (anterior) · Inglaterra Ma/Y2/Geometry (anterior) · Australia AC9M3SP01 (anterior)"
@@ -120,8 +120,8 @@
       "minutesEstimate": 12,
       "topicShort": "Qué hay y dónde está",
       "activities": [
-        "Elige has o is: Egypt ___ a long river.",
-        "Dibuja un sol sobre la palmera y una piedra cerca del río. Completa en inglés: The stone is ___ the river."
+        "Lee las dos columnas de la izquierda.",
+        "Responde las preguntas de las dos columnas de la derecha."
       ],
       "references": [
         "Inglés adicional · meta propia. Se evalúa la producción en inglés, no la traducción memorizada."
@@ -130,19 +130,19 @@
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Practicar: Una fila sin bloques amarillos",
-      "learning": "Aplica la regla al proyecto «Museo del Nilo». El niño decide y verifica; el agente solo registra.",
-      "canDo": "Puedo dar otra regla cuando faltan piezas para la maqueta.",
+      "objective": "Cambiar una sola condición de la torre de tres ladrillos.",
+      "learning": "El niño decide y verifica. El agente hace en Blender solo la orden que el niño acaba de decir.",
+      "canDo": "Puedo cambiar un color o una fila y guardar el modelo nuevo.",
       "mode": "directo",
       "activityKind": "ai",
       "minutesEstimate": 10,
-      "topicShort": "Una fila sin bloques amarillos",
+      "topicShort": "Una condición de la torre",
       "activities": [
-        "Elige: A, inventar amarillos; B, alternar colores; C, usar azul en toda la fila 2. ¿Cuál cumple la regla?",
-        "Pinta las cuatro filas según el plan B. Comprueba los dos extremos y escribe qué fila cambió de color."
+        "Cambia una sola condición y escribe la orden.",
+        "Sube el blend nuevo, el render y el video del cambio."
       ],
       "references": [
-        "Taller propio de IA · se acepta el prototipo en papel, sin datos personales."
+        "Taller propio de IA. La evidencia es el render, el archivo blend y el video."
       ]
     }
   ],
