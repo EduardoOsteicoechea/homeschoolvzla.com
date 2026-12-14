@@ -6569,6 +6569,16 @@ body[data-page="agentes"] main {
   align-items: start;
 }
 
+.homework-task__subject-row {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--rail-gap) / 2);
+}
+
+.homework-task__subject-row + .homework-task__subject-row {
+  margin-top: var(--space-padding);
+}
+
 .homework-task__days .eoschool-curriculum__subject,
 .homework-task__days .eoschool-curriculum__subject[data-curriculum-section="bib"] {
   height: auto;

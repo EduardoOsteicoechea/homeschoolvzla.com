@@ -5370,9 +5370,11 @@ function dayCard(day) {
       if (event.target.closest("[data-curriculum-subject-score]")) return;
       openSheet(day, id);
     });
-    body.append(row);
+    const group = el("div", { class: "homework-task__subject-row" });
+    group.append(row);
     const topic = topics.get(id)?.topicShort;
-    if (day >= 51 && topic) body.append(el("p", { class: "hint" }, topic));
+    if (day >= 51 && topic) group.append(el("p", { class: "hint" }, topic));
+    body.append(group);
   }
   if (day >= 51) {
     for (const [id, item] of topics) {

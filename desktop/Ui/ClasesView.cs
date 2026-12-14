@@ -222,9 +222,16 @@ public sealed class ClasesView : Grid, ILiveView, IPageTools
             line.Children.Add(name);
             Grid.SetColumn(score, 1);
             line.Children.Add(score);
-            card.Children.Add(button);
+            var group = new StackPanel { Margin = new Thickness(0, 16, 0, 0) };
+            group.Children.Add(button);
             var topic = JsonRead.Str(topics.GetValueOrDefault(id), "topicShort");
-            if (topic.Length > 0) card.Children.Add(Chrome.Note(topic));
+            if (topic.Length > 0)
+            {
+                var note = Chrome.Note(topic);
+                note.Margin = new Thickness(0, 4, 0, 0);
+                group.Children.Add(note);
+            }
+            card.Children.Add(group);
         }
         foreach (var (id, item) in topics)
         {
