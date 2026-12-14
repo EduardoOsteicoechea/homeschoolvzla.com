@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=11in">
+  <title>Ciencias · Lo que baja y lo que flota</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+  <style>
+    @page { size: 11in 8.5in landscape; margin: 0; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink: #1c1917;
+      --muted: #57534e;
+      --paper: #faf7f2;
+      --card: #ffffff;
+      --line: #e7e0d5;
+      --blue: #1e4d8c;
+      --blue-soft: #dce8f5;
+      --teal: #0f6b63;
+      --teal-soft: #d7f0ec;
+      --rose: #9f1239;
+      --rose-soft: #fce7ef;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --silt: #8a5a32;
+    }
+
+    html, body {
+      width: 11in;
+      height: 8.5in;
+      overflow: hidden;
+      font-family: "DM Sans", sans-serif;
+      font-size: 8.5pt;
+      line-height: 1.35;
+      color: var(--ink);
+      background: #d6d3d1;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .print-btn {
+      position: fixed; top: 14px; right: 14px; z-index: 50;
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 9px 16px; border: none; border-radius: 999px;
+      background: var(--ink); color: #fff;
+      font: 600 10pt "DM Sans", sans-serif; cursor: pointer;
+    }
+
+    .page {
+      width: 11in; height: 8.5in;
+      background:
+        radial-gradient(circle at 6% 10%, rgba(30,77,140,.09), transparent 26%),
+        radial-gradient(circle at 96% 8%, rgba(180,83,9,.08), transparent 22%),
+        radial-gradient(circle at 80% 96%, rgba(15,107,99,.08), transparent 28%),
+        var(--paper);
+      padding: 0.26in 0.32in 0.22in;
+      display: grid;
+      grid-template-rows: auto auto minmax(0, 1fr) auto;
+      gap: 0.12in;
+      overflow: hidden;
+    }
+
+    .hero { display: grid; grid-template-columns: auto 1fr auto; gap: 0.16in; align-items: end; }
+    .badge {
+      width: 0.72in; height: 0.72in; border-radius: 18px; background: var(--blue); color: #fff;
+      display: grid; place-items: center; text-align: center;
+      box-shadow: 0 10px 24px rgba(30,77,140,.22);
+    }
+    .badge strong { font-family: Fraunces, Georgia, serif; font-size: 15pt; display: block; line-height: 1; }
+    .badge span { font-size: 6.5pt; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
+    .hero-copy h1 { font-family: Fraunces, Georgia, serif; font-size: 26pt; line-height: .95; color: var(--blue); letter-spacing: -.02em; }
+    .hero-copy p { margin-top: 5px; color: var(--muted); font-size: 9pt; }
+    .hero-aside { text-align: right; max-width: 2.55in; color: var(--muted); font-size: 8pt; }
+    .hero-aside strong { display: block; color: var(--ink); font-size: 9pt; margin-bottom: 2px; }
+
+    .goals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.1in; }
+    .goal {
+      background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+      padding: 0.09in 0.12in; display: grid; grid-template-columns: auto 1fr; gap: 0.08in; align-items: center;
+    }
+    .goal-num {
+      width: 24px; height: 24px; border-radius: 50%; background: var(--blue-soft); color: var(--blue);
+      display: grid; place-items: center; font-weight: 700;
+    }
+    .goal small { display: block; color: var(--blue); font-size: 6.8pt; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+    .goal p { font-size: 8.5pt; }
+
+    .body { display: grid; grid-template-columns: 1.2fr 0.9fr; gap: 0.12in; min-height: 0; }
+    .glasses {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.08in; min-height: 0;
+    }
+    .glass-card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+      padding: 0.1in 0.08in 0.12in; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 0.06in;
+      min-height: 0;
+    }
+    .glass-card h2 { font-family: Fraunces, Georgia, serif; font-size: 12pt; text-align: center; }
+    .glass-card .time { font-size: 7pt; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+    .glass-card p { font-size: 8pt; text-align: center; color: var(--ink); }
+    svg.glass { width: 1.45in; height: 2.15in; }
+
+    .side { display: flex; flex-direction: column; gap: 0.1in; min-height: 0; }
+    .panel {
+      background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+      padding: 0.11in 0.13in; display: flex; flex-direction: column; gap: 0.08in;
+    }
+    .panel-head { display: flex; align-items: center; gap: 8px; }
+    .icon { width: 28px; height: 28px; border-radius: 10px; display: grid; place-items: center; flex: none; }
+    .icon.blue { background: var(--blue-soft); color: var(--blue); }
+    .icon.amber { background: var(--amber-soft); color: var(--amber); }
+    .icon.teal { background: var(--teal-soft); color: var(--teal); }
+    .panel-head h2 { font-family: Fraunces, Georgia, serif; font-size: 12pt; line-height: 1.05; }
+    .panel-head span { display: block; font-size: 6.8pt; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+    .panel p { font-size: 8.6pt; }
+    .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0.08in; }
+    .mini {
+      border-radius: 12px; padding: 0.08in 0.09in;
+    }
+    .mini.silt { background: #f3e6d6; }
+    .mini.oil { background: var(--amber-soft); }
+    .mini strong { display: block; font-size: 8pt; margin-bottom: 2px; }
+    .mini span { font-size: 7.6pt; color: var(--ink); }
+    .warn {
+      background: var(--rose-soft); color: var(--rose); border-radius: 12px;
+      padding: 0.08in 0.1in; font-size: 8.4pt; font-weight: 600;
+    }
+
+    .footer {
+      background: linear-gradient(120deg, #163a6b, #1e4d8c 48%, #0f6b63);
+      color: #fff; border-radius: 16px; padding: 0.1in 0.14in 0.09in;
+      display: grid; gap: 0.06in;
+    }
+    .footer h2 { font-family: Fraunces, Georgia, serif; font-size: 11pt; }
+    .ideas { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.08in; }
+    .idea { background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.18); border-radius: 12px; padding: 7px 8px; }
+    .idea strong { display: block; font-family: Fraunces, Georgia, serif; font-size: 13pt; opacity: .55; margin-bottom: 2px; }
+    .idea p { font-size: 7.6pt; line-height: 1.3; }
+    .credit { text-align: center; font-size: 6.5pt; color: rgba(255,255,255,.72); }
+
+    @media print {
+      .print-btn { display: none !important; }
+      html, body { background: #fff; }
+    }
+    @media screen {
+      body {
+        display: flex; justify-content: center; align-items: flex-start;
+        padding: 0.45in 0; height: auto; min-height: 100vh; overflow: auto; width: auto;
+      }
+      .page { box-shadow: 0 18px 50px rgba(28,25,23,.18); }
+    }
+  </style>
+</head>
+<body>
+  <button class="print-btn" type="button" onclick="window.print()">Print</button>
+
+  <div class="page">
+    <header class="hero">
+      <div class="badge"><strong>D51</strong><span>Cie</span></div>
+      <div class="hero-copy">
+        <h1>Lo que baja y lo que flota</h1>
+        <p>Ciencias naturales · 3er grado · Semana 11 · 14 de diciembre de 2026</p>
+      </div>
+      <div class="hero-aside">
+        <strong>Museo del Nilo · Explorar</strong>
+        Comparas vasos de agua con los ojos. La boca se queda cerrada.
+      </div>
+    </header>
+
+    <section class="goals">
+      <article class="goal"><div class="goal-num">1</div><div><small>El río</small><p>El Nilo trae granitos de tierra muy fina. Esos granitos se llaman limo.</p></div></article>
+      <article class="goal"><div class="goal-num">2</div><div><small>Lo que baja</small><p>Si dejas el vaso quieto, el limo baja al fondo. Eso se llama sedimentación.</p></div></article>
+      <article class="goal"><div class="goal-num">3</div><div><small>Lo que flota</small><p>El aceite no baja. Se queda en una franja arriba. Esa franja es una capa.</p></div></article>
+    </section>
+
+    <main class="body">
+      <div class="glasses">
+        <article class="glass-card">
+          <p class="time">Acaba de revolverlo</p>
+          <h2>0 min</h2>
+          <svg class="glass" viewBox="0 0 80 120" aria-hidden="true">
+            <defs>
+              <clipPath id="g0"><path d="M16 18 L24 100 Q40 110 56 100 L64 18 Z"/></clipPath>
+            </defs>
+            <path d="M16 18 L24 100 Q40 110 56 100 L64 18 Z" fill="#e7d3b0"/>
+            <g clip-path="url(#g0)" fill="#8a5a32">
+              <circle cx="28" cy="36" r="1.2"/><circle cx="40" cy="44" r="1.1"/><circle cx="52" cy="38" r="1.3"/>
+              <circle cx="33" cy="58" r="1.2"/><circle cx="48" cy="64" r="1.1"/><circle cx="36" cy="76" r="1.3"/>
+              <circle cx="50" cy="82" r="1.1"/><circle cx="30" cy="90" r="1.2"/><circle cx="44" cy="96" r="1.1"/>
+            </g>
+            <path d="M14 16 Q40 26 66 16" fill="none" stroke="#1c1917" stroke-width="2"/>
+            <path d="M16 18 L24 100 Q40 110 56 100 L64 18" fill="none" stroke="#1c1917" stroke-width="2"/>
+          </svg>
+          <p>El agua está turbia: cuesta ver el fondo. Los ojos miran.</p>
+        </article>
+        <article class="glass-card">
+          <p class="time">Diez minutos quieto</p>
+          <h2>10 min</h2>
+          <svg class="glass" viewBox="0 0 80 120" aria-hidden="true">
+            <defs>
+              <clipPath id="g1"><path d="M16 18 L24 100 Q40 110 56 100 L64 18 Z"/></clipPath>
+            </defs>
+            <g clip-path="url(#g1)">
+              <rect x="14" y="18" width="54" height="70" fill="#d7eef8"/>
+              <path d="M22 88 L24 100 Q40 110 56 100 L58 88 Q40 96 22 88 Z" fill="#8a5a32"/>
+              <circle cx="32" cy="94" r="1.1" fill="#5c3a1e"/><circle cx="44" cy="98" r="1" fill="#5c3a1e"/><circle cx="50" cy="92" r="1.1" fill="#5c3a1e"/>
+            </g>
+            <path d="M14 16 Q40 26 66 16" fill="none" stroke="#1c1917" stroke-width="2"/>
+            <path d="M16 18 L24 100 Q40 110 56 100 L64 18" fill="none" stroke="#1c1917" stroke-width="2"/>
+          </svg>
+          <p>Parte del limo ya bajó. Arriba el agua empieza a aclararse.</p>
+        </article>
+        <article class="glass-card">
+          <p class="time">Agua y aceite</p>
+          <h2>Aceite</h2>
+          <svg class="glass" viewBox="0 0 80 120" aria-hidden="true">
+            <defs>
+              <clipPath id="g2"><path d="M16 18 L24 100 Q40 110 56 100 L64 18 Z"/></clipPath>
+            </defs>
+            <g clip-path="url(#g2)">
+              <rect x="14" y="36" width="54" height="64" fill="#d7eef8"/>
+              <rect x="14" y="18" width="54" height="20" fill="#f6c453"/>
+              <path d="M22 90 L24 100 Q40 110 56 100 L58 90 Q40 98 22 90 Z" fill="#8a5a32"/>
+            </g>
+            <path d="M14 16 Q40 26 66 16" fill="none" stroke="#1c1917" stroke-width="2"/>
+            <path d="M16 18 L24 100 Q40 110 56 100 L64 18" fill="none" stroke="#1c1917" stroke-width="2"/>
+          </svg>
+          <p>El aceite flota y forma una franja. El limo sigue abajo.</p>
+        </article>
+      </div>
+
+      <div class="side">
+        <section class="panel">
+          <div class="panel-head">
+            <div class="icon blue">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 12h10M4 12V8h2v4M10 12V5h2v7"/></svg>
+            </div>
+            <div><span>Dos casos distintos</span><h2>Granos y franja</h2></div>
+          </div>
+          <div class="pair">
+            <div class="mini silt"><strong>Sedimentación</strong><span>Los granos bajan y se juntan en el fondo. El vaso de 10 min es el ejemplo.</span></div>
+            <div class="mini oil"><strong>Capa</strong><span>El aceite se queda arriba. Aunque esperes más, la franja no baja.</span></div>
+          </div>
+        </section>
+        <section class="panel">
+          <div class="panel-head">
+            <div class="icon teal">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="5"/><path d="M8 5v3l2 1"/></svg>
+            </div>
+            <div><span>Si ves partes distintas</span><h2>Mezcla heterogénea</h2></div>
+          </div>
+          <p>Heterogénea quiere decir que las partes se ven distintas. Una pista son los granos de abajo. Otra pista es la capa de arriba.</p>
+          <p class="warn">Miras cada vaso. No lo pruebas para decidir.</p>
+        </section>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <h2>Cinco cosas para cerrar</h2>
+      <div class="ideas">
+        <div class="idea"><strong>1</strong><p>Limo: granitos finos de tierra.</p></div>
+        <div class="idea"><strong>2</strong><p>A los 0 min el agua está turbia.</p></div>
+        <div class="idea"><strong>3</strong><p>A los 10 min ya hubo sedimentación.</p></div>
+        <div class="idea"><strong>4</strong><p>El aceite es una capa, no sedimentación.</p></div>
+        <div class="idea"><strong>5</strong><p>Dos pistas: granos abajo y capa arriba.</p></div>
+      </div>
+      <p class="credit">Homeschool Venezuela · Día 51 · Ciencias naturales · Lo que aprendes hoy: comparar dos vasos de agua sin probarlos.</p>
+    </footer>
+  </div>
+</body>
+</html>
