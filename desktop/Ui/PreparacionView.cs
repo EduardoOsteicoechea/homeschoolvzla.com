@@ -701,8 +701,8 @@ sealed class LayoutBoard : FrameworkElement
 
     void DrawGrid(DrawingContext dc, Rect frame)
     {
-        var band = new Pen(new SolidColorBrush(Color.FromArgb(70, 0, 0, 0)), 1);
-        var code = new Pen(new SolidColorBrush(Color.FromArgb(140, 0, 0, 0)), 1);
+        var band = new Pen(new SolidColorBrush(Color.FromArgb(200, 196, 72, 24)), 1.25);
+        var code = new Pen(new SolidColorBrush(Color.FromArgb(230, 140, 40, 12)), 1.25);
         band.Freeze();
         code.Freeze();
         double X(double mm) => frame.X + mm / InkSvg.PageW * frame.Width;
@@ -710,6 +710,8 @@ sealed class LayoutBoard : FrameworkElement
         if (_cols.Length == 0) return;
         var left = _cols[0].L;
         var right = _cols[^1].R;
+        var y0 = _tops.Length == 0 ? _contentTop : _tops[0];
+        var y1 = _tops.Length == 0 ? InkSvg.PageH - 6 : _tops[^1] + _row;
         foreach (var top in _tops)
         {
             var pen = top + 0.01 < _contentTop ? code : band;
@@ -718,9 +720,8 @@ sealed class LayoutBoard : FrameworkElement
         }
         foreach (var col in _cols)
         {
-            var y0 = _tops.Length == 0 ? _contentTop : _tops[0];
-            var y1 = _tops.Length == 0 ? InkSvg.PageH - 6 : _tops[^1] + _row;
-            dc.DrawRectangle(null, band, new Rect(new Point(X(col.L), Y(y0)), new Point(X(col.R), Y(y1))));
+            dc.DrawLine(band, new Point(X(col.L), Y(y0)), new Point(X(col.L), Y(y1)));
+            dc.DrawLine(band, new Point(X(col.R), Y(y0)), new Point(X(col.R), Y(y1)));
         }
     }
 }
