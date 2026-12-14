@@ -36,6 +36,8 @@ const state = {
   grid: false,
   draw: false,
   placeAnswer: false,
+  hideText: false,
+  clean: false,
   busy: false,
 };
 
@@ -286,6 +288,7 @@ function payload() {
     grid: "day49",
     w: PAGE_W,
     h: PAGE_H,
+    hideText: state.week >= 11 && state.hideText,
     sheets: state.sheets.map((sheet) => ({
       id: sheet.id,
       kind: sheet.kind,
@@ -388,6 +391,7 @@ function rememberPages(data) {
 function backgroundSvg() {
   if (currentKind() === "clase") return state.classSvg;
   if (currentKind() !== "preguntas") return "";
+  if (state.week >= 11 && state.hideText && !state.clean) return "";
   const pages = [];
   state.sheets.forEach((sheet, index) => {
     if (sheet.kind === "preguntas") pages.push(index);
@@ -417,6 +421,8 @@ function applyView(data, keepDraft) {
     return next;
   });
   state.sheet = 0;
+  state.hideText = state.week >= 11 && Boolean(layout?.hideText);
+  state.clean = state.hideText;
   state.rects = (layout?.rects || []).map((box) => ({
     id: box.id,
     type: box.type,
@@ -487,6 +493,7 @@ async function preview() {
   }
   if (typeof res.data?.svg === "string" || typeof res.data?.classSvg === "string") {
     rememberPages(res.data);
+    state.clean = state.week >= 11 && state.hideText;
     paintSheet();
   }
 }
@@ -1195,7 +1202,6 @@ function paintChrome() {
   const save = iconButton("Guardar", "save", false);
   save.disabled = state.busy;
   save.addEventListener("click", () => { void save(); });
-  bar.append(grid, addBox, addImage, save);
 
   drawHost.replaceChildren();
   const draw = iconButton("Dibujar", "edit", state.draw);
@@ -1209,7 +1215,19 @@ function paintChrome() {
     state.placeAnswer = false;
     paintChrome();
   });
-  drawHost.append(draw);
+  const tools = [grid, addBox, addImage, save, draw];
+  if (state.week >= 11) {
+    const clear = iconButton("Quitar el texto del fondo", "format_clear", state.hideText);
+    clear.addEventListener("click", () => {
+      state.hideText = !state.hideText;
+      state.clean = false;
+      paintChrome();
+      paintSheet();
+      queuePreview();
+    });
+    tools.push(clear);
+  }
+  drawHost.append(...tools);
 
   sheetsHost.replaceChildren();
   const add = iconButton("Añadir hoja", "add", false);

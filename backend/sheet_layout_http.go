@@ -68,6 +68,9 @@ func (a *App) putSheetLayoutHandler(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, r, http.StatusBadRequest, "invalid_request", sentence)
 		return
 	}
+	if day < 51 {
+		body.HideText = false
+	}
 	if err := a.saveSheetLayout(r.Context(), day, section, body); err != nil {
 		log.Printf("sheet_layout save request_id=%s day=%d section=%s err=%v", requestID(r), day, section, err)
 		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
@@ -97,6 +100,9 @@ func (a *App) previewSheetLayoutHandler(w http.ResponseWriter, r *http.Request) 
 	if sentence := pdf.ValidateSheetLayout(body); sentence != "" {
 		writeErr(w, r, http.StatusBadRequest, "invalid_request", sentence)
 		return
+	}
+	if day < 51 {
+		body.HideText = false
 	}
 	a.writeLayoutView(w, r, day, section, &body)
 }

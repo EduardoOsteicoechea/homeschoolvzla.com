@@ -6972,17 +6972,22 @@ body[data-page="preparacion"] main {
   gap: var(--rail-gap);
 }
 
-.prep__bar {
-  flex-wrap: nowrap;
-  overflow-x: auto;
+.prep__body { flex: 1; align-items: flex-start; }
+
+.prep__rail {
+  flex-direction: column;
+  width: calc(var(--button-size) * 7);
+  overflow: auto;
 }
 
-.prep__body { flex: 1; }
+.prep__bar {
+  flex-direction: column;
+}
 
 .prep__draw,
 .prep__sheets {
-  flex-direction: column;
-  width: var(--button-size);
+  flex-direction: row;
+  flex-wrap: wrap;
 }
 
 .prep__stage {
@@ -7008,7 +7013,6 @@ body[data-page="preparacion"] main {
 
 .prep__side {
   flex-direction: column;
-  width: calc(var(--button-size) * 7);
   overflow: auto;
 }
 

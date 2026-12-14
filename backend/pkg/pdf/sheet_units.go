@@ -870,8 +870,26 @@ func renderSheetUnits(planDay int, section, src string, layout *SheetLayout) ([]
 		}
 		if item.kind == "question" && i+1 < len(items) && items[i+1].kind == "figure" {
 			closeQuestion()
+			if layout != nil && layout.HideText && planDay >= 51 && pinned {
+				i++
+				continue
+			}
 			flowQuestion(item, 0)
 			i += 2
+			continue
+		}
+		if layout != nil && layout.HideText && planDay >= 51 && pinned && (item.kind == "heading" || item.kind == "paragraph" || item.kind == "question" || item.kind == "answer") {
+			closeQuestion()
+			if item.kind == "question" {
+				j := i + 1
+				for j < len(items) && items[j].kind == "answer" {
+					consumed[j] = true
+					j++
+				}
+				i = j
+				continue
+			}
+			i++
 			continue
 		}
 		switch item.kind {
@@ -944,7 +962,7 @@ func renderSheetUnits(planDay int, section, src string, layout *SheetLayout) ([]
 		i++
 	}
 	closeQuestion()
-	if section == "mat" && (planDay == 49 || (planDay >= 51 && planDay <= 55)) {
+	if section == "mat" && (planDay == 49 || (planDay >= 51 && planDay <= 55)) && !(layout != nil && layout.HideText && planDay >= 51) {
 		flow.attachMathPractice()
 	}
 	if flow.evidencePage >= 0 && flow.evidencePage < len(flow.pages) {
