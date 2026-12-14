@@ -3189,10 +3189,25 @@ function kidLines(row) {
   return lines;
 }
 
+function scoreMark(score) {
+  const n = Number(score);
+  if (n >= 100) return { icon: "check_circle", tone: "bien", label: "Bien" };
+  if (n < 35) return { icon: "error", tone: "raspado", label: "Raspado" };
+  if (n < 66) return { icon: "warning", tone: "atropellado", label: "Atropellado" };
+  return null;
+}
+
 function reviewReport(row) {
   const report = el("div", { class: "homework-task__report" });
   const kid = el("section", { class: "homework-task__report-kid" });
   const score = el("p", { class: "homework-task__report-score" });
+  const mark = scoreMark(row.score);
+  if (mark) {
+    score.append(el("span", {
+      class: `material-symbols-outlined homework-task__report-mark homework-task__report-mark--${mark.tone}`,
+      "aria-label": mark.label,
+    }, mark.icon));
+  }
   score.append(el("span", {}, `Te quedó en ${row.score ?? 0}`), el("span", { class: "homework-task__report-of" }, " de 100"));
   kid.append(score, el("p", {}, "100 quiere decir que está todo lo que la pregunta pide."));
   for (const line of kidLines(row)) kid.append(el("p", {}, line));

@@ -6121,13 +6121,24 @@ html[data-theme="dark"] .homework-task__zoom-bg:not([data-photo]) {
 
 .homework-task__report-score {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: var(--rail-gap);
   margin: 0;
   font-size: var(--font-size-xl);
   font-weight: 650;
   line-height: 1.2;
 }
+
+.homework-task__report-mark {
+  font-size: var(--icon-size);
+  font-variation-settings: "FILL" 1;
+  line-height: 1;
+}
+
+/* --color-ok es gris. El semáforo de la nota usa estos tres colores a propósito. */
+.homework-task__report-mark--bien { color: #22c55e; }
+.homework-task__report-mark--atropellado { color: #eab308; }
+.homework-task__report-mark--raspado { color: var(--color-err); }
 
 .homework-task__report-of {
   font-size: var(--font-size-md);
