@@ -7,7 +7,7 @@
 | `backend/**` | `go build ./...` y `gofmt -l <archivos>` (debe salir vacío) | `backend/` |
 | `frontend/**/*.js` | `node --check <archivo>` en cada archivo tocado | raíz |
 | `android/**` | nada. La app está pausada. El APK no se arma en un push | — |
-| `desktop/**` | `dotnet build desktop -c Release` | raíz |
+| `desktop/**` | nada. El cliente está pausado | — |
 
 No hay `npm run build`: el frontend es estático y se sube tal cual.
 

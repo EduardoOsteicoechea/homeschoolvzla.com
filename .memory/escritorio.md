@@ -1,5 +1,7 @@
 # Escritorio
 
+**Pausado.** No se le agregan pantallas ni se corrige la tinta aquí. El árbol `desktop/` queda en el repositorio. El cliente que sigue en desarrollo es la web.
+
 Cliente nativo en C# y WPF (`desktop/`). La hoja de clase no va en un WebView ni en `InkCanvas`: el archivo sigue siendo SVG en milímetros de la hoja apaisada (279,4 × 215,9).
 
 ## Compilar

@@ -1,24 +1,24 @@
 ---
-description: Cada cambio de la app se hace en la web y en el escritorio WPF. Android está pausado.
+description: La app se programa en la web. El escritorio y Android están pausados.
 alwaysApply: true
 ---
 
-# Web y escritorio juntos
+# Web. Escritorio y Android en pausa
 
-Un cambio de la app (clases, editor, comparación, sesión, barras, hojas) se planifica, se evalúa y se programa en la web y en el escritorio WPF en el mismo turno. Cada lado usa su tecnología.
+Un cambio de la app (clases, editor, comparación, sesión, barras, hojas) se planifica, se evalúa y se programa solo en la web. El escritorio y Android no entran en ese turno.
 
 - Web: HTML, CSS y JS en `frontend/`.
-- Escritorio: C# y WPF en `desktop/`. Controles nativos (`Button`, `StackPanel`, `Border`). La hoja de clase no va en un WebView.
-- Android (`android/`) está pausado. No se le agregan funciones. El APK solo se vuelve a armar con un Deploy manual.
-- La preparación de la hoja vive solo en la web, en `/app/preparacion`. El escritorio no recibe esa pantalla: abre la hoja, dibuja, guarda en local, sube en cola y sincroniza.
+- Escritorio (`desktop/`) está pausado. No se le agregan funciones, no se corrige y no se compila.
+- Android (`android/`) está pausado. No se le agregan funciones ni se corrige. El APK solo se vuelve a armar con un Deploy manual.
+- La preparación de la hoja vive solo en la web, en `/app/preparacion`.
 
-Si la web muestra una fila, el escritorio muestra esa misma fila. Si no cabe, la fila se desplaza de lado. No se apila en columna para ahorrar ancho.
+Las carpetas `desktop/` y `android/` se quedan en el repositorio mientras la pausa sea temporal. No se borran en un cambio de la web.
 
-Las barras laterales quedan fijas, con el mismo ancho de la web, y no cambian cuando hay zoom. El acercar y los diálogos viven solo en el panel principal, separados 1 rem de sus bordes. No hay un panel detrás que tape o bloquee las barras.
+Si la web muestra una fila y no cabe, la fila se desplaza de lado. No se apila en columna para ahorrar ancho.
+
+Las barras laterales quedan fijas y no cambian cuando hay zoom. El acercar y los diálogos viven solo en el panel principal, separados 1 rem de sus bordes. No hay un panel detrás que tape o bloquee las barras.
 
 ```text
-❌ BAD: la semana de cinco días en una columna, o las tarjetas de comparación una debajo de otra
-✅ GOOD: cinco días en una fila con el mismo peso; la comparación en una fila horizontal
+❌ BAD: tocar desktop/ o android/ para acompañar un cambio de la web
+✅ GOOD: el cambio queda en frontend/ y, si hace falta, en backend/
 ```
-
-No copies el DOM de la web dentro del escritorio ni el layout de WPF dentro del CSS. La conducta y el orden de los controles sí coinciden.
