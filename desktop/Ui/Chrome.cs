@@ -14,6 +14,7 @@ public interface IPageTools
     event Action? ToolsChanged;
     void FillTools(Panel host);
     void FillCenter(Panel host);
+    bool HasDynamicMenu => true;
 }
 
 public static class Chrome

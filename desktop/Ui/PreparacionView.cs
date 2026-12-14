@@ -1,10 +1,13 @@
 using System.Globalization;
+using System.IO;
 using System.Text;
 using System.Text.Json.Nodes;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
 using Microsoft.Win32;
 
 namespace Homeschool;
@@ -84,15 +87,9 @@ public sealed class PreparacionView : DockPanel, ILiveView, IPageTools
 
     public void Pull() { }
 
-    public void FillTools(Panel host)
-    {
-        host.Children.Add(new TextBlock
-        {
-            Text = "El día, la materia y las cajas están sobre la hoja.",
-            TextWrapping = TextWrapping.Wrap,
-            Margin = new Thickness(8),
-        });
-    }
+    public bool HasDynamicMenu => false;
+
+    public void FillTools(Panel host) { }
 
     public void FillCenter(Panel host) { }
 

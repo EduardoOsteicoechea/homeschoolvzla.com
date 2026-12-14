@@ -150,11 +150,12 @@ public sealed class MainWindow : Window
     {
         _page = page;
         _pageTools = page is DependencyObject node ? FindTools(node) : null;
+        var dynamicMenu = DynamicMenu(tools);
         if (_pageTools is { } pageTools)
             pageTools.ToolsChanged += () =>
             {
                 if (!_menusOpen) return;
-                pageTools.FillTools(_tools);
+                if (pageTools.HasDynamicMenu) pageTools.FillTools(_tools);
                 pageTools.FillCenter(_center);
                 ShowCenter(_center.Children.Count > 0);
             };
@@ -226,7 +227,7 @@ public sealed class MainWindow : Window
         {
             Width = MenuWidth,
             HorizontalAlignment = HorizontalAlignment.Right,
-            Margin = new Thickness(0, Edge, tools ? ToolsWidth + Edge : Edge, Edge),
+            Margin = new Thickness(0, Edge, dynamicMenu ? ToolsWidth + Edge : Edge, Edge),
             Background = Brushes.White,
             BorderBrush = Brushes.Gray,
             BorderThickness = new Thickness(1, 0, 0, 0),
@@ -243,7 +244,7 @@ public sealed class MainWindow : Window
             Background = Brushes.White,
             BorderBrush = Brushes.Gray,
             BorderThickness = new Thickness(1, 0, 0, 0),
-            Visibility = _menusOpen && tools ? Visibility.Visible : Visibility.Collapsed,
+            Visibility = _menusOpen && dynamicMenu ? Visibility.Visible : Visibility.Collapsed,
             Child = new ScrollViewer { Content = _tools, VerticalScrollBarVisibility = ScrollBarVisibility.Auto },
         };
         Panel.SetZIndex(_right, 8);
@@ -274,13 +275,18 @@ public sealed class MainWindow : Window
         Panel.SetZIndex(_centerBar, 8);
         _tools.Children.Clear();
         _center.Children.Clear();
-        if (_menusOpen && tools && _pageTools != null)
+        if (_menusOpen && dynamicMenu && _pageTools != null)
         {
             _pageTools.FillTools(_tools);
             _pageTools.FillCenter(_center);
             ShowCenter(_center.Children.Count > 0);
         }
-        else if (_menusOpen && tools) _tools.Children.Add(new TextBlock { Text = "Esta página no tiene herramientas.", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(8) });
+        else if (_menusOpen && tools && _pageTools != null)
+        {
+            _pageTools.FillCenter(_center);
+            ShowCenter(_center.Children.Count > 0);
+        }
+        else if (_menusOpen && dynamicMenu) _tools.Children.Add(new TextBlock { Text = "Esta página no tiene herramientas.", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(8) });
         _shade = new Border
         {
             Background = Brushes.Transparent,
@@ -313,24 +319,26 @@ public sealed class MainWindow : Window
 
     void LayoutChrome()
     {
-        var tools = _model.SignedIn;
+        var signed = _model.SignedIn;
+        var dynamicMenu = DynamicMenu(signed);
         var chatWidth = 0d;
-        if (_chatOpen && tools && ActualWidth > MenuWidth)
+        if (_chatOpen && signed && ActualWidth > MenuWidth)
             chatWidth = Math.Max(240, (ActualWidth - MenuWidth) / 2);
         if (_chat != null)
         {
             _chat.Width = chatWidth;
             _chat.Margin = new Thickness(0, Edge, Edge, Edge);
-            _chat.Visibility = _menusOpen && _chatOpen && tools ? Visibility.Visible : Visibility.Collapsed;
+            _chat.Visibility = _menusOpen && _chatOpen && signed ? Visibility.Visible : Visibility.Collapsed;
         }
         if (_right != null)
         {
             _right.Margin = new Thickness(0, Edge, Edge, Edge);
-            _right.Visibility = _menusOpen && tools && !_chatOpen ? Visibility.Visible : Visibility.Collapsed;
+            _right.Visibility = _menusOpen && dynamicMenu && !_chatOpen ? Visibility.Visible : Visibility.Collapsed;
         }
         if (_left != null)
         {
-            var reserve = _menusOpen && tools ? (_chatOpen ? chatWidth : ToolsWidth) : 0;
+            var reserve = 0d;
+            if (_menusOpen && signed) reserve = _chatOpen ? chatWidth : dynamicMenu ? ToolsWidth : 0;
             _left.Margin = new Thickness(0, Edge, reserve > 0 ? reserve + Edge : Edge, Edge);
             _left.Visibility = _menusOpen ? Visibility.Visible : Visibility.Collapsed;
         }
@@ -345,8 +353,8 @@ public sealed class MainWindow : Window
     void ToggleMenus()
     {
         _menusOpen = !_menusOpen;
-        var tools = _model.SignedIn;
-        if (!_menusOpen || !tools)
+        var signed = _model.SignedIn;
+        if (!_menusOpen || !signed)
         {
             ShowCenter(false);
             LayoutChrome();
@@ -356,17 +364,19 @@ public sealed class MainWindow : Window
         _center.Children.Clear();
         if (_pageTools != null)
         {
-            _pageTools.FillTools(_tools);
+            if (_pageTools.HasDynamicMenu) _pageTools.FillTools(_tools);
             _pageTools.FillCenter(_center);
             ShowCenter(_center.Children.Count > 0);
         }
-        else
+        else if (DynamicMenu(signed))
         {
             _tools.Children.Add(new TextBlock { Text = "Esta página no tiene herramientas.", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(8) });
             ShowCenter(false);
         }
         LayoutChrome();
     }
+
+    bool DynamicMenu(bool signed) => signed && _pageTools is not { HasDynamicMenu: false };
 
     void ShowCenter(bool open)
     {
