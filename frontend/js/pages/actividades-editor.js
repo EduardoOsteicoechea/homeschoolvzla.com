@@ -2946,7 +2946,7 @@ function fillZoomSheet(region) {
   zoomLive = document.createElementNS(SVG_NS, "g");
   const limit = document.createElementNS(SVG_NS, "rect");
   limit.setAttribute("class", "homework-task__zoom-limit");
-  const pad = 0.6;
+  const pad = 0.12;
   limit.setAttribute("x", String(region.x + pad));
   limit.setAttribute("y", String(region.y + pad));
   limit.setAttribute("width", String(Math.max(0.2, region.w - pad * 2)));

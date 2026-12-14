@@ -22,7 +22,7 @@ No hay `npm run build`: el frontend es estático y se sube tal cual.
 
 Si no subes el service worker, los navegadores siguen con el JS viejo en caché.
 
-Valores actuales: `?v=51`, `hs-shell-v41`, `versionCode = 29`, `versionName = "2.18"`.
+Valores actuales: `?v=52`, `hs-shell-v42`, `versionCode = 29`, `versionName = "2.18"`.
 
 La programación de tercero desde D51 está en `frontend/eoschool/requirements/curriculum/day-sheets/`. Al cambiar las fichas sube `contentRevision` en `day-sheets-manifest.json`. El calendario, los feriados y la correspondencia entre áreas se explican en [la guía de las semanas 11 a 40](../docs/tercero-semanas-11-40.md). Al redactar una hoja de esos días, la ficha es la fuente del proyecto, la fase, el objetivo y las actividades (`.cursor/rules/update-class.mdc`). Desde el día 49 la hoja es una retícula de cuatro columnas. La semana 11 usa esa misma retícula. Si el día tiene un `*.disp.json` al lado del texto, la imagen y las preguntas fijadas usan esas cajas; si no, el texto baja por las columnas y la imagen espera a que el adulto suelte una caja en Preparación.
 

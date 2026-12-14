@@ -65,18 +65,93 @@ func unitBands() []unitBand {
 	return bands
 }
 
+// unitTextBase is the first baseline inside a 3 mm row. Arial's ascender is
+// about 0.92 em, so 3.10 mm leaves the accents below a zoom frame that sits
+// on the edge of the question.
+const unitTextBase = 3.10
+
+// runeWidth is the advance of one glyph at the 3 mm sheet size.
+// Helvetica is named in the SVG and is not installed here, so the sheet
+// paints in Arial. These fractions are Arial's advances, plus a small margin
+// so a line the wrapper keeps still fits inside the column.
 func runeWidth(r rune, bold bool) float64 {
-	base := 1.55
+	em := arialEm(foldAccent(r))
 	if bold {
-		base = 1.68
+		em *= 1.08
 	}
+	return unitRow * em * 1.03
+}
+
+func foldAccent(r rune) rune {
 	switch r {
-	case ' ', 'i', 'l', 'I', 'j', 't', 'f', 'r', '.', ',', ':', ';', '\'':
-		return base * 0.45
-	case 'm', 'w', 'M', 'W', '—':
-		return base * 1.4
+	case 'á', 'à', 'â', 'ä', 'ã':
+		return 'a'
+	case 'Á', 'À', 'Â', 'Ä', 'Ã':
+		return 'A'
+	case 'é', 'è', 'ê', 'ë':
+		return 'e'
+	case 'É', 'È', 'Ê', 'Ë':
+		return 'E'
+	case 'í', 'ì', 'î', 'ï':
+		return 'i'
+	case 'Í', 'Ì', 'Î', 'Ï':
+		return 'I'
+	case 'ó', 'ò', 'ô', 'ö', 'õ':
+		return 'o'
+	case 'Ó', 'Ò', 'Ô', 'Ö', 'Õ':
+		return 'O'
+	case 'ú', 'ù', 'û', 'ü':
+		return 'u'
+	case 'Ú', 'Ù', 'Û', 'Ü':
+		return 'U'
+	case 'ñ':
+		return 'n'
+	case 'Ñ':
+		return 'N'
+	case 'ç':
+		return 'c'
+	case 'Ç':
+		return 'C'
 	default:
-		return base
+		return r
+	}
+}
+
+func arialEm(r rune) float64 {
+	switch r {
+	case ' ', 'f', 't', 'I', '.', ',', ':', ';', '\'', '´':
+		return 0.278
+	case 'i', 'j', 'l':
+		return 0.222
+	case 'r', '-', '/':
+		return 0.333
+	case 'c', 'k', 's', 'v', 'x', 'y', 'z', 'J':
+		return 0.500
+	case 'm', 'M':
+		return 0.833
+	case 'w':
+		return 0.722
+	case 'A', 'B', 'E', 'K', 'P', 'S', 'V', 'X', 'Y':
+		return 0.667
+	case 'C', 'D', 'H', 'N', 'R', 'U':
+		return 0.722
+	case 'F', 'T', 'Z':
+		return 0.611
+	case 'G', 'O', 'Q':
+		return 0.778
+	case 'L', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9':
+		return 0.556
+	case 'W':
+		return 0.944
+	case '—':
+		return 1.000
+	case '–':
+		return 0.500
+	default:
+		if r >= 'a' && r <= 'z' {
+			return 0.556
+		}
+		return 0.620
 	}
 }
 
@@ -283,7 +358,7 @@ func textBody(lines []string, bold bool) string {
 	}
 	var b strings.Builder
 	for i, line := range lines {
-		y := snapMm(float64(i)*(unitRow+unitRowGap) + unitRow*0.91)
+		y := snapMm(float64(i)*(unitRow+unitRowGap) + unitTextBase)
 		fmt.Fprintf(&b, `<text x="%.2f" y="%.2f" font-size="%.2f" font-weight="%s" font-family="Helvetica, Arial, sans-serif">%s</text>`,
 			unitInset, y, unitRow, weight, xmlText(line))
 	}
@@ -293,7 +368,7 @@ func textBody(lines []string, bold bool) string {
 func textBodyLines(lines []unitLine) string {
 	var b strings.Builder
 	for i, line := range lines {
-		y := snapMm(float64(i)*(unitRow+unitRowGap) + unitRow*0.91)
+		y := snapMm(float64(i)*(unitRow+unitRowGap) + unitTextBase)
 		weight := "400"
 		if line.bold {
 			weight = "700"
