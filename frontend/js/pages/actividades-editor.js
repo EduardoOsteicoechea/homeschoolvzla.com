@@ -1684,7 +1684,7 @@ function pointFromClient(clientX, clientY) {
     || point.x < limit.x
     || point.x > limit.x + limit.w
     || point.y < limit.y
-    || point.y > limit.y + limit.h
+    || point.y > limit.y + limit.h + ZOOM_DESCENDER
   ) {
     inkStopped = true;
     return null;
@@ -2808,11 +2808,12 @@ function paintRegionZoom(keep) {
   const stage = zoomModal?.querySelector(".homework-task__zoom-stage");
   if (!body || !stage || !zoomInk || !state.zoomRegion) return;
   const region = state.zoomRegion;
+  const frame = zoomView(region);
   const style = getComputedStyle(body);
   const availW = body.clientWidth - (parseFloat(style.paddingLeft) || 0) - (parseFloat(style.paddingRight) || 0);
   const availH = body.clientHeight - (parseFloat(style.paddingTop) || 0) - (parseFloat(style.paddingBottom) || 0);
-  if (availW <= 0 || availH <= 0 || region.w <= 0 || region.h <= 0) return;
-  const fit = Math.min(availW / region.w, availH / region.h);
+  if (availW <= 0 || availH <= 0 || frame.w <= 0 || frame.h <= 0) return;
+  const fit = Math.min(availW / frame.w, availH / frame.h);
   const scale = fit * (state.regionZoom || 1);
   const prevW = Math.max(body.scrollWidth, 1);
   const prevH = Math.max(body.scrollHeight, 1);
@@ -2820,8 +2821,8 @@ function paintRegionZoom(keep) {
   const cy = keep ? (body.scrollTop + body.clientHeight / 2) / prevH : 0.5;
   stage.style.minWidth = `${availW}px`;
   stage.style.minHeight = `${availH}px`;
-  zoomInk.style.width = `${Math.max(region.w * scale, 1)}px`;
-  zoomInk.style.height = `${Math.max(region.h * scale, 1)}px`;
+  zoomInk.style.width = `${Math.max(frame.w * scale, 1)}px`;
+  zoomInk.style.height = `${Math.max(frame.h * scale, 1)}px`;
   window.requestAnimationFrame(() => {
     body.scrollLeft = cx * body.scrollWidth - body.clientWidth / 2;
     body.scrollTop = cy * body.scrollHeight - body.clientHeight / 2;
@@ -2978,8 +2979,9 @@ function paintZoomInk() {
 
 function fillZoomSheet(region) {
   state.regionZoom = 1;
-  zoomInk.setAttribute("viewBox", `${region.x} ${region.y} ${region.w} ${region.h}`);
-  zoomInk.style.aspectRatio = `${region.w} / ${region.h}`;
+  const frame = zoomView(region);
+  zoomInk.setAttribute("viewBox", `${frame.x} ${frame.y} ${frame.w} ${frame.h}`);
+  zoomInk.style.aspectRatio = `${frame.w} / ${frame.h}`;
   const frame = document.createElementNS(SVG_NS, "g");
   frame.setAttribute("class", "homework-task__zoom-bg");
   if (bg?.dataset.photo === "true") frame.dataset.photo = "true";
@@ -3002,7 +3004,7 @@ function fillZoomSheet(region) {
   limit.setAttribute("x", String(ink.x + pad));
   limit.setAttribute("y", String(ink.y + pad));
   limit.setAttribute("width", String(Math.max(0.2, ink.w - pad * 2)));
-  limit.setAttribute("height", String(Math.max(0.2, ink.h - pad * 2)));
+  limit.setAttribute("height", String(Math.max(0.2, ink.h - pad * 2 + ZOOM_DESCENDER)));
   zoomInk.replaceChildren(frame, zoomCommitted, zoomRemote, zoomLive, limit);
   paintZoomInk();
   for (const entry of remoteStrokes.values()) paintRemoteEntry(entry);
@@ -3257,6 +3259,20 @@ function inkLimit(region) {
     return { x: Number(region.inkX), y: Number(region.inkY), w: inkW, h: inkH };
   }
   return { x: Number(region?.x), y: Number(region?.y), w: Number(region?.w), h: Number(region?.h) };
+}
+
+// Room under the last writing line so the stick of j, p, g, q and y stays inside the frame.
+const ZOOM_DESCENDER = 1.6;
+
+function zoomView(region) {
+  const ink = inkLimit(region);
+  const bottom = Math.max(Number(region.y) + Number(region.h), ink.y + ink.h + ZOOM_DESCENDER);
+  return {
+    x: Number(region.x),
+    y: Number(region.y),
+    w: Number(region.w),
+    h: bottom - Number(region.y),
+  };
 }
 
 function classQuestions() {
@@ -3584,13 +3600,6 @@ function openClassCriteria() {
   });
 }
 
-function sheetRailIcon(kind) {
-  if (kind === "clase") return "menu_book";
-  if (kind === "actividad") return "edit_note";
-  if (kind === "evidencia") return "photo_camera";
-  return "description";
-}
-
 function sheetRailLabel(item) {
   const kind = item.kind === "clase" || item.kind === "actividad" || item.kind === "evidencia" ? item.kind : "hoja";
   return `Hoja ${item.index}, ${kind}`;
@@ -3696,7 +3705,7 @@ function paintDrawRail() {
   const sheets = el("div", { class: "homework-ink-rail__sheets", role: "group", "aria-label": "Hojas" });
   for (const item of state.payload?.sheets || []) {
     sheets.append(railButton(sheetRailLabel(item), () => showSheet(item.index), {
-      icon: sheetRailIcon(item.kind),
+      mark: `h${item.index}`,
       pressed: state.sheetIndex === item.index,
     }));
   }
