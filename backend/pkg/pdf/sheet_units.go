@@ -954,6 +954,8 @@ func renderSheetUnits(planDay int, section, src string, layout *SheetLayout) ([]
 		flow.armEven(itemsUntil(items, "sheet"), 2)
 	} else if spread && section == "bib" {
 		flow.armEven(items, 4)
+	} else if spread {
+		flow.armEven(itemsUntil(items, "sheet"), 4)
 	}
 	consumed := map[int]bool{}
 	pinned := false
@@ -1034,6 +1036,11 @@ func renderSheetUnits(planDay int, section, src string, layout *SheetLayout) ([]
 		case "sheet":
 			closeQuestion()
 			flow.sheet()
+			if spread && section != "bib" && section != "ia" && section != "cie" {
+				flow.evenEvery = 0
+				flow.evenLeft = 0
+				flow.evenUsed = 0
+			}
 			if planDay >= 51 && planDay <= 55 && section == "cie" {
 				flow.colMin = 0
 				flow.colMax = 2

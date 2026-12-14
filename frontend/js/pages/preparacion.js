@@ -564,7 +564,27 @@ async function upload(file) {
   return res.data.key;
 }
 
+function askSave() {
+  if (state.busy) return;
+  const box = document.querySelector("[data-confirm]");
+  const text = document.querySelector("[data-confirm-text]");
+  if (!box || !text) {
+    void save();
+    return;
+  }
+  text.textContent = state.day >= 51
+    ? `Al publicar, la clase del día ${state.day} que abre el editor queda con esta hoja.`
+    : "El editor de clases empieza en el día 51. Esta hoja se guarda y no cambia esas clases.";
+  box.hidden = false;
+}
+
+function closeConfirm() {
+  const box = document.querySelector("[data-confirm]");
+  if (box) box.hidden = true;
+}
+
 async function save() {
+  closeConfirm();
   if (state.busy) return;
   state.busy = true;
   note("Guardando…");
@@ -1290,7 +1310,7 @@ function paintChrome() {
   const save = iconButton("Guardar", "save", false);
   save.classList.add("prep__icon--action");
   save.disabled = state.busy;
-  save.addEventListener("click", () => { void save(); });
+  save.addEventListener("click", () => { askSave(); });
 
   drawHost.replaceChildren(grid, addBox, addImage, save);
 
@@ -1325,6 +1345,16 @@ function paintChrome() {
 }
 
 onAstroPageLoad("preparacion", async () => {
+  const confirmBox = document.querySelector("[data-confirm]");
+  confirmBox?.addEventListener("click", (event) => {
+    if (event.target === confirmBox) closeConfirm();
+  });
+  document.querySelector("[data-confirm-close]")?.addEventListener("click", closeConfirm);
+  document.querySelector("[data-confirm-cancel]")?.addEventListener("click", closeConfirm);
+  document.querySelector("[data-confirm-ok]")?.addEventListener("click", () => { void save(); });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && confirmBox && !confirmBox.hidden) closeConfirm();
+  });
   const root = document.querySelector("[data-prep]");
   const gate = root?.querySelector("[data-gate]");
   const work = root?.querySelector("[data-work]");

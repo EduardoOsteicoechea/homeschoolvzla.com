@@ -24,7 +24,7 @@
   <meta name="robots" content="noindex,nofollow">
   <link rel="canonical" href="https://homeschoolvzla.com/app/preparacion">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;650&amp;family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0">
-  <link rel="stylesheet" href="/css/site.css?v=30">
+  <link rel="stylesheet" href="/css/site.css?v=31">
 </head>
 <body data-page="preparacion" data-require-session="true">
 <header class="site-header">
@@ -54,6 +54,21 @@
         <div class="prep__stage">
           <div class="prep__sheet" data-sheet></div>
         </div>
+      </div>
+    </div>
+    <div class="prep__confirm" data-confirm hidden>
+      <div class="prep__confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="prep-confirm-title">
+        <header class="prep__confirm-head">
+          <h2 id="prep-confirm-title">Publicar la clase</h2>
+          <button class="prep__icon" type="button" data-confirm-close aria-label="Cerrar">
+            <span class="material-symbols-outlined" aria-hidden="true">close</span>
+          </button>
+        </header>
+        <p data-confirm-text></p>
+        <footer class="prep__confirm-actions">
+          <button type="button" data-confirm-cancel>Cancelar</button>
+          <button class="button" type="button" data-confirm-ok>Publicar</button>
+        </footer>
       </div>
     </div>
   </section>

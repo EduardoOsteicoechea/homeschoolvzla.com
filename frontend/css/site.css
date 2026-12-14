@@ -7174,6 +7174,60 @@ body[data-page="preparacion"] main {
 
 .prep__icon--action:disabled { opacity: 0.5; }
 
+.prep__confirm {
+  position: fixed;
+  z-index: var(--z-modal);
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--color-bg) 35%, transparent);
+}
+
+.prep__confirm[hidden] { display: none; }
+
+.prep__confirm-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rail-gap);
+  width: var(--modal-width);
+  padding: var(--space-padding);
+  background: var(--color-bg);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--border-radius);
+}
+
+.prep__confirm-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--rail-gap);
+}
+
+.prep__confirm-head h2 { margin: 0; font-size: var(--font-size-lg); }
+
+.prep__confirm p { margin: 0; font-size: var(--font-size-sm); }
+
+.prep__confirm-actions {
+  display: flex;
+  gap: var(--rail-gap);
+}
+
+.prep__confirm-actions button {
+  min-height: var(--control-height);
+  padding: var(--control-padding-block) var(--control-padding-inline);
+  font-size: var(--font-size-sm);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--border-radius);
+  background: var(--color-surface);
+}
+
+.prep__confirm-actions .button {
+  background: var(--color-button-bg);
+  color: var(--color-button-fg);
+  border-color: var(--color-button-bg);
+}
+
 .prep button[aria-pressed="true"] { font-weight: 650; }
 
 .prep__tools {
@@ -7190,6 +7244,7 @@ body[data-page="preparacion"] main {
   .homework-ink-rail,
   .prep__rail,
   .prep__dock,
+  .prep__confirm,
   .homework-task__rail,
   .homework-task__modal {
     display: none;
