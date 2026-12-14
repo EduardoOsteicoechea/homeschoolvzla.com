@@ -1020,9 +1020,11 @@ func (f *unitFlow) applyLayout(items []unitItem, layout *SheetLayout) (map[int]b
 	if err := f.pinPreguntaPage(items, layout, consumed, firstID, true, true); err != nil {
 		return nil, err
 	}
-	for _, id := range pages[1:] {
-		if err := f.pinPreguntaPage(items, layout, consumed, id, false, false); err != nil {
-			return nil, err
+	if len(pages) > 1 {
+		for _, id := range pages[1:] {
+			if err := f.pinPreguntaPage(items, layout, consumed, id, false, false); err != nil {
+				return nil, err
+			}
 		}
 	}
 	return consumed, nil

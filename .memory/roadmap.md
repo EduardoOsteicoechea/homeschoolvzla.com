@@ -11,7 +11,7 @@
 | 2.17 | Android renueva la sesión ante 401; reenvíos con `merge`; límite de 1,5 MB; cola sin duplicados; logs arreglados; esperas crecientes; trazo 1,5× (0.1125 mm); eps 0.03 | A los 15 min todo daba 401; un reenvío podía borrar trazos de otro aparato; los logs no salían |
 | 2.18 | Indicador de sincronización en la barra (web y Android); volver a entrar cuando la sesión vence; CSRF sin estado (HMAC); renovación de a una con 409 en carreras | El niño no sabía si su tinta llegó; la app quedaba "conectada" sin poder guardar; cada deploy invalidaba los CSRF |
 | web | El generador de clases pasa a `/app/preparacion`. El escritorio deja esa pantalla y se queda en abrir la hoja, dibujar, guardar en local, subir en cola y sincronizar. | La clase se publica desde cualquier lugar al pulsar Guardar. |
-| web | Se pausa el desarrollo del escritorio y de Android. La app se programa solo en la web. | Las dos carpetas quedan en el repositorio mientras la pausa sea temporal. |
+| web | Se quitan `desktop/` y `android/` del repositorio. La app se programa solo en la web. | Esas carpetas ya no se compilan ni se despliegan. El historial de git las conserva. |
 
 ## Siguiente, en orden
 
@@ -27,7 +27,7 @@
 ## Cómo trabajar un punto del roadmap
 
 1. Lee el archivo de `.memory/` que lo explica.
-2. Haz el cambio en la web y en el servidor si toca el API. El escritorio y Android están pausados.
+2. Haz el cambio en la web y en el servidor si toca el API. El escritorio y Android ya no están en el repositorio.
 3. Sube las versiones (`flujo-de-trabajo.md`).
 4. Compila, commit, push y mira el Deploy.
 5. Actualiza este archivo: mueve el punto a "Hecho" con su versión y su porqué.

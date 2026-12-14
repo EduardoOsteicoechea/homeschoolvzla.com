@@ -6,7 +6,6 @@ on:
     paths:
       - "frontend/**"
       - "backend/**"
-      - "android/**"
       - ".github/workflows/**"
   workflow_dispatch:
 
@@ -35,7 +34,7 @@ jobs:
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             frontend=true
             backend=true
-            android=true
+            android=false
           else
             BEFORE="${{ github.event.before }}"
             AFTER="${{ github.sha }}"

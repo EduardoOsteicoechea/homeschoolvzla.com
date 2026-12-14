@@ -6,8 +6,8 @@
 | --- | --- | --- |
 | `backend/**` | `go build ./...` y `gofmt -l <archivos>` (debe salir vacío) | `backend/` |
 | `frontend/**/*.js` | `node --check <archivo>` en cada archivo tocado | raíz |
-| `android/**` | nada. La app está pausada. El APK no se arma en un push | — |
-| `desktop/**` | nada. El cliente está pausado | — |
+| `android/**` | nada. La carpeta ya no está en el repositorio | — |
+| `desktop/**` | nada. La carpeta ya no está en el repositorio | — |
 
 No hay `npm run build`: el frontend es estático y se sube tal cual.
 
@@ -46,7 +46,7 @@ Un push a `main` corre `.github/workflows/deploy.yml`. Hace solo lo que cambió:
 
 - `frontend/**` → sube los archivos estáticos.
 - `backend/**` → compila el API para Linux, lo sube y reinicia el servicio.
-- `android/**` en un push **no** arma el APK. El teléfono está pausado. Un Deploy manual (`workflow_dispatch`) sí puede volver a firmarlo y subirlo.
+- `android/**` ya no está en el repositorio. El Deploy no arma el APK.
 
 Para mirarlo:
 

@@ -1,8 +1,8 @@
 # Android
 
-**Pausada.** No se le agregan pantallas ni se corrige la tinta aquí. El árbol `android/` queda como referencia del protocolo. El Deploy de `main` no arma el APK; solo un `workflow_dispatch` lo vuelve a firmar.
+**Fuera del repositorio.** El árbol `android/` se quitó. El APK que ya está en el servidor sigue en `/opt/apps/homeschoolvzla/android/shell.apk` y el menú lo baja por `GET /api/android/shell`. El Deploy ya no arma uno nuevo. El código queda en el historial de git.
 
-App nativa en Kotlin + Compose (`android/app/src/main/java/com/homeschoolvzla/shell/`). La hoja de clase **no** va en un WebView. El escritorio también está pausado. El cliente que sigue en desarrollo es la web.
+App nativa en Kotlin + Compose. La hoja de clase no iba en un WebView. El cliente que sigue en desarrollo es la web.
 
 ## Archivos clave
 

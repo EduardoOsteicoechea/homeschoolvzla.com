@@ -1,18 +1,12 @@
 # Escritorio
 
-**Pausado.** No se le agregan pantallas ni se corrige la tinta aquí. El árbol `desktop/` queda en el repositorio. El cliente que sigue en desarrollo es la web.
+**Fuera del repositorio.** El árbol `desktop/` se quitó. Un exe ya instalado fuera de esta carpeta sigue donde esté. El código queda en el historial de git. El cliente que sigue en desarrollo es la web.
 
-Cliente nativo en C# y WPF (`desktop/`). La hoja de clase no va en un WebView ni en `InkCanvas`: el archivo sigue siendo SVG en milímetros de la hoja apaisada (279,4 × 215,9).
+Cliente nativo en C# y WPF. La hoja de clase no iba en un WebView ni en `InkCanvas`: el archivo seguía siendo SVG en milímetros de la hoja apaisada (279,4 × 215,9).
 
 ## Compilar
 
-Desde la raíz del repo:
-
-```text
-dotnet build desktop -c Release
-```
-
-El exe queda en `desktop/bin/Release/`. No se sube al VPS. `desktop/bin/` y `desktop/obj/` no van a git.
+Esa carpeta ya no está. El comando era `dotnet build desktop -c Release` y el exe quedaba en `desktop/bin/Release/`. No se subía al VPS.
 
 ## Archivos
 

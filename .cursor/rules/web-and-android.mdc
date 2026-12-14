@@ -1,24 +1,21 @@
 ---
-description: La app se programa en la web. El escritorio y Android están pausados.
+description: La app se programa en la web. El escritorio y Android ya no están en el repositorio.
 alwaysApply: true
 ---
 
-# Web. Escritorio y Android en pausa
+# Web
 
-Un cambio de la app (clases, editor, comparación, sesión, barras, hojas) se planifica, se evalúa y se programa solo en la web. El escritorio y Android no entran en ese turno.
+Un cambio de la app (clases, editor, comparación, sesión, barras, hojas) se planifica, se evalúa y se programa solo en la web.
 
 - Web: HTML, CSS y JS en `frontend/`.
-- Escritorio (`desktop/`) está pausado. No se le agregan funciones, no se corrige y no se compila.
-- Android (`android/`) está pausado. No se le agregan funciones ni se corrige. El APK solo se vuelve a armar con un Deploy manual.
+- El escritorio y Android salieron del repositorio. No se recrean `desktop/` ni `android/`. El código queda en el historial de git, antes de quitarlos.
 - La preparación de la hoja vive solo en la web, en `/app/preparacion`.
-
-Las carpetas `desktop/` y `android/` se quedan en el repositorio mientras la pausa sea temporal. No se borran en un cambio de la web.
 
 Si la web muestra una fila y no cabe, la fila se desplaza de lado. No se apila en columna para ahorrar ancho.
 
 Las barras laterales quedan fijas y no cambian cuando hay zoom. El acercar y los diálogos viven solo en el panel principal, separados 1 rem de sus bordes. No hay un panel detrás que tape o bloquee las barras.
 
 ```text
-❌ BAD: tocar desktop/ o android/ para acompañar un cambio de la web
+❌ BAD: volver a crear desktop/ o android/ para acompañar un cambio de la web
 ✅ GOOD: el cambio queda en frontend/ y, si hace falta, en backend/
 ```
