@@ -7,12 +7,15 @@ const root = document.querySelector("[data-chat]");
 const log = root?.querySelector("[data-log]");
 const mic = root?.querySelector("[data-mic]");
 const status = root?.querySelector("[data-status]");
+const draft = root?.querySelector("textarea");
+const form = root?.querySelector("form");
 const turns = [];
 const queued = [];
 let chain = Promise.resolve();
-let live = null;
 let heardPartial = false;
+let dropCommit = false;
 let lastCommitted = "";
+let utterStart = -1;
 let listening = false;
 let socket = null;
 let audioCtx = null;
@@ -77,33 +80,60 @@ function fillFormatted(el, text) {
   scrollLog();
 }
 
+function showDraft(text) {
+  if (!(draft instanceof HTMLTextAreaElement)) return;
+  draft.value = text;
+}
+
+function placeUtterance(spoken, close) {
+  if (!(draft instanceof HTMLTextAreaElement)) return;
+  const spokenClean = spoken.trim();
+  if (!spokenClean) return;
+  const current = draft.value;
+  let start = utterStart;
+  if (start < 0 || start > current.length) start = current.length;
+  let prefix = current.slice(0, start);
+  if (prefix.length > 0 && !/\s$/.test(prefix)) prefix += " ";
+  if (utterStart < 0) utterStart = prefix.length;
+  showDraft(prefix + spokenClean);
+  if (close) utterStart = -1;
+}
+
+function deliver(clean) {
+  if (!clean || !(log instanceof HTMLElement)) return;
+  if (utterStart >= 0) dropCommit = true;
+  utterStart = -1;
+  heardPartial = false;
+  lastCommitted = clean;
+  showDraft("");
+  const bubble = addBubble("user");
+  bubble.textContent = clean;
+  queued.push(clean);
+  const pending = addBubble("assistant");
+  pending.textContent = "…";
+  chain = chain.then(() => completeTurn(pending));
+}
+
 function onPartial(text) {
   const clean = text.trim();
   if (!clean) return;
   heardPartial = true;
-  if (!live) live = addBubble("user");
-  live.textContent = clean;
-  scrollLog();
+  placeUtterance(clean, false);
 }
 
 function onCommitted(text) {
   const clean = text.trim();
   if (!clean) return;
-  if (!heardPartial && lastCommitted === clean) {
-    if (live && live.dataset.sent !== "1") live.remove();
-    live = null;
+  if (dropCommit) {
+    dropCommit = false;
+    utterStart = -1;
+    heardPartial = false;
     return;
   }
+  if (!heardPartial && lastCommitted === clean) return;
   heardPartial = false;
   lastCommitted = clean;
-  if (!live) live = addBubble("user");
-  live.textContent = clean;
-  live.dataset.sent = "1";
-  live = null;
-  queued.push(clean);
-  const pending = addBubble("assistant");
-  pending.textContent = "…";
-  chain = chain.then(() => completeTurn(pending));
+  placeUtterance(clean, true);
 }
 
 async function completeTurn(pending) {
@@ -279,14 +309,16 @@ async function stopMic() {
   socket = null;
   sessionReady = false;
   pendingAudio.length = 0;
-  setStatus("Listo. Pulsa Hablar para seguir.");
+  setStatus("El texto se queda en la barra. Pulsa enviar cuando termines.");
 }
 
 function paintMic(on) {
   if (!(mic instanceof HTMLButtonElement)) return;
   mic.setAttribute("aria-pressed", String(on));
-  const label = mic.lastChild;
-  if (label) label.textContent = on ? " Detener" : " Hablar";
+  mic.setAttribute("aria-label", on ? "Detener" : "Hablar");
+  mic.title = on ? "Detener" : "Hablar";
+  const icon = mic.querySelector(".material-symbols-outlined");
+  if (icon) icon.textContent = on ? "stop" : "mic";
 }
 
 if (mic instanceof HTMLButtonElement && log instanceof HTMLElement) {
@@ -314,5 +346,19 @@ if (mic instanceof HTMLButtonElement && log instanceof HTMLElement) {
     } finally {
       mic.disabled = false;
     }
+  });
+}
+
+if (draft instanceof HTMLTextAreaElement) {
+  draft.addEventListener("input", () => {
+    utterStart = -1;
+  });
+}
+
+if (form instanceof HTMLFormElement) {
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (!(draft instanceof HTMLTextAreaElement)) return;
+    deliver(draft.value.trim());
   });
 }

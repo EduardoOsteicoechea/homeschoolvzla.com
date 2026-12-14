@@ -6911,29 +6911,22 @@ body[data-page="agentes"] main {
 .chat-compose__actions {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: var(--rail-gap);
 }
 
-.chat-compose__actions button,
-.chat-bar button {
+.chat-compose__actions button {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--rail-gap);
-  height: calc(var(--control-height) * 1.5);
-  padding: var(--control-padding-block) var(--space-padding);
+  width: var(--button-size);
+  height: var(--button-size);
+  padding: 0;
   border: calc(var(--border-width) * 2) solid var(--color-text);
   border-radius: var(--border-radius);
-  background: var(--color-button-bg);
-  color: var(--color-button-fg);
-  font-size: var(--font-size-md);
-  font-weight: 650;
+  background: var(--color-surface);
+  color: var(--color-text);
   cursor: pointer;
-}
-
-.chat-compose__actions [data-mic],
-.chat-bar [data-mic] {
-  flex: 1;
 }
 
 .chat-compose__actions button[aria-pressed="true"],

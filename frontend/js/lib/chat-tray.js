@@ -24,7 +24,7 @@ export function createChatTray(onClose) {
   log.className = "chat-log";
   const status = document.createElement("p");
   status.className = "item-meta";
-  status.textContent = "Escribe o pulsa Hablar. El texto entra mientras dictas.";
+  status.textContent = "El texto se queda en la barra. Pulsa enviar cuando termines el párrafo.";
   const form = document.createElement("form");
   form.className = "chat-compose";
   const draft = document.createElement("textarea");
@@ -37,14 +37,22 @@ export function createChatTray(onClose) {
   mic.type = "button";
   mic.dataset.mic = "";
   mic.setAttribute("aria-pressed", "false");
+  mic.title = "Hablar";
+  mic.setAttribute("aria-label", "Hablar");
   const micIcon = document.createElement("span");
   micIcon.className = "material-symbols-outlined";
   micIcon.setAttribute("aria-hidden", "true");
   micIcon.textContent = "mic";
-  mic.append(micIcon, document.createTextNode(" Hablar"));
+  mic.append(micIcon);
   const send = document.createElement("button");
   send.type = "submit";
-  send.textContent = "Enviar";
+  send.title = "Enviar";
+  send.setAttribute("aria-label", "Enviar");
+  const sendIcon = document.createElement("span");
+  sendIcon.className = "material-symbols-outlined";
+  sendIcon.setAttribute("aria-hidden", "true");
+  sendIcon.textContent = "send";
+  send.append(sendIcon);
   actions.append(mic, send);
   form.append(draft, actions);
   tray.append(head, log, status, form);
@@ -52,9 +60,11 @@ export function createChatTray(onClose) {
   const turns = [];
   const queued = [];
   let chain = Promise.resolve();
-  let live = null;
   let heardPartial = false;
+  let paintDraft = false;
+  let dropCommit = false;
   let lastCommitted = "";
+  let utterStart = -1;
   let listening = false;
   let socket = null;
   let audioCtx = null;
@@ -154,14 +164,34 @@ export function createChatTray(onClose) {
     fillFormatted(pending, reply);
   }
 
+  function showDraft(text) {
+    paintDraft = true;
+    draft.value = text;
+    paintDraft = false;
+  }
+
+  function placeUtterance(spoken, close) {
+    const spokenClean = spoken.trim();
+    if (!spokenClean) return;
+    const current = draft.value;
+    let start = utterStart;
+    if (start < 0 || start > current.length) start = current.length;
+    let prefix = current.slice(0, start);
+    if (prefix.length > 0 && !/\s$/.test(prefix)) prefix += " ";
+    if (utterStart < 0) utterStart = prefix.length;
+    showDraft(prefix + spokenClean);
+    if (close) utterStart = -1;
+  }
+
   function deliver(clean) {
     if (!clean) return;
-    lastCommitted = clean;
+    if (utterStart >= 0) dropCommit = true;
+    utterStart = -1;
     heardPartial = false;
-    draft.value = "";
-    if (!live) live = addBubble("user");
-    live.textContent = clean;
-    live = null;
+    lastCommitted = clean;
+    showDraft("");
+    const bubble = addBubble("user");
+    bubble.textContent = clean;
     enqueue(clean);
   }
 
@@ -169,22 +199,22 @@ export function createChatTray(onClose) {
     const clean = text.trim();
     if (!clean) return;
     heardPartial = true;
-    draft.value = clean;
-    if (!live) live = addBubble("user");
-    live.textContent = clean;
-    scrollLog();
+    placeUtterance(clean, false);
   }
 
   function onCommitted(text) {
-    const clean = (draft.value || text).trim();
+    const clean = text.trim();
     if (!clean) return;
-    if (!heardPartial && lastCommitted === clean) {
-      if (live && live.dataset.sent !== "1") live.remove();
-      live = null;
+    if (dropCommit) {
+      dropCommit = false;
+      utterStart = -1;
+      heardPartial = false;
       return;
     }
-    if (live) live.dataset.sent = "1";
-    deliver(clean);
+    if (!heardPartial && lastCommitted === clean) return;
+    heardPartial = false;
+    lastCommitted = clean;
+    placeUtterance(clean, true);
   }
 
   function pcm16(float32, inRate) {
@@ -265,8 +295,9 @@ export function createChatTray(onClose) {
 
   function paintMic(on) {
     mic.setAttribute("aria-pressed", String(on));
-    const label = mic.lastChild;
-    if (label) label.textContent = on ? " Detener" : " Hablar";
+    mic.setAttribute("aria-label", on ? "Detener" : "Hablar");
+    mic.title = on ? "Detener" : "Hablar";
+    micIcon.textContent = on ? "stop" : "mic";
   }
 
   async function startMic() {
@@ -328,7 +359,7 @@ export function createChatTray(onClose) {
     sessionReady = false;
     pendingAudio.length = 0;
     paintMic(false);
-    setStatus("Escribe o pulsa Hablar.");
+    setStatus("El texto se queda en la barra. Pulsa enviar cuando termines.");
   }
 
   mic.addEventListener("click", async () => {
@@ -356,13 +387,13 @@ export function createChatTray(onClose) {
     }
   });
 
+  draft.addEventListener("input", () => {
+    if (!paintDraft) utterStart = -1;
+  });
+
   form.addEventListener("submit", (event) => {
     event.preventDefault();
-    const clean = draft.value.trim();
-    if (!clean) return;
-    if (live) live.dataset.sent = "1";
-    heardPartial = false;
-    deliver(clean);
+    deliver(draft.value.trim());
   });
 
   shut.addEventListener("click", () => onClose());

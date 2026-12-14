@@ -36,13 +36,18 @@
   <h1 class="page-title-sr">Chat</h1>
   <section class="chat-page" data-chat>
     <div class="chat-log" data-log></div>
-    <div class="chat-bar">
-      <button type="button" data-mic aria-pressed="false">
-        <span class="material-symbols-outlined" aria-hidden="true">mic</span>
-        Hablar
-      </button>
-      <p class="item-meta" data-status>Pulsa Hablar y dicta. El texto entra mientras hablas.</p>
-    </div>
+    <p class="item-meta" data-status>El texto se queda en la barra. Pulsa enviar cuando termines el párrafo.</p>
+    <form class="chat-compose">
+      <textarea rows="3" aria-label="Mensaje" placeholder="Escribe un mensaje"></textarea>
+      <div class="chat-compose__actions">
+        <button type="button" data-mic aria-pressed="false" title="Hablar" aria-label="Hablar">
+          <span class="material-symbols-outlined" aria-hidden="true">mic</span>
+        </button>
+        <button type="submit" data-send title="Enviar" aria-label="Enviar">
+          <span class="material-symbols-outlined" aria-hidden="true">send</span>
+        </button>
+      </div>
+    </form>
   </section>
 </main>
 <div id="error-modal" class="error-modal" hidden>

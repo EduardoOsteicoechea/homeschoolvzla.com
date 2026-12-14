@@ -4,7 +4,6 @@ using System.Text;
 using System.Text.Json.Nodes;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Input;
 using System.Windows.Media;
 
 namespace Homeschool;
@@ -33,9 +32,11 @@ public sealed class ChatView : DockPanel, ILiveView
     ClientWebSocket? _socket;
     MicPcm? _micCapture;
     CancellationTokenSource? _session;
-    TextBlock? _live;
     bool _heardPartial;
+    bool _paintDraft;
+    bool _dropCommit;
     string _lastCommitted = "";
+    int _utterStart = -1;
     bool _listening;
     bool _sessionReady;
     int _busyStop;
@@ -43,45 +44,24 @@ public sealed class ChatView : DockPanel, ILiveView
     public ChatView(AppModel model, Action? close = null)
     {
         _model = model;
-        _status.Text = "Escribe o pulsa Hablar. El texto entra mientras dictas.";
-        _mic = new Button
+        _status.Text = "El texto se queda en la barra. Pulsa enviar cuando termines el párrafo.";
+        _draft.AcceptsReturn = true;
+        _draft.MinHeight = 72;
+        _draft.TextChanged += (_, _) =>
         {
-            MinHeight = 52,
-            MinWidth = 160,
-            Margin = new Thickness(12, 0, 8, 12),
-            FontSize = 18,
-            FontWeight = FontWeights.Bold,
-            Template = Chrome.Bare,
-            HorizontalAlignment = HorizontalAlignment.Stretch,
+            if (!_paintDraft) _utterStart = -1;
         };
+        _mic = IconButton("\uE720", "Hablar");
         _mic.Click += (_, _) => _ = Toggle();
         PaintMic(false);
-        _send = new Button
-        {
-            Content = "Enviar",
-            MinHeight = 52,
-            MinWidth = 120,
-            Margin = new Thickness(0, 0, 12, 12),
-            FontSize = 18,
-            FontWeight = FontWeights.Bold,
-            Background = Brushes.White,
-            Foreground = Brushes.Black,
-            BorderBrush = Brushes.Black,
-            BorderThickness = new Thickness(2),
-            Template = Chrome.Bare,
-        };
+        _send = IconButton("\uE724", "Enviar");
         _send.Click += (_, _) => SendDraft();
-        _draft.KeyDown += (_, e) =>
+        var actions = new StackPanel
         {
-            if (e.Key != Key.Enter) return;
-            SendDraft();
-            e.Handled = true;
+            Orientation = Orientation.Horizontal,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            Margin = new Thickness(12, 0, 12, 12),
         };
-        var actions = new Grid { Margin = new Thickness(0) };
-        actions.ColumnDefinitions.Add(new ColumnDefinition());
-        actions.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        Grid.SetColumn(_mic, 0);
-        Grid.SetColumn(_send, 1);
         actions.Children.Add(_mic);
         actions.Children.Add(_send);
         var head = new DockPanel { Margin = new Thickness(12, 8, 8, 8) };
@@ -308,25 +288,70 @@ public sealed class ChatView : DockPanel, ILiveView
             _status.Text = "No se pudo transcribir.";
     }
 
+    static Button IconButton(string glyph, string tip)
+    {
+        return new Button
+        {
+            Content = glyph,
+            FontFamily = new FontFamily("Segoe MDL2 Assets"),
+            FontSize = 16,
+            Width = 40,
+            Height = 40,
+            Margin = new Thickness(8, 0, 0, 0),
+            Padding = new Thickness(0),
+            HorizontalContentAlignment = HorizontalAlignment.Center,
+            VerticalContentAlignment = VerticalAlignment.Center,
+            ToolTip = tip,
+            Background = Brushes.White,
+            Foreground = Brushes.Black,
+            BorderBrush = Brushes.Black,
+            BorderThickness = new Thickness(2),
+            Template = Chrome.Bare,
+        };
+    }
+
     void PaintMic(bool on)
     {
-        _mic.Content = on ? "Detener" : "Hablar";
-        _mic.Background = on ? new SolidColorBrush(Color.FromRgb(176, 32, 32)) : Brushes.Black;
-        _mic.Foreground = Brushes.White;
+        _mic.Content = on ? "\uE71A" : "\uE720";
+        _mic.ToolTip = on ? "Detener" : "Hablar";
+        _mic.Background = on ? new SolidColorBrush(Color.FromRgb(176, 32, 32)) : Brushes.White;
+        _mic.Foreground = on ? Brushes.White : Brushes.Black;
         _mic.BorderBrush = Brushes.Black;
         _mic.BorderThickness = new Thickness(2);
+    }
+
+    void ShowDraft(string text)
+    {
+        _paintDraft = true;
+        _draft.Text = text;
+        _draft.CaretIndex = text.Length;
+        _paintDraft = false;
+    }
+
+    void PlaceUtterance(string spoken, bool close)
+    {
+        var spokenClean = spoken.Trim();
+        if (spokenClean.Length == 0) return;
+        var current = _draft.Text;
+        var start = _utterStart;
+        if (start < 0 || start > current.Length) start = current.Length;
+        var prefix = current[..start];
+        if (prefix.Length > 0 && !char.IsWhiteSpace(prefix[^1])) prefix += " ";
+        if (_utterStart < 0) _utterStart = prefix.Length;
+        ShowDraft(prefix + spokenClean);
+        if (close) _utterStart = -1;
     }
 
     void SendDraft()
     {
         var clean = _draft.Text.Trim();
         if (clean.Length == 0) return;
+        if (_utterStart >= 0) _dropCommit = true;
+        _utterStart = -1;
         _heardPartial = false;
         _lastCommitted = clean;
-        _draft.Clear();
-        if (_live == null) AddBubble("user", clean);
-        else _live.Text = clean;
-        _live = null;
+        ShowDraft("");
+        AddBubble("user", clean);
         _ = Reply(clean);
     }
 
@@ -335,30 +360,24 @@ public sealed class ChatView : DockPanel, ILiveView
         var clean = text.Trim();
         if (clean.Length == 0) return;
         _heardPartial = true;
-        _draft.Text = clean;
-        _draft.CaretIndex = _draft.Text.Length;
-        if (_live == null) _live = AddBubble("user", "");
-        _live.Text = clean;
-        _scroll.ScrollToEnd();
+        PlaceUtterance(clean, false);
     }
 
     void OnCommitted(string text)
     {
         var clean = text.Trim();
         if (clean.Length == 0) return;
-        if (!_heardPartial && _lastCommitted == clean)
+        if (_dropCommit)
         {
-            if (_live != null) _log.Children.Remove(_live.Parent as UIElement ?? _live);
-            _live = null;
+            _dropCommit = false;
+            _utterStart = -1;
+            _heardPartial = false;
             return;
         }
+        if (!_heardPartial && _lastCommitted == clean) return;
         _heardPartial = false;
         _lastCommitted = clean;
-        _draft.Clear();
-        if (_live == null) _live = AddBubble("user", clean);
-        else _live.Text = clean;
-        _live = null;
-        _ = Reply(clean);
+        PlaceUtterance(clean, true);
     }
 
     async Task Reply(string userText)
