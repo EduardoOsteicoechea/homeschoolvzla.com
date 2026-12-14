@@ -69,7 +69,7 @@ func (a *App) putSheetLayoutHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if day < 51 {
-		body.HideText = false
+		body.HideText = nil
 	}
 	if err := a.saveSheetLayout(r.Context(), day, section, body); err != nil {
 		log.Printf("sheet_layout save request_id=%s day=%d section=%s err=%v", requestID(r), day, section, err)
@@ -102,7 +102,7 @@ func (a *App) previewSheetLayoutHandler(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	if day < 51 {
-		body.HideText = false
+		body.HideText = nil
 	}
 	a.writeLayoutView(w, r, day, section, &body)
 }

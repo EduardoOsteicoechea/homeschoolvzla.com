@@ -27,7 +27,7 @@ type SheetLayout struct {
 	H        float64       `json:"h"`
 	Sheets   []LayoutSheet `json:"sheets,omitempty"`
 	Rects    []LayoutRect  `json:"rects"`
-	HideText bool          `json:"hideText,omitempty"`
+	HideText *bool         `json:"hideText,omitempty"`
 }
 
 // LayoutSheet is one page in preparation: clase, preguntas, or evidencias.
@@ -91,6 +91,10 @@ type LatticeSpec struct {
 	ContentTop float64      `json:"contentTop"`
 	Columns    [][2]float64 `json:"columns"`
 	BandTops   []float64    `json:"bandTops"`
+}
+
+func hidesSheetText(layout *SheetLayout, planDay int) bool {
+	return planDay >= 51 && layout != nil && layout.HideText != nil && *layout.HideText
 }
 
 // SheetLayoutView is what the preparation screen loads.

@@ -421,8 +421,9 @@ function applyView(data, keepDraft) {
     return next;
   });
   state.sheet = 0;
-  state.hideText = state.week >= 11 && Boolean(layout?.hideText);
-  state.clean = state.hideText;
+  const stored = layout != null && Object.prototype.hasOwnProperty.call(layout, "hideText");
+  state.hideText = state.week >= 11 && (stored ? Boolean(layout.hideText) : true);
+  state.clean = stored && state.hideText;
   state.rects = (layout?.rects || []).map((box) => ({
     id: box.id,
     type: box.type,
@@ -457,6 +458,7 @@ function applyView(data, keepDraft) {
   paintChrome();
   paintSheet();
   paintSide();
+  if (state.week >= 11 && state.hideText && !state.clean) queuePreview();
   void hydrate();
 }
 
@@ -921,7 +923,7 @@ function paintSheet() {
   const host = document.querySelector("[data-sheet]");
   if (!host) return;
   host.replaceChildren();
-  const bg = svgEl("svg", { viewBox: `0 0 ${PAGE_W} ${PAGE_H}` });
+  const bg = svgEl("svg", { viewBox: `0 0 ${PAGE_W} ${PAGE_H}`, "pointer-events": "none" });
   if (currentKind() !== "evidencias" && backgroundSvg().includes("<svg")) {
     const doc = new DOMParser().parseFromString(backgroundSvg(), "image/svg+xml");
     [...doc.documentElement.childNodes].forEach((node) => bg.append(document.importNode(node, true)));
@@ -930,6 +932,7 @@ function paintSheet() {
   }
   const overlay = svgEl("svg", { viewBox: `0 0 ${PAGE_W} ${PAGE_H}` });
   overlay.dataset.overlay = "";
+  overlay.append(svgEl("rect", { x: 0, y: 0, width: PAGE_W, height: PAGE_H, fill: "#ffffff", "fill-opacity": "0", "pointer-events": "all" }));
   if (state.grid && currentKind() !== "evidencias") {
     const xs = moduleXs();
     const ys = contentTops();
