@@ -2979,9 +2979,9 @@ function paintZoomInk() {
 
 function fillZoomSheet(region) {
   state.regionZoom = 1;
-  const frame = zoomView(region);
-  zoomInk.setAttribute("viewBox", `${frame.x} ${frame.y} ${frame.w} ${frame.h}`);
-  zoomInk.style.aspectRatio = `${frame.w} / ${frame.h}`;
+  const view = zoomView(region);
+  zoomInk.setAttribute("viewBox", `${view.x} ${view.y} ${view.w} ${view.h}`);
+  zoomInk.style.aspectRatio = `${view.w} / ${view.h}`;
   const frame = document.createElementNS(SVG_NS, "g");
   frame.setAttribute("class", "homework-task__zoom-bg");
   if (bg?.dataset.photo === "true") frame.dataset.photo = "true";
