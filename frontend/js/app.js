@@ -192,10 +192,11 @@ function mountSiteChrome() {
   outIcon.setAttribute("aria-hidden", "true");
   outIcon.textContent = "logout";
   logout.append(outIcon, document.createTextNode("Salir"));
+  const clases = menuLink("/app/clases", "school", "Clases", "auth");
+  clases.classList.add("button");
   list.append(
+    clases,
     enter,
-    logout,
-    menuLink("/app/clases", "school", "Clases", "auth"),
     chatButton(),
     menuLink("/app/salidas", "hiking", "Salidas", "auth"),
     menuLink("/app/trabajosemestral", "assignment", "Proyectos", "auth"),
@@ -209,6 +210,7 @@ function mountSiteChrome() {
     menuLink("/app/preparacion", "edit_note", "Preparación", "admin"),
     menuLink("/app/clavesapi", "key", "Claves de API", "admin"),
     menuLink("/app/agentes", "smart_toy", "Agentes de IA", "admin"),
+    logout,
   );
   dialog.append(head, list);
   modal.append(dialog);
