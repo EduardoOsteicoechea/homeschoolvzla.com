@@ -8,8 +8,6 @@ export function createChatTray(onClose, hooks = {}) {
   tray.setAttribute("aria-label", "Chat");
   const head = document.createElement("header");
   head.className = "chat-tray__head";
-  const title = document.createElement("span");
-  title.textContent = "Chat";
   const shut = document.createElement("button");
   shut.type = "button";
   shut.title = "Cerrar chat";
@@ -19,7 +17,12 @@ export function createChatTray(onClose, hooks = {}) {
   shutIcon.setAttribute("aria-hidden", "true");
   shutIcon.textContent = "close";
   shut.append(shutIcon);
-  head.append(title, shut);
+  if (!hooks.immerse) {
+    const title = document.createElement("span");
+    title.textContent = "Chat";
+    head.append(title);
+  }
+  head.append(shut);
   const log = document.createElement("div");
   log.className = "chat-log";
   const status = document.createElement("p");

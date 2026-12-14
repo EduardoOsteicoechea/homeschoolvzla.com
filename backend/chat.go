@@ -11,7 +11,6 @@ import (
 	"net/url"
 	"os"
 	"strings"
-	"sync"
 	"time"
 	"unicode/utf8"
 
@@ -400,96 +399,47 @@ func (a *App) postChatSpeak(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-var (
-	elevenVoiceMu sync.Mutex
-	elevenVoiceID string
-)
+// Premade voices the free text-to-speech key can use. Library voices answer 402.
+var premadeVoices = []string{
+	"JBFqnCBsd6RMkjVDRZzb",
+	"EXAVITQu4vr4xnSDxMaL",
+	"pNInz6obpgDQGcFmaJgB",
+	"onwK4e9ZLuTAKqWW03F9",
+}
 
 func elevenSpeak(ctx context.Context, text string) ([]byte, error) {
 	key := strings.TrimSpace(os.Getenv("ELEVEN_LABS_API_KEY"))
 	if key == "" {
 		return nil, errReviewEmpty
 	}
-	voice, err := elevenVoice(ctx, key)
-	if err != nil {
-		return nil, err
-	}
 	model := strings.TrimSpace(os.Getenv("ELEVEN_LABS_TTS_MODEL"))
 	if model == "" {
-		model = "eleven_multilingual_v2"
+		model = "eleven_flash_v2_5"
 	}
-	audio, err := elevenTTS(ctx, key, voice, model, text, true)
-	if err == nil {
-		return audio, nil
-	}
-	return elevenTTS(ctx, key, voice, model, text, false)
-}
-
-func elevenVoice(ctx context.Context, key string) (string, error) {
+	seen := map[string]bool{}
+	voices := make([]string, 0, len(premadeVoices)+1)
 	if id := strings.TrimSpace(os.Getenv("ELEVEN_LABS_VOICE_ID")); id != "" {
-		return id, nil
+		voices = append(voices, id)
 	}
-	elevenVoiceMu.Lock()
-	defer elevenVoiceMu.Unlock()
-	if elevenVoiceID != "" {
-		return elevenVoiceID, nil
-	}
-	id, err := fetchElevenVoice(ctx, key)
-	if err != nil {
-		return "", err
-	}
-	elevenVoiceID = id
-	return id, nil
-}
-
-func fetchElevenVoice(ctx context.Context, key string) (string, error) {
-	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)
-	defer cancel()
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, "https://api.elevenlabs.io/v1/voices", nil)
-	if err != nil {
-		return "", err
-	}
-	req.Header.Set("xi-api-key", key)
-	resp, err := http.DefaultClient.Do(req)
-	if err != nil {
-		return "", err
-	}
-	defer resp.Body.Close()
-	raw, _ := io.ReadAll(io.LimitReader(resp.Body, 2<<20))
-	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return "", errReviewEmpty
-	}
-	var parsed struct {
-		Voices []struct {
-			ID     string            `json:"voice_id"`
-			Labels map[string]string `json:"labels"`
-		} `json:"voices"`
-	}
-	if json.Unmarshal(raw, &parsed) != nil {
-		return "", errReviewEmpty
-	}
-	fallback := ""
-	for _, voice := range parsed.Voices {
-		id := strings.TrimSpace(voice.ID)
-		if id == "" {
+	voices = append(voices, premadeVoices...)
+	var last error = errReviewEmpty
+	for _, voice := range voices {
+		if seen[voice] {
 			continue
 		}
-		if fallback == "" {
-			fallback = id
+		seen[voice] = true
+		audio, err := elevenTTS(ctx, key, voice, model, text, true)
+		if err == nil {
+			return audio, nil
 		}
-		if spanishVoice(voice.Labels) {
-			return id, nil
+		last = err
+		audio, err = elevenTTS(ctx, key, voice, model, text, false)
+		if err == nil {
+			return audio, nil
 		}
+		last = err
 	}
-	if fallback == "" {
-		return "", errReviewEmpty
-	}
-	return fallback, nil
-}
-
-func spanishVoice(labels map[string]string) bool {
-	lang := strings.ToLower(labels["language"] + " " + labels["accent"] + " " + labels["locale"])
-	return strings.Contains(lang, "es") || strings.Contains(lang, "span")
+	return nil, last
 }
 
 func elevenTTS(ctx context.Context, key, voice, model, text string, withLang bool) ([]byte, error) {
