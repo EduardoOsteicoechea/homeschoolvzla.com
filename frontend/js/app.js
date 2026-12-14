@@ -71,12 +71,6 @@ function iconButton(label, name) {
   return button;
 }
 
-function androidDownload() {
-  const link = menuLink("/api/android/shell", "android", "Android", "admin");
-  link.setAttribute("download", "homeschool-shell.apk");
-  return link;
-}
-
 function menuLink(href, mark, label, access) {
   const link = document.createElement("a");
   link.href = href;
@@ -215,7 +209,6 @@ function mountSiteChrome() {
     menuLink("/app/preparacion", "edit_note", "Preparación", "admin"),
     menuLink("/app/clavesapi", "key", "Claves de API", "admin"),
     menuLink("/app/agentes", "smart_toy", "Agentes de IA", "admin"),
-    androidDownload(),
   );
   dialog.append(head, list);
   modal.append(dialog);
