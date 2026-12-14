@@ -6871,6 +6871,56 @@ body[data-page="agentes"] main {
   color: var(--color-button-fg);
 }
 
+.chat-tray--immerse .chat-bubble {
+  margin-left: 10%;
+}
+
+.chat-tray--immerse .chat-bubble--user {
+  margin-left: 0;
+  margin-right: 10%;
+}
+
+.chat-tray--immerse .chat-bubble--selected {
+  outline: var(--border-width) solid var(--color-text);
+  outline-offset: var(--border-width);
+}
+
+.chat-bubble__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--rail-gap);
+  margin-top: var(--rail-gap);
+}
+
+.chat-bubble__actions button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--button-size);
+  height: var(--button-size);
+  padding: 0;
+  border: calc(var(--border-width) * 2) solid var(--color-text);
+  border-radius: var(--border-radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.chat-tray--immerse .chat-mark {
+  width: auto;
+  min-width: var(--button-size);
+  padding: 0 var(--control-padding-inline);
+  border: 0;
+  background: #22c55e;
+  color: #14281a;
+  font-size: var(--font-size-xs);
+}
+
+.chat-tray--immerse .chat-mark[data-wrong="true"] {
+  background: var(--color-err);
+  color: var(--color-bg);
+}
+
 .chat-bar {
   display: flex;
   align-items: center;
@@ -6923,6 +6973,29 @@ body:has(.site-menu:not([hidden])) .homework-task__modal {
 
 body:has(.site-menu:not([hidden])) .homework-task__zoom {
   left: calc(((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 2) + var(--modal-width) + 2rem);
+}
+
+.chat-tray--immerse {
+  z-index: 16;
+  top: 2rem;
+  right: auto;
+  bottom: 2rem;
+  left: calc((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 2);
+  width: var(--modal-width);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--border-radius);
+}
+
+body:has(.chat-tray--immerse:not([hidden])) .homework-task__zoom {
+  left: calc(((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 2) + var(--modal-width) + 2rem);
+}
+
+body:has(.site-menu:not([hidden])) .chat-tray--immerse {
+  left: calc(((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 2) + var(--modal-width));
+}
+
+body:has(.site-menu:not([hidden])):has(.chat-tray--immerse:not([hidden])) .homework-task__zoom {
+  left: calc(((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 2) + (var(--modal-width) * 2) + 2rem);
 }
 
 body:has(.site-menu:not([hidden]))[data-page="agentes"] main {

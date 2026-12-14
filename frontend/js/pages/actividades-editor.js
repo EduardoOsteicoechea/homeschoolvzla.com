@@ -1,6 +1,7 @@
 import { shellReady } from "/js/app.js";
 import { currentSession } from "/js/lib/auth.js";
 import { apiSend, refreshSession, sendKeepalive } from "/js/lib/api.js";
+import { createChatTray } from "/js/lib/chat-tray.js";
 import { showErrorModal } from "/js/lib/error-modal.js";
 import { clasesPath, routeStudentKey, routeTail } from "/js/lib/routes.js";
 import {
@@ -350,6 +351,7 @@ let pendingMoves = [];
 let inkRect = null;
 let zoomHits = null;
 let zoomModal = null;
+let immerseChat = null;
 let zoomScore = null;
 let zoomReview = null;
 const regionScores = new Map();
@@ -3041,14 +3043,21 @@ function paintZoomChrome() {
   const questions = state.immerseOn ? classQuestions() : [];
   if (zoomTools) {
     const off = locked();
-    zoomTools.replaceChildren(
+    const tools = [
       railButton("Lápiz", () => setTool("draw"), { icon: "draw", className: "site-rail__pencil", pressed: state.tool === "draw", disabled: off }),
       colorButton(),
       railButton("Goma", () => setTool("erase"), { icon: "ink_eraser", ink: "erase", pressed: state.tool === "erase", disabled: off }),
       brushButton(),
       railButton("Deshacer", undoLast, { icon: "undo", disabled: off || state.undo.length === 0 }),
       zoomReview,
-    );
+    ];
+    if (state.immerseOn) {
+      tools.push(railButton("Chat", () => toggleImmerseChat(), {
+        icon: "forum",
+        pressed: Boolean(immerseChat?.isOpen()),
+      }));
+    }
+    zoomTools.replaceChildren(...tools);
   }
   const count = zoomModal?.querySelector(".homework-task__zoom-count");
   if (count) count.textContent = questions.length ? `${state.immerseAt + 1} de ${questions.length}` : "";
@@ -3239,8 +3248,54 @@ function openRegionReviewDialog(row) {
   close.focus();
 }
 
+function zoomChatContext() {
+  const region = state.zoomRegion;
+  if (!region?.id) return null;
+  return {
+    studentKey,
+    planDay,
+    section,
+    page: region.sheet || state.sheetIndex,
+    region: region.id,
+  };
+}
+
+async function captureZoomShot() {
+  const region = state.zoomRegion;
+  if (!region || !zoomInk) return null;
+  if (state.draft) commitDraft();
+  const clone = zoomInk.cloneNode(true);
+  clone.querySelector(".homework-task__zoom-limit")?.remove();
+  clone.setAttribute("xmlns", SVG_NS);
+  const xml = new XMLSerializer().serializeToString(clone);
+  return rasterSvg(xml, zoomView(region));
+}
+
+function ensureImmerseChat() {
+  if (immerseChat) return immerseChat;
+  immerseChat = createChatTray(() => {
+    immerseChat.close();
+    paintZoomChrome();
+  }, {
+    immerse: true,
+    capture: captureZoomShot,
+    context: zoomChatContext,
+  });
+  document.body.append(immerseChat.tray);
+  return immerseChat;
+}
+
+function toggleImmerseChat() {
+  if (!state.immerseOn) return;
+  const chat = ensureImmerseChat();
+  if (chat.isOpen()) chat.close();
+  else chat.open();
+  paintZoomChrome();
+}
+
 function closeZoomModal() {
   if (state.draft) commitDraft();
+  immerseChat?.close();
   state.zoomRegion = null;
   state.immerseOn = false;
   zoomLive = null;

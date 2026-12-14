@@ -1,9 +1,9 @@
 import { apiSend } from "./api.js";
 import { apiFail } from "./productGate.js";
 
-export function createChatTray(onClose) {
+export function createChatTray(onClose, hooks = {}) {
   const tray = document.createElement("aside");
-  tray.className = "chat-tray";
+  tray.className = hooks.immerse ? "chat-tray chat-tray--immerse" : "chat-tray";
   tray.hidden = true;
   tray.setAttribute("aria-label", "Chat");
   const head = document.createElement("header");
@@ -24,7 +24,9 @@ export function createChatTray(onClose) {
   log.className = "chat-log";
   const status = document.createElement("p");
   status.className = "item-meta";
-  status.textContent = "El texto se queda en la barra. Pulsa enviar cuando termines el párrafo.";
+  status.textContent = hooks.immerse
+    ? "La foto de la pregunta sale con el mensaje."
+    : "El texto se queda en la barra. Pulsa enviar cuando termines el párrafo.";
   const form = document.createElement("form");
   form.className = "chat-compose";
   const draft = document.createElement("textarea");
@@ -72,6 +74,10 @@ export function createChatTray(onClose) {
   let processor = null;
   let stream = null;
   let sessionReady = false;
+  let spokeDraft = false;
+  let selectedTurn = "";
+  let turnSeq = 0;
+  let voice = null;
   const pendingAudio = [];
 
   function setStatus(text) {
@@ -82,12 +88,131 @@ export function createChatTray(onClose) {
     log.scrollTop = log.scrollHeight;
   }
 
-  function addBubble(kind) {
+  function addBubble(kind, id) {
     const bubble = document.createElement("div");
     bubble.className = kind === "user" ? "chat-bubble chat-bubble--user" : "chat-bubble";
+    if (id && kind === "user" && hooks.immerse) {
+      bubble.dataset.turn = id;
+      bubble.tabIndex = 0;
+      bubble.setAttribute("role", "button");
+      bubble.title = "Usar este mensaje como contexto de la nota";
+      const pick = () => selectTurn(id);
+      bubble.addEventListener("click", pick);
+      bubble.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        event.preventDefault();
+        pick();
+      });
+    }
     log.append(bubble);
     scrollLog();
     return bubble;
+  }
+
+  function selectTurn(id) {
+    selectedTurn = selectedTurn === id ? "" : id;
+    log.querySelectorAll(".chat-bubble--user").forEach((bubble) => {
+      bubble.classList.toggle("chat-bubble--selected", bubble.dataset.turn === selectedTurn);
+    });
+    paintLive();
+  }
+
+  function contextTurn(ownId) {
+    if (selectedTurn) {
+      const picked = turns.find((item) => item.id === selectedTurn && item.role === "user");
+      if (picked && (picked.reply || Number.isInteger(picked.score))) return picked;
+    }
+    return turns.find((item) => item.id === ownId && item.role === "user");
+  }
+
+  function paintLive() {
+    const live = log.querySelector("[data-live]");
+    if (!live) return;
+    const turn = contextTurn(live.dataset.own || "");
+    const mark = live.querySelector("[data-mark]");
+    const hear = live.querySelector("[data-voice]");
+    if (!turn) return;
+    const said = turn.content || "";
+    if (mark) {
+      if (!Number.isInteger(turn.score)) {
+        mark.hidden = true;
+      } else {
+        mark.hidden = false;
+        mark.textContent = String(turn.score);
+        mark.dataset.wrong = turn.score === 100 ? "false" : "true";
+        const title = said ? `Nota de «${said}»` : "Nota";
+        mark.title = title;
+        mark.setAttribute("aria-label", title);
+      }
+    }
+    if (hear) {
+      const title = said ? `Escuchar la respuesta de «${said}»` : "Escuchar";
+      hear.title = title;
+      hear.setAttribute("aria-label", title);
+      hear.hidden = Boolean(turn.spoken) && turn.heard === true;
+    }
+  }
+
+  function releaseLive() {
+    const live = log.querySelector("[data-live]");
+    if (!live) return;
+    const saved = selectedTurn;
+    selectedTurn = "";
+    paintLive();
+    selectedTurn = saved;
+    delete live.dataset.live;
+  }
+
+  function iconButton(name, label) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.title = label;
+    button.setAttribute("aria-label", label);
+    const icon = document.createElement("span");
+    icon.className = "material-symbols-outlined";
+    icon.setAttribute("aria-hidden", "true");
+    icon.textContent = name;
+    button.append(icon);
+    return button;
+  }
+
+  function primeVoice() {
+    if (!voice) voice = new Audio();
+    voice.muted = true;
+    const pending = voice.play();
+    if (pending) pending.catch(() => {});
+  }
+
+  function stopVoice() {
+    if (!voice) return;
+    voice.pause();
+    if (voice.dataset.url) URL.revokeObjectURL(voice.dataset.url);
+    delete voice.dataset.url;
+  }
+
+  async function playReply(text) {
+    const line = String(text || "").trim();
+    if (!line) throw new Error("voz");
+    const res = await apiSend("/chat/speak", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: line }),
+    }, { timeoutMs: 45000 });
+    const audio = String(res.data?.audio || "");
+    if (res.status < 200 || res.status >= 300 || !audio) {
+      apiFail(res.data?.message || "No se pudo leer en voz.", { requestId: res.requestId });
+      throw new Error("voz");
+    }
+    const binary = atob(audio);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+    const url = URL.createObjectURL(new Blob([bytes], { type: "audio/mpeg" }));
+    if (!voice) voice = new Audio();
+    if (voice.dataset.url) URL.revokeObjectURL(voice.dataset.url);
+    voice.dataset.url = url;
+    voice.muted = false;
+    voice.src = url;
+    await voice.play();
   }
 
   function appendRich(parent, text) {
@@ -128,16 +253,111 @@ export function createChatTray(onClose) {
     scrollLog();
   }
 
-  function enqueue(userText) {
+  function enqueue(job) {
     const pending = addBubble("assistant");
     pending.textContent = "…";
-    queued.push(userText);
+    queued.push(job);
     chain = chain.then(() => completeTurn(pending));
   }
 
+  async function completeRevision(pending, job) {
+    const ctx = hooks.context ? hooks.context() : null;
+    if (!ctx?.region) {
+      pending.textContent = "Esta pregunta no está en el chat.";
+      return;
+    }
+    const history = turns
+      .filter((item) => item.id !== job.id && item.content && (item.role === "user" || item.role === "assistant"))
+      .slice(-8)
+      .map((item) => ({ role: item.role, content: item.content }));
+    const fd = new FormData();
+    fd.append("studentKey", ctx.studentKey || "");
+    fd.append("planDay", String(ctx.planDay || ""));
+    fd.append("section", ctx.section || "");
+    fd.append("page", String(ctx.page || ""));
+    fd.append("region", ctx.region || "");
+    fd.append("text", job.text);
+    fd.append("history", JSON.stringify(history));
+    fd.append("image", job.image, "pregunta.png");
+    let res;
+    try {
+      res = await apiSend("/chat/revision", { method: "POST", body: fd }, { timeoutMs: 55000 });
+    } catch {
+      pending.textContent = "No se pudo responder.";
+      apiFail("No se pudo responder.");
+      return;
+    }
+    if (res.status < 200 || res.status >= 300) {
+      pending.textContent = res.data?.message || "No se pudo responder.";
+      apiFail(res.data?.message || "No se pudo responder.", { requestId: res.requestId });
+      return;
+    }
+    const reply = String(res.data?.text || "").trim();
+    if (!reply) {
+      pending.textContent = "No se pudo responder.";
+      return;
+    }
+    const score = Number(res.data?.score);
+    const turn = turns.find((item) => item.id === job.id);
+    if (turn) {
+      turn.reply = reply;
+      turn.spoken = Boolean(job.spoken);
+      if (Number.isInteger(score)) turn.score = score;
+    }
+    turns.push({ role: "assistant", content: reply });
+    releaseLive();
+    pending.replaceChildren();
+    const body = document.createElement("div");
+    body.className = "chat-bubble__text";
+    pending.append(body);
+    fillFormatted(body, reply);
+    const actions = document.createElement("div");
+    actions.className = "chat-bubble__actions";
+    actions.dataset.live = "true";
+    actions.dataset.own = job.id;
+    const hear = iconButton("volume_up", "Escuchar");
+    hear.dataset.voice = "";
+    hear.hidden = true;
+    hear.addEventListener("click", () => {
+      const current = contextTurn(job.id);
+      void playReply(current?.reply || reply).then(() => {
+        if (current) current.heard = true;
+        paintLive();
+      }).catch(() => {});
+    });
+    const mark = document.createElement("button");
+    mark.type = "button";
+    mark.className = "chat-mark";
+    mark.dataset.mark = "";
+    mark.hidden = true;
+    actions.append(hear, mark);
+    pending.append(actions);
+    paintLive();
+    if (job.spoken) {
+      try {
+        await playReply(reply);
+        if (turn) turn.heard = true;
+      } catch {
+        if (turn) turn.heard = false;
+      }
+      paintLive();
+    }
+    setStatus("La foto de la pregunta sale con el mensaje.");
+  }
+
   async function completeTurn(pending) {
-    const userText = queued.shift();
-    if (!userText) return;
+    const job = queued.shift();
+    if (!job?.text) return;
+    if (hooks.immerse) {
+      try {
+        await completeRevision(pending, job);
+      } catch {
+        pending.textContent = "No se pudo responder.";
+        apiFail("No se pudo responder.");
+      }
+      return;
+    }
+    const userText = job.text;
     turns.push({ role: "user", content: userText });
     let res;
     try {
@@ -184,16 +404,38 @@ export function createChatTray(onClose) {
     if (close) utterStart = -1;
   }
 
-  function deliver(clean) {
+  async function deliver(clean, spoken) {
     if (!clean) return;
     if (utterStart >= 0) dropCommit = true;
     utterStart = -1;
     heardPartial = false;
     lastCommitted = clean;
     showDraft("");
-    const bubble = addBubble("user");
+    spokeDraft = false;
+    let image = null;
+    if (hooks.immerse) {
+      setStatus("Tomando la foto de la pregunta…");
+      try {
+        image = hooks.capture ? await hooks.capture() : null;
+      } catch {
+        image = null;
+      }
+      if (!image) {
+        setStatus("No se pudo tomar la foto de la pregunta.");
+        apiFail("No se pudo tomar la foto de la pregunta.");
+        return;
+      }
+    }
+    turnSeq += 1;
+    const id = String(turnSeq);
+    const bubble = addBubble("user", id);
     bubble.textContent = clean;
-    enqueue(clean);
+    if (hooks.immerse) {
+      turns.push({ id, role: "user", content: clean, spoken: Boolean(spoken), score: null, reply: "", heard: false });
+      enqueue({ id, text: clean, spoken: Boolean(spoken), image });
+      return;
+    }
+    enqueue({ text: clean });
   }
 
   function onPartial(text) {
@@ -201,6 +443,7 @@ export function createChatTray(onClose) {
     const clean = text.trim();
     if (!clean) return;
     heardPartial = true;
+    spokeDraft = true;
     placeUtterance(clean, false);
   }
 
@@ -217,6 +460,7 @@ export function createChatTray(onClose) {
     if (!heardPartial && lastCommitted === clean) return;
     heardPartial = false;
     lastCommitted = clean;
+    spokeDraft = true;
     placeUtterance(clean, true);
   }
 
@@ -364,7 +608,9 @@ export function createChatTray(onClose) {
     if (socket === sock) socket = null;
     sessionReady = false;
     pendingAudio.length = 0;
-    setStatus("El texto se queda en la barra. Pulsa enviar cuando termines.");
+    setStatus(hooks.immerse
+      ? "La foto de la pregunta sale con el mensaje."
+      : "El texto se queda en la barra. Pulsa enviar cuando termines.");
   }
 
   mic.addEventListener("click", async () => {
@@ -394,16 +640,20 @@ export function createChatTray(onClose) {
   });
 
   draft.addEventListener("input", () => {
-    if (!paintDraft) utterStart = -1;
+    if (paintDraft) return;
+    utterStart = -1;
+    spokeDraft = false;
   });
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
+    const spoken = spokeDraft || listening;
+    if (spoken) primeVoice();
     if (listening) {
       holdSpeech = true;
       stopMic(false);
     }
-    deliver(draft.value.trim());
+    void deliver(draft.value.trim(), spoken);
   });
 
   shut.addEventListener("click", () => onClose());
@@ -414,6 +664,7 @@ export function createChatTray(onClose) {
     open: () => { tray.hidden = false; },
     close: () => {
       tray.hidden = true;
+      stopVoice();
       if (listening) stopMic();
     },
     place(menu) {
