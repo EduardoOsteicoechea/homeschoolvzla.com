@@ -70,6 +70,11 @@ func homeworkTargets(planDay int, section string, includeOptional bool) ([]Revie
 						item.Kind = "number"
 						item.Miss = "El número no es el de la cuenta."
 					}
+					if a, b, ok := ProductPair(prompt); ok {
+						item.Expected = strconv.Itoa(a * b)
+						item.Kind = "number"
+						item.Miss = "El total no es el de la cuenta."
+					}
 					out = append(out, item)
 				}
 				continue
@@ -111,6 +116,23 @@ func homeworkTargets(planDay int, section string, includeOptional bool) ([]Revie
 		}
 	}
 	return out, true
+}
+
+// ProductPair reads a long multiplication printed as digits, with or without spaces between them.
+func ProductPair(prompt string) (int, int, bool) {
+	s := strings.TrimSpace(prompt)
+	s = strings.TrimSuffix(s, "=")
+	s = strings.TrimSpace(s)
+	parts := strings.Split(s, "×")
+	if len(parts) != 2 {
+		return 0, 0, false
+	}
+	a, errA := strconv.Atoi(strings.ReplaceAll(strings.TrimSpace(parts[0]), " ", ""))
+	b, errB := strconv.Atoi(strings.ReplaceAll(strings.TrimSpace(parts[1]), " ", ""))
+	if errA != nil || errB != nil || a < 100 || a > 9999 || b < 100 || b > 999 {
+		return 0, 0, false
+	}
+	return a, b, true
 }
 
 func timesFact(prompt string) (int, int, bool) {

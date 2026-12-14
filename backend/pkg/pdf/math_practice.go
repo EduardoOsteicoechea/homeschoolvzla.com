@@ -61,11 +61,16 @@ func (f *unitFlow) mathPractice() ([]SheetUnit, []HomeworkRegion) {
 	leftA := f.multUnit(0, left[0][0], left[0][1], fourthY)
 	leftB := f.multUnit(0, left[1][0], left[1][1], fifthY)
 	units = append(units, leftA, leftB)
-	regions = append(regions, practiceBox(leftA, 10), practiceBox(leftB, 10))
+	regions = append(regions, practiceRoom(leftA, fifthY), practiceRoom(leftB, mathBottom))
 	for i, item := range mults {
-		unit := f.multUnit(1, item[0], item[1], mathTop+float64(i)*pitch)
+		y := mathTop + float64(i)*pitch
+		unit := f.multUnit(1, item[0], item[1], y)
 		units = append(units, unit)
-		regions = append(regions, practiceBox(unit, 10))
+		next := y + pitch
+		if i == len(mults)-1 {
+			next = mathBottom
+		}
+		regions = append(regions, practiceRoom(unit, next))
 	}
 	for i, item := range thirds {
 		unit := f.longDiv(2, 14+float64(i)*48, 46, item[0], item[1])
@@ -119,6 +124,22 @@ func practiceBox(unit SheetUnit, promptH float64) HomeworkRegion {
 	return HomeworkRegion{
 		ID: unit.ID, X: unit.X, Y: unit.Y, W: unit.W, H: unit.H,
 		PromptH: snapMm(promptH),
+	}
+}
+
+// practiceRoom is the printed problem plus the blank lines under it, up to the next problem.
+func practiceRoom(unit SheetUnit, next float64) HomeworkRegion {
+	h := next - unit.Y
+	if next < mathBottom-0.5 {
+		h -= 2
+	}
+	if h < unit.H {
+		h = unit.H
+	}
+	h = snapMm(h)
+	return HomeworkRegion{
+		ID: unit.ID, X: unit.X, Y: unit.Y, W: unit.W, H: h,
+		PromptH: h,
 	}
 }
 

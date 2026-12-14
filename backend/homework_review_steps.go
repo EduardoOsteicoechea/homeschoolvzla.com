@@ -16,7 +16,6 @@ import (
 	"math"
 	"net/http"
 	"os"
-	"regexp"
 	"strconv"
 	"strings"
 	"sync"
@@ -328,19 +327,8 @@ func (a *App) gradeTarget(ctx context.Context, target pdf.ReviewTarget, crop []b
 	return item, ""
 }
 
-var longProductRe = regexp.MustCompile(`^(\d{3}) × (\d{3}) =$`)
-
 func longProduct(prompt string) (int, int, bool) {
-	m := longProductRe.FindStringSubmatch(strings.TrimSpace(prompt))
-	if m == nil {
-		return 0, 0, false
-	}
-	a, errA := strconv.Atoi(m[1])
-	b, errB := strconv.Atoi(m[2])
-	if errA != nil || errB != nil {
-		return 0, 0, false
-	}
-	return a, b, true
+	return pdf.ProductPair(prompt)
 }
 
 func (a *App) gradeLongProduct(ctx context.Context, target pdf.ReviewTarget, crop []byte, left, right int, prior []pdf.ClassRetryAnswer) (reviewItem, string) {
