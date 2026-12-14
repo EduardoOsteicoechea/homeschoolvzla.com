@@ -74,6 +74,48 @@ public static class Chrome
         return button;
     }
 
+    public static Button Nav(string glyph, string text, Action click, bool on = false)
+    {
+        var icon = new TextBlock
+        {
+            Text = glyph,
+            FontFamily = new FontFamily("Segoe MDL2 Assets"),
+            FontSize = 16,
+            Width = 22,
+            Margin = new Thickness(0, 0, 8, 0),
+            VerticalAlignment = VerticalAlignment.Center,
+            Foreground = Brushes.Black,
+        };
+        var label = new TextBlock
+        {
+            Text = text,
+            VerticalAlignment = VerticalAlignment.Center,
+            Foreground = Brushes.Black,
+            FontWeight = on ? FontWeights.Bold : FontWeights.Normal,
+        };
+        var row = new StackPanel { Orientation = Orientation.Horizontal };
+        row.Children.Add(icon);
+        row.Children.Add(label);
+        var button = new Button
+        {
+            Content = row,
+            MinHeight = 32,
+            Margin = new Thickness(0, 4, 0, 0),
+            Padding = new Thickness(8, 2, 8, 2),
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            HorizontalContentAlignment = HorizontalAlignment.Left,
+            VerticalContentAlignment = VerticalAlignment.Center,
+            FontWeight = on ? FontWeights.Bold : FontWeights.Normal,
+            Background = Brushes.Transparent,
+            BorderBrush = Brushes.Black,
+            BorderThickness = new Thickness(0, 0, 0, on ? 3 : 0),
+            Foreground = Brushes.Black,
+            Template = Bare,
+        };
+        button.Click += (_, _) => click();
+        return button;
+    }
+
     static ControlTemplate BareTemplate()
     {
         var border = new FrameworkElementFactory(typeof(Border));

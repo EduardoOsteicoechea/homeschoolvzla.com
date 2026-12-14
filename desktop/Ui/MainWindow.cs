@@ -25,6 +25,8 @@ public sealed class MainWindow : Window
     Border? _shade;
     Button? _maxButton;
     Button? _menuButton;
+    const double MenuWidth = 220;
+    const double ToolsWidth = 280;
     UIElement? _page;
     IPageTools? _pageTools;
 
@@ -155,54 +157,73 @@ public sealed class MainWindow : Window
         if (_center.Parent is ContentControl centerParent) centerParent.Content = null;
         var host = new Grid();
         host.Children.Add(page);
-        var leftBody = new StackPanel { Margin = new Thickness(12) };
-        var drag = new Border { Height = 32, Background = Brushes.Transparent, Cursor = Cursors.SizeAll };
-        drag.MouseLeftButtonDown += (_, e) =>
+        var menu = new DockPanel();
+        var windowRow = new StackPanel
         {
-            if (e.ClickCount == 2) ToggleMax();
-            else DragMove();
+            Orientation = Orientation.Horizontal,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            Margin = new Thickness(0, 8, 0, 4),
         };
-        drag.Child = new TextBlock { Text = "Arrastra para mover", VerticalAlignment = VerticalAlignment.Center, Opacity = 0.65, TextWrapping = TextWrapping.Wrap };
-        leftBody.Children.Add(drag);
-        var windowRow = new StackPanel { Orientation = Orientation.Horizontal };
-        windowRow.Children.Add(Chrome.Icon("\uE921", "Minimizar", () => WindowState = WindowState.Minimized));
-        _maxButton = Chrome.Icon("\uE922", "Maximizar", ToggleMax);
+        windowRow.Children.Add(MoveButton());
+        windowRow.Children.Add(WindowButton("\uE921", "Minimizar", () => WindowState = WindowState.Minimized));
+        _maxButton = WindowButton("\uE922", "Maximizar", ToggleMax);
         windowRow.Children.Add(_maxButton);
-        windowRow.Children.Add(Chrome.Icon("\uE8BB", "Cerrar", Close, color: new SolidColorBrush(Color.FromRgb(176, 32, 32))));
+        windowRow.Children.Add(WindowButton("\uE8BB", "Cerrar menú", ToggleMenus));
         SyncMaxGlyph();
-        leftBody.Children.Add(windowRow);
+        DockPanel.SetDock(windowRow, Dock.Top);
+        menu.Children.Add(windowRow);
+        var salir = Chrome.Word("Salir", Close, plain: true);
+        salir.Background = new SolidColorBrush(Color.FromRgb(176, 32, 32));
+        salir.Foreground = Brushes.White;
+        salir.HorizontalAlignment = HorizontalAlignment.Stretch;
+        salir.HorizontalContentAlignment = HorizontalAlignment.Center;
+        salir.Margin = new Thickness(12, 8, 12, 12);
+        salir.MinHeight = 40;
+        DockPanel.SetDock(salir, Dock.Bottom);
+        menu.Children.Add(salir);
+        var leftBody = new StackPanel { Margin = new Thickness(12, 4, 12, 12) };
         if (tools)
         {
-            leftBody.Children.Add(new TextBlock { Text = _model.SessionLabel, FontSize = 16, Margin = new Thickness(0, 12, 0, 8), TextWrapping = TextWrapping.Wrap });
+            leftBody.Children.Add(new TextBlock
+            {
+                Text = _model.SessionLabel,
+                FontSize = 16,
+                Margin = new Thickness(0, 8, 0, 8),
+                TextWrapping = TextWrapping.Wrap,
+                Foreground = Brushes.Black,
+            });
             foreach (Dest dest in Enum.GetValues<Dest>())
             {
                 if (!DestRules.Allowed(dest, _model.Role)) continue;
                 var item = dest;
-                var word = Chrome.Word(DestRules.Label(item), () => _model.GoDest(item), on: _model.Current == item, plain: true);
-                word.HorizontalAlignment = HorizontalAlignment.Stretch;
-                word.HorizontalContentAlignment = HorizontalAlignment.Left;
-                leftBody.Children.Add(word);
+                leftBody.Children.Add(Chrome.Nav(DestRules.Glyph(item), DestRules.Label(item), () => _model.GoDest(item), on: _model.Current == item));
             }
             leftBody.Children.Add(Chrome.Word(_model.Dark ? "Tema claro" : "Tema oscuro", _model.ToggleTheme, plain: true));
             leftBody.Children.Add(Chrome.Word("Subir", _model.Upload, plain: true));
             leftBody.Children.Add(Chrome.Word("Enviar logs", _model.SendLogs, plain: true));
-            leftBody.Children.Add(Chrome.Word("Salir", _model.Logout, plain: true));
         }
+        menu.Children.Add(new ScrollViewer
+        {
+            Content = leftBody,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+        });
         _left = new Border
         {
-            Width = 160,
-            HorizontalAlignment = HorizontalAlignment.Left,
+            Width = MenuWidth,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            Margin = new Thickness(0, 0, tools ? ToolsWidth : 0, 0),
             Background = Brushes.White,
             BorderBrush = Brushes.Gray,
-            BorderThickness = new Thickness(0, 0, 1, 0),
+            BorderThickness = new Thickness(1, 0, 0, 0),
             Visibility = _menusOpen ? Visibility.Visible : Visibility.Collapsed,
-            Child = new ScrollViewer { Content = leftBody, VerticalScrollBarVisibility = ScrollBarVisibility.Auto },
+            Child = menu,
         };
         Panel.SetZIndex(_left, 8);
         _tools.Children.Clear();
         _right = new Border
         {
-            Width = 280,
+            Width = ToolsWidth,
             HorizontalAlignment = HorizontalAlignment.Right,
             Background = Brushes.White,
             BorderBrush = Brushes.Gray,
@@ -252,6 +273,7 @@ public sealed class MainWindow : Window
     void ToggleMenus()
     {
         _menusOpen = !_menusOpen;
+        if (_menuButton != null) _menuButton.Visibility = _menusOpen ? Visibility.Collapsed : Visibility.Visible;
         if (_shade != null) _shade.Visibility = _menusOpen ? Visibility.Visible : Visibility.Collapsed;
         if (_left != null) _left.Visibility = _menusOpen ? Visibility.Visible : Visibility.Collapsed;
         var tools = _model.SignedIn;
@@ -305,6 +327,7 @@ public sealed class MainWindow : Window
             VerticalAlignment = VerticalAlignment.Top,
             Margin = new Thickness(0, 8, 8, 0),
             ToolTip = "Menú",
+            Visibility = _menusOpen ? Visibility.Collapsed : Visibility.Visible,
         };
         button.Click += (_, _) => ToggleMenus();
         Panel.SetZIndex(button, 20);
@@ -338,6 +361,31 @@ public sealed class MainWindow : Window
         if (!_menusOpen) return;
         ToggleMenus();
         e.Handled = true;
+    }
+
+    Button WindowButton(string glyph, string tip, Action click)
+    {
+        var button = Chrome.Icon(glyph, tip, click);
+        button.Margin = new Thickness(4, 0, 4, 0);
+        return button;
+    }
+
+    Button MoveButton()
+    {
+        var button = WindowButton("\uE7C2", "Arrastra para mover", () => { });
+        button.PreviewMouseLeftButtonDown += (_, e) =>
+        {
+            if (e.ClickCount == 2)
+            {
+                ToggleMax();
+                e.Handled = true;
+                return;
+            }
+            try { DragMove(); }
+            catch (InvalidOperationException) { }
+            e.Handled = true;
+        };
+        return button;
     }
 
     void SyncMaxGlyph()

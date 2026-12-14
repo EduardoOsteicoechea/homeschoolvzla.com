@@ -241,6 +241,10 @@ public sealed class EditorView : Grid, ILiveView, IPageTools
         Release(_syncCount);
         Release(_balance);
         host.Children.Clear();
+        var review = Tool("Revisar la clase", () => _ = ReviewClassAsync());
+        review.Background = new SolidColorBrush(Color.FromRgb(31, 122, 77));
+        review.Foreground = Brushes.White;
+        host.Children.Add(review);
         host.Children.Add(Tool("Pantalla completa", () =>
         {
             if (Window.GetWindow(this) is Window window)
@@ -299,10 +303,6 @@ public sealed class EditorView : Grid, ILiveView, IPageTools
     public void FillCenter(Panel host)
     {
         host.Children.Clear();
-        var review = Tool("Revisar la clase", () => _ = ReviewClassAsync());
-        review.Background = new SolidColorBrush(Color.FromRgb(31, 122, 77));
-        review.Foreground = Brushes.White;
-        host.Children.Add(review);
         if (_zoomAt < 0) return;
         host.Children.Add(Tool("Deshacer", Undo));
         var question = Tool("Revisar la pregunta", () => _ = ReviewRegionAsync());

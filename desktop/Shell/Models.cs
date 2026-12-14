@@ -37,6 +37,24 @@ public static class DestRules
         _ => dest.ToString(),
     };
 
+    public static string Glyph(Dest dest) => dest switch
+    {
+        Dest.Clases => "\uE7BE",
+        Dest.Salidas => "\uE805",
+        Dest.Proyectos => "\uE7B8",
+        Dest.Portafolios => "\uE8B7",
+        Dest.Progresos => "\uE9F3",
+        Dest.Programa => "\uE8F1",
+        Dest.Perfil => "\uE77B",
+        Dest.Estudiantes => "\uE716",
+        Dest.Tutores => "\uE8D4",
+        Dest.Usuarios => "\uE779",
+        Dest.Claves => "\uE8D7",
+        Dest.Agentes => "\uE99A",
+        Dest.Preparacion => "\uE70F",
+        _ => "\uE7C3",
+    };
+
     public static bool Allowed(Dest dest, string role) => dest switch
     {
         Dest.Perfil or Dest.Estudiantes => role is "tutor" or "coordinator" or "admin",
