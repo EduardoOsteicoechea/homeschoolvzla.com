@@ -482,8 +482,13 @@ func (f *unitFlow) blockRect(rect LayoutRect) {
 	}
 }
 
-func (f *unitFlow) pinBox(rect LayoutRect, text, english string, bold bool) {
+func (f *unitFlow) pinBox(rect LayoutRect, text, english string, bold bool) LayoutRect {
 	lines := wrapItem(text, english, rect.W-2*unitInset, bold)
+	need := blockHeight(len(lines) + unitPromptPad)
+	if rect.PromptH+0.01 < need {
+		rect.H = snapMm(rect.H + (need - rect.PromptH))
+		rect.PromptH = need
+	}
 	f.placeFixed(rect.ID, "question", textBodyLines(lines), rect.X, rect.Y, rect.W, rect.PromptH)
 	rules := rowsFromHeight(rect.H) - rowsFromHeight(rect.PromptH)
 	if rules < 1 {
@@ -502,6 +507,7 @@ func (f *unitFlow) pinBox(rect LayoutRect, text, english string, bold bool) {
 			PromptH: snapMm(rect.PromptH),
 		})
 	}
+	return rect
 }
 
 func (f *unitFlow) pinFigure(rect LayoutRect) error {
@@ -558,7 +564,7 @@ func (f *unitFlow) applyLayout(items []unitItem, layout *SheetLayout) (map[int]b
 				continue
 			}
 			item := items[questions[n-1]]
-			f.pinBox(rect, item.text, item.english, false)
+			rect = f.pinBox(rect, item.text, item.english, false)
 			consumeAnswers(items, questions[n-1], consumed)
 		case "escribe":
 			n := ordinalID(rect.ID, "escribe")
@@ -567,7 +573,7 @@ func (f *unitFlow) applyLayout(items []unitItem, layout *SheetLayout) (map[int]b
 			}
 			span := writes[n-1]
 			text, english := joinEscribe(items, span)
-			f.pinBox(rect, text, english, true)
+			rect = f.pinBox(rect, text, english, true)
 			consumed[span.head] = true
 			for _, i := range span.body {
 				consumed[i] = true

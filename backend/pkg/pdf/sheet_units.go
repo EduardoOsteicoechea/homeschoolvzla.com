@@ -7,15 +7,16 @@ import (
 )
 
 const (
-	unitPageW   = 279.4
-	unitPageH   = 215.9
-	unitMargin  = 6.0
-	unitRow     = 3.0
-	unitRowGap  = 1.0
-	unitInset   = 1.0
-	unitQuantum = 0.05
-	unitContent = 2
-	unitRules   = 2
+	unitPageW     = 279.4
+	unitPageH     = 215.9
+	unitMargin    = 6.0
+	unitRow       = 3.0
+	unitRowGap    = 1.0
+	unitInset     = 1.0
+	unitQuantum   = 0.05
+	unitContent   = 2
+	unitRules     = 2
+	unitPromptPad = 1
 )
 
 type unitBand struct{ top, bot float64 }
@@ -593,23 +594,28 @@ func (f *unitFlow) placeBand(items []unitItem) {
 		cells = cells[:len(f.cols)]
 	}
 	maxLines := 1
+	maxRules := unitRules
 	for i := range cells {
 		if cells[i].rules < unitRules {
 			cells[i].rules = unitRules
+		}
+		if cells[i].rules > maxRules {
+			maxRules = cells[i].rules
 		}
 		if len(cells[i].lines) > maxLines {
 			maxLines = len(cells[i].lines)
 		}
 	}
-	maxRows := maxLines + unitRules
+	promptRows := maxLines + unitPromptPad
+	maxRows := promptRows + maxRules
 	if f.col != 0 || f.row+maxRows > len(f.bands) {
 		f.newLatticePage()
 	}
 	start := f.row
 	sheet := len(f.regions) - 1
 	for i, cell := range cells {
-		q := f.placeAt(i, start, "question", textBodyLines(cell.lines), len(cell.lines))
-		ans := f.placeAt(i, start+maxLines, "answer", ruleBody(cell.rules, q.W), cell.rules)
+		q := f.placeAt(i, start, "question", textBodyLines(cell.lines), promptRows)
+		ans := f.placeAt(i, start+promptRows, "answer", ruleBody(cell.rules, q.W), cell.rules)
 		box := unionBox(q, ans)
 		if sheet >= 0 {
 			f.regions[sheet] = append(f.regions[sheet], HomeworkRegion{
@@ -774,10 +780,11 @@ func renderSheetUnits(planDay int, section, src string, layout *SheetLayout) ([]
 	flowQuestion := func(item unitItem, extra int) {
 		lines := wrapItem(item.text, item.english, flow.width(), false)
 		rules := item.rules + extra
+		promptRows := len(lines) + unitPromptPad
 		if rules > 0 {
-			flow.skip(len(lines) + rules)
+			flow.skip(promptRows + rules)
 		}
-		q := flow.place("question", textBodyLines(lines), len(lines), false)
+		q := flow.place("question", textBodyLines(lines), promptRows, false)
 		open = &q
 		if rules > 0 {
 			ans := flow.place("answer", ruleBody(rules, q.W), rules, false)
