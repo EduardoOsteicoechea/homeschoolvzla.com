@@ -337,8 +337,18 @@ public sealed class PreparacionView : DockPanel, ILiveView, IPageTools
             row.Children.Add(remove);
             if (part.Kind == "imagen")
             {
-                var name = new TextBlock { Text = part.Body.Length == 0 ? "Imagen" : part.Body, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
-                row.Children.Add(name);
+                var stack = new StackPanel();
+                stack.Children.Add(new TextBlock { Text = part.Body.Length == 0 ? "Imagen" : part.Body, TextWrapping = TextWrapping.Wrap });
+                var tools = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 4, 0, 0) };
+                var image = part;
+                tools.Children.Add(MoveIcon("\uE76B", "Izquierda", () => NudgeImage(image, -0.08, 0, 1)));
+                tools.Children.Add(MoveIcon("\uE70E", "Arriba", () => NudgeImage(image, 0, -0.08, 1)));
+                tools.Children.Add(MoveIcon("\uE76C", "Derecha", () => NudgeImage(image, 0.08, 0, 1)));
+                tools.Children.Add(MoveIcon("\uE70D", "Abajo", () => NudgeImage(image, 0, 0.08, 1)));
+                tools.Children.Add(MoveIcon("\uE8A3", "Agrandar", () => NudgeImage(image, 0, 0, 1.2)));
+                tools.Children.Add(MoveIcon("\uE71F", "Reducir", () => NudgeImage(image, 0, 0, 1 / 1.2)));
+                stack.Children.Add(tools);
+                row.Children.Add(stack);
             }
             else if (part.Kind == "respuesta")
             {
@@ -386,6 +396,32 @@ public sealed class PreparacionView : DockPanel, ILiveView, IPageTools
         actions.Children.Add(imageButton);
         _sideBody.Children.Add(actions);
         _filling = false;
+    }
+
+    static Button MoveIcon(string glyph, string tip, Action click)
+    {
+        var button = new Button
+        {
+            Content = glyph,
+            FontFamily = new FontFamily("Segoe MDL2 Assets"),
+            Width = 30,
+            Height = 30,
+            Margin = new Thickness(0, 0, 2, 0),
+            Padding = new Thickness(0),
+            ToolTip = tip,
+        };
+        button.Click += (_, _) => click();
+        return button;
+    }
+
+    void NudgeImage(LibrePart part, double dx, double dy, double factor)
+    {
+        part.PanX = Math.Clamp(part.PanX + dx, -2, 2);
+        part.PanY = Math.Clamp(part.PanY + dy, -2, 2);
+        var scale = part.Scale > 0 ? part.Scale : 1;
+        if (Math.Abs(factor - 1) > 0.001) part.Scale = Math.Clamp(scale * factor, 0.25, 8);
+        _board.InvalidateVisual();
+        QueueSave();
     }
 
     FrameworkElement Field(string tip, string value, Action<string> changed)
@@ -605,7 +641,7 @@ sealed class LayoutBox
         Body = Body,
         Sheet = Sheet,
         AnswerH = AnswerH,
-        Parts = Parts.Select(part => new LibrePart { Kind = part.Kind, Body = part.Body, Local = part.Local, Picture = part.Picture, X = part.X, Y = part.Y, W = part.W, H = part.H }).ToList(),
+        Parts = Parts.Select(part => new LibrePart { Kind = part.Kind, Body = part.Body, Local = part.Local, Picture = part.Picture, X = part.X, Y = part.Y, W = part.W, H = part.H, PanX = part.PanX, PanY = part.PanY, Scale = part.Scale }).ToList(),
     };
 }
 
@@ -619,6 +655,9 @@ sealed class LibrePart
     public double Y;
     public double W;
     public double H;
+    public double PanX;
+    public double PanY;
+    public double Scale;
 }
 
 sealed class PrepSheet
@@ -869,6 +908,12 @@ sealed class LayoutBoard : FrameworkElement
                     {
                         b.Append(",\"x\":").Append(Plain(part.X)).Append(",\"y\":").Append(Plain(part.Y));
                         b.Append(",\"w\":").Append(Plain(part.W)).Append(",\"h\":").Append(Plain(part.H));
+                    }
+                    if (part.Kind == "imagen")
+                    {
+                        if (Math.Abs(part.PanX) > 0.001) b.Append(",\"panX\":").Append(Plain(part.PanX));
+                        if (Math.Abs(part.PanY) > 0.001) b.Append(",\"panY\":").Append(Plain(part.PanY));
+                        if (part.Scale > 0 && Math.Abs(part.Scale - 1) > 0.001) b.Append(",\"scale\":").Append(Plain(part.Scale));
                     }
                     b.Append('}');
                 }
@@ -1258,6 +1303,9 @@ sealed class LayoutBoard : FrameworkElement
                     Y = JsonRead.Num(part, "y"),
                     W = JsonRead.Num(part, "w"),
                     H = JsonRead.Num(part, "h"),
+                    PanX = JsonRead.Num(part, "panX"),
+                    PanY = JsonRead.Num(part, "panY"),
+                    Scale = JsonRead.Num(part, "scale"),
                 });
             }
         }
@@ -1660,18 +1708,29 @@ sealed class LayoutBoard : FrameworkElement
             {
                 var aspect = part.Picture.Width / Math.Max(1, part.Picture.Height);
                 var boxAspect = area.Width / Math.Max(1, area.Height);
-                Rect dest;
+                double fitW;
+                double fitH;
                 if (aspect > boxAspect)
                 {
-                    var height = area.Width / aspect;
-                    dest = new Rect(area.X, area.Y + (area.Height - height) / 2, area.Width, height);
+                    fitW = area.Width;
+                    fitH = area.Width / aspect;
                 }
                 else
                 {
-                    var w = area.Height * aspect;
-                    dest = new Rect(area.X + (area.Width - w) / 2, area.Y, w, area.Height);
+                    fitH = area.Height;
+                    fitW = area.Height * aspect;
                 }
+                var zoom = part.Scale > 0 ? part.Scale : 1;
+                fitW *= zoom;
+                fitH *= zoom;
+                var dest = new Rect(
+                    area.X + (area.Width - fitW) / 2 + part.PanX * area.Width,
+                    area.Y + (area.Height - fitH) / 2 + part.PanY * area.Height,
+                    fitW,
+                    fitH);
+                dc.PushClip(new RectangleGeometry(area));
                 dc.DrawImage(part.Picture, dest);
+                dc.Pop();
                 continue;
             }
             var line = new FormattedText(part.Body, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface("Segoe UI"), 11, Brushes.Black, dpi)

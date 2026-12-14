@@ -62,6 +62,9 @@ type LayoutPart struct {
 	Y     float64 `json:"y,omitempty"`
 	W     float64 `json:"w,omitempty"`
 	H     float64 `json:"h,omitempty"`
+	PanX  float64 `json:"panX,omitempty"`
+	PanY  float64 `json:"panY,omitempty"`
+	Scale float64 `json:"scale,omitempty"`
 }
 
 // LayoutItem is a placeable object read from the class text. The label is not stored in the layout file.
