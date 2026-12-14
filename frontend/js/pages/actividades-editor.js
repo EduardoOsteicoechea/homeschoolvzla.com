@@ -1634,12 +1634,17 @@ function pointFromClient(clientX, clientY) {
   };
   const region = state.zoomRegion;
   if (!region) return point;
+  const inkW = Number(region.inkW);
+  const inkH = Number(region.inkH);
+  const box = Number.isFinite(inkW) && inkW > 0 && Number.isFinite(inkH) && inkH > 0
+    ? { x: Number(region.inkX), y: Number(region.inkY), w: inkW, h: inkH }
+    : region;
   if (
     inkStopped
-    || point.x < region.x
-    || point.x > region.x + region.w
-    || point.y < region.y
-    || point.y > region.y + region.h
+    || point.x < box.x
+    || point.x > box.x + box.w
+    || point.y < box.y
+    || point.y > box.y + box.h
   ) {
     inkStopped = true;
     return null;
@@ -2657,7 +2662,16 @@ function sheetRegions() {
     const h = Number(region?.h);
     if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(w) || !Number.isFinite(h) || w <= 0 || h <= 0) continue;
     const promptH = Number(region?.promptH);
-    out.push({ id: String(region.id || ""), x, y, w, h, promptH: Number.isFinite(promptH) && promptH > 0 ? promptH : h });
+    const inkW = Number(region?.inkW);
+    const inkH = Number(region?.inkH);
+    const row = { id: String(region.id || ""), x, y, w, h, promptH: Number.isFinite(promptH) && promptH > 0 ? promptH : h };
+    if (Number.isFinite(inkW) && inkW > 0 && Number.isFinite(inkH) && inkH > 0) {
+      row.inkX = Number(region.inkX);
+      row.inkY = Number(region.inkY);
+      row.inkW = inkW;
+      row.inkH = inkH;
+    }
+    out.push(row);
   }
   return out;
 }

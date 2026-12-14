@@ -1414,7 +1414,7 @@ public sealed class SheetSurface : FrameworkElement
         }
         if (Tool == "draw")
         {
-            if (IsZoom && !Inside(at)) return;
+            if (IsZoom && !InkOk(at)) return;
             _live = new InkStroke();
             Arm(_live);
             _live.Points.Add(mm);
@@ -1449,7 +1449,7 @@ public sealed class SheetSurface : FrameworkElement
         }
         if (Tool == "draw" && (_live != null || _stopInk))
         {
-            if (IsZoom && !Inside(at))
+            if (IsZoom && !InkOk(at))
             {
                 if (_live != null && _live.Points.Count > 0) StrokeFinished?.Invoke(_live);
                 _live = null;
@@ -1606,6 +1606,15 @@ public sealed class SheetSurface : FrameworkElement
     }
 
     bool Inside(Point at) => at.X >= 0 && at.Y >= 0 && at.X <= ActualWidth && at.Y <= ActualHeight;
+
+    bool InkOk(Point at)
+    {
+        if (!Inside(at)) return false;
+        if (!IsZoom || Zoom is not { } region || region.InkW <= 0 || region.InkH <= 0) return true;
+        var mm = ToMm(at);
+        return mm.X >= region.InkX - 0.05 && mm.X <= region.InkX + region.InkW + 0.05
+            && mm.Y >= region.InkY - 0.05 && mm.Y <= region.InkY + region.InkH + 0.05;
+    }
 
     static void DrawLimit(DrawingContext dc, Rect frame)
     {

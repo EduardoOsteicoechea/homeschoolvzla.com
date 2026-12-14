@@ -140,6 +140,11 @@ public sealed class PreparacionView : DockPanel, ILiveView, IPageTools
             QueueSave();
         };
         _board.PhotoRequested += LoadPhoto;
+        _board.AnswerPlaced += () =>
+        {
+            ShowSide();
+            QueueSave();
+        };
         _save = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(450) };
         _save.Tick += (_, _) =>
         {
@@ -335,6 +340,10 @@ public sealed class PreparacionView : DockPanel, ILiveView, IPageTools
                 var name = new TextBlock { Text = part.Body.Length == 0 ? "Imagen" : part.Body, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
                 row.Children.Add(name);
             }
+            else if (part.Kind == "respuesta")
+            {
+                row.Children.Add(new TextBlock { Text = "Espacio de respuesta", VerticalAlignment = VerticalAlignment.Center });
+            }
             else
             {
                 var text = new TextBox { Text = part.Body, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 48 };
@@ -358,9 +367,22 @@ public sealed class PreparacionView : DockPanel, ILiveView, IPageTools
             ShowSide();
             QueueSave();
         };
+        actions.Children.Add(textButton);
+        if (_board.CurrentKind == "preguntas")
+        {
+            var answerButton = new Button { Content = "Respuesta", MinHeight = 30, Margin = new Thickness(0, 0, 4, 0), ToolTip = "Espacio de respuesta" };
+            answerButton.Click += (_, _) =>
+            {
+                _draw = false;
+                _board.DrawOn = false;
+                _drawButton.BorderThickness = new Thickness(0);
+                _board.BeginAnswer();
+                Note("Marca el espacio de respuesta dentro del rectángulo.");
+            };
+            actions.Children.Add(answerButton);
+        }
         var imageButton = new Button { Content = "Imagen", MinHeight = 30 };
         imageButton.Click += (_, _) => AddPartImage(box);
-        actions.Children.Add(textButton);
         actions.Children.Add(imageButton);
         _sideBody.Children.Add(actions);
         _filling = false;
@@ -583,7 +605,7 @@ sealed class LayoutBox
         Body = Body,
         Sheet = Sheet,
         AnswerH = AnswerH,
-        Parts = Parts.Select(part => new LibrePart { Kind = part.Kind, Body = part.Body, Local = part.Local, Picture = part.Picture }).ToList(),
+        Parts = Parts.Select(part => new LibrePart { Kind = part.Kind, Body = part.Body, Local = part.Local, Picture = part.Picture, X = part.X, Y = part.Y, W = part.W, H = part.H }).ToList(),
     };
 }
 
@@ -593,6 +615,10 @@ sealed class LibrePart
     public string Body = "";
     public string Local = "";
     public ImageSource? Picture;
+    public double X;
+    public double Y;
+    public double W;
+    public double H;
 }
 
 sealed class PrepSheet
@@ -620,9 +646,11 @@ sealed class LayoutBoard : FrameworkElement
     public event Action<string>? Sentence;
     public event Action<LayoutBox>? BoxDrawn;
     public event Action<int>? PhotoRequested;
+    public event Action? AnswerPlaced;
 
     public bool GridOn;
     public bool DrawOn;
+    public bool PlaceAnswer;
     public Func<string, byte[]?>? ReadBytes;
     readonly List<PrepSheet> _sheets = [new()];
     int _sheet;
@@ -836,7 +864,13 @@ sealed class LayoutBoard : FrameworkElement
                 {
                     if (p > 0) b.Append(',');
                     var part = box.Parts[p];
-                    b.Append("{\"kind\":\"").Append(JsonText(part.Kind)).Append("\",\"body\":\"").Append(JsonText(part.Body)).Append("\",\"local\":\"").Append(JsonText(part.Local)).Append("\"}");
+                    b.Append("{\"kind\":\"").Append(JsonText(part.Kind)).Append("\",\"body\":\"").Append(JsonText(part.Body)).Append("\",\"local\":\"").Append(JsonText(part.Local)).Append('"');
+                    if (part.Kind == "respuesta")
+                    {
+                        b.Append(",\"x\":").Append(Plain(part.X)).Append(",\"y\":").Append(Plain(part.Y));
+                        b.Append(",\"w\":").Append(Plain(part.W)).Append(",\"h\":").Append(Plain(part.H));
+                    }
+                    b.Append('}');
                 }
                 b.Append(']');
             }
@@ -862,6 +896,15 @@ sealed class LayoutBoard : FrameworkElement
         _selected = slot.Id;
         InvalidateVisual();
         return true;
+    }
+
+    public void BeginAnswer()
+    {
+        if (CurrentKind != "preguntas" || Chosen() is not { Type: "libre" }) return;
+        PlaceAnswer = true;
+        DrawOn = false;
+        Cursor = Cursors.Cross;
+        InvalidateVisual();
     }
 
     public void AddLibre(LayoutBox box)
@@ -906,7 +949,18 @@ sealed class LayoutBoard : FrameworkElement
             e.Handled = true;
             return;
         }
-        if (DrawOn && CurrentKind != "evidencias" && InContent(_down) && SpanCells(_down, _down, out var start))
+        if (PlaceAnswer && Chosen() is { Type: "libre" } host && InsideBox(_down, host) && SpanInside(host, _down, _down, out var ink))
+        {
+            _mode = "answer";
+            _draft = ink;
+        }
+        else if (PlaceAnswer)
+        {
+            PlaceAnswer = false;
+            Cursor = Cursors.Arrow;
+            _mode = Hit(_down, e.GetPosition(this));
+        }
+        else if (DrawOn && CurrentKind != "evidencias" && InContent(_down) && SpanCells(_down, _down, out var start))
         {
             _mode = "draft";
             _draft = start;
@@ -927,6 +981,12 @@ sealed class LayoutBoard : FrameworkElement
             InvalidateVisual();
             return;
         }
+        if (_mode == "answer" && Chosen() is { Type: "libre" } host && SpanInside(host, _down, now, out var ink))
+        {
+            _draft = ink;
+            InvalidateVisual();
+            return;
+        }
         MoveSelected(now.X - _down.X, now.Y - _down.Y);
         InvalidateVisual();
         SelectionChanged?.Invoke();
@@ -936,6 +996,22 @@ sealed class LayoutBoard : FrameworkElement
     {
         if (!IsMouseCaptured) return;
         ReleaseMouseCapture();
+        if (_mode == "answer")
+        {
+            var ink = _draft;
+            _draft = null;
+            _mode = "";
+            PlaceAnswer = false;
+            Cursor = Cursors.Arrow;
+            InvalidateVisual();
+            if (ink != null && Chosen() is { Type: "libre" } host && ink.W >= _row - 0.01 && ink.H >= _row - 0.01)
+            {
+                host.Parts.RemoveAll(part => part.Kind == "respuesta");
+                host.Parts.Add(new LibrePart { Kind = "respuesta", X = ink.X, Y = ink.Y, W = ink.W, H = ink.H });
+                AnswerPlaced?.Invoke();
+            }
+            return;
+        }
         if (_mode == "draft")
         {
             var box = _draft;
@@ -1079,6 +1155,30 @@ sealed class LayoutBoard : FrameworkElement
         return true;
     }
 
+    bool SpanInside(LayoutBox host, Point a, Point b, out LayoutBox box)
+    {
+        box = new LayoutBox { Type = "libre" };
+        var xs = ModuleXs().Where(x => x >= host.X - 0.2 && x + _row <= host.X + host.W + 0.2).ToList();
+        var ys = ContentTops().Where(y => y >= host.Y - 0.2 && y + _row <= host.Y + host.H + 0.2).ToList();
+        if (xs.Count == 0 || ys.Count == 0) return false;
+        var ix0 = NearestMark(xs, a.X);
+        var ix1 = NearestMark(xs, b.X);
+        var iy0 = NearestMark(ys, a.Y);
+        var iy1 = NearestMark(ys, b.Y);
+        var x0 = Math.Min(ix0, ix1);
+        var x1 = Math.Max(ix0, ix1);
+        var y0 = Math.Min(iy0, iy1);
+        var y1 = Math.Max(iy0, iy1);
+        box.X = xs[x0];
+        box.Y = ys[y0];
+        box.W = Block(x1 - x0 + 1);
+        box.H = Block(y1 - y0 + 1);
+        return box.X + box.W <= host.X + host.W + 0.2 && box.Y + box.H <= host.Y + host.H + 0.2;
+    }
+
+    static bool InsideBox(Point p, LayoutBox host) =>
+        p.X >= host.X - 0.8 && p.X <= host.X + host.W + 0.8 && p.Y >= host.Y - 0.8 && p.Y <= host.Y + host.H + 0.8;
+
     static bool Same(List<LayoutBox> a, List<LayoutBox> b)
     {
         if (a.Count != b.Count) return false;
@@ -1148,12 +1248,16 @@ sealed class LayoutBoard : FrameworkElement
             foreach (var part in parts)
             {
                 var kind = JsonRead.Str(part, "kind");
-                if (kind is not ("texto" or "imagen" or "json")) continue;
+                if (kind is not ("texto" or "imagen" or "json" or "respuesta")) continue;
                 box.Parts.Add(new LibrePart
                 {
                     Kind = kind,
                     Body = JsonRead.Str(part, "body"),
                     Local = JsonRead.Str(part, "local"),
+                    X = JsonRead.Num(part, "x"),
+                    Y = JsonRead.Num(part, "y"),
+                    W = JsonRead.Num(part, "w"),
+                    H = JsonRead.Num(part, "h"),
                 });
             }
         }
@@ -1491,7 +1595,8 @@ sealed class LayoutBoard : FrameworkElement
         {
             if (OnSheet(box)) PaintBox(dc, frame, box, box.Id == _selected);
         }
-        if (_draft != null) PaintBox(dc, frame, _draft, true);
+        if (_draft != null && _mode == "answer") PaintAnswerGuide(dc, frame, _draft);
+        else if (_draft != null) PaintBox(dc, frame, _draft, true);
     }
 
     void PaintBox(DrawingContext dc, Rect frame, LayoutBox box, bool chosen)
@@ -1523,6 +1628,17 @@ sealed class LayoutBoard : FrameworkElement
         if (answer > 1)
             dc.DrawLine(new Pen(Brushes.Black, 1), new Point(rect.X, bodyBottom), new Point(rect.Right, bodyBottom));
         var width = Math.Max(8, rect.Width - 28);
+        foreach (var part in box.Parts)
+        {
+            if (part.Kind != "respuesta" || part.W <= 0 || part.H <= 0) continue;
+            var sub = new Rect(
+                rect.X + (part.X - box.X) / box.W * rect.Width,
+                rect.Y + (part.Y - box.Y) / box.H * rect.Height,
+                part.W / box.W * rect.Width,
+                part.H / box.H * rect.Height);
+            var dash = new Pen(Brushes.Black, 1.25) { DashStyle = DashStyles.Dash };
+            dc.DrawRectangle(null, dash, sub);
+        }
         if (box.Heading.Length > 0)
         {
             var title = new FormattedText(box.Heading, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface("Segoe UI"), 12, Brushes.Black, dpi)
@@ -1566,6 +1682,13 @@ sealed class LayoutBoard : FrameworkElement
             };
             dc.DrawText(line, area.Location);
         }
+    }
+
+    void PaintAnswerGuide(DrawingContext dc, Rect frame, LayoutBox box)
+    {
+        var rect = ToRect(box, frame);
+        var dash = new Pen(Brushes.Black, 1.25) { DashStyle = DashStyles.Dash };
+        dc.DrawRectangle(null, dash, rect);
     }
 
     static void PaintTrash(DrawingContext dc, Rect rect)

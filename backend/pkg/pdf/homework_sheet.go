@@ -259,6 +259,10 @@ type HomeworkRegion struct {
 	W       float64 `json:"w"`
 	H       float64 `json:"h"`
 	PromptH float64 `json:"promptH,omitempty"`
+	InkX    float64 `json:"inkX,omitempty"`
+	InkY    float64 `json:"inkY,omitempty"`
+	InkW    float64 `json:"inkW,omitempty"`
+	InkH    float64 `json:"inkH,omitempty"`
 }
 
 const (

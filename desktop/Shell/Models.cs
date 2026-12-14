@@ -69,7 +69,7 @@ public static class DestRules
 
 public sealed record ClassTarget(string Student, string Day, string Section, int Sheet);
 
-public sealed record ActivityQuestion(int Sheet, string Id, double X, double Y, double W, double H, double PromptH);
+public sealed record ActivityQuestion(int Sheet, string Id, double X, double Y, double W, double H, double PromptH, double InkX = 0, double InkY = 0, double InkW = 0, double InkH = 0);
 
 public sealed record RegionReading(string Key, string Prompt, string Answer, bool Correct, string Narration, int Score, string Image, string Steps);
 

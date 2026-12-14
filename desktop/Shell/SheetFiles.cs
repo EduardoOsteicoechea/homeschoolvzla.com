@@ -210,7 +210,11 @@ public static class SheetFiles
                         JsonRead.Num(region, "y"),
                         w,
                         h,
-                        prompt > 0 ? prompt : h));
+                        prompt > 0 ? prompt : h,
+                        JsonRead.Num(region, "inkX"),
+                        JsonRead.Num(region, "inkY"),
+                        JsonRead.Num(region, "inkW"),
+                        JsonRead.Num(region, "inkH")));
                 }
             }
         }

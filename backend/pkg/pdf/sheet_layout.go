@@ -51,12 +51,17 @@ type LayoutRect struct {
 	Parts   []LayoutPart `json:"parts,omitempty"`
 }
 
-// LayoutPart is one block under the heading: texto or imagen.
+// LayoutPart is one block under the heading: texto, imagen, or respuesta.
 // A blank grid row sits between the heading and the first part.
+// A respuesta part is the sub-rectangle drawn only in that question's immersive view.
 type LayoutPart struct {
-	Kind  string `json:"kind"`
-	Body  string `json:"body,omitempty"`
-	Local string `json:"local,omitempty"`
+	Kind  string  `json:"kind"`
+	Body  string  `json:"body,omitempty"`
+	Local string  `json:"local,omitempty"`
+	X     float64 `json:"x,omitempty"`
+	Y     float64 `json:"y,omitempty"`
+	W     float64 `json:"w,omitempty"`
+	H     float64 `json:"h,omitempty"`
 }
 
 // LayoutItem is a placeable object read from the class text. The label is not stored in the layout file.
@@ -225,8 +230,16 @@ func validateLibre(rect LayoutRect) string {
 		return "La caja no cae en la retícula."
 	}
 	for _, part := range parts {
-		if part.Kind != "texto" && part.Kind != "imagen" && part.Kind != "json" {
+		if part.Kind != "texto" && part.Kind != "imagen" && part.Kind != "json" && part.Kind != "respuesta" {
 			return "La caja no cae en la retícula."
+		}
+		if part.Kind == "respuesta" && part.W > 0 {
+			if !moduleBox(part.X, part.Y, part.W, part.H) {
+				return "La caja no cae en la retícula."
+			}
+			if part.X < rect.X-0.05 || part.Y < rect.Y-0.05 || part.X+part.W > rect.X+rect.W+0.05 || part.Y+part.H > rect.Y+rect.H+0.05 {
+				return "La caja no cae en la retícula."
+			}
 		}
 		if utf8.RuneCountInString(part.Body) > 4000 || utf8.RuneCountInString(part.Local) > 180 {
 			return "La caja no cae en la retícula."
@@ -324,7 +337,23 @@ func libreBody(rect LayoutRect) string {
 		y := rect.H - rect.AnswerH
 		fmt.Fprintf(&b, `<line x1="0.4" y1="%.2f" x2="%.2f" y2="%.2f" stroke="#222222" stroke-width="0.25"/>`, y, rect.W-0.4, y)
 	}
+	for _, part := range libreParts(rect) {
+		if part.Kind != "respuesta" || part.W <= 0 || part.H <= 0 {
+			continue
+		}
+		fmt.Fprintf(&b, `<rect x="%.2f" y="%.2f" width="%.2f" height="%.2f" fill="none" stroke="#222222" stroke-width="0.35" stroke-dasharray="1.2 0.8"/>`,
+			part.X-rect.X, part.Y-rect.Y, part.W, part.H)
+	}
 	return b.String()
+}
+
+func answerInk(rect LayoutRect) (LayoutPart, bool) {
+	for _, part := range rect.Parts {
+		if part.Kind == "respuesta" && part.W > 0 && part.H > 0 {
+			return part, true
+		}
+	}
+	return LayoutPart{}, false
 }
 
 func styledLines(lines []string) []unitLine {
@@ -782,6 +811,23 @@ func (f *unitFlow) applyLayout(items []unitItem, layout *SheetLayout) (map[int]b
 			}
 		case "libre":
 			f.placeFixed(rect.ID, "note", libreBody(rect), rect.X, rect.Y, rect.W, rect.H)
+			if ink, ok := answerInk(rect); ok {
+				sheet := len(f.regions) - 1
+				if sheet >= 0 {
+					f.regions[sheet] = append(f.regions[sheet], HomeworkRegion{
+						ID:      rect.ID,
+						X:       snapMm(rect.X),
+						Y:       snapMm(rect.Y),
+						W:       snapMm(rect.W),
+						H:       snapMm(rect.H),
+						PromptH: snapMm(rect.H),
+						InkX:    snapMm(ink.X),
+						InkY:    snapMm(ink.Y),
+						InkW:    snapMm(ink.W),
+						InkH:    snapMm(ink.H),
+					})
+				}
+			}
 		}
 		f.blockRect(rect)
 	}
