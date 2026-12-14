@@ -49,6 +49,10 @@ Solo cuenta un **401** del servidor. Sin red (código 0) la app sigue funcionand
 - Toda petición que cambia datos manda `X-CSRF-Token` y `Origin`. El servidor recalcula el HMAC y compara (`csrfOK`).
 - Antes de 2.18 el token vivía en un mapa en memoria: cada reinicio (cada deploy del backend) invalidaba todos los tokens y causaba 403 sueltos.
 
+## Correo de recuperación
+
+El botón «Enviar correo de recuperación» llama a `POST /api/auth/password-reset`. El enlace caduca a los 15 minutos. El API solo lo manda si `/etc/homeschoolvzla-api.env` trae `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM_ADDRESS` y `SMTP_FROM_NAME`. Si faltan el host o la dirección de origen, la pantalla dice que el correo no está configurado. Esas variables no van en git.
+
 ## Qué no hacer
 
 - No guardes tokens en `localStorage`, `sessionStorage` ni en la URL.
