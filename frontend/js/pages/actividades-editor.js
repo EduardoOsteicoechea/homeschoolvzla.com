@@ -1686,7 +1686,7 @@ function pointFromClient(clientX, clientY) {
     || point.x < limit.x
     || point.x > limit.x + limit.w
     || point.y < limit.y
-    || point.y > limit.y + limit.h + ZOOM_DESCENDER
+    || point.y > limit.y + limit.h
   ) {
     inkStopped = true;
     return null;
@@ -3006,7 +3006,7 @@ function fillZoomSheet(region) {
   limit.setAttribute("x", String(ink.x + pad));
   limit.setAttribute("y", String(ink.y + pad));
   limit.setAttribute("width", String(Math.max(0.2, ink.w - pad * 2)));
-  limit.setAttribute("height", String(Math.max(0.2, ink.h - pad * 2 + ZOOM_DESCENDER)));
+  limit.setAttribute("height", String(Math.max(0.2, ink.h - pad * 2)));
   zoomInk.replaceChildren(frame, zoomCommitted, zoomRemote, zoomLive, limit);
   paintZoomInk();
   for (const entry of remoteStrokes.values()) paintRemoteEntry(entry);
@@ -3331,17 +3331,12 @@ function inkLimit(region) {
   return { x: Number(region?.x), y: Number(region?.y), w: Number(region?.w), h: Number(region?.h) };
 }
 
-// Room under the last writing line so the stick of j, p, g, q and y stays inside the frame.
-const ZOOM_DESCENDER = 1.6;
-
 function zoomView(region) {
-  const ink = inkLimit(region);
-  const bottom = Math.max(Number(region.y) + Number(region.h), ink.y + ink.h + ZOOM_DESCENDER);
   return {
     x: Number(region.x),
     y: Number(region.y),
     w: Number(region.w),
-    h: bottom - Number(region.y),
+    h: Number(region.h),
   };
 }
 

@@ -3,6 +3,7 @@ package pdf
 import (
 	"html"
 	"regexp"
+	"strconv"
 	"strings"
 
 	"github.com/EduardoOsteicoechea/homeschoolvzla.com/backend/pkg/arithsheet"
@@ -52,6 +53,27 @@ func homeworkTargets(planDay int, section string, includeOptional bool) ([]Revie
 			if !includeOptional && optionalMathPractice(planDay) {
 				continue
 			}
+			if len(page.Units) > 0 {
+				for _, region := range page.Regions {
+					prompt := strings.TrimSpace(unitQuestion(page, region.ID))
+					if prompt == "" {
+						prompt = "Respuesta"
+					}
+					item := ReviewTarget{
+						Page: i + 1,
+						ID:   region.ID,
+						X:    region.X, Y: region.Y, W: region.W, H: region.H,
+						Prompt: prompt,
+					}
+					if a, b, ok := timesFact(prompt); ok {
+						item.Expected = strconv.Itoa(a * b)
+						item.Kind = "number"
+						item.Miss = "El número no es el de la cuenta."
+					}
+					out = append(out, item)
+				}
+				continue
+			}
 			cells := arithsheet.PracticeCells(mathPracticeArgs(planDay))
 			for j, region := range page.Regions {
 				item := ReviewTarget{
@@ -89,6 +111,27 @@ func homeworkTargets(planDay int, section string, includeOptional bool) ([]Revie
 		}
 	}
 	return out, true
+}
+
+func timesFact(prompt string) (int, int, bool) {
+	s := strings.TrimSpace(prompt)
+	s = strings.TrimSuffix(s, "=")
+	s = strings.TrimSpace(s)
+	parts := strings.Split(s, "×")
+	if len(parts) != 2 {
+		return 0, 0, false
+	}
+	left := strings.TrimSpace(parts[0])
+	right := strings.TrimSpace(parts[1])
+	if strings.Contains(left, " ") || strings.Contains(right, " ") {
+		return 0, 0, false
+	}
+	a, errA := strconv.Atoi(left)
+	b, errB := strconv.Atoi(right)
+	if errA != nil || errB != nil {
+		return 0, 0, false
+	}
+	return a, b, true
 }
 
 func unitQuestion(page HomeworkPage, id string) string {
