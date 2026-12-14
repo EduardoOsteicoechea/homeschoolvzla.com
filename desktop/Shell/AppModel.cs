@@ -46,6 +46,7 @@ public sealed class AppModel
     public string ClassCriteriaList { get; private set; } = "";
     public CompareArea? Comparison { get; private set; }
     public string ComparisonNotice { get; private set; } = "";
+    public string WeekTopicId { get; private set; } = "";
     public string AreaId { get; private set; } = "len";
     public CompareRow? ClassCompare { get; private set; }
     public string ClassCompareTitle { get; private set; } = "";
@@ -492,6 +493,7 @@ public sealed class AppModel
     public void LoadAreaAsync(string area) => Go(async () =>
     {
         AreaId = area;
+        WeekTopicId = "";
         var local = Store.Doc("comparison", area);
         var remote = await Api.GetQueryAsync("/api/eoschool/curriculum/comparison", new Dictionary<string, string> { ["area"] = area });
         if (remote.Ok)
@@ -499,11 +501,14 @@ public sealed class AppModel
             Store.WriteText(local, remote.Body);
             Comparison = CompareParse.Area(remote.Body);
             ComparisonNotice = Comparison == null ? "No se pudo cargar la comparación." : "";
-            return;
         }
-        var cached = Store.ReadText(local);
-        Comparison = cached == null ? null : CompareParse.Area(cached);
-        ComparisonNotice = Comparison == null ? "No se pudo cargar la comparación." : "Sin respuesta del sitio. Se muestra la copia guardada.";
+        else
+        {
+            var cached = Store.ReadText(local);
+            Comparison = cached == null ? null : CompareParse.Area(cached);
+            ComparisonNotice = Comparison == null ? "No se pudo cargar la comparación." : "Sin respuesta del sitio. Se muestra la copia guardada.";
+        }
+        if (Comparison != null) WeekTopicId = await WeekTopic.ForArea(Api, area, Comparison);
     });
 
     public void OpenClassCompare(string day, string section) => Go(async () =>

@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text;
 using System.Text.Json.Nodes;
 
 namespace Homeschool;
@@ -307,6 +308,115 @@ public static class SchoolCalendar
         var day = 1;
         while (day < 200 && string.CompareOrdinal(DateOf(day), today) < 0) day += 1;
         return Math.Clamp((day + 4) / 5, 1, 40);
+    }
+
+    public static int CurrentDay()
+    {
+        var today = DateTime.Now.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        var day = 1;
+        var last = 1;
+        while (day <= 200)
+        {
+            var date = DateOf(day);
+            var order = string.CompareOrdinal(date, today);
+            if (order == 0) return day;
+            if (order > 0) return last;
+            last = day;
+            day += 1;
+        }
+        return last;
+    }
+}
+
+public static class WeekTopic
+{
+    static readonly Dictionary<int, JsonObject?> Sheets = new();
+
+    public static async Task<string> ForArea(SiteClient api, string area, CompareArea? comparison)
+    {
+        var groups = comparison?.Groups ?? Array.Empty<CompareGroup>();
+        if (groups.Count == 0 || area.Length == 0) return "";
+        foreach (var day in Days(SchoolCalendar.CurrentDay()))
+        {
+            var learning = await Learning(api, day, area);
+            foreach (var part in Parts(learning))
+            {
+                var group = groups.FirstOrDefault(item => item.Rows.Any(row => Shares(part, row.Learning)));
+                if (group != null) return group.Id;
+            }
+        }
+        return "";
+    }
+
+    static IEnumerable<int> Days(int today)
+    {
+        yield return today;
+        var week = Math.Clamp((today + 4) / 5, 1, 40);
+        var start = (week - 1) * 5 + 1;
+        var rest = new List<int>();
+        for (var day = start; day < start + 5; day++)
+            if (day != today) rest.Add(day);
+        rest.Sort((a, b) =>
+        {
+            var byDistance = Math.Abs(a - today).CompareTo(Math.Abs(b - today));
+            return byDistance != 0 ? byDistance : a.CompareTo(b);
+        });
+        foreach (var day in rest) yield return day;
+    }
+
+    static async Task<string> Learning(SiteClient api, int day, string area)
+    {
+        if (!Sheets.TryGetValue(day, out var doc))
+        {
+            var result = await api.GetAsync($"/eoschool/requirements/curriculum/day-sheets/d{day}.mppe-day.json");
+            doc = result.Ok ? JsonRead.Object(result.Body) : null;
+            if (doc?["sections"] is not JsonArray) doc = null;
+            Sheets[day] = doc;
+        }
+        if (doc?["sections"] is not JsonArray sections) return "";
+        foreach (var node in sections)
+        {
+            if (node is not JsonObject section || JsonRead.Str(section, "id") != area) continue;
+            return JsonRead.Str(section, "learning");
+        }
+        return "";
+    }
+
+    static IEnumerable<string> Parts(string learning)
+    {
+        var whole = learning.Trim();
+        if (whole.Length == 0) yield break;
+        yield return whole;
+        foreach (var part in whole.Split('·'))
+        {
+            var clean = part.Trim();
+            if (clean.Length > 0 && clean != whole) yield return clean;
+        }
+    }
+
+    static bool Shares(string a, string b)
+    {
+        var left = Fold(a);
+        var right = Fold(b);
+        if (left.Length == 0 || right.Length == 0) return false;
+        if (left == right) return true;
+        return left.Length >= 40 && right.Length >= 40 && (left.Contains(right, StringComparison.Ordinal) || right.Contains(left, StringComparison.Ordinal));
+    }
+
+    static string Fold(string value)
+    {
+        var chars = new List<char>();
+        foreach (var c in value.Normalize(NormalizationForm.FormD))
+        {
+            if (CharUnicodeInfo.GetUnicodeCategory(c) == UnicodeCategory.NonSpacingMark) continue;
+            if (char.IsLetterOrDigit(c))
+            {
+                chars.Add(char.ToLowerInvariant(c));
+                continue;
+            }
+            if (chars.Count > 0 && chars[^1] != ' ') chars.Add(' ');
+        }
+        return new string(chars.ToArray()).Trim();
     }
 }
 

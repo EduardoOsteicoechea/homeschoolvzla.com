@@ -1,4 +1,5 @@
 import { initComparisonLoad } from "/js/lib/eoschool-comparison-load.js?v=12";
+import { loadComparisonArea } from "/js/lib/eoschool-grade3-compare.js?v=6";
 
 const LEVELS = [{ id: "3", title: "3.er grado", icon: "school" }];
 const ICONS = { len: "menu_book", mat: "calculate", cie: "science", ide: "public" };
@@ -19,6 +20,123 @@ function load(key) {
   } catch {
     return "";
   }
+}
+
+const sheets = new Map();
+let topicTicket = 0;
+
+function planDate(day) {
+  // Day 1 is Monday 2026-09-21. After day 37 the next school day, day 38, is 2026-11-25.
+  const plan = day < 1 ? 1 : day;
+  const date = plan >= 38 ? new Date(Date.UTC(2026, 10, 25)) : new Date(Date.UTC(2026, 8, 21));
+  let left = plan >= 38 ? plan - 38 : plan - 1;
+  while (left > 0) {
+    date.setUTCDate(date.getUTCDate() + 1);
+    const weekday = date.getUTCDay();
+    if (weekday !== 0 && weekday !== 6) left -= 1;
+  }
+  return date.toISOString().slice(0, 10);
+}
+
+function currentPlanDay() {
+  const now = new Date();
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  let day = 1;
+  let last = 1;
+  while (day <= 200) {
+    const date = planDate(day);
+    if (date === today) return day;
+    if (date > today) return last;
+    last = day;
+    day += 1;
+  }
+  return last;
+}
+
+function weekDays(today) {
+  const week = Math.min(40, Math.max(1, Math.ceil(today / 5)));
+  const start = (week - 1) * 5 + 1;
+  const rest = [];
+  for (let day = start; day < start + 5; day += 1) if (day !== today) rest.push(day);
+  rest.sort((a, b) => Math.abs(a - today) - Math.abs(b - today) || a - b);
+  return [today, ...rest];
+}
+
+function daySheet(day) {
+  if (!sheets.has(day)) {
+    sheets.set(day, fetch(`/eoschool/requirements/curriculum/day-sheets/d${day}.mppe-day.json`, { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .catch(() => null));
+  }
+  return sheets.get(day);
+}
+
+function fold(value) {
+  return String(value || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+function shares(a, b) {
+  const left = fold(a);
+  const right = fold(b);
+  if (!left || !right) return false;
+  if (left === right) return true;
+  return left.length >= 40 && right.length >= 40 && (left.includes(right) || right.includes(left));
+}
+
+function learningParts(value) {
+  const whole = String(value || "").trim();
+  if (!whole) return [];
+  const parts = [whole];
+  for (const part of whole.split("·")) {
+    const clean = part.trim();
+    if (clean && clean !== whole) parts.push(clean);
+  }
+  return parts;
+}
+
+async function weekGroup(area) {
+  const data = await loadComparisonArea(area);
+  const groups = data?.groups || [];
+  if (!groups.length) return null;
+  for (const day of weekDays(currentPlanDay())) {
+    const sheet = await daySheet(day);
+    const section = (sheet?.sections || []).find((item) => item.id === area);
+    const group = groups.find((item) => learningParts(section?.learning).some((part) => (item.rows || []).some((row) => shares(part, row.learning))));
+    if (group) return group;
+  }
+  return null;
+}
+
+function branchForGroup(tree, group) {
+  const radio = document.getElementById(`standards-topic-${group.id}`);
+  const byId = radio ? topicBranches(tree).find((branch) => topicRadio(branch) === radio) : null;
+  const label = byId?.querySelector(":scope > .standards-tree__summary label")?.textContent || "";
+  if (byId && fold(label) === fold(group.title)) return byId;
+  const want = fold(group.title);
+  return topicBranches(tree).find((branch) => fold(branch.querySelector(":scope > .standards-tree__summary label")?.textContent) === want) || byId || null;
+}
+
+async function openWeekTopic(tree, area) {
+  const ticket = ++topicTicket;
+  let group = null;
+  try {
+    group = await weekGroup(area);
+  } catch {
+    return;
+  }
+  if (ticket !== topicTicket || !group) return;
+  const branch = branchForGroup(tree, group);
+  const radio = branch ? topicRadio(branch) : null;
+  if (!radio) return;
+  radio.checked = true;
+  markTopic(tree, branch);
+  branch.scrollIntoView({ block: "nearest" });
+  radio.dispatchEvent(new Event("change", { bubbles: true }));
 }
 
 function subjects(tree) {
@@ -145,6 +263,7 @@ export function initCompareRail() {
       }
       store(SUBJECT_KEY, item.id);
       document.getElementById(`standards-area-${item.id}`)?.dispatchEvent(new Event("change", { bubbles: true }));
+      void openWeekTopic(tree, item.id);
     });
     return button;
   });
@@ -156,11 +275,13 @@ export function initCompareRail() {
     const area = areaBranch(tree);
     const branch = event.target.closest(".standards-tree__branch");
     if (!area || !branch || branch.parentElement !== area) return;
+    topicTicket += 1;
     const radio = topicRadio(branch);
     if (radio) radio.checked = true;
     markTopic(tree, branch);
   });
   showSubject(subject);
+  void openWeekTopic(tree, subject);
   for (const button of subjectButtons) {
     button.setAttribute("aria-pressed", String(button.dataset.subject === subject));
   }

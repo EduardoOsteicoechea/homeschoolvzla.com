@@ -8,8 +8,10 @@ public sealed class ProgramaView : DockPanel, ILiveView
 {
     readonly AppModel _model;
     readonly StackPanel _body = new();
+    string _area = "";
     string _topic = "";
     string _query = "";
+    bool _manual;
 
     public ProgramaView(AppModel model)
     {
@@ -37,11 +39,32 @@ public sealed class ProgramaView : DockPanel, ILiveView
         if (_model.ComparisonNotice.Length > 0) _body.Children.Add(Chrome.Note(_model.ComparisonNotice));
         var topics = new StackPanel { Orientation = Orientation.Horizontal };
         var groups = _model.Comparison?.Groups ?? Array.Empty<CompareGroup>();
-        if (_topic.Length == 0) _topic = groups.FirstOrDefault()?.Id ?? "";
+        if (_area != _model.AreaId)
+        {
+            _area = _model.AreaId;
+            _manual = false;
+            _topic = "";
+        }
+        if (!_manual && _model.WeekTopicId.Length > 0) _topic = _model.WeekTopicId;
+        if (_topic.Length == 0 || groups.All(item => item.Id != _topic)) _topic = groups.FirstOrDefault()?.Id ?? "";
+        Button? chosen = null;
         foreach (var group in groups)
         {
             var id = group.Id;
-            topics.Children.Add(Chrome.Word(group.Title.Length == 0 ? id : group.Title, () => { _topic = id; PaintRows(); }));
+            var on = id == _topic;
+            var button = Chrome.Word(group.Title.Length == 0 ? id : group.Title, () =>
+            {
+                _manual = true;
+                _topic = id;
+                Pull();
+            }, on: on);
+            if (on) chosen = button;
+            topics.Children.Add(button);
+        }
+        if (chosen != null)
+        {
+            var button = chosen;
+            button.Dispatcher.BeginInvoke(new Action(() => button.BringIntoView()));
         }
         _body.Children.Add(new ScrollViewer
         {
