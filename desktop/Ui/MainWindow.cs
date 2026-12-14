@@ -12,8 +12,8 @@ public sealed class MainWindow : Window
 {
     readonly AppModel _model;
     readonly Grid _root = new();
-    readonly StackPanel _tools = new() { Margin = new Thickness(8, 0, 8, 8) };
-    readonly StackPanel _center = new() { Margin = new Thickness(8, 0, 8, 8) };
+    readonly StackPanel _tools = new() { Margin = new Thickness(0) };
+    readonly StackPanel _center = new() { Margin = new Thickness(0) };
     string _nav = "";
     TextBlock? _notice;
     bool _refreshing;
@@ -30,7 +30,6 @@ public sealed class MainWindow : Window
     Button? _menuButton;
     const double MenuWidth = 220;
     const double ToolsWidth = 280;
-    const double Edge = 25;
     UIElement? _page;
     IPageTools? _pageTools;
 
@@ -168,7 +167,7 @@ public sealed class MainWindow : Window
         {
             Orientation = Orientation.Horizontal,
             HorizontalAlignment = HorizontalAlignment.Center,
-            Margin = new Thickness(0, 8, 0, 4),
+            Margin = new Thickness(0),
         };
         windowRow.Children.Add(MoveButton());
         windowRow.Children.Add(WindowButton("\uE921", "Minimizar", () => WindowState = WindowState.Minimized));
@@ -183,18 +182,18 @@ public sealed class MainWindow : Window
         salir.Foreground = Brushes.White;
         salir.HorizontalAlignment = HorizontalAlignment.Stretch;
         salir.HorizontalContentAlignment = HorizontalAlignment.Center;
-        salir.Margin = new Thickness(12, 8, 12, 12);
+        salir.Margin = new Thickness(0);
         salir.MinHeight = 40;
         DockPanel.SetDock(salir, Dock.Bottom);
         menu.Children.Add(salir);
-        var leftBody = new StackPanel { Margin = new Thickness(12, 4, 12, 12) };
+        var leftBody = new StackPanel { Margin = new Thickness(0) };
         if (tools)
         {
             leftBody.Children.Add(new TextBlock
             {
                 Text = _model.SessionLabel,
                 FontSize = 16,
-                Margin = new Thickness(0, 8, 0, 8),
+                Margin = new Thickness(16, 16, 16, 8),
                 TextWrapping = TextWrapping.Wrap,
                 Foreground = Brushes.Black,
             });
@@ -213,9 +212,9 @@ public sealed class MainWindow : Window
                     _model.GoDest(item);
                 }, on: item == Dest.Chat ? _chatOpen : _model.Current == item));
             }
-            leftBody.Children.Add(Chrome.Word(_model.Dark ? "Tema claro" : "Tema oscuro", _model.ToggleTheme, plain: true));
-            leftBody.Children.Add(Chrome.Word("Subir", _model.Upload, plain: true));
-            leftBody.Children.Add(Chrome.Word("Enviar logs", _model.SendLogs, plain: true));
+            leftBody.Children.Add(MenuWord(_model.Dark ? "Tema claro" : "Tema oscuro", _model.ToggleTheme));
+            leftBody.Children.Add(MenuWord("Subir", _model.Upload));
+            leftBody.Children.Add(MenuWord("Enviar logs", _model.SendLogs));
         }
         menu.Children.Add(new ScrollViewer
         {
@@ -227,10 +226,9 @@ public sealed class MainWindow : Window
         {
             Width = MenuWidth,
             HorizontalAlignment = HorizontalAlignment.Right,
-            Margin = new Thickness(0, Edge, dynamicMenu ? ToolsWidth + Edge : Edge, Edge),
+            Margin = new Thickness(0, 0, dynamicMenu ? ToolsWidth : 0, 0),
             Background = Brushes.White,
-            BorderBrush = Brushes.Gray,
-            BorderThickness = new Thickness(1, 0, 0, 0),
+            BorderThickness = new Thickness(0),
             Visibility = _menusOpen ? Visibility.Visible : Visibility.Collapsed,
             Child = menu,
         };
@@ -240,10 +238,9 @@ public sealed class MainWindow : Window
         {
             Width = ToolsWidth,
             HorizontalAlignment = HorizontalAlignment.Right,
-            Margin = new Thickness(0, Edge, Edge, Edge),
+            Margin = new Thickness(0),
             Background = Brushes.White,
-            BorderBrush = Brushes.Gray,
-            BorderThickness = new Thickness(1, 0, 0, 0),
+            BorderThickness = new Thickness(0),
             Visibility = _menusOpen && dynamicMenu ? Visibility.Visible : Visibility.Collapsed,
             Child = new ScrollViewer { Content = _tools, VerticalScrollBarVisibility = ScrollBarVisibility.Auto },
         };
@@ -253,10 +250,9 @@ public sealed class MainWindow : Window
         _chat = new Border
         {
             HorizontalAlignment = HorizontalAlignment.Right,
-            Margin = new Thickness(0, Edge, Edge, Edge),
+            Margin = new Thickness(0),
             Background = Brushes.White,
-            BorderBrush = Brushes.Gray,
-            BorderThickness = new Thickness(1, 0, 0, 0),
+            BorderThickness = new Thickness(0),
             Visibility = Visibility.Collapsed,
             Child = chatBody,
         };
@@ -265,10 +261,9 @@ public sealed class MainWindow : Window
         {
             Width = 280,
             HorizontalAlignment = HorizontalAlignment.Center,
-            Margin = new Thickness(0, Edge, 0, Edge),
+            Margin = new Thickness(0),
             Background = Brushes.White,
-            BorderBrush = Brushes.Gray,
-            BorderThickness = new Thickness(1, 0, 1, 0),
+            BorderThickness = new Thickness(0),
             Visibility = Visibility.Collapsed,
             Child = new ScrollViewer { Content = _center, VerticalScrollBarVisibility = ScrollBarVisibility.Auto },
         };
@@ -327,23 +322,23 @@ public sealed class MainWindow : Window
         if (_chat != null)
         {
             _chat.Width = chatWidth;
-            _chat.Margin = new Thickness(0, Edge, Edge, Edge);
+            _chat.Margin = new Thickness(0);
             _chat.Visibility = _menusOpen && _chatOpen && signed ? Visibility.Visible : Visibility.Collapsed;
         }
         if (_right != null)
         {
-            _right.Margin = new Thickness(0, Edge, Edge, Edge);
+            _right.Margin = new Thickness(0);
             _right.Visibility = _menusOpen && dynamicMenu && !_chatOpen ? Visibility.Visible : Visibility.Collapsed;
         }
         if (_left != null)
         {
             var reserve = 0d;
             if (_menusOpen && signed) reserve = _chatOpen ? chatWidth : dynamicMenu ? ToolsWidth : 0;
-            _left.Margin = new Thickness(0, Edge, reserve > 0 ? reserve + Edge : Edge, Edge);
+            _left.Margin = new Thickness(0, 0, reserve, 0);
             _left.Visibility = _menusOpen ? Visibility.Visible : Visibility.Collapsed;
         }
         if (_centerBar != null)
-            _centerBar.Margin = new Thickness(0, Edge, 0, Edge);
+            _centerBar.Margin = new Thickness(0);
         if (_menuButton != null)
             _menuButton.Visibility = _menusOpen ? Visibility.Collapsed : Visibility.Visible;
         if (_shade != null)
@@ -401,8 +396,7 @@ public sealed class MainWindow : Window
             Width = 30,
             Height = 30,
             Background = Brushes.White,
-            BorderBrush = Brushes.Black,
-            BorderThickness = new Thickness(1),
+            BorderThickness = new Thickness(0),
             Template = Chrome.Bare,
             HorizontalAlignment = HorizontalAlignment.Right,
             VerticalAlignment = VerticalAlignment.Top,
@@ -442,6 +436,16 @@ public sealed class MainWindow : Window
         if (!_menusOpen) return;
         ToggleMenus();
         e.Handled = true;
+    }
+
+    static Button MenuWord(string text, Action click)
+    {
+        var button = Chrome.Word(text, click, plain: true);
+        button.HorizontalAlignment = HorizontalAlignment.Stretch;
+        button.Margin = new Thickness(0);
+        button.Padding = new Thickness(16, 8, 16, 8);
+        button.MinHeight = 40;
+        return button;
     }
 
     Button WindowButton(string glyph, string tip, Action click)

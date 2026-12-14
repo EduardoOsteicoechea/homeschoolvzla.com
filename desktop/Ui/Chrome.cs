@@ -100,9 +100,9 @@ public static class Chrome
         var button = new Button
         {
             Content = row,
-            MinHeight = 32,
-            Margin = new Thickness(0, 4, 0, 0),
-            Padding = new Thickness(8, 2, 8, 2),
+            MinHeight = 40,
+            Margin = new Thickness(0),
+            Padding = new Thickness(16, 8, 16, 8),
             HorizontalAlignment = HorizontalAlignment.Stretch,
             HorizontalContentAlignment = HorizontalAlignment.Left,
             VerticalContentAlignment = VerticalAlignment.Center,
