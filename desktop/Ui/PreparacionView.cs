@@ -29,6 +29,7 @@ public sealed class PreparacionView : DockPanel, ILiveView, IPageTools
         row.Children.Add(Label("Día"));
         foreach (var day in new[] { 49, 51, 52, 53, 54, 55 }) _days.Items.Add(day);
         _days.SelectedIndex = 1;
+        _days.MaxHeight = 40;
         row.Children.Add(_days);
         row.Children.Add(Label("Materia"));
         foreach (var (id, label) in Subjects.All)
@@ -37,17 +38,20 @@ public sealed class PreparacionView : DockPanel, ILiveView, IPageTools
         {
             if (item.Tag as string == "len") _subjects.SelectedItem = item;
         }
-        _gridButton = Chrome.Word("Ver cuadrícula", ToggleGrid);
+        _subjects.MaxHeight = 40;
+        row.Children.Add(_subjects);
+        _gridButton = Tool("Ver cuadrícula", ToggleGrid);
         row.Children.Add(_gridButton);
-        row.Children.Add(Chrome.Word("Agregar rectángulo", AddBox));
-        row.Children.Add(Chrome.Word("Agregar imagen", AddImage));
-        row.Children.Add(Chrome.Word("Guardar", Save));
+        row.Children.Add(Tool("Agregar rectángulo", AddBox));
+        row.Children.Add(Tool("Agregar imagen", AddImage));
+        row.Children.Add(Tool("Guardar", Save));
         var scroll = new ScrollViewer
         {
             HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
             VerticalScrollBarVisibility = ScrollBarVisibility.Disabled,
             VerticalAlignment = VerticalAlignment.Top,
-            Height = 64,
+            Height = 44,
+            Margin = new Thickness(25, 25, 25, 0),
             Content = row,
         };
         DockPanel.SetDock(scroll, Dock.Top);
@@ -96,6 +100,13 @@ public sealed class PreparacionView : DockPanel, ILiveView, IPageTools
         VerticalAlignment = VerticalAlignment.Center,
         Margin = new Thickness(8, 0, 4, 0),
     };
+
+    static Button Tool(string text, Action click)
+    {
+        var button = Chrome.Word(text, click);
+        button.MaxHeight = 40;
+        return button;
+    }
 
     void ToggleGrid()
     {
