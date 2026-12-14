@@ -238,7 +238,7 @@ func (a *App) postChatRevision(w http.ResponseWriter, r *http.Request) {
 	_, _, age := a.reviewContext(ctx, ownerID, studentKey, planDay, section)
 	sheet, _ := pdf.ReviewSheetText(planDay, section)
 	prompt := chatRevisionPrompt(ctx, age, sheet, target.Prompt, said, history)
-	raw, err := askReview(ctx, "chat", chatRevisionSystem, prompt, crop, 500)
+	raw, err := askReviewAt(ctx, "chat", chatRevisionSystem, prompt, crop, 280, "low")
 	if err != nil {
 		a.auditEvent(r, "chat_revision", "error", user.ID)
 		writeErr(w, r, http.StatusInternalServerError, "internal_error", "No se pudo responder.")

@@ -641,6 +641,10 @@ func parseInkRead(raw string) (kind, text string, ok bool) {
 }
 
 func askReview(ctx context.Context, action, system, prompt string, img []byte, tokens int) (string, error) {
+	return askReviewAt(ctx, action, system, prompt, img, tokens, "high")
+}
+
+func askReviewAt(ctx context.Context, action, system, prompt string, img []byte, tokens int, detail string) (string, error) {
 	start := time.Now()
 	key := strings.TrimSpace(os.Getenv("DEEPSEEK_API_KEY"))
 	if key == "" || prompt == "" {
@@ -652,11 +656,18 @@ func askReview(ctx context.Context, action, system, prompt string, img []byte, t
 	defer cancel()
 	var content any = prompt
 	if len(img) > 0 {
+		if detail != "low" && detail != "auto" {
+			detail = "high"
+		}
+		mime := "image/png"
+		if bytes.HasPrefix(img, []byte{0xff, 0xd8, 0xff}) {
+			mime = "image/jpeg"
+		}
 		content = []map[string]any{
 			{"type": "text", "text": prompt},
 			{"type": "image_url", "image_url": map[string]any{
-				"url":    "data:image/png;base64," + base64.StdEncoding.EncodeToString(img),
-				"detail": "high",
+				"url":    "data:" + mime + ";base64," + base64.StdEncoding.EncodeToString(img),
+				"detail": detail,
 			}},
 		}
 	}

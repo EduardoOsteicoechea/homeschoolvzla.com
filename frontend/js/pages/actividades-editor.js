@@ -2046,7 +2046,7 @@ function composedSheetSvg(backgroundSvg, inkSvg) {
   return match ? match[0] : backgroundSvg;
 }
 
-function rasterSvg(svg, crop) {
+function rasterSvg(svg, crop, opts = {}) {
   return new Promise((resolve, reject) => {
     const img = new Image();
     let source = svg;
@@ -2055,13 +2055,15 @@ function rasterSvg(svg, crop) {
     }
     const url = URL.createObjectURL(new Blob([source], { type: "image/svg+xml;charset=utf-8" }));
     img.onload = () => {
-      let width = 1200;
+      const cap = Number(opts.max) > 0 ? Number(opts.max) : 0;
+      let width = cap || 1200;
       let height = Math.round((width * HOMEWORK_PAGE_H) / HOMEWORK_PAGE_W);
       if (crop && Number(crop.w) > 0 && Number(crop.h) > 0) {
-        width = 1600;
+        width = cap || 1600;
         height = Math.max(1, Math.round(width * crop.h / crop.w));
-        if (height > 1600) {
-          height = 1600;
+        const limit = cap || 1600;
+        if (height > limit) {
+          height = limit;
           width = Math.max(1, Math.round(height * crop.w / crop.h));
         }
       }
@@ -2078,7 +2080,8 @@ function rasterSvg(svg, crop) {
       ctx.fillRect(0, 0, width, height);
       ctx.drawImage(img, 0, 0, width, height);
       URL.revokeObjectURL(url);
-      canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("imagen"))), "image/png");
+      const type = opts.type || "image/png";
+      canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("imagen"))), type, opts.quality);
     };
     img.onerror = () => {
       URL.revokeObjectURL(url);
@@ -3311,7 +3314,7 @@ async function captureZoomShot() {
   clone.querySelector(".homework-task__zoom-limit")?.remove();
   clone.setAttribute("xmlns", SVG_NS);
   const xml = new XMLSerializer().serializeToString(clone);
-  return rasterSvg(xml, zoomView(region));
+  return rasterSvg(xml, zoomView(region), { max: 800, type: "image/jpeg", quality: 0.7 });
 }
 
 function ensureImmerseChat() {

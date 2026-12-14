@@ -81,6 +81,7 @@ export function createChatTray(onClose, hooks = {}) {
   let selectedTurn = "";
   let turnSeq = 0;
   let voice = null;
+  let voiceToken = 0;
   const pendingAudio = [];
 
   function setStatus(text) {
@@ -187,6 +188,7 @@ export function createChatTray(onClose, hooks = {}) {
   }
 
   function stopVoice() {
+    voiceToken += 1;
     if (!voice) return;
     voice.pause();
     if (voice.dataset.url) URL.revokeObjectURL(voice.dataset.url);
@@ -194,6 +196,8 @@ export function createChatTray(onClose, hooks = {}) {
   }
 
   async function playReply(text) {
+    const token = voiceToken + 1;
+    voiceToken = token;
     const line = String(text || "").trim();
     if (!line) throw new Error("voz");
     const res = await apiSend("/chat/speak", {
@@ -210,6 +214,7 @@ export function createChatTray(onClose, hooks = {}) {
     const bytes = new Uint8Array(binary.length);
     for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
     const url = URL.createObjectURL(new Blob([bytes], { type: "audio/mpeg" }));
+    if (token !== voiceToken) return;
     if (!voice) voice = new Audio();
     if (voice.dataset.url) URL.revokeObjectURL(voice.dataset.url);
     voice.dataset.url = url;
@@ -264,6 +269,7 @@ export function createChatTray(onClose, hooks = {}) {
   }
 
   async function completeRevision(pending, job) {
+    if (hooks.immerse) setStatus("Revisando…");
     const ctx = hooks.context ? hooks.context() : null;
     if (!ctx?.region) {
       pending.textContent = "Esta pregunta no está en el chat.";
@@ -336,16 +342,16 @@ export function createChatTray(onClose, hooks = {}) {
     actions.append(hear, mark);
     pending.append(actions);
     paintLive();
-    if (job.spoken) {
-      try {
-        await playReply(reply);
-        if (turn) turn.heard = true;
-      } catch {
-        if (turn) turn.heard = false;
-      }
-      paintLive();
-    }
     setStatus("La foto de la pregunta sale con el mensaje.");
+    if (job.spoken) {
+      void playReply(reply).then(() => {
+        if (turn) turn.heard = true;
+        paintLive();
+      }).catch(() => {
+        if (turn) turn.heard = false;
+        paintLive();
+      });
+    }
   }
 
   async function completeTurn(pending) {
@@ -621,6 +627,7 @@ export function createChatTray(onClose, hooks = {}) {
       await stopMic();
       return;
     }
+    stopVoice();
     mic.disabled = true;
     try {
       holdSpeech = false;
@@ -651,6 +658,7 @@ export function createChatTray(onClose, hooks = {}) {
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     const spoken = spokeDraft || listening;
+    stopVoice();
     if (spoken) primeVoice();
     if (listening) {
       holdSpeech = true;
