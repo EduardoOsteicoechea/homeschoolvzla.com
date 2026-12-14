@@ -6941,6 +6941,118 @@ body[data-page="agentes"] main {
   font-size: var(--icon-size);
 }
 
+body[data-page="preparacion"] {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+body[data-page="preparacion"] main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 0;
+}
+
+.prep {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: var(--rail-gap);
+  padding: var(--rail-gap);
+}
+
+.prep__bar,
+.prep__body,
+.prep__rail,
+.prep__draw,
+.prep__sheets,
+.prep__side {
+  display: flex;
+  gap: var(--rail-gap);
+}
+
+.prep__bar {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+}
+
+.prep__body { flex: 1; }
+
+.prep__draw,
+.prep__sheets {
+  flex-direction: column;
+  width: var(--button-size);
+}
+
+.prep__stage {
+  display: flex;
+  flex: 1;
+  align-items: flex-start;
+}
+
+.prep__sheet {
+  position: relative;
+  width: calc(var(--content-basis) - (var(--button-size) * 4));
+  height: calc((var(--content-basis) - (var(--button-size) * 4)) * 215.9 / 279.4);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+}
+
+.prep__sheet svg {
+  position: absolute;
+  inset: 0;
+  width: calc(var(--content-basis) - (var(--button-size) * 4));
+  height: calc((var(--content-basis) - (var(--button-size) * 4)) * 215.9 / 279.4);
+}
+
+.prep__side {
+  flex-direction: column;
+  width: calc(var(--button-size) * 7);
+  overflow: auto;
+}
+
+.prep__bar select,
+.prep__side input,
+.prep__side textarea,
+.prep__side button:not(.prep__icon),
+.prep__bar > button:not(.prep__icon) {
+  height: var(--control-height);
+  padding: var(--control-padding-block) var(--control-padding-inline);
+  font-family: var(--font-family);
+  font-size: var(--font-size-md);
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--border-radius);
+}
+
+.prep__side textarea { min-height: var(--textarea-min-height); }
+
+.prep__icon {
+  width: var(--button-size);
+  height: var(--button-size);
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--border-radius);
+}
+
+.prep__icon .material-symbols-outlined { font-size: var(--icon-size); }
+
+.prep button[aria-pressed="true"] { font-weight: 650; }
+
+.prep__tools {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--rail-gap);
+  overflow-x: auto;
+}
+
 @media print {
   .site-rail,
   .site-menu,

@@ -10,6 +10,7 @@ Un cambio de la app (clases, editor, comparación, sesión, barras, hojas) se pl
 - Web: HTML, CSS y JS en `frontend/`.
 - Escritorio: C# y WPF en `desktop/`. Controles nativos (`Button`, `StackPanel`, `Border`). La hoja de clase no va en un WebView.
 - Android (`android/`) está pausado. No se le agregan funciones. El APK solo se vuelve a armar con un Deploy manual.
+- La preparación de la hoja vive solo en la web, en `/app/preparacion`. El escritorio no recibe esa pantalla: abre la hoja, dibuja, guarda en local, sube en cola y sincroniza.
 
 Si la web muestra una fila, el escritorio muestra esa misma fila. Si no cabe, la fila se desplaza de lado. No se apila en columna para ahorrar ancho.
 

@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/EduardoOsteicoechea/homeschoolvzla.com/backend/pkg/pdf"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
@@ -84,6 +85,8 @@ func main() {
 		log.Fatal("s3 media: ", err)
 	}
 	app.s3media = media
+	pdf.PublishedLayout = app.publishedSheetLayout
+	pdf.LayoutBytes = app.layoutImageBytes
 	if media == nil {
 		log.Print("s3 media disabled")
 	} else {
@@ -100,6 +103,9 @@ func main() {
 		log.Fatal(err)
 	}
 	if _, err = app.apiKeys().Indexes().CreateOne(boot, mongo.IndexModel{Keys: bson.D{{Key: "tokenHash", Value: 1}}, Options: options.Index().SetUnique(true)}); err != nil {
+		log.Fatal(err)
+	}
+	if _, err = app.sheetLayouts().Indexes().CreateOne(boot, mongo.IndexModel{Keys: bson.D{{Key: "day", Value: 1}, {Key: "section", Value: 1}}, Options: options.Index().SetUnique(true)}); err != nil {
 		log.Fatal(err)
 	}
 	if err = app.ensureAdmin(boot); err != nil {
@@ -169,6 +175,8 @@ func main() {
 	mux.HandleFunc("GET /api/eoschool/curriculum/sheet-layout", app.getSheetLayoutHandler)
 	mux.HandleFunc("PUT /api/eoschool/curriculum/sheet-layout", app.putSheetLayoutHandler)
 	mux.HandleFunc("POST /api/eoschool/curriculum/sheet-layout/preview", app.previewSheetLayoutHandler)
+	mux.HandleFunc("POST /api/eoschool/curriculum/sheet-layout/image", app.postSheetLayoutImageHandler)
+	mux.HandleFunc("GET /api/eoschool/curriculum/sheet-layout/image", app.getSheetLayoutImageHandler)
 	mux.HandleFunc("GET /api/eoschool/curriculum/homework", app.getEoschoolHomeworkHandler)
 	mux.HandleFunc("PUT /api/eoschool/curriculum/homework/unit", app.putSheetUnitHandler)
 	mux.HandleFunc("GET /api/eoschool/curriculum/homework/unit", app.getSheetUnitHandler)

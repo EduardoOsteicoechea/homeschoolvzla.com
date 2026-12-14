@@ -413,7 +413,17 @@ func (a *App) homeworkView(r *http.Request, user *User, ownerID, studentKey stri
 		}
 		sheets = append(sheets, sheet)
 	}
-	sheets = appendPhotoSheets(planDay, section, sheets)
+	if photos, custom := a.publishedEvidencePhotos(planDay, section); custom {
+		start := len(sheets)
+		sheets = append(sheets, map[string]any{
+			"index":         start + 1,
+			"backgroundSvg": pdf.HomeworkEvidenceSVG(planDay, section, start+1, photos),
+			"kind":          pdf.HomeworkKindEvidence,
+			"regions":       []pdf.HomeworkRegion{},
+		})
+	} else {
+		sheets = appendPhotoSheets(planDay, section, sheets)
+	}
 	inks := []map[string]any{}
 	if a.homeworkInk != nil {
 		rows, err := a.homeworkInk.List(r.Context(), ownerID, studentKey, planDay, section)

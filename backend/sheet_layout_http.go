@@ -68,12 +68,13 @@ func (a *App) putSheetLayoutHandler(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, r, http.StatusBadRequest, "invalid_request", sentence)
 		return
 	}
-	if err := pdf.WriteSheetLayout(day, section, body); err != nil {
-		writeErr(w, r, http.StatusBadRequest, "invalid_request", "La disposición se publica con el archivo del repositorio.")
+	if err := a.saveSheetLayout(r.Context(), day, section, body); err != nil {
+		log.Printf("sheet_layout save request_id=%s day=%d section=%s err=%v", requestID(r), day, section, err)
+		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
 		return
 	}
 	homeworkSheetCounts.Delete(strconv.Itoa(day) + "/" + section)
-	a.writeLayoutView(w, r, day, section, nil)
+	a.writeLayoutView(w, r, day, section, &body)
 }
 
 func (a *App) previewSheetLayoutHandler(w http.ResponseWriter, r *http.Request) {

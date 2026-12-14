@@ -1,7 +1,9 @@
 package pdf
 
 import (
+	"bytes"
 	"embed"
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"math"
@@ -10,6 +12,8 @@ import (
 	"strconv"
 	"strings"
 	"unicode/utf8"
+
+	"github.com/gen2brain/webp"
 )
 
 //go:embed classsrc/d5[1-5]/*.disp.json
@@ -347,6 +351,85 @@ func libreBody(rect LayoutRect) string {
 		fmt.Fprintf(&b, `<rect x="%.2f" y="%.2f" width="%.2f" height="%.2f" fill="none" stroke="#222222" stroke-width="0.35" stroke-dasharray="1.2 0.8"/>`,
 			part.X-rect.X, part.Y-rect.Y, part.W, part.H)
 	}
+	appendLibreImages(&b, rect)
+	return b.String()
+}
+
+func appendLibreImages(b *strings.Builder, rect LayoutRect) {
+	step := unitRow + unitRowGap
+	bodyTop := step * 2
+	bodyBottom := rect.H
+	if rect.AnswerH > 0 {
+		bodyBottom -= rect.AnswerH
+	}
+	var parts []LayoutPart
+	for _, part := range libreParts(rect) {
+		if part.Kind == "respuesta" {
+			continue
+		}
+		if part.Kind == "imagen" {
+			if strings.HasPrefix(part.Local, "app/clase_") {
+				parts = append(parts, part)
+			}
+			continue
+		}
+		if strings.TrimSpace(part.Body) != "" {
+			parts = append(parts, part)
+		}
+	}
+	if len(parts) == 0 || bodyBottom-bodyTop < 1 {
+		return
+	}
+	slot := (bodyBottom - bodyTop) / float64(len(parts))
+	inner := rect.W - 2*unitInset
+	if inner < 4 {
+		inner = 4
+	}
+	for i, part := range parts {
+		if part.Kind != "imagen" {
+			continue
+		}
+		height := slot
+		if height > 0.4 {
+			height -= 0.4
+		}
+		scale := part.Scale
+		if scale <= 0 {
+			scale = 1
+		}
+		b.WriteString(layoutImageMarkup(unitInset, bodyTop+float64(i)*slot, inner, height, part.PanX, part.PanY, scale, part.Local))
+	}
+}
+
+func layoutImageMarkup(x, y, w, h, panX, panY, scale float64, key string) string {
+	if w < 1 || h < 1 || LayoutBytes == nil || !strings.HasPrefix(key, "app/clase_") {
+		return ""
+	}
+	raw := LayoutBytes(key)
+	if len(raw) == 0 {
+		return ""
+	}
+	img, err := webp.Decode(bytes.NewReader(raw))
+	if err != nil || img.Bounds().Dx() < 1 || img.Bounds().Dy() < 1 {
+		return ""
+	}
+	aspect := float64(img.Bounds().Dx()) / float64(img.Bounds().Dy())
+	boxAspect := w / h
+	fitW, fitH := h*aspect, h
+	if aspect > boxAspect {
+		fitW, fitH = w, w/aspect
+	}
+	if scale <= 0 {
+		scale = 1
+	}
+	fitW *= scale
+	fitH *= scale
+	ix := (w-fitW)/2 + panX*w
+	iy := (h-fitH)/2 + panY*h
+	var b strings.Builder
+	fmt.Fprintf(&b, `<svg x="%.2f" y="%.2f" width="%.2f" height="%.2f" viewBox="0 0 %.2f %.2f" overflow="hidden">`, x, y, w, h, w, h)
+	fmt.Fprintf(&b, `<image x="%.2f" y="%.2f" width="%.2f" height="%.2f" href="data:image/webp;base64,%s"/>`, ix, iy, fitW, fitH, base64.StdEncoding.EncodeToString(raw))
+	b.WriteString(`</svg>`)
 	return b.String()
 }
 
@@ -463,6 +546,22 @@ func layoutDiskPath(day int, section string) (string, bool) {
 	return "", false
 }
 
+// PublishedLayout is the disposition Guardar stored. The file on disk is the fallback.
+var PublishedLayout func(day int, section string) (SheetLayout, bool)
+
+// LayoutBytes returns a published class image. The key is an app/clase_ object.
+var LayoutBytes func(key string) []byte
+
+// ActiveSheetLayout prefers the published disposition and then the file beside the class.
+func ActiveSheetLayout(day int, section string) (SheetLayout, bool) {
+	if PublishedLayout != nil {
+		if layout, ok := PublishedLayout(day, section); ok && layout.Grid == "day49" {
+			return layout, true
+		}
+	}
+	return LoadSheetLayout(day, section)
+}
+
 // LoadSheetLayout reads the disposition next to the class text, then the embedded copy.
 func LoadSheetLayout(day int, section string) (SheetLayout, bool) {
 	if path, ok := layoutDiskPath(day, section); ok {
@@ -555,7 +654,7 @@ func SheetLayoutDocument(day int, section, src string, override *SheetLayout) (S
 	var layout *SheetLayout
 	if override != nil {
 		layout = override
-	} else if saved, ok := LoadSheetLayout(day, section); ok {
+	} else if saved, ok := ActiveSheetLayout(day, section); ok {
 		layout = &saved
 	}
 	if layout != nil {

@@ -10,7 +10,7 @@
 | 2.16 | El trazo recuerda su tema; la sala junta puntos y reintenta el WebSocket; `ShellDns`; `GET /api/health` | El negro salía blanco en modo oscuro; sin sincronización; fallos de DNS |
 | 2.17 | Android renueva la sesión ante 401; reenvíos con `merge`; límite de 1,5 MB; cola sin duplicados; logs arreglados; esperas crecientes; trazo 1,5× (0.1125 mm); eps 0.03 | A los 15 min todo daba 401; un reenvío podía borrar trazos de otro aparato; los logs no salían |
 | 2.18 | Indicador de sincronización en la barra (web y Android); volver a entrar cuando la sesión vence; CSRF sin estado (HMAC); renovación de a una con 409 en carreras | El niño no sabía si su tinta llegó; la app quedaba "conectada" sin poder guardar; cada deploy invalidaba los CSRF |
-| escritorio | Se pausa Android. El cliente que acompaña a la web pasa a ser WPF en `desktop/` | El teléfono no se puede compilar en esta máquina y el lápiz de Windows es el que se va a usar |
+| web | El generador de clases pasa a `/app/preparacion`. El escritorio deja esa pantalla y se queda en abrir la hoja, dibujar, guardar en local, subir en cola y sincronizar. | La clase se publica desde cualquier lugar al pulsar Guardar. |
 
 ## Siguiente, en orden
 

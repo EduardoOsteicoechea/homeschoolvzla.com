@@ -27,7 +27,6 @@ El exe queda en `desktop/bin/Release/`. No se sube al VPS. `desktop/bin/` y `des
 | `Ui/ClasesView.cs` | Semana, plan del día y notas |
 | `Ui/EditorView.cs` | Lápiz, goma, zoom, fotos, indicador |
 | `Ui/MainWindow.cs` | Entrar y el menú |
-| `Ui/PreparacionView.cs` | Preparación: día, materia y cajas de la hoja de actividad. Solo admin |
 | `Ui/Chrome.cs` | Botones, cajas y la barra. Controles nativos de WPF, sin plantilla propia |
 | `Ui/ChatView.cs` | Chat por voz: el micrófono manda PCM al transcriptor en vivo y la frase cerrada va a DeepSeek |
 | `Ui/MicPcm.cs` | Captura del micrófono a PCM 16 kHz |
@@ -38,7 +37,7 @@ La ventana no tiene barra de título y arranca maximizada, ocupando el área de 
 
 ## Preparación
 
-Solo el administrador. Esta pantalla no tiene menú de herramientas: al pulsar el menú queda solo el principal. La cabecera no lleva rótulos: nivel, semana, día, clase y tipo (clase, preguntas o evidencias), y después ver cuadrícula, agregar rectángulo, agregar imagen y guardar. Esos controles miden 30 px de alto y la fila tiene 4 px de margen. A la derecha hay un botón por hoja y otro para añadir una. Clase no acepta preguntas. Preguntas deja cajas con el enunciado arriba y, entre texto e imagen, un espacio de respuesta: un subrectángulo dentro de la caja. Ese subrectángulo es lo único que se puede dibujar, y solo con la pregunta abierta en inmersivo. Evidencias muestra seis rectángulos con un botón en el centro para cargar la foto y no se dibuja encima. Ver cuadrícula dibuja una retícula muy clara solo debajo de la cabecera. El primer módulo es la cabecera y el siguiente queda en blanco. A la izquierda se dibuja el rectángulo. Al soltarlo se queda en la hoja y el lateral derecho pide un encabezado y, tras una línea de retícula en blanco, los campos de texto o imagen que quepan. Cada rectángulo tiene una papelera. La imagen se ve en la caja. Con una imagen puesta hay iconos para moverla a la izquierda, arriba, derecha y abajo, y para agrandarla o reducirla. Lo que se sale del hueco queda oculto. El guardado escribe en este equipo y entra en la cola. La hoja sigue siendo el SVG en milímetros, rasterizado con `SheetRaster`. Cada caja se arrastra sobre la retícula que devuelve el sitio. Si una tapa a otra, vuelve a su sitio y la ventana dice «Ese rectángulo tapa otra respuesta.» Escape suelta la caja elegida; si no hay ninguna, cierra el menú. Guardar escribe el `*.disp.json` junto al texto de esa clase cuando el repositorio está en esta máquina.
+La composición de la hoja está en la web, en `/app/preparacion`, y solo la usa el administrador. El escritorio ya no tiene esa pantalla. Aquí se abre la hoja publicada, se dibuja encima, se guarda en este equipo, se sube en cola y se sincroniza con la web.
 
 ## Planificación de 3er grado
 

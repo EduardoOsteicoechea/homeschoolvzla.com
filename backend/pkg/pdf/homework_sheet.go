@@ -1203,6 +1203,15 @@ func (l *homeworkLayout) drawText(x, yTop float64, text string) {
 // HomeworkPhotoSVG is one evidence sheet: the same header and margins, with
 // three rows on the left page and three on the right. Six photos is the maximum.
 func HomeworkPhotoSVG(planDay int, section string, page int) string {
+	return homeworkPhotoPage(planDay, section, page, nil)
+}
+
+// HomeworkEvidenceSVG is the evidence sheet with the photos published from Preparación.
+func HomeworkEvidenceSVG(planDay int, section string, page int, keys []string) string {
+	return homeworkPhotoPage(planDay, section, page, keys)
+}
+
+func homeworkPhotoPage(planDay int, section string, page int, keys []string) string {
 	head := homeworkHeadFor(planDay, section)
 	var b strings.Builder
 	fmt.Fprintf(&b, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %.2f %.2f">`, HomeworkPageWidthMm, HomeworkPageHeightMm)
@@ -1216,9 +1225,12 @@ func HomeworkPhotoSVG(planDay int, section string, page int) string {
 		fmt.Fprintf(&b, `<text x="%.2f" y="%.2f" font-size="%.2f" font-weight="700" font-family="Raleway, Liberation Sans, sans-serif">%s</text>`,
 			x+homeworkPadMm, y, sizeMm, homeworkXML(label))
 	}
-	for _, frame := range homeworkPhotoFrames() {
+	for i, frame := range homeworkPhotoFrames() {
 		fmt.Fprintf(&b, `<rect x="%.2f" y="%.2f" width="%.2f" height="%.2f" fill="#ffffff" stroke="#bbbbbb" stroke-width="0.3"/>`,
 			frame[0], frame[1], frame[2], frame[3])
+		if i < len(keys) && keys[i] != "" {
+			b.WriteString(layoutImageMarkup(frame[0], frame[1], frame[2], frame[3], 0, 0, 1, keys[i]))
+		}
 	}
 	b.WriteString(`</svg>`)
 	return b.String()

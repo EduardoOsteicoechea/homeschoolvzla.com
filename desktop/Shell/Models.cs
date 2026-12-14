@@ -15,7 +15,6 @@ public enum Dest
     Usuarios,
     Claves,
     Agentes,
-    Preparacion,
 }
 
 public static class DestRules
@@ -35,7 +34,6 @@ public static class DestRules
         Dest.Usuarios => "Usuarios",
         Dest.Claves => "Claves de API",
         Dest.Agentes => "Agentes de IA",
-        Dest.Preparacion => "Preparación",
         _ => dest.ToString(),
     };
 
@@ -54,7 +52,6 @@ public static class DestRules
         Dest.Usuarios => "\uE779",
         Dest.Claves => "\uE8D7",
         Dest.Agentes => "\uE99A",
-        Dest.Preparacion => "\uE70F",
         _ => "\uE7C3",
     };
 
@@ -62,7 +59,7 @@ public static class DestRules
     {
         Dest.Perfil or Dest.Estudiantes => role is "tutor" or "coordinator" or "admin",
         Dest.Tutores => role is "coordinator" or "admin",
-        Dest.Usuarios or Dest.Claves or Dest.Agentes or Dest.Preparacion => role == "admin",
+        Dest.Usuarios or Dest.Claves or Dest.Agentes => role == "admin",
         _ => true,
     };
 }

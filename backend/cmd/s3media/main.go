@@ -35,7 +35,8 @@ var s3ObjectKeyRe = regexp.MustCompile(`^(?:` +
 	`app/[0-9a-f]{24}(?:[0-9a-f]{8})?_perfil\.webp|` +
 	`app/[0-9a-f]{24}(?:[0-9a-f]{8})?_[a-z0-9]{1,64}_perfil\.webp|` +
 	`app/[0-9a-f]{24}(?:[0-9a-f]{8})?_[a-z0-9]{1,64}_[12][0-9]{3}_s[12]_[a-z0-9]{1,24}_[1-9][0-9]*_[1-9][0-9]*_[a-z]{2,8}_[1-9][0-9]*_[1-9][0-9]*\.(?:webp|mp4|webm|blend)|` +
-	`app/[0-9a-f]{24}(?:[0-9a-f]{8})?_[a-z0-9]{1,64}_salida_[0-9a-f]{8,40}_(?:drawing|photo)_p[0-9a-f]{16}\.webp` +
+	`app/[0-9a-f]{24}(?:[0-9a-f]{8})?_[a-z0-9]{1,64}_salida_[0-9a-f]{8,40}_(?:drawing|photo)_p[0-9a-f]{16}\.webp|` +
+	`app/clase_[1-9][0-9]{0,2}_[a-z]{2,8}_[a-f0-9]{16}\.webp` +
 	`)$`)
 
 var classSections = map[string]bool{
