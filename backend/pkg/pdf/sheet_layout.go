@@ -15,13 +15,21 @@ import (
 //go:embed classsrc/d5[1-5]/*.disp.json
 var week11Layouts embed.FS
 
-// SheetLayout is the adult's placement for one activity sheet.
-// The class text stays in the .txt. This file stores boxes only.
+// SheetLayout is the adult's placement for the sheets of one class.
+// The class text stays in the .txt. This file stores boxes and sheet kinds.
 type SheetLayout struct {
-	Grid  string       `json:"grid"`
-	W     float64      `json:"w"`
-	H     float64      `json:"h"`
-	Rects []LayoutRect `json:"rects"`
+	Grid   string        `json:"grid"`
+	W      float64       `json:"w"`
+	H      float64       `json:"h"`
+	Sheets []LayoutSheet `json:"sheets,omitempty"`
+	Rects  []LayoutRect  `json:"rects"`
+}
+
+// LayoutSheet is one page in preparation: clase, preguntas, or evidencias.
+type LayoutSheet struct {
+	ID     string   `json:"id"`
+	Kind   string   `json:"kind"`
+	Photos []string `json:"photos,omitempty"`
 }
 
 // LayoutRect is one box on the day-49 grid, in page millimetres.
@@ -35,9 +43,20 @@ type LayoutRect struct {
 	H       float64 `json:"h"`
 	PromptH float64 `json:"promptH"`
 	Cols    []int   `json:"cols"`
-	Heading string  `json:"heading,omitempty"`
-	Fill    string  `json:"fill,omitempty"`
-	Body    string  `json:"body,omitempty"`
+	Heading string       `json:"heading,omitempty"`
+	Fill    string       `json:"fill,omitempty"`
+	Body    string       `json:"body,omitempty"`
+	Sheet   string       `json:"sheet,omitempty"`
+	AnswerH float64      `json:"answerH,omitempty"`
+	Parts   []LayoutPart `json:"parts,omitempty"`
+}
+
+// LayoutPart is one block under the heading: texto or imagen.
+// A blank grid row sits between the heading and the first part.
+type LayoutPart struct {
+	Kind  string `json:"kind"`
+	Body  string `json:"body,omitempty"`
+	Local string `json:"local,omitempty"`
 }
 
 // LayoutItem is a placeable object read from the class text. The label is not stored in the layout file.
@@ -187,18 +206,43 @@ func sameCols(a, b []int) bool {
 	return true
 }
 
+func libreParts(rect LayoutRect) []LayoutPart {
+	if len(rect.Parts) > 0 {
+		return rect.Parts
+	}
+	if rect.Fill == "texto" || rect.Fill == "imagen" || rect.Fill == "json" {
+		return []LayoutPart{{Kind: rect.Fill, Body: rect.Body}}
+	}
+	return nil
+}
+
 func validateLibre(rect LayoutRect) string {
-	if rect.Fill != "texto" && rect.Fill != "imagen" && rect.Fill != "json" {
+	if utf8.RuneCountInString(rect.Heading) > 120 {
 		return "La caja no cae en la retícula."
 	}
-	if utf8.RuneCountInString(rect.Heading) > 120 || utf8.RuneCountInString(rect.Body) > 8000 {
+	parts := libreParts(rect)
+	if len(parts) > 24 {
 		return "La caja no cae en la retícula."
 	}
-	if rect.Fill == "json" && strings.TrimSpace(rect.Body) != "" && !json.Valid([]byte(rect.Body)) {
-		return "Ese JSON no se lee."
+	for _, part := range parts {
+		if part.Kind != "texto" && part.Kind != "imagen" && part.Kind != "json" {
+			return "La caja no cae en la retícula."
+		}
+		if utf8.RuneCountInString(part.Body) > 4000 || utf8.RuneCountInString(part.Local) > 180 {
+			return "La caja no cae en la retícula."
+		}
+		if strings.Contains(part.Local, "..") {
+			return "La caja no cae en la retícula."
+		}
 	}
 	if rect.PromptH != 0 || !moduleBox(rect.X, rect.Y, rect.W, rect.H) {
 		return "La caja no cae en la retícula."
+	}
+	if rect.AnswerH > 0 {
+		m := rowsFromHeight(rect.AnswerH)
+		if m < 1 || rect.AnswerH >= rect.H-0.01 || !near(rect.AnswerH, blockHeight(m)) {
+			return "La caja no cae en la retícula."
+		}
 	}
 	if !sameCols(rect.Cols, overlappingColumns(rect.X, rect.W)) {
 		return "La caja no cae en la retícula."
@@ -254,18 +298,32 @@ func libreBody(rect LayoutRect) string {
 	if heading := strings.TrimSpace(rect.Heading); heading != "" {
 		lines = append(lines, wrapText(heading, inner, true)...)
 	}
-	body := strings.TrimSpace(rect.Body)
-	if rect.Fill == "imagen" && body != "" {
-		body = "Imagen " + body
+	if len(lines) == 0 {
+		lines = append(lines, " ")
 	}
-	if body != "" {
+	lines = append(lines, " ")
+	for _, part := range libreParts(rect) {
+		body := strings.TrimSpace(part.Body)
+		if body == "" || part.Kind == "imagen" {
+			continue
+		}
 		lines = append(lines, wrapText(body, inner, false)...)
 	}
 	fit := rowsFromHeight(rect.H)
+	if rect.AnswerH > 0 {
+		fit -= rowsFromHeight(rect.AnswerH)
+	}
+	if fit < 1 {
+		fit = 1
+	}
 	if len(lines) > fit {
 		lines = lines[:fit]
 	}
 	b.WriteString(textBodyLines(styledLines(lines)))
+	if rect.AnswerH > 0 {
+		y := rect.H - rect.AnswerH
+		fmt.Fprintf(&b, `<line x1="0.4" y1="%.2f" x2="%.2f" y2="%.2f" stroke="#222222" stroke-width="0.25"/>`, y, rect.W-0.4, y)
+	}
 	return b.String()
 }
 
@@ -288,6 +346,24 @@ func ValidateSheetLayout(layout SheetLayout) string {
 	}
 	bands := unitBands()
 	seen := map[string]bool{}
+	sheetIDs := map[string]bool{}
+	for _, sheet := range layout.Sheets {
+		if sheet.ID == "" || sheetIDs[sheet.ID] {
+			return "La caja no cae en la retícula."
+		}
+		sheetIDs[sheet.ID] = true
+		if sheet.Kind != "clase" && sheet.Kind != "preguntas" && sheet.Kind != "evidencias" {
+			return "La caja no cae en la retícula."
+		}
+		if len(sheet.Photos) > 6 {
+			return "La caja no cae en la retícula."
+		}
+		for _, photo := range sheet.Photos {
+			if utf8.RuneCountInString(photo) > 180 || strings.Contains(photo, "..") {
+				return "La caja no cae en la retícula."
+			}
+		}
+	}
 	for i, rect := range layout.Rects {
 		if rect.ID == "" || seen[rect.ID] {
 			return "La caja no cae en la retícula."
@@ -644,6 +720,21 @@ func joinEscribe(items []unitItem, span escribeSpan) (string, string) {
 	return text, english
 }
 
+func sheetKind(layout *SheetLayout, id string) string {
+	if layout == nil || id == "" {
+		return "preguntas"
+	}
+	for _, sheet := range layout.Sheets {
+		if sheet.ID == id {
+			if sheet.Kind == "clase" || sheet.Kind == "preguntas" || sheet.Kind == "evidencias" {
+				return sheet.Kind
+			}
+			return "preguntas"
+		}
+	}
+	return "preguntas"
+}
+
 func (f *unitFlow) applyLayout(items []unitItem, layout *SheetLayout) (map[int]bool, error) {
 	consumed := map[int]bool{}
 	if layout == nil {
@@ -653,6 +744,9 @@ func (f *unitFlow) applyLayout(items []unitItem, layout *SheetLayout) (map[int]b
 	figures := figureIndexes(items)
 	writes := findEscribe(items)
 	for _, rect := range layout.Rects {
+		if sheetKind(layout, rect.Sheet) != "preguntas" {
+			continue
+		}
 		switch rect.Type {
 		case "imagen":
 			n := ordinalID(rect.ID, "imagen")
