@@ -3197,7 +3197,7 @@ function scoreMark(score) {
   return null;
 }
 
-function reviewReport(row) {
+function reviewReport(row, onClose) {
   const report = el("div", { class: "homework-task__report" });
   const kid = el("section", { class: "homework-task__report-kid" });
   const score = el("p", { class: "homework-task__report-score" });
@@ -3217,7 +3217,35 @@ function reviewReport(row) {
       el("img", { alt: "El dibujo", src: `data:image/png;base64,${row.image}` }),
     );
   }
-  report.append(kid, copyProcessButton(row.steps));
+  const actions = el("div", { class: "homework-task__report-actions" });
+  actions.append(copyProcessButton(row.steps));
+  const scoreN = Number(row.score);
+  const questions = classQuestions();
+  const hasNext = state.immerseOn && questions.length > 0 && state.immerseAt < questions.length - 1;
+  if (scoreN > 66 && hasNext) {
+    const next = el("button", {
+      type: "button",
+      class: "button",
+      title: "Siguiente",
+    }, "Siguiente");
+    next.addEventListener("click", () => {
+      if (onClose) onClose();
+      showZoomQuestion(state.immerseAt + 1);
+    });
+    actions.append(next);
+  } else if (scoreN < 66) {
+    const again = el("button", {
+      type: "button",
+      class: "button",
+      title: "Repetir",
+    }, "Repetir");
+    again.addEventListener("click", () => {
+      if (onClose) onClose();
+      setTool("draw");
+    });
+    actions.append(again);
+  }
+  report.append(kid, actions);
   return report;
 }
 
@@ -3254,7 +3282,7 @@ function openRegionReviewDialog(row) {
   const closeHost = () => host.remove();
   close.addEventListener("click", closeHost);
   head.append(title, close);
-  dialog.append(head, reviewReport(row));
+  dialog.append(head, reviewReport(row, closeHost));
   host.append(dialog);
   host.addEventListener("click", (event) => {
     if (event.target === host) closeHost();

@@ -6163,6 +6163,13 @@ html[data-theme="dark"] .homework-task__zoom-bg:not([data-photo]) {
   line-height: 1.5;
 }
 
+.homework-task__report-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--rail-gap);
+}
+
 .homework-task__report-copy {
   align-self: flex-start;
 }
