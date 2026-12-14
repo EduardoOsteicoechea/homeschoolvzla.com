@@ -472,6 +472,7 @@ public sealed class MainWindow : Window
         return _model.Current switch
         {
             Dest.Clases => new ClasesView(_model),
+            Dest.Chat => new ChatView(_model),
             Dest.Salidas => new SalidasView(_model),
             Dest.Proyectos => new ProyectosView(_model),
             Dest.Portafolios => new PortafoliosView(_model),

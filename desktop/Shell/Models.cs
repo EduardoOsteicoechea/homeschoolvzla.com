@@ -3,6 +3,7 @@ namespace Homeschool;
 public enum Dest
 {
     Clases,
+    Chat,
     Salidas,
     Proyectos,
     Portafolios,
@@ -22,6 +23,7 @@ public static class DestRules
     public static string Label(Dest dest) => dest switch
     {
         Dest.Clases => "Clases",
+        Dest.Chat => "Chat",
         Dest.Salidas => "Salidas",
         Dest.Proyectos => "Proyectos",
         Dest.Portafolios => "Portafolios",
@@ -40,6 +42,7 @@ public static class DestRules
     public static string Glyph(Dest dest) => dest switch
     {
         Dest.Clases => "\uE7BE",
+        Dest.Chat => "\uE720",
         Dest.Salidas => "\uE805",
         Dest.Proyectos => "\uE7B8",
         Dest.Portafolios => "\uE8B7",

@@ -187,6 +187,8 @@ func main() {
 	mux.HandleFunc("POST /api/eoschool/curriculum/homework/review-region", app.postHomeworkReviewRegionHandler)
 	mux.HandleFunc("POST /api/eoschool/curriculum/homework/review-cancel", app.postHomeworkReviewCancelHandler)
 	mux.HandleFunc("GET /api/eoschool/curriculum/homework/deepseek-balance", app.getDeepSeekBalanceHandler)
+	mux.HandleFunc("POST /api/chat/scribe-token", app.postScribeToken)
+	mux.HandleFunc("POST /api/chat", app.postChat)
 	mux.HandleFunc("GET /api/eoschool/curriculum/homework/attempts", app.getHomeworkAttemptsHandler)
 	mux.HandleFunc("POST /api/eoschool/curriculum/homework/attempt", app.postHomeworkAttemptHandler)
 	mux.HandleFunc("GET /api/v1/docs", app.getHomeworkDocsHandler)

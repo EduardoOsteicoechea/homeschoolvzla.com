@@ -201,6 +201,7 @@ function mountSiteChrome() {
     enter,
     logout,
     menuLink("/app/clases", "school", "Clases", "auth"),
+    menuLink("/app/chat", "mic", "Chat", "auth"),
     menuLink("/app/salidas", "hiking", "Salidas", "auth"),
     menuLink("/app/trabajosemestral", "assignment", "Proyectos", "auth"),
     menuLink("/app/portafolio", "folder_special", "Portafolios", "auth"),
