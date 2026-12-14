@@ -1203,34 +1203,12 @@ function paintChrome() {
   addImage.disabled = !questionsOpen();
   addImage.addEventListener("click", () => addNext("imagen", "", "No queda una imagen sin caja."));
   const save = iconButton("Guardar", "save", false);
+  save.classList.add("prep__icon--action");
   save.disabled = state.busy;
   save.addEventListener("click", () => { void save(); });
 
   drawHost.replaceChildren();
-  const draw = iconButton("Dibujar", "edit", state.draw);
-  draw.disabled = !questionsOpen();
-  draw.addEventListener("click", () => {
-    if (!questionsOpen()) {
-      note("Esta hoja no acepta preguntas.");
-      return;
-    }
-    state.draw = !state.draw;
-    state.placeAnswer = false;
-    paintChrome();
-  });
-  const tools = [grid, addBox, addImage, save, draw];
-  if (state.week >= 11) {
-    const clear = iconButton("Quitar el texto del fondo", "format_clear", state.hideText);
-    clear.addEventListener("click", () => {
-      state.hideText = !state.hideText;
-      state.clean = false;
-      paintChrome();
-      paintSheet();
-      queuePreview();
-    });
-    tools.push(clear);
-  }
-  drawHost.append(...tools);
+  const tools = [grid, addBox, addImage, save];
 
   sheetsHost.replaceChildren();
   const add = iconButton("Añadir hoja", "add", false);
@@ -1243,7 +1221,7 @@ function paintChrome() {
     paintSheet();
     paintSide();
   });
-  sheetsHost.append(add);
+  tools.push(add);
   state.sheets.forEach((sheet, index) => {
     const button = iconButton(`Hoja ${sheet.id}`, "description", index === state.sheet);
     button.textContent = "";
@@ -1258,8 +1236,9 @@ function paintChrome() {
       paintSheet();
       paintSide();
     });
-    sheetsHost.append(button);
+    tools.push(button);
   });
+  drawHost.append(...tools);
 }
 
 onAstroPageLoad("preparacion", async () => {

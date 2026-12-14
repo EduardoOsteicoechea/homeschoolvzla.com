@@ -7054,10 +7054,14 @@ body[data-page="preparacion"] main {
   flex-direction: column;
 }
 
-.prep__draw,
-.prep__sheets {
-  flex-direction: row;
-  flex-wrap: wrap;
+.prep__draw {
+  display: grid;
+  grid-template-columns: repeat(3, var(--button-size));
+  align-content: start;
+}
+
+.prep__sheets:empty {
+  display: none;
 }
 
 .prep__stage {
@@ -7117,6 +7121,14 @@ body[data-page="preparacion"] main {
 }
 
 .prep__icon .material-symbols-outlined { font-size: var(--icon-size); }
+
+.prep__icon--action {
+  background: var(--color-button-bg);
+  color: var(--color-button-fg);
+  border-color: var(--color-button-bg);
+}
+
+.prep__icon--action:disabled { opacity: 0.5; }
 
 .prep button[aria-pressed="true"] { font-weight: 650; }
 
