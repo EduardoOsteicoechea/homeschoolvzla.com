@@ -372,18 +372,24 @@ func eoschoolActivityRecordsView(doc EoschoolCurriculumProgressDoc) (map[string]
 }
 
 func dropEoschoolActivityPhoto(row *EoschoolCurriculumProgressDoc, key, name string) bool {
-	names := eoschoolActivityPhotoNames(*row, key)
-	next := make([]string, 0, len(names))
+	if !validEoschoolActivityPhotoName(name) {
+		return false
+	}
+	slots := eoschoolActivityPhotoSlots(*row, key)
 	found := false
-	for _, item := range names {
-		if item == name {
-			found = true
+	for i, item := range slots {
+		if item != name {
 			continue
 		}
-		next = append(next, item)
+		slots[i] = ""
+		found = true
+		break
 	}
 	if !found {
 		return false
+	}
+	for len(slots) > 0 && slots[len(slots)-1] == "" {
+		slots = slots[:len(slots)-1]
 	}
 	if row.ActivityPhotoList == nil {
 		row.ActivityPhotoList = map[string][]string{}
@@ -391,14 +397,90 @@ func dropEoschoolActivityPhoto(row *EoschoolCurriculumProgressDoc, key, name str
 	if row.ActivityPhotos == nil {
 		row.ActivityPhotos = map[string]string{}
 	}
-	if len(next) == 0 {
+	if activityPhotosFilled(slots) == 0 {
 		delete(row.ActivityPhotoList, key)
 		delete(row.ActivityPhotos, key)
 		return true
 	}
-	row.ActivityPhotoList[key] = next
-	row.ActivityPhotos[key] = next[len(next)-1]
+	row.ActivityPhotoList[key] = slots
+	last := ""
+	for _, item := range slots {
+		if validEoschoolActivityPhotoName(item) {
+			last = item
+		}
+	}
+	row.ActivityPhotos[key] = last
 	return true
+}
+
+// photoSlotValue reads the rectangle the child pressed. An empty value means
+// the first free rectangle.
+func photoSlotValue(raw string) int {
+	raw = strings.TrimSpace(raw)
+	if raw == "" {
+		return -1
+	}
+	n, err := strconv.Atoi(raw)
+	if err != nil || n < 0 || n >= sheetPhotoMax {
+		return -1
+	}
+	return n
+}
+
+func activityPhotosFilled(names []string) int {
+	n := 0
+	for _, name := range names {
+		if validEoschoolActivityPhotoName(name) {
+			n++
+		}
+	}
+	return n
+}
+
+// eoschoolActivityPhotoSlots keeps each photo in the rectangle where it was
+// placed. An empty string is a free rectangle between two photos.
+func eoschoolActivityPhotoSlots(doc EoschoolCurriculumProgressDoc, key string) []string {
+	raw := doc.ActivityPhotoList[key]
+	if len(raw) == 0 {
+		if name := doc.ActivityPhotos[key]; validEoschoolActivityPhotoName(name) {
+			return []string{name}
+		}
+		return nil
+	}
+	out := make([]string, 0, len(raw))
+	for _, name := range raw {
+		if name == "" || validEoschoolActivityPhotoName(name) {
+			out = append(out, name)
+		}
+	}
+	for len(out) > 0 && out[len(out)-1] == "" {
+		out = out[:len(out)-1]
+	}
+	if len(out) > sheetPhotoMax {
+		out = out[:sheetPhotoMax]
+	}
+	return out
+}
+
+func placeActivityPhoto(slots []string, slot int, name string) ([]string, error) {
+	next := append([]string{}, slots...)
+	if slot < 0 {
+		slot = 0
+		for slot < len(next) && validEoschoolActivityPhotoName(next[slot]) {
+			slot++
+		}
+	}
+	if slot < 0 || slot >= sheetPhotoMax || activityPhotosFilled(next) >= sheetPhotoMax {
+		return nil, errEoschoolActivityPhotoLimit
+	}
+	for len(next) <= slot {
+		next = append(next, "")
+	}
+	if validEoschoolActivityPhotoName(next[slot]) {
+		return nil, errEoschoolActivityPhotoLimit
+	}
+	next[slot] = name
+	return next, nil
 }
 
 func activityPhotoLimit(sectionOrKey string) int {
@@ -494,10 +576,11 @@ func (a *App) postEoschoolCurriculumActivityPhotoHandler(w http.ResponseWriter, 
 		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
 		return
 	}
-	if len(eoschoolActivityPhotoNames(current, key)) >= activityPhotoLimit(sectionID) {
+	if activityPhotosFilled(eoschoolActivityPhotoNames(current, key)) >= activityPhotoLimit(sectionID) {
 		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
 		return
 	}
+	slot := photoSlotValue(r.FormValue("slot"))
 	objectKey, err := a.putClassPhoto(r.Context(), ownerID, studentKey, dayID, sectionID, name, current, prepared)
 	if err != nil {
 		a.mustLogf(r, "eoschool.activity.photo.put_err", "err", "write_failed")
@@ -511,11 +594,11 @@ func (a *App) postEoschoolCurriculumActivityPhotoHandler(w http.ResponseWriter, 
 		if row.ActivityPhotoList == nil {
 			row.ActivityPhotoList = map[string][]string{}
 		}
-		names := append([]string{}, eoschoolActivityPhotoNames(*row, key)...)
-		if len(names) >= activityPhotoLimit(key) {
-			return errEoschoolActivityPhotoLimit
+		placed, placeErr := placeActivityPhoto(eoschoolActivityPhotoSlots(*row, key), slot, name)
+		if placeErr != nil {
+			return placeErr
 		}
-		row.ActivityPhotoList[key] = append(names, name)
+		row.ActivityPhotoList[key] = placed
 		row.ActivityPhotos[key] = name
 		rememberClassObject(row, name, objectKey)
 		return nil

@@ -163,6 +163,20 @@ public static class SheetRaster
         return bmp;
     }
 
+    public static BitmapSource? FromBytes(byte[] bytes)
+    {
+        if (bytes == null || bytes.Length == 0) return null;
+        using var bitmap = SKBitmap.Decode(bytes);
+        if (bitmap == null) return null;
+        var info = new SKImageInfo(bitmap.Width, bitmap.Height, SKColorType.Bgra8888, SKAlphaType.Premul);
+        using var surface = SKSurface.Create(info);
+        if (surface == null) return null;
+        surface.Canvas.Clear(SKColors.Transparent);
+        surface.Canvas.DrawBitmap(bitmap, 0, 0);
+        using var image = surface.Snapshot();
+        return Bitmap(image);
+    }
+
     public static BitmapSource Bitmap(byte[] png)
     {
         var image = new BitmapImage();

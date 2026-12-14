@@ -34,7 +34,8 @@ type EoschoolCurriculumProgressStore interface {
 	// of one subject. It does not load the drawings.
 	ActivityPhotoHead(ctx context.Context, ownerUserID, studentKey, sectionKey string) (EoschoolCurriculumProgressDoc, []string, bool, error)
 	// AppendActivityPhoto records one evidence image without rewriting the progress document.
-	AppendActivityPhoto(ctx context.Context, ownerUserID, studentKey, sectionKey, name, objectKey string) error
+	// slot is the rectangle, or -1 for the first free one.
+	AppendActivityPhoto(ctx context.Context, ownerUserID, studentKey, sectionKey, name, objectKey string, slot int) error
 	DeleteStudent(ctx context.Context, ownerUserID, studentKey string) (EoschoolCurriculumProgressDoc, error)
 	SetSectionDone(ctx context.Context, ownerUserID, studentKey, dayID, sectionID string, done bool) (EoschoolCurriculumProgressDoc, error)
 }
@@ -495,7 +496,7 @@ func (s *memoryEoschoolCurriculumProgressStore) ActivityPhotoHead(_ context.Cont
 	return head, append([]string{}, eoschoolActivityPhotoNames(row, sectionKey)...), true, nil
 }
 
-func (s *memoryEoschoolCurriculumProgressStore) AppendActivityPhoto(_ context.Context, ownerUserID, studentKey, sectionKey, name, objectKey string) error {
+func (s *memoryEoschoolCurriculumProgressStore) AppendActivityPhoto(_ context.Context, ownerUserID, studentKey, sectionKey, name, objectKey string, slot int) error {
 	studentKey = normalizeEoschoolCurriculumStudentKey(studentKey)
 	key := eoschoolCurriculumProgressStoreKey(ownerUserID, studentKey)
 	s.mu.Lock()
@@ -504,9 +505,9 @@ func (s *memoryEoschoolCurriculumProgressStore) AppendActivityPhoto(_ context.Co
 	if !ok {
 		return errEoschoolCurriculumStudentNotFound
 	}
-	names := eoschoolActivityPhotoNames(row, sectionKey)
-	if len(names) >= activityPhotoLimit(sectionKey) {
-		return errEoschoolActivityPhotoLimit
+	placed, err := placeActivityPhoto(eoschoolActivityPhotoSlots(row, sectionKey), slot, name)
+	if err != nil {
+		return err
 	}
 	if row.ActivityPhotoList == nil {
 		row.ActivityPhotoList = map[string][]string{}
@@ -514,7 +515,7 @@ func (s *memoryEoschoolCurriculumProgressStore) AppendActivityPhoto(_ context.Co
 	if row.ActivityPhotos == nil {
 		row.ActivityPhotos = map[string]string{}
 	}
-	row.ActivityPhotoList[sectionKey] = append(append([]string{}, names...), name)
+	row.ActivityPhotoList[sectionKey] = placed
 	row.ActivityPhotos[sectionKey] = name
 	rememberClassObject(&row, name, objectKey)
 	row.UpdatedAt = time.Now().UTC()
@@ -604,19 +605,53 @@ func photoNamesFromRaw(listRaw, singleRaw any, sectionKey string) []string {
 	return nil
 }
 
-func (s *mongoEoschoolCurriculumProgressStore) AppendActivityPhoto(ctx context.Context, ownerUserID, studentKey, sectionKey, name, objectKey string) error {
-	_, names, found, err := s.ActivityPhotoHead(ctx, ownerUserID, studentKey, sectionKey)
+func photoSlotsFromRaw(listRaw, singleRaw any, sectionKey string) []string {
+	if listed, ok := listRaw.(bson.M); ok {
+		if items, ok := listed[sectionKey].(bson.A); ok && len(items) > 0 {
+			out := make([]string, 0, len(items))
+			for _, item := range items {
+				text, _ := item.(string)
+				if text == "" || validEoschoolActivityPhotoName(text) {
+					out = append(out, text)
+				}
+			}
+			for len(out) > 0 && out[len(out)-1] == "" {
+				out = out[:len(out)-1]
+			}
+			if len(out) > sheetPhotoMax {
+				out = out[:sheetPhotoMax]
+			}
+			if len(out) > 0 {
+				return out
+			}
+		}
+	}
+	if singles, ok := singleRaw.(bson.M); ok {
+		if text, ok := singles[sectionKey].(string); ok && validEoschoolActivityPhotoName(text) {
+			return []string{text}
+		}
+	}
+	return nil
+}
+
+func (s *mongoEoschoolCurriculumProgressStore) AppendActivityPhoto(ctx context.Context, ownerUserID, studentKey, sectionKey, name, objectKey string, slot int) error {
+	studentKey = normalizeEoschoolCurriculumStudentKey(studentKey)
+	var raw bson.M
+	err := s.col.FindOne(ctx, bson.M{"owner_user_id": ownerUserID, "student_key": studentKey}, options.FindOne().SetProjection(bson.M{
+		"activity_photo_list": 1,
+		"activity_photos":     1,
+	})).Decode(&raw)
+	if err == mongo.ErrNoDocuments {
+		return errEoschoolCurriculumStudentNotFound
+	}
 	if err != nil {
 		return err
 	}
-	if !found {
-		return errEoschoolCurriculumStudentNotFound
+	placed, err := placeActivityPhoto(photoSlotsFromRaw(raw["activity_photo_list"], raw["activity_photos"], sectionKey), slot, name)
+	if err != nil {
+		return err
 	}
-	if len(names) >= activityPhotoLimit(sectionKey) {
-		return errEoschoolActivityPhotoLimit
-	}
-	studentKey = normalizeEoschoolCurriculumStudentKey(studentKey)
-	next := append(append([]string{}, names...), name)
+	next := placed
 	set := bson.M{
 		"updated_at":          time.Now().UTC(),
 		"activity_photos":     setMapKey("activity_photos", sectionKey, name),

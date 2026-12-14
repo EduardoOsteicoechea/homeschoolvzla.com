@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json.Nodes;
 using System.Windows;
 
@@ -399,7 +400,7 @@ public sealed class AppModel
             _ = Task.Run(Queue.Run);
         });
 
-    public void QueuePhoto(byte[] bytes, string student, string day, string section) => Go(async () =>
+    public void QueuePhoto(byte[] bytes, string student, string day, string section, int slot) => Go(async () =>
     {
         var local = "media/" + Guid.NewGuid().ToString("N") + ".jpg";
         await Task.Run(() =>
@@ -412,11 +413,12 @@ public sealed class AppModel
                 ["localPath"] = local,
                 ["kind"] = "photo",
                 ["studentKey"] = student,
-                ["dayId"] = day,
+                ["dayId"] = SheetFiles.DayId(day),
                 ["sectionId"] = section,
+                ["slot"] = slot.ToString(CultureInfo.InvariantCulture),
             });
         });
-        Notice = "Foto guardada. Quedó en la cola.";
+        Notice = "La imagen quedó en el recuadro.";
         _ = Task.Run(Queue.Run);
     });
 

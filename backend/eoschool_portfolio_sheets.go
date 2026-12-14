@@ -232,7 +232,7 @@ func portfolioDaySheets(day int, doc *EoschoolCurriculumProgressDoc) []portfolio
 		for i := range pages {
 			refs = append(refs, portfolioSheetRef{Day: day, Section: section, Sheet: i + 1})
 		}
-		if doc != nil && homeworkEvidenceSheet(day, section, len(pages)+1) && len(homeworkPhotoNamesFrom(*doc, day, section)) > 0 {
+		if doc != nil && homeworkEvidenceSheet(day, section, len(pages)+1) && activityPhotosFilled(homeworkPhotoNamesFrom(*doc, day, section)) > 0 {
 			refs = append(refs, portfolioSheetRef{Day: day, Section: section, Sheet: len(pages) + 1})
 		}
 	}
@@ -250,7 +250,7 @@ func (a *App) portfolioSheetWebP(ctx context.Context, ownerID, studentKey string
 	if ok {
 		pageCount = len(pages)
 	}
-	if homeworkEvidenceSheet(ref.Day, ref.Section, ref.Sheet) && (doc == nil || len(homeworkPhotoNamesFrom(*doc, ref.Day, ref.Section)) == 0) {
+	if homeworkEvidenceSheet(ref.Day, ref.Section, ref.Sheet) && (doc == nil || activityPhotosFilled(homeworkPhotoNamesFrom(*doc, ref.Day, ref.Section)) == 0) {
 		return nil, os.ErrNotExist
 	}
 	if a.s3media != nil && ref.Day >= s3MediaFromPlanDay && ref.Sheet >= 1 && ref.Sheet <= pageCount {
@@ -270,12 +270,16 @@ func (a *App) portfolioSheetWebP(ctx context.Context, ownerID, studentKey string
 		return body, err
 	}
 	names := homeworkPhotoNamesFrom(*doc, ref.Day, ref.Section)
-	if len(names) == 0 {
+	if activityPhotosFilled(names) == 0 {
 		return nil, os.ErrNotExist
 	}
 	photos := make([][]byte, 0, len(names))
 	dayID := "d" + strconv.Itoa(ref.Day)
 	for _, name := range names {
+		if !validEoschoolActivityPhotoName(name) {
+			photos = append(photos, nil)
+			continue
+		}
 		data, readErr := a.readClassPhoto(ctx, ownerID, studentKey, dayID, ref.Section, name, classPhotoObjectKey(*doc, name))
 		if readErr != nil || len(data) == 0 {
 			photos = append(photos, nil)

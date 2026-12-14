@@ -240,6 +240,50 @@ public static class SheetFiles
         }
         return false;
     }
+
+    public static string DayId(string day) =>
+        day.StartsWith("d", StringComparison.Ordinal) ? day : "d" + day;
+
+    public static void WriteEvidence(DeskStore store, string student, string day, string section, int slot, string name, byte[] bytes)
+    {
+        if (slot < 0 || slot > 5 || bytes == null || bytes.Length == 0) return;
+        ClearEvidence(store, student, day, section, slot);
+        var folder = store.Full(Dir(student, day, section));
+        Directory.CreateDirectory(folder);
+        File.WriteAllBytes(Path.Combine(folder, "evidence-" + slot + "-" + PhotoToken(name)), bytes);
+    }
+
+    public static (string Name, byte[]? Bytes) ReadEvidence(DeskStore store, string student, string day, string section, int slot)
+    {
+        var folder = store.Full(Dir(student, day, section));
+        if (!Directory.Exists(folder)) return ("", null);
+        var files = Directory.GetFiles(folder, "evidence-" + slot + "-*");
+        if (files.Length == 0) return ("", null);
+        var file = files[0];
+        var prefix = "evidence-" + slot + "-";
+        var name = Path.GetFileName(file);
+        if (name.StartsWith(prefix, StringComparison.Ordinal)) name = name[prefix.Length..];
+        return (name, File.ReadAllBytes(file));
+    }
+
+    public static void ClearEvidence(DeskStore store, string student, string day, string section, int slot)
+    {
+        var folder = store.Full(Dir(student, day, section));
+        if (!Directory.Exists(folder)) return;
+        foreach (var file in Directory.GetFiles(folder, "evidence-" + slot + "-*"))
+            File.Delete(file);
+    }
+
+    static string PhotoToken(string name)
+    {
+        var text = new System.Text.StringBuilder();
+        foreach (var c in name)
+        {
+            if (char.IsLetterOrDigit(c) || c is '.' or '-') text.Append(c);
+        }
+        var token = text.ToString();
+        return token.Length == 0 ? "local" : token;
+    }
 }
 
 public static class SchoolCalendar

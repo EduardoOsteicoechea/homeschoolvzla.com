@@ -524,7 +524,7 @@ func (a *App) postHomeworkEvidenceHandler(w http.ResponseWriter, r *http.Request
 		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
 		return
 	}
-	if err = a.eoschoolCurriculum.AppendActivityPhoto(r.Context(), ownerID, studentKey, key, name, objectKey); err != nil {
+	if err = a.eoschoolCurriculum.AppendActivityPhoto(r.Context(), ownerID, studentKey, key, name, objectKey, photoSlotValue(r.FormValue("slot"))); err != nil {
 		_ = a.deleteClassPhoto(r.Context(), ownerID, studentKey, dayID, section, name, objectKey)
 		if errors.Is(err, errEoschoolActivityPhotoLimit) {
 			writeErr(w, r, http.StatusConflict, "conflict", "Esa materia ya tiene todas las evidencias que caben.")

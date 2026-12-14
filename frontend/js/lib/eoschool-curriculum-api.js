@@ -172,7 +172,8 @@ async function uploadCurriculumActivityPhoto(input) {
       fields: {
         studentKey: input.studentKey,
         dayId: input.dayId,
-        sectionId: input.sectionId
+        sectionId: input.sectionId,
+        slot: input.slot == null ? "" : String(input.slot)
       },
       onProgress: input.onProgress
     }

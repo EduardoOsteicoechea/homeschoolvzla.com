@@ -316,6 +316,8 @@ public sealed class SiteClient : IDisposable
                 form.Add(new StringContent(job["studentKey"]?.ToString() ?? ""), "studentKey");
                 form.Add(new StringContent(job["dayId"]?.ToString() ?? ""), "dayId");
                 form.Add(new StringContent(job["sectionId"]?.ToString() ?? ""), "sectionId");
+                var slot = job["slot"]?.ToString() ?? "";
+                if (slot.Length > 0) form.Add(new StringContent(slot), "slot");
                 var file = new ByteArrayContent(bytes);
                 file.Headers.ContentType = new MediaTypeHeaderValue("image/jpeg");
                 form.Add(file, "photo", "photo.jpg");

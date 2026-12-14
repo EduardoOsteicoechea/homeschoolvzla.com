@@ -370,6 +370,12 @@ public sealed class EditorView : Grid, ILiveView, IPageTools
         _saved.Clear();
         _saved.AddRange(InkSvg.Parse(SheetFiles.Ink(_model.Store, _target.Student, _target.Day, _target.Section, _page)));
         _sheet.Configure(background, _saved, _remote, _questions, _kind == "evidencia", _model.Dark, "Día " + _target.Day + " · " + Subjects.Label(_target.Section));
+        if (_kind == "evidencia")
+        {
+            ShowLocalEvidence();
+            var ticket = ++_photoTicket;
+            _ = PullEvidenceAsync(ticket);
+        }
         ApplyInk();
         _room?.Close();
         var target = _target with { Sheet = _page };
@@ -901,8 +907,79 @@ public sealed class EditorView : Grid, ILiveView, IPageTools
         await Task.CompletedTask;
     }
 
-    void AskPhoto()
+    int _photoTicket;
+
+    void ShowLocalEvidence()
     {
+        for (var slot = 0; slot < 6; slot++)
+        {
+            var local = SheetFiles.ReadEvidence(_model.Store, _target.Student, _target.Day, _target.Section, slot);
+            _sheet.SetPhoto(slot, local.Bytes == null ? null : SheetRaster.FromBytes(local.Bytes));
+        }
+    }
+
+    void PlacePhoto(int slot, byte[] bytes)
+    {
+        SheetFiles.WriteEvidence(_model.Store, _target.Student, _target.Day, _target.Section, slot, "local", bytes);
+        void show() => _sheet.SetPhoto(slot, SheetRaster.FromBytes(bytes));
+        if (Dispatcher.CheckAccess()) show();
+        else Dispatcher.Invoke(show);
+        _model.QueuePhoto(bytes, _target.Student, _target.Day, _target.Section, slot);
+    }
+
+    async Task PullEvidenceAsync(int ticket)
+    {
+        var day = _target.Day;
+        var section = _target.Section;
+        var student = _target.Student;
+        var page = _page;
+        var remote = await _model.Api.GetQueryAsync("/api/eoschool/curriculum/homework", new Dictionary<string, string>
+        {
+            ["studentKey"] = student,
+            ["planDay"] = day,
+            ["section"] = section,
+        });
+        if (!remote.Ok || ticket != _photoTicket) return;
+        var photos = JsonRead.Array(JsonRead.Object(remote.Body), "photos");
+        for (var slot = 0; slot < 6; slot++)
+        {
+            if (ticket != _photoTicket || _page != page || _target.Day != day) return;
+            var server = "";
+            if (photos != null && slot < photos.Count && photos[slot] != null)
+            {
+                try { server = photos[slot]!.GetValue<string>(); }
+                catch { server = ""; }
+            }
+            var local = SheetFiles.ReadEvidence(_model.Store, student, day, section, slot);
+            if (server.Length == 0)
+            {
+                if (local.Name.StartsWith("p", StringComparison.Ordinal) && local.Name.EndsWith(".webp", StringComparison.Ordinal))
+                {
+                    SheetFiles.ClearEvidence(_model.Store, student, day, section, slot);
+                    await Dispatcher.InvokeAsync(() => _sheet.SetPhoto(slot, null));
+                }
+                continue;
+            }
+            if (local.Name == server && local.Bytes is { Length: > 0 }) continue;
+            var bytes = await _model.Api.GetBytesAsync("/api/eoschool/curriculum/activities/photo", new Dictionary<string, string>
+            {
+                ["studentKey"] = student,
+                ["dayId"] = SheetFiles.DayId(day),
+                ["sectionId"] = section,
+                ["name"] = server,
+            });
+            if (bytes is not { Length: > 0 } || ticket != _photoTicket) continue;
+            SheetFiles.WriteEvidence(_model.Store, student, day, section, slot, server, bytes);
+            await Dispatcher.InvokeAsync(() =>
+            {
+                if (ticket == _photoTicket && _page == page) _sheet.SetPhoto(slot, SheetRaster.FromBytes(bytes));
+            });
+        }
+    }
+
+    void AskPhoto(int slot)
+    {
+        if (slot < 0 || slot > 5 || _sheet.PhotoFilled(slot)) return;
         var dialog = new Window
         {
             Title = "Cargar imagen",
@@ -916,7 +993,7 @@ public sealed class EditorView : Grid, ILiveView, IPageTools
         {
             var pick = new OpenFileDialog { Filter = "Imágenes|*.png;*.jpg;*.jpeg;*.webp" };
             if (pick.ShowDialog() == true)
-                _model.QueuePhoto(File.ReadAllBytes(pick.FileName), _target.Student, _target.Day, _target.Section);
+                PlacePhoto(slot, File.ReadAllBytes(pick.FileName));
             dialog.Close();
         }));
         stack.Children.Add(Chrome.Word("Tomar foto", async () =>
@@ -925,7 +1002,7 @@ public sealed class EditorView : Grid, ILiveView, IPageTools
             {
                 var bytes = await CameraGrab.TakeJpegAsync();
                 if (bytes != null)
-                    _model.QueuePhoto(bytes, _target.Student, _target.Day, _target.Section);
+                    PlacePhoto(slot, bytes);
                 else _model.Notice = "No se pudo usar la cámara.";
             }
             catch
@@ -1102,7 +1179,7 @@ public sealed class SheetSurface : FrameworkElement
     public event Action<InkStroke>? StrokeFinished;
     public event Action<List<InkPoint>>? EraseFinished;
     public event Action<int>? RegionHit;
-    public event Action? PhotoHit;
+    public event Action<int>? PhotoHit;
 
     string _background = "";
     ImageSource? _paper;
@@ -1113,6 +1190,7 @@ public sealed class SheetSurface : FrameworkElement
     List<InkStroke> _remote = new();
     List<ActivityQuestion> _questions = new();
     bool _photo;
+    readonly ImageSource?[] _photos = new ImageSource?[6];
     bool _dark;
     string _missing = "";
     InkStroke? _live;
@@ -1220,6 +1298,7 @@ public sealed class SheetSurface : FrameworkElement
         _remote = remote;
         _questions = questions;
         _photo = photo;
+        for (var i = 0; i < _photos.Length; i++) _photos[i] = null;
         _dark = dark;
         _missing = missing;
         _paper = null;
@@ -1302,11 +1381,7 @@ public sealed class SheetSurface : FrameworkElement
         _last = at;
         _drag = false;
         _stopInk = false;
-        if (_photo)
-        {
-            if (Tool != "pan") PhotoHit?.Invoke();
-            return;
-        }
+        if (_photo) return;
         if (Tool == "pan") return;
         var mm = ToMm(at);
         if (!IsZoom && HitRegion(mm) is int index)
@@ -1384,9 +1459,10 @@ public sealed class SheetSurface : FrameworkElement
 
     void End()
     {
-        if (_photo && Tool == "pan" && !_drag)
+        if (_photo)
         {
-            PhotoHit?.Invoke();
+            if (!_drag && HitPhoto(ToMm(_downAt)) is int slot && !PhotoFilled(slot))
+                PhotoHit?.Invoke(slot);
             return;
         }
         if (Tool == "pan" && !_drag && !IsZoom && HitRegion(ToMm(_downAt)) is int index)
@@ -1419,6 +1495,75 @@ public sealed class SheetSurface : FrameworkElement
         _live = null;
         _erase.Clear();
         InvalidateVisual();
+    }
+
+    public bool PhotoFilled(int slot) => slot >= 0 && slot < _photos.Length && _photos[slot] != null;
+
+    public void SetPhoto(int slot, ImageSource? image)
+    {
+        if (slot < 0 || slot >= _photos.Length) return;
+        _photos[slot] = image;
+        InvalidateVisual();
+    }
+
+    static (double X, double Y, double W, double H)[] PhotoFrames()
+    {
+        const double margin = 10;
+        const double gutter = 20;
+        const double gap = 4;
+        var colW = (InkSvg.PageW - 2 * margin - gutter) / 2;
+        const double bodyTop = 18;
+        var maxY = InkSvg.PageH - margin;
+        var rowH = (maxY - bodyTop - gap * 2) / 3;
+        var frames = new (double X, double Y, double W, double H)[6];
+        var n = 0;
+        foreach (var x in new[] { margin, margin + colW + gutter })
+        {
+            for (var i = 0; i < 3; i++)
+                frames[n++] = (x, bodyTop + i * (rowH + gap), colW, rowH);
+        }
+        return frames;
+    }
+
+    int? HitPhoto(InkPoint mm)
+    {
+        var frames = PhotoFrames();
+        for (var i = 0; i < frames.Length; i++)
+        {
+            var frame = frames[i];
+            if (mm.X >= frame.X && mm.X <= frame.X + frame.W && mm.Y >= frame.Y && mm.Y <= frame.Y + frame.H)
+                return i;
+        }
+        return null;
+    }
+
+    void DrawPhotos(DrawingContext dc, Rect page)
+    {
+        var frames = PhotoFrames();
+        const double pad = 1.5;
+        for (var i = 0; i < frames.Length; i++)
+        {
+            var image = i < _photos.Length ? _photos[i] : null;
+            if (image == null) continue;
+            var box = frames[i];
+            var dest = new Rect(
+                page.X + (box.X + pad) / InkSvg.PageW * page.Width,
+                page.Y + (box.Y + pad) / InkSvg.PageH * page.Height,
+                Math.Max(1, (box.W - pad * 2) / InkSvg.PageW * page.Width),
+                Math.Max(1, (box.H - pad * 2) / InkSvg.PageH * page.Height));
+            dc.DrawImage(image, FitPhoto(dest, image));
+        }
+    }
+
+    static Rect FitPhoto(Rect box, ImageSource image)
+    {
+        var sw = image.Width;
+        var sh = image.Height;
+        if (sw < 1 || sh < 1 || box.Width < 1 || box.Height < 1) return box;
+        var scale = Math.Min(box.Width / sw, box.Height / sh);
+        var w = sw * scale;
+        var h = sh * scale;
+        return new Rect(box.X + (box.Width - w) / 2, box.Y + (box.Height - h) / 2, w, h);
     }
 
     public void UseInk(string color, double width)
@@ -1478,6 +1623,7 @@ public sealed class SheetSurface : FrameworkElement
         if (_paper != null) dc.DrawImage(_paper, PaperRect(frame));
         else if (_missing.Length > 0)
             dc.DrawText(new FormattedText(_missing + "\nEsta hoja no está en este equipo.", CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface("Segoe UI"), 16, Brushes.Black, 1), new Point(frame.X + 16, frame.Y + 16));
+        if (_photo) DrawPhotos(dc, frame);
         foreach (var stroke in _saved.Concat(_remote)) DrawStroke(dc, stroke, frame);
         if (_live != null) DrawStroke(dc, _live, frame);
         dc.Pop();

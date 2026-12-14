@@ -512,6 +512,7 @@ function bindSheetGestures() {
     return true;
   };
   stage.addEventListener("pointerdown", (event) => {
+    if (photoControl(event)) return;
     if (blockFinger(event)) return;
     if (zoomHits?.contains(event.target)) return;
     if (state.tool === "draw") return;
@@ -529,6 +530,7 @@ function bindSheetGestures() {
     }
   }, true);
   stage.addEventListener("pointermove", (event) => {
+    if (photoControl(event)) return;
     if (blockFinger(event)) return;
     if (!state.fingers.has(event.pointerId)) return;
     remember(event);
@@ -547,6 +549,7 @@ function bindSheetGestures() {
     }
   }, true);
   const release = (event) => {
+    if (photoControl(event)) return;
     if (blockFinger(event)) return;
     state.fingers.delete(event.pointerId);
     if (state.fingers.size < 2) state.pinch = null;
@@ -664,10 +667,24 @@ const PHOTO_MAX = 6;
 const PHOTO_ROWS = 3;
 const PHOTO_MM = 66 / 279.4;
 
-function photoNames() {
+function photoControl(event) {
+  const node = event.target;
+  return node instanceof Element && Boolean(node.closest(".homework-photo__hit, .homework-photo__delete"));
+}
+
+function photoSlots() {
   const list = state.savedView?.photos || state.payload?.photos || [];
-  if (!Array.isArray(list)) return [];
-  return list.filter((name) => typeof name === "string" && name).slice(0, PHOTO_MAX);
+  const source = Array.isArray(list) ? list : [];
+  const out = [];
+  for (let i = 0; i < PHOTO_MAX; i += 1) {
+    const name = source[i];
+    out.push(typeof name === "string" && name ? name : "");
+  }
+  return out;
+}
+
+function photoNames() {
+  return photoSlots().filter((name) => name);
 }
 
 function photoCount() {
@@ -676,7 +693,7 @@ function photoCount() {
 
 function photosOnSheet(item) {
   if (!item || !evidenceSheet(item)) return [];
-  return photoNames().slice(0, PHOTO_MAX);
+  return photoSlots();
 }
 
 function photoFramesMm() {
@@ -717,6 +734,10 @@ function svgWithPhotoData(background, dataUrls) {
 async function photoDataURLs(names) {
   const out = [];
   for (const name of names) {
+    if (!name) {
+      out.push("");
+      continue;
+    }
     try {
       const res = await fetch(curriculumActivityPhotoURL(studentKey, `d${planDay}`, section, name), { credentials: "include" });
       if (!res.ok) {
@@ -794,13 +815,14 @@ function paintPhotoLayer() {
     hit.style.top = `${frame.y * PHOTO_MM}rem`;
     hit.style.width = `${frame.w * PHOTO_MM}rem`;
     hit.style.height = `${frame.h * PHOTO_MM}rem`;
-    hit.addEventListener("click", () => openPhotoPicker());
+    hit.addEventListener("click", () => openPhotoPicker(i));
     photosLayer.append(hit);
   });
 }
 
-function openPhotoPicker() {
-  if (locked() || photoCount() >= PHOTO_MAX) return;
+function openPhotoPicker(slot) {
+  const index = Number.isInteger(slot) ? slot : photoSlots().findIndex((name) => !name);
+  if (locked() || photoCount() >= PHOTO_MAX || index < 0 || photoSlots()[index]) return;
   const host = el("div", { class: "homework-task__modal" });
   const dialog = el("div", {
     class: "homework-task__dialog",
@@ -828,7 +850,7 @@ function openPhotoPicker() {
       input.value = "";
       photoGuardUntil = Date.now() + 800;
       closeHost();
-      if (copy) void enqueueSheetPhoto(copy);
+      if (copy) void enqueueSheetPhoto(copy, index);
     });
   };
   const file = el("input", { type: "file", accept: "image/*", hidden: "" });
@@ -849,17 +871,20 @@ function openPhotoPicker() {
   fromDevice.focus();
 }
 
-async function reloadSheetPhotos(keepNames) {
+async function reloadSheetPhotos(placement) {
   const key = sheetKey(planDay, section);
   sheetCache.delete(key);
   const result = await fetchHomework(planDay, section, { fresh: true });
   if (result.status < 200 || result.status >= 300 || !state.payload) return null;
-  const incoming = Array.isArray(result.data.photos) ? result.data.photos.filter((name) => typeof name === "string" && name) : [];
-  const merged = [...incoming];
-  for (const name of keepNames || []) {
-    if (typeof name === "string" && name && !merged.includes(name)) merged.push(name);
+  const incoming = Array.isArray(result.data.photos) ? result.data.photos : [];
+  const photos = [];
+  for (let i = 0; i < PHOTO_MAX; i += 1) {
+    const name = incoming[i];
+    photos.push(typeof name === "string" && name ? name : "");
   }
-  const photos = merged.slice(0, PHOTO_MAX);
+  if (placement && placement.name && !photos.includes(placement.name) && placement.slot >= 0 && placement.slot < PHOTO_MAX) {
+    photos[placement.slot] = placement.name;
+  }
   result.data.photos = photos;
   state.payload.photos = photos;
   state.payload.sheets = result.data.sheets || state.payload.sheets;
@@ -874,9 +899,11 @@ async function reloadSheetPhotos(keepNames) {
   return photos;
 }
 
-async function enqueueSheetPhoto(picked) {
-  if (locked() || !picked || photoNames().length + photoWait.length >= PHOTO_MAX) return;
-  photoWait.push(picked);
+async function enqueueSheetPhoto(picked, slot) {
+  const index = Number.isInteger(slot) ? slot : photoSlots().findIndex((name) => !name);
+  if (locked() || !picked || index < 0 || index >= PHOTO_MAX || photoSlots()[index]) return;
+  if (photoNames().length + photoWait.length >= PHOTO_MAX) return;
+  photoWait.push({ file: picked, slot: index });
   if (photoBusy) {
     paintPhotoLayer();
     return;
@@ -884,7 +911,8 @@ async function enqueueSheetPhoto(picked) {
   photoBusy = true;
   try {
     while (photoWait.length && photoNames().length < PHOTO_MAX) {
-      await addSheetPhoto(photoWait.shift());
+      const job = photoWait.shift();
+      await addSheetPhoto(job.file, job.slot);
     }
   } finally {
     photoBusy = false;
@@ -893,31 +921,33 @@ async function enqueueSheetPhoto(picked) {
   }
 }
 
-async function addSheetPhoto(picked) {
-  if (locked() || photoNames().length >= PHOTO_MAX || !picked) return;
+async function addSheetPhoto(picked, slot) {
+  const index = Number.isInteger(slot) ? slot : photoSlots().findIndex((name) => !name);
+  if (locked() || !picked || index < 0 || photoSlots()[index] || photoNames().length >= PHOTO_MAX) return;
   const localUrl = URL.createObjectURL(picked);
-  const before = photoNames().length;
-  state.photoPreview = { index: before, url: localUrl };
+  const before = new Set(photoNames());
+  state.photoPreview = { index, url: localUrl };
   paintPhotoLayer();
-  let saved = null;
+  let savedName = "";
   try {
     const data = await uploadCurriculumActivityPhoto({
       studentKey,
       dayId: `d${planDay}`,
       sectionId: section,
       photo: picked,
+      slot: index,
     });
     const names = data && data.activityPhotoFiles ? data.activityPhotoFiles[`d${planDay}:${section}`] : null;
-    saved = Array.isArray(names) ? names.filter((name) => typeof name === "string" && name).slice(0, PHOTO_MAX) : [];
-    if (state.payload && saved.length) state.payload.photos = saved;
-    await reloadSheetPhotos(saved);
+    const listed = Array.isArray(names) ? names.filter((name) => typeof name === "string" && name) : [];
+    savedName = listed.find((name) => !before.has(name)) || "";
+    await reloadSheetPhotos(savedName ? { slot: index, name: savedName } : null);
   } catch (err) {
     showErrorModal({
       message: err instanceof Error ? err.message : "No se pudo cargar la imagen.",
       requestId: err && err.requestId,
     });
   } finally {
-    const kept = photoNames().length > before;
+    const kept = Boolean(photoSlots()[index]);
     if (kept) {
       URL.revokeObjectURL(localUrl);
       state.photoPreview = null;

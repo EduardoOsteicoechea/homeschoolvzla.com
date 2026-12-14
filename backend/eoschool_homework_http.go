@@ -342,7 +342,7 @@ func homeworkPhotoNamesFrom(doc EoschoolCurriculumProgressDoc, planDay int, sect
 		return []string{}
 	}
 	key := eoschoolCurriculumSectionKey("d"+strconv.Itoa(planDay), section)
-	names := eoschoolActivityPhotoNames(doc, key)
+	names := eoschoolActivityPhotoSlots(doc, key)
 	if len(names) > activityPhotoLimit(section) {
 		names = names[:activityPhotoLimit(section)]
 	}
@@ -380,7 +380,7 @@ func appendPhotoSheets(planDay int, section string, sheets []map[string]any) []m
 // An empty sheet stays in the editor so the child can load images, and it is
 // left out of reprint, review, and any stored copy.
 func appendStoredPhotoSheets(planDay int, section string, sheets []map[string]any, photos []string) []map[string]any {
-	if len(photos) == 0 {
+	if activityPhotosFilled(photos) == 0 {
 		return sheets
 	}
 	return appendPhotoSheets(planDay, section, sheets)
