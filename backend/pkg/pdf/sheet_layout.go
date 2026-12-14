@@ -94,11 +94,13 @@ type LatticeSpec struct {
 
 // SheetLayoutView is what the preparation screen loads.
 type SheetLayoutView struct {
-	Lattice LatticeSpec      `json:"lattice"`
-	Items   []LayoutItem     `json:"items"`
-	Layout  *SheetLayout     `json:"layout"`
-	SVG     string           `json:"svg"`
-	Regions []HomeworkRegion `json:"regions"`
+	Lattice     LatticeSpec      `json:"lattice"`
+	Items       []LayoutItem     `json:"items"`
+	Layout      *SheetLayout     `json:"layout"`
+	SVG         string           `json:"svg"`
+	ClassSVG    string           `json:"classSvg"`
+	ActivitySVG []string         `json:"activitySvg"`
+	Regions     []HomeworkRegion `json:"regions"`
 }
 
 // ClassSource is the class text for a day and subject, when that sheet exists.
@@ -450,6 +452,18 @@ func styledLines(lines []string) []unitLine {
 	return out
 }
 
+func answerSheetID(layout SheetLayout, id string) string {
+	if id != "" {
+		return id
+	}
+	for _, sheet := range layout.Sheets {
+		if sheet.Kind == "preguntas" {
+			return sheet.ID
+		}
+	}
+	return ""
+}
+
 func rectsOverlap(a, b LayoutRect) bool {
 	return a.X < b.X+b.W-0.02 && b.X < a.X+a.W-0.02 && a.Y < b.Y+b.H-0.02 && b.Y < a.Y+a.H-0.02
 }
@@ -489,6 +503,9 @@ func ValidateSheetLayout(layout SheetLayout) string {
 				return sentence
 			}
 			for j := 0; j < i; j++ {
+				if answerSheetID(layout, rect.Sheet) != answerSheetID(layout, layout.Rects[j].Sheet) {
+					continue
+				}
 				if rectsOverlap(rect, layout.Rects[j]) {
 					return "Ese rectángulo tapa otra respuesta."
 				}
@@ -521,6 +538,9 @@ func ValidateSheetLayout(layout SheetLayout) string {
 			}
 		}
 		for j := 0; j < i; j++ {
+			if answerSheetID(layout, rect.Sheet) != answerSheetID(layout, layout.Rects[j].Sheet) {
+				continue
+			}
 			if rectsOverlap(rect, layout.Rects[j]) {
 				return "Ese rectángulo tapa otra respuesta."
 			}
@@ -665,17 +685,25 @@ func SheetLayoutDocument(day int, section, src string, override *SheetLayout) (S
 	if err != nil {
 		return view, err
 	}
+	var activity []string
 	for _, page := range pages {
+		if page.Kind == HomeworkKindClass && view.ClassSVG == "" {
+			view.ClassSVG = page.SVG
+		}
 		if page.Kind != HomeworkKindActivity {
+			continue
+		}
+		activity = append(activity, page.SVG)
+		if view.SVG != "" {
 			continue
 		}
 		view.SVG = page.SVG
 		if page.Regions != nil {
 			view.Regions = page.Regions
 		}
-		return view, nil
 	}
-	if len(pages) > 0 {
+	view.ActivitySVG = activity
+	if view.SVG == "" && len(pages) > 0 {
 		view.SVG = pages[0].SVG
 		if pages[0].Regions != nil {
 			view.Regions = pages[0].Regions
@@ -807,7 +835,8 @@ func (f *unitFlow) pinBox(rect LayoutRect, text, english string, bold bool) Layo
 		rules = 1
 	}
 	ansY := rect.Y + rect.PromptH + unitRowGap
-	f.placeFixed(rect.ID+"-raya", "answer", ruleBody(rules, rect.W), rect.X, ansY, rect.W, blockHeight(rules))
+	ansH := blockHeight(rules)
+	f.placeFixed(rect.ID+"-raya", "answer", ruleBody(rules, rect.W), rect.X, ansY, rect.W, ansH)
 	sheet := len(f.regions) - 1
 	if sheet >= 0 {
 		f.regions[sheet] = append(f.regions[sheet], HomeworkRegion{
@@ -817,6 +846,10 @@ func (f *unitFlow) pinBox(rect LayoutRect, text, english string, bold bool) Layo
 			W:       snapMm(rect.W),
 			H:       snapMm(rect.H),
 			PromptH: snapMm(rect.PromptH),
+			InkX:    snapMm(rect.X),
+			InkY:    snapMm(ansY),
+			InkW:    snapMm(rect.W),
+			InkH:    snapMm(ansH),
 		})
 	}
 	return rect
@@ -866,16 +899,43 @@ func sheetKind(layout *SheetLayout, id string) string {
 	return "preguntas"
 }
 
-func (f *unitFlow) applyLayout(items []unitItem, layout *SheetLayout) (map[int]bool, error) {
-	consumed := map[int]bool{}
+func preguntaPageIDs(layout *SheetLayout) []string {
 	if layout == nil {
-		return consumed, nil
+		return nil
 	}
+	var ids []string
+	for _, sheet := range layout.Sheets {
+		if sheet.Kind == "preguntas" {
+			ids = append(ids, sheet.ID)
+		}
+	}
+	return ids
+}
+
+func onPreguntaPage(layout *SheetLayout, rect LayoutRect, pageID string, first, hasPages bool) bool {
+	if sheetKind(layout, rect.Sheet) != "preguntas" {
+		return false
+	}
+	if !hasPages {
+		return true
+	}
+	if rect.Sheet == pageID {
+		return true
+	}
+	return first && rect.Sheet == ""
+}
+
+func (f *unitFlow) pinPreguntaPage(items []unitItem, layout *SheetLayout, consumed map[int]bool, pageID string, first, draw bool) error {
+	if layout == nil {
+		return nil
+	}
+	pages := preguntaPageIDs(layout)
+	hasPages := len(pages) > 0
 	questions := questionIndexes(items)
 	figures := figureIndexes(items)
 	writes := findEscribe(items)
 	for _, rect := range layout.Rects {
-		if sheetKind(layout, rect.Sheet) != "preguntas" {
+		if !onPreguntaPage(layout, rect, pageID, first, hasPages) {
 			continue
 		}
 		switch rect.Type {
@@ -884,8 +944,11 @@ func (f *unitFlow) applyLayout(items []unitItem, layout *SheetLayout) (map[int]b
 			if n < 1 || n > len(figures) {
 				continue
 			}
-			if err := f.pinFigure(rect); err != nil {
-				return nil, err
+			if draw {
+				if err := f.pinFigure(rect); err != nil {
+					return err
+				}
+				f.blockRect(rect)
 			}
 			consumed[figures[n-1]] = true
 		case "pregunta":
@@ -893,8 +956,10 @@ func (f *unitFlow) applyLayout(items []unitItem, layout *SheetLayout) (map[int]b
 			if n < 1 || n > len(questions) {
 				continue
 			}
-			item := items[questions[n-1]]
-			rect = f.pinBox(rect, item.text, item.english, false)
+			if draw {
+				rect = f.pinBox(rect, items[questions[n-1]].text, items[questions[n-1]].english, false)
+				f.blockRect(rect)
+			}
 			consumeAnswers(items, questions[n-1], consumed)
 		case "escribe":
 			n := ordinalID(rect.ID, "escribe")
@@ -902,8 +967,11 @@ func (f *unitFlow) applyLayout(items []unitItem, layout *SheetLayout) (map[int]b
 				continue
 			}
 			span := writes[n-1]
-			text, english := joinEscribe(items, span)
-			rect = f.pinBox(rect, text, english, true)
+			if draw {
+				text, english := joinEscribe(items, span)
+				rect = f.pinBox(rect, text, english, true)
+				f.blockRect(rect)
+			}
 			consumed[span.head] = true
 			for _, i := range span.body {
 				consumed[i] = true
@@ -912,6 +980,9 @@ func (f *unitFlow) applyLayout(items []unitItem, layout *SheetLayout) (map[int]b
 				consumed[i] = true
 			}
 		case "libre":
+			if !draw {
+				continue
+			}
 			f.placeFixed(rect.ID, "note", libreBody(rect), rect.X, rect.Y, rect.W, rect.H)
 			if ink, ok := answerInk(rect); ok {
 				sheet := len(f.regions) - 1
@@ -930,10 +1001,45 @@ func (f *unitFlow) applyLayout(items []unitItem, layout *SheetLayout) (map[int]b
 					})
 				}
 			}
+			f.blockRect(rect)
 		}
-		f.blockRect(rect)
+	}
+	return nil
+}
+
+func (f *unitFlow) applyLayout(items []unitItem, layout *SheetLayout) (map[int]bool, error) {
+	consumed := map[int]bool{}
+	if layout == nil {
+		return consumed, nil
+	}
+	pages := preguntaPageIDs(layout)
+	firstID := ""
+	if len(pages) > 0 {
+		firstID = pages[0]
+	}
+	if err := f.pinPreguntaPage(items, layout, consumed, firstID, true, true); err != nil {
+		return nil, err
+	}
+	for _, id := range pages[1:] {
+		if err := f.pinPreguntaPage(items, layout, consumed, id, false, false); err != nil {
+			return nil, err
+		}
 	}
 	return consumed, nil
+}
+
+func (f *unitFlow) appendPreguntaPages(items []unitItem, layout *SheetLayout) error {
+	pages := preguntaPageIDs(layout)
+	if len(pages) < 2 {
+		return nil
+	}
+	for _, id := range pages[1:] {
+		f.sheet()
+		if err := f.pinPreguntaPage(items, layout, map[int]bool{}, id, false, true); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func groupPinned(consumed map[int]bool, i, j int) bool {

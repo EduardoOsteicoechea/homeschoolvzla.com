@@ -9,7 +9,7 @@ const SVG = "http://www.w3.org/2000/svg";
 const PAGE_W = 279.4;
 const PAGE_H = 215.9;
 const MARGIN = 6;
-const CALENDAR = [[10, [46, 47, 48, 49, 50]], [11, [51, 52, 53, 54, 55]]];
+const CALENDAR = [[10, [49]], [11, [51, 52, 53, 54, 55]]];
 const SUBJECTS = [
   ["bib", "Biblia"],
   ["ide", "Identidad"],
@@ -27,6 +27,8 @@ const state = {
   lattice: null,
   items: [],
   svg: "",
+  classSvg: "",
+  activitySvg: [],
   sheets: [],
   rects: [],
   sheet: 0,
@@ -176,7 +178,8 @@ function overlap(a, b) {
 }
 
 function hitsOther(box, skipId) {
-  return state.rects.some((other) => other.id !== skipId && overlap(box, other));
+  const sheet = box.sheet || currentId();
+  return state.rects.some((other) => other.id !== skipId && (other.sheet || sheet) === sheet && overlap(box, other));
 }
 
 function onSheet(box) {
@@ -376,10 +379,28 @@ async function hydrate() {
   paintSheet();
 }
 
+function rememberPages(data) {
+  state.svg = typeof data?.svg === "string" ? data.svg : "";
+  state.classSvg = typeof data?.classSvg === "string" ? data.classSvg : "";
+  state.activitySvg = Array.isArray(data?.activitySvg) ? data.activitySvg : [];
+}
+
+function backgroundSvg() {
+  if (currentKind() === "clase") return state.classSvg;
+  if (currentKind() !== "preguntas") return "";
+  const pages = [];
+  state.sheets.forEach((sheet, index) => {
+    if (sheet.kind === "preguntas") pages.push(index);
+  });
+  const at = pages.indexOf(state.sheet);
+  if (at >= 0 && typeof state.activitySvg[at] === "string") return state.activitySvg[at];
+  return state.svg;
+}
+
 function applyView(data, keepDraft) {
   state.lattice = data.lattice || null;
   state.items = Array.isArray(data.items) ? data.items : [];
-  state.svg = typeof data.svg === "string" ? data.svg : "";
+  rememberPages(data);
   row = Number(state.lattice?.row) > 0 ? Number(state.lattice.row) : 3;
   gap = Number(state.lattice?.gap) >= 0 ? Number(state.lattice.gap) : 1;
   contentTop = Number(state.lattice?.contentTop) || 0;
@@ -464,8 +485,8 @@ async function preview() {
     if (res.data?.message) note(res.data.message);
     return;
   }
-  if (typeof res.data?.svg === "string") {
-    state.svg = res.data.svg;
+  if (typeof res.data?.svg === "string" || typeof res.data?.classSvg === "string") {
+    rememberPages(res.data);
     paintSheet();
   }
 }
@@ -894,8 +915,8 @@ function paintSheet() {
   if (!host) return;
   host.replaceChildren();
   const bg = svgEl("svg", { viewBox: `0 0 ${PAGE_W} ${PAGE_H}` });
-  if (currentKind() !== "evidencias" && state.svg.includes("<svg")) {
-    const doc = new DOMParser().parseFromString(state.svg, "image/svg+xml");
+  if (currentKind() !== "evidencias" && backgroundSvg().includes("<svg")) {
+    const doc = new DOMParser().parseFromString(backgroundSvg(), "image/svg+xml");
     [...doc.documentElement.childNodes].forEach((node) => bg.append(document.importNode(node, true)));
   } else {
     bg.append(svgEl("rect", { width: PAGE_W, height: PAGE_H, fill: "#ffffff" }));

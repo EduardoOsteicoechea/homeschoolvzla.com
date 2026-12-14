@@ -1668,25 +1668,21 @@ function readInkRect() {
 function pointFromClient(clientX, clientY) {
   const node = drawTarget();
   if (!inkRect || !inkRect.width || !inkRect.height || !node) return null;
-  const box = (node.getAttribute("viewBox") || "").trim().split(/[\s,]+/).map(Number);
-  if (box.length !== 4 || box.some((n) => !Number.isFinite(n)) || !box[2] || !box[3]) return null;
+  const view = (node.getAttribute("viewBox") || "").trim().split(/[\s,]+/).map(Number);
+  if (view.length !== 4 || view.some((n) => !Number.isFinite(n)) || !view[2] || !view[3]) return null;
   const point = {
-    x: box[0] + ((clientX - inkRect.left) / inkRect.width) * box[2],
-    y: box[1] + ((clientY - inkRect.top) / inkRect.height) * box[3],
+    x: view[0] + ((clientX - inkRect.left) / inkRect.width) * view[2],
+    y: view[1] + ((clientY - inkRect.top) / inkRect.height) * view[3],
   };
   const region = state.zoomRegion;
   if (!region) return point;
-  const inkW = Number(region.inkW);
-  const inkH = Number(region.inkH);
-  const box = Number.isFinite(inkW) && inkW > 0 && Number.isFinite(inkH) && inkH > 0
-    ? { x: Number(region.inkX), y: Number(region.inkY), w: inkW, h: inkH }
-    : region;
+  const limit = inkLimit(region);
   if (
     inkStopped
-    || point.x < box.x
-    || point.x > box.x + box.w
-    || point.y < box.y
-    || point.y > box.y + box.h
+    || point.x < limit.x
+    || point.x > limit.x + limit.w
+    || point.y < limit.y
+    || point.y > limit.y + limit.h
   ) {
     inkStopped = true;
     return null;
@@ -2967,10 +2963,11 @@ function fillZoomSheet(region) {
   const limit = document.createElementNS(SVG_NS, "rect");
   limit.setAttribute("class", "homework-task__zoom-limit");
   const pad = 0.12;
-  limit.setAttribute("x", String(region.x + pad));
-  limit.setAttribute("y", String(region.y + pad));
-  limit.setAttribute("width", String(Math.max(0.2, region.w - pad * 2)));
-  limit.setAttribute("height", String(Math.max(0.2, region.h - pad * 2)));
+  const ink = inkLimit(region);
+  limit.setAttribute("x", String(ink.x + pad));
+  limit.setAttribute("y", String(ink.y + pad));
+  limit.setAttribute("width", String(Math.max(0.2, ink.w - pad * 2)));
+  limit.setAttribute("height", String(Math.max(0.2, ink.h - pad * 2)));
   zoomInk.replaceChildren(frame, zoomCommitted, zoomRemote, zoomLive, limit);
   paintZoomInk();
   for (const entry of remoteStrokes.values()) paintRemoteEntry(entry);
@@ -3218,6 +3215,15 @@ function closeZoomModal() {
   paintRail();
 }
 
+function inkLimit(region) {
+  const inkW = Number(region?.inkW);
+  const inkH = Number(region?.inkH);
+  if (Number.isFinite(inkW) && inkW > 0 && Number.isFinite(inkH) && inkH > 0) {
+    return { x: Number(region.inkX), y: Number(region.inkY), w: inkW, h: inkH };
+  }
+  return { x: Number(region?.x), y: Number(region?.y), w: Number(region?.w), h: Number(region?.h) };
+}
+
 function classQuestions() {
   const sheets = state.payload?.sheets || [];
   const out = [];
@@ -3229,7 +3235,18 @@ function classQuestions() {
       const w = Number(region?.w);
       const h = Number(region?.h);
       if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(w) || !Number.isFinite(h) || w <= 0 || h <= 0) continue;
-      out.push({ sheet: item.index, id: String(region.id || ""), x, y, w, h });
+      const row = { sheet: item.index, id: String(region.id || ""), x, y, w, h };
+      const promptH = Number(region?.promptH);
+      if (Number.isFinite(promptH) && promptH > 0) row.promptH = promptH;
+      const inkW = Number(region?.inkW);
+      const inkH = Number(region?.inkH);
+      if (Number.isFinite(inkW) && inkW > 0 && Number.isFinite(inkH) && inkH > 0) {
+        row.inkX = Number(region.inkX);
+        row.inkY = Number(region.inkY);
+        row.inkW = inkW;
+        row.inkH = inkH;
+      }
+      out.push(row);
     }
   }
   return out;

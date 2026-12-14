@@ -11,7 +11,7 @@ Cada vez que analices un guardado, una subida, una foto, un dibujo, una evidenci
 
 Con S3 configurado, el éxito de una imagen nueva es `s3media.put` de una clave `app/…` que pase `validS3ObjectKey` en `backend/s3media.go`. El mismo patrón está en `backend/cmd/s3media/main.go`. Los nombres válidos están en `.cursor/rules/setup-scripts.mdc`.
 
-Hoy esas claves son: perfil de la cuenta, perfil del alumno, foto de clase desde el día 42 (también la hoja rasterizada) y dibujo o foto de salida.
+Hoy esas claves son: perfil de la cuenta, perfil del alumno, foto de clase desde el día 42 (también la hoja rasterizada), dibujo o foto de salida, y la imagen que Preparación publica con la hoja (`app/clase_{día}_{materia}_{16 hex}.webp`).
 
 Mongo guarda el nombre y, cuando hace falta, la clave. Los bytes no viven en Mongo.
 

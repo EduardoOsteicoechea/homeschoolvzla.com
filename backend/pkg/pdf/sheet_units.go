@@ -950,6 +950,11 @@ func renderSheetUnits(planDay int, section, src string, layout *SheetLayout) ([]
 	if flow.evidencePage >= 0 && flow.evidencePage < len(flow.pages) {
 		flow.paintEvidence(flow.evidencePage)
 	}
+	if pinned && layout != nil {
+		if err := flow.appendPreguntaPages(items, layout); err != nil {
+			return nil, err
+		}
+	}
 	for len(flow.pages) > 1 && len(flow.pages[len(flow.pages)-1]) == 0 {
 		flow.pages = flow.pages[:len(flow.pages)-1]
 		flow.regions = flow.regions[:len(flow.regions)-1]

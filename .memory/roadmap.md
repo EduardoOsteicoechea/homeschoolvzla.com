@@ -19,8 +19,8 @@
 2. **Vigilar el tamaño de las hojas.**
    - Con eps 0.03 cada trazo guarda más puntos.
    - Si una hoja pasa de 1,5 MB, el `PUT …/answer` la rechaza.
-   - El servidor compacta desde 100 KB (`inkCompactTriggerBytes`). Si molesta, sube el eps a 0.05 en la web, el escritorio y el servidor.
-3. **Una sola fuente para las constantes de tinta.** Que el API sirva eps, grosor y distancia mínima, y que la web y el escritorio los lean. Hoy viven copiadas y pueden desalinearse.
+   - El servidor compacta desde 100 KB (`inkCompactTriggerBytes`). Si molesta, sube el eps a 0.05 en la web y en el servidor.
+3. **Una sola fuente para las constantes de tinta.** Que el API sirva eps, grosor y distancia mínima, y que la web los lea. Hoy viven copiadas y pueden desalinearse.
 4. **Guardar por trazo en vez de la hoja entera.** La red de seguridad manda el SVG completo. Mandar solo los trazos sin `ack` reduce bytes y choques.
 5. **Límite de intentos en login y refresh.** El contrato de seguridad lo pide. Verifica si existe; si no, agrégalo por IP y por cuenta.
 
