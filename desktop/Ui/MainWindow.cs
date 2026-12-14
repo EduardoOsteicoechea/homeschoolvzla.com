@@ -385,28 +385,28 @@ public sealed class MainWindow : Window
 
     Button MenuButton()
     {
-        var bars = new StackPanel { Width = 18, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+        var bars = new StackPanel { Width = 14, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         for (var i = 0; i < 3; i++)
         {
             bars.Children.Add(new Border
             {
-                Height = 4.5,
+                Height = 2,
                 Background = Brushes.Black,
-                Margin = new Thickness(0, 0, 0, i == 2 ? 0 : 4.5),
+                Margin = new Thickness(0, 0, 0, i == 2 ? 0 : 2.5),
             });
         }
         var button = new Button
         {
             Content = bars,
-            Width = 40,
-            Height = 40,
+            Width = 30,
+            Height = 30,
             Background = Brushes.White,
             BorderBrush = Brushes.Black,
-            BorderThickness = new Thickness(2),
+            BorderThickness = new Thickness(1),
             Template = Chrome.Bare,
             HorizontalAlignment = HorizontalAlignment.Right,
             VerticalAlignment = VerticalAlignment.Top,
-            Margin = new Thickness(0, Edge, Edge, 0),
+            Margin = new Thickness(0, 4, 8, 0),
             ToolTip = "Menú",
             Visibility = _menusOpen ? Visibility.Collapsed : Visibility.Visible,
         };

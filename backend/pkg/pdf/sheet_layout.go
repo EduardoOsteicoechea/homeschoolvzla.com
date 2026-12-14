@@ -35,14 +35,14 @@ type LayoutSheet struct {
 // LayoutRect is one box on the day-49 grid, in page millimetres.
 // A libre box is drawn in the content grid. It keeps a heading and one fill: texto, imagen, or json.
 type LayoutRect struct {
-	ID      string  `json:"id"`
-	Type    string  `json:"type"`
-	X       float64 `json:"x"`
-	Y       float64 `json:"y"`
-	W       float64 `json:"w"`
-	H       float64 `json:"h"`
-	PromptH float64 `json:"promptH"`
-	Cols    []int   `json:"cols"`
+	ID      string       `json:"id"`
+	Type    string       `json:"type"`
+	X       float64      `json:"x"`
+	Y       float64      `json:"y"`
+	W       float64      `json:"w"`
+	H       float64      `json:"h"`
+	PromptH float64      `json:"promptH"`
+	Cols    []int        `json:"cols"`
 	Heading string       `json:"heading,omitempty"`
 	Fill    string       `json:"fill,omitempty"`
 	Body    string       `json:"body,omitempty"`

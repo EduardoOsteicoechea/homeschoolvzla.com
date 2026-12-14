@@ -15,72 +15,139 @@ namespace Homeschool;
 public sealed class PreparacionView : DockPanel, ILiveView, IPageTools
 {
     readonly AppModel _model;
-    readonly ComboBox _days = new() { MinWidth = 72, MinHeight = 32, Margin = new Thickness(0, 4, 8, 0) };
-    readonly ComboBox _subjects = new() { MinWidth = 160, MinHeight = 32, Margin = new Thickness(0, 4, 8, 0) };
-    readonly TextBlock _readout = new() { Margin = new Thickness(12, 4, 12, 4), FontSize = 16 };
+    readonly ComboBox _level = Picker(96);
+    readonly ComboBox _weeks = Picker(52);
+    readonly ComboBox _days = Picker(52);
+    readonly ComboBox _subjects = Picker(148);
+    readonly ComboBox _kind = Picker(108);
+    readonly TextBlock _readout = new() { Margin = new Thickness(8, 2, 8, 2), FontSize = 14 };
     readonly LayoutBoard _board = new();
+    readonly StackPanel _sheetRail = new() { Width = 56, Margin = new Thickness(0, 4, 4, 0) };
+    readonly ScrollViewer _side = new() { Width = 220, Visibility = Visibility.Collapsed, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+    readonly StackPanel _sideBody = new();
     readonly Button _gridButton;
     readonly Button _drawButton;
+    readonly Button _addQuestion;
+    readonly Button _addImage;
+    readonly DispatcherTimer _save;
     bool _ready;
+    bool _filling;
     bool _grid;
     bool _draw;
     int _load;
+
+    static readonly (int Week, int Day)[] Calendar =
+    {
+        (10, 46), (10, 47), (10, 48), (10, 49), (10, 50),
+        (11, 51), (11, 52), (11, 53), (11, 54), (11, 55),
+    };
 
     public event Action? ToolsChanged;
 
     public PreparacionView(AppModel model)
     {
         _model = model;
+        _board.ReadBytes = _model.Store.ReadBytes;
         var row = new StackPanel { Orientation = Orientation.Horizontal };
-        row.Children.Add(Label("Día"));
-        foreach (var day in new[] { 49, 51, 52, 53, 54, 55 }) _days.Items.Add(day);
-        _days.SelectedIndex = 1;
-        _days.MaxHeight = 40;
+        _level.Items.Add("3er grado");
+        _level.SelectedIndex = 0;
+        _level.ToolTip = "Nivel";
+        row.Children.Add(_level);
+        foreach (var week in Calendar.Select(item => item.Week).Distinct()) _weeks.Items.Add(week);
+        _weeks.SelectedItem = 11;
+        _weeks.ToolTip = "Semana";
+        row.Children.Add(_weeks);
+        _days.ToolTip = "Día";
         row.Children.Add(_days);
-        row.Children.Add(Label("Materia"));
         foreach (var (id, label) in Subjects.All)
             _subjects.Items.Add(new ComboBoxItem { Content = label, Tag = id });
         foreach (ComboBoxItem item in _subjects.Items)
         {
             if (item.Tag as string == "len") _subjects.SelectedItem = item;
         }
-        _subjects.MaxHeight = 40;
+        _subjects.ToolTip = "Clase";
         row.Children.Add(_subjects);
+        foreach (var (id, label) in new[] { ("clase", "clase"), ("preguntas", "preguntas"), ("evidencias", "evidencias") })
+            _kind.Items.Add(new ComboBoxItem { Content = label, Tag = id });
+        _kind.SelectedIndex = 1;
+        _kind.ToolTip = "Tipo";
+        row.Children.Add(_kind);
         _gridButton = Tool("Ver cuadrícula", ToggleGrid);
         row.Children.Add(_gridButton);
-        row.Children.Add(Tool("Agregar rectángulo", AddBox));
-        row.Children.Add(Tool("Agregar imagen", AddImage));
+        _addQuestion = Tool("Agregar rectángulo", AddBox);
+        _addImage = Tool("Agregar imagen", AddImage);
+        row.Children.Add(_addQuestion);
+        row.Children.Add(_addImage);
         row.Children.Add(Tool("Guardar", Save));
         var scroll = new ScrollViewer
         {
             HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
             VerticalScrollBarVisibility = ScrollBarVisibility.Disabled,
             VerticalAlignment = VerticalAlignment.Top,
-            Height = 44,
-            Margin = new Thickness(25, 25, 25, 0),
+            Height = 34,
+            Margin = new Thickness(4, 4, 4, 0),
             Content = row,
         };
         DockPanel.SetDock(scroll, Dock.Top);
         DockPanel.SetDock(_readout, Dock.Top);
-        var rail = new StackPanel { Width = Chrome.Rail, Margin = new Thickness(8, 8, 0, 0) };
+        var rail = new StackPanel { Width = 48, Margin = new Thickness(4, 4, 0, 0) };
         _drawButton = DrawTool();
         rail.Children.Add(_drawButton);
         DockPanel.SetDock(rail, Dock.Left);
+        DockPanel.SetDock(_sheetRail, Dock.Right);
+        _side.Content = _sideBody;
+        DockPanel.SetDock(_side, Dock.Right);
         Children.Add(scroll);
         Children.Add(_readout);
         Children.Add(rail);
+        Children.Add(_sheetRail);
+        Children.Add(_side);
         Children.Add(_board);
+        FillDays();
+        _weeks.SelectionChanged += (_, _) => { if (_ready) FillDays(); };
         _days.SelectionChanged += (_, _) => { if (_ready) Reload(); };
         _subjects.SelectionChanged += (_, _) => { if (_ready) Reload(); };
-        _board.GeometryChanged += () => Preview();
-        _board.SelectionChanged += ShowReadout;
+        _kind.SelectionChanged += (_, _) =>
+        {
+            if (!_ready || _filling) return;
+            if ((_kind.SelectedItem as ComboBoxItem)?.Tag is string kind) _board.SetKind(kind);
+        };
+        _board.GeometryChanged += () =>
+        {
+            Preview();
+            QueueSave();
+        };
+        _board.SelectionChanged += () =>
+        {
+            ShowReadout();
+            ShowSide();
+        };
+        _board.SheetsChanged += SyncSheets;
         _board.Sentence += text =>
         {
             _readout.Text = text;
             Note(text);
         };
-        _board.BoxDrawn += OpenLibre;
+        _board.BoxDrawn += box =>
+        {
+            _board.AddLibre(box);
+            ShowSide();
+            QueueSave();
+        };
+        _board.Removed += () =>
+        {
+            Preview();
+            QueueSave();
+        };
+        _board.PhotoRequested += LoadPhoto;
+        _save = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(450) };
+        _save.Tick += (_, _) =>
+        {
+            _save.Stop();
+            Persist();
+        };
         _ready = true;
+        SyncSheets();
         ToolsChanged?.Invoke();
         Reload();
     }
@@ -100,17 +167,21 @@ public sealed class PreparacionView : DockPanel, ILiveView, IPageTools
         return true;
     }
 
-    static TextBlock Label(string text) => new()
+    static ComboBox Picker(double minWidth) => new()
     {
-        Text = text,
+        MinWidth = minWidth,
+        MinHeight = 30,
+        MaxHeight = 30,
+        Margin = new Thickness(0, 0, 4, 0),
         VerticalAlignment = VerticalAlignment.Center,
-        Margin = new Thickness(8, 0, 4, 0),
     };
 
     static Button Tool(string text, Action click)
     {
         var button = Chrome.Word(text, click);
-        button.MaxHeight = 40;
+        button.MinHeight = 30;
+        button.MaxHeight = 30;
+        button.Margin = new Thickness(0, 0, 4, 0);
         return button;
     }
 
@@ -118,8 +189,8 @@ public sealed class PreparacionView : DockPanel, ILiveView, IPageTools
     {
         var mark = new Border
         {
-            Width = 18,
-            Height = 12,
+            Width = 14,
+            Height = 9,
             BorderBrush = Brushes.Black,
             BorderThickness = new Thickness(1.5),
             Background = Brushes.White,
@@ -127,9 +198,9 @@ public sealed class PreparacionView : DockPanel, ILiveView, IPageTools
         var button = new Button
         {
             Content = mark,
-            Width = 40,
-            Height = 40,
-            Margin = new Thickness(0, 4, 0, 0),
+            Width = 30,
+            Height = 30,
+            Margin = new Thickness(0),
             Padding = new Thickness(0),
             HorizontalAlignment = HorizontalAlignment.Center,
             ToolTip = "Dibujar rectángulo",
@@ -161,118 +232,228 @@ public sealed class PreparacionView : DockPanel, ILiveView, IPageTools
         if (_draw && !_grid) ToggleGrid();
     }
 
-    void OpenLibre(LayoutBox box)
+    void FillDays()
     {
-        if (!AskLibre(box)) return;
-        _board.AddLibre(box);
-        ShowReadout();
-        Preview();
+        var week = _weeks.SelectedItem is int chosen ? chosen : 11;
+        var hold = _ready;
+        _ready = false;
+        var previous = _days.SelectedItem is int day ? day : 51;
+        _days.Items.Clear();
+        foreach (var row in Calendar)
+        {
+            if (row.Week == week) _days.Items.Add(row.Day);
+        }
+        if (!_days.Items.Contains(previous) && _days.Items.Count > 0) previous = (int)_days.Items[0]!;
+        _days.SelectedItem = previous;
+        _ready = hold;
+        if (hold) Reload();
     }
 
-    bool AskLibre(LayoutBox box)
+    void SyncSheets()
     {
-        var heading = new TextBox { MinHeight = 32, Margin = new Thickness(0, 4, 0, 8) };
-        var body = new TextBox { AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 96, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
-        var imageName = new TextBlock { Margin = new Thickness(0, 4, 0, 0), TextWrapping = TextWrapping.Wrap };
-        var pick = new Button { Content = "Elegir imagen", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 4, 0, 0) };
-        pick.Click += (_, _) =>
+        _sheetRail.Children.Clear();
+        var add = new Button
         {
-            var dialog = new OpenFileDialog { Filter = "Imagen|*.png;*.jpg;*.jpeg;*.webp" };
-            if (dialog.ShowDialog() == true) imageName.Text = System.IO.Path.GetFileName(dialog.FileName);
+            Content = "+",
+            Width = 30,
+            Height = 30,
+            Margin = new Thickness(0, 0, 0, 4),
+            ToolTip = "Nueva hoja",
+            HorizontalAlignment = HorizontalAlignment.Center,
         };
-        var textChoice = new RadioButton { Content = "Texto", IsChecked = true, Margin = new Thickness(0, 8, 12, 0) };
-        var imageChoice = new RadioButton { Content = "Imagen", Margin = new Thickness(0, 8, 12, 0) };
-        var jsonChoice = new RadioButton { Content = "JSON", Margin = new Thickness(0, 8, 0, 0) };
-        var choices = new StackPanel { Orientation = Orientation.Horizontal };
-        choices.Children.Add(textChoice);
-        choices.Children.Add(imageChoice);
-        choices.Children.Add(jsonChoice);
-        var white = new Border
+        add.Click += (_, _) => _board.AddSheet();
+        _sheetRail.Children.Add(add);
+        foreach (var (id, on) in _board.SheetButtons())
         {
-            Height = 72,
-            Margin = new Thickness(0, 0, 0, 8),
-            Background = Brushes.White,
-            BorderBrush = new SolidColorBrush(Color.FromRgb(180, 180, 180)),
-            BorderThickness = new Thickness(1),
-        };
-        var note = new TextBlock { Foreground = Brushes.DarkRed, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 0) };
-        var ok = new Button { Content = "Listo", MinWidth = 88, Margin = new Thickness(0, 12, 8, 0), IsDefault = true };
-        var cancel = new Button { Content = "Cancelar", MinWidth = 88, Margin = new Thickness(0, 12, 0, 0), IsCancel = true };
-        var actions = new StackPanel { Orientation = Orientation.Horizontal };
-        actions.Children.Add(ok);
-        actions.Children.Add(cancel);
-        var form = new StackPanel { Margin = new Thickness(16) };
-        form.Children.Add(new TextBlock { Text = "Encabezado" });
-        form.Children.Add(heading);
-        form.Children.Add(white);
-        form.Children.Add(choices);
-        form.Children.Add(body);
-        form.Children.Add(pick);
-        form.Children.Add(imageName);
-        form.Children.Add(note);
-        form.Children.Add(actions);
-        var window = new Window
+            var sheet = id;
+            var button = new Button
+            {
+                Content = id,
+                Width = 30,
+                Height = 30,
+                Margin = new Thickness(0, 0, 0, 4),
+                FontWeight = on ? FontWeights.Bold : FontWeights.Normal,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                ToolTip = "Hoja " + id,
+            };
+            button.Click += (_, _) => _board.SelectSheet(sheet);
+            _sheetRail.Children.Add(button);
+        }
+        _filling = true;
+        foreach (ComboBoxItem item in _kind.Items)
         {
-            Title = "Rectángulo",
-            Width = 440,
-            Height = 520,
-            WindowStartupLocation = WindowStartupLocation.CenterOwner,
-            Owner = Window.GetWindow(this),
-            Content = form,
-            ResizeMode = ResizeMode.NoResize,
-        };
-        var accepted = false;
-        ok.Click += (_, _) =>
+            if (item.Tag as string == _board.CurrentKind) _kind.SelectedItem = item;
+        }
+        _filling = false;
+        var questions = _board.CurrentKind == "preguntas";
+        _addQuestion.IsEnabled = questions;
+        _addImage.IsEnabled = questions;
+        if (_board.CurrentKind == "evidencias" && _draw)
         {
-            note.Text = "";
-            var title = heading.Text.Trim();
-            if (title.Length == 0)
+            _draw = false;
+            _board.DrawOn = false;
+            _drawButton.BorderThickness = new Thickness(0);
+        }
+        ShowSide();
+    }
+
+    void ShowSide()
+    {
+        var box = _board.Chosen();
+        if (box == null || box.Type != "libre" || _board.CurrentKind == "evidencias")
+        {
+            _side.Visibility = Visibility.Collapsed;
+            return;
+        }
+        _filling = true;
+        _side.Visibility = Visibility.Visible;
+        _sideBody.Children.Clear();
+        _sideBody.Margin = new Thickness(8, 4, 8, 8);
+        _sideBody.Children.Add(Field("Encabezado", box.Heading, text =>
+        {
+            box.Heading = text;
+            _board.InvalidateVisual();
+            QueueSave();
+        }));
+        for (var i = 0; i < box.Parts.Count; i++)
+        {
+            var index = i;
+            var part = box.Parts[i];
+            var row = new DockPanel { Margin = new Thickness(0, 6, 0, 0), LastChildFill = true };
+            var remove = new Button { Content = "×", Width = 30, Height = 30, ToolTip = "Quitar campo" };
+            DockPanel.SetDock(remove, Dock.Right);
+            remove.Click += (_, _) =>
             {
-                note.Text = "Escribe el encabezado.";
-                return;
-            }
-            string fill;
-            string payload;
-            if (imageChoice.IsChecked == true)
+                if (index < box.Parts.Count) box.Parts.RemoveAt(index);
+                _board.InvalidateVisual();
+                ShowSide();
+                QueueSave();
+            };
+            row.Children.Add(remove);
+            if (part.Kind == "imagen")
             {
-                fill = "imagen";
-                payload = imageName.Text.Trim();
-                if (payload.Length == 0)
-                {
-                    note.Text = "Elige una imagen.";
-                    return;
-                }
-            }
-            else if (jsonChoice.IsChecked == true)
-            {
-                fill = "json";
-                payload = body.Text.Trim();
-                try
-                {
-                    if (payload.Length == 0 || JsonNode.Parse(payload) == null)
-                    {
-                        note.Text = "Ese JSON no se lee.";
-                        return;
-                    }
-                }
-                catch (System.Text.Json.JsonException)
-                {
-                    note.Text = "Ese JSON no se lee.";
-                    return;
-                }
+                var name = new TextBlock { Text = part.Body.Length == 0 ? "Imagen" : part.Body, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
+                row.Children.Add(name);
             }
             else
             {
-                fill = "texto";
-                payload = body.Text.Trim();
+                var text = new TextBox { Text = part.Body, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 48 };
+                text.TextChanged += (_, _) =>
+                {
+                    if (_filling) return;
+                    part.Body = text.Text;
+                    _board.InvalidateVisual();
+                    QueueSave();
+                };
+                row.Children.Add(text);
             }
-            box.Heading = title;
-            box.Fill = fill;
-            box.Body = payload;
-            accepted = true;
-            window.DialogResult = true;
+            _sideBody.Children.Add(row);
+        }
+        var actions = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 8, 0, 0) };
+        var textButton = new Button { Content = "Texto", MinHeight = 30, Margin = new Thickness(0, 0, 4, 0) };
+        textButton.Click += (_, _) =>
+        {
+            box.Parts.Add(new LibrePart { Kind = "texto" });
+            _board.InvalidateVisual();
+            ShowSide();
+            QueueSave();
         };
-        return window.ShowDialog() == true && accepted;
+        var imageButton = new Button { Content = "Imagen", MinHeight = 30 };
+        imageButton.Click += (_, _) => AddPartImage(box);
+        actions.Children.Add(textButton);
+        actions.Children.Add(imageButton);
+        _sideBody.Children.Add(actions);
+        _filling = false;
+    }
+
+    FrameworkElement Field(string tip, string value, Action<string> changed)
+    {
+        var box = new TextBox { Text = value, MinHeight = 30, ToolTip = tip };
+        box.TextChanged += (_, _) =>
+        {
+            if (!_filling) changed(box.Text);
+        };
+        return box;
+    }
+
+    void AddPartImage(LayoutBox box)
+    {
+        var dialog = new OpenFileDialog { Filter = "Imagen|*.png;*.jpg;*.jpeg;*.webp" };
+        if (dialog.ShowDialog() != true) return;
+        byte[] bytes;
+        try
+        {
+            bytes = File.ReadAllBytes(dialog.FileName);
+        }
+        catch
+        {
+            Note("No se pudo leer la imagen.");
+            return;
+        }
+        var local = "media/prep/" + Day() + "_" + Section() + "_" + box.Id + "_" + Guid.NewGuid().ToString("N")[..8] + Path.GetExtension(dialog.FileName);
+        _model.Store.WriteBytes(local, bytes);
+        box.Parts.Add(new LibrePart
+        {
+            Kind = "imagen",
+            Body = Path.GetFileName(dialog.FileName),
+            Local = local,
+            Picture = Decode(bytes),
+        });
+        _board.InvalidateVisual();
+        ShowSide();
+        QueueSave();
+    }
+
+    void LoadPhoto(int slot)
+    {
+        var dialog = new OpenFileDialog { Filter = "Imagen|*.png;*.jpg;*.jpeg;*.webp" };
+        if (dialog.ShowDialog() != true) return;
+        byte[] bytes;
+        try
+        {
+            bytes = File.ReadAllBytes(dialog.FileName);
+        }
+        catch
+        {
+            Note("No se pudo leer la imagen.");
+            return;
+        }
+        var local = "media/prep/" + Day() + "_" + Section() + "_" + _board.CurrentId + "_" + slot.ToString(CultureInfo.InvariantCulture) + Path.GetExtension(dialog.FileName);
+        _model.Store.WriteBytes(local, bytes);
+        _board.SetPhoto(slot, local, Decode(bytes));
+        QueueSave();
+    }
+
+    static ImageSource? Decode(byte[] bytes)
+    {
+        try
+        {
+            var image = new BitmapImage();
+            using var stream = new MemoryStream(bytes);
+            image.BeginInit();
+            image.CacheOption = BitmapCacheOption.OnLoad;
+            image.StreamSource = stream;
+            image.EndInit();
+            image.Freeze();
+            return image;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    void QueueSave()
+    {
+        _save.Stop();
+        _save.Start();
+    }
+
+    void Persist()
+    {
+        var json = _board.LayoutJson();
+        var local = "docs/sheet-layout/" + Day() + "_" + Section() + ".json";
+        _model.SaveLocalAndQueue(local, json, "PUT", Path(), local, json);
     }
 
     int Day() => _days.SelectedItem is int day ? day : 51;
@@ -291,6 +472,7 @@ public sealed class PreparacionView : DockPanel, ILiveView, IPageTools
             return;
         }
         _board.ApplyDocument(result.Body);
+        SyncSheets();
         ShowReadout();
     });
 
@@ -306,26 +488,31 @@ public sealed class PreparacionView : DockPanel, ILiveView, IPageTools
         _board.ApplySheet(result.Body);
     });
 
-    void Save() => Dispatch(async ticket =>
+    void Save()
     {
-        var result = await _model.Api.PutJsonAsync(Path(), _board.LayoutJson());
-        if (ticket != _load) return;
-        if (result.Code != 200)
+        _save.Stop();
+        Persist();
+    }
+
+    void AddBox()
+    {
+        if (_board.CurrentKind != "preguntas")
         {
-            Note(Message(result));
+            Note("Esta hoja no acepta preguntas.");
             return;
         }
-        _board.ApplyDocument(result.Body);
-        ShowReadout();
-        Note("Disposición guardada.");
-    });
-
-    void AddBox() => Add("pregunta", "escribe", "No queda una pregunta sin caja.");
+        Add("pregunta", "escribe", "No queda una pregunta sin caja.");
+    }
 
     void AddImage() => Add("imagen", "", "No queda una imagen sin caja.");
 
     void Add(string first, string second, string empty)
     {
+        if (_board.CurrentKind != "preguntas")
+        {
+            Note("Esta hoja no acepta preguntas.");
+            return;
+        }
         if (!_board.AddNext(first, second))
         {
             Note(empty);
@@ -377,6 +564,9 @@ sealed class LayoutBox
     public string Heading = "";
     public string Fill = "";
     public string Body = "";
+    public string Sheet = "";
+    public double AnswerH;
+    public List<LibrePart> Parts = new();
 
     public LayoutBox Copy() => new()
     {
@@ -391,7 +581,26 @@ sealed class LayoutBox
         Heading = Heading,
         Fill = Fill,
         Body = Body,
+        Sheet = Sheet,
+        AnswerH = AnswerH,
+        Parts = Parts.Select(part => new LibrePart { Kind = part.Kind, Body = part.Body, Local = part.Local, Picture = part.Picture }).ToList(),
     };
+}
+
+sealed class LibrePart
+{
+    public string Kind = "texto";
+    public string Body = "";
+    public string Local = "";
+    public ImageSource? Picture;
+}
+
+sealed class PrepSheet
+{
+    public string Id = "1";
+    public string Kind = "preguntas";
+    public string[] Photos = ["", "", "", "", "", ""];
+    public ImageSource?[] Pictures = new ImageSource?[6];
 }
 
 sealed class LayoutItem
@@ -406,11 +615,17 @@ sealed class LayoutBoard : FrameworkElement
 {
     public event Action? GeometryChanged;
     public event Action? SelectionChanged;
+    public event Action? SheetsChanged;
+    public event Action? Removed;
     public event Action<string>? Sentence;
     public event Action<LayoutBox>? BoxDrawn;
+    public event Action<int>? PhotoRequested;
 
     public bool GridOn;
     public bool DrawOn;
+    public Func<string, byte[]?>? ReadBytes;
+    readonly List<PrepSheet> _sheets = [new()];
+    int _sheet;
     readonly List<LayoutBox> _rects = new();
     readonly List<LayoutItem> _items = new();
     List<LayoutBox> _before = new();
@@ -442,6 +657,65 @@ sealed class LayoutBoard : FrameworkElement
         return true;
     }
 
+    public string CurrentKind => _sheets[_sheet].Kind;
+
+    public string CurrentId => _sheets[_sheet].Id;
+
+    public IReadOnlyList<(string Id, bool On)> SheetButtons()
+    {
+        var list = new List<(string, bool)>();
+        for (var i = 0; i < _sheets.Count; i++) list.Add((_sheets[i].Id, i == _sheet));
+        return list;
+    }
+
+    public LayoutBox? Chosen() => OnSheet(Selected()) ? Selected() : null;
+
+    public void SelectSheet(string id)
+    {
+        var index = _sheets.FindIndex(sheet => sheet.Id == id);
+        if (index < 0 || index == _sheet) return;
+        _sheet = index;
+        _selected = "";
+        InvalidateVisual();
+        SheetsChanged?.Invoke();
+        SelectionChanged?.Invoke();
+    }
+
+    public void AddSheet()
+    {
+        var n = 1;
+        foreach (var sheet in _sheets)
+        {
+            if (int.TryParse(sheet.Id, NumberStyles.Integer, CultureInfo.InvariantCulture, out var found) && found >= n) n = found + 1;
+        }
+        _sheets.Add(new PrepSheet { Id = n.ToString(CultureInfo.InvariantCulture), Kind = "preguntas" });
+        _sheet = _sheets.Count - 1;
+        _selected = "";
+        InvalidateVisual();
+        SheetsChanged?.Invoke();
+        SelectionChanged?.Invoke();
+        Removed?.Invoke();
+    }
+
+    public void SetKind(string kind)
+    {
+        if (kind is not ("clase" or "preguntas" or "evidencias")) return;
+        _sheets[_sheet].Kind = kind;
+        if (kind != "preguntas") _selected = "";
+        InvalidateVisual();
+        SheetsChanged?.Invoke();
+        SelectionChanged?.Invoke();
+        Removed?.Invoke();
+    }
+
+    public void SetPhoto(int slot, string local, ImageSource? picture)
+    {
+        if (slot < 0 || slot > 5) return;
+        _sheets[_sheet].Photos[slot] = local;
+        _sheets[_sheet].Pictures[slot] = picture;
+        InvalidateVisual();
+    }
+
     public string Readout()
     {
         var box = Selected();
@@ -470,12 +744,46 @@ sealed class LayoutBoard : FrameworkElement
             }
         }
         _rects.Clear();
-        if (root?["layout"] is JsonObject layout && layout["rects"] is JsonArray rects)
+        _sheets.Clear();
+        if (root?["layout"] is JsonObject layout)
         {
-            foreach (var node in rects) _rects.Add(ReadBox(node));
+            if (layout["sheets"] is JsonArray sheets)
+            {
+                foreach (var node in sheets)
+                {
+                    var kind = JsonRead.Str(node, "kind");
+                    if (kind is not ("clase" or "preguntas" or "evidencias")) kind = "preguntas";
+                    var sheet = new PrepSheet { Id = JsonRead.Str(node, "id"), Kind = kind };
+                    if (sheet.Id.Length == 0) sheet.Id = (_sheets.Count + 1).ToString(CultureInfo.InvariantCulture);
+                    if (node is JsonObject obj && obj["photos"] is JsonArray photos)
+                    {
+                        for (var i = 0; i < photos.Count && i < 6; i++)
+                        {
+                            sheet.Photos[i] = photos[i]?.ToString() ?? "";
+                            if (sheet.Photos[i].Length > 0) sheet.Pictures[i] = DecodeLocal(sheet.Photos[i]);
+                        }
+                    }
+                    _sheets.Add(sheet);
+                }
+            }
+            if (layout["rects"] is JsonArray rects)
+            {
+                foreach (var node in rects) _rects.Add(ReadBox(node));
+            }
+        }
+        if (_sheets.Count == 0) _sheets.Add(new PrepSheet());
+        _sheet = 0;
+        foreach (var box in _rects)
+        {
+            if (box.Sheet.Length == 0) box.Sheet = _sheets[0].Id;
+            foreach (var part in box.Parts)
+            {
+                if (part.Kind == "imagen" && part.Local.Length > 0) part.Picture = DecodeLocal(part.Local);
+            }
         }
         _selected = "";
         ApplySheet(json);
+        SheetsChanged?.Invoke();
         SelectionChanged?.Invoke();
     }
 
@@ -490,7 +798,20 @@ sealed class LayoutBoard : FrameworkElement
     public string LayoutJson()
     {
         var b = new StringBuilder();
-        b.Append("{\"grid\":\"day49\",\"w\":279.4,\"h\":215.9,\"rects\":[");
+        b.Append("{\"grid\":\"day49\",\"w\":279.4,\"h\":215.9,\"sheets\":[");
+        for (var s = 0; s < _sheets.Count; s++)
+        {
+            if (s > 0) b.Append(',');
+            var sheet = _sheets[s];
+            b.Append("{\"id\":\"").Append(JsonText(sheet.Id)).Append("\",\"kind\":\"").Append(JsonText(sheet.Kind)).Append("\",\"photos\":[");
+            for (var p = 0; p < sheet.Photos.Length; p++)
+            {
+                if (p > 0) b.Append(',');
+                b.Append('"').Append(JsonText(sheet.Photos[p])).Append('"');
+            }
+            b.Append("]}");
+        }
+        b.Append("],\"rects\":[");
         for (var i = 0; i < _rects.Count; i++)
         {
             if (i > 0) b.Append(',');
@@ -505,11 +826,19 @@ sealed class LayoutBoard : FrameworkElement
                 b.Append(box.Cols[c].ToString(CultureInfo.InvariantCulture));
             }
             b.Append(']');
+            if (box.Sheet.Length > 0) b.Append(",\"sheet\":\"").Append(JsonText(box.Sheet)).Append('"');
             if (box.Type == "libre")
             {
                 b.Append(",\"heading\":\"").Append(JsonText(box.Heading)).Append('"');
-                b.Append(",\"fill\":\"").Append(JsonText(box.Fill)).Append('"');
-                b.Append(",\"body\":\"").Append(JsonText(box.Body)).Append('"');
+                if (box.AnswerH > 0) b.Append(",\"answerH\":").Append(Plain(box.AnswerH));
+                b.Append(",\"parts\":[");
+                for (var p = 0; p < box.Parts.Count; p++)
+                {
+                    if (p > 0) b.Append(',');
+                    var part = box.Parts[p];
+                    b.Append("{\"kind\":\"").Append(JsonText(part.Kind)).Append("\",\"body\":\"").Append(JsonText(part.Body)).Append("\",\"local\":\"").Append(JsonText(part.Local)).Append("\"}");
+                }
+                b.Append(']');
             }
             b.Append('}');
         }
@@ -520,13 +849,14 @@ sealed class LayoutBoard : FrameworkElement
     public bool AddNext(string first, string second)
     {
         var item = _items.FirstOrDefault(row => (row.Type == first || row.Type == second) && _rects.All(box => box.Id != row.Id));
-        if (item == null || _cols.Length == 0 || _tops.Length == 0) return false;
+        if (CurrentKind != "preguntas" || item == null || _cols.Length == 0 || _tops.Length == 0) return false;
         var promptBands = item.Type == "imagen" ? 0 : Math.Max(1, item.Lines);
         var bands = item.Type == "imagen" ? Math.Max(1, item.Lines) : promptBands + 2;
         var slot = FreeSlot(bands, 1);
         if (slot == null) return false;
         slot.Id = item.Id;
         slot.Type = item.Type;
+        slot.Sheet = CurrentId;
         slot.PromptH = item.Type == "imagen" ? 0 : Block(promptBands);
         _rects.Add(slot);
         _selected = slot.Id;
@@ -538,6 +868,8 @@ sealed class LayoutBoard : FrameworkElement
     {
         box.Type = "libre";
         box.PromptH = 0;
+        box.Sheet = CurrentId;
+        if (CurrentKind == "preguntas" && BandCount(box.H) >= 3) box.AnswerH = Block(1);
         box.Id = NextLibre();
         box.Cols = OverCols(box.X, box.W);
         _rects.Add(box);
@@ -553,7 +885,28 @@ sealed class LayoutBoard : FrameworkElement
         _before = _rects.Select(box => box.Copy()).ToList();
         _down = ToMm(e.GetPosition(this));
         _draft = null;
-        if (DrawOn && InContent(_down) && SpanCells(_down, _down, out var start))
+        if (CurrentKind == "evidencias")
+        {
+            ReleaseMouseCapture();
+            var slot = PhotoSlot(e.GetPosition(this));
+            _mode = "";
+            if (slot >= 0) PhotoRequested?.Invoke(slot);
+            e.Handled = true;
+            return;
+        }
+        if (TrashHit(e.GetPosition(this)))
+        {
+            ReleaseMouseCapture();
+            _mode = "";
+            _rects.RemoveAll(box => box.Id == _selected);
+            _selected = "";
+            InvalidateVisual();
+            SelectionChanged?.Invoke();
+            Removed?.Invoke();
+            e.Handled = true;
+            return;
+        }
+        if (DrawOn && CurrentKind != "evidencias" && InContent(_down) && SpanCells(_down, _down, out var start))
         {
             _mode = "draft";
             _draft = start;
@@ -590,7 +943,7 @@ sealed class LayoutBoard : FrameworkElement
             _mode = "";
             InvalidateVisual();
             if (box == null || box.W < _row - 0.01 || box.H < _row - 0.01) return;
-            if (_rects.Any(other => Overlap(box, other)))
+            if (_rects.Any(other => other.Sheet == CurrentId && Overlap(box, other)))
             {
                 Sentence?.Invoke("Ese rectángulo tapa otra respuesta.");
                 return;
@@ -780,6 +1133,8 @@ sealed class LayoutBoard : FrameworkElement
             Heading = JsonRead.Str(node, "heading"),
             Fill = JsonRead.Str(node, "fill"),
             Body = JsonRead.Str(node, "body"),
+            Sheet = JsonRead.Str(node, "sheet"),
+            AnswerH = JsonRead.Num(node, "answerH"),
         };
         if (node is JsonObject obj && obj["cols"] is JsonArray cols)
         {
@@ -788,8 +1143,109 @@ sealed class LayoutBoard : FrameworkElement
                 if (col != null) box.Cols.Add(col.GetValue<int>());
             }
         }
+        if (node is JsonObject source && source["parts"] is JsonArray parts)
+        {
+            foreach (var part in parts)
+            {
+                var kind = JsonRead.Str(part, "kind");
+                if (kind is not ("texto" or "imagen" or "json")) continue;
+                box.Parts.Add(new LibrePart
+                {
+                    Kind = kind,
+                    Body = JsonRead.Str(part, "body"),
+                    Local = JsonRead.Str(part, "local"),
+                });
+            }
+        }
+        else if (box.Fill is "texto" or "imagen" or "json")
+        {
+            box.Parts.Add(new LibrePart { Kind = box.Fill, Body = box.Body });
+        }
         return box;
     }
+
+    bool OnSheet(LayoutBox? box)
+    {
+        if (box == null || CurrentKind == "evidencias") return false;
+        if (box.Sheet.Length > 0 && box.Sheet != CurrentId) return false;
+        if (CurrentKind == "clase" && box.Type is "pregunta" or "escribe" or "imagen") return false;
+        return true;
+    }
+
+    ImageSource? DecodeLocal(string local)
+    {
+        var bytes = ReadBytes?.Invoke(local);
+        if (bytes == null || bytes.Length == 0) return null;
+        try
+        {
+            var image = new BitmapImage();
+            using var stream = new MemoryStream(bytes);
+            image.BeginInit();
+            image.CacheOption = BitmapCacheOption.OnLoad;
+            image.StreamSource = stream;
+            image.EndInit();
+            image.Freeze();
+            return image;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    bool TrashHit(Point px)
+    {
+        foreach (var box in _rects)
+        {
+            if (!OnSheet(box) || box.Type == "imagen") continue;
+            var zone = TrashZone(ToRect(box, SheetFrame()));
+            if (!zone.Contains(px)) continue;
+            _selected = box.Id;
+            return true;
+        }
+        return false;
+    }
+
+    static Rect TrashZone(Rect rect) => new(rect.Right - 18, rect.Y + 2, 16, 16);
+
+    int PhotoSlot(Point px)
+    {
+        var frame = SheetFrame();
+        var frames = PhotoFrames();
+        for (var i = 0; i < frames.Length; i++)
+        {
+            var rect = MmRect(frames[i], frame);
+            var button = new Rect(rect.X + rect.Width / 2 - 14, rect.Y + rect.Height / 2 - 14, 28, 28);
+            if (button.Contains(px)) return i;
+        }
+        return -1;
+    }
+
+    static Rect[] PhotoFrames()
+    {
+        const double margin = 10;
+        const double gutter = 20;
+        const double gap = 4;
+        var colW = (InkSvg.PageW - 2 * margin - gutter) / 2;
+        var maxY = InkSvg.PageH - margin;
+        const double bodyY = 18;
+        var rowH = (maxY - bodyY - gap * 2) / 3;
+        var right = margin + colW + gutter;
+        var frames = new Rect[6];
+        var n = 0;
+        foreach (var x in new[] { margin, right })
+        {
+            for (var i = 0; i < 3; i++)
+                frames[n++] = new Rect(x, bodyY + i * (rowH + gap), colW, rowH);
+        }
+        return frames;
+    }
+
+    static Rect MmRect(Rect mm, Rect frame) => new(
+        frame.X + mm.X / InkSvg.PageW * frame.Width,
+        frame.Y + mm.Y / InkSvg.PageH * frame.Height,
+        mm.Width / InkSvg.PageW * frame.Width,
+        mm.Height / InkSvg.PageH * frame.Height);
 
     LayoutBox? Selected() => _rects.FirstOrDefault(box => box.Id == _selected);
 
@@ -803,7 +1259,7 @@ sealed class LayoutBoard : FrameworkElement
             {
                 if (_tops[band] + 0.01 < _contentTop) continue;
                 var box = new LayoutBox { X = x, Y = _tops[band], W = w, H = Block(bands), Cols = cols };
-                if (_rects.All(other => !Overlap(box, other))) return box;
+                if (_rects.All(other => other.Sheet != CurrentId || !Overlap(box, other))) return box;
             }
         }
         return null;
@@ -957,6 +1413,7 @@ sealed class LayoutBoard : FrameworkElement
         for (var i = _rects.Count - 1; i >= 0; i--)
         {
             var box = _rects[i];
+            if (!OnSheet(box)) continue;
             if (mm.X >= box.X && mm.X <= box.X + box.W && mm.Y >= box.Y && mm.Y <= box.Y + box.H)
             {
                 _selected = box.Id;
@@ -976,7 +1433,7 @@ sealed class LayoutBoard : FrameworkElement
         {
             for (var j = i + 1; j < _rects.Count; j++)
             {
-                if (Overlap(_rects[i], _rects[j])) return true;
+                if (_rects[i].Sheet == _rects[j].Sheet && Overlap(_rects[i], _rects[j])) return true;
             }
         }
         return false;
@@ -1023,9 +1480,17 @@ sealed class LayoutBoard : FrameworkElement
             _paperPx = px;
             _paper = _svg.Contains("<svg", StringComparison.Ordinal) ? SheetRaster.Paper(_svg, px) : null;
         }
+        if (CurrentKind == "evidencias")
+        {
+            PaintPhotos(dc, frame);
+            return;
+        }
         if (_paper != null) dc.DrawImage(_paper, frame);
         if (GridOn) DrawGrid(dc, frame);
-        foreach (var box in _rects) PaintBox(dc, frame, box, box.Id == _selected);
+        foreach (var box in _rects)
+        {
+            if (OnSheet(box)) PaintBox(dc, frame, box, box.Id == _selected);
+        }
         if (_draft != null) PaintBox(dc, frame, _draft, true);
     }
 
@@ -1036,32 +1501,124 @@ sealed class LayoutBoard : FrameworkElement
         if (box.Type == "libre")
         {
             dc.DrawRectangle(Brushes.White, pen, rect);
-            var dpi = VisualTreeHelper.GetDpi(this).PixelsPerDip;
-            var width = Math.Max(8, rect.Width - 8);
-            if (box.Heading.Length > 0)
-            {
-                var title = new FormattedText(box.Heading, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface("Segoe UI"), 12, Brushes.Black, dpi)
-                {
-                    MaxTextWidth = width,
-                    MaxLineCount = 1,
-                    Trimming = TextTrimming.CharacterEllipsis,
-                };
-                dc.DrawText(title, new Point(rect.X + 4, rect.Y + 2));
-            }
-            if (box.Body.Length == 0) return;
-            var line = new FormattedText(box.Body, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface("Segoe UI"), 11, Brushes.DimGray, dpi)
-            {
-                MaxTextWidth = width,
-                MaxLineCount = 3,
-                Trimming = TextTrimming.CharacterEllipsis,
-            };
-            dc.DrawText(line, new Point(rect.X + 4, rect.Y + 18));
+            PaintLibre(dc, rect, box);
+            PaintTrash(dc, rect);
             return;
         }
         dc.DrawRectangle(null, pen, rect);
+        if (box.Type != "imagen") PaintTrash(dc, rect);
         if (!chosen || box.Type == "imagen") return;
         var cut = frame.Y + (box.Y + box.PromptH) / InkSvg.PageH * frame.Height;
         dc.DrawLine(new Pen(Brushes.Black, 1), new Point(rect.X, cut), new Point(rect.Right, cut));
+    }
+
+    void PaintLibre(DrawingContext dc, Rect rect, LayoutBox box)
+    {
+        var dpi = VisualTreeHelper.GetDpi(this).PixelsPerDip;
+        var scale = rect.Height / Math.Max(0.01, box.H);
+        var step = scale * (_row + _gap);
+        var answer = box.AnswerH > 0 ? scale * box.AnswerH : 0;
+        var bodyTop = rect.Y + step * 2;
+        var bodyBottom = rect.Bottom - answer;
+        if (answer > 1)
+            dc.DrawLine(new Pen(Brushes.Black, 1), new Point(rect.X, bodyBottom), new Point(rect.Right, bodyBottom));
+        var width = Math.Max(8, rect.Width - 28);
+        if (box.Heading.Length > 0)
+        {
+            var title = new FormattedText(box.Heading, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface("Segoe UI"), 12, Brushes.Black, dpi)
+            {
+                MaxTextWidth = width,
+                MaxLineCount = 1,
+                Trimming = TextTrimming.CharacterEllipsis,
+            };
+            dc.DrawText(title, new Point(rect.X + 4, rect.Y + 2));
+        }
+        var parts = box.Parts.Where(part => part.Kind == "imagen" ? part.Picture != null : part.Body.Length > 0).ToList();
+        if (parts.Count == 0 || bodyBottom - bodyTop < 8) return;
+        var slot = (bodyBottom - bodyTop) / parts.Count;
+        for (var i = 0; i < parts.Count; i++)
+        {
+            var area = new Rect(rect.X + 4, bodyTop + i * slot, width, Math.Max(4, slot - 2));
+            var part = parts[i];
+            if (part.Kind == "imagen" && part.Picture != null)
+            {
+                var aspect = part.Picture.Width / Math.Max(1, part.Picture.Height);
+                var boxAspect = area.Width / Math.Max(1, area.Height);
+                Rect dest;
+                if (aspect > boxAspect)
+                {
+                    var height = area.Width / aspect;
+                    dest = new Rect(area.X, area.Y + (area.Height - height) / 2, area.Width, height);
+                }
+                else
+                {
+                    var w = area.Height * aspect;
+                    dest = new Rect(area.X + (area.Width - w) / 2, area.Y, w, area.Height);
+                }
+                dc.DrawImage(part.Picture, dest);
+                continue;
+            }
+            var line = new FormattedText(part.Body, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface("Segoe UI"), 11, Brushes.Black, dpi)
+            {
+                MaxTextWidth = area.Width,
+                MaxTextHeight = area.Height,
+                Trimming = TextTrimming.CharacterEllipsis,
+            };
+            dc.DrawText(line, area.Location);
+        }
+    }
+
+    static void PaintTrash(DrawingContext dc, Rect rect)
+    {
+        var zone = TrashZone(rect);
+        dc.DrawRectangle(Brushes.White, new Pen(Brushes.Black, 1), zone);
+        var dpi = 1.0;
+        var mark = new FormattedText("×", CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface("Segoe UI"), 12, Brushes.Black, dpi)
+        {
+            TextAlignment = TextAlignment.Center,
+            MaxTextWidth = zone.Width,
+        };
+        dc.DrawText(mark, new Point(zone.X, zone.Y));
+    }
+
+    void PaintPhotos(DrawingContext dc, Rect frame)
+    {
+        var sheet = _sheets[_sheet];
+        var frames = PhotoFrames();
+        var dpi = VisualTreeHelper.GetDpi(this).PixelsPerDip;
+        for (var i = 0; i < frames.Length; i++)
+        {
+            var rect = MmRect(frames[i], frame);
+            dc.DrawRectangle(Brushes.White, new Pen(Brushes.Gray, 1), rect);
+            if (sheet.Pictures[i] != null)
+            {
+                var picture = sheet.Pictures[i]!;
+                var aspect = picture.Width / Math.Max(1, picture.Height);
+                var boxAspect = rect.Width / Math.Max(1, rect.Height);
+                Rect dest;
+                if (aspect > boxAspect)
+                {
+                    var height = rect.Width / aspect;
+                    dest = new Rect(rect.X, rect.Y + (rect.Height - height) / 2, rect.Width, height);
+                }
+                else
+                {
+                    var w = rect.Height * aspect;
+                    dest = new Rect(rect.X + (rect.Width - w) / 2, rect.Y, w, rect.Height);
+                }
+                dc.PushClip(new RectangleGeometry(rect));
+                dc.DrawImage(picture, dest);
+                dc.Pop();
+            }
+            var button = new Rect(rect.X + rect.Width / 2 - 14, rect.Y + rect.Height / 2 - 14, 28, 28);
+            dc.DrawRectangle(Brushes.White, new Pen(Brushes.Black, 1), button);
+            var mark = new FormattedText("+", CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface("Segoe UI"), 16, Brushes.Black, dpi)
+            {
+                TextAlignment = TextAlignment.Center,
+                MaxTextWidth = button.Width,
+            };
+            dc.DrawText(mark, new Point(button.X, button.Y + 2));
+        }
     }
 
     void DrawGrid(DrawingContext dc, Rect frame)
