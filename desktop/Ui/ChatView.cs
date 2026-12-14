@@ -4,6 +4,7 @@ using System.Text;
 using System.Text.Json.Nodes;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 
 namespace Homeschool;
@@ -14,6 +15,17 @@ public sealed class ChatView : DockPanel, ILiveView
     readonly StackPanel _log = new() { Margin = new Thickness(16) };
     readonly TextBlock _status = new() { Margin = new Thickness(16, 0, 16, 12), TextWrapping = TextWrapping.Wrap };
     readonly Button _mic;
+    readonly Button _send;
+    readonly TextBox _draft = new()
+    {
+        MinHeight = 44,
+        Margin = new Thickness(12, 0, 12, 8),
+        Padding = new Thickness(8),
+        FontSize = 16,
+        TextWrapping = TextWrapping.Wrap,
+        AcceptsReturn = false,
+        VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+    };
     readonly List<(string Role, string Text)> _history = new();
     readonly ConcurrentQueue<byte[]> _audio = new();
     readonly ScrollViewer _scroll;
@@ -28,17 +40,72 @@ public sealed class ChatView : DockPanel, ILiveView
     bool _sessionReady;
     int _busyStop;
 
-    public ChatView(AppModel model)
+    public ChatView(AppModel model, Action? close = null)
     {
         _model = model;
-        _status.Text = "Pulsa Hablar y dicta. El texto entra mientras hablas.";
-        _mic = Chrome.Word("Hablar", () => _ = Toggle(), plain: true);
-        _mic.MinHeight = 40;
-        var bar = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(16, 0, 16, 8) };
-        bar.Children.Add(_mic);
-        DockPanel.SetDock(bar, Dock.Bottom);
+        _status.Text = "Escribe o pulsa Hablar. El texto entra mientras dictas.";
+        _mic = new Button
+        {
+            MinHeight = 52,
+            MinWidth = 160,
+            Margin = new Thickness(12, 0, 8, 12),
+            FontSize = 18,
+            FontWeight = FontWeights.Bold,
+            Template = Chrome.Bare,
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+        };
+        _mic.Click += (_, _) => _ = Toggle();
+        PaintMic(false);
+        _send = new Button
+        {
+            Content = "Enviar",
+            MinHeight = 52,
+            MinWidth = 120,
+            Margin = new Thickness(0, 0, 12, 12),
+            FontSize = 18,
+            FontWeight = FontWeights.Bold,
+            Background = Brushes.White,
+            Foreground = Brushes.Black,
+            BorderBrush = Brushes.Black,
+            BorderThickness = new Thickness(2),
+            Template = Chrome.Bare,
+        };
+        _send.Click += (_, _) => SendDraft();
+        _draft.KeyDown += (_, e) =>
+        {
+            if (e.Key != Key.Enter) return;
+            SendDraft();
+            e.Handled = true;
+        };
+        var actions = new Grid { Margin = new Thickness(0) };
+        actions.ColumnDefinitions.Add(new ColumnDefinition());
+        actions.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        Grid.SetColumn(_mic, 0);
+        Grid.SetColumn(_send, 1);
+        actions.Children.Add(_mic);
+        actions.Children.Add(_send);
+        var head = new DockPanel { Margin = new Thickness(12, 8, 8, 8) };
+        if (close != null)
+        {
+            var shut = Chrome.Icon("\uE8BB", "Cerrar chat", close);
+            DockPanel.SetDock(shut, Dock.Right);
+            head.Children.Add(shut);
+        }
+        head.Children.Add(new TextBlock
+        {
+            Text = "Chat",
+            FontSize = 18,
+            FontWeight = FontWeights.Bold,
+            VerticalAlignment = VerticalAlignment.Center,
+            Foreground = Brushes.Black,
+        });
+        DockPanel.SetDock(head, Dock.Top);
+        DockPanel.SetDock(actions, Dock.Bottom);
+        DockPanel.SetDock(_draft, Dock.Bottom);
         DockPanel.SetDock(_status, Dock.Bottom);
-        Children.Add(bar);
+        Children.Add(head);
+        Children.Add(actions);
+        Children.Add(_draft);
         Children.Add(_status);
         _scroll = new ScrollViewer
         {
@@ -101,7 +168,7 @@ public sealed class ChatView : DockPanel, ILiveView
         _micCapture.Chunk += bytes => _audio.Enqueue(bytes);
         _micCapture.Start();
         _listening = true;
-        _mic.Content = "Detener";
+        PaintMic(true);
         _status.Text = "Conectando el audio a texto…";
         _ = SendAudio(_session.Token);
         _ = ReadEvents(_session.Token);
@@ -139,7 +206,7 @@ public sealed class ChatView : DockPanel, ILiveView
             _session?.Dispose();
             _session = null;
             _sessionReady = false;
-            _mic.Content = "Hablar";
+            PaintMic(false);
             if (_status.Text.StartsWith("Conectando", StringComparison.Ordinal) || _status.Text.StartsWith("Escuchando", StringComparison.Ordinal))
                 _status.Text = "Listo. Pulsa Hablar para seguir.";
         }
@@ -241,11 +308,35 @@ public sealed class ChatView : DockPanel, ILiveView
             _status.Text = "No se pudo transcribir.";
     }
 
+    void PaintMic(bool on)
+    {
+        _mic.Content = on ? "Detener" : "Hablar";
+        _mic.Background = on ? new SolidColorBrush(Color.FromRgb(176, 32, 32)) : Brushes.Black;
+        _mic.Foreground = Brushes.White;
+        _mic.BorderBrush = Brushes.Black;
+        _mic.BorderThickness = new Thickness(2);
+    }
+
+    void SendDraft()
+    {
+        var clean = _draft.Text.Trim();
+        if (clean.Length == 0) return;
+        _heardPartial = false;
+        _lastCommitted = clean;
+        _draft.Clear();
+        if (_live == null) AddBubble("user", clean);
+        else _live.Text = clean;
+        _live = null;
+        _ = Reply(clean);
+    }
+
     void OnPartial(string text)
     {
         var clean = text.Trim();
         if (clean.Length == 0) return;
         _heardPartial = true;
+        _draft.Text = clean;
+        _draft.CaretIndex = _draft.Text.Length;
         if (_live == null) _live = AddBubble("user", "");
         _live.Text = clean;
         _scroll.ScrollToEnd();
@@ -263,6 +354,7 @@ public sealed class ChatView : DockPanel, ILiveView
         }
         _heardPartial = false;
         _lastCommitted = clean;
+        _draft.Clear();
         if (_live == null) _live = AddBubble("user", clean);
         else _live.Text = clean;
         _live = null;

@@ -19,8 +19,11 @@ public sealed class MainWindow : Window
     bool _refreshing;
     bool _again;
     bool _menusOpen;
+    bool _chatOpen;
     Border? _left;
     Border? _right;
+    Border? _chat;
+    ChatView? _chatView;
     Border? _centerBar;
     Border? _shade;
     Button? _maxButton;
@@ -87,11 +90,12 @@ public sealed class MainWindow : Window
         PreviewMouseLeftButtonDown += (_, e) =>
         {
             if (!_menusOpen || e.OriginalSource is not DependencyObject source) return;
-            if (Inside(_left, source) || Inside(_right, source) || Inside(_centerBar, source) || Inside(_menuButton, source)) return;
+            if (Inside(_left, source) || Inside(_right, source) || Inside(_chat, source) || Inside(_centerBar, source) || Inside(_menuButton, source)) return;
             ToggleMenus();
             e.Handled = true;
         };
         model.Changed += () => Dispatcher.Invoke(Refresh);
+        SizeChanged += (_, _) => LayoutChrome();
         Refresh();
     }
 
@@ -196,7 +200,16 @@ public sealed class MainWindow : Window
             {
                 if (!DestRules.Allowed(dest, _model.Role)) continue;
                 var item = dest;
-                leftBody.Children.Add(Chrome.Nav(DestRules.Glyph(item), DestRules.Label(item), () => _model.GoDest(item), on: _model.Current == item));
+                leftBody.Children.Add(Chrome.Nav(DestRules.Glyph(item), DestRules.Label(item), () =>
+                {
+                    if (item == Dest.Chat)
+                    {
+                        _chatOpen = !_chatOpen;
+                        LayoutChrome();
+                        return;
+                    }
+                    _model.GoDest(item);
+                }, on: item == Dest.Chat ? _chatOpen : _model.Current == item));
             }
             leftBody.Children.Add(Chrome.Word(_model.Dark ? "Tema claro" : "Tema oscuro", _model.ToggleTheme, plain: true));
             leftBody.Children.Add(Chrome.Word("Subir", _model.Upload, plain: true));
@@ -232,6 +245,18 @@ public sealed class MainWindow : Window
             Child = new ScrollViewer { Content = _tools, VerticalScrollBarVisibility = ScrollBarVisibility.Auto },
         };
         Panel.SetZIndex(_right, 8);
+        var chatBody = EnsureChat();
+        if (chatBody.Parent is Decorator previous) previous.Child = null;
+        _chat = new Border
+        {
+            HorizontalAlignment = HorizontalAlignment.Right,
+            Background = Brushes.White,
+            BorderBrush = Brushes.Gray,
+            BorderThickness = new Thickness(1, 0, 0, 0),
+            Visibility = Visibility.Collapsed,
+            Child = chatBody,
+        };
+        Panel.SetZIndex(_chat, 8);
         _centerBar = new Border
         {
             Width = 280,
@@ -266,21 +291,55 @@ public sealed class MainWindow : Window
         host.Children.Add(_left);
         host.Children.Add(_centerBar);
         host.Children.Add(_right);
+        host.Children.Add(_chat);
         host.Children.Add(opener);
+        LayoutChrome();
         return host;
+    }
+
+    ChatView EnsureChat()
+    {
+        _chatView ??= new ChatView(_model, () =>
+        {
+            _chatOpen = false;
+            LayoutChrome();
+        });
+        return _chatView;
+    }
+
+    void LayoutChrome()
+    {
+        var tools = _model.SignedIn;
+        var chatWidth = 0d;
+        if (_chatOpen && tools && ActualWidth > MenuWidth)
+            chatWidth = Math.Max(240, (ActualWidth - MenuWidth) / 2);
+        if (_chat != null)
+        {
+            _chat.Width = chatWidth;
+            _chat.Visibility = _menusOpen && _chatOpen && tools ? Visibility.Visible : Visibility.Collapsed;
+        }
+        if (_right != null)
+            _right.Visibility = _menusOpen && tools && !_chatOpen ? Visibility.Visible : Visibility.Collapsed;
+        if (_left != null)
+        {
+            var reserve = _menusOpen && tools ? (_chatOpen ? chatWidth : ToolsWidth) : 0;
+            _left.Margin = new Thickness(0, 0, reserve, 0);
+            _left.Visibility = _menusOpen ? Visibility.Visible : Visibility.Collapsed;
+        }
+        if (_menuButton != null)
+            _menuButton.Visibility = _menusOpen ? Visibility.Collapsed : Visibility.Visible;
+        if (_shade != null)
+            _shade.Visibility = _menusOpen ? Visibility.Visible : Visibility.Collapsed;
     }
 
     void ToggleMenus()
     {
         _menusOpen = !_menusOpen;
-        if (_menuButton != null) _menuButton.Visibility = _menusOpen ? Visibility.Collapsed : Visibility.Visible;
-        if (_shade != null) _shade.Visibility = _menusOpen ? Visibility.Visible : Visibility.Collapsed;
-        if (_left != null) _left.Visibility = _menusOpen ? Visibility.Visible : Visibility.Collapsed;
         var tools = _model.SignedIn;
-        if (_right != null) _right.Visibility = _menusOpen && tools ? Visibility.Visible : Visibility.Collapsed;
         if (!_menusOpen || !tools)
         {
             ShowCenter(false);
+            LayoutChrome();
             return;
         }
         _tools.Children.Clear();
@@ -296,6 +355,7 @@ public sealed class MainWindow : Window
             _tools.Children.Add(new TextBlock { Text = "Esta página no tiene herramientas.", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(8) });
             ShowCenter(false);
         }
+        LayoutChrome();
     }
 
     void ShowCenter(bool open)
@@ -311,7 +371,7 @@ public sealed class MainWindow : Window
             bars.Children.Add(new Border
             {
                 Height = 4.5,
-                Background = Foreground,
+                Background = Brushes.Black,
                 Margin = new Thickness(0, 0, 0, i == 2 ? 0 : 4.5),
             });
         }
@@ -320,8 +380,9 @@ public sealed class MainWindow : Window
             Content = bars,
             Width = 75,
             Height = 75,
-            Background = Brushes.Transparent,
-            BorderThickness = new Thickness(0),
+            Background = Brushes.White,
+            BorderBrush = Brushes.Black,
+            BorderThickness = new Thickness(2),
             Template = Chrome.Bare,
             HorizontalAlignment = HorizontalAlignment.Right,
             VerticalAlignment = VerticalAlignment.Top,
@@ -330,7 +391,7 @@ public sealed class MainWindow : Window
             Visibility = _menusOpen ? Visibility.Collapsed : Visibility.Visible,
         };
         button.Click += (_, _) => ToggleMenus();
-        Panel.SetZIndex(button, 20);
+        Panel.SetZIndex(button, 30);
         return button;
     }
 

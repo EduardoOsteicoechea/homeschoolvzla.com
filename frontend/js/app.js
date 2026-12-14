@@ -3,6 +3,7 @@ import { apiSend } from "./lib/api.js";
 import { authFailedOffline, currentSession, refreshAuthSession } from "./lib/auth.js";
 import { absorbLegacyInk, hasHomework } from "./lib/homework-store.js";
 import { startErrorModal } from "./lib/error-modal.js";
+import { createChatTray } from "./lib/chat-tray.js";
 import { isStudentRoute, routeStudentKey, studentPath } from "./lib/routes.js";
 
 const LANDING = "/";
@@ -201,7 +202,7 @@ function mountSiteChrome() {
     enter,
     logout,
     menuLink("/app/clases", "school", "Clases", "auth"),
-    menuLink("/app/chat", "mic", "Chat", "auth"),
+    chatButton(),
     menuLink("/app/salidas", "hiking", "Salidas", "auth"),
     menuLink("/app/trabajosemestral", "assignment", "Proyectos", "auth"),
     menuLink("/app/portafolio", "folder_special", "Portafolios", "auth"),
@@ -217,11 +218,45 @@ function mountSiteChrome() {
   );
   dialog.append(head, list);
   modal.append(dialog);
+  const undockChat = () => {
+    modal.classList.remove("site-menu--dock");
+    dialog.style.marginRight = "";
+  };
+  const chatTray = createChatTray(() => {
+    chatTray.close();
+    undockChat();
+  });
+  window.addEventListener("resize", () => {
+    if (chatTray.isOpen()) chatTray.place(dialog);
+  });
+
+  function chatButton() {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.appLink = "";
+    button.hidden = true;
+    const markIcon = document.createElement("span");
+    markIcon.className = "material-symbols-outlined";
+    markIcon.setAttribute("aria-hidden", "true");
+    markIcon.textContent = "mic";
+    button.append(markIcon, document.createTextNode("Chat"));
+    button.addEventListener("click", () => {
+      if (!currentSession()) return;
+      chatTray.open();
+      modal.classList.add("site-menu--dock");
+      chatTray.place(dialog);
+    });
+    return button;
+  }
 
   const setOpen = (open) => {
     modal.hidden = !open;
     menuButton.setAttribute("aria-expanded", String(open));
     menuButton.setAttribute("aria-pressed", String(open));
+    if (!open) {
+      chatTray.close();
+      undockChat();
+    }
   };
   menuButton.addEventListener("click", () => setOpen(modal.hidden));
   close.addEventListener("click", () => setOpen(false));
@@ -233,7 +268,7 @@ function mountSiteChrome() {
   });
 
   document.body.prepend(rail);
-  document.body.append(modal);
+  document.body.append(modal, chatTray.tray);
 }
 
 function loadScript(src) {
