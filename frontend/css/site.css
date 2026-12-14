@@ -260,25 +260,34 @@ button, input, select, textarea {
 
 .site-menu {
   position: fixed;
-  z-index: var(--z-modal);
-  inset: 0;
+  z-index: 18;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--button-size) + (var(--rail-gap) * 3) + var(--border-width));
   display: flex;
-  align-items: center;
-  justify-content: center;
-  background: color-mix(in srgb, var(--color-bg) 72%, transparent);
+  align-items: stretch;
+  justify-content: flex-start;
+  width: var(--modal-width);
+  background: var(--color-bg);
+  border-right: var(--border-width) solid var(--color-border);
+}
+
+.site-menu[hidden] {
+  display: none;
 }
 
 .site-menu__dialog {
   display: flex;
   flex-direction: column;
   gap: var(--rail-gap);
-  width: var(--modal-width);
-  max-height: calc(100% - 2rem);
+  width: 100%;
+  height: 100%;
+  max-height: none;
   overflow: auto;
   padding: var(--space-padding);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--border-radius);
-  background: var(--color-surface);
+  border: 0;
+  border-radius: 0;
+  background: var(--color-bg);
 }
 
 .site-menu__head {
@@ -6852,15 +6861,51 @@ body[data-page="agentes"] main {
 }
 
 .site-menu--dock {
-  justify-content: flex-end;
+  justify-content: flex-start;
   align-items: stretch;
-  background: transparent;
 }
 
 .site-menu--dock .site-menu__dialog {
   height: 100%;
   max-height: none;
+  margin-right: 0;
   border-radius: 0;
+}
+
+body:has(.site-menu:not([hidden])) main {
+  margin-left: calc(var(--button-size) + (var(--rail-gap) * 3) + var(--border-width) + var(--modal-width));
+}
+
+body:has(.site-menu:not([hidden])) .prep__rail,
+body:has(.site-menu:not([hidden])) .homework-ink-rail,
+body:has(.site-menu:not([hidden])) .agent-rail--level {
+  left: calc(var(--button-size) + (var(--rail-gap) * 3) + var(--border-width) + var(--modal-width));
+}
+
+body:has(.site-menu:not([hidden])) .agent-rail--subject {
+  left: calc(((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 2) + var(--modal-width));
+}
+
+body:has(.site-menu:not([hidden]))[data-page="preparacion"] main {
+  margin-left: calc(var(--button-size) + (var(--rail-gap) * 3) + var(--border-width) + var(--modal-width) + (var(--button-size) * 7 / 2));
+}
+
+body:has(.site-menu:not([hidden]))[data-page="clases"] main,
+body:has(.site-menu:not([hidden]))[data-page="actividades-editor"] main {
+  margin-left: calc(((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 2) + var(--modal-width));
+}
+
+body:has(.site-menu:not([hidden])) .homework-task,
+body:has(.site-menu:not([hidden])) .homework-task__modal {
+  left: calc(((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 2) + var(--modal-width));
+}
+
+body:has(.site-menu:not([hidden])) .homework-task__zoom {
+  left: calc(((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 2) + var(--modal-width) + 2rem);
+}
+
+body:has(.site-menu:not([hidden]))[data-page="agentes"] main {
+  margin-left: calc(((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 3) + var(--modal-width));
 }
 
 .chat-tray {
@@ -6967,6 +7012,7 @@ body[data-page="preparacion"] main {
   display: flex;
   flex-direction: column;
   flex: 1;
+  margin-left: calc(var(--button-size) + (var(--rail-gap) * 3) + var(--border-width) + (var(--button-size) * 7 / 2));
   padding: 0;
 }
 
@@ -6991,9 +7037,17 @@ body[data-page="preparacion"] main {
 .prep__body { flex: 1; align-items: flex-start; }
 
 .prep__rail {
+  position: fixed;
+  z-index: 15;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--button-size) + (var(--rail-gap) * 3) + var(--border-width));
   flex-direction: column;
-  width: calc(var(--button-size) * 7);
+  width: calc(var(--button-size) * 7 / 2);
+  padding: var(--rail-gap);
   overflow: auto;
+  border-right: var(--border-width) solid var(--color-border);
+  background: var(--color-bg);
 }
 
 .prep__bar {
@@ -7078,6 +7132,7 @@ body[data-page="preparacion"] main {
   .site-menu,
   .chat-tray,
   .homework-ink-rail,
+  .prep__rail,
   .homework-task__rail,
   .homework-task__modal {
     display: none;

@@ -261,6 +261,13 @@ function mountSiteChrome() {
   };
   menuButton.addEventListener("click", () => setOpen(modal.hidden));
   close.addEventListener("click", () => setOpen(false));
+  document.addEventListener("pointerdown", (event) => {
+    if (modal.hidden) return;
+    const target = event.target;
+    if (!(target instanceof Node)) return;
+    if (modal.contains(target) || menuButton.contains(target)) return;
+    setOpen(false);
+  });
   modal.addEventListener("click", (event) => {
     if (event.target === modal) setOpen(false);
   });

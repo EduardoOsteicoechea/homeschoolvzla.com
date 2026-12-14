@@ -421,7 +421,7 @@ export function createChatTray(onClose) {
       const menuWidth = menu.getBoundingClientRect().width || root * 21.333;
       const width = Math.max(root * 16, (window.innerWidth - menuWidth) / 2);
       tray.style.width = `${width / root}rem`;
-      menu.style.marginRight = `${width / root}rem`;
+      menu.style.marginRight = "0";
     },
   };
 }
