@@ -453,18 +453,18 @@ public sealed class PreparacionView : DockPanel, ILiveView, IPageTools
     {
         var json = _board.LayoutJson();
         var local = "docs/sheet-layout/" + Day() + "_" + Section() + ".json";
-        _model.SaveLocalAndQueue(local, json, "PUT", Path(), local, json);
+        _model.SaveLocalAndQueue(local, json, "PUT", LayoutPath(), local, json);
     }
 
     int Day() => _days.SelectedItem is int day ? day : 51;
 
     string Section() => (_subjects.SelectedItem as ComboBoxItem)?.Tag as string ?? "len";
 
-    string Path() => "/api/eoschool/curriculum/sheet-layout?day=" + Day() + "&section=" + Section();
+    string LayoutPath() => "/api/eoschool/curriculum/sheet-layout?day=" + Day() + "&section=" + Section();
 
     void Reload() => Dispatch(async ticket =>
     {
-        var result = await _model.Api.GetAsync(Path());
+        var result = await _model.Api.GetAsync(LayoutPath());
         if (ticket != _load) return;
         if (result.Code != 200)
         {
