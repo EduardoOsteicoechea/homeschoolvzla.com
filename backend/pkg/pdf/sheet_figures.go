@@ -529,24 +529,16 @@ func (f *nileFigure) brick(x, y, columns int, color string) {
 func (f *nileFigure) model(day int) {
 	switch day {
 	case 51:
-		f.river()
-		f.place(12, 9, 1.25, nilePyramid)
-		f.place(80, 19, 0.85, nilePalm)
-		f.place(109, 45, 0.92, nileBoat)
-		f.place(172, 20, 0.9, nileHome)
-		// Car, rocket and phone sit apart so each can be crossed out.
-		f.WriteString(`<path fill="white" d="M32 83V73L43 71L51 60H69L78 70L86 73V83Z"/>`)
-		f.line("M47 71L53 63H59V71ZM63 63H68L74 71H63Z")
-		f.dot(44, 83, 6)
-		f.dot(75, 83, 6)
-		f.dot(44, 83, 2)
-		f.dot(75, 83, 2)
-		f.line("M125 34Q126 14 147 4Q153 22 139 37ZM127 23L117 29L125 31M144 31L143 42L137 36M129 36L124 45L135 38M137 11L148 16")
-		f.dot(138, 23, 4)
-		f.WriteString(`<rect x="164" y="55" width="20" height="38" rx="3" fill="white"/>`)
-		f.box(167, 60, 14, 26, 1)
-		f.dot(174, 89, 1)
-		f.line("M172 58H176")
+		// Three bricks stay apart: 2 red, 4 yellow, 8 blue.
+		f.brick(18, 22, 2, "#b4332a")
+		f.label(28, 58, "Rojo / Red")
+		f.label(28, 68, "2")
+		f.brick(62, 22, 4, "#dfae20")
+		f.label(82, 58, "Amarillo / Yellow")
+		f.label(82, 68, "4")
+		f.brick(128, 22, 8, "#2674bc")
+		f.label(168, 58, "Azul / Blue")
+		f.label(168, 68, "8")
 	case 52:
 		for i := 0; i < 4; i++ {
 			y := 11 + i*20

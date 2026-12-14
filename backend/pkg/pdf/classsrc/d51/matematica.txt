@@ -22,7 +22,6 @@ Mira el frente del edificio, llamado fachada. Un adorno de tres lados es un tri�
 El adorno y la puerta están en la misma fachada, pero no comparten el mismo número. Cuéntalos por separado.
 @@EN The decoration and the door are on the same façade, but they do not share the same number. Count them separately.
 
-@@COL
 ## Cinco y seis
 @@EN Five and six
 Imagina el borde de una casa con techo en punta. Sus cinco lados forman un pentágono. Una parcela, o terreno, con seis lados rectos que cierran el borde forma un hexágono.
@@ -63,7 +62,7 @@ ____________________________________
 5. Seis
 @@EN Six
 ____________________________________
-@@COL
+
 ## Usa las pistas
 @@EN Use the clues
 6. ¿Qué nombre recibe la puerta de cuatro lados?
@@ -78,7 +77,4 @@ ____________________________________
 @@EN Write
 Qué lado añadirías a la puerta abierta por abajo y qué figura quedaría.
 @@EN Write which side you would add to the door outline open at the bottom and what shape you would get.
-____________________________________
-____________________________________
-____________________________________
 ____________________________________

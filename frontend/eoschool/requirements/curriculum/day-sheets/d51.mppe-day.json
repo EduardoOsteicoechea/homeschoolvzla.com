@@ -130,16 +130,16 @@
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Reconocer: Una pirámide junto al Nilo",
-      "learning": "Aplica la regla al proyecto «Museo del Nilo». El niño decide y verifica; el agente solo registra.",
-      "canDo": "Puedo pedir una imagen y decir qué no debe aparecer.",
+      "objective": "Decir, una orden por vez, cómo modelar tres módulos y animar su ensamble en Blender.",
+      "learning": "El niño decide y verifica. El agente hace en Blender solo la orden que el niño acaba de decir, y la revisa antes de la siguiente.",
+      "canDo": "Puedo dar las órdenes, una por una, para que los tres ladrillos se ensamblen en un video.",
       "mode": "directo",
       "activityKind": "ai",
       "minutesEstimate": 10,
-      "topicShort": "Una pirámide junto al Nilo",
+      "topicShort": "Tres ladrillos que se ensamblan",
       "activities": [
-        "¿Quién decide qué pedir: tú o el agente?",
-        "Encuentra los tres intrusos modernos. Tacha cada uno con una X y escribe qué no debe aparecer."
+        "Di una orden. Espera a ver el resultado. Luego di la siguiente.",
+        "Si en el video falta un ladrillo, repite la orden de ese ladrillo."
       ],
       "references": [
         "Taller propio de IA · se acepta el prototipo en papel, sin datos personales."

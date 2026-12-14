@@ -22,7 +22,6 @@ Una línea larga y delgada atraviesa la tierra. Es el Nilo, un río de agua dulc
 Esa agua servía para beber y para regar los campos. La zona ancha de arriba no sirve para eso, porque es salada.
 @@EN That water was used for drinking and for watering the fields. The wide area at the top cannot be used for that, because it is salty.
 
-@@COL
 ## El camino del agua
 @@EN The path of the water
 En este mapa, el norte queda arriba y el sur abajo. El Nilo corre de sur a norte por Egipto. Sigue su línea con el dedo desde abajo hacia arriba.
@@ -63,7 +62,7 @@ ____________________________________
 5. Barca
 @@EN Boat
 ____________________________________
-@@COL
+
 ## Usa las pistas
 @@EN Use the clues
 6. ¿El Nilo va de norte a sur o de sur a norte?
@@ -78,7 +77,4 @@ ____________________________________
 @@EN Write
 Dos frases: qué país atraviesa el Nilo y a qué mar llega. Di también dónde está el norte en este mapa.
 @@EN Write two sentences: which country the Nile crosses and which sea it reaches. Also say where north is on this map.
-____________________________________
-____________________________________
-____________________________________
 ____________________________________

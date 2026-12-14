@@ -22,7 +22,6 @@ Puedes usar esa frase con el río del primer recuadro. Si el dibujo mostrara un 
 The pyramid is big nombra el último recuadro. Si señalaras la palmera de al lado, tendrías que cambiar la palabra pyramid.
 @@EN The pyramid is big names the last box. If you pointed to the palm beside it, you would have to change the word pyramid.
 
-@@COL
 ## Seco y mojado
 @@EN Dry and wet
 «El desierto es seco» se dice «The desert is dry». Desert es desierto y dry es seco. En el vaso con agua, el interior está mojado: wet quiere decir mojado.
@@ -63,7 +62,7 @@ ____________________________________
 5. Pirámide
 @@EN Pyramid
 ____________________________________
-@@COL
+
 ## Usa las pistas
 @@EN Use the clues
 6. ¿Qué significa long y qué significa big?
@@ -78,7 +77,4 @@ ____________________________________
 @@EN Write
 Dos frases nuevas con el mismo modelo: una sobre la palmera y otra sobre la barca. Usa is y un adjetivo.
 @@EN Write two new sentences on the same pattern: one about the palm and one about the boat. Use is and an adjective.
-____________________________________
-____________________________________
-____________________________________
 ____________________________________

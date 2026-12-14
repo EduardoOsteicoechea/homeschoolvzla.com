@@ -22,7 +22,6 @@ El agua se ve turbia, es decir, cuesta ver a través de ella. Con «por qué» b
 «Por qué está turbia» espera una causa, como la arena que se mezcla. «Cómo la separas» espera los pasos, como dejarla quieta.
 @@EN “Why is it cloudy” expects a cause, such as the sand mixed in. “How do you separate it” expects the steps, such as letting it sit still.
 
-@@COL
 ## Una pista en cada detalle
 @@EN A clue in each detail
 Junto al río trabaja un escriba, alguien que escribe para otros. Decir «el escriba» aclara de quién hablas. Decir solo «él» puede dejar dudas.
@@ -63,7 +62,7 @@ ____________________________________
 5. Cómo
 @@EN How
 ____________________________________
-@@COL
+
 ## Usa las pistas
 @@EN Use the clues
 6. ¿Qué pregunta, de las cuatro, harías sobre la vasija del número 3?
@@ -78,7 +77,4 @@ ____________________________________
 @@EN Write
 Una pregunta con «qué» sobre el escriba y otra con «dónde» sobre la barca. Usa los dos signos.
 @@EN Write a “what” question about the scribe and a “where” question about the boat. Use both question marks.
-____________________________________
-____________________________________
-____________________________________
 ____________________________________

@@ -22,7 +22,6 @@ En el segundo dibujo, parte del limo ya bajó al fondo. Otra parte sigue en el a
 Ese dibujo dice 10 min. El fondo se ve más cargado porque allí se juntó el limo. Arriba el agua empieza a aclararse.
 @@EN That picture says 10 min. The bottom looks heavier because the silt collected there. The water at the top starts to clear.
 
-@@COL
 ## Una franja arriba
 @@EN A band at the top
 En el tercer vaso hay agua y aceite. Al dejarlos quietos, el aceite flota y forma una capa, una franja que se distingue del agua de abajo.
@@ -63,7 +62,7 @@ ____________________________________
 5. Pregunta
 @@EN Question
 ____________________________________
-@@COL
+
 ## Usa las pistas
 @@EN Use the clues
 6. ¿Cómo se llama lo que pasa cuando el limo baja al fondo?
@@ -78,7 +77,4 @@ ____________________________________
 @@EN Write
 Dos pistas para reconocer una mezcla heterogénea sin probarla: una sobre granos y otra sobre capas.
 @@EN Write two clues for spotting a heterogeneous mixture without tasting it: one about grains and one about layers.
-____________________________________
-____________________________________
-____________________________________
 ____________________________________
