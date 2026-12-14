@@ -176,13 +176,13 @@ func (f *unitFlow) tableColumn(bottomY float64) ([]SheetUnit, []HomeworkRegion) 
 		facts[i], facts[j] = facts[j], facts[i]
 	}
 	h := bottomY - mathTop - 2
-	rows := int((h - 2.75) / 8)
+	const line = 5.0
+	rows := int((h - 2.75) / line)
 	if rows > len(facts)/2 {
 		rows = len(facts) / 2
 	}
 	var units []SheetUnit
 	var regions []HomeworkRegion
-	const line = 8.0
 	for side := 0; side < 2; side++ {
 		chunk := facts[side*rows : (side+1)*rows]
 		x := f.cols[0][0] + float64(side)*mathSub
