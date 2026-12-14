@@ -363,7 +363,6 @@ let savingLocal = false;
 let savingServer = false;
 let loadingServer = false;
 let rail;
-let dayRail;
 let sheetRail;
 let inkRail;
 let zoomTools;
@@ -427,8 +426,7 @@ function build() {
   clock.append(clockMark, clockPending);
   const widths = el("div", { class: "homework-task__widths", role: "group", "aria-label": "Grosor del trazo" });
   const work = el("div", { class: "homework-task__work" });
-  dayRail = el("nav", { class: "homework-task__day-rail", "aria-label": "Días de clase" });
-  work.append(dayRail, stage);
+  work.append(stage);
   root.append(widths, work, clock);
   paintStrokeWidths(widths);
   window.setInterval(tickTime, 1000);
@@ -576,41 +574,6 @@ function dayDate(day) {
     if (weekday !== 0 && weekday !== 6) left -= 1;
   }
   return date.toISOString().slice(0, 10);
-}
-
-async function paintDayRail() {
-  if (!dayRail || !section) return;
-  if (!state.days.length) {
-    try { await loadCatalog(); } catch { /* the rail stays empty until the catalog arrives */ }
-  }
-  const days = (state.days || []).filter((item) => (item.sections || []).some((row) => row.id === section));
-  dayRail.replaceChildren(...days.map((item) => {
-    const day = Number(item.planDay);
-    const line = el("div", { class: "homework-task__day-row" });
-    const button = el("button", {
-      type: "button",
-      "aria-pressed": String(day === planDay),
-    }, `${dayDate(day)} ${day}`);
-    button.addEventListener("click", () => {
-      if (day !== planDay) openSheet(day, section, 1);
-    });
-    line.append(button);
-    const info = (item.sections || []).find((row) => row.id === section);
-    const count = Math.max(1, Number(info?.sheets) || 1);
-    for (let page = 1; page <= count; page += 1) {
-      const mark = page;
-      const sheet = el("button", {
-        type: "button",
-        class: "homework-task__day-sheet",
-        "aria-pressed": String(day === planDay && mark === state.sheetIndex),
-        title: `Hoja ${mark}`,
-        "aria-label": `Hoja ${mark}`,
-      }, String(mark));
-      sheet.addEventListener("click", () => openSheet(day, section, mark));
-      line.append(sheet);
-    }
-    return line;
-  }));
 }
 
 function todayStamp() {
@@ -3512,9 +3475,20 @@ function openClassCriteria() {
   });
 }
 
+function sheetRailIcon(kind) {
+  if (kind === "clase") return "menu_book";
+  if (kind === "actividad") return "edit_note";
+  if (kind === "evidencia") return "photo_camera";
+  return "description";
+}
+
+function sheetRailLabel(item) {
+  const kind = item.kind === "clase" || item.kind === "actividad" || item.kind === "evidencia" ? item.kind : "hoja";
+  return `Hoja ${item.index}, ${kind}`;
+}
+
 function paintSheetRail() {
   if (!sheetRail) return;
-  const sheets = state.payload?.sheets || [];
   const nodes = [];
   if (planDay && section) {
     nodes.push(railButton("Criterios de esta clase", () => { void openClassCriteria(); }, { icon: "smart_toy" }));
@@ -3529,9 +3503,6 @@ function paintSheetRail() {
       icon: "compare",
       pressed: compareModal ? !compareModal.hidden : false,
     }),
-    ...sheets.map((item) =>
-      railButton(`Hoja ${item.index}`, () => showSheet(item.index), { mark: `H${item.index}`, pressed: state.sheetIndex === item.index }),
-    ),
   );
   sheetRail.replaceChildren(...nodes);
   if (state.payload) {
@@ -3698,12 +3669,19 @@ function paintRail() {
   const gap = document.querySelector("[data-site-rail-gap]");
   if (gap) {
     const inZoom = zoomModal && !zoomModal.hidden;
-    gap.replaceChildren(...(inZoom ? [] : [railButton("Lápiz", openPencil, {
-      icon: "draw",
-      className: "site-rail__pencil",
-      pressed: state.immerseOn && state.tool === "draw",
-      disabled: classQuestions().length === 0,
-    })]));
+    const sheets = state.payload?.sheets || [];
+    gap.replaceChildren(...(inZoom ? [] : [
+      railButton("Lápiz", openPencil, {
+        icon: "draw",
+        className: "site-rail__pencil",
+        pressed: state.immerseOn && state.tool === "draw",
+        disabled: classQuestions().length === 0,
+      }),
+      ...sheets.map((item) => railButton(sheetRailLabel(item), () => showSheet(item.index), {
+        icon: sheetRailIcon(item.kind),
+        pressed: state.sheetIndex === item.index,
+      })),
+    ]));
   }
   paintInkRail();
 }
@@ -5468,7 +5446,6 @@ function applySheet(sectionId, data, sheetIndex) {
   const first = data.sheets?.[0]?.index ?? 1;
   const pick = (data.sheets || []).some((item) => item.index === sheetIndex) ? sheetIndex : first;
   showSheet(pick);
-  void paintDayRail();
   void flushOutbox();
 }
 

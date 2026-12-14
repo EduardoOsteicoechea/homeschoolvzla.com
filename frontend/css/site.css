@@ -167,10 +167,14 @@ button, input, select, textarea {
 .site-rail__gap {
   display: flex;
   flex: 1 1 auto;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   align-self: stretch;
+  gap: var(--rail-gap);
   min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 .site-rail__balance {
@@ -5233,55 +5237,6 @@ body[data-page="clases"] main {
   min-width: 0;
   min-height: 0;
   gap: var(--rail-gap);
-}
-
-.homework-task__day-rail {
-  flex: 0 0 18rem;
-  display: flex;
-  flex-direction: column;
-  gap: var(--rail-gap);
-  min-height: 0;
-  overflow: auto;
-  padding: var(--rail-gap);
-}
-
-.homework-task__day-row {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: var(--rail-gap);
-}
-
-.homework-task__day-row > button:first-child {
-  flex: 1;
-  min-width: 0;
-}
-
-.homework-task__day-sheet {
-  flex: 0 0 var(--rail-button-size);
-  width: var(--rail-button-size);
-  height: var(--rail-button-size);
-  padding: 0;
-  text-align: center;
-}
-
-.homework-task__day-rail button {
-  flex: 0 0 auto;
-  min-height: var(--control-height);
-  padding: var(--control-padding-block) var(--control-padding-inline);
-  background: transparent;
-  border: 0;
-  border-bottom: var(--border-width) solid transparent;
-  color: var(--color-text);
-  font: inherit;
-  font-size: var(--font-size-sm);
-  text-align: start;
-  cursor: pointer;
-}
-
-.homework-task__day-rail button[aria-pressed="true"] {
-  font-weight: 650;
-  border-bottom-color: var(--color-text);
 }
 
 .homework-task__stage {

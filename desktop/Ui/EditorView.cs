@@ -21,7 +21,12 @@ public sealed class EditorView : Grid, ILiveView, IPageTools
     readonly TextBlock _syncCount = new() { FontSize = 11, HorizontalAlignment = HorizontalAlignment.Right };
     readonly TextBlock _balance = new() { FontSize = 11, TextWrapping = TextWrapping.Wrap, Width = 48, TextAlignment = TextAlignment.Center };
     readonly Border _zoom = new() { Background = Brushes.White, Visibility = Visibility.Collapsed };
-    readonly ScrollViewer _days = new() { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
+    readonly StackPanel _side = new()
+    {
+        HorizontalAlignment = HorizontalAlignment.Right,
+        VerticalAlignment = VerticalAlignment.Top,
+        Margin = new Thickness(0, 91, 8, 0),
+    };
     bool _pageFocus;
     Button _focusEnter = null!;
     readonly Border _board = new() { Background = Brushes.White, Visibility = Visibility.Collapsed };
@@ -76,17 +81,13 @@ public sealed class EditorView : Grid, ILiveView, IPageTools
             Template = Chrome.Bare,
             HorizontalAlignment = HorizontalAlignment.Right,
             VerticalAlignment = VerticalAlignment.Top,
-            Margin = new Thickness(0, 91, 8, 0),
+            Margin = new Thickness(0),
             ToolTip = "Editar",
         };
         _focusEnter.Click += (_, _) => EnterImmersive();
-        Panel.SetZIndex(_focusEnter, 6);
-        _stage.Children.Add(_focusEnter);
-        ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(280) });
-        ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        _days.Content = DayButtons();
-        Grid.SetColumn(_stage, 1);
-        Children.Add(_days);
+        _side.Children.Add(_focusEnter);
+        Panel.SetZIndex(_side, 6);
+        _stage.Children.Add(_side);
         Children.Add(_stage);
         _sheet.StrokeFinished += KeepStroke;
         _sheet.EraseFinished += CommitErase;
@@ -100,58 +101,39 @@ public sealed class EditorView : Grid, ILiveView, IPageTools
         if (model.Role == "admin") _ = ShowBalanceAsync();
     }
 
-    UIElement DayButtons()
+    static string SheetGlyph(string kind) => kind switch
     {
-        var list = new StackPanel { Margin = new Thickness(8, 8, 8, 8) };
-        var catalog = JsonRead.Object(_model.Store.ReadText(_model.Store.Doc("homework", _target.Student)));
-        if (JsonRead.Array(catalog, "days") is JsonArray days)
+        "clase" => "\uE8A5",
+        "actividad" => "\uE70B",
+        "evidencia" => "\uE722",
+        _ => "\uE7C3",
+    };
+
+    static string SheetTip(int page, string kind)
+    {
+        var name = kind is "clase" or "actividad" or "evidencia" ? kind : "hoja";
+        return "Hoja " + page + ", " + name;
+    }
+
+    void PaintSheetIcons()
+    {
+        while (_side.Children.Count > 1) _side.Children.RemoveAt(_side.Children.Count - 1);
+        foreach (var index in SheetFiles.Indexes(_model.Store, _target.Student, _target.Day, _target.Section))
         {
-            var found = new List<(int Day, int Sheets)>();
-            foreach (var node in days)
+            var page = index;
+            var kind = SheetFiles.Kind(_model.Store, _target.Student, _target.Day, _target.Section, page);
+            var button = BarIcon(SheetGlyph(kind), SheetTip(page, kind), () =>
             {
-                var day = JsonRead.Int(node, "planDay");
-                if (day < 1 || node is not JsonObject row || row["sections"] is not JsonArray sections) continue;
-                var count = 0;
-                foreach (var section in sections)
-                {
-                    if (JsonRead.Str(section, "id") != _target.Section) continue;
-                    count = Math.Max(1, JsonRead.Int(section, "sheets"));
-                }
-                if (count > 0) found.Add((day, count));
-            }
-            found.Sort((a, b) => a.Day.CompareTo(b.Day));
-            foreach (var (day, sheets) in found)
+                if (page != _page) ChangeSheet(page);
+            }, false);
+            button.Margin = new Thickness(0, 8, 0, 0);
+            if (page == _page)
             {
-                var copy = day;
-                var current = copy.ToString() == _target.Day;
-                var line = new StackPanel { Orientation = Orientation.Horizontal };
-                var button = Chrome.Word(SchoolCalendar.DateOf(copy) + "  " + copy, () => OpenSheet(copy, 1), on: current, plain: true);
-                button.HorizontalAlignment = HorizontalAlignment.Left;
-                line.Children.Add(button);
-                for (var page = 1; page <= sheets; page++)
-                {
-                    var mark = page;
-                    var chosen = current && mark == _page;
-                    var sheet = new Button
-                    {
-                        Content = mark.ToString(),
-                        Width = 28,
-                        Height = 28,
-                        Margin = new Thickness(4, 4, 0, 0),
-                        Background = chosen ? Brushes.Black : Brushes.Transparent,
-                        Foreground = chosen ? Brushes.White : Brushes.Black,
-                        BorderBrush = Brushes.Black,
-                        BorderThickness = new Thickness(1),
-                        Template = Chrome.Bare,
-                        ToolTip = "Hoja " + mark,
-                    };
-                    sheet.Click += (_, _) => OpenSheet(copy, mark);
-                    line.Children.Add(sheet);
-                }
-                list.Children.Add(line);
+                button.FontWeight = FontWeights.Bold;
+                button.BorderThickness = new Thickness(0, 0, 0, 3);
             }
+            _side.Children.Add(button);
         }
-        return list;
     }
 
     UIElement StrokeWidthBar()
@@ -287,11 +269,6 @@ public sealed class EditorView : Grid, ILiveView, IPageTools
             if (_board.Visibility == Visibility.Visible) _board.Child = new ClasesView(_model);
         }));
         host.Children.Add(Tool("Comparación", () => _model.OpenClassCompare(_target.Day, _target.Section)));
-        foreach (var index in SheetFiles.Indexes(_model.Store, _target.Student, _target.Day, _target.Section))
-        {
-            var page = index;
-            host.Children.Add(Tool("Hoja " + page, () => ChangeSheet(page), page == _page));
-        }
         if (_model.Role == "admin")
         {
             _balance.Width = 240;
@@ -328,16 +305,6 @@ public sealed class EditorView : Grid, ILiveView, IPageTools
         NotifyTools();
     }
 
-    void OpenSheet(int day, int sheet)
-    {
-        if (day.ToString() == _target.Day)
-        {
-            if (sheet != _page) ChangeSheet(sheet);
-            return;
-        }
-        _model.OpenClass(_target.Student, day.ToString(), _target.Section, sheet);
-    }
-
     void ChangeSheet(int index)
     {
         var focus = _pageFocus;
@@ -348,7 +315,6 @@ public sealed class EditorView : Grid, ILiveView, IPageTools
         _page = index;
         _sheet.Fit();
         LoadSheet();
-        _days.Content = DayButtons();
         NotifyTools();
         if (focus) ShowPageFocus();
     }
@@ -380,6 +346,7 @@ public sealed class EditorView : Grid, ILiveView, IPageTools
         _room?.Close();
         var target = _target with { Sheet = _page };
         _room = _model.JoinInk(target, OnRoom, () => Dispatcher.Invoke(() => _ = SaveAllAsync(merge: true)));
+        PaintSheetIcons();
         TraceLog.Event("open", "d=" + _target.Day + " s=" + _target.Section + " sheet=" + _page + " kind=" + _kind);
     }
 
@@ -522,14 +489,12 @@ public sealed class EditorView : Grid, ILiveView, IPageTools
     {
         if (_kind != "actividad" || index < 0 || index >= _questions.Count) return;
         _zoomAt = index;
-        if (ColumnDefinitions.Count > 0) ColumnDefinitions[0].Width = new GridLength(0);
         ShowZoom();
     }
 
     void ShowPageFocus()
     {
         _pageFocus = true;
-        if (ColumnDefinitions.Count > 0) ColumnDefinitions[0].Width = new GridLength(0);
         var pages = SheetFiles.Indexes(_model.Store, _target.Student, _target.Day, _target.Section);
         if (pages.Count == 0) pages.Add(_page);
         var at = Math.Max(0, pages.IndexOf(_page));
@@ -567,7 +532,7 @@ public sealed class EditorView : Grid, ILiveView, IPageTools
         _zoom.Visibility = Visibility.Visible;
         _zoom.BorderThickness = new Thickness(0);
         _sheet.IsHitTestVisible = false;
-        _focusEnter.Visibility = Visibility.Collapsed;
+        _side.Visibility = Visibility.Collapsed;
         Panel.SetZIndex(_zoom, 2);
     }
 
@@ -633,7 +598,7 @@ public sealed class EditorView : Grid, ILiveView, IPageTools
         _zoom.Visibility = Visibility.Visible;
         _zoom.BorderThickness = new Thickness(0);
         _sheet.IsHitTestVisible = false;
-        _focusEnter.Visibility = Visibility.Collapsed;
+        _side.Visibility = Visibility.Collapsed;
         Panel.SetZIndex(_zoom, 2);
         NotifyTools();
     }
@@ -642,7 +607,6 @@ public sealed class EditorView : Grid, ILiveView, IPageTools
     {
         _zoomAt = -1;
         _pageFocus = false;
-        if (ColumnDefinitions.Count > 0) ColumnDefinitions[0].Width = new GridLength(280);
         _colorButton = null;
         _penButton = null;
         _eraseButton = null;
@@ -652,7 +616,7 @@ public sealed class EditorView : Grid, ILiveView, IPageTools
         _zoom.Visibility = Visibility.Collapsed;
         _zoom.Child = null;
         _sheet.IsHitTestVisible = true;
-        _focusEnter.Visibility = Visibility.Visible;
+        _side.Visibility = Visibility.Visible;
         NotifyTools();
     }
 
