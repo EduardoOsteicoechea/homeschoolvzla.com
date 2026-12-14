@@ -30,6 +30,7 @@ public sealed class MainWindow : Window
     Button? _menuButton;
     const double MenuWidth = 220;
     const double ToolsWidth = 280;
+    const double Edge = 25;
     UIElement? _page;
     IPageTools? _pageTools;
 
@@ -225,7 +226,7 @@ public sealed class MainWindow : Window
         {
             Width = MenuWidth,
             HorizontalAlignment = HorizontalAlignment.Right,
-            Margin = new Thickness(0, 0, tools ? ToolsWidth : 0, 0),
+            Margin = new Thickness(0, Edge, tools ? ToolsWidth + Edge : Edge, Edge),
             Background = Brushes.White,
             BorderBrush = Brushes.Gray,
             BorderThickness = new Thickness(1, 0, 0, 0),
@@ -238,6 +239,7 @@ public sealed class MainWindow : Window
         {
             Width = ToolsWidth,
             HorizontalAlignment = HorizontalAlignment.Right,
+            Margin = new Thickness(0, Edge, Edge, Edge),
             Background = Brushes.White,
             BorderBrush = Brushes.Gray,
             BorderThickness = new Thickness(1, 0, 0, 0),
@@ -250,6 +252,7 @@ public sealed class MainWindow : Window
         _chat = new Border
         {
             HorizontalAlignment = HorizontalAlignment.Right,
+            Margin = new Thickness(0, Edge, Edge, Edge),
             Background = Brushes.White,
             BorderBrush = Brushes.Gray,
             BorderThickness = new Thickness(1, 0, 0, 0),
@@ -261,6 +264,7 @@ public sealed class MainWindow : Window
         {
             Width = 280,
             HorizontalAlignment = HorizontalAlignment.Center,
+            Margin = new Thickness(0, Edge, 0, Edge),
             Background = Brushes.White,
             BorderBrush = Brushes.Gray,
             BorderThickness = new Thickness(1, 0, 1, 0),
@@ -316,16 +320,22 @@ public sealed class MainWindow : Window
         if (_chat != null)
         {
             _chat.Width = chatWidth;
+            _chat.Margin = new Thickness(0, Edge, Edge, Edge);
             _chat.Visibility = _menusOpen && _chatOpen && tools ? Visibility.Visible : Visibility.Collapsed;
         }
         if (_right != null)
+        {
+            _right.Margin = new Thickness(0, Edge, Edge, Edge);
             _right.Visibility = _menusOpen && tools && !_chatOpen ? Visibility.Visible : Visibility.Collapsed;
+        }
         if (_left != null)
         {
             var reserve = _menusOpen && tools ? (_chatOpen ? chatWidth : ToolsWidth) : 0;
-            _left.Margin = new Thickness(0, 0, reserve, 0);
+            _left.Margin = new Thickness(0, Edge, reserve > 0 ? reserve + Edge : Edge, Edge);
             _left.Visibility = _menusOpen ? Visibility.Visible : Visibility.Collapsed;
         }
+        if (_centerBar != null)
+            _centerBar.Margin = new Thickness(0, Edge, 0, Edge);
         if (_menuButton != null)
             _menuButton.Visibility = _menusOpen ? Visibility.Collapsed : Visibility.Visible;
         if (_shade != null)
@@ -365,7 +375,7 @@ public sealed class MainWindow : Window
 
     Button MenuButton()
     {
-        var bars = new StackPanel { Width = 33, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+        var bars = new StackPanel { Width = 18, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         for (var i = 0; i < 3; i++)
         {
             bars.Children.Add(new Border
@@ -378,15 +388,15 @@ public sealed class MainWindow : Window
         var button = new Button
         {
             Content = bars,
-            Width = 75,
-            Height = 75,
+            Width = 40,
+            Height = 40,
             Background = Brushes.White,
             BorderBrush = Brushes.Black,
             BorderThickness = new Thickness(2),
             Template = Chrome.Bare,
             HorizontalAlignment = HorizontalAlignment.Right,
             VerticalAlignment = VerticalAlignment.Top,
-            Margin = new Thickness(0, 8, 8, 0),
+            Margin = new Thickness(0, Edge, Edge, 0),
             ToolTip = "Menú",
             Visibility = _menusOpen ? Visibility.Collapsed : Visibility.Visible,
         };
