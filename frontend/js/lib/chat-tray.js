@@ -63,6 +63,7 @@ export function createChatTray(onClose) {
   let heardPartial = false;
   let paintDraft = false;
   let dropCommit = false;
+  let holdSpeech = false;
   let lastCommitted = "";
   let utterStart = -1;
   let listening = false;
@@ -196,6 +197,7 @@ export function createChatTray(onClose) {
   }
 
   function onPartial(text) {
+    if (holdSpeech) return;
     const clean = text.trim();
     if (!clean) return;
     heardPartial = true;
@@ -203,6 +205,7 @@ export function createChatTray(onClose) {
   }
 
   function onCommitted(text) {
+    if (holdSpeech) return;
     const clean = text.trim();
     if (!clean) return;
     if (dropCommit) {
@@ -342,23 +345,25 @@ export function createChatTray(onClose) {
     setStatus("Conectando el audio a texto…");
   }
 
-  async function stopMic() {
-    if (socket && socket.readyState === WebSocket.OPEN) {
-      socket.send(JSON.stringify({ message_type: "commit" }));
-      await new Promise((resolve) => { window.setTimeout(resolve, 700); });
-    }
+  async function stopMic(keepTail = true) {
+    const sock = socket;
     listening = false;
+    paintMic(false);
+    if (!keepTail) holdSpeech = true;
     processor?.disconnect();
     processor = null;
     stream?.getTracks().forEach((track) => track.stop());
     stream = null;
     if (audioCtx) audioCtx.close().catch(() => {});
     audioCtx = null;
-    if (socket && socket.readyState === WebSocket.OPEN) socket.close();
-    socket = null;
+    if (keepTail && sock && sock.readyState === WebSocket.OPEN) {
+      sock.send(JSON.stringify({ message_type: "commit" }));
+      await new Promise((resolve) => { window.setTimeout(resolve, 700); });
+    }
+    if (sock && sock.readyState === WebSocket.OPEN) sock.close();
+    if (socket === sock) socket = null;
     sessionReady = false;
     pendingAudio.length = 0;
-    paintMic(false);
     setStatus("El texto se queda en la barra. Pulsa enviar cuando termines.");
   }
 
@@ -369,6 +374,7 @@ export function createChatTray(onClose) {
     }
     mic.disabled = true;
     try {
+      holdSpeech = false;
       sessionReady = false;
       pendingAudio.length = 0;
       heardPartial = false;
@@ -393,6 +399,10 @@ export function createChatTray(onClose) {
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
+    if (listening) {
+      holdSpeech = true;
+      stopMic(false);
+    }
     deliver(draft.value.trim());
   });
 

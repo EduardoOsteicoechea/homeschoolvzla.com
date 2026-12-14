@@ -14,6 +14,7 @@ const queued = [];
 let chain = Promise.resolve();
 let heardPartial = false;
 let dropCommit = false;
+let holdSpeech = false;
 let lastCommitted = "";
 let utterStart = -1;
 let listening = false;
@@ -115,6 +116,7 @@ function deliver(clean) {
 }
 
 function onPartial(text) {
+  if (holdSpeech) return;
   const clean = text.trim();
   if (!clean) return;
   heardPartial = true;
@@ -122,6 +124,7 @@ function onPartial(text) {
 }
 
 function onCommitted(text) {
+  if (holdSpeech) return;
   const clean = text.trim();
   if (!clean) return;
   if (dropCommit) {
@@ -291,12 +294,11 @@ async function startMic() {
   setStatus("Conectando el audio a texto…");
 }
 
-async function stopMic() {
-  if (socket && socket.readyState === WebSocket.OPEN) {
-    socket.send(JSON.stringify({ message_type: "commit" }));
-    await new Promise((resolve) => { window.setTimeout(resolve, 700); });
-  }
+async function stopMic(keepTail = true) {
+  const sock = socket;
   listening = false;
+  paintMic(false);
+  if (!keepTail) holdSpeech = true;
   processor?.disconnect();
   processor = null;
   stream?.getTracks().forEach((track) => track.stop());
@@ -305,8 +307,12 @@ async function stopMic() {
     audioCtx.close().catch(() => {});
     audioCtx = null;
   }
-  if (socket && socket.readyState === WebSocket.OPEN) socket.close();
-  socket = null;
+  if (keepTail && sock && sock.readyState === WebSocket.OPEN) {
+    sock.send(JSON.stringify({ message_type: "commit" }));
+    await new Promise((resolve) => { window.setTimeout(resolve, 700); });
+  }
+  if (sock && sock.readyState === WebSocket.OPEN) sock.close();
+  if (socket === sock) socket = null;
   sessionReady = false;
   pendingAudio.length = 0;
   setStatus("El texto se queda en la barra. Pulsa enviar cuando termines.");
@@ -332,6 +338,7 @@ if (mic instanceof HTMLButtonElement && log instanceof HTMLElement) {
     try {
       sessionReady = false;
       pendingAudio.length = 0;
+      holdSpeech = false;
       heardPartial = false;
       await startMic();
       paintMic(true);
@@ -359,6 +366,10 @@ if (form instanceof HTMLFormElement) {
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     if (!(draft instanceof HTMLTextAreaElement)) return;
+    if (listening) {
+      holdSpeech = true;
+      stopMic(false);
+    }
     deliver(draft.value.trim());
   });
 }

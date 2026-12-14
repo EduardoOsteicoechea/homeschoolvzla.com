@@ -35,6 +35,7 @@ public sealed class ChatView : DockPanel, ILiveView
     bool _heardPartial;
     bool _paintDraft;
     bool _dropCommit;
+    bool _holdSpeech;
     string _lastCommitted = "";
     int _utterStart = -1;
     bool _listening;
@@ -137,6 +138,7 @@ public sealed class ChatView : DockPanel, ILiveView
             _status.Text = "No se pudo abrir el audio a texto.";
             return;
         }
+        _holdSpeech = false;
         _sessionReady = false;
         while (_audio.TryDequeue(out _)) { }
         _heardPartial = false;
@@ -154,15 +156,17 @@ public sealed class ChatView : DockPanel, ILiveView
         _ = ReadEvents(_session.Token);
     }
 
-    async Task Stop()
+    async Task Stop(bool keepTail = true)
     {
         if (Interlocked.Exchange(ref _busyStop, 1) == 1) return;
         try
         {
             _listening = false;
+            PaintMic(false);
             _micCapture?.Dispose();
             _micCapture = null;
-            if (_socket?.State == WebSocketState.Open)
+            if (!keepTail) _holdSpeech = true;
+            if (keepTail && _socket?.State == WebSocketState.Open)
             {
                 var commit = Encoding.UTF8.GetBytes("{\"message_type\":\"commit\"}");
                 try
@@ -345,6 +349,11 @@ public sealed class ChatView : DockPanel, ILiveView
     void SendDraft()
     {
         var clean = _draft.Text.Trim();
+        if (_listening)
+        {
+            _holdSpeech = true;
+            _ = Stop(false);
+        }
         if (clean.Length == 0) return;
         if (_utterStart >= 0) _dropCommit = true;
         _utterStart = -1;
@@ -357,6 +366,7 @@ public sealed class ChatView : DockPanel, ILiveView
 
     void OnPartial(string text)
     {
+        if (_holdSpeech) return;
         var clean = text.Trim();
         if (clean.Length == 0) return;
         _heardPartial = true;
@@ -365,6 +375,7 @@ public sealed class ChatView : DockPanel, ILiveView
 
     void OnCommitted(string text)
     {
+        if (_holdSpeech) return;
         var clean = text.Trim();
         if (clean.Length == 0) return;
         if (_dropCommit)
