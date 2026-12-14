@@ -91,12 +91,7 @@ public sealed class ClasesView : Grid, ILiveView, IPageTools
         }
         if (pass != _pass) return;
         var progress = JsonRead.Object(_model.Store.ReadText(progressFile));
-        _body.Children.Add(new TextBlock
-        {
-            Text = "L3er grado - S" + _week,
-            Margin = new Thickness(0, 8, 0, 16),
-            FontSize = 16,
-        });
+        _body.Children.Add(Crumbs());
         if (_model.Notice is "Este día no tiene hojas." or "Hojas guardadas en este equipo." or "Las hojas de este día ya están en este equipo." or "No se pudo descargar.")
         {
             _body.Children.Add(new TextBlock
@@ -258,14 +253,8 @@ public sealed class ClasesView : Grid, ILiveView, IPageTools
             _scroll.Content = _body;
             _scroll.ScrollToTop();
         }
+        body.Children.Add(Crumbs(JsonRead.Str(plan, "title")));
         body.Children.Add(Chrome.Word("Volver a la semana", Back));
-        body.Children.Add(new TextBlock
-        {
-            Text = $"Plan · S{_week} · {JsonRead.Str(plan, "title")}",
-            FontSize = 16,
-            TextWrapping = TextWrapping.Wrap,
-            Margin = new Thickness(0, 12, 0, 0),
-        });
         var project = JsonRead.Str(plan, "weekProject");
         var phase = JsonRead.Str(plan, "phase");
         if (project.Length > 0) body.Children.Add(Chrome.Note("Proyecto de la semana: " + project));
@@ -404,6 +393,67 @@ public sealed class ClasesView : Grid, ILiveView, IPageTools
         }
         return map;
     }
+
+    StackPanel Crumbs(string? dayTitle = null)
+    {
+        var bar = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 8, 0, 16) };
+        void Sep()
+        {
+            bar.Children.Add(new TextBlock
+            {
+                Text = "/",
+                Margin = new Thickness(4, 8, 4, 0),
+                VerticalAlignment = VerticalAlignment.Center,
+                Opacity = 0.55,
+            });
+        }
+        void Quiet(string text)
+        {
+            bar.Children.Add(new TextBlock
+            {
+                Text = text,
+                FontSize = 16,
+                Margin = new Thickness(0, 6, 0, 0),
+                VerticalAlignment = VerticalAlignment.Center,
+            });
+        }
+        void Here(string text)
+        {
+            bar.Children.Add(new TextBlock
+            {
+                Text = text,
+                FontWeight = FontWeights.Bold,
+                FontSize = 16,
+                Margin = new Thickness(0, 6, 0, 0),
+                VerticalAlignment = VerticalAlignment.Center,
+            });
+        }
+        var student = StudentBar.Name(_model);
+        if (DestRules.Allowed(Dest.Estudiantes, _model.Role))
+            bar.Children.Add(Chrome.Word(student, () => _model.GoDest(Dest.Estudiantes), plain: true));
+        else
+            Quiet(student);
+        Sep();
+        Quiet("3er grado");
+        Sep();
+        if (dayTitle is { Length: > 0 })
+        {
+            bar.Children.Add(Chrome.Word("S" + _week, ShowWeekBody, plain: true));
+            Sep();
+            Here(dayTitle);
+        }
+        else
+        {
+            Here("S" + _week);
+        }
+        return bar;
+    }
+
+    void ShowWeekBody()
+    {
+        _scroll.Content = _body;
+        _scroll.ScrollToTop();
+    }
 }
 
 public static class StudentBar
@@ -426,6 +476,22 @@ public static class StudentBar
             wrap.Children.Add(button);
         }
         return wrap;
+    }
+
+    public static string Name(AppModel model)
+    {
+        var raw = model.Store.ReadText(model.Store.Doc("students", "list"));
+        var list = JsonRead.Array(JsonRead.Object(raw), "students");
+        if (list != null)
+        {
+            foreach (var node in list)
+            {
+                if (JsonRead.Str(node, "studentKey") != model.StudentKey) continue;
+                var name = JsonRead.Str(node, "displayName");
+                if (name.Length > 0) return name;
+            }
+        }
+        return model.StudentKey.Length > 0 ? model.StudentKey : "Estudiante";
     }
 
     public static bool HasAny(AppModel model) => Keys(model).Count > 0;

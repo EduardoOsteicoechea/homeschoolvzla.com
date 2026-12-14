@@ -219,6 +219,7 @@ async function adoptStudentLevel() {
   const res = await apiSend("/eoschool/curriculum/students");
   const row = res.status === 200 ? (res.data.students || [])[0] : null;
   if (!row?.studentKey) return false;
+  rememberStudent(row);
   if (row.studentKey !== studentKey) {
     studentKey = row.studentKey;
     resetSheet();
@@ -4994,12 +4995,65 @@ function sheetUrl(day, sectionId, sheetIndex) {
   return sheetIndex > 1 ? `${url}?hoja=${sheetIndex}` : url;
 }
 
+const studentNames = new Map();
+let namesAsked = false;
+let planCrumb = "";
+
+function rememberStudent(row) {
+  if (row?.studentKey) studentNames.set(row.studentKey, row.displayName || row.studentKey);
+}
+
+function studentCrumbLabel() {
+  return studentNames.get(studentKey) || studentKey || "Estudiante";
+}
+
+async function ensureStudentNames() {
+  if (!studentKey || studentNames.has(studentKey) || namesAsked) return;
+  namesAsked = true;
+  const res = await apiSend("/eoschool/curriculum/students");
+  if (res.status >= 200 && res.status < 300) {
+    for (const row of res.data.students || []) rememberStudent(row);
+  }
+  if (modal && !modal.hidden) paintCrumbs();
+}
+
+function crumbItems() {
+  const canPick = seesClassFilters();
+  const student = { label: studentCrumbLabel(), go: canPick ? () => { void openStudents(); } : null };
+  const level = { label: levelTitle(), go: canPick ? openLevels : null };
+  const weeks = { label: "Semanas", go: openWeeks };
+  const week = { label: `S${state.modalWeek}`, go: () => { void showWeek(state.modalWeek); } };
+  if (modalStep === "students") return [{ label: "Estudiante", current: true }];
+  if (modalStep === "levels") return [student, { label: "Nivel", current: true }];
+  if (modalStep === "weeks") return [student, level, { label: "Semanas", current: true }];
+  if (modalStep === "days") return [student, level, weeks, { label: `S${state.modalWeek}`, current: true }];
+  if (modalStep === "plan") return [student, level, weeks, week, { label: planCrumb || "Plan", current: true }];
+  return [{ label: "Clases", current: true }];
+}
+
+function paintCrumbs() {
+  if (!modalTitle) return;
+  modalTitle.replaceChildren();
+  crumbItems().forEach((item, index) => {
+    if (index > 0) modalTitle.append(el("span", { class: "homework-task__crumb-sep", "aria-hidden": "true" }, "/"));
+    if (item.go && !item.current) {
+      const button = el("button", { type: "button" }, item.label);
+      button.addEventListener("click", item.go);
+      modalTitle.append(button);
+      return;
+    }
+    modalTitle.append(el("span", item.current ? { "aria-current": "page" } : {}, item.label));
+  });
+  void ensureStudentNames();
+}
+
 function setBack(label, hidden) {
   modalBack.hidden = hidden;
   if (!hidden) {
     modalBack.title = label;
     modalBack.setAttribute("aria-label", label);
   }
+  paintCrumbs();
 }
 
 async function openStudents() {
@@ -5027,6 +5081,7 @@ async function openStudents() {
   modalBody.replaceChildren(
     ...rows.map((student) => {
       const key = student.studentKey;
+      rememberStudent(student);
       const button = el("button", {
         type: "button",
         "aria-pressed": String(key === studentKey),
@@ -5188,7 +5243,7 @@ async function loadDayPlans(days) {
 
 function showDayPlan(day, doc) {
   modalStep = "plan";
-  modalTitle.textContent = `Plan · S${state.modalWeek} · ${doc.title || `Día ${day}`}`;
+  planCrumb = doc.title || `Día ${day}`;
   setBack("Volver a la semana", false);
   modalBody.className = "item-list";
   modalBody.replaceChildren();
@@ -5256,10 +5311,10 @@ async function loadScores() {
 
 async function showWeek(week) {
   modalStep = "days";
+  planCrumb = "";
   rememberWeek(week);
   state.modalWeek = week;
   modal.hidden = false;
-  modalTitle.textContent = `L${levelTitle()} - S${week}`;
   setBack("Semanas", false);
   modalBody.className = "homework-task__days";
   if ((nivel || CURRICULUM_LEVEL) !== CURRICULUM_LEVEL) {
@@ -5702,7 +5757,7 @@ function buildModal() {
     else if (modalStep === "weeks" && seesClassFilters()) openLevels();
     else if (seesClassFilters()) void openStudents();
   });
-  modalTitle = el("p", { class: "homework-task__dialog-title", id: "homework-week-title" }, "Semanas");
+  modalTitle = el("nav", { class: "homework-task__dialog-title homework-task__crumbs", id: "homework-week-title", "aria-label": "Ruta" });
   const close = el("button", { type: "button", title: "Cerrar", "aria-label": "Cerrar" });
   close.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "close"));
   close.addEventListener("click", closeModal);
