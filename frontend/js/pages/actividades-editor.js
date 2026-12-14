@@ -361,8 +361,6 @@ let zoomCommitted = null;
 let saveQueued = false;
 let saveJob = null;
 let savingLocal = false;
-let savingServer = false;
-let loadingServer = false;
 let rail;
 let sheetRail;
 let inkRail;
@@ -376,6 +374,7 @@ let colorModal;
 let colorWheel;
 let colorValue;
 let brushModal;
+let strokeModal;
 let compareModal;
 let gradeHost;
 let clock;
@@ -429,11 +428,9 @@ function build() {
   clockMark = el("span", {});
   clockPending = el("span", { "data-unsaved-mark": "", hidden: "" }, "Sin guardar");
   clock.append(clockMark, clockPending);
-  const widths = el("div", { class: "homework-task__widths", role: "group", "aria-label": "Grosor del trazo" });
   const work = el("div", { class: "homework-task__work" });
   work.append(stage);
-  root.append(widths, work, clock);
-  paintStrokeWidths(widths);
+  root.append(work, clock);
   window.setInterval(tickTime, 1000);
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState !== "visible") {
@@ -471,6 +468,7 @@ function build() {
   buildModal();
   buildColorModal();
   buildBrushModal();
+  buildStrokeModal();
   buildCompareModal();
   buildSaveProgressModal();
   document.addEventListener("fullscreenchange", () => paintRail());
@@ -1942,6 +1940,7 @@ function bindPicker(canvas, read) {
 function openColorModal() {
   if (!colorModal) return;
   if (brushModal) brushModal.hidden = true;
+  if (strokeModal) strokeModal.hidden = true;
   paintColorUi();
   colorModal.hidden = false;
   paintRail();
@@ -1980,9 +1979,37 @@ function brushButton() {
   });
 }
 
+function strokeButton() {
+  const text = strokeMmText(strokeWidth());
+  const button = railButton(`Grosor ${text} mm`, openStrokeModal, {
+    icon: "line_weight",
+    pressed: strokeModal ? !strokeModal.hidden : false,
+    disabled: locked(),
+  });
+  button.dataset.strokeWidth = "";
+  return button;
+}
+
+function openStrokeModal() {
+  if (!strokeModal || locked()) return;
+  if (colorModal) colorModal.hidden = true;
+  if (brushModal) brushModal.hidden = true;
+  paintStrokeWidths(strokeModal.querySelector("[data-stroke-widths]"));
+  strokeModal.hidden = false;
+  paintRail();
+  strokeModal.querySelector("input")?.focus();
+}
+
+function closeStrokeModal() {
+  if (!strokeModal) return;
+  strokeModal.hidden = true;
+  paintRail();
+}
+
 function openBrushModal() {
   if (!brushModal) return;
   if (colorModal) colorModal.hidden = true;
+  if (strokeModal) strokeModal.hidden = true;
   brushModal.querySelectorAll("[data-brush]").forEach((node) => {
     node.setAttribute("aria-pressed", String(node.getAttribute("data-brush") === state.brush));
   });
@@ -2504,6 +2531,12 @@ function paintStrokeWidths(host) {
       if (text) text.textContent = `${strokeMmText(state.strokeMm)} mm`;
     });
     show(state.strokeMm);
+    const button = document.querySelector("[data-stroke-width]");
+    if (button) {
+      const label = `Grosor ${strokeMmText(state.strokeMm)} mm`;
+      button.title = label;
+      button.setAttribute("aria-label", label);
+    }
   });
   host.replaceChildren(label, input);
   show(strokeWidth());
@@ -2885,12 +2918,10 @@ function buildZoomModal() {
   });
   next.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "chevron_right"));
   next.addEventListener("click", () => stepZoomQuestion());
-  const widths = el("div", { class: "homework-task__widths", role: "group", "aria-label": "Grosor del trazo" });
   const count = el("span", { class: "homework-task__zoom-count" });
   const pager = el("div", { class: "homework-task__zoom-pager" });
   pager.append(prev, count, next);
-  head.append(pager, zoomTools, widths, close);
-  paintStrokeWidths(widths);
+  head.append(pager, zoomTools, close);
   const body = el("div", { class: "homework-task__zoom-body" });
   body.addEventListener("scroll", paintZoomScroll);
   body.addEventListener("wheel", (event) => {
@@ -3600,75 +3631,6 @@ function paintSheetRail() {
   if (balance) sheetRail.append(balance);
 }
 
-async function saveToServer() {
-  if (savingServer || !planDay || !section || locked()) return;
-  commitDraft();
-  const svg = inkSvgFromLayers(state.layers);
-  if (!String(svg).includes("<path")) return;
-  savingServer = true;
-  paintRail();
-  try {
-    const res = await apiSend("/eoschool/curriculum/homework/answer", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        studentKey,
-        planDay,
-        section,
-        sheet: state.sheetIndex,
-        id: "hoja",
-        svg,
-      }),
-    });
-    if (res.status >= 200 && res.status < 300 && Number.isFinite(res.data?.rev)) {
-      sentAnswers.set("hoja", res.data.rev);
-      showAnswerUpdate("Guardado en el servidor.");
-    } else {
-      showAnswerUpdate("No se pudo guardar.");
-    }
-  } finally {
-    savingServer = false;
-    paintRail();
-  }
-}
-
-async function loadFromServer() {
-  if (loadingServer || !planDay || !section) return;
-  loadingServer = true;
-  paintRail();
-  try {
-    const query = new URLSearchParams({
-      planDay: String(planDay),
-      section,
-      studentKey,
-      id: "hoja",
-    });
-    const res = await fetch(`/api/eoschool/curriculum/homework/answer?${query}`, { credentials: "include" });
-    if (!res.ok) {
-      showAnswerUpdate("No se pudo bajar.");
-      return;
-    }
-    const row = await res.json();
-    const svg = String(row?.svg || "");
-    if (Number(row?.sheet) !== Number(state.sheetIndex) || !svg.includes("<path")) {
-      showAnswerUpdate("El servidor no tiene trazo de esta hoja.");
-      return;
-    }
-    const incoming = layersFromInk(svg);
-    const next = emptyHomeworkLayers();
-    next.original = incoming.original || [];
-    state.layers = next;
-    state.undo = [];
-    rememberSheetInk(planDay, section, state.sheetIndex, inkSvgFromLayers(next));
-    paintInk();
-    syncInkFlip();
-    showAnswerUpdate("Bajado del servidor.");
-  } finally {
-    loadingServer = false;
-    paintRail();
-  }
-}
-
 let syncButton = null;
 
 // One rail button that tells the child whether the ink reached the server; it opens the save progress.
@@ -3728,6 +3690,7 @@ function paintDrawRail() {
     colorButton(),
     railButton("Goma", () => setTool("erase"), { icon: "ink_eraser", ink: "erase", pressed: state.tool === "erase", disabled: off }),
     brushButton(),
+    strokeButton(),
     railButton("Deshacer", undoLast, { icon: "undo", disabled: off || state.undo.length === 0 }),
   );
   const sheets = el("div", { class: "homework-ink-rail__sheets", role: "group", "aria-label": "Hojas" });
@@ -3753,14 +3716,6 @@ function paintRail() {
   ];
   if (planDay && section) {
     nodes.push(railButton("Criterios generales", () => { void openGeneralCriteria(); }, { icon: "rule" }));
-    nodes.push(railButton("Guardar en el servidor", () => { void saveToServer(); }, {
-      icon: "cloud_upload",
-      disabled: savingServer || locked(),
-    }));
-    nodes.push(railButton("Bajar del servidor", () => { void loadFromServer(); }, {
-      icon: "cloud_download",
-      disabled: loadingServer || locked(),
-    }));
     nodes.push(paintSync());
   }
   if (state.reviewOn || state.savedView) {
@@ -5873,6 +5828,10 @@ function buildModal() {
       closeSaveProgress();
       return;
     }
+    if (strokeModal && !strokeModal.hidden) {
+      closeStrokeModal();
+      return;
+    }
     if (brushModal && !brushModal.hidden) {
       closeBrushModal();
       return;
@@ -5969,6 +5928,34 @@ function buildBrushModal() {
     if (event.target === brushModal) closeBrushModal();
   });
   root.append(brushModal);
+}
+
+function buildStrokeModal() {
+  strokeModal = el("div", { class: "homework-task__modal", hidden: "" });
+  const dialog = el("div", {
+    class: "homework-task__dialog",
+    role: "dialog",
+    "aria-modal": "true",
+    "aria-labelledby": "homework-stroke-title",
+  });
+  const head = el("div", { class: "homework-task__dialog-head" });
+  const title = el("p", { class: "homework-task__dialog-title", id: "homework-stroke-title" }, "Grosor");
+  const close = el("button", { type: "button", title: "Cerrar", "aria-label": "Cerrar" });
+  close.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "close"));
+  close.addEventListener("click", closeStrokeModal);
+  head.append(title, close);
+  const widths = el("div", {
+    class: "homework-task__widths",
+    role: "group",
+    "aria-label": "Grosor del trazo",
+    "data-stroke-widths": "",
+  });
+  dialog.append(head, widths);
+  strokeModal.append(dialog);
+  strokeModal.addEventListener("click", (event) => {
+    if (event.target === strokeModal) closeStrokeModal();
+  });
+  root.append(strokeModal);
 }
 
 async function loadSheet() {

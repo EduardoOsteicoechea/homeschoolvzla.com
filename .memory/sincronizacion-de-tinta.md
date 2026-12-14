@@ -64,7 +64,7 @@ Más eps significa menos puntos y trazos más "rectos". Menos eps significa más
 
 ## Indicador de sincronización (2.18)
 
-Un botón en la barra izquierda del editor, justo debajo de "Bajar del servidor". Mismos estados en web y escritorio:
+Un botón en la barra izquierda del editor, debajo de Criterios generales. No sube ni baja la hoja a mano: el trazo sale solo por la sala y por la cola. El botón dice si ese trabajo llegó y abre el progreso. Mismos estados en web y escritorio:
 
 | Estado | Icono | Color | Cuándo |
 | --- | --- | --- | --- |
