@@ -525,6 +525,10 @@ func sniffEvidenceFile(data []byte) (ext, mime string, ok bool) {
 	if len(data) >= 7 && string(data[:7]) == "BLENDER" {
 		return ".blend", "application/octet-stream", true
 	}
+	// Blender guarda el archivo comprimido. El texto BLENDER queda dentro del zstd.
+	if len(data) >= 4 && data[0] == 0x28 && data[1] == 0xb5 && data[2] == 0x2f && data[3] == 0xfd {
+		return ".blend", "application/octet-stream", true
+	}
 	return "", "", false
 }
 
