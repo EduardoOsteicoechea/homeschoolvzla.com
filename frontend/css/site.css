@@ -7073,19 +7073,32 @@ body[data-page="preparacion"] main {
   background: var(--color-bg);
 }
 
-.prep__sheets {
+.prep__dock-tools,
+.prep__dock .prep__sheets {
+  display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
+  gap: var(--rail-gap);
+}
+
+.prep__dock-rule {
+  flex: 0 0 auto;
+  width: var(--button-size);
+  height: var(--border-width);
+  background: var(--color-border);
 }
 
 .prep__stage {
   display: flex;
   flex: 1;
   align-items: flex-start;
+  padding-top: calc(var(--button-size) / 2);
+  padding-right: calc(var(--button-size) / 2);
 }
 
 .prep__sheet {
   position: relative;
+  overflow: visible;
   width: calc(var(--content-basis) - (var(--button-size) * 4));
   height: calc((var(--content-basis) - (var(--button-size) * 4)) * 215.9 / 279.4);
   background: var(--color-surface);
@@ -7139,8 +7152,8 @@ body[data-page="preparacion"] main {
 .prep__icon.prep__delete {
   position: absolute;
   z-index: 2;
-  top: 0;
-  right: 0;
+  top: calc(var(--button-size) / -2);
+  right: calc(var(--button-size) / -2);
   background: var(--color-err);
   color: var(--color-button-fg);
   border-color: var(--color-err);
