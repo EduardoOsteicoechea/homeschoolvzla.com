@@ -559,6 +559,280 @@ func matchComparisonRow(rows []comparisonRow, learning string) (int, bool) {
 	return found, found >= 0
 }
 
+var comparisonCodeRE = regexp.MustCompile(`C3\s+D2\.[A-Za-z]+\.\d+\.\d+-\d+|D2\.[A-Za-z]+\.\d+\.\d+-\d+|\d+-[A-Z]{1,4}\d+-\d+|[A-Z]{1,3}\.\d+\.\d+|\d+\.[A-Z]{1,3}(?:\.[A-Z0-9]+)+(?:[–-]\d+)?|AC9[A-Z0-9]+|(?:En|Ma|Sc|Ge|Hi)/[A-Za-z0-9-]+(?:/[A-Za-z0-9-]+)?`)
+
+type comparisonCitation struct {
+	country string
+	code    string
+	fit     string
+	note    string
+}
+
+func comparisonProgramPlaces(doc comparisonFile, areaID, learning string, refs []string) []comparisonPlace {
+	byCountry := map[string][]comparisonCitation{}
+	for _, cite := range comparisonCitations(refs) {
+		byCountry[cite.country] = append(byCountry[cite.country], cite)
+	}
+	var places []comparisonPlace
+	for _, country := range []string{"Estados Unidos", "Inglaterra", "Australia"} {
+		list := byCountry[country]
+		if len(list) == 0 {
+			continue
+		}
+		places = append(places, comparisonBestCite(doc, areaID, learning, list))
+	}
+	if len(places) == 0 && strings.HasPrefix(comparisonFold(learning), "grade 3") {
+		places = append(places, comparisonPlace{
+			Title: "Estados Unidos",
+			Text:  strings.TrimSpace(learning),
+			Stars: 3,
+		})
+	}
+	return places
+}
+
+func comparisonCitations(refs []string) []comparisonCitation {
+	var out []comparisonCitation
+	for _, ref := range refs {
+		line := strings.TrimSpace(ref)
+		if line == "" || strings.Contains(comparisonFold(line), "criterio local") {
+			continue
+		}
+		if strings.Contains(comparisonFold(line), "ampliacion de la malla") {
+			note := ""
+			head := line
+			if i := strings.LastIndex(line, "·"); i >= 0 {
+				note = strings.TrimSpace(line[i+len("·"):])
+				head = line[:i]
+			}
+			for _, code := range comparisonExtractCodes(head) {
+				out = append(out, comparisonCitation{country: "Estados Unidos", code: code, note: note})
+			}
+			continue
+		}
+		for _, bit := range strings.Split(line, "·") {
+			bit = strings.TrimSpace(bit)
+			country := comparisonCountry(bit)
+			if country == "" {
+				continue
+			}
+			fit := comparisonFitIn(bit)
+			for _, code := range comparisonExtractCodes(bit) {
+				out = append(out, comparisonCitation{country: country, code: code, fit: fit})
+			}
+		}
+	}
+	return out
+}
+
+func comparisonCountry(bit string) string {
+	folded := comparisonFold(bit)
+	switch {
+	case strings.Contains(folded, "ee uu") || strings.Contains(folded, "estados unidos"):
+		return "Estados Unidos"
+	case strings.Contains(folded, "inglaterra"):
+		return "Inglaterra"
+	case strings.Contains(folded, "australia"):
+		return "Australia"
+	default:
+		return ""
+	}
+}
+
+func comparisonFitIn(bit string) string {
+	folded := " " + comparisonFold(bit) + " "
+	for _, fit := range []string{"directo", "parcial", "nacional", "anterior"} {
+		if strings.Contains(folded, " "+fit+" ") {
+			return fit
+		}
+	}
+	return ""
+}
+
+func comparisonExtractCodes(text string) []string {
+	var out []string
+	seen := map[string]struct{}{}
+	for _, match := range comparisonCodeRE.FindAllString(text, -1) {
+		code := strings.Join(strings.Fields(strings.ReplaceAll(strings.ReplaceAll(match, "–", "-"), "—", "-")), " ")
+		if strings.HasPrefix(code, "D2.") {
+			code = "C3 " + code
+		}
+		if _, ok := seen[code]; ok {
+			continue
+		}
+		seen[code] = struct{}{}
+		out = append(out, code)
+	}
+	return out
+}
+
+func comparisonBestCite(doc comparisonFile, areaID, learning string, list []comparisonCitation) comparisonPlace {
+	best := list[0]
+	bestCell, bestFound := comparisonFindCell(doc, areaID, best.code)
+	bestText := comparisonCiteText(best, bestCell, bestFound)
+	bestScore := comparisonOverlap(learning, bestText)
+	if bestFound {
+		bestScore++
+	}
+	for _, cite := range list[1:] {
+		cell, found := comparisonFindCell(doc, areaID, cite.code)
+		text := comparisonCiteText(cite, cell, found)
+		score := comparisonOverlap(learning, text)
+		if found {
+			score++
+		}
+		if score > bestScore {
+			best = cite
+			bestCell = cell
+			bestFound = found
+			bestText = text
+			bestScore = score
+		}
+	}
+	fit := best.fit
+	href := ""
+	code := best.code
+	if bestFound {
+		if fit == "" {
+			fit = bestCell.Fit
+		}
+		if strings.TrimSpace(bestCell.Code) != "" {
+			code = strings.TrimSpace(bestCell.Code)
+		}
+		href = bestCell.Href
+	}
+	if href == "" && code != "" {
+		href = comparisonCodeHref(code)
+	}
+	stars := 3
+	if fit != "" {
+		stars = comparisonForeignStars(comparisonCell{Code: code, Fit: fit})
+	}
+	return comparisonPlace{
+		Title:    best.country,
+		Text:     bestText,
+		Code:     code,
+		Href:     href,
+		Fit:      fit,
+		FitLabel: comparisonFitLabel(fit),
+		Stars:    stars,
+	}
+}
+
+func comparisonCodeHref(code string) string {
+	switch {
+	case strings.HasPrefix(code, "C3 "):
+		return "https://www.socialstudies.org/standards/c3"
+	case strings.Contains(code, "-PS") || strings.Contains(code, "-ESS") || strings.Contains(code, "-LS"):
+		return "https://www.nextgenscience.org/"
+	case strings.HasPrefix(code, "AC9"):
+		return "https://v9.australiancurriculum.edu.au/"
+	case strings.HasPrefix(code, "En/") || strings.HasPrefix(code, "Ma/") || strings.HasPrefix(code, "Sc/") || strings.HasPrefix(code, "Ge/") || strings.HasPrefix(code, "Hi/"):
+		return "https://www.gov.uk/government/publications/national-curriculum-in-england-primary-curriculum"
+	default:
+		return "https://www.thecorestandards.org/"
+	}
+}
+
+func comparisonCiteText(cite comparisonCitation, cell comparisonCell, found bool) string {
+	if found && strings.TrimSpace(cell.Text) != "" {
+		return strings.TrimSpace(cell.Text)
+	}
+	if cite.note != "" {
+		return cite.note
+	}
+	return cite.code
+}
+
+func comparisonFindCell(doc comparisonFile, areaID, code string) (comparisonCell, bool) {
+	keys := comparisonCodeKeys(code)
+	var fallback comparisonCell
+	foundFallback := false
+	for _, area := range doc.Areas {
+		for _, row := range area.Rows {
+			for _, cell := range []comparisonCell{row.US, row.UK, row.AU} {
+				if !comparisonCodeMatch(cell.Code, keys) {
+					continue
+				}
+				if area.ID == areaID {
+					return cell, true
+				}
+				if !foundFallback {
+					fallback = cell
+					foundFallback = true
+				}
+			}
+		}
+	}
+	return fallback, foundFallback
+}
+
+func comparisonCodeKeys(code string) []string {
+	folded := comparisonFoldCode(code)
+	keys := []string{folded}
+	if i := strings.LastIndex(folded, "-"); i > 0 {
+		keys = append(keys, folded[:i])
+	}
+	return keys
+}
+
+func comparisonCodeMatch(cellCode string, keys []string) bool {
+	folded := comparisonFoldCode(cellCode)
+	if folded == "" {
+		return false
+	}
+	for _, key := range keys {
+		if key != "" && key == folded {
+			return true
+		}
+	}
+	return false
+}
+
+func comparisonFoldCode(code string) string {
+	code = strings.ReplaceAll(code, "–", "-")
+	code = strings.ReplaceAll(code, "—", "-")
+	return strings.ToLower(strings.Join(strings.Fields(code), " "))
+}
+
+func comparisonOverlap(a, b string) int {
+	left := comparisonWordSet(a)
+	right := comparisonWordSet(b)
+	n := 0
+	for word := range left {
+		if _, ok := right[word]; ok {
+			n++
+		}
+	}
+	return n
+}
+
+func comparisonWordSet(value string) map[string]struct{} {
+	out := map[string]struct{}{}
+	for _, word := range strings.Fields(comparisonFold(value)) {
+		if len([]rune(word)) < 4 {
+			continue
+		}
+		if _, stop := comparisonSlugStop[word]; stop {
+			continue
+		}
+		out[word] = struct{}{}
+	}
+	return out
+}
+
+func comparisonMarkBest(places []comparisonPlace) {
+	best := 0
+	for _, place := range places {
+		if place.Stars > best {
+			best = place.Stars
+		}
+	}
+	for i := range places {
+		places[i].Best = best > 0 && places[i].Stars == best
+	}
+}
+
 func (a *App) getEoschoolComparisonHandler(w http.ResponseWriter, r *http.Request) {
 	query := r.URL.Query()
 	planDay, _ := strconv.Atoi(strings.TrimSpace(query.Get("planDay")))
@@ -652,15 +926,21 @@ func (a *App) writeComparisonClass(w http.ResponseWriter, r *http.Request, doc c
 		if text == "" {
 			text = block.Tema
 		}
+		places := comparisonProgramPlaces(doc, section, text, block.References)
 		if text != "" {
-			resp.Places = []comparisonPlace{{
+			stars := 4
+			if len(places) == 0 {
+				stars = 5
+			}
+			places = append(places, comparisonPlace{
 				Title: "Homeschool Venezuela",
 				Text:  text,
-				Stars: 5,
-				Best:  true,
-			}}
+				Stars: stars,
+			})
 			resp.Learning = text
 		}
+		comparisonMarkBest(places)
+		resp.Places = places
 	}
 	a.mustLogf(r, "curriculum.comparison.class", "day", planDay, "section", section, "places", len(resp.Places))
 	writeJSON(w, http.StatusOK, resp)

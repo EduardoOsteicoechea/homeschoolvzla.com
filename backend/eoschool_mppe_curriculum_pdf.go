@@ -23,6 +23,7 @@ type mppeCurriculumDaySheetJSON struct {
 		Learning   string   `json:"learning"`
 		CanDo      string   `json:"canDo"`
 		Activities []string `json:"activities"`
+		References []string `json:"references"`
 	} `json:"sections"`
 }
 

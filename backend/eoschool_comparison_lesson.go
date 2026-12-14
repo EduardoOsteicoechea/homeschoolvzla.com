@@ -21,6 +21,7 @@ type comparisonLesson struct {
 	Learning   string   `json:"learning"`
 	CanDo      string   `json:"canDo,omitempty"`
 	Activities []string `json:"activities,omitempty"`
+	References []string `json:"references,omitempty"`
 	HasSheet   bool     `json:"hasSheet"`
 }
 
@@ -97,10 +98,21 @@ func readPlanDaySheet(root string, day int) (map[string]comparisonLesson, error)
 			Learning:   strings.TrimSpace(section.Learning),
 			CanDo:      strings.TrimSpace(section.CanDo),
 			Activities: activities,
+			References: sectionReferences(section.References),
 			HasSheet:   pdf.HomeworkHasSheet(day, id),
 		}
 	}
 	return sections, nil
+}
+
+func sectionReferences(lines []string) []string {
+	out := make([]string, 0, len(lines))
+	for _, line := range lines {
+		if line = strings.TrimSpace(line); line != "" {
+			out = append(out, line)
+		}
+	}
+	return out
 }
 
 func lessonBetter(next, current comparisonLesson) bool {
