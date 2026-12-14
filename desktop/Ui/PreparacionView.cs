@@ -714,8 +714,10 @@ sealed class LayoutBoard : FrameworkElement
     {
         var band = new Pen(new SolidColorBrush(Color.FromArgb(200, 196, 72, 24)), 1.25);
         var code = new Pen(new SolidColorBrush(Color.FromArgb(230, 140, 40, 12)), 1.25);
+        var column = new Pen(new SolidColorBrush(Color.FromArgb(230, 140, 40, 12)), 2.5);
         band.Freeze();
         code.Freeze();
+        column.Freeze();
         double X(double mm) => frame.X + mm / InkSvg.PageW * frame.Width;
         double Y(double mm) => frame.Y + mm / InkSvg.PageH * frame.Height;
         if (_cols.Length == 0) return;
@@ -729,10 +731,34 @@ sealed class LayoutBoard : FrameworkElement
             dc.DrawLine(pen, new Point(X(left), Y(top)), new Point(X(right), Y(top)));
             dc.DrawLine(pen, new Point(X(left), Y(top + _row)), new Point(X(right), Y(top + _row)));
         }
+        for (var i = 0; i < _cols.Length; i++)
+        {
+            DrawVerticalModules(dc, X, Y, _cols[i].L, _cols[i].R, y0, y1, band);
+            if (i + 1 < _cols.Length)
+                DrawVerticalModules(dc, X, Y, _cols[i].R, _cols[i + 1].L, y0, y1, band);
+        }
         foreach (var col in _cols)
         {
-            dc.DrawLine(band, new Point(X(col.L), Y(y0)), new Point(X(col.L), Y(y1)));
-            dc.DrawLine(band, new Point(X(col.R), Y(y0)), new Point(X(col.R), Y(y1)));
+            dc.DrawLine(column, new Point(X(col.L), Y(y0)), new Point(X(col.L), Y(y1)));
+            dc.DrawLine(column, new Point(X(col.R), Y(y0)), new Point(X(col.R), Y(y1)));
+        }
+    }
+
+    void DrawVerticalModules(DrawingContext dc, Func<double, double> X, Func<double, double> Y, double x0, double x1, double y0, double y1, Pen pen)
+    {
+        if (_row <= 0) return;
+        var step = _row + _gap;
+        if (step <= 0) return;
+        var x = x0;
+        for (var guard = 0; x < x1 - 0.02 && guard < 400; guard++)
+        {
+            var far = x + _row;
+            if (far > x1 + 0.02) break;
+            if (x > x0 + 0.02)
+                dc.DrawLine(pen, new Point(X(x), Y(y0)), new Point(X(x), Y(y1)));
+            if (far < x1 - 0.02)
+                dc.DrawLine(pen, new Point(X(far), Y(y0)), new Point(X(far), Y(y1)));
+            x += step;
         }
     }
 }
