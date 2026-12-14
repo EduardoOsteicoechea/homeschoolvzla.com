@@ -6887,7 +6887,7 @@ body:has(.site-menu:not([hidden])) .agent-rail--subject {
 }
 
 body:has(.site-menu:not([hidden]))[data-page="preparacion"] main {
-  margin-left: calc(var(--button-size) + (var(--rail-gap) * 3) + var(--border-width) + var(--modal-width) + (var(--button-size) * 7 / 2));
+  margin-left: calc(var(--button-size) + (var(--rail-gap) * 3) + var(--border-width) + var(--modal-width) + ((var(--button-size) * 7 / 2) + 2rem));
 }
 
 body:has(.site-menu:not([hidden]))[data-page="clases"] main,
@@ -7012,7 +7012,7 @@ body[data-page="preparacion"] main {
   display: flex;
   flex-direction: column;
   flex: 1;
-  margin-left: calc(var(--button-size) + (var(--rail-gap) * 3) + var(--border-width) + (var(--button-size) * 7 / 2));
+  margin-left: calc(var(--button-size) + (var(--rail-gap) * 3) + var(--border-width) + ((var(--button-size) * 7 / 2) + 2rem));
   padding: 0;
 }
 
@@ -7043,7 +7043,7 @@ body[data-page="preparacion"] main {
   bottom: 0;
   left: calc(var(--button-size) + (var(--rail-gap) * 3) + var(--border-width));
   flex-direction: column;
-  width: calc(var(--button-size) * 7 / 2);
+  width: calc((var(--button-size) * 7 / 2) + 2rem);
   padding: var(--rail-gap);
   overflow: auto;
   border-right: var(--border-width) solid var(--color-border);
