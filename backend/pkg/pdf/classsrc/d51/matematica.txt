@@ -2,79 +2,54 @@
 @@SUB Día 51 · 14 de diciembre de 2026
 
 Lo que aprendes hoy: a reconocer figuras de tres a seis lados.
-@@EN What you learn today: how to recognize shapes with three to six sides.
 Esto es importante porque: puedes descubrir formas en el frente de un edificio.
-@@EN Why this matters: you can spot shapes on the front of a building.
 
 ## El borde de una puerta
-@@EN The edge of a door
 Recorre los cuatro bordes rectos de una puerta hasta volver al inicio. Cada tramo recto es un lado. Una figura plana y cerrada con lados rectos que no se cruzan es un polígono.
-@@EN Follow the four straight edges of a door back to the start. Each straight stretch is a side. A flat, closed shape with straight sides that do not cross is a polygon.
 
 Una ventana de cuatro lados también vuelve al inicio. Si falta un lado, el recorrido se abre y esa figura ya no es un polígono.
-@@EN A window with four sides also returns to the start. If one side is missing, the path stays open and that shape is no longer a polygon.
 
 ## Tres y cuatro
-@@EN Three and four
 Mira el frente del edificio, llamado fachada. Un adorno de tres lados es un triángulo. La puerta de cuatro lados es un cuadrilátero.
-@@EN Look at the front of the building, called the façade. A decoration with three sides is a triangle. The four-sided door is a quadrilateral.
 
 El adorno y la puerta están en la misma fachada, pero no comparten el mismo número. Cuéntalos por separado.
-@@EN The decoration and the door are on the same façade, but they do not share the same number. Count them separately.
 
 ## Cinco y seis
-@@EN Five and six
 Imagina el borde de una casa con techo en punta. Sus cinco lados forman un pentágono. Una parcela, o terreno, con seis lados rectos que cierran el borde forma un hexágono.
-@@EN Picture the outline of a house with a pointed roof. Its five sides form a pentagon. A plot of land with six straight sides that close the outline forms a hexagon.
 
 El pentágono cierra cinco tramos y el hexágono cierra seis. Si uno de esos bordes se abre, ya no lleva ese nombre.
-@@EN The pentagon closes five stretches and the hexagon closes six. If one of those edges stays open, it no longer has that name.
 
 ## El sol y el borde abierto
-@@EN The sun and the open outline
 El disco del sol tiene un borde curvo. Una puerta dibujada sin el lado de abajo queda abierta. Ninguna de esas dos figuras es un polígono.
-@@EN The sun’s disk has a curved edge. A door drawn without its bottom side stays open. Neither shape is a polygon.
 
 El círculo no tiene lados rectos. La puerta incompleta sí tiene lados rectos, pero no cierra. Por eso las dos se quedan sin pintar.
-@@EN A circle has no straight sides. The unfinished door does have straight sides, but it does not close. That is why both stay uncolored.
 @@HOJA
 @@TITULO Actividades
 @@SUB Día 51 · 14 de diciembre de 2026 · La respuesta está en la clase.
 
 ## Actividades
-@@EN Activities
 1. Colorea la fachada: 3 rojo, 4 azul, 5 verde y 6 amarillo. Deja los círculos sin pintar.
-@@EN Color the façade: 3 red, 4 blue, 5 green and 6 yellow. Leave the circles uncolored.
 @@FIG 55
 @@TRES
 2. Tres
-@@EN Three
 ____________________________________
 @@|
 3. Cuatro
-@@EN Four
 ____________________________________
 @@|
 4. Cinco
-@@EN Five
 ____________________________________
 @@|
 5. Seis
-@@EN Six
 ____________________________________
 
 ## Usa las pistas
-@@EN Use the clues
 6. ¿Qué nombre recibe la puerta de cuatro lados?
-@@EN What is the name of the four-sided door?
 ____________________________________
 
 7. Alguien contó el sol como polígono. ¿Qué pasó por alto?
-@@EN Someone counted the sun as a polygon. What did they miss?
 ____________________________________
 
 ## Escribe
-@@EN Write
 Qué lado añadirías a la puerta abierta por abajo y qué figura quedaría.
-@@EN Write which side you would add to the door outline open at the bottom and what shape you would get.
 ____________________________________

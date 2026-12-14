@@ -2,79 +2,54 @@
 @@SUB Día 51 · 14 de diciembre de 2026
 
 Lo que aprendes hoy: a dar las órdenes, una por una, para que tres ladrillos se ensamblen en un video.
-@@EN What you learn today: how to give the orders, one by one, so three bricks assemble in a video.
 Esto es importante porque: el agente hace solo la orden que acabas de decir, y tú miras antes de la siguiente.
-@@EN Why this matters: the agent does only the order you just said, and you look before the next one.
 
 ## Un solo programa
-@@EN One program
 Hoy armas tres ladrillos para el Museo del Nilo. El programa se llama Blender: ahí la pieza tiene volumen y caras planas. Sculpt, que significa esculpir, empuja la forma como plastilina, y un ladrillo no se hace así.
-@@EN Today you build three bricks for the Nile Museum. The program is called Blender: there the piece has volume and flat faces. Sculpt, which means to shape by pushing, pushes the form like clay, and a brick is not made that way.
 
 Tú dices una orden. El agente es el programa que la recibe y la hace en esta computadora. Miras lo que quedó y después dices la siguiente.
-@@EN You say one order. The agent is the program that receives it and does it on this computer. You look at what is there and then you say the next one.
 
 ## Tres módulos
-@@EN Three modules
 Un módulo es un tipo de ladrillo. Un tachón es el circulito de arriba. El primero es rojo y tiene 2 tachones, y lo dejas aparte para verlo solo.
-@@EN A module is one kind of brick. A stud is the little circle on top. The first one is red and has 2 studs, and you set it aside so you can see it alone.
 
 El segundo es amarillo y tiene 4 tachones. El tercero es azul y tiene 8 tachones. Los tres se quedan separados hasta que veas los tres tamaños.
-@@EN The second is yellow and has 4 studs. The third is blue and has 8 studs. The three stay apart until you can see the three sizes.
 
 ## Ensamblar
-@@EN Assembling
 Ensamblar es poner una pieza encima de otra. El azul va abajo, porque es el más largo. El amarillo va en medio y el rojo va arriba.
-@@EN To assemble is to put one piece on top of another. The blue one goes at the bottom, because it is the longest. The yellow one goes in the middle and the red one goes on top.
 
 Una animación es el movimiento grabado. En esa animación baja primero el azul, después el amarillo y al final el rojo. La torre se queda quieta.
-@@EN An animation is the recorded movement. In that animation the blue one comes down first, then the yellow one, and the red one last. The tower stays still.
 
 ## El video
-@@EN The video
 El video es el archivo para ver ese movimiento después. El agente lo guarda aquí, en esta computadora. Tú lo miras entero.
-@@EN The video is the file for watching that movement later. The agent saves it here, on this computer. You watch it all the way through.
 
 En el video tienen que verse tres ladrillos distintos, en este orden: azul, amarillo, rojo. Si falta uno, repites la orden de ese ladrillo y no pasas al siguiente.
-@@EN The video must show three different bricks, in this order: blue, yellow, red. If one is missing, you repeat the order for that brick and you do not go on to the next.
 @@HOJA
 @@TITULO Actividades
 @@SUB Día 51 · 14 de diciembre de 2026 · La respuesta está en la clase.
 
 ## Actividades
-@@EN Activities
 1. En la imagen, rodea los tres ladrillos: el rojo de 2 tachones, el amarillo de 4 y el azul de 8.
-@@EN In the picture, circle the three bricks: the red one with 2 studs, the yellow one with 4 and the blue one with 8.
 @@FIG 55
 @@TRES
 2. Rojo
-@@EN Red
 ____________________________________
 @@|
 3. Amarillo
-@@EN Yellow
 ____________________________________
 @@|
 4. Azul
-@@EN Blue
 ____________________________________
 @@|
 5. Abajo
-@@EN Bottom
 ____________________________________
 
 ## Usa las pistas
-@@EN Use the clues
 6. ¿Cuántas órdenes dices a la vez?
-@@EN How many orders do you say at one time?
 ____________________________________
 
 7. ¿Cuál ladrillo va abajo y cuál va arriba?
-@@EN Which brick goes at the bottom and which goes on top?
 ____________________________________
 
 ## Escribe
-@@EN Write
 Si en el video falta el amarillo, escribe la orden que repites.
-@@EN If the yellow brick is missing from the video, write the order you repeat.
 ____________________________________
