@@ -421,6 +421,10 @@ function build() {
   stage.prepend(classTreat);
   rail = document.querySelector("[data-site-rail-tools]");
   sheetRail = sheetDock();
+  if (!inkRail) {
+    inkRail = el("aside", { class: "homework-ink-rail", "aria-label": "Dibujo y hojas" });
+    document.body.append(inkRail);
+  }
   clock = el("p", { class: "homework-task__time", hidden: "" });
   clockMark = el("span", {});
   clockPending = el("span", { "data-unsaved-mark": "", hidden: "" }, "Sin guardar");
@@ -3706,15 +3710,45 @@ function paintSync() {
   return syncButton;
 }
 
+function paintDrawRail() {
+  if (!inkRail) return;
+  const off = locked();
+  const tools = el("div", { class: "homework-ink-rail__tools" });
+  tools.append(
+    railButton("Mover", () => setTool("pan"), { icon: "pan_tool", pressed: state.tool === "pan" }),
+    railButton("Lápiz", () => {
+      if (classQuestions().length) openPencil();
+      else setTool("draw");
+    }, {
+      icon: "draw",
+      className: "site-rail__pencil",
+      pressed: state.tool === "draw",
+      disabled: off,
+    }),
+    colorButton(),
+    railButton("Goma", () => setTool("erase"), { icon: "ink_eraser", ink: "erase", pressed: state.tool === "erase", disabled: off }),
+    brushButton(),
+    railButton("Deshacer", undoLast, { icon: "undo", disabled: off || state.undo.length === 0 }),
+  );
+  const sheets = el("div", { class: "homework-ink-rail__sheets", role: "group", "aria-label": "Hojas" });
+  for (const item of state.payload?.sheets || []) {
+    sheets.append(railButton(sheetRailLabel(item), () => showSheet(item.index), {
+      icon: sheetRailIcon(item.kind),
+      pressed: state.sheetIndex === item.index,
+    }));
+  }
+  inkRail.replaceChildren(tools, sheets);
+}
+
 function paintRail() {
   paintSheetRail();
+  paintDrawRail();
   if (!rail) return;
   const nodes = [
     railButton(document.fullscreenElement ? "Salir de pantalla completa" : "Pantalla completa", toggleFullscreen, {
       icon: document.fullscreenElement ? "fullscreen_exit" : "fullscreen",
       pressed: Boolean(document.fullscreenElement),
     }),
-    railButton("Mover", () => setTool("pan"), { icon: "pan_tool", pressed: state.tool === "pan" }),
     railButton("Imprimir", printSheet, { icon: "print", disabled: emptyEvidenceSheet() }),
   ];
   if (planDay && section) {
@@ -3741,22 +3775,7 @@ function paintRail() {
   }
   rail.replaceChildren(...nodes);
   const gap = document.querySelector("[data-site-rail-gap]");
-  if (gap) {
-    const inZoom = zoomModal && !zoomModal.hidden;
-    const sheets = state.payload?.sheets || [];
-    gap.replaceChildren(...(inZoom ? [] : [
-      railButton("Lápiz", openPencil, {
-        icon: "draw",
-        className: "site-rail__pencil",
-        pressed: state.immerseOn && state.tool === "draw",
-        disabled: classQuestions().length === 0,
-      }),
-      ...sheets.map((item) => railButton(sheetRailLabel(item), () => showSheet(item.index), {
-        icon: sheetRailIcon(item.kind),
-        pressed: state.sheetIndex === item.index,
-      })),
-    ]));
-  }
+  if (gap) gap.replaceChildren();
   paintInkRail();
 }
 
@@ -4694,8 +4713,11 @@ function scheduleSave(next, index, cleared = false) {
 }
 
 function syncUndoButton() {
-  const button = zoomModal?.querySelector('[aria-label="Deshacer"]');
-  if (button) button.disabled = locked() || state.undo.length === 0;
+  const off = locked() || state.undo.length === 0;
+  const zoomButton = zoomModal?.querySelector('[aria-label="Deshacer"]');
+  if (zoomButton) zoomButton.disabled = off;
+  const railButtonUndo = inkRail?.querySelector('[aria-label="Deshacer"]');
+  if (railButtonUndo) railButtonUndo.disabled = off;
 }
 
 window.addEventListener("pagehide", () => {

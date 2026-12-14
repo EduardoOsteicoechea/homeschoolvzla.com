@@ -5092,7 +5092,7 @@ body[data-page="actividades"] [data-step] > button {
 /* homework task */
 body[data-page="actividades-editor"] main,
 body[data-page="clases"] main {
-  margin-left: calc(var(--button-size) + (var(--rail-gap) * 3) + var(--border-width));
+  margin-left: calc((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 2);
   margin-right: 0;
   padding: 0;
 }
@@ -5106,12 +5106,10 @@ body[data-page="clases"] main {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--rail-gap);
+  gap: 0;
   width: calc(var(--button-size) + (var(--rail-gap) * 3) + var(--border-width));
-  padding: var(--rail-gap);
-  overflow-x: hidden;
-  overflow-y: auto;
-  scrollbar-width: thin;
+  padding: 0;
+  overflow: hidden;
   border-right: var(--border-width) solid var(--color-border);
   background: var(--color-bg);
 }
@@ -5161,14 +5159,32 @@ body[data-page="clases"] main {
 
 .homework-ink-rail__tools {
   display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--rail-gap);
+  width: 100%;
+  padding: var(--rail-gap);
+  overflow: hidden;
+}
+
+.homework-ink-rail__sheets {
+  display: flex;
   flex: 1 1 auto;
   flex-direction: column;
   align-items: center;
   gap: var(--rail-gap);
   min-height: 0;
   width: 100%;
+  padding: var(--rail-gap);
+  border-top: var(--border-width) solid var(--color-border);
   overflow-x: hidden;
   overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.homework-ink-rail__sheets:empty {
+  display: none;
 }
 
 .homework-ink-rail__balance {
@@ -5196,7 +5212,7 @@ body[data-page="clases"] main {
   top: 0;
   right: 0;
   bottom: 0;
-  left: calc(var(--button-size) + (var(--rail-gap) * 3) + var(--border-width));
+  left: calc((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 2);
   display: flex;
   flex-direction: column;
   background: var(--color-bg);
@@ -6044,7 +6060,7 @@ html[data-theme="dark"] .homework-task__zoom-bg:not([data-photo]) {
   top: 0;
   right: 0;
   bottom: 0;
-  left: calc(var(--button-size) + (var(--rail-gap) * 3) + var(--border-width));
+  left: calc((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 2);
   display: flex;
   align-items: center;
   justify-content: center;
