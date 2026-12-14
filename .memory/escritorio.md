@@ -42,7 +42,7 @@ Solo el administrador. Encima de la hoja, en una fila que se desplaza de lado, v
 
 ## Planificación de 3er grado
 
-En las semanas 11 a 40, la web y el escritorio leen `/eoschool/requirements/curriculum/day-sheets/d{día}.mppe-day.json`. Cada tarjeta muestra la fase y los temas. «Ver plan» abre la lectura en el panel principal y «Volver a la semana» recupera la fila de cinco días. Las materias del JSON no crean hojas ni notas: solo el catálogo de tareas habilita esas acciones. Los días 51 a 55 tienen también hojas; del 56 al 200 solo hay planificación.
+En las semanas 11 a 40, la web y el escritorio leen `/eoschool/requirements/curriculum/day-sheets/d{día}.mppe-day.json`. Cada tarjeta muestra la fase y los temas. El jueves y el viernes, el aprendizaje de Lenguaje, Identidad, Ciencias y Matemática es el contenido de esa materia en la semana, el mismo que se comprende en los días de clase. «Ver plan» abre la lectura en el panel principal y «Volver a la semana» recupera la fila de cinco días. Las materias del JSON no crean hojas ni notas: solo el catálogo de tareas habilita esas acciones. Los días 51 a 55 tienen también hojas; del 56 al 200 solo hay planificación.
 
 La comparación dentro de una clase conserva el día y la materia solicitados aunque el mismo aprendizaje aparezca antes. Si esa ficha no está en la matriz y cita un programa, la comparación muestra la tarjeta de ese programa junto a Homeschool Venezuela. La ficha muestra tema, actividades y meta. En Programa, «Abrir clase» solo aparece si `hasSheet` es verdadero. Al abrir Programa, la materia queda en el tema del día escolar de esta semana: el aprendizaje de la ficha de ese día, y si ese día no está en la comparación, el de otro día de la misma semana.
 
