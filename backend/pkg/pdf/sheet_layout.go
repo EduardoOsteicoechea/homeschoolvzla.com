@@ -25,6 +25,7 @@ type SheetLayout struct {
 }
 
 // LayoutRect is one box on the day-49 grid, in page millimetres.
+// A libre box is drawn in the content grid. It keeps a heading and one fill: texto, imagen, or json.
 type LayoutRect struct {
 	ID      string  `json:"id"`
 	Type    string  `json:"type"`
@@ -34,6 +35,9 @@ type LayoutRect struct {
 	H       float64 `json:"h"`
 	PromptH float64 `json:"promptH"`
 	Cols    []int   `json:"cols"`
+	Heading string  `json:"heading,omitempty"`
+	Fill    string  `json:"fill,omitempty"`
+	Body    string  `json:"body,omitempty"`
 }
 
 // LayoutItem is a placeable object read from the class text. The label is not stored in the layout file.
@@ -183,6 +187,96 @@ func sameCols(a, b []int) bool {
 	return true
 }
 
+func validateLibre(rect LayoutRect) string {
+	if rect.Fill != "texto" && rect.Fill != "imagen" && rect.Fill != "json" {
+		return "La caja no cae en la retícula."
+	}
+	if utf8.RuneCountInString(rect.Heading) > 120 || utf8.RuneCountInString(rect.Body) > 8000 {
+		return "La caja no cae en la retícula."
+	}
+	if rect.Fill == "json" && strings.TrimSpace(rect.Body) != "" && !json.Valid([]byte(rect.Body)) {
+		return "Ese JSON no se lee."
+	}
+	if rect.PromptH != 0 || !moduleBox(rect.X, rect.Y, rect.W, rect.H) {
+		return "La caja no cae en la retícula."
+	}
+	if !sameCols(rect.Cols, overlappingColumns(rect.X, rect.W)) {
+		return "La caja no cae en la retícula."
+	}
+	return ""
+}
+
+func moduleBox(x, y, w, h float64) bool {
+	bands := unitBands()
+	if unitContent >= len(bands) {
+		return false
+	}
+	step := unitRow + unitRowGap
+	if !onLattice(x, unitMargin, step) || !onLattice(y, bands[unitContent].top, step) {
+		return false
+	}
+	n := rowsFromHeight(w)
+	m := rowsFromHeight(h)
+	if n < 1 || m < 1 || !near(w, blockHeight(n)) || !near(h, blockHeight(m)) {
+		return false
+	}
+	if x+w > unitPageW-unitMargin+0.05 || y+h > unitPageH-unitMargin+0.05 {
+		return false
+	}
+	return true
+}
+
+func onLattice(v, origin, step float64) bool {
+	k := math.Round((v - origin) / step)
+	return k >= 0 && near(v, origin+k*step)
+}
+
+func overlappingColumns(x, w float64) []int {
+	cols := snappedColumns()
+	right := x + w
+	var got []int
+	for i, pair := range cols {
+		if x < pair[1]-0.02 && pair[0] < right-0.02 {
+			got = append(got, i+1)
+		}
+	}
+	return got
+}
+
+func libreBody(rect LayoutRect) string {
+	var b strings.Builder
+	fmt.Fprintf(&b, `<rect x="0.15" y="0.15" width="%.2f" height="%.2f" fill="#ffffff" stroke="#bbbbbb" stroke-width="0.2"/>`, rect.W-0.3, rect.H-0.3)
+	inner := rect.W - 2*unitInset
+	if inner < 4 {
+		inner = 4
+	}
+	var lines []string
+	if heading := strings.TrimSpace(rect.Heading); heading != "" {
+		lines = append(lines, wrapText(heading, inner, true)...)
+	}
+	body := strings.TrimSpace(rect.Body)
+	if rect.Fill == "imagen" && body != "" {
+		body = "Imagen " + body
+	}
+	if body != "" {
+		lines = append(lines, wrapText(body, inner, false)...)
+	}
+	fit := rowsFromHeight(rect.H)
+	if len(lines) > fit {
+		lines = lines[:fit]
+	}
+	b.WriteString(textBodyLines(styledLines(lines)))
+	return b.String()
+}
+
+func styledLines(lines []string) []unitLine {
+	out := make([]unitLine, len(lines))
+	for i, line := range lines {
+		out[i] = unitLine{text: line, bold: i == 0}
+	}
+	return out
+}
+
 func rectsOverlap(a, b LayoutRect) bool {
 	return a.X < b.X+b.W-0.02 && b.X < a.X+a.W-0.02 && a.Y < b.Y+b.H-0.02 && b.Y < a.Y+a.H-0.02
 }
@@ -199,6 +293,17 @@ func ValidateSheetLayout(layout SheetLayout) string {
 			return "La caja no cae en la retícula."
 		}
 		seen[rect.ID] = true
+		if rect.Type == "libre" {
+			if sentence := validateLibre(rect); sentence != "" {
+				return sentence
+			}
+			for j := 0; j < i; j++ {
+				if rectsOverlap(rect, layout.Rects[j]) {
+					return "Ese rectángulo tapa otra respuesta."
+				}
+			}
+			continue
+		}
 		if rect.Type != "pregunta" && rect.Type != "imagen" && rect.Type != "escribe" {
 			return "La caja no cae en la retícula."
 		}
@@ -581,6 +686,8 @@ func (f *unitFlow) applyLayout(items []unitItem, layout *SheetLayout) (map[int]b
 			for _, i := range span.answers {
 				consumed[i] = true
 			}
+		case "libre":
+			f.placeFixed(rect.ID, "note", libreBody(rect), rect.X, rect.Y, rect.W, rect.H)
 		}
 		f.blockRect(rect)
 	}

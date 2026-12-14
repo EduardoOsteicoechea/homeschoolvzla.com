@@ -5,6 +5,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using Microsoft.Win32;
 
 namespace Homeschool;
 
@@ -16,8 +17,10 @@ public sealed class PreparacionView : DockPanel, ILiveView, IPageTools
     readonly TextBlock _readout = new() { Margin = new Thickness(12, 4, 12, 4), FontSize = 16 };
     readonly LayoutBoard _board = new();
     readonly Button _gridButton;
+    readonly Button _drawButton;
     bool _ready;
     bool _grid;
+    bool _draw;
     int _load;
 
     public event Action? ToolsChanged;
@@ -56,8 +59,13 @@ public sealed class PreparacionView : DockPanel, ILiveView, IPageTools
         };
         DockPanel.SetDock(scroll, Dock.Top);
         DockPanel.SetDock(_readout, Dock.Top);
+        var rail = new StackPanel { Width = Chrome.Rail, Margin = new Thickness(8, 8, 0, 0) };
+        _drawButton = DrawTool();
+        rail.Children.Add(_drawButton);
+        DockPanel.SetDock(rail, Dock.Left);
         Children.Add(scroll);
         Children.Add(_readout);
+        Children.Add(rail);
         Children.Add(_board);
         _days.SelectionChanged += (_, _) => { if (_ready) Reload(); };
         _subjects.SelectionChanged += (_, _) => { if (_ready) Reload(); };
@@ -68,6 +76,7 @@ public sealed class PreparacionView : DockPanel, ILiveView, IPageTools
             _readout.Text = text;
             Note(text);
         };
+        _board.BoxDrawn += OpenLibre;
         _ready = true;
         ToolsChanged?.Invoke();
         Reload();
@@ -108,12 +117,165 @@ public sealed class PreparacionView : DockPanel, ILiveView, IPageTools
         return button;
     }
 
+    Button DrawTool()
+    {
+        var mark = new Border
+        {
+            Width = 18,
+            Height = 12,
+            BorderBrush = Brushes.Black,
+            BorderThickness = new Thickness(1.5),
+            Background = Brushes.White,
+        };
+        var button = new Button
+        {
+            Content = mark,
+            Width = 40,
+            Height = 40,
+            Margin = new Thickness(0, 4, 0, 0),
+            Padding = new Thickness(0),
+            HorizontalAlignment = HorizontalAlignment.Center,
+            ToolTip = "Dibujar rectángulo",
+            Background = Brushes.Transparent,
+            BorderBrush = Brushes.Black,
+            BorderThickness = new Thickness(0),
+            Foreground = Brushes.Black,
+            Template = Chrome.Bare,
+        };
+        button.Click += (_, _) => ToggleDraw();
+        return button;
+    }
+
     void ToggleGrid()
     {
         _grid = !_grid;
         _gridButton.FontWeight = _grid ? FontWeights.Bold : FontWeights.Normal;
         _board.GridOn = _grid;
         _board.InvalidateVisual();
+    }
+
+    void ToggleDraw()
+    {
+        _draw = !_draw;
+        _board.DrawOn = _draw;
+        _board.Cursor = _draw ? Cursors.Cross : Cursors.Arrow;
+        _drawButton.FontWeight = _draw ? FontWeights.Bold : FontWeights.Normal;
+        _drawButton.BorderThickness = new Thickness(0, 0, 0, _draw ? 3 : 0);
+        if (_draw && !_grid) ToggleGrid();
+    }
+
+    void OpenLibre(LayoutBox box)
+    {
+        if (!AskLibre(box)) return;
+        _board.AddLibre(box);
+        ShowReadout();
+        Preview();
+    }
+
+    bool AskLibre(LayoutBox box)
+    {
+        var heading = new TextBox { MinHeight = 32, Margin = new Thickness(0, 4, 0, 8) };
+        var body = new TextBox { AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 96, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+        var imageName = new TextBlock { Margin = new Thickness(0, 4, 0, 0), TextWrapping = TextWrapping.Wrap };
+        var pick = new Button { Content = "Elegir imagen", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 4, 0, 0) };
+        pick.Click += (_, _) =>
+        {
+            var dialog = new OpenFileDialog { Filter = "Imagen|*.png;*.jpg;*.jpeg;*.webp" };
+            if (dialog.ShowDialog() == true) imageName.Text = System.IO.Path.GetFileName(dialog.FileName);
+        };
+        var textChoice = new RadioButton { Content = "Texto", IsChecked = true, Margin = new Thickness(0, 8, 12, 0) };
+        var imageChoice = new RadioButton { Content = "Imagen", Margin = new Thickness(0, 8, 12, 0) };
+        var jsonChoice = new RadioButton { Content = "JSON", Margin = new Thickness(0, 8, 0, 0) };
+        var choices = new StackPanel { Orientation = Orientation.Horizontal };
+        choices.Children.Add(textChoice);
+        choices.Children.Add(imageChoice);
+        choices.Children.Add(jsonChoice);
+        var white = new Border
+        {
+            Height = 72,
+            Margin = new Thickness(0, 0, 0, 8),
+            Background = Brushes.White,
+            BorderBrush = new SolidColorBrush(Color.FromRgb(180, 180, 180)),
+            BorderThickness = new Thickness(1),
+        };
+        var note = new TextBlock { Foreground = Brushes.DarkRed, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 0) };
+        var ok = new Button { Content = "Listo", MinWidth = 88, Margin = new Thickness(0, 12, 8, 0), IsDefault = true };
+        var cancel = new Button { Content = "Cancelar", MinWidth = 88, Margin = new Thickness(0, 12, 0, 0), IsCancel = true };
+        var actions = new StackPanel { Orientation = Orientation.Horizontal };
+        actions.Children.Add(ok);
+        actions.Children.Add(cancel);
+        var form = new StackPanel { Margin = new Thickness(16) };
+        form.Children.Add(new TextBlock { Text = "Encabezado" });
+        form.Children.Add(heading);
+        form.Children.Add(white);
+        form.Children.Add(choices);
+        form.Children.Add(body);
+        form.Children.Add(pick);
+        form.Children.Add(imageName);
+        form.Children.Add(note);
+        form.Children.Add(actions);
+        var window = new Window
+        {
+            Title = "Rectángulo",
+            Width = 440,
+            Height = 520,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            Owner = Window.GetWindow(this),
+            Content = form,
+            ResizeMode = ResizeMode.NoResize,
+        };
+        var accepted = false;
+        ok.Click += (_, _) =>
+        {
+            note.Text = "";
+            var title = heading.Text.Trim();
+            if (title.Length == 0)
+            {
+                note.Text = "Escribe el encabezado.";
+                return;
+            }
+            string fill;
+            string payload;
+            if (imageChoice.IsChecked == true)
+            {
+                fill = "imagen";
+                payload = imageName.Text.Trim();
+                if (payload.Length == 0)
+                {
+                    note.Text = "Elige una imagen.";
+                    return;
+                }
+            }
+            else if (jsonChoice.IsChecked == true)
+            {
+                fill = "json";
+                payload = body.Text.Trim();
+                try
+                {
+                    if (payload.Length == 0 || JsonNode.Parse(payload) == null)
+                    {
+                        note.Text = "Ese JSON no se lee.";
+                        return;
+                    }
+                }
+                catch (System.Text.Json.JsonException)
+                {
+                    note.Text = "Ese JSON no se lee.";
+                    return;
+                }
+            }
+            else
+            {
+                fill = "texto";
+                payload = body.Text.Trim();
+            }
+            box.Heading = title;
+            box.Fill = fill;
+            box.Body = payload;
+            accepted = true;
+            window.DialogResult = true;
+        };
+        return window.ShowDialog() == true && accepted;
     }
 
     int Day() => _days.SelectedItem is int day ? day : 51;
@@ -215,6 +377,9 @@ sealed class LayoutBox
     public double H;
     public double PromptH;
     public List<int> Cols = new();
+    public string Heading = "";
+    public string Fill = "";
+    public string Body = "";
 
     public LayoutBox Copy() => new()
     {
@@ -226,6 +391,9 @@ sealed class LayoutBox
         H = H,
         PromptH = PromptH,
         Cols = new List<int>(Cols),
+        Heading = Heading,
+        Fill = Fill,
+        Body = Body,
     };
 }
 
@@ -242,8 +410,10 @@ sealed class LayoutBoard : FrameworkElement
     public event Action? GeometryChanged;
     public event Action? SelectionChanged;
     public event Action<string>? Sentence;
+    public event Action<LayoutBox>? BoxDrawn;
 
     public bool GridOn;
+    public bool DrawOn;
     readonly List<LayoutBox> _rects = new();
     readonly List<LayoutItem> _items = new();
     List<LayoutBox> _before = new();
@@ -255,6 +425,7 @@ sealed class LayoutBoard : FrameworkElement
     string _svg = "";
     string _selected = "";
     string _mode = "";
+    LayoutBox? _draft;
     Point _down;
     ImageSource? _paper;
     string _paperSvg = "";
@@ -336,7 +507,14 @@ sealed class LayoutBoard : FrameworkElement
                 if (c > 0) b.Append(',');
                 b.Append(box.Cols[c].ToString(CultureInfo.InvariantCulture));
             }
-            b.Append("]}");
+            b.Append(']');
+            if (box.Type == "libre")
+            {
+                b.Append(",\"heading\":\"").Append(JsonText(box.Heading)).Append('"');
+                b.Append(",\"fill\":\"").Append(JsonText(box.Fill)).Append('"');
+                b.Append(",\"body\":\"").Append(JsonText(box.Body)).Append('"');
+            }
+            b.Append('}');
         }
         b.Append("]}");
         return b.ToString();
@@ -359,13 +537,31 @@ sealed class LayoutBoard : FrameworkElement
         return true;
     }
 
+    public void AddLibre(LayoutBox box)
+    {
+        box.Type = "libre";
+        box.PromptH = 0;
+        box.Id = NextLibre();
+        box.Cols = OverCols(box.X, box.W);
+        _rects.Add(box);
+        _selected = box.Id;
+        InvalidateVisual();
+        SelectionChanged?.Invoke();
+    }
+
     protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
     {
         Focus();
         CaptureMouse();
         _before = _rects.Select(box => box.Copy()).ToList();
         _down = ToMm(e.GetPosition(this));
-        _mode = Hit(_down, e.GetPosition(this));
+        _draft = null;
+        if (DrawOn && InContent(_down) && SpanCells(_down, _down, out var start))
+        {
+            _mode = "draft";
+            _draft = start;
+        }
+        else _mode = Hit(_down, e.GetPosition(this));
         e.Handled = true;
         InvalidateVisual();
         SelectionChanged?.Invoke();
@@ -375,6 +571,12 @@ sealed class LayoutBoard : FrameworkElement
     {
         if (!IsMouseCaptured || _mode.Length == 0) return;
         var now = ToMm(e.GetPosition(this));
+        if (_mode == "draft")
+        {
+            if (SpanCells(_down, now, out var next)) _draft = next;
+            InvalidateVisual();
+            return;
+        }
         MoveSelected(now.X - _down.X, now.Y - _down.Y);
         InvalidateVisual();
         SelectionChanged?.Invoke();
@@ -384,6 +586,21 @@ sealed class LayoutBoard : FrameworkElement
     {
         if (!IsMouseCaptured) return;
         ReleaseMouseCapture();
+        if (_mode == "draft")
+        {
+            var box = _draft;
+            _draft = null;
+            _mode = "";
+            InvalidateVisual();
+            if (box == null || box.W < _row - 0.01 || box.H < _row - 0.01) return;
+            if (_rects.Any(other => Overlap(box, other)))
+            {
+                Sentence?.Invoke("Ese rectángulo tapa otra respuesta.");
+                return;
+            }
+            BoxDrawn?.Invoke(box);
+            return;
+        }
         var changed = !Same(_before, _rects);
         if (_mode.Length > 0 && Overlaps())
         {
@@ -402,6 +619,115 @@ sealed class LayoutBoard : FrameworkElement
     static string Num(double value) => value.ToString("0.00", CultureInfo.InvariantCulture).Replace('.', ',');
 
     static string Plain(double value) => Math.Round(value, 2).ToString("0.##", CultureInfo.InvariantCulture);
+
+    static string JsonText(string value)
+    {
+        var b = new StringBuilder();
+        foreach (var c in value)
+        {
+            switch (c)
+            {
+                case '\\': b.Append("\\\\"); break;
+                case '"': b.Append("\\\""); break;
+                case '\n': b.Append("\\n"); break;
+                case '\r': b.Append("\\r"); break;
+                case '\t': b.Append("\\t"); break;
+                default:
+                    if (c >= 32) b.Append(c);
+                    break;
+            }
+        }
+        return b.ToString();
+    }
+
+    string NextLibre()
+    {
+        var n = 1;
+        foreach (var box in _rects)
+        {
+            if (!box.Id.StartsWith("libre-", StringComparison.Ordinal)) continue;
+            if (int.TryParse(box.Id["libre-".Length..], NumberStyles.Integer, CultureInfo.InvariantCulture, out var found) && found >= n)
+                n = found + 1;
+        }
+        return "libre-" + n.ToString(CultureInfo.InvariantCulture);
+    }
+
+    List<int> OverCols(double x, double w)
+    {
+        var right = x + w;
+        var list = new List<int>();
+        for (var i = 0; i < _cols.Length; i++)
+        {
+            if (x < _cols[i].R - 0.02 && _cols[i].L < right - 0.02) list.Add(i + 1);
+        }
+        return list;
+    }
+
+    List<double> ContentTops()
+    {
+        var list = new List<double>();
+        foreach (var top in _tops)
+        {
+            if (top + 0.01 >= _contentTop) list.Add(top);
+        }
+        return list;
+    }
+
+    List<double> ModuleXs()
+    {
+        var list = new List<double>();
+        if (_cols.Length == 0 || _row <= 0) return list;
+        var step = _row + _gap;
+        if (step <= 0) return list;
+        var right = _cols[^1].R;
+        for (var x = _cols[0].L; x + _row <= right + 0.02; x += step) list.Add(x);
+        return list;
+    }
+
+    static int NearestMark(IReadOnlyList<double> marks, double value)
+    {
+        var best = 0;
+        var dist = double.MaxValue;
+        for (var i = 0; i < marks.Count; i++)
+        {
+            var gap = Math.Abs(marks[i] - value);
+            if (gap < dist)
+            {
+                dist = gap;
+                best = i;
+            }
+        }
+        return best;
+    }
+
+    bool InContent(Point p)
+    {
+        var xs = ModuleXs();
+        var ys = ContentTops();
+        if (xs.Count == 0 || ys.Count == 0) return false;
+        return p.X >= xs[0] - 0.8 && p.X <= xs[^1] + _row + 0.8 && p.Y >= ys[0] - 0.8 && p.Y <= ys[^1] + _row + 0.8;
+    }
+
+    bool SpanCells(Point a, Point b, out LayoutBox box)
+    {
+        box = new LayoutBox { Type = "libre" };
+        var xs = ModuleXs();
+        var ys = ContentTops();
+        if (xs.Count == 0 || ys.Count == 0) return false;
+        var ix0 = NearestMark(xs, a.X);
+        var ix1 = NearestMark(xs, b.X);
+        var iy0 = NearestMark(ys, a.Y);
+        var iy1 = NearestMark(ys, b.Y);
+        var x0 = Math.Min(ix0, ix1);
+        var x1 = Math.Max(ix0, ix1);
+        var y0 = Math.Min(iy0, iy1);
+        var y1 = Math.Max(iy0, iy1);
+        box.X = xs[x0];
+        box.Y = ys[y0];
+        box.W = Block(x1 - x0 + 1);
+        box.H = Block(y1 - y0 + 1);
+        return true;
+    }
 
     static bool Same(List<LayoutBox> a, List<LayoutBox> b)
     {
@@ -454,6 +780,9 @@ sealed class LayoutBoard : FrameworkElement
             W = JsonRead.Num(node, "w"),
             H = JsonRead.Num(node, "h"),
             PromptH = JsonRead.Num(node, "promptH"),
+            Heading = JsonRead.Str(node, "heading"),
+            Fill = JsonRead.Str(node, "fill"),
+            Body = JsonRead.Str(node, "body"),
         };
         if (node is JsonObject obj && obj["cols"] is JsonArray cols)
         {
@@ -699,66 +1028,67 @@ sealed class LayoutBoard : FrameworkElement
         }
         if (_paper != null) dc.DrawImage(_paper, frame);
         if (GridOn) DrawGrid(dc, frame);
-        foreach (var box in _rects)
+        foreach (var box in _rects) PaintBox(dc, frame, box, box.Id == _selected);
+        if (_draft != null) PaintBox(dc, frame, _draft, true);
+    }
+
+    void PaintBox(DrawingContext dc, Rect frame, LayoutBox box, bool chosen)
+    {
+        var rect = ToRect(box, frame);
+        var pen = new Pen(chosen ? Brushes.Black : new SolidColorBrush(Color.FromArgb(90, 0, 0, 0)), chosen ? 1.5 : 1);
+        if (box.Type == "libre")
         {
-            var rect = ToRect(box, frame);
-            var chosen = box.Id == _selected;
-            dc.DrawRectangle(null, new Pen(chosen ? Brushes.Black : new SolidColorBrush(Color.FromArgb(90, 0, 0, 0)), chosen ? 1.5 : 1), rect);
-            if (!chosen || box.Type == "imagen") continue;
-            var cut = frame.Y + (box.Y + box.PromptH) / InkSvg.PageH * frame.Height;
-            dc.DrawLine(new Pen(Brushes.Black, 1), new Point(rect.X, cut), new Point(rect.Right, cut));
+            dc.DrawRectangle(Brushes.White, pen, rect);
+            var dpi = VisualTreeHelper.GetDpi(this).PixelsPerDip;
+            var width = Math.Max(8, rect.Width - 8);
+            if (box.Heading.Length > 0)
+            {
+                var title = new FormattedText(box.Heading, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface("Segoe UI"), 12, Brushes.Black, dpi)
+                {
+                    MaxTextWidth = width,
+                    MaxLineCount = 1,
+                    Trimming = TextTrimming.CharacterEllipsis,
+                };
+                dc.DrawText(title, new Point(rect.X + 4, rect.Y + 2));
+            }
+            if (box.Body.Length == 0) return;
+            var line = new FormattedText(box.Body, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface("Segoe UI"), 11, Brushes.DimGray, dpi)
+            {
+                MaxTextWidth = width,
+                MaxLineCount = 3,
+                Trimming = TextTrimming.CharacterEllipsis,
+            };
+            dc.DrawText(line, new Point(rect.X + 4, rect.Y + 18));
+            return;
         }
+        dc.DrawRectangle(null, pen, rect);
+        if (!chosen || box.Type == "imagen") return;
+        var cut = frame.Y + (box.Y + box.PromptH) / InkSvg.PageH * frame.Height;
+        dc.DrawLine(new Pen(Brushes.Black, 1), new Point(rect.X, cut), new Point(rect.Right, cut));
     }
 
     void DrawGrid(DrawingContext dc, Rect frame)
     {
-        var band = new Pen(new SolidColorBrush(Color.FromArgb(200, 196, 72, 24)), 1.25);
-        var code = new Pen(new SolidColorBrush(Color.FromArgb(230, 140, 40, 12)), 1.25);
-        var column = new Pen(new SolidColorBrush(Color.FromArgb(230, 140, 40, 12)), 2.5);
+        var band = new Pen(new SolidColorBrush(Color.FromArgb(48, 176, 112, 64)), 1);
         band.Freeze();
-        code.Freeze();
-        column.Freeze();
         double X(double mm) => frame.X + mm / InkSvg.PageW * frame.Width;
         double Y(double mm) => frame.Y + mm / InkSvg.PageH * frame.Height;
-        if (_cols.Length == 0) return;
-        var left = _cols[0].L;
-        var right = _cols[^1].R;
-        var y0 = _tops.Length == 0 ? _contentTop : _tops[0];
-        var y1 = _tops.Length == 0 ? InkSvg.PageH - 6 : _tops[^1] + _row;
-        foreach (var top in _tops)
+        var xs = ModuleXs();
+        var ys = ContentTops();
+        if (xs.Count == 0 || ys.Count == 0) return;
+        var left = xs[0];
+        var right = xs[^1] + _row;
+        var y0 = ys[0];
+        var y1 = ys[^1] + _row;
+        foreach (var top in ys)
         {
-            var pen = top + 0.01 < _contentTop ? code : band;
-            dc.DrawLine(pen, new Point(X(left), Y(top)), new Point(X(right), Y(top)));
-            dc.DrawLine(pen, new Point(X(left), Y(top + _row)), new Point(X(right), Y(top + _row)));
+            dc.DrawLine(band, new Point(X(left), Y(top)), new Point(X(right), Y(top)));
+            dc.DrawLine(band, new Point(X(left), Y(top + _row)), new Point(X(right), Y(top + _row)));
         }
-        for (var i = 0; i < _cols.Length; i++)
+        foreach (var x in xs)
         {
-            DrawVerticalModules(dc, X, Y, _cols[i].L, _cols[i].R, y0, y1, band);
-            if (i + 1 < _cols.Length)
-                DrawVerticalModules(dc, X, Y, _cols[i].R, _cols[i + 1].L, y0, y1, band);
-        }
-        foreach (var col in _cols)
-        {
-            dc.DrawLine(column, new Point(X(col.L), Y(y0)), new Point(X(col.L), Y(y1)));
-            dc.DrawLine(column, new Point(X(col.R), Y(y0)), new Point(X(col.R), Y(y1)));
-        }
-    }
-
-    void DrawVerticalModules(DrawingContext dc, Func<double, double> X, Func<double, double> Y, double x0, double x1, double y0, double y1, Pen pen)
-    {
-        if (_row <= 0) return;
-        var step = _row + _gap;
-        if (step <= 0) return;
-        var x = x0;
-        for (var guard = 0; x < x1 - 0.02 && guard < 400; guard++)
-        {
-            var far = x + _row;
-            if (far > x1 + 0.02) break;
-            if (x > x0 + 0.02)
-                dc.DrawLine(pen, new Point(X(x), Y(y0)), new Point(X(x), Y(y1)));
-            if (far < x1 - 0.02)
-                dc.DrawLine(pen, new Point(X(far), Y(y0)), new Point(X(far), Y(y1)));
-            x += step;
+            dc.DrawLine(band, new Point(X(x), Y(y0)), new Point(X(x), Y(y1)));
+            dc.DrawLine(band, new Point(X(x + _row), Y(y0)), new Point(X(x + _row), Y(y1)));
         }
     }
 }
