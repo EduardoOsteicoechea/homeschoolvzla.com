@@ -163,18 +163,44 @@ public static class SheetRaster
         return bmp;
     }
 
-    public static BitmapSource? FromBytes(byte[] bytes)
+    public static BitmapSource? FromBytes(byte[]? bytes)
     {
         if (bytes == null || bytes.Length == 0) return null;
-        using var bitmap = SKBitmap.Decode(bytes);
-        if (bitmap == null) return null;
-        var info = new SKImageInfo(bitmap.Width, bitmap.Height, SKColorType.Bgra8888, SKAlphaType.Premul);
-        using var surface = SKSurface.Create(info);
-        if (surface == null) return null;
-        surface.Canvas.Clear(SKColors.Transparent);
-        surface.Canvas.DrawBitmap(bitmap, 0, 0);
-        using var image = surface.Snapshot();
-        return Bitmap(image);
+        try
+        {
+            using var bitmap = SKBitmap.Decode(bytes);
+            if (bitmap != null)
+            {
+                var info = new SKImageInfo(bitmap.Width, bitmap.Height, SKColorType.Bgra8888, SKAlphaType.Premul);
+                using var surface = SKSurface.Create(info);
+                if (surface != null)
+                {
+                    surface.Canvas.Clear(SKColors.Transparent);
+                    surface.Canvas.DrawBitmap(bitmap, 0, 0);
+                    using var image = surface.Snapshot();
+                    return Bitmap(image);
+                }
+            }
+        }
+        catch
+        {
+            // The WPF decoder below covers jpeg and png when Skia cannot.
+        }
+        try
+        {
+            using var stream = new MemoryStream(bytes, writable: false);
+            var image = new BitmapImage();
+            image.BeginInit();
+            image.CacheOption = BitmapCacheOption.OnLoad;
+            image.StreamSource = stream;
+            image.EndInit();
+            image.Freeze();
+            return image;
+        }
+        catch
+        {
+            return null;
+        }
     }
 
     public static BitmapSource Bitmap(byte[] png)

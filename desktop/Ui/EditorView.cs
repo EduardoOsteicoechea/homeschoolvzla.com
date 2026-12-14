@@ -920,10 +920,28 @@ public sealed class EditorView : Grid, ILiveView, IPageTools
 
     void PlacePhoto(int slot, byte[] bytes)
     {
-        SheetFiles.WriteEvidence(_model.Store, _target.Student, _target.Day, _target.Section, slot, "local", bytes);
-        void show() => _sheet.SetPhoto(slot, SheetRaster.FromBytes(bytes));
+        ImageSource? image;
+        try { image = SheetRaster.FromBytes(bytes); }
+        catch { image = null; }
+        if (image == null)
+        {
+            _model.Notice = "No se pudo leer la imagen.";
+            _model.Touch();
+            return;
+        }
+        void show() => _sheet.SetPhoto(slot, image);
         if (Dispatcher.CheckAccess()) show();
         else Dispatcher.Invoke(show);
+        try
+        {
+            SheetFiles.WriteEvidence(_model.Store, _target.Student, _target.Day, _target.Section, slot, "local", bytes);
+        }
+        catch
+        {
+            _model.Notice = "La imagen está en el recuadro. No se pudo guardar.";
+            _model.Touch();
+            return;
+        }
         _model.QueuePhoto(bytes, _target.Student, _target.Day, _target.Section, slot);
     }
 
@@ -980,41 +998,82 @@ public sealed class EditorView : Grid, ILiveView, IPageTools
     void AskPhoto(int slot)
     {
         if (slot < 0 || slot > 5 || _sheet.PhotoFilled(slot)) return;
+        Dispatcher.BeginInvoke(new Action(() => ChoosePhoto(slot)), DispatcherPriority.ApplicationIdle);
+    }
+
+    void ChoosePhoto(int slot)
+    {
+        if (slot < 0 || slot > 5 || _sheet.PhotoFilled(slot)) return;
+        var owner = Window.GetWindow(this);
         var dialog = new Window
         {
             Title = "Cargar imagen",
             Width = 360,
-            Height = 180,
-            Owner = Window.GetWindow(this),
+            SizeToContent = SizeToContent.Height,
+            ResizeMode = ResizeMode.NoResize,
+            Owner = owner,
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
         };
         var stack = new StackPanel { Margin = new Thickness(16) };
         stack.Children.Add(Chrome.Word("Cargar del dispositivo", () =>
         {
-            var pick = new OpenFileDialog { Filter = "Imágenes|*.png;*.jpg;*.jpeg;*.webp" };
-            if (pick.ShowDialog() == true)
-                PlacePhoto(slot, File.ReadAllBytes(pick.FileName));
             dialog.Close();
+            LoadPhotoFromFile(slot, owner);
         }));
-        stack.Children.Add(Chrome.Word("Tomar foto", async () =>
+        stack.Children.Add(Chrome.Word("Tomar foto", () =>
         {
-            try
-            {
-                var bytes = await CameraGrab.TakeJpegAsync();
-                if (bytes != null)
-                    PlacePhoto(slot, bytes);
-                else _model.Notice = "No se pudo usar la cámara.";
-            }
-            catch
-            {
-                _model.Notice = "No se pudo usar la cámara.";
-                _model.Touch();
-            }
             dialog.Close();
+            _ = LoadPhotoFromCamera(slot);
         }));
         stack.Children.Add(Chrome.Word("Cerrar", dialog.Close));
         dialog.Content = stack;
         dialog.ShowDialog();
+    }
+
+    void LoadPhotoFromFile(int slot, Window? owner)
+    {
+        var pick = new OpenFileDialog { Filter = "Imágenes|*.png;*.jpg;*.jpeg;*.webp;*.bmp" };
+        bool? ok;
+        try
+        {
+            ok = owner == null ? pick.ShowDialog() : pick.ShowDialog(owner);
+        }
+        catch
+        {
+            _model.Notice = "No se pudo abrir el archivo.";
+            _model.Touch();
+            return;
+        }
+        if (ok != true || string.IsNullOrWhiteSpace(pick.FileName)) return;
+        try
+        {
+            PlacePhoto(slot, File.ReadAllBytes(pick.FileName));
+        }
+        catch
+        {
+            _model.Notice = "No se pudo leer la imagen.";
+            _model.Touch();
+        }
+    }
+
+    async Task LoadPhotoFromCamera(int slot)
+    {
+        try
+        {
+            var bytes = await CameraGrab.TakeJpegAsync();
+            if (bytes == null)
+            {
+                _model.Notice = "No se pudo usar la cámara.";
+                _model.Touch();
+                return;
+            }
+            PlacePhoto(slot, bytes);
+        }
+        catch
+        {
+            _model.Notice = "No se pudo usar la cámara.";
+            _model.Touch();
+        }
     }
 
     void PrintWords()

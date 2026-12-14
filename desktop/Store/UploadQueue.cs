@@ -79,6 +79,8 @@ public sealed class UploadQueue
                 sent += 1;
                 continue;
             }
+            if ((job["kind"]?.ToString() ?? "") == "photo")
+                TraceLog.Event("photo", "status " + code);
             if (DropCodes.Contains(code))
             {
                 File.Delete(file);
