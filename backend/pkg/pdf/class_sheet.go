@@ -415,14 +415,8 @@ func renderClassSheet(src string) ([]string, error) {
 		if strings.HasPrefix(line, "@@SUB ") || strings.TrimSpace(line) == "@@MAPA" {
 			continue
 		}
-		// The text-only PDF fallback has no SVG layer. Keep the translation
-		// readable and never print the figure directive as a question.
+		// A translation line and a figure mark stay out of the printed text.
 		if isParallelMark(line) {
-			if english, ok := strings.CutPrefix(line, homeworkEnglishMark); ok {
-				lay.setFont(false, homeworkEnglishPt)
-				lay.writeLine(english, colW, maxY, leftX, rightX)
-				lay.setFont(false, classFontPt)
-			}
 			continue
 		}
 		if strings.TrimSpace(line) == "@@HOJA" {

@@ -285,13 +285,10 @@ func parseUnitItems(src string) []unitItem {
 	return items
 }
 
-func wrapItem(text, english string, width float64, bold bool) []unitLine {
+func wrapItem(text, _ string, width float64, bold bool) []unitLine {
 	var lines []unitLine
 	for _, line := range wrapText(text, width, bold) {
 		lines = append(lines, unitLine{text: line, bold: bold})
-	}
-	for _, line := range wrapText(english, width, false) {
-		lines = append(lines, unitLine{text: line, gray: true})
 	}
 	if len(lines) == 0 && text != "" {
 		lines = []unitLine{{text: text, bold: bold}}

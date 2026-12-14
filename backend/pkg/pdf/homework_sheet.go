@@ -1024,6 +1024,7 @@ func bilingualRows(lines []string, width float64) ([]bilingualRow, float64) {
 		case line == homeworkFigureMark:
 			rows = append(rows, bilingualRow{mark: line, y: height})
 			height += homeworkFigureHmm
+		case strings.HasPrefix(line, homeworkEnglishMark):
 		case isUnderscoreLine(line):
 			rows = append(rows, bilingualRow{text: line, y: height})
 			height += homeworkLineHmm
