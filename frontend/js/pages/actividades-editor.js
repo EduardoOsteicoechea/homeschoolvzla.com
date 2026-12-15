@@ -361,6 +361,12 @@ const regionScores = new Map();
 let zoomInk = null;
 let zoomRemote = null;
 let zoomLive = null;
+let zoomFigure = null;
+let zoomFigureRemote = null;
+let zoomFigureLive = null;
+let zoomFigureCommitted = null;
+let zoomFigureBox = null;
+let zoomSurface = null;
 let inkStopped = false;
 let zoomCommitted = null;
 let saveQueued = false;
@@ -468,15 +474,18 @@ function build() {
       undoLast();
       return;
     }
-    if (state.classReadOn && !typing) {
-      if (event.key === "ArrowLeft") {
+    if ((event.key === "ArrowLeft" || event.key === "ArrowRight") && !typing) {
+      const zoomOpen = state.zoomRegion && zoomModal && !zoomModal.hidden;
+      const aimZoom = zoomOpen && zoomModal.contains(document.activeElement);
+      if (aimZoom) {
         event.preventDefault();
-        stepClassRead(-1);
+        if (event.key === "ArrowLeft") stepZoomBack();
+        else stepZoomQuestion();
         return;
       }
-      if (event.key === "ArrowRight") {
+      if (state.classReadOn) {
         event.preventDefault();
-        stepClassRead(1);
+        stepClassRead(event.key === "ArrowLeft" ? -1 : 1);
         return;
       }
     }
@@ -1309,16 +1318,23 @@ function paintRemoteEntry(entry) {
   entry.node.setAttribute("data-theme", entry.theme);
   if (entry.theme !== sheetTheme()) entry.node.setAttribute("data-theme-flip", "1");
   else entry.node.removeAttribute("data-theme-flip");
-  if (!zoomRemote) return;
-  let copy = zoomRemote.querySelector(`[data-stroke="${entry.node.getAttribute("data-stroke")}"]`);
+  mirrorRemoteStroke(zoomRemote, entry, d);
+  mirrorRemoteStroke(zoomFigureRemote, entry, d);
+}
+
+function mirrorRemoteStroke(layer, entry, d) {
+  if (!layer) return;
+  let copy = layer.querySelector(`[data-stroke="${entry.node.getAttribute("data-stroke")}"]`);
   if (!copy) {
     copy = entry.node.cloneNode(false);
-    zoomRemote.append(copy);
+    layer.append(copy);
   }
   copy.setAttribute("d", d);
   copy.setAttribute("stroke", entry.color);
   copy.setAttribute("stroke-width", String(entry.width));
   copy.setAttribute("data-theme", entry.theme);
+  if (entry.theme !== sheetTheme()) copy.setAttribute("data-theme-flip", "1");
+  else copy.removeAttribute("data-theme-flip");
 }
 
 function remoteBegin(msg) {
@@ -1677,6 +1693,7 @@ function clearLive() {
   livePath = null;
   inkLive?.replaceChildren();
   zoomLive?.replaceChildren();
+  zoomFigureLive?.replaceChildren();
 }
 
 function scheduleLive() {
@@ -1685,6 +1702,7 @@ function scheduleLive() {
 }
 
 function drawTarget() {
+  if (zoomSurface) return zoomSurface;
   return state.zoomRegion && zoomInk ? zoomInk : ink;
 }
 
@@ -1811,6 +1829,7 @@ function paintLivePath() {
   });
   paintShapeList(inkLive, shapes);
   paintShapeList(zoomLive, shapes);
+  paintShapeList(zoomFigureLive, shapes);
 }
 
 function paintFrame() {
@@ -2843,16 +2862,27 @@ function paintRegionZoom(keep) {
   const availW = body.clientWidth - (parseFloat(style.paddingLeft) || 0) - (parseFloat(style.paddingRight) || 0);
   const availH = body.clientHeight - (parseFloat(style.paddingTop) || 0) - (parseFloat(style.paddingBottom) || 0);
   if (availW <= 0 || availH <= 0 || frame.w <= 0 || frame.h <= 0) return;
-  const fit = Math.min(availW / frame.w, availH / frame.h);
-  const scale = fit * (state.regionZoom || 1);
   const prevW = Math.max(body.scrollWidth, 1);
   const prevH = Math.max(body.scrollHeight, 1);
   const cx = keep ? (body.scrollLeft + body.clientWidth / 2) / prevW : 0.5;
   const cy = keep ? (body.scrollTop + body.clientHeight / 2) / prevH : 0.5;
   stage.style.minWidth = `${availW}px`;
   stage.style.minHeight = `${availH}px`;
-  zoomInk.style.width = `${Math.max(frame.w * scale, 1)}px`;
-  zoomInk.style.height = `${Math.max(frame.h * scale, 1)}px`;
+  const zoom = state.regionZoom || 1;
+  if (zoomFigure && zoomFigureBox && zoomFigureBox.w > 0 && zoomFigureBox.h > 0) {
+    const gap = parseFloat(getComputedStyle(stage).rowGap) || 0;
+    const qAspect = frame.h / frame.w;
+    const fAspect = zoomFigureBox.h / zoomFigureBox.w;
+    const width = Math.min(availW, Math.max(1, (availH - gap) / (qAspect + fAspect))) * zoom;
+    zoomInk.style.width = `${Math.max(width, 1)}px`;
+    zoomInk.style.height = `${Math.max(width * qAspect, 1)}px`;
+    zoomFigure.style.width = `${Math.max(width, 1)}px`;
+    zoomFigure.style.height = `${Math.max(width * fAspect, 1)}px`;
+  } else {
+    const scale = Math.min(availW / frame.w, availH / frame.h) * zoom;
+    zoomInk.style.width = `${Math.max(frame.w * scale, 1)}px`;
+    zoomInk.style.height = `${Math.max(frame.h * scale, 1)}px`;
+  }
   window.requestAnimationFrame(() => {
     body.scrollLeft = cx * body.scrollWidth - body.clientWidth / 2;
     body.scrollTop = cy * body.scrollHeight - body.clientHeight / 2;
@@ -3005,13 +3035,21 @@ function paintZoomInk() {
     }
   }
   zoomCommitted.replaceChildren(...nodes);
+  if (zoomFigureCommitted) zoomFigureCommitted.replaceChildren(...nodes.map((node) => node.cloneNode(true)));
 }
 
-function fillZoomSheet(region) {
-  state.regionZoom = 1;
-  const view = zoomView(region);
-  zoomInk.setAttribute("viewBox", `${view.x} ${view.y} ${view.w} ${view.h}`);
-  zoomInk.style.aspectRatio = `${view.w} / ${view.h}`;
+function limitRect(box) {
+  const limit = document.createElementNS(SVG_NS, "rect");
+  limit.setAttribute("class", "homework-task__zoom-limit");
+  const pad = 0.12;
+  limit.setAttribute("x", String(box.x + pad));
+  limit.setAttribute("y", String(box.y + pad));
+  limit.setAttribute("width", String(Math.max(0.2, box.w - pad * 2)));
+  limit.setAttribute("height", String(Math.max(0.2, box.h - pad * 2)));
+  return limit;
+}
+
+function zoomBackground() {
   const frame = document.createElementNS(SVG_NS, "g");
   frame.setAttribute("class", "homework-task__zoom-bg");
   if (bg?.dataset.photo === "true") frame.dataset.photo = "true";
@@ -3024,18 +3062,74 @@ function fillZoomSheet(region) {
     copy.setAttribute("height", String(HOMEWORK_PAGE_H));
     frame.append(copy);
   }
-  zoomCommitted = document.createElementNS(SVG_NS, "g");
-  zoomRemote = document.createElementNS(SVG_NS, "g");
-  zoomLive = document.createElementNS(SVG_NS, "g");
-  const limit = document.createElementNS(SVG_NS, "rect");
-  limit.setAttribute("class", "homework-task__zoom-limit");
-  const pad = 0.12;
-  const ink = inkLimit(region);
-  limit.setAttribute("x", String(ink.x + pad));
-  limit.setAttribute("y", String(ink.y + pad));
-  limit.setAttribute("width", String(Math.max(0.2, ink.w - pad * 2)));
-  limit.setAttribute("height", String(Math.max(0.2, ink.h - pad * 2)));
-  zoomInk.replaceChildren(frame, zoomCommitted, zoomRemote, zoomLive, limit);
+  return frame;
+}
+
+function mountZoomSurface(svg, view, box) {
+  svg.setAttribute("viewBox", `${view.x} ${view.y} ${view.w} ${view.h}`);
+  svg.style.aspectRatio = `${view.w} / ${view.h}`;
+  const committed = document.createElementNS(SVG_NS, "g");
+  const remote = document.createElementNS(SVG_NS, "g");
+  const live = document.createElementNS(SVG_NS, "g");
+  svg.replaceChildren(zoomBackground(), committed, remote, live, limitRect(box));
+  return { committed, remote, live };
+}
+
+function bindZoomSurface(svg) {
+  svg.setAttribute("class", "homework-task__zoom-sheet");
+  svg.addEventListener("pointerdown", onPointerDown);
+  svg.addEventListener("pointermove", onPointerMove);
+  svg.addEventListener("pointerup", onPointerUp);
+  svg.addEventListener("pointercancel", onPointerUp);
+  svg.addEventListener("selectstart", (event) => event.preventDefault());
+  svg.addEventListener("dragstart", (event) => event.preventDefault());
+}
+
+function dropZoomFigure() {
+  const node = zoomFigure;
+  zoomFigure = null;
+  zoomFigureRemote = null;
+  zoomFigureLive = null;
+  zoomFigureCommitted = null;
+  zoomFigureBox = null;
+  if (zoomSurface === node) zoomSurface = null;
+  node?.remove();
+}
+
+function figureForQuestion(region) {
+  const page = (state.payload?.sheets || []).find((item) => item?.kind === "actividad" && item.index === region?.sheet);
+  const unit = (page?.units || []).find((item) => item?.kind === "figure");
+  if (!unit) return null;
+  const first = classQuestions().find((item) => item.sheet === region.sheet);
+  if (!first || first.id !== region.id) return null;
+  const box = { x: Number(unit.x), y: Number(unit.y), w: Number(unit.w), h: Number(unit.h) };
+  if (![box.x, box.y, box.w, box.h].every((n) => Number.isFinite(n)) || box.w <= 0 || box.h <= 0) return null;
+  return box;
+}
+
+function fillZoomSheet(region) {
+  state.regionZoom = 1;
+  zoomSurface = null;
+  const view = zoomView(region);
+  const layers = mountZoomSurface(zoomInk, view, inkLimit(region));
+  zoomCommitted = layers.committed;
+  zoomRemote = layers.remote;
+  zoomLive = layers.live;
+  const figure = figureForQuestion(region);
+  if (figure) {
+    if (!zoomFigure) {
+      zoomFigure = document.createElementNS(SVG_NS, "svg");
+      bindZoomSurface(zoomFigure);
+      zoomInk.parentElement?.append(zoomFigure);
+    }
+    const figLayers = mountZoomSurface(zoomFigure, figure, figure);
+    zoomFigureCommitted = figLayers.committed;
+    zoomFigureRemote = figLayers.remote;
+    zoomFigureLive = figLayers.live;
+    zoomFigureBox = figure;
+  } else {
+    dropZoomFigure();
+  }
   paintZoomInk();
   for (const entry of remoteStrokes.values()) paintRemoteEntry(entry);
   window.requestAnimationFrame(() => paintRegionZoom(false));
@@ -3338,8 +3432,32 @@ async function captureZoomShot() {
   const clone = zoomInk.cloneNode(true);
   clone.querySelector(".homework-task__zoom-limit")?.remove();
   clone.setAttribute("xmlns", SVG_NS);
-  const xml = new XMLSerializer().serializeToString(clone);
-  return rasterSvg(xml, zoomView(region), { max: 800, type: "image/jpeg", quality: 0.7 });
+  if (!zoomFigure || !zoomFigureBox) {
+    const xml = new XMLSerializer().serializeToString(clone);
+    return rasterSvg(xml, zoomView(region), { max: 800, type: "image/jpeg", quality: 0.7 });
+  }
+  const q = zoomView(region);
+  const gap = 4;
+  const width = Math.max(q.w, zoomFigureBox.w);
+  const qh = q.h * (width / q.w);
+  const fh = zoomFigureBox.h * (width / zoomFigureBox.w);
+  const height = qh + gap + fh;
+  clone.setAttribute("x", "0");
+  clone.setAttribute("y", "0");
+  clone.setAttribute("width", String(width));
+  clone.setAttribute("height", String(qh));
+  const fig = zoomFigure.cloneNode(true);
+  fig.querySelector(".homework-task__zoom-limit")?.remove();
+  fig.setAttribute("x", "0");
+  fig.setAttribute("y", String(qh + gap));
+  fig.setAttribute("width", String(width));
+  fig.setAttribute("height", String(fh));
+  const wrap = document.createElementNS(SVG_NS, "svg");
+  wrap.setAttribute("xmlns", SVG_NS);
+  wrap.setAttribute("viewBox", `0 0 ${width} ${height}`);
+  wrap.append(clone, fig);
+  const xml = new XMLSerializer().serializeToString(wrap);
+  return rasterSvg(xml, { x: 0, y: 0, w: width, h: height }, { max: 800, type: "image/jpeg", quality: 0.7 });
 }
 
 function ensureImmerseChat() {
@@ -3372,13 +3490,16 @@ function closeZoomModal() {
   zoomLive = null;
   zoomRemote = null;
   zoomCommitted = null;
+  dropZoomFigure();
   if (zoomInk) zoomInk.replaceChildren();
   if (zoomModal) zoomModal.hidden = true;
+  syncPair();
   paintInk();
   paintRail();
 }
 
 function inkLimit(region) {
+  if (zoomSurface === zoomFigure && zoomFigureBox) return zoomFigureBox;
   const inkW = Number(region?.inkW);
   const inkH = Number(region?.inkH);
   if (Number.isFinite(inkW) && inkW > 0 && Number.isFinite(inkH) && inkH > 0) {
@@ -3424,20 +3545,22 @@ function classQuestions() {
   return out;
 }
 
-function showZoomQuestion(index) {
+function showZoomQuestion(index, opts = {}) {
   const questions = classQuestions();
   if (!questions.length || !zoomModal) return;
-  if (state.classReadOn) closeClassRead();
+  const keepRead = Boolean(opts.keepRead) || (state.classReadOn && !zoomModal.hidden);
+  if (state.classReadOn && !keepRead) closeClassRead();
   if (!state.immerseOn) setTool("draw");
   const at = Math.min(Math.max(index, 0), questions.length - 1);
   state.immerseOn = true;
   state.immerseAt = at;
   const q = questions[at];
   state.zoomRegion = q;
-  if (q.sheet !== state.sheetIndex) showSheet(q.sheet, { keepZoom: true });
+  if (q.sheet !== state.sheetIndex) showSheet(q.sheet, { keepZoom: true, keepRead: true });
   fillZoomSheet(q);
   paintZoomChrome();
   zoomModal.hidden = false;
+  syncPair();
   paintRail();
 }
 
@@ -3953,6 +4076,7 @@ function openClassRead(index) {
   state.classReadAt = Math.min(Math.max(index, 0), items.length - 1);
   classRead.hidden = false;
   paintClassRead();
+  syncPair();
   paintRail();
 }
 
@@ -3960,7 +4084,28 @@ function closeClassRead() {
   const was = state.classReadOn || (classRead && !classRead.hidden);
   state.classReadOn = false;
   if (classRead) classRead.hidden = true;
-  if (was) paintRail();
+  syncPair();
+  if (was) {
+    paintRail();
+    if (state.zoomRegion) paintRegionZoom(false);
+  }
+}
+
+function syncPair() {
+  const pair = Boolean(state.classReadOn && state.zoomRegion && classRead && !classRead.hidden && zoomModal && !zoomModal.hidden);
+  classRead?.classList.toggle("homework-task--pair", pair);
+  zoomModal?.classList.toggle("homework-task--pair", pair);
+}
+
+function openPair() {
+  const items = classParagraphs();
+  const questions = classQuestions();
+  if (!items.length || !questions.length || !classRead || !zoomModal) return;
+  state.classReadOn = true;
+  state.classReadAt = Math.min(Math.max(state.classReadAt, 0), items.length - 1);
+  classRead.hidden = false;
+  paintClassRead();
+  showZoomQuestion(state.immerseOn ? state.immerseAt : 0, { keepRead: true });
 }
 
 function classReadTip(item, index) {
@@ -3993,15 +4138,25 @@ function paintDrawRail() {
   const off = locked();
   const modes = el("div", { class: "homework-ink-rail__modes", role: "group", "aria-label": "Modo de la clase" });
   const readable = classParagraphs().length > 0;
+  const asking = classQuestions().length > 0;
+  const pair = Boolean(state.classReadOn && state.zoomRegion);
   modes.append(
     railButton("Clase inmersiva", () => openClassRead(state.classReadAt), {
       icon: "auto_stories",
-      pressed: state.classReadOn,
+      pressed: state.classReadOn && !state.zoomRegion,
       disabled: !readable,
     }),
-    railButton("Hoja", () => closeClassRead(), {
+    railButton("Par inmersivo", () => openPair(), {
+      icon: "vertical_split",
+      pressed: pair,
+      disabled: !readable || !asking,
+    }),
+    railButton("Hoja", () => {
+      if (state.zoomRegion) closeZoomModal();
+      closeClassRead();
+    }, {
       icon: "description",
-      pressed: !state.classReadOn,
+      pressed: !state.classReadOn && !state.zoomRegion,
     }),
   );
   const tools = el("div", { class: "homework-ink-rail__tools" });
@@ -5046,14 +5201,14 @@ function stopSpray() {
 }
 
 function onZoomSheet(event) {
-  return event.currentTarget === zoomInk;
+  return event.currentTarget === zoomInk || event.currentTarget === zoomFigure;
 }
 
 function onPointerDown(event) {
   if (onZoomSheet(event) && state.tool === "pan") {
     event.preventDefault();
     state.zoomDrag = { id: event.pointerId, x: event.clientX, y: event.clientY };
-    zoomInk.setPointerCapture(event.pointerId);
+    event.currentTarget.setPointerCapture(event.pointerId);
     return;
   }
   if (onZoomSheet(event)) event.preventDefault();
@@ -5063,6 +5218,7 @@ function onPointerDown(event) {
     if (event.pointerType === "pen") state.penSeen = true;
     if (restingFinger(event) || state.drawPointer != null) return;
   } else if (state.fingers.size > 1) return;
+  if (onZoomSheet(event)) zoomSurface = event.currentTarget;
   readInkRect();
   const point = pointFromClient(event.clientX, event.clientY);
   if (!point || !homeworkInkAllowed(point.x, point.y)) return;
@@ -5133,6 +5289,7 @@ function onPointerUp(event) {
   }
   if (Number.isFinite(event.clientX)) pendingMoves.push({ samples: [{ clientX: event.clientX, clientY: event.clientY }], predicted: [] });
   flushMoves();
+  zoomSurface = null;
   roomNoteDraft();
   const current = state.draft;
   state.draft = null;
