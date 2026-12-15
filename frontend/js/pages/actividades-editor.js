@@ -2227,7 +2227,7 @@ function openReviewDialog(transcript, pdfBase64, filename, attempt, score, items
   const verdictLine = verdict ? el("p", {
     class: "homework-task__verdict",
     "data-mark": band,
-  }, `En promedio es ${verdict}.`) : null;
+  }, `Saliste ${verdict}.`) : null;
   if (Array.isArray(items) && items.length) {
     for (const item of items) {
       const block = el("article", { class: "homework-task__transcript-item" });
@@ -2252,28 +2252,34 @@ function openReviewDialog(transcript, pdfBase64, filename, attempt, score, items
   } else {
     body.append(el("p", {}, transcript || ""));
   }
-  const download = el("button", { type: "button", class: "button" }, "Descargar la hoja");
-  download.addEventListener("click", () => {
-    const raw = atob(pdfBase64 || "");
-    const bytes = new Uint8Array(raw.length);
-    for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
-    const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = filename || "repaso.pdf";
-    link.click();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-  });
   const cartoon = verdictCartoon(band);
   const art = cartoon ? el("img", {
     class: "homework-task__verdict-art",
     src: cartoon.src,
     alt: cartoon.alt,
   }) : null;
-  dialog.append(head);
-  if (verdictLine) dialog.append(verdictLine);
-  dialog.append(body, copyProcessButton(workflow), download);
-  if (art) dialog.append(art);
+  const side = el("aside", { class: "homework-task__grade-side" });
+  if (verdictLine) side.append(verdictLine);
+  if (art) side.append(art);
+  const copy = copyProcessButton(workflow);
+  copy.textContent = "Copiar";
+  const pass = band !== "mid" && band !== "bad";
+  const again = el("button", {
+    type: "button",
+    class: "button",
+    title: pass ? "Continuar" : "Repetir",
+  }, pass ? "Continuar" : "Repetir");
+  again.addEventListener("click", () => {
+    closeHost();
+    if (!pass) setTool("draw");
+  });
+  const actions = el("div", { class: "homework-task__grade-actions" });
+  actions.append(copy, again);
+  const main = el("div", { class: "homework-task__grade-main" });
+  main.append(body, actions);
+  const split = el("div", { class: "homework-task__grade-split" });
+  split.append(side, main);
+  dialog.append(head, split);
   host.append(dialog);
   host.addEventListener("click", (event) => {
     if (event.target === host) closeHost();

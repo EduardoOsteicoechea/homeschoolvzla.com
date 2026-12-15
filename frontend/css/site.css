@@ -7003,6 +7003,45 @@ body[data-page="agentes"] main {
   min-height: 0;
 }
 
+.homework-task__grade-split {
+  display: flex;
+  flex: 1;
+  gap: var(--rail-gap);
+  min-height: 0;
+  min-width: 0;
+}
+
+.homework-task__grade-side {
+  display: flex;
+  flex: 0 0 calc(var(--button-size) * 7);
+  flex-direction: column;
+  align-items: center;
+  gap: var(--rail-gap);
+  min-width: 0;
+}
+
+.homework-task__grade-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--rail-gap);
+  min-width: 0;
+  min-height: 0;
+}
+
+.homework-task__grade-actions {
+  display: flex;
+  flex: 0 0 auto;
+  justify-content: flex-end;
+  gap: var(--rail-gap);
+}
+
+.homework-task__grade-actions button {
+  width: auto;
+  height: var(--control-height);
+  padding: var(--control-padding-block) var(--control-padding-inline);
+}
+
 .homework-task__verdict {
   margin: 0;
   font-size: var(--font-size-lg);
@@ -7014,10 +7053,10 @@ body[data-page="agentes"] main {
   display: block;
   flex: 0 0 auto;
   width: auto;
-  max-width: calc(var(--button-size) * 6);
+  max-width: 100%;
   max-height: calc(var(--button-size) * 4);
   height: auto;
-  margin: 0 auto;
+  margin: 0;
 }
 
 .homework-task__verdict[data-mark="ok"] {
