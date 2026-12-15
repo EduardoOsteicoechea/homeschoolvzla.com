@@ -36,6 +36,7 @@
 | web | Los puntos de la barra de progreso son cuadritos con el número de la pregunta. Abajo quedan solo las dos flechas. | El contador en vertical entre las flechas no se leía, y el círculo no decía cuál pregunta era. |
 | web | La revisión de la clase ocupa la vista, con el veredicto arriba y una caricatura abajo: contenta, embromada o golpeada. | El informe quedaba chico y el promedio no se veía de un vistazo. |
 | web | La revisión se parte en dos: a la izquierda «Saliste…» y la caricatura, a la derecha lo escrito, y abajo Copiar junto a Continuar o Repetir. | El veredicto, el dibujo y los botones estaban en una sola columna. |
+| web | La caricatura de la revisión queda al doble, en el mismo panel de la izquierda. | Se leía chica al lado del informe. |
 | web | La foto de una sola pregunta sale a la misma escala que la hoja, sin agrandarla a 1600 px. | Esa foto grande hacía que una pregunta tardara más que la clase entera. |
 | web | La pregunta suelta pide la foto en detalle bajo. La clase completa sigue en detalle alto. | El detalle alto conservaba la foto y alargaba esa única llamada. |
 
