@@ -24,6 +24,7 @@
 | web | En la multiplicación larga, una línea corrida vale con los dígitos del producto. El cero del número se conserva; solo se omite el cero del lugar. | 1320 × 311 tenía bien 1320, 1320, 3960 y 410520, y la segunda línea salía mala. |
 | web | Cada recuadro de la planilla lleva el tipo de ejercicio: tabla, multiplicación o división. La división se revisa por el cociente y el residuo. | 756 ÷ 6 se leía como una multiplicación y salía en 0. |
 | web | La dirección de la clase guarda la hoja y el recuadro abierto, de la actividad o de la clase. Al recargar se abre ese mismo. | Recargar volvía a la hoja y perdía el recuadro. |
+| web | Al recargar, la clase abre el recuadro que ya estaba en la dirección y no el primer párrafo. | El arranque abría la clase en el párrafo 1 y reescribía la dirección. |
 | web | La clase abre en lectura: el primer botón de la segunda barra muestra un párrafo grande, solo lectura, con flechas y «1 de n». El segundo botón deja ver la hoja completa. | El texto de la clase se leía en cuatro columnas pequeñas. |
 | web | El día 52, Biblia incluida, trae clase inmersiva y par. Generar una clase deja la hoja, la clase inmersiva, el modo inmersivo y el par. | Biblia abría solo en las quince preguntas y esos dos modos quedaban apagados. |
 | web | El dictador, en Lenguaje, Identidad, Ciencias y Matemática. `@@DICTADO` imprime rayas y, en la actividad inmersiva, cada punto dice una oración. Se puede revisar esa oración o el dictado completo. | El niño copia al oído, sin ver el texto en la hoja. |

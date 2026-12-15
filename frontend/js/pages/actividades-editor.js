@@ -6272,8 +6272,10 @@ function sheetUrl(day, sectionId, sheetIndex) {
   return sheetIndex > 1 ? `${url}?hoja=${sheetIndex}` : url;
 }
 
+let holdPlace = false;
+
 function writePlace() {
-  if (!(planDay > 0) || !section || state.savedView) return;
+  if (holdPlace || !(planDay > 0) || !section || state.savedView) return;
   const grade = nivel || LEVELS[0][0];
   const url = clasesPath(studentKey, [grade, String(Math.ceil(planDay / 5)), String(planDay), section]);
   const params = new URLSearchParams();
@@ -6299,10 +6301,10 @@ function placeIndex(token, rows, idOf) {
   return -1;
 }
 
-function restorePlace() {
-  const params = new URLSearchParams(location.search);
-  const act = placeIndex(params.get("actividad"), classQuestions(), (item) => item.id);
-  const read = placeIndex(params.get("clase"), classParagraphs(), (item) => item.id);
+function restorePlace(params) {
+  const query = params instanceof URLSearchParams ? params : new URLSearchParams(location.search);
+  const act = placeIndex(query.get("actividad"), classQuestions(), (item) => item.id);
+  const read = placeIndex(query.get("clase"), classParagraphs(), (item) => item.id);
   if (read >= 0 && act >= 0) {
     const items = classParagraphs();
     if (items.length && classRead) {
@@ -6821,7 +6823,7 @@ function prefetchDay(day, except) {
   for (const id of ids) void fetchHomework(day, id).catch(() => {});
 }
 
-function applySheet(sectionId, data, sheetIndex) {
+function applySheet(sectionId, data, sheetIndex, opts = {}) {
   section = sectionId;
   state.payload = data;
   adoptTime(planDay, sectionId, data.elapsedSeconds, Boolean(data.readOnly));
@@ -6829,7 +6831,7 @@ function applySheet(sectionId, data, sheetIndex) {
   const pick = (data.sheets || []).some((item) => item.index === sheetIndex) ? sheetIndex : first;
   showSheet(pick);
   void flushOutbox();
-  openClassRead(0);
+  if (!opts.keepPlace) openClassRead(0);
 }
 
 async function keepRicherLocal(day, sectionId, serverPayload) {
@@ -7255,10 +7257,14 @@ async function loadSheet() {
     const first = data.sheets?.[0]?.index ?? 1;
     const wanted = params.has("hoja") ? asked : (stored || first);
     const pick = (data.sheets || []).some((item) => item.index === wanted) ? wanted : first;
-    applySheet(section, data, pick);
+    const hasPlace = params.has("actividad") || params.has("clase") || params.has("hoja");
+    holdPlace = true;
+    applySheet(section, data, pick, { keepPlace: hasPlace });
     await sheetPainted();
-    if (ticket === viewTicket) restorePlace();
+    holdPlace = false;
+    if (ticket === viewTicket && (params.has("actividad") || params.has("clase"))) restorePlace(params);
   } finally {
+    holdPlace = false;
     if (ticket === viewTicket) setSheetLoading(false);
   }
 }
