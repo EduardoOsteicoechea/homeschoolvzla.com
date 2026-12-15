@@ -2366,13 +2366,15 @@ async function saveTutorGrade(scoreInput, passwordInput, submit) {
       return;
     }
     forgetScores();
-    if (state.payload) {
-      state.payload.readOnly = true;
-      state.payload.locked = true;
+    if (dayPassed(planDay)) {
+      if (state.payload) {
+        state.payload.readOnly = true;
+        state.payload.locked = true;
+      }
+      timeStopped = true;
+      timeAnchor = 0;
+      paintTime();
     }
-    timeStopped = true;
-    timeAnchor = 0;
-    paintTime();
     paintRail();
     closeTutorGrade();
     void flushTime();
@@ -4043,7 +4045,7 @@ function paintSheetRail() {
     const button = el("button", {
       type: "button",
       class: "site-rail__review",
-      title: state.payload?.readOnly ? "El intento ya está corregido." : (progress || "revisar"),
+      title: state.payload?.readOnly ? (dayPassed(planDay) ? "Este día ya pasó." : "El intento ya está corregido.") : (progress || "revisar"),
       "aria-label": progress ? `revisar ${progress}` : "revisar",
     });
     button.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "fact_check"));

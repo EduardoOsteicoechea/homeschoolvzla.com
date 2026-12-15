@@ -155,8 +155,12 @@ func (a *App) putEoschoolHomeworkHandler(w http.ResponseWriter, r *http.Request)
 		a.writeSafeError(w, r, http.StatusForbidden, "forbidden")
 		return
 	}
-	if a.homeworkLocked(r, ownerID, studentKey, body.PlanDay, section) || a.homeworkFrozen(r.Context(), ownerID, studentKey, body.PlanDay, section) {
-		writeErr(w, r, http.StatusConflict, "conflict", "El intento ya está corregido.")
+	if a.homeworkFrozen(r.Context(), ownerID, studentKey, body.PlanDay, section) {
+		writeErr(w, r, http.StatusConflict, "conflict", "Este día ya pasó.")
+		return
+	}
+	if a.homeworkLocked(r, ownerID, studentKey, body.PlanDay, section) {
+		writeErr(w, r, http.StatusConflict, "conflict", "La hoja está cerrada.")
 		return
 	}
 	svg := strings.TrimSpace(body.SVG)
@@ -324,7 +328,7 @@ func (a *App) postEoschoolHomeworkLockHandler(w http.ResponseWriter, r *http.Req
 		return
 	}
 	if !body.Locked && a.homeworkFrozen(r.Context(), ownerID, studentKey, body.PlanDay, section) {
-		writeErr(w, r, http.StatusConflict, "conflict", "El intento ya está corregido.")
+		writeErr(w, r, http.StatusConflict, "conflict", "Este día ya pasó.")
 		return
 	}
 	if err := a.homeworkLock.Set(r.Context(), ownerID, studentKey, body.PlanDay, section, body.Locked); err != nil {
@@ -545,23 +549,19 @@ func (a *App) putHomeworkTimeHandler(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{"seconds": stored, "stopped": stopped})
 }
 
-func (a *App) homeworkFrozen(ctx context.Context, ownerID, studentKey string, planDay int, section string) bool {
-	if a.eoschoolCurriculum == nil {
-		return false
+func (a *App) homeworkFrozen(_ context.Context, _, _ string, planDay int, _ string) bool {
+	return schoolDayPassed(planDay)
+}
+
+func schoolDayPassed(planDay int) bool {
+	loc, err := time.LoadLocation("America/Caracas")
+	if err != nil {
+		loc = time.FixedZone("VET", -4*60*60)
 	}
-	doc, found, err := a.eoschoolCurriculum.GetWithoutInks(ctx, ownerID, studentKey)
-	if err != nil || !found {
-		return false
-	}
-	key := eoschoolCurriculumSectionKey("d"+strconv.Itoa(planDay), section)
-	if homeworkAttemptFrozen(&doc, key) {
-		return true
-	}
-	if doc.ActivityScores == nil {
-		return false
-	}
-	_, scored := doc.ActivityScores[key]
-	return scored
+	now := time.Now().In(loc)
+	today := now.Format("2006-01-02")
+	day := pdf.HomeworkCalendar(planDay).Format("2006-01-02")
+	return day < today
 }
 
 func (a *App) drawingInks(ctx context.Context, ownerID, studentKey string, planDay int, section string) []EoschoolHomeworkInkSnap {

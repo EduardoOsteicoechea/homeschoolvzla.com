@@ -40,6 +40,10 @@ func (a *App) postHomeworkReviewHandler(w http.ResponseWriter, r *http.Request) 
 	if !ok {
 		return
 	}
+	if schoolDayPassed(planDay) {
+		writeErr(w, r, http.StatusConflict, "conflict", "Este día ya pasó.")
+		return
+	}
 	pages, err := reviewPageImages(r)
 	if err != nil {
 		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
@@ -92,6 +96,10 @@ func (a *App) postHomeworkReviewRegionHandler(w http.ResponseWriter, r *http.Req
 	}
 	planDay, section, studentKey, user, ownerID, ok := a.reviewRequest(w, r)
 	if !ok {
+		return
+	}
+	if schoolDayPassed(planDay) {
+		writeErr(w, r, http.StatusConflict, "conflict", "Este día ya pasó.")
 		return
 	}
 	page, err := strconv.Atoi(strings.TrimSpace(r.FormValue("page")))
@@ -158,6 +166,9 @@ func (a *App) runRegionJob(r *http.Request, job *reviewJob, user *User, ownerID,
 	ctx = withReviewJob(ctx, job)
 	defer keepReviewTrace(trace)
 	ctx = a.attachReviewPack(ctx, ownerID, studentKey, planDay, section)
+	if all, found := pdf.HomeworkPracticeTargets(planDay, section); found {
+		ctx = withReviewQuestions(ctx, reviewTargetPrompts(all))
+	}
 	_, _, age := a.reviewContext(ctx, ownerID, studentKey, planDay, section)
 	sheet, _ := pdf.ReviewSheetText(planDay, section)
 	reviewNote(ctx, "edad", strconv.Itoa(age))
@@ -253,7 +264,7 @@ func (a *App) writeHomeworkReview(w http.ResponseWriter, r *http.Request, user *
 	body, err := a.storeHomeworkReview(r, user, ownerID, studentKey, planDay, section, read, nil)
 	if err != nil {
 		if errors.Is(err, errHomeworkFrozen) {
-			writeErr(w, r, http.StatusConflict, "conflict", "El intento ya está corregido.")
+			writeErr(w, r, http.StatusConflict, "conflict", "Este día ya pasó.")
 			return
 		}
 		if errors.Is(err, errEoschoolActivityRecord) {
@@ -267,6 +278,9 @@ func (a *App) writeHomeworkReview(w http.ResponseWriter, r *http.Request, user *
 }
 
 func (a *App) storeHomeworkReview(r *http.Request, user *User, ownerID, studentKey string, planDay int, section string, read reviewRead, pages map[int][]byte) (map[string]any, error) {
+	if schoolDayPassed(planDay) {
+		return nil, errHomeworkFrozen
+	}
 	fills := reviewFills(read)
 	transcript := reviewTranscript(planDay, section, read.Summary, fills)
 	record, err := normalizeEoschoolActivityRecord(reviewRecord(read.Summary, transcript, read), studentKey, fmt.Sprintf("d%d", planDay), section)

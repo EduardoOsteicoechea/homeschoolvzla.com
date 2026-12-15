@@ -50,15 +50,15 @@ Este párrafo es un texto informativo. Explica cómo es algo, sin contar un día
 @@SUB Día 52 · 15 de diciembre de 2026 · La respuesta está en la clase.
 
 ## Actividades
-1. Pinta de rojo el rollo del cuento, de azul el del poema y de verde el de la adivinanza. Escribe cada tipo bajo su color.
+1. Pinta de rojo el rollo del cuento, de azul el del poema y de verde el de la adivinanza. Escribe cada tipo bajo su color. Las tres preguntas que siguen piden el tipo de cada color de esta pregunta.
 @@FIG 55
-2. Tipo del rollo rojo
+2. Tipo del rollo rojo de la pregunta 1. En esa pregunta el rojo es el cuento.
 ____________________________________
 
-3. Tipo del rollo azul
+3. Tipo del rollo azul de la pregunta 1. En esa pregunta el azul es el poema.
 ____________________________________
 
-4. Tipo del rollo verde
+4. Tipo del rollo verde de la pregunta 1. En esa pregunta el verde es la adivinanza.
 ____________________________________
 
 5. ¿Para qué está hecha la copla?

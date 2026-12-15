@@ -204,8 +204,8 @@ func homeworkAttemptFrozen(doc *EoschoolCurriculumProgressDoc, key string) bool 
 	return retry <= latest
 }
 
-// reviewTargetNumber is the attempt a new reading may create.
-// A number that already has a grade is never a target: that reading stays as it was.
+// homeworkReviewTarget is the attempt a new reading writes.
+// While the school day is still open, a later reading replaces that attempt.
 func homeworkReviewTarget(attempts []EoschoolHomeworkAttempt, retry int) (int, error) {
 	row := &EoschoolCurriculumProgressDoc{
 		HomeworkRetry:    map[string]int{"k": retry},
@@ -214,11 +214,6 @@ func homeworkReviewTarget(attempts []EoschoolHomeworkAttempt, retry int) (int, e
 	n := reviewTargetNumber(row, "k")
 	if n < 1 {
 		return 0, errHomeworkFrozen
-	}
-	for _, item := range attempts {
-		if item.N == n && len(item.Items) > 0 {
-			return 0, errHomeworkFrozen
-		}
 	}
 	return n, nil
 }
@@ -253,7 +248,7 @@ func reviewTargetNumber(row *EoschoolCurriculumProgressDoc, key string) int {
 	if open > latest {
 		return open
 	}
-	return -1
+	return latest
 }
 
 func homeworkAttemptCatalog(doc *EoschoolCurriculumProgressDoc, key string, sheets int) ([]map[string]any, int, int) {

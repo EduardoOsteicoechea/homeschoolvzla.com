@@ -220,7 +220,7 @@ func (a *App) runReviewJob(r *http.Request, job *reviewJob, user *User, ownerID,
 	body, err := a.storeHomeworkReview(r, user, ownerID, studentKey, planDay, section, read, pages)
 	if err != nil {
 		if errors.Is(err, errHomeworkFrozen) {
-			job.fail("El intento ya está corregido.")
+			job.fail("Este día ya pasó.")
 			return
 		}
 		job.fail("No se pudo guardar la revisión.")
@@ -230,6 +230,14 @@ func (a *App) runReviewJob(r *http.Request, job *reviewJob, user *User, ownerID,
 	body["workflow"] = trace.text()
 	body["logId"] = trace.ID
 	job.finish(body)
+}
+
+func reviewTargetPrompts(targets []pdf.ReviewTarget) []string {
+	out := make([]string, 0, len(targets))
+	for _, target := range targets {
+		out = append(out, target.Prompt)
+	}
+	return out
 }
 
 func (a *App) gradeSheet(ctx context.Context, r *http.Request, ownerID, studentKey string, planDay int, section string, pages map[int][]byte, job *reviewJob) (reviewRead, []string, error) {
@@ -243,6 +251,11 @@ func (a *App) gradeSheet(ctx context.Context, r *http.Request, ownerID, studentK
 	job.setProgress(0, len(targets))
 	job.setStep("Leyendo las preguntas")
 	ctx = a.attachReviewPack(ctx, ownerID, studentKey, planDay, section)
+	prompts := reviewTargetPrompts(targets)
+	if all, found := pdf.HomeworkPracticeTargets(planDay, section); found && len(all) > 0 {
+		prompts = reviewTargetPrompts(all)
+	}
+	ctx = withReviewQuestions(ctx, prompts)
 	reprint, prior, age := a.reviewContext(ctx, ownerID, studentKey, planDay, section)
 	sheet, _ := pdf.ReviewSheetText(planDay, section)
 	decoded := decodeReviewPages(pages)

@@ -262,8 +262,12 @@ func (a *App) putAnswerHandler(w http.ResponseWriter, r *http.Request) {
 		a.writeSafeError(w, r, http.StatusForbidden, "forbidden")
 		return
 	}
-	if a.homeworkLocked(r, ownerID, studentKey, body.PlanDay, section) || a.homeworkFrozen(r.Context(), ownerID, studentKey, body.PlanDay, section) {
-		writeErr(w, r, http.StatusConflict, "conflict", "El intento ya está corregido.")
+	if a.homeworkFrozen(r.Context(), ownerID, studentKey, body.PlanDay, section) {
+		writeErr(w, r, http.StatusConflict, "conflict", "Este día ya pasó.")
+		return
+	}
+	if a.homeworkLocked(r, ownerID, studentKey, body.PlanDay, section) {
+		writeErr(w, r, http.StatusConflict, "conflict", "La hoja está cerrada.")
 		return
 	}
 	if a.answerInk == nil {

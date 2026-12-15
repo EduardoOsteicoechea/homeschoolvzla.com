@@ -37,6 +37,7 @@ Después explica el dato de la clase que responde esa pregunta: quién es, qué 
 Luego di si lo que él escribió es ese dato. Si falta algo, explica qué falta y pon el ejemplo que trae la clase.
 Si score es 100, cierra contando que lo que escribió es justo el dato de la clase.
 No cambies la pregunta por otra de la clase.
+Si esta pregunta nombra un color o un rollo de otra pregunta, el dato está en esa otra pregunta. No lo busques en un párrafo que no asigna el color.
 No uses las palabras criterio, nota, modelo, porcentaje, estadística ni JSON.
 Si score es 100, narration es "".`
 
@@ -55,6 +56,7 @@ Después explica el dato de la clase que esa pregunta pide, con una frase que se
 Luego di si el dibujo trae ese dato. Si falta algo, explica qué falta y pon el ejemplo que trae la clase.
 Si score es 100, cierra contando que el dibujo trae el dato de la clase.
 No cambies la pregunta por otra de la clase.
+Si esta pregunta nombra un color o un rollo de otra pregunta, el dato está en esa otra pregunta. No lo busques en un párrafo que no asigna el color.
 No uses las palabras criterio, nota, modelo, porcentaje, estadística ni JSON.
 Si score es 100, narration es "".`
 
@@ -555,9 +557,13 @@ func (a *App) reviewJudgeUser(ctx context.Context, age int, sheet, question, ans
 	b.WriteString(theme)
 	b.WriteString("\n\nClase:\n")
 	b.WriteString(strings.TrimSpace(classText))
+	if block := reviewQuestionsBlock(question, reviewQuestionsFrom(ctx)); block != "" {
+		b.WriteString("\n\n")
+		b.WriteString(block)
+	}
 	b.WriteString("\n\nPregunta de este recuadro:\n")
 	b.WriteString(strings.TrimSpace(question))
-	b.WriteString("\nEsta es la única pregunta. No la cambies por otra de la clase. La clase solo dice el dato que esta pregunta pide.\n\nRespuesta del niño:\n")
+	b.WriteString("\nLa nota es solo de esta pregunta. Las otras preguntas son contexto. Si esta habla de un color o de un rollo, el dato está en la pregunta que pide pintar, no en otro párrafo de la clase.\n\nRespuesta del niño:\n")
 	if strings.TrimSpace(answer) == "" {
 		b.WriteString("No se leyó una respuesta.")
 	} else {
@@ -567,6 +573,42 @@ func (a *App) reviewJudgeUser(ctx context.Context, age int, sheet, question, ans
 	b.WriteString("Nota:\nCuenta los criterios, los globales, los de esta materia y los de esta clase.\nCada criterio vale lo mismo.\nscore es el porcentaje de criterios que la respuesta cumple, de 0 a 100.\nSi un criterio pide un hecho y la respuesta solo lo insinúa, ese criterio no se cumple.\n")
 	if drawing {
 		b.WriteString("Mira solo el dibujo para visto.\n")
+	}
+	return b.String()
+}
+
+type reviewQuestionsKey struct{}
+
+func withReviewQuestions(ctx context.Context, questions []string) context.Context {
+	clean := make([]string, 0, len(questions))
+	for _, question := range questions {
+		question = strings.TrimSpace(question)
+		if question != "" {
+			clean = append(clean, question)
+		}
+	}
+	return context.WithValue(ctx, reviewQuestionsKey{}, clean)
+}
+
+func reviewQuestionsFrom(ctx context.Context) []string {
+	list, _ := ctx.Value(reviewQuestionsKey{}).([]string)
+	return list
+}
+
+func reviewQuestionsBlock(current string, questions []string) string {
+	if len(questions) == 0 {
+		return ""
+	}
+	var b strings.Builder
+	b.WriteString("Preguntas de esta hoja, en orden. Son contexto. La nota es solo de la pregunta de este recuadro.\n")
+	b.WriteString("Si una pregunta habla de un color o de un rollo, el sentido está en la pregunta que pide pintar, no en otro párrafo de la clase.\n")
+	want := strings.TrimSpace(current)
+	for i, question := range questions {
+		mark := ""
+		if strings.TrimSpace(question) == want {
+			mark = " ← esta"
+		}
+		fmt.Fprintf(&b, "%d. %s%s\n", i+1, strings.TrimSpace(question), mark)
 	}
 	return b.String()
 }
