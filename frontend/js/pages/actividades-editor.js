@@ -4678,7 +4678,9 @@ function buildClassRead() {
     "aria-label": "Dictador",
     "aria-pressed": "false",
   });
-  readSpeak.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "volume_up"));
+  const voice = el("span", { class: "homework-progress-rail__voice", "aria-hidden": "true" });
+  voice.append(el("span"), el("span"), el("span"));
+  readSpeak.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "volume_up"), voice);
   readSpeak.addEventListener("click", () => { void toggleClassVoice(); });
   const body = el("div", { class: "homework-task__read-body" });
   body.append(el("div", { class: "homework-task__read-block" }));

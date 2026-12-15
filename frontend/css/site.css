@@ -5935,6 +5935,62 @@ body.homework-zoom-rail-on:has(.site-menu:not([hidden])) .homework-progress-rail
   line-height: 1;
 }
 
+.homework-progress-rail__voice {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 0.125rem;
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
+
+.homework-progress-rail__nav button[aria-pressed="true"] .material-symbols-outlined {
+  display: none;
+}
+
+.homework-progress-rail__nav button[aria-pressed="true"] .homework-progress-rail__voice {
+  display: flex;
+}
+
+.homework-progress-rail__voice span {
+  display: block;
+  width: 0.1875rem;
+  height: var(--icon-size);
+  border-radius: var(--border-radius);
+  background: currentColor;
+  transform-origin: center;
+  animation: homework-voice-bar 0.7s ease-in-out infinite;
+}
+
+.homework-progress-rail__voice span:nth-child(2) {
+  animation-delay: 0.16s;
+}
+
+.homework-progress-rail__voice span:nth-child(3) {
+  animation-delay: 0.32s;
+}
+
+@keyframes homework-voice-bar {
+  0%,
+  100% {
+    transform: scaleY(0.28);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .homework-progress-rail__voice span {
+    animation: none;
+    transform: scaleY(0.55);
+  }
+
+  .homework-progress-rail__voice span:nth-child(2) {
+    transform: scaleY(1);
+  }
+}
+
 .homework-task__dictate {
   display: flex;
   flex: 0 0 auto;
