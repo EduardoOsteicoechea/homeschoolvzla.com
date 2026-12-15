@@ -661,6 +661,7 @@ func (a *App) getHomeworkAttemptsHandler(w http.ResponseWriter, r *http.Request)
 	}
 	if found {
 		doc = a.settleDay52IA(r.Context(), ownerID, studentKey, doc)
+		doc = a.settleLongProducts(r.Context(), ownerID, studentKey, doc)
 	}
 	key := eoschoolCurriculumSectionKey("d"+strconv.Itoa(planDay), section)
 	attempts := []EoschoolHomeworkAttempt{}

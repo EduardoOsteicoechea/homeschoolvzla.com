@@ -370,33 +370,16 @@ func (a *App) gradeLongProduct(ctx context.Context, target pdf.ReviewTarget, cro
 		return blank, ""
 	}
 	got := productLines(raw)
-	ones := right % 10
-	tens := (right / 10) % 10
-	hundreds := right / 100
-	want := []int{left * ones, left * tens * 10, left * hundreds * 100, left * right}
-	notes := []string{
-		"La primera línea no es la de las unidades.",
-		"La segunda línea no es la de las decenas.",
-		"La tercera línea no es la de las centenas.",
-		"El total no es la suma.",
-	}
-	note := ""
 	for i, line := range got {
-		ok := productLineOK(line, want[i])
+		ok := productLineMatches(left, right, i, line)
 		mark := "no"
 		if ok {
 			mark = "sí"
 		}
 		reviewNote(ctx, "linea", fmt.Sprintf("%d %s %s", i+1, strings.TrimSpace(line), mark))
-		if !ok && note == "" {
-			note = notes[i]
-		}
 	}
 	answer := strings.Join(got, " | ")
-	score := 0
-	if note == "" {
-		score = 100
-	}
+	score, note := judgeProductLines(left, right, got)
 	return reviewItem{Prompt: target.Prompt, Answer: answer, Correct: note == "", Narration: note, Score: score}, ""
 }
 
@@ -418,7 +401,49 @@ func productLines(raw string) []string {
 	return out
 }
 
-func productLineOK(got string, want int) bool {
+func judgeProductLines(left, right int, got []string) (int, string) {
+	notes := []string{
+		"La primera línea no es la de las unidades.",
+		"La segunda línea no es la de las decenas.",
+		"La tercera línea no es la de las centenas.",
+		"El total no es la suma.",
+	}
+	lines := got
+	if len(lines) < 4 {
+		lines = append([]string{}, lines...)
+		for len(lines) < 4 {
+			lines = append(lines, "VACIO")
+		}
+	}
+	note := ""
+	for i := 0; i < 4; i++ {
+		if !productLineMatches(left, right, i, lines[i]) && note == "" {
+			note = notes[i]
+		}
+	}
+	if note == "" {
+		return 100, ""
+	}
+	return 0, note
+}
+
+func productLineMatches(left, right, index int, got string) bool {
+	ones := right % 10
+	tens := (right / 10) % 10
+	hundreds := right / 100
+	switch index {
+	case 0:
+		return productLineOK(got, left*ones, 0)
+	case 1:
+		return productLineOK(got, left*tens*10, 1)
+	case 2:
+		return productLineOK(got, left*hundreds*100, 2)
+	default:
+		return productLineOK(got, left*right, 0)
+	}
+}
+
+func productLineOK(got string, want int, shift int) bool {
 	if strings.EqualFold(strings.TrimSpace(got), "VACIO") || strings.TrimSpace(got) == "" {
 		return want == 0
 	}
@@ -439,8 +464,130 @@ func productLineOK(got string, want int) bool {
 	if digits == full {
 		return true
 	}
-	shifted := strings.TrimRight(full, "0")
-	return shifted != "" && digits == shifted
+	if shift <= 0 {
+		return false
+	}
+	base := want
+	for i := 0; i < shift; i++ {
+		if base%10 != 0 {
+			return false
+		}
+		base /= 10
+	}
+	return digits == strconv.Itoa(base)
+}
+
+func storedProductLines(answer string) []string {
+	raw := strings.TrimSpace(answer)
+	if strings.Contains(raw, "|") {
+		parts := strings.Split(raw, "|")
+		out := make([]string, 0, 4)
+		for _, part := range parts {
+			out = append(out, strings.TrimSpace(part))
+			if len(out) == 4 {
+				break
+			}
+		}
+		for len(out) < 4 {
+			out = append(out, "VACIO")
+		}
+		return out
+	}
+	return productLines(raw)
+}
+
+func rescoreLongProducts(row *EoschoolCurriculumProgressDoc) bool {
+	if row == nil || len(row.HomeworkAttempts) == 0 {
+		return false
+	}
+	changed := false
+	for key, list := range row.HomeworkAttempts {
+		keyChanged := false
+		for i := range list {
+			if rescoreAttemptLongProducts(&list[i]) {
+				keyChanged = true
+			}
+		}
+		if !keyChanged {
+			continue
+		}
+		changed = true
+		row.HomeworkAttempts[key] = list
+		latest, ok := latestGradedAttempt(list)
+		if !ok {
+			continue
+		}
+		if row.ActivityScores == nil {
+			row.ActivityScores = map[string]int{}
+		}
+		row.ActivityScores[key] = latest.Score
+		if row.ActivityRecords == nil {
+			continue
+		}
+		rec, ok := row.ActivityRecords[key]
+		if !ok {
+			continue
+		}
+		rec.Items = append([]EoschoolActivityItem(nil), latest.Items...)
+		row.ActivityRecords[key] = rec
+	}
+	return changed
+}
+
+func rescoreAttemptLongProducts(attempt *EoschoolHomeworkAttempt) bool {
+	if attempt == nil || len(attempt.Items) == 0 {
+		return false
+	}
+	changed := false
+	for i := range attempt.Items {
+		item := &attempt.Items[i]
+		left, right, ok := pdf.ProductPair(item.Prompt)
+		if !ok || strings.TrimSpace(item.Answer) == "" {
+			continue
+		}
+		score, note := judgeProductLines(left, right, storedProductLines(item.Answer))
+		if score <= item.Score {
+			continue
+		}
+		correct := note == ""
+		item.Score = score
+		item.Note = note
+		item.Correct = &correct
+		changed = true
+	}
+	if !changed {
+		return false
+	}
+	sum := 0
+	for _, item := range attempt.Items {
+		score := item.Score
+		if score == 0 && item.Correct != nil && *item.Correct {
+			score = 100
+		}
+		if score < 0 {
+			score = 0
+		}
+		if score > 100 {
+			score = 100
+		}
+		sum += score
+	}
+	attempt.Score = int(math.Round(float64(sum) / float64(len(attempt.Items))))
+	return true
+}
+
+func (a *App) settleLongProducts(ctx context.Context, ownerID, studentKey string, doc EoschoolCurriculumProgressDoc) EoschoolCurriculumProgressDoc {
+	if a == nil || a.eoschoolCurriculum == nil || !rescoreLongProducts(&doc) {
+		return doc
+	}
+	next, err := a.eoschoolCurriculum.UpdateStudent(ctx, ownerID, studentKey, func(row *EoschoolCurriculumProgressDoc) error {
+		rescoreLongProducts(row)
+		return nil
+	})
+	if err != nil {
+		return doc
+	}
+	return next
 }
 
 func (a *App) gradeKnown(ctx context.Context, target pdf.ReviewTarget, crop []byte, reprint bool, prior []pdf.ClassRetryAnswer) (reviewItem, string) {

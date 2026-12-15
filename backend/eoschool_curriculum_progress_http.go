@@ -129,6 +129,7 @@ func (a *App) getEoschoolCurriculumProgressHandler(w http.ResponseWriter, r *htt
 		}
 	}
 	doc = a.settleDay52IA(r.Context(), ownerID, studentKey, doc)
+	doc = a.settleLongProducts(r.Context(), ownerID, studentKey, doc)
 	writeJSON(w, http.StatusOK, curriculumProgressJSON(doc))
 }
 
