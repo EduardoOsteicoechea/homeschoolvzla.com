@@ -23,6 +23,9 @@ type ReviewTarget struct {
 	Prompt   string
 	Expected string
 	Kind     string
+	Exercise string
+	A        int
+	B        int
 	Miss     string
 }
 
@@ -63,17 +66,22 @@ func homeworkTargets(planDay int, section string, includeOptional bool) ([]Revie
 						Page: i + 1,
 						ID:   region.ID,
 						X:    region.X, Y: region.Y, W: region.W, H: region.H,
-						Prompt: prompt,
+						Prompt:   prompt,
+						Exercise: region.Exercise,
+						A:        region.A,
+						B:        region.B,
 					}
-					if a, b, ok := timesFact(prompt); ok {
-						item.Expected = strconv.Itoa(a * b)
-						item.Kind = "number"
-						item.Miss = "El número no es el de la cuenta."
-					}
-					if a, b, ok := ProductPair(prompt); ok {
-						item.Expected = strconv.Itoa(a * b)
-						item.Kind = "number"
-						item.Miss = "El total no es el de la cuenta."
+					if !applyExerciseTarget(&item) {
+						if a, b, ok := timesFact(prompt); ok {
+							item.Expected = strconv.Itoa(a * b)
+							item.Kind = "number"
+							item.Miss = "El número no es el de la cuenta."
+						}
+						if a, b, ok := ProductPair(prompt); ok {
+							item.Expected = strconv.Itoa(a * b)
+							item.Kind = "number"
+							item.Miss = "El total no es el de la cuenta."
+						}
 					}
 					out = append(out, item)
 				}
@@ -116,6 +124,48 @@ func homeworkTargets(planDay int, section string, includeOptional bool) ([]Revie
 		}
 	}
 	return out, true
+}
+
+func applyExerciseTarget(item *ReviewTarget) bool {
+	if item == nil {
+		return false
+	}
+	switch item.Exercise {
+	case "tabla":
+		if item.A < 1 || item.B < 1 {
+			return false
+		}
+		item.Prompt = strconv.Itoa(item.A) + " × " + strconv.Itoa(item.B) + " ="
+		item.Expected = strconv.Itoa(item.A * item.B)
+		item.Kind = "number"
+		item.Miss = "El número no es el de la cuenta."
+		return true
+	case "multiplicacion":
+		if item.A < 100 || item.B < 100 {
+			return false
+		}
+		item.Prompt = strconv.Itoa(item.A) + " × " + strconv.Itoa(item.B)
+		item.Expected = strconv.Itoa(item.A * item.B)
+		item.Kind = "number"
+		item.Miss = "El total no es el de la cuenta."
+		return true
+	case "division":
+		if item.A < 1 || item.B == 0 {
+			return false
+		}
+		item.Prompt = strconv.Itoa(item.A) + " ÷ " + strconv.Itoa(item.B)
+		q := item.A / item.B
+		r := item.A % item.B
+		item.Expected = strconv.Itoa(q)
+		if r != 0 {
+			item.Expected = strconv.Itoa(q) + " residuo " + strconv.Itoa(r)
+		}
+		item.Kind = "division"
+		item.Miss = "El cociente no es el de la división."
+		return true
+	default:
+		return false
+	}
 }
 
 // ProductPair reads a long multiplication printed as digits, with or without spaces between them.

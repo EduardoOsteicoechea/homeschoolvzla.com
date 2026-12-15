@@ -2869,6 +2869,9 @@ function sheetRegions() {
       row.inkW = inkW;
       row.inkH = inkH;
     }
+    if (region.exercise) row.exercise = String(region.exercise);
+    if (Number.isFinite(Number(region.a))) row.a = Number(region.a);
+    if (Number.isFinite(Number(region.b))) row.b = Number(region.b);
     out.push(row);
   }
   return out;
@@ -4066,6 +4069,9 @@ function classQuestions() {
         row.inkW = inkW;
         row.inkH = inkH;
       }
+      if (region?.exercise) row.exercise = String(region.exercise);
+      if (Number.isFinite(Number(region?.a))) row.a = Number(region.a);
+      if (Number.isFinite(Number(region?.b))) row.b = Number(region.b);
       if (region?.dictate) {
         row.dictate = true;
         row.dict = Number(region.dict) || 0;

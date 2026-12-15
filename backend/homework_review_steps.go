@@ -318,6 +318,9 @@ func (a *App) gradeTarget(ctx context.Context, target pdf.ReviewTarget, crop []b
 		return blank, ""
 	}
 	reviewNote(ctx, "recorte", reviewImageNote(crop))
+	if target.Exercise == "division" || target.Kind == "division" {
+		return a.gradeDivision(ctx, target, crop, prior)
+	}
 	if target.Expected != "" && (target.Kind == "number" || target.Kind == "name") {
 		return a.gradeKnown(ctx, target, crop, reprint, prior)
 	}
@@ -576,18 +579,244 @@ func rescoreAttemptLongProducts(attempt *EoschoolHomeworkAttempt) bool {
 	return true
 }
 
+func rescoreDivisionAnswers(row *EoschoolCurriculumProgressDoc) bool {
+	if row == nil || len(row.HomeworkAttempts) == 0 {
+		return false
+	}
+	changed := false
+	for key, list := range row.HomeworkAttempts {
+		day, section, ok := sectionKeyParts(key)
+		if !ok || section != "mat" {
+			continue
+		}
+		byID := divisionRegions(day, section)
+		if len(byID) == 0 {
+			continue
+		}
+		keyChanged := false
+		for i := range list {
+			if rescoreAttemptDivisions(&list[i], byID) {
+				keyChanged = true
+			}
+		}
+		if !keyChanged {
+			continue
+		}
+		changed = true
+		row.HomeworkAttempts[key] = list
+		latest, ok := latestGradedAttempt(list)
+		if !ok {
+			continue
+		}
+		if row.ActivityScores == nil {
+			row.ActivityScores = map[string]int{}
+		}
+		row.ActivityScores[key] = latest.Score
+		if row.ActivityRecords == nil {
+			continue
+		}
+		rec, ok := row.ActivityRecords[key]
+		if !ok {
+			continue
+		}
+		rec.Items = append([]EoschoolActivityItem(nil), latest.Items...)
+		row.ActivityRecords[key] = rec
+	}
+	return changed
+}
+
+func sectionKeyParts(key string) (int, string, bool) {
+	day, section, ok := strings.Cut(key, ":")
+	if !ok || !strings.HasPrefix(day, "d") || section == "" {
+		return 0, "", false
+	}
+	n, err := strconv.Atoi(strings.TrimPrefix(day, "d"))
+	if err != nil || n < 1 {
+		return 0, "", false
+	}
+	return n, section, true
+}
+
+func divisionRegions(planDay int, section string) map[string]pdf.HomeworkRegion {
+	pages, ok := pdf.HomeworkSectionPages(planDay, section)
+	if !ok {
+		return nil
+	}
+	out := map[string]pdf.HomeworkRegion{}
+	for _, page := range pages {
+		for _, region := range page.Regions {
+			if region.Exercise == "division" && region.B != 0 {
+				out[region.ID] = region
+			}
+		}
+	}
+	return out
+}
+
+func rescoreAttemptDivisions(attempt *EoschoolHomeworkAttempt, byID map[string]pdf.HomeworkRegion) bool {
+	if attempt == nil || len(attempt.Items) == 0 {
+		return false
+	}
+	changed := false
+	for i := range attempt.Items {
+		item := &attempt.Items[i]
+		region, ok := byID[item.Region]
+		if !ok || strings.TrimSpace(item.Answer) == "" {
+			continue
+		}
+		score, note := judgeDivision(region.A, region.B, item.Answer)
+		if score <= item.Score {
+			continue
+		}
+		correct := note == ""
+		item.Score = score
+		item.Note = note
+		item.Prompt = strconv.Itoa(region.A) + " ÷ " + strconv.Itoa(region.B)
+		item.Correct = &correct
+		changed = true
+	}
+	if !changed {
+		return false
+	}
+	sum := 0
+	for _, item := range attempt.Items {
+		score := item.Score
+		if score == 0 && item.Correct != nil && *item.Correct {
+			score = 100
+		}
+		if score < 0 {
+			score = 0
+		}
+		if score > 100 {
+			score = 100
+		}
+		sum += score
+	}
+	attempt.Score = int(math.Round(float64(sum) / float64(len(attempt.Items))))
+	return true
+}
+
 func (a *App) settleLongProducts(ctx context.Context, ownerID, studentKey string, doc EoschoolCurriculumProgressDoc) EoschoolCurriculumProgressDoc {
-	if a == nil || a.eoschoolCurriculum == nil || !rescoreLongProducts(&doc) {
+	if a == nil || a.eoschoolCurriculum == nil {
+		return doc
+	}
+	products := rescoreLongProducts(&doc)
+	divisions := rescoreDivisionAnswers(&doc)
+	if !products && !divisions {
 		return doc
 	}
 	next, err := a.eoschoolCurriculum.UpdateStudent(ctx, ownerID, studentKey, func(row *EoschoolCurriculumProgressDoc) error {
 		rescoreLongProducts(row)
+		rescoreDivisionAnswers(row)
 		return nil
 	})
 	if err != nil {
 		return doc
 	}
 	return next
+}
+
+func (a *App) gradeDivision(ctx context.Context, target pdf.ReviewTarget, crop []byte, prior []pdf.ClassRetryAnswer) (reviewItem, string) {
+	blank := reviewItem{Prompt: target.Prompt}
+	dividend, divisor := target.A, target.B
+	if divisor == 0 {
+		dividend, divisor = divisionPair(target.Prompt)
+	}
+	if divisor == 0 {
+		reviewNote(ctx, "division", "sin divisor")
+		return blank, ""
+	}
+	system := "Copia solo lo escrito a mano. Tres líneas. Sin comillas."
+	user := fmt.Sprintf("La cuenta es %d ÷ %d. Es una división. No es una multiplicación.\nEl cociente es el número escrito a la derecha de la raya vertical.\nEl residuo es el último número de la resta, el que queda abajo del todo.\nSi escribió Exacta, la tercera línea es exacta. Si no la escribió, escribe no.\nResponde exactamente tres líneas:\nel cociente\nel residuo\nexacta o no\nSi no hay números, escribe VACIO.", dividend, divisor)
+	var raw string
+	var err error
+	for try := 0; try < 2; try++ {
+		raw, err = askReview(ctx, "division", system, user, crop, 120)
+		if err == nil && strings.TrimSpace(raw) != "" {
+			break
+		}
+	}
+	if err != nil || strings.TrimSpace(raw) == "" {
+		reviewNote(ctx, "division", "sin letra")
+		if kept, ok := priorKept(prior, target.Prompt); ok {
+			reviewNote(ctx, "resultado", "se conserva la letra anterior")
+			return kept, ""
+		}
+		return blank, ""
+	}
+	score, note := judgeDivision(dividend, divisor, raw)
+	reviewNote(ctx, "division", fmt.Sprintf("%d %s", score, note))
+	return reviewItem{Prompt: target.Prompt, Answer: strings.TrimSpace(raw), Correct: note == "", Narration: note, Score: score}, ""
+}
+
+func divisionPair(prompt string) (int, int) {
+	s := strings.TrimSpace(prompt)
+	parts := strings.Split(s, "÷")
+	if len(parts) != 2 {
+		return 0, 0
+	}
+	a, errA := strconv.Atoi(strings.TrimSpace(parts[0]))
+	b, errB := strconv.Atoi(strings.TrimSpace(parts[1]))
+	if errA != nil || errB != nil || b == 0 {
+		return 0, 0
+	}
+	return a, b
+}
+
+func judgeDivision(dividend, divisor int, raw string) (int, string) {
+	if divisor == 0 {
+		return 0, "La división no tiene divisor."
+	}
+	wantQ := dividend / divisor
+	wantR := dividend % divisor
+	text := strings.ToLower(raw)
+	exact := strings.Contains(text, "exacta")
+	hasQ := false
+	hasR := false
+	for _, n := range numberTokens(raw) {
+		if n == wantQ {
+			hasQ = true
+		}
+		if n == wantR {
+			hasR = true
+		}
+	}
+	if hasQ && (wantR != 0 && hasR || wantR == 0 && (hasR || exact)) {
+		return 100, ""
+	}
+	if !hasQ {
+		return 0, "El cociente no es el de la división."
+	}
+	return 0, "El residuo no es el de la división."
+}
+
+func numberTokens(raw string) []int {
+	var out []int
+	var b strings.Builder
+	flush := func() {
+		if b.Len() == 0 {
+			return
+		}
+		digits := strings.TrimLeft(b.String(), "0")
+		if digits == "" {
+			digits = "0"
+		}
+		n, err := strconv.Atoi(digits)
+		b.Reset()
+		if err != nil {
+			return
+		}
+		out = append(out, n)
+	}
+	for _, r := range raw {
+		if r >= '0' && r <= '9' {
+			b.WriteRune(r)
+			continue
+		}
+		flush()
+	}
+	flush()
+	return out
 }
 
 func (a *App) gradeKnown(ctx context.Context, target pdf.ReviewTarget, crop []byte, reprint bool, prior []pdf.ClassRetryAnswer) (reviewItem, string) {

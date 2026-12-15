@@ -61,7 +61,7 @@ func (f *unitFlow) mathPractice() ([]SheetUnit, []HomeworkRegion) {
 	leftA := f.multUnit(0, left[0][0], left[0][1], fourthY)
 	leftB := f.multUnit(0, left[1][0], left[1][1], fifthY)
 	units = append(units, leftA, leftB)
-	regions = append(regions, practiceRoom(leftA, fifthY), practiceRoom(leftB, mathBottom))
+	regions = append(regions, practiceRoom(leftA, fifthY, "multiplicacion", left[0][0], left[0][1]), practiceRoom(leftB, mathBottom, "multiplicacion", left[1][0], left[1][1]))
 	for i, item := range mults {
 		y := mathTop + float64(i)*pitch
 		unit := f.multUnit(1, item[0], item[1], y)
@@ -70,17 +70,17 @@ func (f *unitFlow) mathPractice() ([]SheetUnit, []HomeworkRegion) {
 		if i == len(mults)-1 {
 			next = mathBottom
 		}
-		regions = append(regions, practiceRoom(unit, next))
+		regions = append(regions, practiceRoom(unit, next, "multiplicacion", item[0], item[1]))
 	}
 	for i, item := range thirds {
 		unit := f.longDiv(2, 14+float64(i)*48, 46, item[0], item[1])
 		units = append(units, unit)
-		regions = append(regions, practiceBox(unit, 12))
+		regions = append(regions, practiceBox(unit, 12, "division", item[0], item[1]))
 	}
 	for i, item := range fourths {
 		unit := f.longDiv(3, 14+float64(i)*64, 62, item[0], item[1])
 		units = append(units, unit)
-		regions = append(regions, practiceBox(unit, 12))
+		regions = append(regions, practiceBox(unit, 12, "division", item[0], item[1]))
 	}
 	return units, regions
 }
@@ -120,15 +120,27 @@ func (f *unitFlow) practiceNumbers() (mults, left, thirds, fourths [][2]int) {
 	}
 }
 
-func practiceBox(unit SheetUnit, promptH float64) HomeworkRegion {
+func practiceBox(unit SheetUnit, promptH float64, exercise string, a, b int) HomeworkRegion {
+	inkX, inkY, inkW, inkH := unit.X, unit.Y, unit.W, unit.H
+	if exercise == "tabla" {
+		inkX = snapMm(unit.X + unit.W*0.55)
+		inkW = snapMm(unit.W * 0.45)
+	}
 	return HomeworkRegion{
 		ID: unit.ID, X: unit.X, Y: unit.Y, W: unit.W, H: unit.H,
-		PromptH: snapMm(promptH),
+		PromptH:  snapMm(promptH),
+		InkX:     snapMm(inkX),
+		InkY:     snapMm(inkY),
+		InkW:     snapMm(inkW),
+		InkH:     snapMm(inkH),
+		Exercise: exercise,
+		A:        a,
+		B:        b,
 	}
 }
 
 // practiceRoom is the printed problem plus the blank lines under it, up to the next problem.
-func practiceRoom(unit SheetUnit, next float64) HomeworkRegion {
+func practiceRoom(unit SheetUnit, next float64, exercise string, a, b int) HomeworkRegion {
 	h := next - unit.Y
 	if next < mathBottom-0.5 {
 		h -= 2
@@ -137,9 +149,22 @@ func practiceRoom(unit SheetUnit, next float64) HomeworkRegion {
 		h = unit.H
 	}
 	h = snapMm(h)
+	inkY := unit.Y + unit.H
+	inkH := h - unit.H
+	if inkH < 8 {
+		inkY = unit.Y
+		inkH = h
+	}
 	return HomeworkRegion{
 		ID: unit.ID, X: unit.X, Y: unit.Y, W: unit.W, H: h,
-		PromptH: h,
+		PromptH:  h,
+		InkX:     unit.X,
+		InkY:     snapMm(inkY),
+		InkW:     unit.W,
+		InkH:     snapMm(inkH),
+		Exercise: exercise,
+		A:        a,
+		B:        b,
 	}
 }
 
@@ -215,7 +240,7 @@ func (f *unitFlow) tableColumn(bottomY float64) ([]SheetUnit, []HomeworkRegion) 
 			}
 			unit := f.put("question", x, mathTop+float64(i)*line, mathSubW, line, b.String())
 			units = append(units, unit)
-			regions = append(regions, practiceBox(unit, 4.5))
+			regions = append(regions, practiceBox(unit, 4.5, "tabla", fact[0], fact[1]))
 		}
 	}
 	return units, regions

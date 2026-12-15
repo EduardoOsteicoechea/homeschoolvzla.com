@@ -160,7 +160,7 @@ func starterCriteria(grade string) reviewCriteriaDoc {
 		"Si pide las etapas de un ciclo de vida o las partes de algo, nombra cada una con la palabra de la clase y en su orden.",
 	}
 	doc.Sections["mat"] = []string{
-		"El resultado es el número exacto de la cuenta. En una multiplicación, cada producto parcial va en su lugar: unidades, decenas, centenas.",
+		"El resultado es el número exacto de la cuenta. En una multiplicación, cada producto parcial va en su lugar: unidades, decenas, centenas. En una división, el resultado es el cociente y el residuo; si es exacta, el residuo es cero.",
 		"Si la pregunta es de medida, el número lleva su unidad: cm, m, kg, g, l o ml. Sin unidad, no cumple.",
 		"Si lee un gráfico o una tabla, da la cantidad exacta que muestra. Decir más o menos sin el número no cumple.",
 	}
