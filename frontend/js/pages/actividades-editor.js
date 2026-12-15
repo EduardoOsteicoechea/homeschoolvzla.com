@@ -2165,12 +2165,19 @@ function rasterSvg(svg, crop, opts = {}) {
       let width = cap || 1200;
       let height = Math.round((width * HOMEWORK_PAGE_H) / HOMEWORK_PAGE_W);
       if (crop && Number(crop.w) > 0 && Number(crop.h) > 0) {
-        width = cap || 1600;
-        height = Math.max(1, Math.round(width * crop.h / crop.w));
-        const limit = cap || 1600;
-        if (height > limit) {
-          height = limit;
-          width = Math.max(1, Math.round(height * crop.w / crop.h));
+        const scale = 1200 / HOMEWORK_PAGE_W;
+        width = Math.max(1, Math.round(crop.w * scale));
+        height = Math.max(1, Math.round(crop.h * scale));
+        const short = Math.min(width, height);
+        if (short < 64) {
+          const grow = 64 / short;
+          width = Math.max(1, Math.round(width * grow));
+          height = Math.max(1, Math.round(height * grow));
+        }
+        if (cap > 0 && (width > cap || height > cap)) {
+          const fit = cap / Math.max(width, height);
+          width = Math.max(1, Math.round(width * fit));
+          height = Math.max(1, Math.round(height * fit));
         }
       }
       const canvas = document.createElement("canvas");
