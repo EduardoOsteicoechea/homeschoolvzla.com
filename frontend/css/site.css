@@ -5535,6 +5535,80 @@ html[data-theme="dark"] .homework-task__bg:not([data-photo]) {
   touch-action: none;
 }
 
+.homework-ink-cursor {
+  position: fixed;
+  z-index: 19;
+  left: 0;
+  top: 0;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  pointer-events: none;
+  overflow: visible;
+}
+
+.homework-ink-cursor[hidden] {
+  display: none;
+}
+
+.homework-ink-cursor svg {
+  display: block;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  overflow: visible;
+}
+
+.homework-ink-cursor[data-tool="draw"] .homework-ink-cursor__erase,
+.homework-ink-cursor[data-tool="erase"] .homework-ink-cursor__draw {
+  display: none;
+}
+
+.homework-task__ink[data-tool="draw"],
+.homework-task__ink[data-tool="erase"],
+.homework-task__zoom-sheet[data-tool="draw"],
+.homework-task__zoom-sheet[data-tool="erase"] {
+  cursor: none;
+}
+
+.site-rail__pencil-wrap {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  gap: var(--rail-gap);
+  width: var(--button-size);
+  height: var(--button-size);
+}
+
+.homework-ink-rail button.site-rail__pencil-nub,
+.homework-task__zoom-tools button.site-rail__pencil-nub,
+.site-rail button.site-rail__pencil-nub {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  bottom: 0;
+  width: 1rem;
+  height: 1rem;
+  padding: 0;
+  border-radius: var(--border-radius);
+  background: var(--color-bg);
+  box-shadow: none;
+}
+
+.site-rail__pencil-wrap > .site-rail__pencil {
+  width: var(--button-size);
+  height: var(--button-size);
+}
+
+.site-rail__pencil-nub .material-symbols-outlined {
+  font-size: var(--font-size-xs);
+}
+
+.homework-ink-rail button.site-rail__pencil-nub[aria-pressed="true"],
+.homework-task__zoom-tools button.site-rail__pencil-nub[aria-pressed="true"],
+.site-rail button.site-rail__pencil-nub[aria-pressed="true"] {
+  color: var(--color-err);
+  box-shadow: inset 0 calc(var(--border-width) * -2) 0 var(--color-err);
+}
+
 .homework-task__ink [data-theme-flip="1"],
 .homework-task__zoom-sheet [data-theme-flip="1"],
 .homework-task__immerse-sheet [data-theme-flip="1"] {

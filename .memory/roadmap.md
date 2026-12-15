@@ -15,6 +15,7 @@
 | web | En el modo inmersivo el chat se abre entre las dos barras y el recuadro. Cada envío manda la foto de la pregunta con el texto, se lee con los criterios de la clase y, si el mensaje salió del micrófono, se contesta en voz. | La revisión en vivo usa la misma clave de ElevenLabs para oír y para hablar. |
 | web | Al cerrar el chat se corta el micrófono, aunque todavía se estuviera abriendo, y no empieza la voz de una respuesta que llega después. | El navegador seguía escuchando con el chat ya cerrado. |
 | web | Después de revisar, cada pregunta muestra su puntaje en la hoja, el informe marca bien o mal, y la semana recibe la nota de la clase. | La revisión terminaba y el cuadrito de la semana seguía vacío. |
+| web | El puntero del lápiz sigue visible mientras se traza, con forma de lápiz o de goma, y el botoncito del lápiz deja el borrador. | Al apoyar el lápiz el puntero se iba, y no había forma clara de pasar a la goma desde el propio lápiz. |
 | web | La clase abre en lectura: el primer botón de la segunda barra muestra un párrafo grande, solo lectura, con flechas y «1 de n». El segundo botón deja ver la hoja completa. | El texto de la clase se leía en cuatro columnas pequeñas. |
 | web | El día 52, Biblia incluida, trae clase inmersiva y par. Generar una clase deja la hoja, la clase inmersiva, el modo inmersivo y el par. | Biblia abría solo en las quince preguntas y esos dos modos quedaban apagados. |
 

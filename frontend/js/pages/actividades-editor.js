@@ -463,6 +463,8 @@ function build() {
   ink.addEventListener("pointermove", onPointerMove);
   ink.addEventListener("pointerup", onPointerUp);
   ink.addEventListener("pointercancel", onPointerUp);
+  ink.addEventListener("contextmenu", (event) => event.preventDefault());
+  bindInkCursor();
   buildZoomModal();
   buildClassRead();
   document.addEventListener("keydown", (event) => {
@@ -1853,6 +1855,29 @@ function railButton(title, onClick, opts = {}) {
   return button;
 }
 
+function pencilControl(onPencil) {
+  const wrap = el("span", { class: "site-rail__pencil-wrap" });
+  const off = locked();
+  const pencil = railButton("Lápiz", onPencil, {
+    icon: "draw",
+    className: "site-rail__pencil",
+    pressed: state.tool === "draw",
+    disabled: off,
+  });
+  const nub = railButton("Borrador", (event) => {
+    event.stopPropagation();
+    setTool("erase");
+  }, {
+    icon: "ink_eraser",
+    className: "site-rail__pencil-nub",
+    ink: "erase",
+    pressed: state.tool === "erase",
+    disabled: off,
+  });
+  wrap.append(pencil, nub);
+  return wrap;
+}
+
 function colorButton() {
   const button = railButton("Color del lápiz", openColorModal, {
     pressed: colorModal ? !colorModal.hidden : false,
@@ -3094,6 +3119,7 @@ function buildZoomModal() {
   zoomInk.addEventListener("pointercancel", onPointerUp);
   zoomInk.addEventListener("selectstart", (event) => event.preventDefault());
   zoomInk.addEventListener("dragstart", (event) => event.preventDefault());
+  zoomInk.addEventListener("contextmenu", (event) => event.preventDefault());
   zoomScore = el("button", {
     type: "button",
     class: "homework-task__zoom-score",
@@ -3177,6 +3203,8 @@ function bindZoomSurface(svg) {
   svg.addEventListener("pointercancel", onPointerUp);
   svg.addEventListener("selectstart", (event) => event.preventDefault());
   svg.addEventListener("dragstart", (event) => event.preventDefault());
+  svg.addEventListener("contextmenu", (event) => event.preventDefault());
+  markInkTool();
 }
 
 function dropZoomFigure() {
@@ -3260,7 +3288,7 @@ function paintZoomChrome() {
   if (zoomTools) {
     const off = locked();
     const tools = [
-      railButton("Lápiz", () => setTool("draw"), { icon: "draw", className: "site-rail__pencil", pressed: state.tool === "draw", disabled: off }),
+      pencilControl(() => setTool("draw")),
       colorButton(),
       railButton("Goma", () => setTool("erase"), { icon: "ink_eraser", ink: "erase", pressed: state.tool === "erase", disabled: off }),
       brushButton(),
@@ -4285,14 +4313,9 @@ function paintDrawRail() {
   ];
   if (sheetSurface) {
     nodes.push(
-      railButton("Lápiz", () => {
+      pencilControl(() => {
         if (classQuestions().length) openPencil();
         else setTool("draw");
-      }, {
-        icon: "draw",
-        className: "site-rail__pencil",
-        pressed: state.tool === "draw",
-        disabled: off,
       }),
       colorButton(),
       railButton("Goma", () => setTool("erase"), { icon: "ink_eraser", ink: "erase", pressed: state.tool === "erase", disabled: off }),
@@ -4360,6 +4383,7 @@ function setTool(tool) {
   state.zoomDrag = null;
   stopSpray();
   clearLive();
+  markInkTool();
   paintRail();
   paintZoomChrome();
 }
@@ -5327,6 +5351,103 @@ function stopSpray() {
 
 function onZoomSheet(event) {
   return event.currentTarget === zoomInk || event.currentTarget === zoomFigure;
+}
+
+function penBarrel(event) {
+  if (event.pointerType !== "pen" || event.button !== 2) return false;
+  return (event.buttons & 1) === 0 && (event.buttons & 32) === 0;
+}
+
+function penEraserTip(event) {
+  if (event.pointerType !== "pen") return false;
+  return event.button === 5 || (event.buttons & 32) !== 0;
+}
+
+let inkCursor = null;
+
+function cursorMark(kind) {
+  const svg = document.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("viewBox", "0 0 32 32");
+  svg.setAttribute("class", kind === "draw" ? "homework-ink-cursor__draw" : "homework-ink-cursor__erase");
+  const add = (d, fill) => {
+    const path = document.createElementNS(SVG_NS, "path");
+    path.setAttribute("d", d);
+    path.setAttribute("fill", fill);
+    path.setAttribute("stroke", "#ffffff");
+    path.setAttribute("stroke-width", "1.5");
+    path.setAttribute("stroke-linejoin", "round");
+    svg.append(path);
+  };
+  if (kind === "draw") {
+    add("M0 32 L9 23 L18 14 L22 18 L13 27 Z", "#1c1917");
+    add("M18 14 L22 10 L26 14 L22 18 Z", "#e7c27a");
+    add("M22 10 L26 6 L29 9 L25 13 Z", "#f9a8d4");
+  } else {
+    add("M0 32 L4 22 L18 22 L14 32 Z", "#f9a8d4");
+    add("M4 22 L8 16 L22 16 L18 22 Z", "#f472b6");
+  }
+  return svg;
+}
+
+function ensureInkCursor() {
+  if (inkCursor) return inkCursor;
+  inkCursor = el("div", { class: "homework-ink-cursor", "aria-hidden": "true", hidden: "" });
+  inkCursor.append(cursorMark("draw"), cursorMark("erase"));
+  document.body.append(inkCursor);
+  return inkCursor;
+}
+
+function markInkTool() {
+  const tool = writingTool() ? state.tool : "";
+  for (const node of document.querySelectorAll(".homework-task__ink, .homework-task__zoom-sheet")) {
+    if (tool) node.dataset.tool = tool;
+    else delete node.dataset.tool;
+  }
+  const cursor = ensureInkCursor();
+  cursor.dataset.tool = tool;
+  if (!tool) cursor.hidden = true;
+}
+
+function overInkSurface(event) {
+  const node = event.target;
+  return node instanceof Element && Boolean(node.closest(".homework-task__ink, .homework-task__zoom-sheet"));
+}
+
+function placeInkCursor(event) {
+  const cursor = ensureInkCursor();
+  const tool = writingTool() ? state.tool : "";
+  cursor.dataset.tool = tool;
+  const drawing = state.draft != null || state.drawPointer != null;
+  if (!tool || (!overInkSurface(event) && !drawing)) {
+    cursor.hidden = true;
+    return;
+  }
+  if (!Number.isFinite(event.clientX) || !Number.isFinite(event.clientY)) return;
+  cursor.hidden = false;
+  cursor.style.transform = `translate(${event.clientX}px, ${event.clientY}px) translate(0, -100%)`;
+}
+
+function bindInkCursor() {
+  ensureInkCursor();
+  document.addEventListener("pointerover", placeInkCursor, true);
+  document.addEventListener("pointerdown", (event) => {
+    if (penBarrel(event)) {
+      const control = event.target instanceof Element && event.target.closest("input, textarea, button, a");
+      if (!control) {
+        event.preventDefault();
+        event.stopPropagation();
+        setTool("erase");
+      }
+    } else if (penEraserTip(event) && state.tool !== "erase") {
+      setTool("erase");
+    }
+    placeInkCursor(event);
+  }, true);
+  document.addEventListener("pointermove", placeInkCursor, true);
+  document.addEventListener("pointerup", placeInkCursor, true);
+  document.addEventListener("contextmenu", (event) => {
+    if (overInkSurface(event)) event.preventDefault();
+  }, true);
 }
 
 function onPointerDown(event) {
