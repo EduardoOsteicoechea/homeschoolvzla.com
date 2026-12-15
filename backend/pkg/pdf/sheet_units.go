@@ -880,8 +880,10 @@ func figureAhead(items []unitItem) bool {
 // A disposition file places the saved boxes. Without one, the figure waits for a box.
 func RenderSheetUnits(planDay int, section, src string) ([]HomeworkPage, error) {
 	var layout *SheetLayout
-	if saved, ok := ActiveSheetLayout(planDay, section); ok {
-		layout = &saved
+	if !(planDay == 52 && section == "ia") {
+		if saved, ok := ActiveSheetLayout(planDay, section); ok {
+			layout = &saved
+		}
 	}
 	return renderSheetUnits(planDay, section, src, layout)
 }

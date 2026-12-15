@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"crypto/subtle"
 	"encoding/json"
 	"errors"
@@ -66,6 +67,106 @@ func markEoschoolSectionDone(row *EoschoolCurriculumProgressDoc, key string) {
 		}
 	}
 	row.SectionsDone = append(row.SectionsDone, key)
+}
+
+const day52IAKey = "d52:ia"
+const day52IASummary = "El video está subido. La actividad está aprobada."
+
+func evidenceIsVideo(name string) bool {
+	switch strings.ToLower(filepath.Ext(name)) {
+	case ".mp4", ".webm":
+		return true
+	default:
+		return false
+	}
+}
+
+func day52IAApprovedItem() EoschoolActivityItem {
+	ok := true
+	return EoschoolActivityItem{
+		Kind:    "text",
+		Prompt:  "El video",
+		Answer:  "Subido",
+		Correct: &ok,
+		Score:   100,
+	}
+}
+
+func day52IASettled(row *EoschoolCurriculumProgressDoc) bool {
+	if row == nil || row.ActivityScores[day52IAKey] != 100 {
+		return false
+	}
+	latest, graded := latestGradedAttempt(row.HomeworkAttempts[day52IAKey])
+	if !graded || latest.Score != 100 || latest.Summary != day52IASummary || len(latest.Items) != 1 {
+		return false
+	}
+	item := latest.Items[0]
+	if item.Prompt != "El video" || item.Score != 100 || item.Correct == nil || !*item.Correct {
+		return false
+	}
+	for _, key := range row.SectionsDone {
+		if key == day52IAKey {
+			return true
+		}
+	}
+	return false
+}
+
+// approveDay52IAVideo marks day 52 IA at 100.
+// The sheet has no questions: the video is the finished activity.
+func approveDay52IAVideo(row *EoschoolCurriculumProgressDoc) bool {
+	if row == nil || day52IASettled(row) {
+		return false
+	}
+	if row.HomeworkAttempts == nil {
+		row.HomeworkAttempts = map[string][]EoschoolHomeworkAttempt{}
+	}
+	list := row.HomeworkAttempts[day52IAKey]
+	n := latestAttemptNumber(list)
+	if n == 0 {
+		n = 1
+		list = append(list, EoschoolHomeworkAttempt{N: n, At: time.Now().UTC()})
+	}
+	for i := range list {
+		if list[i].N != n {
+			continue
+		}
+		list[i].Score = 100
+		list[i].Summary = day52IASummary
+		list[i].Items = []EoschoolActivityItem{day52IAApprovedItem()}
+		if list[i].At.IsZero() {
+			list[i].At = time.Now().UTC()
+		}
+	}
+	row.HomeworkAttempts[day52IAKey] = list
+	applyEoschoolActivityScore(row, day52IAKey, 100)
+	if row.ActivityScoreNotes == nil {
+		row.ActivityScoreNotes = map[string]string{}
+	}
+	row.ActivityScoreNotes[day52IAKey] = day52IASummary
+	if row.ActivityRecords == nil {
+		row.ActivityRecords = map[string]EoschoolActivityRecord{}
+	}
+	row.ActivityRecords[day52IAKey] = EoschoolActivityRecord{
+		Summary: day52IASummary,
+		Kind:    "prose",
+		Items:   []EoschoolActivityItem{day52IAApprovedItem()},
+	}
+	return true
+}
+
+func (a *App) settleDay52IA(ctx context.Context, ownerID, studentKey string, doc EoschoolCurriculumProgressDoc) EoschoolCurriculumProgressDoc {
+	if a == nil || a.eoschoolCurriculum == nil || day52IASettled(&doc) {
+		return doc
+	}
+	next, err := a.eoschoolCurriculum.UpdateStudent(ctx, ownerID, studentKey, func(row *EoschoolCurriculumProgressDoc) error {
+		approveDay52IAVideo(row)
+		return nil
+	})
+	if err != nil {
+		return doc
+	}
+	return next
 }
 
 func applyEoschoolActivityScore(row *EoschoolCurriculumProgressDoc, key string, score int) {
@@ -659,6 +760,9 @@ func (a *App) postEoschoolCurriculumActivityPhotoHandler(w http.ResponseWriter, 
 		row.ActivityPhotoList[key] = placed
 		row.ActivityPhotos[key] = name
 		rememberClassObject(row, name, objectKey)
+		if key == day52IAKey && evidenceIsVideo(name) {
+			approveDay52IAVideo(row)
+		}
 		return nil
 	})
 	if err != nil {

@@ -23,26 +23,3 @@ El suelo también tiene material y bump. No es un fondo vacío. Es una mesa con 
 Primero guardas la fachada del encaje malo y la del encaje bueno. Después una foto de cada ladrillo solo, luego la foto de los tres juntos, y al final el video. Render es la foto ya calculada.
 
 El video muestra cómo se arman con el encaje bueno y con la piel real. Al terminar, pides que el 15 de diciembre de 2026 quede en tu sitio. Si no lo pides, esa fecha no se publica.
-@@HOJA
-@@TITULO Actividades
-@@SUB Día 52 · 15 de diciembre de 2026
-
-1. En la imagen, ¿en qué torre el tachón queda afuera?
-@@FIG 55
-____________________________________
-@@TRES
-2. Medida
-____________________________________
-@@|
-3. Piel del suelo
-____________________________________
-@@|
-4. Fotos sueltas
-____________________________________
-@@|
-5. El video
-____________________________________
-
-## Escribe
-La orden para que el tachón entre.
-____________________________________

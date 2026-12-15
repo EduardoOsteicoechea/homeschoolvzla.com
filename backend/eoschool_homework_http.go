@@ -659,6 +659,9 @@ func (a *App) getHomeworkAttemptsHandler(w http.ResponseWriter, r *http.Request)
 		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
 		return
 	}
+	if found {
+		doc = a.settleDay52IA(r.Context(), ownerID, studentKey, doc)
+	}
 	key := eoschoolCurriculumSectionKey("d"+strconv.Itoa(planDay), section)
 	attempts := []EoschoolHomeworkAttempt{}
 	retry := 0

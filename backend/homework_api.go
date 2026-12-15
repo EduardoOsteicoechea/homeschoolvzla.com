@@ -533,6 +533,12 @@ func (a *App) postHomeworkEvidenceHandler(w http.ResponseWriter, r *http.Request
 		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
 		return
 	}
+	if key == day52IAKey && evidenceIsVideo(name) {
+		_, _ = a.eoschoolCurriculum.UpdateStudent(r.Context(), ownerID, studentKey, func(row *EoschoolCurriculumProgressDoc) error {
+			approveDay52IAVideo(row)
+			return nil
+		})
+	}
 	q := url.Values{}
 	q.Set("studentKey", studentKey)
 	q.Set("dayId", dayID)
