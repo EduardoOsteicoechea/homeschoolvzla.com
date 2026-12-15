@@ -4097,6 +4097,16 @@ function syncPair() {
   zoomModal?.classList.toggle("homework-task--pair", pair);
 }
 
+function openActivity() {
+  if (!classQuestions().length) return;
+  if (state.classReadOn) closeClassRead();
+  if (state.zoomRegion && zoomModal && !zoomModal.hidden) {
+    paintRail();
+    return;
+  }
+  showZoomQuestion(0);
+}
+
 function openPair() {
   const items = classParagraphs();
   const questions = classQuestions();
@@ -4145,6 +4155,11 @@ function paintDrawRail() {
       icon: "auto_stories",
       pressed: state.classReadOn && !state.zoomRegion,
       disabled: !readable,
+    }),
+    railButton("Actividad inmersiva", () => openActivity(), {
+      icon: "quiz",
+      pressed: Boolean(state.zoomRegion) && !state.classReadOn,
+      disabled: !asking,
     }),
     railButton("Par inmersivo", () => openPair(), {
       icon: "vertical_split",

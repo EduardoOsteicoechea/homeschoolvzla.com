@@ -967,6 +967,8 @@ func renderSheetUnits(planDay int, section, src string, layout *SheetLayout) ([]
 		flow.armEven(itemsUntil(items, "sheet"), 2)
 	} else if spread && section == "bib" {
 		flow.armEven(items, 4)
+	} else if spread && section == "mat" {
+		flow.colMax = 1
 	} else if spread {
 		flow.armEven(itemsUntil(items, "sheet"), 4)
 	}
