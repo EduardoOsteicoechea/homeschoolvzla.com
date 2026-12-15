@@ -2,44 +2,92 @@
 @@SUB Día 52 · 15 de diciembre de 2026
 
 Lo que aprendes hoy: a escribir en inglés qué tiene un lugar y dónde queda algo.
-Esto es importante porque: ayer decías cómo es una cosa. Hoy dices si está ahí y dónde.
+Esto es importante porque: ayer decías cómo es una cosa, con is. Hoy dices si el lugar lo tiene, con has, y dónde está, con in o con near.
 
-## Egipto tiene un río
-«Egypt has a long river» dice que Egipto tiene un río largo. Egypt es Egipto. Has significa tiene. No es lo mismo que is, que significa es.
+## Egypt has a long river
+@@C
+Egypt has a long river.
 
-Ayer decías «The river is long». Hoy el país tiene ese río. Lees has cuando algo pertenece a un lugar, e is cuando dices cómo es.
+Esta frase dice que Egipto tiene un río largo. Egypt es Egipto. Has significa tiene. A river es un río y long es largo. Ayer decías «The river is long»: is significa es y dice cómo es. Has dice que el lugar lo tiene. No es lo mismo.
 
-## En el agua y cerca
-«The boat is in the water» dice que la barca está en el agua. Boat es barca. In quiere decir dentro o en.
+## The boat is in the water
+@@C
+The boat is in the water.
 
-«The house is near the river» dice que la casa está cerca del río. Near quiere decir cerca. No es lo mismo que in. Cerca no es adentro.
+Esta frase dice que la barca está en el agua. Boat es barca. Water es agua. In quiere decir dentro o en. Si el dibujo muestra la barca en la arena, in the water ya no sirve.
 
-## Una frase que se lee
-Cada frase empieza con mayúscula y termina con punto. Si falta has o is, quedan palabras sueltas y no se entiende dónde está la cosa.
+## The house is near the river
+@@C
+The house is near the river.
 
-Lee la frase en voz baja antes de escribir la tuya. Si el dibujo muestra la barca en la arena, in the water ya no sirve.
-@@MEDIO
-## Practica
-1. ¿Has significa tiene o es?
+Esta frase dice que la casa está cerca del río. House es casa. Near quiere decir cerca. Cerca no es adentro. Near no es in.
+
+## Egypt a long river
+@@C
+Egypt a long river.
+
+Esta línea no es una frase: falta has. Una frase empieza con mayúscula y termina con punto.
+@@HOJA
+@@TITULO Actividades
+@@SUB Día 52 · 15 de diciembre de 2026 · La respuesta está en la clase.
+
+## Actividades
+1. Mira el río, la casa y la barca. Lee cada frase y señala a qué dibujo corresponde.
+@@FIG 55
+2. ¿Has significa tiene o es?
 ____________________________________
 
-2. Completa: Egypt ___ a long river.
+3. Completa: Egypt ___ a long river.
 ____________________________________
 
-3. ¿In quiere decir dentro o cerca?
+4. ¿Is y has se usan para lo mismo?
 ____________________________________
 
-4. Escribe: The boat is in the water.
+5. ¿In quiere decir dentro o cerca?
 ____________________________________
 
-5. ¿Near quiere decir cerca?
+6. Escribe: The boat is in the water.
 ____________________________________
 
-6. Completa: The house is ___ the river.
+7. Si la barca está en la arena, ¿sirve in the water?
 ____________________________________
 
-7. ¿Is y has se usan para lo mismo?
+8. ¿Near quiere decir cerca?
 ____________________________________
 
-8. Escribe una frase: la piedra está cerca del río.
+9. Completa: The house is ___ the river.
+____________________________________
+
+10. ¿Near es lo mismo que in?
+____________________________________
+
+11. ¿Qué significa boat?
+____________________________________
+
+12. ¿Qué significa house?
+____________________________________
+
+13. ¿Qué le falta a «Egypt a long river»?
+____________________________________
+
+14. ¿Con qué signo termina una frase?
+____________________________________
+
+15. Ayer decías cómo es el río. ¿Qué dices hoy del país?
+____________________________________
+
+16. Escribe en inglés: la piedra está cerca del río.
+____________________________________
+
+## Explica un paso
+17. Explica a otra persona en qué se distinguen has e is.
+____________________________________
+
+18. Explica en qué se distinguen in y near.
+____________________________________
+
+## Escribe
+Escribe en inglés dos frases: Egipto tiene un río largo, y la casa está cerca del río.
+____________________________________
+____________________________________
 ____________________________________

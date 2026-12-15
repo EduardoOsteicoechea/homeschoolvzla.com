@@ -1,45 +1,72 @@
-@@TITULO Ciencias — La sal que desaparece y el aceite que no
+@@TITULO Ciencias — Dos vasos que parecen iguales
 @@SUB Día 52 · 15 de diciembre de 2026
 
-Lo que aprendes hoy: a comparar la sal que se disuelve con el aceite que se queda en capa.
-Esto es importante porque: ayer viste lo que baja y lo que flota. Hoy cambias una condición: en un vaso hay sal y en el otro hay aceite.
+Lo que aprendes hoy: a comparar el agua con sal disuelta y el agua con una capa de aceite.
+Esto es importante porque: ayer la tierra bajó al fondo. Hoy el primer vaso lleva sal, y miras si se ve igual en todas partes.
 
-## El vaso de sal
-Echas agua y una cucharada de sal. Revuelves. La sal se disuelve. Disolver es que ya no ves los granos: el agua se los lleva por todas partes.
+## La sal disuelta
+@@C
+Echas agua y sal. Revuelves. Los granos dejan de verse.
 
-Esa mezcla se llama homogénea. Homogénea quiere decir que se ve igual en todas partes. No hay una capa de sal arriba ni un montón abajo, si revolviste bien.
+Disolver es que el agua se lleva la sal por todo el vaso. La sal no se fue: está ahí, aunque no la veas. Esta mezcla es homogénea: se ve igual en todas partes.
 
-## El vaso de aceite
-En el otro vaso repites el agua con un chorrito de aceite. El aceite no se disuelve. Se queda en una capa, como ayer.
+## La capa de aceite
+@@C
+En el otro vaso echas agua y un chorrito de aceite. El aceite se queda arriba.
 
-Si agitas, salen gotas y luego la capa vuelve. Esa mezcla sigue siendo heterogénea: se distinguen las partes.
+Esa franja es una capa. El aceite no se disuelve. Si agitas, salen gotas y la capa vuelve. Esta mezcla es heterogénea: se distinguen las partes. No pruebes.
 
-## La diferencia
-Los dos vasos tienen agua. La sal se reparte y deja de verse. El aceite se queda aparte. No es que la sal se haya ido: está en el agua, aunque no la veas.
+## Lo que cambió
+@@C
+Ayer el primer vaso tenía tierra y la tierra bajó. Hoy tiene sal y la sal se reparte.
 
-No pruebes. Mira los dos vasos juntos y escribe qué se disolvió y qué formó capa.
+Los dos días el otro vaso tiene aceite en capa. Hoy comparas la sal que ya no ves con el aceite que sí se ve aparte.
 @@HOJA
-## Preguntas
-1. ¿Qué se disolvió en el primer vaso?
+@@TITULO Actividades
+@@SUB Día 52 · 15 de diciembre de 2026 · La respuesta está en la clase.
+
+## Actividades
+1. Compara el vaso de sal disuelta con el vaso de aceite. No los pruebes.
 ____________________________________
 
-2. ¿Disolver es que ya no ves los granos?
+2. ¿Qué se disolvió en el primer vaso?
 ____________________________________
 
-3. ¿Homogénea quiere decir igual en todas partes?
+3. ¿La sal se fue del vaso o se repartió en el agua?
 ____________________________________
 
-4. ¿El aceite se disolvió?
+4. ¿Cómo se llama la mezcla que se ve igual en todas partes?
 ____________________________________
 
-5. ¿Dónde quedó el aceite?
+5. ¿El aceite se disolvió?
 ____________________________________
 
-6. ¿La mezcla de aceite es homogénea o heterogénea?
+6. ¿Dónde quedó el aceite?
 ____________________________________
 
-7. ¿La sal desapareció del vaso o se repartió?
+7. ¿Qué es una capa?
 ____________________________________
 
-8. ¿Cuál condición cambiaste hoy respecto a ayer?
+8. Si agitas el aceite, ¿la capa vuelve?
+____________________________________
+
+9. ¿La mezcla de aceite es homogénea o heterogénea?
+____________________________________
+
+10. Ayer el primer vaso tenía tierra. ¿Qué tiene hoy?
+____________________________________
+
+11. ¿Puedes probar las mezclas?
+____________________________________
+
+## Explica un paso
+12. Explica a otra persona en qué se distingue el vaso de sal del vaso de aceite.
+____________________________________
+
+13. Explica qué cambió hoy respecto al vaso de ayer.
+____________________________________
+
+## Escribe
+Escribe qué se disolvió y qué formó capa. Las tres fotos van en los recuadros de la derecha.
+____________________________________
 ____________________________________

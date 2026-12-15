@@ -1,84 +1,105 @@
 @@TITULO Identidad — Una aldea del antiguo Egipto
 @@SUB Día 52 · 15 de diciembre de 2026
 
-Lo que aprendes hoy: a explicar cómo el río ayudaba a una aldea.
-@@EN What you learn today: how to explain how the river helped a village.
-Esto es importante porque: puedes comparar sus casas y trabajos con los de hoy.
-@@EN Why this matters: you can compare its homes and jobs with those of today.
+Lo que aprendes hoy: a relacionar el canal, el granero y el escriba con la vida de una aldea del antiguo Egipto, y a explicar cómo el río la ayudaba.
+Esto es importante porque: ayer seguiste el Nilo en el mapa. Hoy entras en la aldea y ves para qué usaban esa agua.
 
-## Cuando subía el río
-@@EN When the river rose
-Cada año el Nilo subía y cubría tierras cercanas. Esa subida se llama crecida. Cuando el agua bajaba, dejaba limo que ayudaba a las plantas a crecer.
-@@EN Each year the Nile rose and covered nearby land. This rise is called a flood. When the water went down, it left silt that helped plants grow.
+## La crecida
+@@C
+Cada año el Nilo subía, cubría la tierra de al lado y, al bajar, dejaba una tierra muy fina.
 
-Sin esa crecida, el campo junto al río recibía menos tierra nueva. El limo no era basura: era lo que hacía fértil el suelo.
-@@EN Without that flood, the field beside the river received less new earth. The silt was not trash: it was what made the soil fertile.
+Este hecho es la crecida. Crecida es esa subida del río. La tierra fina se llama limo, y ayuda a las plantas a crecer. Sin la crecida, el campo recibe menos tierra nueva.
 
-## El camino del agua y del grano
-@@EN The path of water and grain
-Los agricultores cavaban caminos para llevar agua a los cultivos. Eran canales de riego. Después de recoger el grano lo guardaban en un edificio llamado granero.
-@@EN Farmers dug paths to carry water to crops. These were irrigation canals. After gathering the grain, they stored it in a building called a granary.
+## El canal
+@@C
+Los agricultores cavaban un camino estrecho. Sacaba agua del Nilo y la llevaba hasta las plantas.
 
-El canal no es el río. Es un camino más estrecho que saca agua del Nilo y la lleva hasta las plantas.
-@@EN A canal is not the river. It is a narrower path that takes water out of the Nile and carries it to the plants.
+Este camino es un canal. El canal no es el río: es más estrecho. Riego es llevar agua a los cultivos. Si el canal se cierra, el campo de al lado se queda sin esa agua.
 
-@@COL
-## Barro al sol
-@@EN Mud in the sun
-Mezclaban barro y paja, los tallos secos del cereal. Daban forma a los ladrillos y los secaban al sol. Con estos ladrillos de adobe levantaban casas cerca del río.
-@@EN People mixed mud with straw, the dry stalks of grain plants. They shaped bricks and dried them in the sun. They used these mud bricks, called adobe, to build houses near the river.
+## El granero
+@@C
+Después de recoger el grano lo guardaban en un edificio, para comerlo cuando el campo no daba.
 
-El adobe no se cuece en un horno. Se seca al sol. Por eso las casas estaban cerca del río, de donde salía el barro.
-@@EN Adobe is not baked in an oven. It dries in the sun. That is why the houses stood near the river, where the mud came from.
+Este edificio es el granero. El grano es la semilla del cereal, como el trigo. El granero no es la casa donde duermen: es donde se guarda la comida.
 
-## Una planta, dos usos
-@@EN One plant, two uses
-Con tallos de papiro hacían barcas y hojas para escribir. El escriba anotaba cuánto grano entraba en el granero. Hoy una persona puede anotar esa cantidad en un cuaderno o en una computadora.
-@@EN People made boats and writing sheets from papyrus stems. A scribe wrote down how much grain came into the granary. Today someone can record that amount in a notebook or on a computer.
+## La casa de adobe
+@@C
+Mezclaban barro del río con paja, le daban forma de ladrillo y lo secaban al sol.
 
-La barca y la hoja salen de la misma planta. El escriba no construye el granero: deja escrito lo que entra.
-@@EN The boat and the sheet come from the same plant. The scribe does not build the granary: he writes down what goes in.
+Esta casa es de adobe. Adobe es ese ladrillo de barro. No se cuece en un horno: se seca al sol. Paja son los tallos secos del cereal. Por eso la casa está cerca del río, de donde sale el barro.
+
+## La barca de papiro
+@@C
+Con los tallos de una planta alta hacían una barca para cruzar el río y también hojas para escribir.
+
+Esta barca es de papiro. Papiro es esa planta que crece junto al agua. La barca y la hoja salen de la misma planta. La barca cruza el río; la hoja sirve para anotar.
+
+## El escriba
+@@C
+Una persona anotaba cuánto grano entraba en el granero. No construía el edificio: dejaba escrito lo que entraba.
+
+Esta persona es el escriba. Hoy alguien puede anotar esa cantidad en un cuaderno. El escriba une el granero con la cuenta del grano.
 @@HOJA
 @@TITULO Actividades
 @@SUB Día 52 · 15 de diciembre de 2026 · La respuesta está en la clase.
 
 ## Actividades
-@@EN Activities
-1. En la imagen, une cada dibujo con su nombre. La casa de adobe se explica en la columna derecha.
-@@EN In the picture, match each drawing to its name. The adobe house is explained in the right column.
+1. En la imagen, une cada dibujo con su nombre: canal, casa de adobe, barca, granero y escriba.
 @@FIG 55
-@@TRES
-2. Granero
-@@EN Granary
-____________________________________
-@@|
-3. Barca
-@@EN Boat
-____________________________________
-@@|
-4. Escriba
-@@EN Scribe
-____________________________________
-@@|
-5. Canal
-@@EN Canal
-____________________________________
-@@COL
-## Usa las pistas
-@@EN Use the clues
-6. ¿De qué está hecha la casa y por qué está cerca del río?
-@@EN What is the house made of, and why is it near the river?
+2. ¿Dónde guardaban el grano?
 ____________________________________
 
-7. ¿Qué anotaba el escriba en el granero?
-@@EN What did the scribe write down at the granary?
+3. ¿El canal es el río o un camino más estrecho?
+____________________________________
+
+4. ¿De qué está hecha la casa y cómo se seca el ladrillo?
+____________________________________
+
+5. ¿Por qué la casa está cerca del río?
+____________________________________
+
+6. ¿De qué planta salen la barca y la hoja de escribir?
+____________________________________
+
+7. ¿Qué anotaba el escriba?
+____________________________________
+
+8. ¿El escriba construye el granero?
+____________________________________
+
+9. ¿Qué es la crecida?
+____________________________________
+
+10. ¿Qué es el limo y para qué servía?
+____________________________________
+
+11. ¿Qué es el riego?
+____________________________________
+
+12. Si el canal se cierra, ¿el campo sigue recibiendo esa agua?
+____________________________________
+
+13. ¿El granero es la casa donde duermen?
+____________________________________
+
+14. ¿El adobe se cuece en un horno?
+____________________________________
+
+15. Ayer el Nilo iba en el mapa hasta el mar. ¿Qué miras hoy?
+____________________________________
+
+16. ¿El río ayudaba solo a beber o también al campo y a la comida guardada?
+____________________________________
+
+## Explica un paso
+17. Explica a otra persona cómo la crecida y el canal ayudaban a la aldea.
+____________________________________
+
+18. Explica qué relación hay entre el granero y el escriba.
 ____________________________________
 
 ## Escribe
-@@EN Write
-Cómo ayudaba el río a la aldea: la crecida, el canal, el granero y el trabajo del escriba.
-@@EN Write how the river helped the village: the flood, the canal, the granary and the scribe’s work.
-____________________________________
+Escribe cómo ayudaba el río: la crecida, el canal, el granero y el trabajo del escriba.
 ____________________________________
 ____________________________________
 ____________________________________
