@@ -5631,7 +5631,7 @@ html[data-theme="dark"] .homework-task__bg:not([data-photo]) {
   display: none;
 }
 
-.homework-task__zoom-head .homework-task__zoom-dot {
+.homework-task__zoom-head button.homework-task__zoom-dot {
   flex: 0 0 auto;
   width: var(--rail-gap);
   height: var(--rail-gap);

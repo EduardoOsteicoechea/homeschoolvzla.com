@@ -3880,6 +3880,12 @@ function buildClassRead() {
   const count = el("span", { class: "homework-task__zoom-count" });
   const pager = el("div", { class: "homework-task__zoom-pager" });
   pager.append(prev, count, next);
+  const dots = el("div", {
+    class: "homework-task__zoom-dots",
+    "data-read": "puntos",
+    role: "group",
+    "aria-label": "Ir a una parte",
+  });
   const close = el("button", {
     type: "button",
     class: "homework-task__zoom-close",
@@ -3888,7 +3894,7 @@ function buildClassRead() {
   });
   close.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "close"));
   close.addEventListener("click", () => closeClassRead());
-  head.append(pager, close);
+  head.append(pager, dots, close);
   const body = el("div", { class: "homework-task__read-body" });
   body.append(el("div", { class: "homework-task__read-block" }));
   classRead.append(head, body);
@@ -3907,6 +3913,27 @@ function paintClassRead() {
   if (prev) prev.disabled = at <= 0;
   const next = classRead.querySelector("[data-read='continuar']");
   if (next) next.disabled = !items.length || at >= items.length - 1;
+  const dots = classRead.querySelector("[data-read='puntos']");
+  if (dots) {
+    dots.hidden = items.length === 0;
+    dots.replaceChildren(...items.map((part, index) => {
+      const tip = classReadTip(part, index);
+      const button = el("button", {
+        type: "button",
+        class: "homework-task__zoom-dot",
+        title: tip,
+        "aria-label": tip,
+      });
+      if (index === at) button.setAttribute("aria-current", "true");
+      button.addEventListener("click", () => goClassRead(index));
+      return button;
+    }));
+    const current = dots.querySelector("[aria-current='true']");
+    if (current) {
+      const left = current.offsetLeft - (dots.clientWidth - current.offsetWidth) / 2;
+      dots.scrollLeft = Math.max(0, left);
+    }
+  }
   const block = classRead.querySelector(".homework-task__read-block");
   if (!block) return;
   block.replaceChildren();
@@ -3924,8 +3951,8 @@ function openClassRead(index) {
   if (state.zoomRegion) closeZoomModal();
   state.classReadOn = true;
   state.classReadAt = Math.min(Math.max(index, 0), items.length - 1);
-  paintClassRead();
   classRead.hidden = false;
+  paintClassRead();
   paintRail();
 }
 
@@ -3936,14 +3963,29 @@ function closeClassRead() {
   if (was) paintRail();
 }
 
-function stepClassRead(dir) {
+function classReadTip(item, index) {
+  const heading = String(item?.heading || "").replace(/\s+/g, " ").trim();
+  const text = String(item?.text || "").replace(/\s+/g, " ").trim();
+  const clip = text.length > 72 ? `${text.slice(0, 72).trim()}…` : text;
+  const parts = [];
+  if (heading) parts.push(heading);
+  if (clip && clip !== heading) parts.push(clip);
+  let tip = `${index + 1}. ${parts.join(". ") || "Parte"}`;
+  if (tip.length > 96) tip = `${tip.slice(0, 96).trim()}…`;
+  return tip;
+}
+
+function goClassRead(index) {
   if (!state.classReadOn) return;
   const items = classParagraphs();
-  if (!items.length) return;
-  const at = state.classReadAt + dir;
-  if (at < 0 || at >= items.length) return;
-  state.classReadAt = at;
+  if (index < 0 || index >= items.length || index === state.classReadAt) return;
+  state.classReadAt = index;
   paintClassRead();
+}
+
+function stepClassRead(dir) {
+  if (!state.classReadOn) return;
+  goClassRead(state.classReadAt + dir);
 }
 
 function paintDrawRail() {
