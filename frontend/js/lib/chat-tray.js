@@ -72,6 +72,7 @@ export function createChatTray(onClose, hooks = {}) {
   let lastCommitted = "";
   let utterStart = -1;
   let listening = false;
+  let micEpoch = 0;
   let socket = null;
   let audioCtx = null;
   let processor = null;
@@ -86,6 +87,12 @@ export function createChatTray(onClose, hooks = {}) {
 
   function setStatus(text) {
     status.textContent = text;
+  }
+
+  function idleStatus() {
+    return hooks.immerse
+      ? "La foto de la pregunta sale con el mensaje."
+      : "El texto se queda en la barra. Pulsa enviar cuando termines.";
   }
 
   function scrollLog() {
@@ -196,6 +203,7 @@ export function createChatTray(onClose, hooks = {}) {
   }
 
   async function playReply(text) {
+    if (tray.hidden) return false;
     const token = voiceToken + 1;
     voiceToken = token;
     const line = String(text || "").trim();
@@ -205,6 +213,7 @@ export function createChatTray(onClose, hooks = {}) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ text: line }),
     }, { timeoutMs: 45000 });
+    if (token !== voiceToken || tray.hidden) return false;
     const audio = String(res.data?.audio || "");
     if (res.status < 200 || res.status >= 300 || !audio) {
       apiFail(res.data?.message || "No se pudo leer en voz.", { requestId: res.requestId });
@@ -214,13 +223,17 @@ export function createChatTray(onClose, hooks = {}) {
     const bytes = new Uint8Array(binary.length);
     for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
     const url = URL.createObjectURL(new Blob([bytes], { type: "audio/mpeg" }));
-    if (token !== voiceToken) return;
+    if (token !== voiceToken || tray.hidden) {
+      URL.revokeObjectURL(url);
+      return false;
+    }
     if (!voice) voice = new Audio();
     if (voice.dataset.url) URL.revokeObjectURL(voice.dataset.url);
     voice.dataset.url = url;
     voice.muted = false;
     voice.src = url;
     await voice.play();
+    return token === voiceToken && !tray.hidden;
   }
 
   function appendRich(parent, text) {
@@ -329,7 +342,8 @@ export function createChatTray(onClose, hooks = {}) {
     hear.hidden = true;
     hear.addEventListener("click", () => {
       const current = contextTurn(job.id);
-      void playReply(current?.reply || reply).then(() => {
+      void playReply(current?.reply || reply).then((played) => {
+        if (!played || tray.hidden) return;
         if (current) current.heard = true;
         paintLive();
       }).catch(() => {});
@@ -343,11 +357,13 @@ export function createChatTray(onClose, hooks = {}) {
     pending.append(actions);
     paintLive();
     setStatus("La foto de la pregunta sale con el mensaje.");
-    if (job.spoken) {
-      void playReply(reply).then(() => {
+    if (job.spoken && !tray.hidden) {
+      void playReply(reply).then((played) => {
+        if (!played || tray.hidden) return;
         if (turn) turn.heard = true;
         paintLive();
       }).catch(() => {
+        if (tray.hidden) return;
         if (turn) turn.heard = false;
         paintLive();
       });
@@ -448,7 +464,7 @@ export function createChatTray(onClose, hooks = {}) {
   }
 
   function onPartial(text) {
-    if (holdSpeech) return;
+    if (holdSpeech || tray.hidden || !listening) return;
     const clean = text.trim();
     if (!clean) return;
     heardPartial = true;
@@ -457,7 +473,7 @@ export function createChatTray(onClose, hooks = {}) {
   }
 
   function onCommitted(text) {
-    if (holdSpeech) return;
+    if (holdSpeech || tray.hidden || !listening) return;
     const clean = text.trim();
     if (!clean) return;
     if (dropCommit) {
@@ -529,6 +545,7 @@ export function createChatTray(onClose, hooks = {}) {
     let data;
     try { data = JSON.parse(raw); } catch { return; }
     const kind = data?.message_type;
+    if (tray.hidden || !listening) return;
     if (kind === "session_started") {
       sessionReady = true;
       flushAudio();
@@ -556,8 +573,41 @@ export function createChatTray(onClose, hooks = {}) {
     micIcon.textContent = on ? "stop" : "mic";
   }
 
+  function closeSocket(sock) {
+    if (!sock || sock.readyState === WebSocket.CLOSED) return;
+    try { sock.close(); } catch { /* ya cerrado */ }
+  }
+
+  function releaseHardware() {
+    processor?.disconnect();
+    processor = null;
+    stream?.getTracks().forEach((track) => track.stop());
+    stream = null;
+    if (audioCtx) audioCtx.close().catch(() => {});
+    audioCtx = null;
+  }
+
+  function micStill(epoch) {
+    return epoch === micEpoch && !tray.hidden;
+  }
+
+  function dropAttempt(bag) {
+    bag.node?.disconnect();
+    if (processor === bag.node) processor = null;
+    bag.stream?.getTracks().forEach((track) => track.stop());
+    if (stream === bag.stream) stream = null;
+    if (bag.ctx) bag.ctx.close().catch(() => {});
+    if (audioCtx === bag.ctx) audioCtx = null;
+    closeSocket(bag.sock);
+    if (socket === bag.sock) socket = null;
+    listening = false;
+  }
+
   async function startMic() {
+    const epoch = micEpoch;
+    const bag = {};
     const tokenRes = await apiSend("/chat/scribe-token", { method: "POST" });
+    if (!micStill(epoch)) throw new Error("closed");
     if (tokenRes.status < 200 || tokenRes.status >= 300) {
       apiFail(tokenRes.data?.message || "No se pudo abrir el audio a texto.", { requestId: tokenRes.requestId });
       throw new Error("token");
@@ -567,59 +617,91 @@ export function createChatTray(onClose, hooks = {}) {
       apiFail("No se pudo abrir el audio a texto.");
       throw new Error("token");
     }
-    stream = await navigator.mediaDevices.getUserMedia({
+    bag.stream = await navigator.mediaDevices.getUserMedia({
       audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true },
     });
-    audioCtx = new AudioContext();
-    await audioCtx.resume();
-    const source = audioCtx.createMediaStreamSource(stream);
+    stream = bag.stream;
+    if (!micStill(epoch)) {
+      dropAttempt(bag);
+      throw new Error("closed");
+    }
+    bag.ctx = new AudioContext();
+    audioCtx = bag.ctx;
+    await bag.ctx.resume();
+    if (!micStill(epoch)) {
+      dropAttempt(bag);
+      throw new Error("closed");
+    }
+    const source = bag.ctx.createMediaStreamSource(bag.stream);
     listening = true;
-    processor = audioCtx.createScriptProcessor(4096, 1, 1);
-    processor.onaudioprocess = (event) => {
-      if (!listening || !audioCtx) return;
-      sendChunk(pcm16(event.inputBuffer.getChannelData(0), audioCtx.sampleRate));
+    bag.node = bag.ctx.createScriptProcessor(4096, 1, 1);
+    processor = bag.node;
+    bag.node.onaudioprocess = (event) => {
+      if (!listening || micEpoch !== epoch || audioCtx !== bag.ctx) return;
+      sendChunk(pcm16(event.inputBuffer.getChannelData(0), bag.ctx.sampleRate));
     };
-    const mute = audioCtx.createGain();
+    const mute = bag.ctx.createGain();
     mute.gain.value = 0;
-    source.connect(processor);
-    processor.connect(mute);
-    mute.connect(audioCtx.destination);
+    source.connect(bag.node);
+    bag.node.connect(mute);
+    mute.connect(bag.ctx.destination);
     const url = new URL("wss://api.elevenlabs.io/v1/speech-to-text/realtime");
     url.searchParams.set("model_id", "scribe_v3_live");
     url.searchParams.set("audio_format", "pcm_16000");
     url.searchParams.set("commit_strategy", "vad");
     url.searchParams.set("vad_silence_threshold_secs", "0.8");
     url.searchParams.set("token", token);
-    socket = new WebSocket(url);
-    socket.addEventListener("message", (event) => {
+    bag.sock = new WebSocket(url);
+    socket = bag.sock;
+    if (!micStill(epoch)) {
+      dropAttempt(bag);
+      throw new Error("closed");
+    }
+    bag.sock.addEventListener("message", (event) => {
+      if (micEpoch !== epoch || tray.hidden) return;
       if (typeof event.data === "string") handleEvent(event.data);
     });
-    socket.addEventListener("error", () => setStatus("No se pudo transcribir."));
+    bag.sock.addEventListener("error", () => {
+      if (micEpoch !== epoch || tray.hidden) return;
+      setStatus("No se pudo transcribir.");
+    });
     setStatus("Conectando el audio a texto…");
   }
 
   async function stopMic(keepTail = true) {
+    const epoch = micEpoch + 1;
+    micEpoch = epoch;
     const sock = socket;
     listening = false;
     paintMic(false);
     if (!keepTail) holdSpeech = true;
-    processor?.disconnect();
-    processor = null;
-    stream?.getTracks().forEach((track) => track.stop());
-    stream = null;
-    if (audioCtx) audioCtx.close().catch(() => {});
-    audioCtx = null;
-    if (keepTail && sock && sock.readyState === WebSocket.OPEN) {
-      sock.send(JSON.stringify({ message_type: "commit" }));
-      await new Promise((resolve) => { window.setTimeout(resolve, 700); });
-    }
-    if (sock && sock.readyState === WebSocket.OPEN) sock.close();
-    if (socket === sock) socket = null;
+    releaseHardware();
     sessionReady = false;
     pendingAudio.length = 0;
-    setStatus(hooks.immerse
-      ? "La foto de la pregunta sale con el mensaje."
-      : "El texto se queda en la barra. Pulsa enviar cuando termines.");
+    if (keepTail && micStill(epoch) && sock && sock.readyState === WebSocket.OPEN) {
+      try { sock.send(JSON.stringify({ message_type: "commit" })); } catch { /* cerrado */ }
+      await new Promise((resolve) => { window.setTimeout(resolve, 700); });
+    }
+    if (socket === sock) {
+      closeSocket(sock);
+      socket = null;
+    }
+    if (micEpoch === epoch && !tray.hidden) setStatus(idleStatus());
+  }
+
+  function cutMic() {
+    const live = listening || stream || socket || audioCtx;
+    micEpoch += 1;
+    listening = false;
+    holdSpeech = true;
+    paintMic(false);
+    releaseHardware();
+    const sock = socket;
+    socket = null;
+    sessionReady = false;
+    pendingAudio.length = 0;
+    closeSocket(sock);
+    if (live) setStatus(idleStatus());
   }
 
   mic.addEventListener("click", async () => {
@@ -637,6 +719,7 @@ export function createChatTray(onClose, hooks = {}) {
       await startMic();
       paintMic(true);
     } catch (err) {
+      if (err instanceof Error && err.message === "closed") return;
       listening = false;
       paintMic(false);
       await stopMic();
@@ -676,7 +759,7 @@ export function createChatTray(onClose, hooks = {}) {
     close: () => {
       tray.hidden = true;
       stopVoice();
-      if (listening) stopMic();
+      cutMic();
     },
     place(menu) {
       const root = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;

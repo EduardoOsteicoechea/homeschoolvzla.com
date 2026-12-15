@@ -13,6 +13,7 @@
 | web | El generador de clases pasa a `/app/preparacion`. El escritorio deja esa pantalla y se queda en abrir la hoja, dibujar, guardar en local, subir en cola y sincronizar. | La clase se publica desde cualquier lugar al pulsar Guardar. |
 | web | Se quitan `desktop/` y `android/` del repositorio. La app se programa solo en la web. | Esas carpetas ya no se compilan ni se despliegan. El historial de git las conserva. |
 | web | En el modo inmersivo el chat se abre entre las dos barras y el recuadro. Cada envío manda la foto de la pregunta con el texto, se lee con los criterios de la clase y, si el mensaje salió del micrófono, se contesta en voz. | La revisión en vivo usa la misma clave de ElevenLabs para oír y para hablar. |
+| web | Al cerrar el chat se corta el micrófono, aunque todavía se estuviera abriendo, y no empieza la voz de una respuesta que llega después. | El navegador seguía escuchando con el chat ya cerrado. |
 | web | La clase abre en lectura: el primer botón de la segunda barra muestra un párrafo grande, solo lectura, con flechas y «1 de n». El segundo botón deja ver la hoja completa. | El texto de la clase se leía en cuatro columnas pequeñas. |
 | web | El día 52, Biblia incluida, trae clase inmersiva y par. Generar una clase deja la hoja, la clase inmersiva, el modo inmersivo y el par. | Biblia abría solo en las quince preguntas y esos dos modos quedaban apagados. |
 
