@@ -817,6 +817,15 @@ func (f *unitFlow) paintSideFigure(page int) {
 	f.paintFigure(page, x, top, w, h)
 }
 
+func (f *unitFlow) activityPage() int {
+	for i, kind := range f.kinds {
+		if kind == "actividad" {
+			return i
+		}
+	}
+	return 0
+}
+
 func (f *unitFlow) paintBottomFigure(page int) {
 	if page < 0 || page >= len(f.pages) {
 		return
@@ -1091,8 +1100,10 @@ func renderSheetUnits(planDay int, section, src string, layout *SheetLayout) ([]
 		switch section {
 		case "ia", "cie":
 			flow.paintSideFigure(0)
-		case "eng", "bib":
+		case "eng":
 			flow.paintBottomFigure(0)
+		case "bib":
+			flow.paintBottomFigure(flow.activityPage())
 		}
 	}
 	if pinned && layout != nil {

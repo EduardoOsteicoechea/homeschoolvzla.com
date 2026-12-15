@@ -14,7 +14,7 @@ La hoja se lee en español. No pongas `@@EN` debajo de cada frase. Si una fuente
 
 La primera pregunta de actividad lleva `@@FIG 55` después de su traducción y antes de la raya. `55` es la marca de la imagen; la caja la fija Preparación en la web. En S11 se selecciona por día y materia en `backend/pkg/pdf/sheet_figures.go`. Antes de activar otras semanas registra sus ilustraciones y fuentes. Esas marcas envuelven el contenido de la ficha del día: el proyecto, la fase, el objetivo y las dos actividades se conservan como indica `update-class.mdc`. La ficha no sustituye a la hoja.
 
-La primera hoja es clase. Lo que sigue a `@@HOJA` es actividad. La de fotos es evidencia. El zoom solo existe en la de actividad. El detalle está en `sheet-kinds.mdc`.
+La primera hoja es clase. Lo que sigue a `@@HOJA` es actividad. La de fotos es evidencia. El zoom solo existe en la de actividad. El detalle está en `sheet-kinds.mdc`. Al generar la clase salen juntos la hoja, la clase inmersiva (los párrafos de antes de `@@HOJA`), el modo inmersivo (las preguntas) y el par inmersivo (los dos a la vez). Una clase que empieza en `@@HOJA` no trae la clase inmersiva ni el par.
 
 La cabecera no se escribe en el texto. El render la pone en un recuadro propio, arriba de cada columna: `Materia . S9 . D41 . 2026-11-30 . p1`. El texto y las rayas van en el recuadro de abajo. `## ` lleva un hueco antes y otro después. Las rayas de escribir son `#ddd` y quedan a 0,25 cm del borde. No hay línea atravesando el margen del centro.
 

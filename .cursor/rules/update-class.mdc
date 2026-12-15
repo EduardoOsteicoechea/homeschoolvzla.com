@@ -44,6 +44,18 @@ Al generar una semana, escribe las siete materias de cada día lectivo de esa se
 
 La hoja no queda publicada con solo el `.txt`. En el mismo cambio registra el texto para que `homeworkSources` lo sirva y registra la imagen de ese día y esa materia en el selector de figuras. Sin esas dos piezas, la interfaz sigue diciendo que la clase no está.
 
+El mismo texto deja en la interfaz la hoja y los tres modos. No publiques una clase que abra solo en preguntas.
+
+- **Hoja.** El texto completo, en las columnas.
+- **Clase inmersiva.** Los párrafos de antes de `@@HOJA`, uno por vez y solo lectura, con flechas y «1 de n». Hacen falta títulos `## ` y párrafos. Si el archivo empieza en `@@HOJA`, este modo queda apagado.
+- **Modo inmersivo.** Las preguntas de después de `@@HOJA`, cada una en su recuadro. En matemática la planilla también cuenta. Sin preguntas, este modo queda apagado.
+- **Par inmersivo.** La clase y una pregunta abiertas juntas. Solo existe si los dos modos anteriores tienen contenido.
+
+```text
+❌ BAD: el día 52 de Biblia empieza en @@HOJA y el niño no puede leer la clase párrafo a párrafo
+✅ GOOD: cada materia del día trae la clase, las preguntas, la hoja, la clase inmersiva y el par
+```
+
 ```text
 ❌ BAD: el día 66 pide trama en viñetas y la hoja enseña el adjetivo, o repite el Nilo en la semana del teatro
 ✅ GOOD: el día 66, Lenguaje, enseña a ubicar personaje, lugar y problema en tres dibujos, dentro de «Teatro de sombras y formas»
