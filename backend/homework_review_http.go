@@ -164,6 +164,7 @@ func (a *App) runRegionJob(r *http.Request, job *reviewJob, user *User, ownerID,
 	trace := newReviewTrace("pregunta", planDay, section, page, regionID, target.Prompt)
 	ctx = withReviewTrace(ctx, trace)
 	ctx = withReviewJob(ctx, job)
+	ctx = withReviewDetail(ctx, "low")
 	defer keepReviewTrace(trace)
 	ctx = a.attachReviewPack(ctx, ownerID, studentKey, planDay, section)
 	if all, found := pdf.HomeworkPracticeTargets(planDay, section); found {
@@ -171,6 +172,7 @@ func (a *App) runRegionJob(r *http.Request, job *reviewJob, user *User, ownerID,
 	}
 	_, _, age := a.reviewContext(ctx, ownerID, studentKey, planDay, section)
 	sheet, _ := pdf.ReviewSheetText(planDay, section)
+	reviewNote(ctx, "foto", "detalle bajo")
 	reviewNote(ctx, "edad", strconv.Itoa(age))
 	item, image := a.gradeTarget(ctx, target, crop, sheet, age, false, nil)
 	if ctx.Err() != nil {

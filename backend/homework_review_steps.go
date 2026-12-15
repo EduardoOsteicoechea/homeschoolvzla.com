@@ -1022,8 +1022,22 @@ func parseInkRead(raw string) (kind, text string, ok bool) {
 	}
 }
 
+type reviewDetailKey struct{}
+
+func withReviewDetail(ctx context.Context, detail string) context.Context {
+	return context.WithValue(ctx, reviewDetailKey{}, detail)
+}
+
+func reviewDetail(ctx context.Context) string {
+	detail, _ := ctx.Value(reviewDetailKey{}).(string)
+	if detail == "low" || detail == "auto" {
+		return detail
+	}
+	return "high"
+}
+
 func askReview(ctx context.Context, action, system, prompt string, img []byte, tokens int) (string, error) {
-	return askReviewAt(ctx, action, system, prompt, img, tokens, "high")
+	return askReviewAt(ctx, action, system, prompt, img, tokens, reviewDetail(ctx))
 }
 
 func askReviewAt(ctx context.Context, action, system, prompt string, img []byte, tokens int, detail string) (string, error) {
