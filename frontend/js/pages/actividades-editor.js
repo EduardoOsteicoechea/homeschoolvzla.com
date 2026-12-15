@@ -384,6 +384,7 @@ let savingLocal = false;
 let rail;
 let sheetRail;
 let inkRail;
+let zoomRail;
 let zoomTools;
 let modal;
 let modalBody;
@@ -3179,7 +3180,17 @@ function paintZoomScroll() {
   down.disabled = max <= 1 || body.scrollTop >= max - 1;
 }
 
+function syncZoomRail() {
+  document.body.classList.toggle("homework-zoom-rail-on", Boolean(zoomModal && !zoomModal.hidden));
+}
+
 function buildZoomModal() {
+  if (!zoomRail) {
+    zoomRail = el("aside", { class: "homework-zoom-rail", "aria-label": "Actividad" });
+    zoomTools = el("div", { class: "homework-task__zoom-tools" });
+    zoomRail.append(zoomTools);
+    document.body.append(zoomRail);
+  }
   zoomModal = el("div", { class: "homework-task__zoom", hidden: "" });
   const head = el("div", { class: "homework-task__zoom-head" });
   const close = el("button", {
@@ -3190,7 +3201,6 @@ function buildZoomModal() {
   });
   close.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "close"));
   close.addEventListener("click", () => closeZoomModal());
-  zoomTools = el("div", { class: "homework-task__zoom-tools" });
   const prev = el("button", {
     type: "button",
     class: "homework-task__zoom-prev",
@@ -3217,7 +3227,7 @@ function buildZoomModal() {
     role: "group",
     "aria-label": "Preguntas",
   });
-  head.append(pager, dots, zoomTools, close);
+  head.append(pager, dots, close);
   dictateBar = el("div", {
     class: "homework-task__dictate",
     hidden: "",
@@ -3400,6 +3410,7 @@ function openZoom(region) {
   fillZoomSheet(region);
   paintZoomChrome();
   zoomModal.hidden = false;
+  syncZoomRail();
 }
 
 function paintZoomChrome() {
@@ -4023,6 +4034,7 @@ function closeZoomModal() {
   dropZoomFigure();
   if (zoomInk) zoomInk.replaceChildren();
   if (zoomModal) zoomModal.hidden = true;
+  syncZoomRail();
   syncPair();
   paintInk();
   paintRail();
@@ -4106,6 +4118,7 @@ function showZoomQuestion(index, opts = {}) {
   fillZoomSheet(q);
   paintZoomChrome();
   zoomModal.hidden = false;
+  syncZoomRail();
   syncPair();
   paintRail();
 }

@@ -26,6 +26,7 @@
 | web | La clase abre en lectura: el primer botón de la segunda barra muestra un párrafo grande, solo lectura, con flechas y «1 de n». El segundo botón deja ver la hoja completa. | El texto de la clase se leía en cuatro columnas pequeñas. |
 | web | El día 52, Biblia incluida, trae clase inmersiva y par. Generar una clase deja la hoja, la clase inmersiva, el modo inmersivo y el par. | Biblia abría solo en las quince preguntas y esos dos modos quedaban apagados. |
 | web | El dictador, en Lenguaje, Identidad, Ciencias y Matemática. `@@DICTADO` imprime rayas y, en la actividad inmersiva, cada punto dice una oración. Se puede revisar esa oración o el dictado completo. | El niño copia al oído, sin ver el texto en la hoja. |
+| web | En el par y en la actividad inmersiva, los botones de la actividad van en una tercera barra. Los puntos de las preguntas se envuelven y la cabecera crece. | Esos botones ocupaban la cabecera, y los puntos se iban de lado en una sola fila. |
 
 ## Siguiente, en orden
 

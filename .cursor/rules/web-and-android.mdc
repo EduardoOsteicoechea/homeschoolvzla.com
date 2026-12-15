@@ -13,7 +13,7 @@ Un cambio de la app (clases, editor, comparación, sesión, barras, hojas) se pl
 
 Si la web muestra una fila y no cabe, la fila se desplaza de lado. No se apila en columna para ahorrar ancho.
 
-Las barras laterales quedan fijas y no cambian cuando hay zoom. La clase inmersiva, el par inmersivo y la actividad inmersiva ocupan todo el panel principal, de borde a borde, sin relleno interno. Los demás diálogos viven solo en ese panel y no tapan las barras.
+Las dos barras de la izquierda quedan fijas. En el par inmersivo y en la actividad inmersiva se abre una tercera, con los botones de la actividad, y el panel principal empieza después de ella. La clase inmersiva y la hoja no la abren. Esos tres modos ocupan todo el panel, de borde a borde, sin relleno interno. Los puntos de las preguntas se envuelven en la cabecera de la actividad y esa cabecera crece si ocupan más de una fila. Los demás diálogos viven solo en ese panel y no tapan las barras.
 
 ```text
 ❌ BAD: volver a crear desktop/ o android/ para acompañar un cambio de la web
