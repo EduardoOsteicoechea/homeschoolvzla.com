@@ -591,7 +591,7 @@ export function createChatTray(onClose, hooks = {}) {
     return epoch === micEpoch && !tray.hidden;
   }
 
-  function dropAttempt(bag) {
+  function dropAttempt(epoch, bag) {
     bag.node?.disconnect();
     if (processor === bag.node) processor = null;
     bag.stream?.getTracks().forEach((track) => track.stop());
@@ -600,7 +600,7 @@ export function createChatTray(onClose, hooks = {}) {
     if (audioCtx === bag.ctx) audioCtx = null;
     closeSocket(bag.sock);
     if (socket === bag.sock) socket = null;
-    listening = false;
+    if (micEpoch === epoch) listening = false;
   }
 
   async function startMic() {
@@ -622,14 +622,14 @@ export function createChatTray(onClose, hooks = {}) {
     });
     stream = bag.stream;
     if (!micStill(epoch)) {
-      dropAttempt(bag);
+      dropAttempt(epoch, bag);
       throw new Error("closed");
     }
     bag.ctx = new AudioContext();
     audioCtx = bag.ctx;
     await bag.ctx.resume();
     if (!micStill(epoch)) {
-      dropAttempt(bag);
+      dropAttempt(epoch, bag);
       throw new Error("closed");
     }
     const source = bag.ctx.createMediaStreamSource(bag.stream);
@@ -654,7 +654,7 @@ export function createChatTray(onClose, hooks = {}) {
     bag.sock = new WebSocket(url);
     socket = bag.sock;
     if (!micStill(epoch)) {
-      dropAttempt(bag);
+      dropAttempt(epoch, bag);
       throw new Error("closed");
     }
     bag.sock.addEventListener("message", (event) => {
