@@ -5651,26 +5651,26 @@ html[data-theme="dark"] .homework-task__bg:not([data-photo]) {
 .homework-task__zoom {
   position: fixed;
   z-index: 2;
-  top: 2rem;
-  right: 2rem;
-  bottom: 2rem;
-  left: calc((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 2 + 2rem);
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: calc((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 2);
   display: flex;
   flex-direction: column;
   background: var(--color-surface);
   border: var(--border-width) solid var(--color-border);
-  border-radius: var(--border-radius);
+  border-radius: 0;
   user-select: none;
 }
 
 .homework-task__read.homework-task--pair,
 .homework-task__zoom.homework-task--pair:not(.homework-task__read) {
   right: auto;
-  width: calc((100% - 2rem - var(--rail-gap) - ((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 2 + 2rem)) / 2);
+  width: calc((100% - ((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 2)) / 2);
 }
 
 .homework-task__zoom.homework-task--pair:not(.homework-task__read) {
-  left: calc(((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 2 + 2rem) + ((100% - 2rem - var(--rail-gap) - ((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 2 + 2rem)) / 2) + var(--rail-gap));
+  left: calc(((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 2) + ((100% - ((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 2)) / 2));
 }
 
 body:has(.homework-task__zoom:not([hidden])) .homework-task__fit {
@@ -5918,7 +5918,7 @@ body:has(.homework-task__zoom:not([hidden])) .homework-task__fit {
   flex-direction: column;
   min-height: 0;
   overflow: auto;
-  padding: var(--space-padding);
+  padding: 0;
 }
 
 .homework-task__read-block {
@@ -5948,7 +5948,7 @@ body:has(.homework-task__zoom:not([hidden])) .homework-task__fit {
   min-height: 0;
   overflow-x: scroll;
   overflow-y: scroll;
-  padding: var(--space-padding);
+  padding: 0;
 }
 
 .homework-task__zoom-stage {
@@ -7259,16 +7259,16 @@ body:has(.site-menu:not([hidden])) .homework-task__modal {
 }
 
 body:has(.site-menu:not([hidden])) .homework-task__zoom {
-  left: calc(((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 2) + var(--modal-width) + 2rem);
+  left: calc(((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 2) + var(--modal-width));
 }
 
 body:has(.site-menu:not([hidden])) .homework-task__read.homework-task--pair,
 body:has(.site-menu:not([hidden])) .homework-task__zoom.homework-task--pair:not(.homework-task__read) {
-  width: calc((100% - 2rem - var(--rail-gap) - (((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 2) + var(--modal-width) + 2rem)) / 2);
+  width: calc((100% - (((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 2) + var(--modal-width))) / 2);
 }
 
 body:has(.site-menu:not([hidden])) .homework-task__zoom.homework-task--pair:not(.homework-task__read) {
-  left: calc((((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 2) + var(--modal-width) + 2rem) + ((100% - 2rem - var(--rail-gap) - (((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 2) + var(--modal-width) + 2rem)) / 2) + var(--rail-gap));
+  left: calc((((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 2) + var(--modal-width)) + ((100% - (((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 2) + var(--modal-width))) / 2));
 }
 
 .chat-tray--immerse {
@@ -7283,16 +7283,16 @@ body:has(.site-menu:not([hidden])) .homework-task__zoom.homework-task--pair:not(
 }
 
 body:has(.chat-tray--immerse:not([hidden])) .homework-task__zoom {
-  left: calc(((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 2) + var(--modal-width) + 2rem);
+  left: calc(((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 2) + var(--modal-width));
 }
 
 body:has(.chat-tray--immerse:not([hidden])) .homework-task__read.homework-task--pair,
 body:has(.chat-tray--immerse:not([hidden])) .homework-task__zoom.homework-task--pair:not(.homework-task__read) {
-  width: calc((100% - 2rem - var(--rail-gap) - (((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 2) + var(--modal-width) + 2rem)) / 2);
+  width: calc((100% - (((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 2) + var(--modal-width))) / 2);
 }
 
 body:has(.chat-tray--immerse:not([hidden])) .homework-task__zoom.homework-task--pair:not(.homework-task__read) {
-  left: calc((((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 2) + var(--modal-width) + 2rem) + ((100% - 2rem - var(--rail-gap) - (((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 2) + var(--modal-width) + 2rem)) / 2) + var(--rail-gap));
+  left: calc((((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 2) + var(--modal-width)) + ((100% - (((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 2) + var(--modal-width))) / 2));
 }
 
 body:has(.site-menu:not([hidden])) .chat-tray--immerse {
@@ -7300,16 +7300,16 @@ body:has(.site-menu:not([hidden])) .chat-tray--immerse {
 }
 
 body:has(.site-menu:not([hidden])):has(.chat-tray--immerse:not([hidden])) .homework-task__zoom {
-  left: calc(((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 2) + (var(--modal-width) * 2) + 2rem);
+  left: calc(((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 2) + (var(--modal-width) * 2));
 }
 
 body:has(.site-menu:not([hidden])):has(.chat-tray--immerse:not([hidden])) .homework-task__read.homework-task--pair,
 body:has(.site-menu:not([hidden])):has(.chat-tray--immerse:not([hidden])) .homework-task__zoom.homework-task--pair:not(.homework-task__read) {
-  width: calc((100% - 2rem - var(--rail-gap) - (((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 2) + (var(--modal-width) * 2) + 2rem)) / 2);
+  width: calc((100% - (((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 2) + (var(--modal-width) * 2))) / 2);
 }
 
 body:has(.site-menu:not([hidden])):has(.chat-tray--immerse:not([hidden])) .homework-task__zoom.homework-task--pair:not(.homework-task__read) {
-  left: calc((((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 2) + (var(--modal-width) * 2) + 2rem) + ((100% - 2rem - var(--rail-gap) - (((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 2) + (var(--modal-width) * 2) + 2rem)) / 2) + var(--rail-gap));
+  left: calc((((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 2) + (var(--modal-width) * 2)) + ((100% - (((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 2) + (var(--modal-width) * 2))) / 2));
 }
 
 body:has(.site-menu:not([hidden]))[data-page="agentes"] main {

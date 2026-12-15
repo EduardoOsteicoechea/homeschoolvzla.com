@@ -13,7 +13,7 @@ Un cambio de la app (clases, editor, comparación, sesión, barras, hojas) se pl
 
 Si la web muestra una fila y no cabe, la fila se desplaza de lado. No se apila en columna para ahorrar ancho.
 
-Las barras laterales quedan fijas y no cambian cuando hay zoom. El acercar y los diálogos viven solo en el panel principal, separados 1 rem de sus bordes. No hay un panel detrás que tape o bloquee las barras.
+Las barras laterales quedan fijas y no cambian cuando hay zoom. La clase inmersiva, el par inmersivo y la actividad inmersiva ocupan todo el panel principal, de borde a borde, sin relleno interno. Los demás diálogos viven solo en ese panel y no tapan las barras.
 
 ```text
 ❌ BAD: volver a crear desktop/ o android/ para acompañar un cambio de la web
