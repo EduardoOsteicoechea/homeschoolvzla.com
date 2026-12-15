@@ -5582,6 +5582,10 @@ html[data-theme="dark"] .homework-task__bg:not([data-photo]) {
   left: calc(((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 2 + 2rem) + ((100% - 2rem - var(--rail-gap) - ((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 2 + 2rem)) / 2) + var(--rail-gap));
 }
 
+body:has(.homework-task--pair) .homework-task__fit {
+  visibility: hidden;
+}
+
 .homework-task__zoom-head {
   display: flex;
   flex: 0 0 auto;
