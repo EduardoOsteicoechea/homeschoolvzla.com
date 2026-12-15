@@ -358,6 +358,7 @@ let immerseChat = null;
 let zoomScore = null;
 let zoomReview = null;
 const regionScores = new Map();
+const scoreByPrompt = new Map();
 let zoomInk = null;
 let zoomRemote = null;
 let zoomLive = null;
@@ -2848,7 +2849,12 @@ function sheetRegions() {
     const promptH = Number(region?.promptH);
     const inkW = Number(region?.inkW);
     const inkH = Number(region?.inkH);
-    const row = { id: String(region.id || ""), x, y, w, h, promptH: Number.isFinite(promptH) && promptH > 0 ? promptH : h };
+    const row = {
+      id: String(region.id || ""),
+      sheet: state.sheetIndex,
+      x, y, w, h,
+      promptH: Number.isFinite(promptH) && promptH > 0 ? promptH : h,
+    };
     if (Number.isFinite(inkW) && inkW > 0 && Number.isFinite(inkH) && inkH > 0) {
       row.inkX = Number(region.inkX);
       row.inkY = Number(region.inkY);
@@ -2900,26 +2906,66 @@ function itemScore(item) {
   return n;
 }
 
-function seedRegionScores() {
-  const questions = classQuestions();
+function normPrompt(text) {
+  return String(text || "").replace(/\s+/g, " ").trim();
+}
+
+function unitPlain(unit) {
+  const parts = [];
+  const re = /<text\b[^>]*>([^<]*)<\/text>/g;
+  let match;
+  const svg = String(unit?.svg || "");
+  while ((match = re.exec(svg))) {
+    const line = match[1].replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").trim();
+    if (line) parts.push(line);
+  }
+  return normPrompt(parts.join(" "));
+}
+
+function scoreSlot(page, id) {
+  return `${planDay}:${section}:${page}:${id}`;
+}
+
+function rememberScore(page, id, prompt, saved) {
+  if (!saved || !Number.isInteger(saved.score)) return;
+  if (page && id) {
+    const slot = scoreSlot(page, id);
+    if (!regionScores.has(slot)) regionScores.set(slot, saved);
+  }
+  if (id && !regionScores.has(`${planDay}:${section}:id:${id}`)) {
+    regionScores.set(`${planDay}:${section}:id:${id}`, saved);
+  }
+  const key = normPrompt(prompt);
+  if (key) scoreByPrompt.set(`${planDay}:${section}:${key}`, saved);
+}
+
+function reviewedItems() {
   const key = `d${planDay}:${section}`;
   const attempt = latestAttempt(state.attempts?.[key]);
-  const items = attempt?.items || state.records?.[key]?.items || [];
-  items.forEach((item, index) => {
-    const score = itemScore(item);
-    if (!Number.isInteger(score)) return;
+  return attempt?.items || state.records?.[key]?.items || [];
+}
+
+function scoreSaved(item) {
+  const score = itemScore(item);
+  if (!Number.isInteger(score)) return null;
+  return {
+    score,
+    correct: item.correct === true,
+    prompt: item.prompt || "",
+    answer: item.answer || "",
+    narration: item.note || item.narration || "",
+    cuento: item.cuento || "",
+  };
+}
+
+function seedRegionScores() {
+  const questions = classQuestions();
+  reviewedItems().forEach((item, index) => {
+    const saved = scoreSaved(item);
+    if (!saved) return;
     const page = Number(item.page) || questions[index]?.sheet || 0;
     const id = String(item.region || questions[index]?.id || "");
-    if (!page || !id) return;
-    const slot = `${planDay}:${section}:${page}:${id}`;
-    if (regionScores.has(slot)) return;
-    regionScores.set(slot, {
-      score,
-      correct: item.correct === true,
-      prompt: item.prompt || "",
-      answer: item.answer || "",
-      narration: item.note || item.narration || "",
-    });
+    rememberScore(page, id, saved.prompt, saved);
   });
 }
 
@@ -2927,19 +2973,11 @@ function placeReviewedItems(items) {
   if (!Array.isArray(items)) return;
   const questions = classQuestions();
   items.forEach((item, index) => {
-    const score = itemScore(item);
-    if (!Number.isInteger(score)) return;
+    const saved = scoreSaved(item);
+    if (!saved) return;
     const page = Number(item.page) || questions[index]?.sheet || state.sheetIndex;
     const id = String(item.region || questions[index]?.id || "");
-    if (!page || !id) return;
-    regionScores.set(`${planDay}:${section}:${page}:${id}`, {
-      score,
-      correct: item.correct === true,
-      prompt: item.prompt || "",
-      answer: item.answer || "",
-      narration: item.narration || "",
-      cuento: item.cuento || "",
-    });
+    rememberScore(page, id, saved.prompt || item.prompt, saved);
   });
 }
 
@@ -2951,12 +2989,30 @@ function rememberReviewScore(score) {
   state.scores[key] = n;
 }
 
+function savedForRegion(region, index, regions) {
+  const direct = regionScores.get(regionScoreKey(region))
+    || (region.id ? regionScores.get(`${planDay}:${section}:id:${region.id}`) : null);
+  if (direct) return direct;
+  const unit = (sheet()?.units || []).find((item) => String(item?.id || "") === region.id);
+  const prompt = unitPlain(unit);
+  if (prompt) {
+    const hit = scoreByPrompt.get(`${planDay}:${section}:${prompt}`);
+    if (hit) return hit;
+  }
+  const items = reviewedItems();
+  if (items.length === regions.length) {
+    const saved = scoreSaved(items[index]);
+    if (saved) return saved;
+  }
+  return null;
+}
+
 function paintScoreBadge(region, saved) {
   const badge = document.createElementNS(SVG_NS, "g");
   badge.setAttribute("pointer-events", "none");
   const mark = document.createElementNS(SVG_NS, "rect");
-  const boxW = 8;
-  const boxH = 4.2;
+  const boxW = Math.min(8, region.w);
+  const boxH = Math.min(4.2, region.h);
   const band = scoreBand(saved.score);
   mark.setAttribute("class", "homework-task__score-box");
   mark.setAttribute("data-mark", band);
@@ -2966,9 +3022,9 @@ function paintScoreBadge(region, saved) {
   mark.setAttribute("height", String(boxH));
   const text = document.createElementNS(SVG_NS, "text");
   text.setAttribute("x", String(region.x + region.w - boxW / 2));
-  text.setAttribute("y", String(region.y + 3));
+  text.setAttribute("y", String(region.y + boxH * 0.75));
   text.setAttribute("text-anchor", "middle");
-  text.setAttribute("font-size", "2.4");
+  text.setAttribute("font-size", String(Math.min(2.4, boxH * 0.62)));
   text.setAttribute("fill", band === "bad" ? "#f8fafc" : "#14281a");
   text.textContent = String(saved.score);
   badge.append(mark, text);
@@ -2980,9 +3036,10 @@ function paintZoomHits() {
   zoomHits.replaceChildren();
   seedRegionScores();
   if (!activitySheet()) return;
-  const open = !locked();
-  for (const region of sheetRegions()) {
-    if (open) {
+  const regions = sheetRegions();
+  const open = !locked() && activitySheet();
+  if (open) {
+    for (const region of regions) {
       const rect = document.createElementNS(SVG_NS, "rect");
       rect.setAttribute("x", String(region.x));
       rect.setAttribute("y", String(region.y));
@@ -2995,9 +3052,12 @@ function paintZoomHits() {
       });
       zoomHits.append(rect);
     }
-    const saved = regionScores.get(regionScoreKey(region));
-    if (saved && Number.isInteger(saved.score)) paintScoreBadge(region, saved);
   }
+  if (!activitySheet()) return;
+  regions.forEach((region, index) => {
+    const saved = savedForRegion(region, index, regions);
+    if (saved && Number.isInteger(saved.score)) paintScoreBadge(region, saved);
+  });
 }
 
 function regionScoreKey(region) {
