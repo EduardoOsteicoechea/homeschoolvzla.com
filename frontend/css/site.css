@@ -5750,6 +5750,10 @@ body:has(.homework-task__zoom:not([hidden])) .homework-task__fit {
   border-bottom: var(--border-width) solid var(--color-border);
 }
 
+.homework-task__zoom-head:not(:has(.homework-task__zoom-count)) {
+  display: none;
+}
+
 .homework-task__zoom-pager {
   display: flex;
   flex: 0 0 auto;
@@ -5911,6 +5915,18 @@ body.homework-zoom-rail-on:has(.site-menu:not([hidden])) .homework-progress-rail
 .homework-progress-rail__nav .material-symbols-outlined {
   font-size: var(--icon-size);
   line-height: 1;
+}
+
+.homework-progress-rail__nav .homework-task__zoom-count {
+  min-width: 0;
+  margin: 0;
+  font-size: var(--font-size-sm);
+  line-height: 1;
+  text-align: center;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  inline-size: max-content;
+  block-size: var(--font-size-lg);
 }
 
 .homework-task__dictate {

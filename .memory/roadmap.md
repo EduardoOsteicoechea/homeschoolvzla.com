@@ -30,6 +30,7 @@
 | web | El dictador, en Lenguaje, Identidad, Ciencias y Matemática. `@@DICTADO` imprime rayas y, en la actividad inmersiva, cada punto dice una oración. Se puede revisar esa oración o el dictado completo. | El niño copia al oído, sin ver el texto en la hoja. |
 | web | En el par y en la actividad inmersiva, los botones de la actividad van en una tercera barra. Los puntos de las preguntas se envuelven y la cabecera crece. | Esos botones ocupaban la cabecera, y los puntos se iban de lado en una sola fila. |
 | web | La clase, el par y la actividad tienen una barra de progreso: puntos en columna y, abajo, anterior y siguiente. Esos modos ya no tienen botón de cerrar. | El avance vivía en la cabecera, y cerrar repetía los botones de modo. |
+| web | El «n de m» va en vertical entre las dos flechas de la barra de progreso. La cabecera de esos modos desaparece. | Esa franja solo repetía el contador y restaba alto a la hoja. |
 
 ## Siguiente, en orden
 

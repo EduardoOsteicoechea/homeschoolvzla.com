@@ -393,11 +393,13 @@ let zoomHead;
 let zoomPager;
 let zoomDots;
 let zoomPrev;
+let zoomCount;
 let zoomNext;
 let readHead;
 let readPager;
 let readDots;
 let readPrev;
+let readCount;
 let readNext;
 let modal;
 let modalBody;
@@ -3218,16 +3220,14 @@ function ensureProgressRail() {
 }
 
 function parkZoomProgress() {
-  if (!zoomPager || !zoomHead || !zoomPrev || !zoomNext || !zoomDots) return;
-  zoomPager.insertBefore(zoomPrev, zoomPager.firstChild);
-  zoomPager.append(zoomNext);
+  if (!zoomPager || !zoomHead || !zoomPrev || !zoomCount || !zoomNext || !zoomDots) return;
+  zoomPager.replaceChildren(zoomPrev, zoomCount, zoomNext);
   zoomHead.append(zoomDots);
 }
 
 function parkReadProgress() {
-  if (!readPager || !readHead || !readPrev || !readNext || !readDots) return;
-  readPager.insertBefore(readPrev, readPager.firstChild);
-  readPager.append(readNext);
+  if (!readPager || !readHead || !readPrev || !readCount || !readNext || !readDots) return;
+  readPager.replaceChildren(readPrev, readCount, readNext);
   readHead.append(readDots);
 }
 
@@ -3237,17 +3237,17 @@ function syncProgressRail() {
   const readOn = Boolean(classRead && !classRead.hidden);
   document.body.classList.toggle("homework-zoom-rail-on", zoomOn);
   document.body.classList.toggle("homework-progress-rail-on", zoomOn || readOn);
-  if (zoomOn && zoomDots && zoomPrev && zoomNext) {
+  if (zoomOn && zoomDots && zoomPrev && zoomCount && zoomNext) {
     parkReadProgress();
     progressDots.replaceChildren(zoomDots);
-    progressNav.replaceChildren(zoomPrev, zoomNext);
+    progressNav.replaceChildren(zoomPrev, zoomCount, zoomNext);
     revealDot(zoomDots);
     return;
   }
   parkZoomProgress();
-  if (readOn && readDots && readPrev && readNext) {
+  if (readOn && readDots && readPrev && readCount && readNext) {
     progressDots.replaceChildren(readDots);
-    progressNav.replaceChildren(readPrev, readNext);
+    progressNav.replaceChildren(readPrev, readCount, readNext);
     revealDot(readDots);
     return;
   }
@@ -3287,9 +3287,9 @@ function buildZoomModal() {
   });
   zoomNext.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "chevron_right"));
   zoomNext.addEventListener("click", () => stepZoomQuestion());
-  const count = el("span", { class: "homework-task__zoom-count" });
+  zoomCount = el("span", { class: "homework-task__zoom-count" });
   zoomPager = el("div", { class: "homework-task__zoom-pager" });
-  zoomPager.append(zoomPrev, count, zoomNext);
+  zoomPager.append(zoomPrev, zoomCount, zoomNext);
   zoomDots = el("div", {
     class: "homework-task__zoom-dots",
     role: "group",
@@ -3523,8 +3523,7 @@ function paintZoomChrome() {
     zoomTools.replaceChildren(...tools);
   }
   paintDictateBar();
-  const count = zoomModal?.querySelector(".homework-task__zoom-count");
-  if (count) count.textContent = questions.length ? `${state.immerseAt + 1} de ${questions.length}` : "";
+  if (zoomCount) zoomCount.textContent = questions.length ? `${state.immerseAt + 1} de ${questions.length}` : "";
   const dots = zoomDots;
   if (dots) {
     dots.hidden = questions.length === 0;
@@ -4632,9 +4631,9 @@ function buildClassRead() {
   });
   readNext.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "chevron_right"));
   readNext.addEventListener("click", () => stepClassRead(1));
-  const count = el("span", { class: "homework-task__zoom-count" });
+  readCount = el("span", { class: "homework-task__zoom-count" });
   readPager = el("div", { class: "homework-task__zoom-pager" });
-  readPager.append(readPrev, count, readNext);
+  readPager.append(readPrev, readCount, readNext);
   readDots = el("div", {
     class: "homework-task__zoom-dots",
     "data-read": "puntos",
@@ -4654,8 +4653,7 @@ function paintClassRead() {
   const at = Math.min(Math.max(state.classReadAt, 0), Math.max(items.length - 1, 0));
   state.classReadAt = at;
   const item = items[at];
-  const count = classRead.querySelector(".homework-task__zoom-count");
-  if (count) count.textContent = items.length ? `${at + 1} de ${items.length}` : "";
+  if (readCount) readCount.textContent = items.length ? `${at + 1} de ${items.length}` : "";
   if (readPrev) readPrev.disabled = at <= 0;
   if (readNext) readNext.disabled = !items.length || at >= items.length - 1;
   const dots = readDots;
