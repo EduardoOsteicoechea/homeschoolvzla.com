@@ -13,6 +13,7 @@
 | web | El generador de clases pasa a `/app/preparacion`. El escritorio deja esa pantalla y se queda en abrir la hoja, dibujar, guardar en local, subir en cola y sincronizar. | La clase se publica desde cualquier lugar al pulsar Guardar. |
 | web | Se quitan `desktop/` y `android/` del repositorio. La app se programa solo en la web. | Esas carpetas ya no se compilan ni se despliegan. El historial de git las conserva. |
 | web | En el modo inmersivo el chat se abre entre las dos barras y el recuadro. Cada envío manda la foto de la pregunta con el texto, se lee con los criterios de la clase y, si el mensaje salió del micrófono, se contesta en voz. | La revisión en vivo usa la misma clave de ElevenLabs para oír y para hablar. |
+| web | La clase abre en lectura: el primer botón de la segunda barra muestra un párrafo grande, solo lectura, con flechas y «1 de n». El segundo botón deja ver la hoja completa. | El texto de la clase se leía en cuatro columnas pequeñas. |
 
 ## Siguiente, en orden
 
