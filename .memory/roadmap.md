@@ -17,6 +17,7 @@
 | web | Después de revisar, cada pregunta muestra su puntaje en la hoja, el informe marca bien o mal, y la semana recibe la nota de la clase. | La revisión terminaba y el cuadrito de la semana seguía vacío. |
 | web | El puntero del lápiz sigue visible mientras se traza, con forma de lápiz o de goma, y el botoncito del lápiz deja el borrador. | Al apoyar el lápiz el puntero se iba, y no había forma clara de pasar a la goma desde el propio lápiz. |
 | web | El puntero del lápiz y el de la goma van al doble, y el botoncito alterna entre los dos. | El dibujo quedaba chico y el botoncito solo encendía el borrador. |
+| web | El cuadrito de cada pregunta es verde por encima de 70, amarillo de 50 a 70 y rojo por debajo de 50. El modal dice si el promedio es aprobado, golpeado o raspado. | El acierto solo se veía bien o mal, y el informe no nombraba el promedio. |
 | web | La clase abre en lectura: el primer botón de la segunda barra muestra un párrafo grande, solo lectura, con flechas y «1 de n». El segundo botón deja ver la hoja completa. | El texto de la clase se leía en cuatro columnas pequeñas. |
 | web | El día 52, Biblia incluida, trae clase inmersiva y par. Generar una clase deja la hoja, la clase inmersiva, el modo inmersivo y el par. | Biblia abría solo en las quince preguntas y esos dos modos quedaban apagados. |
 

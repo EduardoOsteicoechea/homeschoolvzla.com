@@ -2174,7 +2174,9 @@ function openReviewDialog(transcript, pdfBase64, filename, attempt, score, items
     "aria-labelledby": "homework-review-title",
   });
   const head = el("div", { class: "homework-task__dialog-head" });
-  const titleText = Number.isInteger(score) ? `Revisión · ${score}` : "Lo que escribió";
+  const mean = reviewMean(score, items);
+  const verdict = scoreVerdict(mean);
+  const titleText = Number.isFinite(mean) ? `Revisión · ${mean}` : "Lo que escribió";
   const title = el("p", { class: "homework-task__dialog-title", id: "homework-review-title" }, titleText);
   const close = el("button", { type: "button", title: "Cerrar", "aria-label": "Cerrar" });
   close.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "close"));
@@ -2182,6 +2184,12 @@ function openReviewDialog(transcript, pdfBase64, filename, attempt, score, items
   close.addEventListener("click", closeHost);
   head.append(title, close);
   const body = el("div", { class: "homework-task__transcript" });
+  if (verdict) {
+    body.append(el("p", {
+      class: "homework-task__verdict",
+      "data-mark": scoreBand(mean),
+    }, `En promedio es ${verdict}.`));
+  }
   if (Array.isArray(items) && items.length) {
     for (const item of items) {
       const block = el("article", { class: "homework-task__transcript-item" });
@@ -2850,6 +2858,35 @@ function sheetRegions() {
   return out;
 }
 
+function scoreBand(score) {
+  const n = Number(score);
+  if (!Number.isFinite(n)) return "";
+  if (n > 70) return "ok";
+  if (n >= 50) return "mid";
+  return "bad";
+}
+
+function scoreVerdict(score) {
+  const band = scoreBand(score);
+  if (band === "ok") return "aprobado";
+  if (band === "mid") return "golpeado";
+  if (band === "bad") return "raspado";
+  return "";
+}
+
+function reviewMean(score, items) {
+  const n = Number(score);
+  if (Number.isFinite(n) && n >= 0 && n <= 100) return Math.round(n);
+  if (!Array.isArray(items)) return null;
+  const nums = [];
+  for (const item of items) {
+    const value = itemScore(item);
+    if (Number.isInteger(value)) nums.push(value);
+  }
+  if (!nums.length) return null;
+  return Math.round(nums.reduce((sum, value) => sum + value, 0) / nums.length);
+}
+
 function itemScore(item) {
   if (!item || item.score == null || item.score === "") {
     if (item?.correct === true) return 100;
@@ -2918,8 +2955,9 @@ function paintScoreBadge(region, saved) {
   const mark = document.createElementNS(SVG_NS, "rect");
   const boxW = 8;
   const boxH = 4.2;
+  const band = scoreBand(saved.score);
   mark.setAttribute("class", "homework-task__score-box");
-  mark.setAttribute("data-mark", saved.correct ? "ok" : "bad");
+  mark.setAttribute("data-mark", band);
   mark.setAttribute("x", String(region.x + region.w - boxW));
   mark.setAttribute("y", String(region.y));
   mark.setAttribute("width", String(boxW));
@@ -2929,7 +2967,7 @@ function paintScoreBadge(region, saved) {
   text.setAttribute("y", String(region.y + 3));
   text.setAttribute("text-anchor", "middle");
   text.setAttribute("font-size", "2.4");
-  text.setAttribute("fill", saved.correct ? "#14281a" : "#f8fafc");
+  text.setAttribute("fill", band === "bad" ? "#f8fafc" : "#14281a");
   text.textContent = String(saved.score);
   badge.append(mark, text);
   zoomHits.append(badge);
@@ -3318,7 +3356,7 @@ function paintZoomChrome() {
         "aria-label": `Pregunta ${index + 1}`,
       });
       if (index === state.immerseAt) button.setAttribute("aria-current", "true");
-      if (saved && Number.isInteger(saved.score)) button.dataset.mark = saved.correct ? "ok" : "bad";
+      if (saved && Number.isInteger(saved.score)) button.dataset.mark = scoreBand(saved.score);
       button.addEventListener("click", () => showZoomQuestion(index));
       return button;
     }));
@@ -3346,7 +3384,7 @@ function paintZoomChrome() {
   }
   zoomScore.hidden = false;
   zoomScore.textContent = String(saved.score);
-  zoomScore.dataset.wrong = saved.correct ? "false" : "true";
+  zoomScore.dataset.mark = scoreBand(saved.score);
 }
 
 async function reviewRegion() {
