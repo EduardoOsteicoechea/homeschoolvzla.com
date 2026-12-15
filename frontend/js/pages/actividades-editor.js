@@ -2198,15 +2198,16 @@ function rasterSvg(svg, crop, opts = {}) {
 }
 
 function openReviewDialog(transcript, pdfBase64, filename, attempt, score, items, workflow) {
-  const host = el("div", { class: "homework-task__modal" });
+  const host = el("div", { class: "homework-task__modal homework-task__modal--grade" });
   const dialog = el("div", {
-    class: "homework-task__dialog",
+    class: "homework-task__dialog homework-task__dialog--grade",
     role: "dialog",
     "aria-modal": "true",
     "aria-labelledby": "homework-review-title",
   });
   const head = el("div", { class: "homework-task__dialog-head" });
   const mean = reviewMean(score, items);
+  const band = scoreBand(mean);
   const verdict = scoreVerdict(mean);
   const titleText = Number.isFinite(mean) ? `Revisión · ${mean}` : "Lo que escribió";
   const title = el("p", { class: "homework-task__dialog-title", id: "homework-review-title" }, titleText);
@@ -2216,12 +2217,10 @@ function openReviewDialog(transcript, pdfBase64, filename, attempt, score, items
   close.addEventListener("click", closeHost);
   head.append(title, close);
   const body = el("div", { class: "homework-task__transcript" });
-  if (verdict) {
-    body.append(el("p", {
-      class: "homework-task__verdict",
-      "data-mark": scoreBand(mean),
-    }, `En promedio es ${verdict}.`));
-  }
+  const verdictLine = verdict ? el("p", {
+    class: "homework-task__verdict",
+    "data-mark": band,
+  }, `En promedio es ${verdict}.`) : null;
   if (Array.isArray(items) && items.length) {
     for (const item of items) {
       const block = el("article", { class: "homework-task__transcript-item" });
@@ -2258,7 +2257,16 @@ function openReviewDialog(transcript, pdfBase64, filename, attempt, score, items
     link.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
-  dialog.append(head, body, copyProcessButton(workflow), download);
+  const cartoon = verdictCartoon(band);
+  const art = cartoon ? el("img", {
+    class: "homework-task__verdict-art",
+    src: cartoon.src,
+    alt: cartoon.alt,
+  }) : null;
+  dialog.append(head);
+  if (verdictLine) dialog.append(verdictLine);
+  dialog.append(body, copyProcessButton(workflow), download);
+  if (art) dialog.append(art);
   host.append(dialog);
   host.addEventListener("click", (event) => {
     if (event.target === host) closeHost();
@@ -2914,6 +2922,13 @@ function scoreVerdict(score) {
   if (band === "mid") return "golpeado";
   if (band === "bad") return "raspado";
   return "";
+}
+
+function verdictCartoon(band) {
+  if (band === "ok") return { src: "/img/verdict-aprobado.jpg", alt: "Caricatura contenta" };
+  if (band === "mid") return { src: "/img/verdict-golpeado.jpg", alt: "Caricatura golpeada" };
+  if (band === "bad") return { src: "/img/verdict-raspado.jpg", alt: "Caricatura embromada" };
+  return null;
 }
 
 function reviewMean(score, items) {
