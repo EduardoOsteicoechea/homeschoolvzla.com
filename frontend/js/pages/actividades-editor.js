@@ -4028,6 +4028,7 @@ function closeZoomModal() {
   setDictateNote("");
   state.zoomRegion = null;
   state.immerseOn = false;
+  writePlace();
   zoomLive = null;
   zoomRemote = null;
   zoomCommitted = null;
@@ -4121,6 +4122,7 @@ function showZoomQuestion(index, opts = {}) {
   syncZoomRail();
   syncPair();
   paintRail();
+  writePlace();
 }
 
 function stepZoomBack() {
@@ -4507,10 +4509,11 @@ function unitPlainText(unit) {
 function classParagraphs() {
   const out = [];
   let heading = "";
+  let headingId = "";
   let headingShown = false;
   const flushHeading = () => {
     if (!heading || headingShown) return;
-    out.push({ heading, text: "" });
+    out.push({ heading, text: "", id: headingId });
     headingShown = true;
   };
   for (const item of state.payload?.sheets || []) {
@@ -4519,13 +4522,14 @@ function classParagraphs() {
       if (unit?.kind === "heading") {
         flushHeading();
         heading = unitPlainText(unit);
+        headingId = String(unit.id || "");
         headingShown = false;
         continue;
       }
       if (unit?.kind !== "paragraph") continue;
       const text = unitPlainText(unit);
       if (!text) continue;
-      out.push({ heading, text });
+      out.push({ heading, text, id: String(unit.id || "") });
       headingShown = true;
     }
   }
@@ -4637,6 +4641,7 @@ function openClassRead(index) {
   paintClassRead();
   syncPair();
   paintRail();
+  writePlace();
 }
 
 function closeClassRead() {
@@ -4644,6 +4649,7 @@ function closeClassRead() {
   state.classReadOn = false;
   if (classRead) classRead.hidden = true;
   syncPair();
+  writePlace();
   if (was) {
     paintRail();
     if (state.zoomRegion) paintRegionZoom(false);
@@ -4695,6 +4701,7 @@ function goClassRead(index) {
   if (index < 0 || index >= items.length || index === state.classReadAt) return;
   state.classReadAt = index;
   paintClassRead();
+  writePlace();
 }
 
 function stepClassRead(dir) {
@@ -6049,7 +6056,7 @@ function showSheet(index, opts = {}) {
   state.inkReady = false;
   state.sheetIndex = index;
   rememberSheet(planDay, section, index);
-  if (planDay > 0 && section) history.replaceState(null, "", sheetUrl(planDay, section, index));
+  writePlace();
   const saved = (state.payload?.inks || []).find((item) => item.index === index);
   const serverSvg = saved?.svg || "";
   const localSvg = readLocalInk(planDay, section, index);
@@ -6206,6 +6213,52 @@ function sheetUrl(day, sectionId, sheetIndex) {
   const grade = nivel || LEVELS[0][0];
   const url = clasesPath(studentKey, [grade, String(Math.ceil(day / 5)), String(day), sectionId]);
   return sheetIndex > 1 ? `${url}?hoja=${sheetIndex}` : url;
+}
+
+function writePlace() {
+  if (!(planDay > 0) || !section || state.savedView) return;
+  const grade = nivel || LEVELS[0][0];
+  const url = clasesPath(studentKey, [grade, String(Math.ceil(planDay / 5)), String(planDay), section]);
+  const params = new URLSearchParams();
+  if (state.sheetIndex > 1) params.set("hoja", String(state.sheetIndex));
+  if (state.classReadOn) {
+    const item = classParagraphs()[state.classReadAt];
+    params.set("clase", item?.id || String(state.classReadAt + 1));
+  }
+  if (state.immerseOn && state.zoomRegion) {
+    params.set("actividad", state.zoomRegion.id || String(state.immerseAt + 1));
+  }
+  const q = params.toString();
+  history.replaceState(null, "", q ? `${url}?${q}` : url);
+}
+
+function placeIndex(token, rows, idOf) {
+  const key = String(token || "");
+  if (!key) return -1;
+  const byId = rows.findIndex((item) => idOf(item) === key);
+  if (byId >= 0) return byId;
+  const n = Number(key);
+  if (Number.isInteger(n) && n >= 1 && n <= rows.length) return n - 1;
+  return -1;
+}
+
+function restorePlace() {
+  const params = new URLSearchParams(location.search);
+  const act = placeIndex(params.get("actividad"), classQuestions(), (item) => item.id);
+  const read = placeIndex(params.get("clase"), classParagraphs(), (item) => item.id);
+  if (read >= 0 && act >= 0) {
+    const items = classParagraphs();
+    if (items.length && classRead) {
+      state.classReadOn = true;
+      state.classReadAt = read;
+      classRead.hidden = false;
+      paintClassRead();
+    }
+    if (classQuestions().length) showZoomQuestion(act, { keepRead: true });
+    return;
+  }
+  if (act >= 0 && classQuestions().length) showZoomQuestion(act);
+  else if (read >= 0) openClassRead(read);
 }
 
 const studentNames = new Map();
@@ -7147,6 +7200,7 @@ async function loadSheet() {
     const pick = (data.sheets || []).some((item) => item.index === wanted) ? wanted : first;
     applySheet(section, data, pick);
     await sheetPainted();
+    if (ticket === viewTicket) restorePlace();
   } finally {
     if (ticket === viewTicket) setSheetLoading(false);
   }
