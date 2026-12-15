@@ -27,12 +27,14 @@ type unitItem struct {
 	english string
 	rules   int
 	group   int
+	italic  bool
 }
 
 type unitLine struct {
-	text string
-	bold bool
-	gray bool
+	text   string
+	bold   bool
+	italic bool
+	gray   bool
 }
 
 func snapMm(v float64) float64 {
@@ -195,6 +197,7 @@ func parseUnitItems(src string) []unitItem {
 	var items []unitItem
 	group := 0
 	inGroup := false
+	nextItalic := false
 	for i := 0; i < len(lines); i++ {
 		raw := strings.TrimSpace(lines[i])
 		if raw == "@@COL" || strings.HasPrefix(raw, "@@TITULO ") || strings.HasPrefix(raw, "@@SUB ") || raw == "@@MAPA" {
@@ -243,8 +246,13 @@ func parseUnitItems(src string) []unitItem {
 			items = append(items, unitItem{kind: "figure"})
 			continue
 		}
+		if raw == "@@C" {
+			nextItalic = true
+			continue
+		}
 		if strings.HasPrefix(raw, "## ") {
 			inGroup = false
+			nextItalic = false
 			items = append(items, unitItem{kind: "heading", text: strings.TrimSpace(raw[3:])})
 			continue
 		}
@@ -279,7 +287,8 @@ func parseUnitItems(src string) []unitItem {
 			items[len(items)-1].text += " " + raw
 			continue
 		}
-		items = append(items, unitItem{kind: "paragraph", text: raw})
+		items = append(items, unitItem{kind: "paragraph", text: raw, italic: nextItalic})
+		nextItalic = false
 	}
 	for i := 0; i < len(items)-1; i++ {
 		if items[i].kind == "paragraph" && items[i+1].kind == "answer" {
@@ -395,8 +404,12 @@ func textBodyLines(lines []unitLine) string {
 		if line.gray {
 			fill = ` fill="#555555"`
 		}
-		fmt.Fprintf(&b, `<text x="%.2f" y="%.2f" font-size="%.2f" font-weight="%s"%s font-family="Helvetica, Arial, sans-serif">%s</text>`,
-			unitInset, y, unitRow, weight, fill, xmlText(line.text))
+		style := ""
+		if line.italic {
+			style = ` font-style="italic"`
+		}
+		fmt.Fprintf(&b, `<text x="%.2f" y="%.2f" font-size="%.2f" font-weight="%s"%s%s font-family="Helvetica, Arial, sans-serif">%s</text>`,
+			unitInset, y, unitRow, weight, style, fill, xmlText(line.text))
 	}
 	return b.String()
 }
@@ -1077,7 +1090,16 @@ func renderSheetUnits(planDay int, section, src string, layout *SheetLayout) ([]
 			}
 		case "paragraph":
 			closeQuestion()
-			lines := wrapItem(item.text, item.english, flow.width(), false)
+			width := flow.width()
+			if item.italic {
+				width *= 0.94
+			}
+			lines := wrapItem(item.text, item.english, width, false)
+			if item.italic {
+				for n := range lines {
+					lines[n].italic = true
+				}
+			}
 			if len(lines) == 0 {
 				break
 			}

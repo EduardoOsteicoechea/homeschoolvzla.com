@@ -5,29 +5,46 @@ Lo que aprendes hoy: a diferenciar un cuento, un poema, una copla, una adivinanz
 Esto es importante porque: en el museo del Nilo la misma barca se cuenta, se canta o se explica, y cada texto se lee de una manera.
 
 ## El cuento
-Meri soltó la cuerda de la barca y el río se la llevó. Corrió por la orilla hasta que un pescador la alcanzó y se la devolvió. Es un cuento: hay un personaje, la persona del texto, que es Meri, un problema y alguien que lo resuelve.
+@@C
+Meri soltó la cuerda de la barca y el río se la llevó. Corrió por la orilla hasta que un pescador la alcanzó y se la devolvió.
 
-Si la cuerda sigue atada, la barca no se va y Meri no tiene problema. Sin ese problema, esas frases dejan de ser un cuento.
+Este párrafo es un cuento. Hay un personaje, la persona del texto, que es Meri, un problema y alguien que lo resuelve. Si la cuerda sigue atada, ya no hay problema y deja de ser un cuento.
 
-## El poema y la copla
-El río canta al caminar / La barca lo quiere escuchar / El viento viene a acompañar / El agua no se quiere parar. Cada renglón es un verso, y esas palabras suenan igual al final: eso es la rima. Este texto es un poema porque juega con ese sonido y no cuenta el problema de Meri.
+## El poema
+@@C
+El río canta al caminar / La barca lo quiere escuchar. El viento viene a acompañar / El agua no se quiere parar.
 
-Se soltó la cuerda al río / La barca se fue a flotar / Meri corrió por la orilla / El pescador la fue a buscar. Esos cuatro versos son una copla, un poema corto para cantar. Riman el segundo y el cuarto, flotar y buscar, y no dicen cómo el pescador devolvió la barca.
+Este párrafo es un poema. Cada renglón es un verso, y esas palabras suenan igual al final: eso es la rima. No cuenta el problema de Meri.
+
+## La copla
+@@C
+Se soltó la cuerda al río / La barca se fue a flotar. Meri corrió por la orilla / El pescador la fue a buscar.
+
+Este párrafo es una copla, un poema corto para cantar. Riman el segundo verso y el cuarto, flotar y buscar. No dice cómo el pescador devolvió la barca.
 
 ## La adivinanza
-Tengo remos y no tengo pies. Cruzo el río con gente dentro y no camino por la orilla. Es una adivinanza: da pistas y esconde la respuesta, que es la barca.
+@@C
+Tengo remos y no tengo pies. Cruzo el río con gente dentro y no camino por la orilla.
 
-Si empiezas diciendo «soy una barca», ya no escondes el nombre. En la adivinanza las pistas van primero.
+Este párrafo es una adivinanza: da pistas y esconde la respuesta, que es la barca. Si empiezas diciendo «soy una barca», ya no escondes el nombre.
 
-## La noticia y la biografía
-Ayer llegó al museo del Nilo una barca antigua y la pusieron en la sala del río. Eso es una noticia: cuenta un hecho, algo que pasó de verdad, y dice cuándo pasó y dónde pasó. El cuento puede inventar a Meri; la noticia no inventa.
+## La noticia
+@@C
+Ayer llegó al museo del Nilo una barca antigua y la pusieron en la sala del río.
 
-Un pescador del Nilo nació junto al río, aprendió a remar de niño y hoy guarda las barcas del museo. Contar en orden la vida de una persona es una biografía. Empieza antes de ayer y no se queda en un solo día.
+Este párrafo es una noticia. Cuenta un hecho, algo que pasó de verdad, y dice cuándo pasó y dónde pasó. El cuento puede inventar a Meri; la noticia no inventa.
+
+## La biografía
+@@C
+Un pescador del Nilo nació junto al río, aprendió a remar de niño y hoy guarda las barcas del museo.
+
+Este párrafo es una biografía. Cuenta en orden la vida de una persona. Empieza antes de ayer y no se queda en un solo día.
 
 ## El texto informativo
-El Nilo es un río largo y su agua corre hacia el norte. Las aldeas la usan para beber y para regar, que es llevar agua a las plantas. Explicar cómo es algo, sin contar un día ni una vida, es un texto informativo.
+@@C
+El Nilo es un río largo y su agua corre hacia el norte. Las aldeas la usan para beber y para regar, que es llevar agua a las plantas.
 
-Si en vez de explicar el río cuentas que Meri perdió la barca, escribes un cuento. El texto informativo no inventa un problema: dice cómo es algo.
+Este párrafo es un texto informativo. Explica cómo es algo, sin contar un día ni una vida. Si cuentas que Meri perdió la barca, escribes un cuento.
 @@HOJA
 @@TITULO Actividades
 @@SUB Día 52 · 15 de diciembre de 2026 · La respuesta está en la clase.
