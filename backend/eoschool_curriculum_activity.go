@@ -484,16 +484,7 @@ func placeActivityPhoto(slots []string, slot int, name string) ([]string, error)
 	return next, nil
 }
 
-func activityPhotoLimit(sectionOrKey string) int {
-	section := sectionOrKey
-	day := 0
-	if cut := strings.Index(sectionOrKey, ":"); cut >= 0 {
-		day = planDayOf(sectionOrKey[:cut])
-		section = sectionOrKey[cut+1:]
-	}
-	if day >= 51 && day <= 55 && section == "cie" {
-		return 3
-	}
+func activityPhotoLimit(string) int {
 	return sheetPhotoMax
 }
 

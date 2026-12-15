@@ -667,34 +667,12 @@ function stepZoom(factor) {
 const PHOTO_MAX = 6;
 const PHOTO_ROWS = 3;
 
-function scienceSide(item) {
-  const page = item || sheet();
-  return section === "cie" && planDay >= 51 && planDay <= 55 && page?.kind === "actividad";
-}
-
 function legoEvidence() {
   return section === "ia" && planDay >= 51 && planDay <= 55;
 }
 
-function activePhotoMax(item) {
-  return scienceSide(item) ? 3 : PHOTO_MAX;
-}
-
-function scienceEvidenceFrames() {
-  const pageW = 279.4;
-  const pageH = 215.9;
-  const margin = 6;
-  const x = pageW / 2 + margin;
-  const w = pageW - margin - x;
-  const top = margin + 2 * (3 + 1);
-  const bottom = pageH - margin;
-  const gap = 4;
-  const h = (bottom - top - 2 * gap) / 3;
-  const frames = [];
-  for (let i = 0; i < 3; i += 1) {
-    frames.push({ x, y: top + i * (h + gap), w, h });
-  }
-  return frames;
+function activePhotoMax() {
+  return PHOTO_MAX;
 }
 const PHOTO_MM = 66 / 279.4;
 
@@ -723,7 +701,7 @@ function photoCount() {
 }
 
 function photosOnSheet(item) {
-  if (!item || (!evidenceSheet(item) && !scienceSide(item))) return [];
+  if (!item || !evidenceSheet(item)) return [];
   return photoSlots();
 }
 
@@ -792,11 +770,11 @@ async function photoDataURLs(names) {
 function paintPhotoLayer() {
   if (!photosLayer || !ink) return;
   const item = sheet();
-  const on = evidenceSheet(item) || scienceSide(item);
-  ink.style.pointerEvents = evidenceSheet(item) ? "none" : "";
+  const on = evidenceSheet(item);
+  ink.style.pointerEvents = on ? "none" : "";
   photosLayer.replaceChildren();
   if (!on) return;
-  const frames = scienceSide(item) ? scienceEvidenceFrames() : photoFramesMm();
+  const frames = photoFramesMm();
   const names = photosOnSheet(item);
   frames.forEach((frame, i) => {
     const name = names[i];
@@ -1989,6 +1967,7 @@ function openColorModal() {
   paintColorUi();
   colorModal.hidden = false;
   paintRail();
+  paintZoomChrome();
   colorWheel?.focus();
 }
 
@@ -1996,6 +1975,7 @@ function closeColorModal() {
   if (!colorModal) return;
   colorModal.hidden = true;
   paintRail();
+  paintZoomChrome();
 }
 
 function pickSwatch(color) {
@@ -2009,6 +1989,7 @@ function pickSwatch(color) {
   paintColorUi();
   syncSwatch();
   paintRail();
+  paintZoomChrome();
 }
 
 function brushMeta(id) {
@@ -2042,6 +2023,7 @@ function openStrokeModal() {
   paintStrokeWidths(strokeModal.querySelector("[data-stroke-widths]"));
   strokeModal.hidden = false;
   paintRail();
+  paintZoomChrome();
   strokeModal.querySelector("input")?.focus();
 }
 
@@ -2049,6 +2031,7 @@ function closeStrokeModal() {
   if (!strokeModal) return;
   strokeModal.hidden = true;
   paintRail();
+  paintZoomChrome();
 }
 
 function openBrushModal() {
@@ -2060,6 +2043,7 @@ function openBrushModal() {
   });
   brushModal.hidden = false;
   paintRail();
+  paintZoomChrome();
   brushModal.querySelector(`[data-brush="${state.brush}"]`)?.focus();
 }
 
@@ -2067,6 +2051,7 @@ function closeBrushModal() {
   if (!brushModal) return;
   brushModal.hidden = true;
   paintRail();
+  paintZoomChrome();
 }
 
 function pickBrush(id) {
@@ -3170,6 +3155,7 @@ function paintZoomChrome() {
       colorButton(),
       railButton("Goma", () => setTool("erase"), { icon: "ink_eraser", ink: "erase", pressed: state.tool === "erase", disabled: off }),
       brushButton(),
+      strokeButton(),
       railButton("Deshacer", undoLast, { icon: "undo", disabled: off || state.undo.length === 0 }),
       zoomReview,
     ];
@@ -4156,15 +4142,15 @@ function paintDrawRail() {
       pressed: state.classReadOn && !state.zoomRegion,
       disabled: !readable,
     }),
-    railButton("Actividad inmersiva", () => openActivity(), {
-      icon: "quiz",
-      pressed: Boolean(state.zoomRegion) && !state.classReadOn,
-      disabled: !asking,
-    }),
     railButton("Par inmersivo", () => openPair(), {
       icon: "vertical_split",
       pressed: pair,
       disabled: !readable || !asking,
+    }),
+    railButton("Actividad inmersiva", () => openActivity(), {
+      icon: "quiz",
+      pressed: Boolean(state.zoomRegion) && !state.classReadOn,
+      disabled: !asking,
     }),
     railButton("Hoja", () => {
       if (state.zoomRegion) closeZoomModal();
@@ -4175,23 +4161,29 @@ function paintDrawRail() {
     }),
   );
   const tools = el("div", { class: "homework-ink-rail__tools" });
-  tools.append(
+  const sheetSurface = !state.classReadOn && !(zoomModal && !zoomModal.hidden);
+  const nodes = [
     railButton("Mover", () => setTool("pan"), { icon: "pan_tool", pressed: state.tool === "pan" }),
-    railButton("Lápiz", () => {
-      if (classQuestions().length) openPencil();
-      else setTool("draw");
-    }, {
-      icon: "draw",
-      className: "site-rail__pencil",
-      pressed: state.tool === "draw",
-      disabled: off,
-    }),
-    colorButton(),
-    railButton("Goma", () => setTool("erase"), { icon: "ink_eraser", ink: "erase", pressed: state.tool === "erase", disabled: off }),
-    brushButton(),
-    strokeButton(),
-    railButton("Deshacer", undoLast, { icon: "undo", disabled: off || state.undo.length === 0 }),
-  );
+  ];
+  if (sheetSurface) {
+    nodes.push(
+      railButton("Lápiz", () => {
+        if (classQuestions().length) openPencil();
+        else setTool("draw");
+      }, {
+        icon: "draw",
+        className: "site-rail__pencil",
+        pressed: state.tool === "draw",
+        disabled: off,
+      }),
+      colorButton(),
+      railButton("Goma", () => setTool("erase"), { icon: "ink_eraser", ink: "erase", pressed: state.tool === "erase", disabled: off }),
+      brushButton(),
+      strokeButton(),
+      railButton("Deshacer", undoLast, { icon: "undo", disabled: off || state.undo.length === 0 }),
+    );
+  }
+  tools.append(...nodes);
   const sheets = el("div", { class: "homework-ink-rail__sheets", role: "group", "aria-label": "Hojas" });
   for (const item of state.payload?.sheets || []) {
     sheets.append(railButton(sheetRailLabel(item), () => showSheet(item.index), {

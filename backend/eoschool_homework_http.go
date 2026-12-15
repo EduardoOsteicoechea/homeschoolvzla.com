@@ -367,9 +367,6 @@ func appendPhotoSheets(planDay int, section string, sheets []map[string]any) []m
 	if !eoschoolCurriculumSectionIDs[section] || len(sheets) == 0 {
 		return sheets
 	}
-	if planDay >= 51 && planDay <= 55 && (section == "bib" || section == "cie") {
-		return sheets
-	}
 	start := len(sheets)
 	return append(sheets, map[string]any{
 		"index":         start + 1,
