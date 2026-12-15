@@ -5869,10 +5869,10 @@ body.homework-zoom-rail-on:has(.site-menu:not([hidden])) .homework-progress-rail
 
 .homework-progress-rail .homework-task__zoom-dot {
   flex: 0 0 auto;
-  width: var(--rail-gap);
-  height: var(--rail-gap);
-  min-width: var(--rail-gap);
-  min-height: var(--rail-gap);
+  width: calc(var(--rail-gap) * 2);
+  height: calc(var(--rail-gap) * 2);
+  min-width: calc(var(--rail-gap) * 2);
+  min-height: calc(var(--rail-gap) * 2);
   padding: 0;
   border: var(--border-width) solid var(--color-border);
   border-radius: 50%;
