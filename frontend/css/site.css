@@ -5743,6 +5743,60 @@ body:has(.homework-task__zoom:not([hidden])) .homework-task__fit {
   display: none;
 }
 
+.homework-task__dictate {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--rail-gap);
+  min-width: 0;
+  overflow-x: auto;
+  padding: var(--rail-gap);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.homework-task__dictate[hidden] {
+  display: none;
+}
+
+.homework-task__dictate button.homework-task__zoom-dot {
+  flex: 0 0 auto;
+  width: var(--rail-gap);
+  height: var(--rail-gap);
+  min-width: var(--rail-gap);
+  min-height: var(--rail-gap);
+  padding: 0;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text);
+}
+
+.homework-task__dictate-note {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0 var(--rail-gap) var(--rail-gap);
+  font-size: var(--font-size-sm);
+  color: var(--color-text);
+}
+
+.homework-task__dictate-note[hidden] {
+  display: none;
+}
+
+.homework-task__zoom-head button.homework-task__dictate-go {
+  width: auto;
+  min-width: var(--button-size);
+  padding: 0 var(--control-padding-inline);
+  font-size: var(--font-size-sm);
+}
+
+.homework-task__dictate-line {
+  fill: transparent;
+  stroke: var(--color-accent);
+  stroke-width: 0.35;
+  pointer-events: none;
+}
+
 .homework-task__zoom-head button.homework-task__zoom-dot {
   flex: 0 0 auto;
   width: var(--rail-gap);

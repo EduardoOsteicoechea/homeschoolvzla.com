@@ -17,6 +17,7 @@ const (
 	unitContent   = 2
 	unitRules     = 2
 	unitPromptPad = 1
+	dictateRows   = 4
 )
 
 type unitBand struct{ top, bot float64 }
@@ -230,6 +231,19 @@ func parseUnitItems(src string) []unitItem {
 			items = append(items, unitItem{kind: "sheet"})
 			continue
 		}
+		if raw == "@@DICTADO" {
+			var block strings.Builder
+			for i+1 < len(lines) && !dictationStops(strings.TrimSpace(lines[i+1])) {
+				i++
+				if block.Len() > 0 {
+					block.WriteByte('\n')
+				}
+				block.WriteString(strings.TrimSpace(lines[i]))
+			}
+			inGroup = false
+			items = append(items, unitItem{kind: "dictate", text: block.String()})
+			continue
+		}
 		if strings.HasPrefix(raw, homeworkEnglishMark) {
 			if n := len(items); n > 0 {
 				kind := items[n-1].kind
@@ -430,6 +444,94 @@ func blockHeight(rows int) float64 {
 	return snapMm(float64(rows)*unitRow + float64(rows-1)*unitRowGap)
 }
 
+func dictationSection(section string) bool {
+	switch section {
+	case "len", "ide", "cie", "mat":
+		return true
+	default:
+		return false
+	}
+}
+
+func dictationStops(raw string) bool {
+	if strings.HasPrefix(raw, "@@") || strings.HasPrefix(raw, "## ") || strings.HasPrefix(raw, "Lo que aprendes hoy:") {
+		return true
+	}
+	_, ok := activityNumber(raw)
+	return ok
+}
+
+func dictationSentences(block string) []string {
+	block = strings.ReplaceAll(block, "\r\n", "\n")
+	var out []string
+	for _, para := range strings.Split(block, "\n\n") {
+		para = strings.Join(strings.Fields(strings.ReplaceAll(para, "\n", " ")), " ")
+		if para == "" {
+			continue
+		}
+		out = append(out, splitDictationSentences(para)...)
+	}
+	return out
+}
+
+func splitDictationSentences(para string) []string {
+	var out []string
+	var b strings.Builder
+	runes := []rune(para)
+	for i, r := range runes {
+		b.WriteRune(r)
+		if r != '.' && r != '?' && r != '!' {
+			continue
+		}
+		if r == '.' && i > 0 && i+1 < len(runes) && isDigitRune(runes[i-1]) && isDigitRune(runes[i+1]) {
+			continue
+		}
+		if i+1 < len(runes) && runes[i+1] != ' ' {
+			continue
+		}
+		if s := strings.TrimSpace(b.String()); s != "" {
+			out = append(out, s)
+		}
+		b.Reset()
+	}
+	if tail := strings.TrimSpace(b.String()); tail != "" {
+		out = append(out, tail)
+	}
+	return out
+}
+
+func isDigitRune(r rune) bool {
+	return r >= '0' && r <= '9'
+}
+
+func dictateRule(width float64, rows int) string {
+	if rows < 1 {
+		rows = 1
+	}
+	y := snapMm(float64(rows-1)*(unitRow+unitRowGap) + unitRow*0.91)
+	return fmt.Sprintf(`<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke="#000" stroke-width="0.30"/>`,
+		unitInset, y, snapMm(width-unitInset), y)
+}
+
+func dictateBodies(src string) []string {
+	var out []string
+	for _, item := range parseUnitItems(src) {
+		if item.kind == "dictate" && strings.TrimSpace(item.text) != "" {
+			out = append(out, item.text)
+		}
+	}
+	return out
+}
+
+func activityDictationBlocks(src string) []string {
+	src = strings.ReplaceAll(src, "\r\n", "\n")
+	idx := strings.Index(src, "@@HOJA")
+	if idx < 0 {
+		return nil
+	}
+	return dictateBodies(src[idx:])
+}
+
 func (f *unitFlow) skip(n int) {
 	if n < 1 {
 		n = 1
@@ -567,6 +669,124 @@ func (f *unitFlow) placeWide(kind, body string, rows int) SheetUnit {
 		f.newLatticePage()
 	}
 	return unit
+}
+
+// placeDictation draws one full-width rule per sentence and one region per page.
+// The sentence text is not written into the SVG.
+func (f *unitFlow) placeDictation(text string, seq *int) {
+	sentences := dictationSentences(text)
+	if len(sentences) == 0 || seq == nil {
+		return
+	}
+	*seq++
+	dictID := *seq
+	if f.col != 0 || f.row != unitContent {
+		f.newLatticePage()
+	}
+	var lines []DictationLine
+	var first *SheetUnit
+	sheet := -1
+	flush := func() {
+		if first == nil || len(lines) == 0 || sheet < 0 || sheet >= len(f.regions) {
+			lines = nil
+			first = nil
+			return
+		}
+		box := HomeworkRegion{
+			ID:      first.ID,
+			X:       first.X,
+			Y:       first.Y,
+			W:       first.W,
+			H:       first.H,
+			Dictate: true,
+			Dict:    dictID,
+			Count:   len(sentences),
+			Lines:   append([]DictationLine(nil), lines...),
+		}
+		for _, line := range lines {
+			x2 := math.Max(box.X+box.W, line.X+line.W)
+			y2 := math.Max(box.Y+box.H, line.Y+line.H)
+			box.X = math.Min(box.X, line.X)
+			box.Y = math.Min(box.Y, line.Y)
+			box.W = snapMm(x2 - box.X)
+			box.H = snapMm(y2 - box.Y)
+		}
+		f.regions[sheet] = append(f.regions[sheet], box)
+		lines = nil
+		first = nil
+	}
+	for i := range sentences {
+		if f.row+dictateRows > len(f.bands) {
+			flush()
+			f.newLatticePage()
+		}
+		width := snapMm(f.spanWidth())
+		unit := f.placeWide("answer", dictateRule(width, dictateRows), dictateRows)
+		if first == nil {
+			copy := unit
+			first = &copy
+			sheet = unit.Sheet - 1
+		}
+		lines = append(lines, DictationLine{I: i, X: unit.X, Y: unit.Y, W: unit.W, H: unit.H})
+	}
+	flush()
+	if n := len(f.pages); n > 0 && len(f.pages[n-1]) > 0 {
+		f.parkWide()
+	}
+}
+
+// parkWide leaves the cursor past the last column so the next block
+// opens a new page instead of climbing beside the full-width lines.
+func (f *unitFlow) parkWide() {
+	limit := len(f.cols)
+	if f.colMax > 0 && f.colMax < limit {
+		limit = f.colMax
+	}
+	f.col = limit
+	f.row = len(f.bands)
+}
+
+// DictationExpected reads one sentence, or the whole dictation, for a region.
+// The words are not part of the sheet JSON.
+func DictationExpected(planDay int, section, regionID string, index int, whole bool) (string, bool) {
+	if !dictationSection(section) || regionID == "" {
+		return "", false
+	}
+	pages, ok := HomeworkSectionPages(planDay, section)
+	if !ok {
+		return "", false
+	}
+	var hit HomeworkRegion
+	found := false
+	for i := range pages {
+		for _, region := range pages[i].Regions {
+			if region.ID == regionID && region.Dictate {
+				hit = region
+				found = true
+			}
+		}
+	}
+	if !found || hit.Dict < 1 {
+		return "", false
+	}
+	text, ok := ReviewSheetText(planDay, section)
+	if !ok {
+		return "", false
+	}
+	blocks := activityDictationBlocks(text)
+	if hit.Dict > len(blocks) {
+		return "", false
+	}
+	block := blocks[hit.Dict-1]
+	if whole {
+		body := strings.TrimSpace(block)
+		return body, body != ""
+	}
+	sentences := dictationSentences(block)
+	if index < 0 || index >= len(sentences) {
+		return "", false
+	}
+	return sentences[index], true
 }
 
 func (f *unitFlow) placeAt(col, row int, kind, body string, rows int) SheetUnit {
@@ -893,8 +1113,10 @@ func renderSheetUnits(planDay int, section, src string, layout *SheetLayout) ([]
 	if !ok {
 		return nil, fmt.Errorf("sin retícula para el día %d", planDay)
 	}
+	var held []string
 	if section == "mat" && (planDay == 49 || (planDay >= 51 && planDay <= 55)) {
 		if cut := strings.Index(src, "\n@@HOJA"); cut >= 0 {
+			held = dictateBodies(src[cut:])
 			src = src[:cut]
 		}
 	}
@@ -947,6 +1169,7 @@ func renderSheetUnits(planDay int, section, src string, layout *SheetLayout) ([]
 	}
 	consumed := map[int]bool{}
 	pinned := false
+	dictSeq := 0
 	flowQuestion := func(item unitItem, extra int) {
 		lines := wrapItem(item.text, item.english, flow.width(), false)
 		rules := item.rules + extra
@@ -968,6 +1191,14 @@ func renderSheetUnits(planDay int, section, src string, layout *SheetLayout) ([]
 			continue
 		}
 		item := items[i]
+		if item.kind == "dictate" {
+			closeQuestion()
+			if dictationSection(flow.section) && len(flow.kinds) > 0 && flow.kinds[len(flow.kinds)-1] == "actividad" {
+				flow.placeDictation(item.text, &dictSeq)
+			}
+			i++
+			continue
+		}
 		if item.group > 0 && (item.kind == "question" || item.kind == "answer") {
 			start := i
 			for start > 0 && items[start-1].group == item.group {
@@ -1095,6 +1326,20 @@ func renderSheetUnits(planDay int, section, src string, layout *SheetLayout) ([]
 		i++
 	}
 	closeQuestion()
+	if dictationSection(section) && len(held) > 0 {
+		bodies := make([]string, 0, len(held))
+		for _, body := range held {
+			if len(dictationSentences(body)) > 0 {
+				bodies = append(bodies, body)
+			}
+		}
+		if len(bodies) > 0 {
+			flow.sheet()
+			for _, body := range bodies {
+				flow.placeDictation(body, &dictSeq)
+			}
+		}
+	}
 	if section == "mat" && (planDay == 49 || (planDay >= 51 && planDay <= 55)) && !hidesSheetText(layout, planDay) {
 		flow.attachMathPractice()
 	}

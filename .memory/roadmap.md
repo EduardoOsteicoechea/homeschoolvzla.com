@@ -23,6 +23,7 @@
 | web | Cada recuadro de la planilla de matemática muestra su puntaje arriba a la derecha. La hoja de evidencias sigue en todas las materias y no entra en la nota si no hay fotos. | La revisión de las multiplicaciones no dejaba el cuadrito en el recuadro. |
 | web | La clase abre en lectura: el primer botón de la segunda barra muestra un párrafo grande, solo lectura, con flechas y «1 de n». El segundo botón deja ver la hoja completa. | El texto de la clase se leía en cuatro columnas pequeñas. |
 | web | El día 52, Biblia incluida, trae clase inmersiva y par. Generar una clase deja la hoja, la clase inmersiva, el modo inmersivo y el par. | Biblia abría solo en las quince preguntas y esos dos modos quedaban apagados. |
+| web | El dictador, en Lenguaje, Identidad, Ciencias y Matemática. `@@DICTADO` imprime rayas y, en la actividad inmersiva, cada punto dice una oración. Se puede revisar esa oración o el dictado completo. | El niño copia al oído, sin ver el texto en la hoja. |
 
 ## Siguiente, en orden
 

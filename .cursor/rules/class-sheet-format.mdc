@@ -34,6 +34,8 @@ La hoja de la semana 10, la del día 49, no es un texto de dos columnas anchas. 
 
 Van en la hoja siguiente, separadas de la clase con `@@HOJA`.
 
+`@@DICTADO` solo entra en Lenguaje, Identidad, Ciencias y Matemática. El bloque va después de `@@HOJA` y sigue hasta la marca siguiente (`@@HOJA`, `@@FIG`, `## ` o una pregunta numerada). El texto no se imprime: cada oración, hasta el punto, es una raya a lo ancho de la hoja. Esas rayas son un recuadro. En la actividad inmersiva, una barra de puntos dicta cada oración y se puede revisar esa oración o el dictado completo. El texto no viaja al navegador.
+
 - La imagen va en la pregunta 1, con `@@FIG 55` después de la pregunta y antes de la raya. La caja la fija el administrador en `/app/preparacion` y Guardar la publica. El `*.disp.json` embebido es el respaldo si todavía no hay disposición publicada. Sin ninguna de las dos, la imagen no se dibuja y la pregunta baja en una columna. El dibujo entra en la caja con una sola escala, centrado, y el papel que sobra queda en blanco. El recuadro de zoom es esa caja.
 - `@@TRES` pone las respuestas siguientes, una en cada columna, de izquierda a derecha, cuando ninguna de ese grupo está fijada. `@@|` separa una columna de la otra. Cada una lleva un rótulo corto y la raya. Si alguna ya tiene caja, las demás bajan solas por las columnas libres. No pongas `@@FIG` dentro de esas cuatro columnas.
 - Lo que no está fijado, incluida `## Escribe`, baja por las columnas que la disposición dejó libres.

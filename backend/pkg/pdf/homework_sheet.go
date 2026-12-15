@@ -250,19 +250,34 @@ type HomeworkColumn struct {
 	H float64 `json:"h"`
 }
 
+// DictationLine is one ruled sentence inside a dictation box, in page millimetres.
+// I is the sentence index. The words stay on the server.
+type DictationLine struct {
+	I int     `json:"i"`
+	X float64 `json:"x"`
+	Y float64 `json:"y"`
+	W float64 `json:"w"`
+	H float64 `json:"h"`
+}
+
 // HomeworkRegion is one question on an activity sheet, in page millimetres.
 // The box covers the question and its answer so the immersive view shows both.
+// A dictation box is lines only: Dictate, Dict, Count and Lines, never the text.
 type HomeworkRegion struct {
-	ID      string  `json:"id"`
-	X       float64 `json:"x"`
-	Y       float64 `json:"y"`
-	W       float64 `json:"w"`
-	H       float64 `json:"h"`
-	PromptH float64 `json:"promptH,omitempty"`
-	InkX    float64 `json:"inkX,omitempty"`
-	InkY    float64 `json:"inkY,omitempty"`
-	InkW    float64 `json:"inkW,omitempty"`
-	InkH    float64 `json:"inkH,omitempty"`
+	ID      string          `json:"id"`
+	X       float64         `json:"x"`
+	Y       float64         `json:"y"`
+	W       float64         `json:"w"`
+	H       float64         `json:"h"`
+	PromptH float64         `json:"promptH,omitempty"`
+	InkX    float64         `json:"inkX,omitempty"`
+	InkY    float64         `json:"inkY,omitempty"`
+	InkW    float64         `json:"inkW,omitempty"`
+	InkH    float64         `json:"inkH,omitempty"`
+	Dictate bool            `json:"dictate,omitempty"`
+	Dict    int             `json:"dict,omitempty"`
+	Count   int             `json:"count,omitempty"`
+	Lines   []DictationLine `json:"lines,omitempty"`
 }
 
 const (
@@ -709,6 +724,12 @@ func renderHomeworkPages(src string, head homeworkHead) ([]HomeworkPage, error) 
 			continue
 		}
 		if strings.HasPrefix(line, "@@SUB ") || strings.TrimSpace(line) == "@@MAPA" {
+			continue
+		}
+		if strings.TrimSpace(line) == "@@DICTADO" {
+			for i+1 < len(lines) && !dictationStops(strings.TrimSpace(lines[i+1])) {
+				i++
+			}
 			continue
 		}
 		if strings.TrimSpace(line) == "@@HOJA" {
