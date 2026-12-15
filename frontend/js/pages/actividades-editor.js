@@ -386,6 +386,19 @@ let sheetRail;
 let inkRail;
 let zoomRail;
 let zoomTools;
+let progressRail;
+let progressDots;
+let progressNav;
+let zoomHead;
+let zoomPager;
+let zoomDots;
+let zoomPrev;
+let zoomNext;
+let readHead;
+let readPager;
+let readDots;
+let readPrev;
+let readNext;
 let modal;
 let modalBody;
 let modalTitle;
@@ -3180,8 +3193,71 @@ function paintZoomScroll() {
   down.disabled = max <= 1 || body.scrollTop >= max - 1;
 }
 
+function revealDot(dots) {
+  const current = dots?.querySelector("[aria-current='true']");
+  if (!current || !dots) return;
+  window.requestAnimationFrame(() => {
+    const scroller = dots.closest(".homework-progress-rail__dots");
+    if (scroller) {
+      const top = current.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop;
+      scroller.scrollTop = Math.max(0, top - (scroller.clientHeight - current.offsetHeight) / 2);
+      return;
+    }
+    const left = current.offsetLeft - (dots.clientWidth - current.offsetWidth) / 2;
+    dots.scrollLeft = Math.max(0, left);
+  });
+}
+
+function ensureProgressRail() {
+  if (progressRail) return;
+  progressRail = el("aside", { class: "homework-progress-rail", "aria-label": "Progreso" });
+  progressDots = el("div", { class: "homework-progress-rail__dots" });
+  progressNav = el("div", { class: "homework-progress-rail__nav" });
+  progressRail.append(progressDots, progressNav);
+  document.body.append(progressRail);
+}
+
+function parkZoomProgress() {
+  if (!zoomPager || !zoomHead || !zoomPrev || !zoomNext || !zoomDots) return;
+  zoomPager.insertBefore(zoomPrev, zoomPager.firstChild);
+  zoomPager.append(zoomNext);
+  zoomHead.append(zoomDots);
+}
+
+function parkReadProgress() {
+  if (!readPager || !readHead || !readPrev || !readNext || !readDots) return;
+  readPager.insertBefore(readPrev, readPager.firstChild);
+  readPager.append(readNext);
+  readHead.append(readDots);
+}
+
+function syncProgressRail() {
+  ensureProgressRail();
+  const zoomOn = Boolean(zoomModal && !zoomModal.hidden);
+  const readOn = Boolean(classRead && !classRead.hidden);
+  document.body.classList.toggle("homework-zoom-rail-on", zoomOn);
+  document.body.classList.toggle("homework-progress-rail-on", zoomOn || readOn);
+  if (zoomOn && zoomDots && zoomPrev && zoomNext) {
+    parkReadProgress();
+    progressDots.replaceChildren(zoomDots);
+    progressNav.replaceChildren(zoomPrev, zoomNext);
+    revealDot(zoomDots);
+    return;
+  }
+  parkZoomProgress();
+  if (readOn && readDots && readPrev && readNext) {
+    progressDots.replaceChildren(readDots);
+    progressNav.replaceChildren(readPrev, readNext);
+    revealDot(readDots);
+    return;
+  }
+  parkReadProgress();
+  progressDots.replaceChildren();
+  progressNav.replaceChildren();
+}
+
 function syncZoomRail() {
-  document.body.classList.toggle("homework-zoom-rail-on", Boolean(zoomModal && !zoomModal.hidden));
+  syncProgressRail();
 }
 
 function buildZoomModal() {
@@ -3192,42 +3268,34 @@ function buildZoomModal() {
     document.body.append(zoomRail);
   }
   zoomModal = el("div", { class: "homework-task__zoom", hidden: "" });
-  const head = el("div", { class: "homework-task__zoom-head" });
-  const close = el("button", {
-    type: "button",
-    class: "homework-task__zoom-close",
-    title: "Cerrar",
-    "aria-label": "Cerrar",
-  });
-  close.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "close"));
-  close.addEventListener("click", () => closeZoomModal());
-  const prev = el("button", {
+  zoomHead = el("div", { class: "homework-task__zoom-head" });
+  zoomPrev = el("button", {
     type: "button",
     class: "homework-task__zoom-prev",
     "data-zoom": "anterior",
     title: "Anterior",
     "aria-label": "Anterior",
   });
-  prev.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "chevron_left"));
-  prev.addEventListener("click", () => stepZoomBack());
-  const next = el("button", {
+  zoomPrev.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "chevron_left"));
+  zoomPrev.addEventListener("click", () => stepZoomBack());
+  zoomNext = el("button", {
     type: "button",
     class: "homework-task__zoom-next",
     "data-zoom": "continuar",
     title: "continuar",
     "aria-label": "continuar",
   });
-  next.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "chevron_right"));
-  next.addEventListener("click", () => stepZoomQuestion());
+  zoomNext.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "chevron_right"));
+  zoomNext.addEventListener("click", () => stepZoomQuestion());
   const count = el("span", { class: "homework-task__zoom-count" });
-  const pager = el("div", { class: "homework-task__zoom-pager" });
-  pager.append(prev, count, next);
-  const dots = el("div", {
+  zoomPager = el("div", { class: "homework-task__zoom-pager" });
+  zoomPager.append(zoomPrev, count, zoomNext);
+  zoomDots = el("div", {
     class: "homework-task__zoom-dots",
     role: "group",
     "aria-label": "Preguntas",
   });
-  head.append(pager, dots, close);
+  zoomHead.append(zoomPager, zoomDots);
   dictateBar = el("div", {
     class: "homework-task__dictate",
     hidden: "",
@@ -3275,7 +3343,7 @@ function buildZoomModal() {
   });
   zoomReview.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "fact_check"));
   zoomReview.addEventListener("click", () => { void reviewRegion(); });
-  zoomModal.append(head, dictateBar, dictateNote, body);
+  zoomModal.append(zoomHead, dictateBar, dictateNote, body);
   root.append(zoomModal);
 }
 
@@ -3457,7 +3525,7 @@ function paintZoomChrome() {
   paintDictateBar();
   const count = zoomModal?.querySelector(".homework-task__zoom-count");
   if (count) count.textContent = questions.length ? `${state.immerseAt + 1} de ${questions.length}` : "";
-  const dots = zoomModal?.querySelector(".homework-task__zoom-dots");
+  const dots = zoomDots;
   if (dots) {
     dots.hidden = questions.length === 0;
     dots.replaceChildren(...questions.map((q, index) => {
@@ -3473,13 +3541,14 @@ function paintZoomChrome() {
       button.addEventListener("click", () => showZoomQuestion(index));
       return button;
     }));
+    revealDot(dots);
   }
-  const prev = zoomModal?.querySelector("[data-zoom='anterior']");
+  const prev = zoomPrev;
   if (prev) {
     prev.hidden = questions.length === 0;
     prev.disabled = state.immerseAt <= 0;
   }
-  const next = zoomModal?.querySelector("[data-zoom='continuar']");
+  const next = zoomNext;
   if (next) {
     const last = !questions.length || state.immerseAt >= questions.length - 1;
     next.hidden = questions.length === 0;
@@ -4544,46 +4613,38 @@ function buildClassRead() {
     role: "region",
     "aria-label": "Clase inmersiva",
   });
-  const head = el("div", { class: "homework-task__zoom-head" });
-  const prev = el("button", {
+  readHead = el("div", { class: "homework-task__zoom-head" });
+  readPrev = el("button", {
     type: "button",
     class: "homework-task__zoom-prev",
     "data-read": "anterior",
     title: "Anterior",
     "aria-label": "Anterior",
   });
-  prev.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "chevron_left"));
-  prev.addEventListener("click", () => stepClassRead(-1));
-  const next = el("button", {
+  readPrev.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "chevron_left"));
+  readPrev.addEventListener("click", () => stepClassRead(-1));
+  readNext = el("button", {
     type: "button",
     class: "homework-task__zoom-next",
     "data-read": "continuar",
     title: "Siguiente",
     "aria-label": "Siguiente",
   });
-  next.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "chevron_right"));
-  next.addEventListener("click", () => stepClassRead(1));
+  readNext.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "chevron_right"));
+  readNext.addEventListener("click", () => stepClassRead(1));
   const count = el("span", { class: "homework-task__zoom-count" });
-  const pager = el("div", { class: "homework-task__zoom-pager" });
-  pager.append(prev, count, next);
-  const dots = el("div", {
+  readPager = el("div", { class: "homework-task__zoom-pager" });
+  readPager.append(readPrev, count, readNext);
+  readDots = el("div", {
     class: "homework-task__zoom-dots",
     "data-read": "puntos",
     role: "group",
     "aria-label": "Ir a una parte",
   });
-  const close = el("button", {
-    type: "button",
-    class: "homework-task__zoom-close",
-    title: "Ver la hoja",
-    "aria-label": "Ver la hoja",
-  });
-  close.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "close"));
-  close.addEventListener("click", () => closeClassRead());
-  head.append(pager, dots, close);
+  readHead.append(readPager, readDots);
   const body = el("div", { class: "homework-task__read-body" });
   body.append(el("div", { class: "homework-task__read-block" }));
-  classRead.append(head, body);
+  classRead.append(readHead, body);
   root.append(classRead);
 }
 
@@ -4595,11 +4656,9 @@ function paintClassRead() {
   const item = items[at];
   const count = classRead.querySelector(".homework-task__zoom-count");
   if (count) count.textContent = items.length ? `${at + 1} de ${items.length}` : "";
-  const prev = classRead.querySelector("[data-read='anterior']");
-  if (prev) prev.disabled = at <= 0;
-  const next = classRead.querySelector("[data-read='continuar']");
-  if (next) next.disabled = !items.length || at >= items.length - 1;
-  const dots = classRead.querySelector("[data-read='puntos']");
+  if (readPrev) readPrev.disabled = at <= 0;
+  if (readNext) readNext.disabled = !items.length || at >= items.length - 1;
+  const dots = readDots;
   if (dots) {
     dots.hidden = items.length === 0;
     dots.replaceChildren(...items.map((part, index) => {
@@ -4614,11 +4673,7 @@ function paintClassRead() {
       button.addEventListener("click", () => goClassRead(index));
       return button;
     }));
-    const current = dots.querySelector("[aria-current='true']");
-    if (current) {
-      const left = current.offsetLeft - (dots.clientWidth - current.offsetWidth) / 2;
-      dots.scrollLeft = Math.max(0, left);
-    }
+    revealDot(dots);
   }
   const block = classRead.querySelector(".homework-task__read-block");
   if (!block) return;
@@ -4639,6 +4694,7 @@ function openClassRead(index) {
   state.classReadAt = Math.min(Math.max(index, 0), items.length - 1);
   classRead.hidden = false;
   paintClassRead();
+  syncProgressRail();
   syncPair();
   paintRail();
   writePlace();
@@ -4648,6 +4704,7 @@ function closeClassRead() {
   const was = state.classReadOn || (classRead && !classRead.hidden);
   state.classReadOn = false;
   if (classRead) classRead.hidden = true;
+  syncProgressRail();
   syncPair();
   writePlace();
   if (was) {
