@@ -130,16 +130,16 @@
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Cambiar una sola condición de la torre de tres ladrillos.",
-      "learning": "El niño decide y verifica. El agente hace en Blender solo la orden que el niño acaba de decir.",
-      "canDo": "Puedo cambiar un color o una fila y guardar el modelo nuevo.",
+      "objective": "Mirar si el tachón entra y ponerle al ladrillo una piel que se vea real.",
+      "learning": "Lo que aprendes hoy: a mirar si el tachón del ladrillo de abajo entra en el de arriba, y a pedir una piel que se vea real.",
+      "canDo": "Puedo decir si hace falta cambiar la medida y si los tres ladrillos encajan.",
       "mode": "directo",
       "activityKind": "ai",
       "minutesEstimate": 10,
-      "topicShort": "Una condición de la torre",
+      "topicShort": "El tachón que queda afuera",
       "activities": [
-        "Cambia una sola condición y escribe la orden.",
-        "Sube el blend nuevo, el render y el video del cambio."
+        "Mira la fachada del encaje malo y la del encaje bueno. Di si hay que cambiar la medida.",
+        "Guarda un render de cada ladrillo, el render de la torre, el video y el blend."
       ],
       "references": [
         "Taller propio de IA. La evidencia es el render, el archivo blend y el video."

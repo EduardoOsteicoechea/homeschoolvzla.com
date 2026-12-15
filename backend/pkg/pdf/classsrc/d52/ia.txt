@@ -1,18 +1,48 @@
-@@TITULO Inteligencia artificial — Una condición que cambia
+@@TITULO Inteligencia artificial — El tachón que entra
 @@SUB Día 52 · 15 de diciembre de 2026
 
-Lo que aprendes hoy: a cambiar una sola condición de la torre de ayer.
-Esto es importante porque: si cambias todo a la vez, no sabes qué orden produjo el modelo nuevo.
+Lo que aprendes hoy: a mirar si el tachón del ladrillo de abajo entra en el de arriba, y a pedir una piel que se vea real.
+Esto es importante porque: si el tachón queda afuera, la torre no está armada.
 
-## Qué cambia
-Ayer había tres ladrillos. Hoy quitas un color o dejas un hueco en una fila. El resto se queda igual: los mismos ladrillos que no tocaste siguen en su sitio.
+## El encaje de ayer
+Ayer los tres ladrillos se tocaron, pero el circulito de arriba no entró en el ladrillo de encima. Ese circulito se llama tachón. Encajar es meter el tachón en el hueco.
 
-Condición es la parte de la orden que decides cambiar. Una condición, no tres. Si cambias color, alto y hueco juntos, el modelo nuevo no se puede comparar con el de ayer.
+Una fachada es la vista de lado. En esa vista se ve si el tachón quedó afuera o si quedó dentro del hueco.
 
-## La orden
-Escribes qué se queda y qué cambia. Por ejemplo: «Deja la torre de tres. Quita el ladrillo azul». Quien ejecuta no inventa un cuarto ladrillo.
+## La medida
+Antes de mover nada, miras el alto del tachón y el alto del hueco. Medida es ese alto y ese ancho. Si ya caben, no cambias la medida y lo dices en voz alta.
 
-Guardas el blend nuevo, el render de la torre cambiada y el video corto de ese cambio.
+Si el tachón es más alto que el hueco, ajustas solo esa parte hasta que entre. No inventas un cuarto ladrillo. Siguen el azul abajo, el amarillo en el medio y el rojo arriba.
 
-## La evidencia
-La foto muestra la torre de hoy, no la de ayer. El archivo blend abre ese modelo. El video enseña el antes y el después de la única condición que cambiaste.
+## La piel
+El ladrillo deja de ser un color plano. Material es la piel del objeto, el plástico. Bump es el relieve: las rayitas que se notan aunque la forma no cambie.
+
+El suelo también tiene material y bump. No es un fondo vacío. Es una mesa con textura. Textura es el dibujo de esa piel.
+
+## Lo que guardas
+Primero guardas la fachada del encaje malo y la del encaje bueno. Después una foto de cada ladrillo solo, luego la foto de los tres juntos, y al final el video. Render es la foto ya calculada.
+
+El video muestra cómo se arman con el encaje bueno y con la piel real. Al terminar, pides que el 15 de diciembre de 2026 quede en tu sitio. Si no lo pides, esa fecha no se publica.
+@@HOJA
+@@TITULO Actividades
+@@SUB Día 52 · 15 de diciembre de 2026
+
+1. En la imagen, ¿en qué torre el tachón queda afuera?
+@@FIG 55
+____________________________________
+@@TRES
+2. Medida
+____________________________________
+@@|
+3. Piel del suelo
+____________________________________
+@@|
+4. Fotos sueltas
+____________________________________
+@@|
+5. El video
+____________________________________
+
+## Escribe
+La orden para que el tachón entre.
+____________________________________

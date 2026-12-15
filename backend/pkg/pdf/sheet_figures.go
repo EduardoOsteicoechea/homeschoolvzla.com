@@ -540,18 +540,21 @@ func (f *nileFigure) model(day int) {
 		f.label(168, 58, "Azul / Blue")
 		f.label(168, 68, "8")
 	case 52:
-		for i := 0; i < 4; i++ {
-			y := 11 + i*20
-			f.badge(13, y+9, fmt.Sprint(i+1))
-			for j := 0; j <= i; j++ {
-				x := 96 - 20*i + 40*j
-				f.box(x, y, 40, 20, 1)
-				f.place(x, y, 1, `<path d="M0 5H40M5 0V-3H15V0M25 0V-3H35V0"/>`)
-			}
-		}
-		f.guide("M20 40H73")
-		f.label(179, 38, "Sin amarillo")
-		f.label(179, 45, "No yellow")
+		// Side views: the stud sticks out, then the same three bricks seat.
+		f.label(48, 10, "Mal / Bad")
+		f.box(16, 68, 64, 16, 1)
+		f.box(40, 58, 12, 12, 1)
+		f.box(16, 40, 64, 14, 1)
+		f.box(40, 30, 12, 12, 1)
+		f.box(16, 16, 64, 12, 1)
+		f.label(48, 96, "Tachón afuera")
+		f.label(158, 10, "Bien / Good")
+		f.box(126, 70, 64, 18, 1)
+		f.box(150, 64, 12, 8, 1)
+		f.box(126, 52, 64, 18, 1)
+		f.box(150, 46, 12, 8, 1)
+		f.box(126, 34, 64, 18, 1)
+		f.label(158, 96, "Tachón adentro")
 	case 53:
 		f.box(3, 4, 127, 92, 5)
 		f.box(7, 8, 119, 84, 3)
