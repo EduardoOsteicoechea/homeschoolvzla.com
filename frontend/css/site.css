@@ -5926,6 +5926,10 @@ body.homework-zoom-rail-on:has(.site-menu:not([hidden])) .homework-progress-rail
   cursor: default;
 }
 
+.homework-progress-rail__nav button[aria-pressed="true"] {
+  color: var(--color-accent);
+}
+
 .homework-progress-rail__nav .material-symbols-outlined {
   font-size: var(--icon-size);
   line-height: 1;

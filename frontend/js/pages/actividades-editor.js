@@ -367,6 +367,9 @@ let dictateBar = null;
 let dictateNote = null;
 let dictateVoice = null;
 let dictateToken = 0;
+let classVoice = null;
+let classVoiceToken = 0;
+const classVoiceAudio = new Map();
 let zoomInk = null;
 let zoomRemote = null;
 let zoomLive = null;
@@ -402,6 +405,7 @@ let readHead;
 let readPager;
 let readDots;
 let readPrev;
+let readSpeak;
 let readCount;
 let readNext;
 let modal;
@@ -3255,7 +3259,7 @@ function syncProgressRail() {
   if (progressRail) progressRail.setAttribute("aria-label", zoomOn && !readOn ? "Preguntas" : "Clase");
   if (pair && zoomDots && zoomPrev && zoomNext && readDots && readPrev && readNext) {
     progressDots.replaceChildren(readDots);
-    progressNav.replaceChildren(readPrev, readNext);
+    progressNav.replaceChildren(...[readSpeak, readPrev, readNext].filter(Boolean));
     pairDots.replaceChildren(zoomDots);
     pairNav.replaceChildren(zoomPrev, zoomNext);
     revealDot(readDots);
@@ -3274,7 +3278,7 @@ function syncProgressRail() {
   parkZoomProgress();
   if (readOn && readDots && readPrev && readCount && readNext) {
     progressDots.replaceChildren(readDots);
-    progressNav.replaceChildren(readPrev, readNext);
+    progressNav.replaceChildren(...[readSpeak, readPrev, readNext].filter(Boolean));
     revealDot(readDots);
     return;
   }
@@ -4668,6 +4672,14 @@ function buildClassRead() {
     "aria-label": "Ir a una parte",
   });
   readHead.append(readPager, readDots);
+  readSpeak = el("button", {
+    type: "button",
+    title: "Dictador",
+    "aria-label": "Dictador",
+    "aria-pressed": "false",
+  });
+  readSpeak.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "volume_up"));
+  readSpeak.addEventListener("click", () => { void toggleClassVoice(); });
   const body = el("div", { class: "homework-task__read-body" });
   body.append(el("div", { class: "homework-task__read-block" }));
   classRead.append(readHead, body);
@@ -4708,6 +4720,75 @@ function paintClassRead() {
   if (item.text) block.append(el("p", { class: "homework-task__read-text" }, item.text));
 }
 
+function classSlideText() {
+  const item = classParagraphs()[state.classReadAt];
+  if (!item) return "";
+  const heading = String(item.heading || "").replace(/\s+/g, " ").trim();
+  const text = String(item.text || "").replace(/\s+/g, " ").trim();
+  if (heading && text) return /[.!?…]$/.test(heading) ? `${heading} ${text}` : `${heading}. ${text}`;
+  return heading || text;
+}
+
+function stopClassVoice() {
+  classVoiceToken += 1;
+  if (classVoice) classVoice.pause();
+  if (readSpeak) readSpeak.setAttribute("aria-pressed", "false");
+}
+
+async function toggleClassVoice() {
+  if (readSpeak?.getAttribute("aria-pressed") === "true") {
+    stopClassVoice();
+    return;
+  }
+  const text = classSlideText();
+  if (!text || !state.classReadOn) return;
+  const token = classVoiceToken + 1;
+  classVoiceToken = token;
+  readSpeak?.setAttribute("aria-pressed", "true");
+  let url = classVoiceAudio.get(text);
+  if (!url) {
+    const res = await apiSend("/chat/speak", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text }),
+    }, { timeoutMs: 45000 });
+    if (token !== classVoiceToken) return;
+    const audio = String(res.data?.audio || "");
+    if (res.status < 200 || res.status >= 300 || !audio) {
+      readSpeak?.setAttribute("aria-pressed", "false");
+      showErrorModal({
+        message: res.data?.message || "No se pudo leer la diapositiva.",
+        requestId: res.requestId,
+      });
+      return;
+    }
+    const binary = atob(audio);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+    url = URL.createObjectURL(new Blob([bytes], { type: "audio/mpeg" }));
+    classVoiceAudio.set(text, url);
+  }
+  if (token !== classVoiceToken) return;
+  if (!classVoice) classVoice = new Audio();
+  classVoice.onended = () => {
+    if (token === classVoiceToken) readSpeak?.setAttribute("aria-pressed", "false");
+  };
+  classVoice.src = url;
+  try {
+    classVoice.currentTime = 0;
+  } catch {
+    /* el audio nuevo todavía no tiene duración */
+  }
+  try {
+    await classVoice.play();
+  } catch {
+    if (token === classVoiceToken) {
+      readSpeak?.setAttribute("aria-pressed", "false");
+      showErrorModal({ message: "No se pudo leer la diapositiva." });
+    }
+  }
+}
+
 function openClassRead(index) {
   const items = classParagraphs();
   if (!items.length || !classRead) {
@@ -4727,6 +4808,7 @@ function openClassRead(index) {
 
 function closeClassRead() {
   const was = state.classReadOn || (classRead && !classRead.hidden);
+  stopClassVoice();
   state.classReadOn = false;
   if (classRead) classRead.hidden = true;
   syncProgressRail();
@@ -4781,6 +4863,7 @@ function goClassRead(index) {
   if (!state.classReadOn) return;
   const items = classParagraphs();
   if (index < 0 || index >= items.length || index === state.classReadAt) return;
+  stopClassVoice();
   state.classReadAt = index;
   paintClassRead();
   writePlace();

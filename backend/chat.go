@@ -382,7 +382,7 @@ func (a *App) postChatSpeak(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	text := strings.TrimSpace(body.Text)
-	if text == "" || utf8.RuneCountInString(text) > 1200 {
+	if text == "" || utf8.RuneCountInString(text) > 4000 {
 		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
 		return
 	}
