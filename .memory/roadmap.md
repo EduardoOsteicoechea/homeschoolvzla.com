@@ -16,6 +16,7 @@
 | web | Al cerrar el chat se corta el micrófono, aunque todavía se estuviera abriendo, y no empieza la voz de una respuesta que llega después. | El navegador seguía escuchando con el chat ya cerrado. |
 | web | Después de revisar, cada pregunta muestra su puntaje en la hoja, el informe marca bien o mal, y la semana recibe la nota de la clase. | La revisión terminaba y el cuadrito de la semana seguía vacío. |
 | web | El puntero del lápiz sigue visible mientras se traza, con forma de lápiz o de goma, y el botoncito del lápiz deja el borrador. | Al apoyar el lápiz el puntero se iba, y no había forma clara de pasar a la goma desde el propio lápiz. |
+| web | El puntero del lápiz y el de la goma van al doble, y el botoncito alterna entre los dos. | El dibujo quedaba chico y el botoncito solo encendía el borrador. |
 | web | La clase abre en lectura: el primer botón de la segunda barra muestra un párrafo grande, solo lectura, con flechas y «1 de n». El segundo botón deja ver la hoja completa. | El texto de la clase se leía en cuatro columnas pequeñas. |
 | web | El día 52, Biblia incluida, trae clase inmersiva y par. Generar una clase deja la hoja, la clase inmersiva, el modo inmersivo y el par. | Biblia abría solo en las quince preguntas y esos dos modos quedaban apagados. |
 

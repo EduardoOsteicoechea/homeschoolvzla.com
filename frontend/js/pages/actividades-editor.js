@@ -1864,14 +1864,14 @@ function pencilControl(onPencil) {
     pressed: state.tool === "draw",
     disabled: off,
   });
-  const nub = railButton("Borrador", (event) => {
+  const toErase = state.tool !== "erase";
+  const nub = railButton(toErase ? "Borrador" : "Lápiz", (event) => {
     event.stopPropagation();
-    setTool("erase");
+    setTool(toErase ? "erase" : "draw");
   }, {
-    icon: "ink_eraser",
+    icon: toErase ? "ink_eraser" : "draw",
     className: "site-rail__pencil-nub",
-    ink: "erase",
-    pressed: state.tool === "erase",
+    ink: toErase ? "erase" : "",
     disabled: off,
   });
   wrap.append(pencil, nub);
@@ -5436,7 +5436,7 @@ function bindInkCursor() {
       if (!control) {
         event.preventDefault();
         event.stopPropagation();
-        setTool("erase");
+        setTool(state.tool === "erase" ? "draw" : "erase");
       }
     } else if (penEraserTip(event) && state.tool !== "erase") {
       setTool("erase");
