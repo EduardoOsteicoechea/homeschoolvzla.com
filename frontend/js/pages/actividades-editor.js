@@ -389,6 +389,9 @@ let zoomTools;
 let progressRail;
 let progressDots;
 let progressNav;
+let pairRail;
+let pairDots;
+let pairNav;
 let zoomHead;
 let zoomPager;
 let zoomDots;
@@ -3219,6 +3222,15 @@ function ensureProgressRail() {
   document.body.append(progressRail);
 }
 
+function ensurePairRail() {
+  if (pairRail) return;
+  pairRail = el("aside", { class: "homework-progress-rail homework-pair-rail", "aria-label": "Preguntas" });
+  pairDots = el("div", { class: "homework-progress-rail__dots" });
+  pairNav = el("div", { class: "homework-progress-rail__nav" });
+  pairRail.append(pairDots, pairNav);
+  document.body.append(pairRail);
+}
+
 function parkZoomProgress() {
   if (!zoomPager || !zoomHead || !zoomPrev || !zoomCount || !zoomNext || !zoomDots) return;
   zoomPager.replaceChildren(zoomPrev, zoomCount, zoomNext);
@@ -3233,10 +3245,25 @@ function parkReadProgress() {
 
 function syncProgressRail() {
   ensureProgressRail();
+  ensurePairRail();
   const zoomOn = Boolean(zoomModal && !zoomModal.hidden);
   const readOn = Boolean(classRead && !classRead.hidden);
+  const pair = zoomOn && readOn;
   document.body.classList.toggle("homework-zoom-rail-on", zoomOn);
   document.body.classList.toggle("homework-progress-rail-on", zoomOn || readOn);
+  document.body.classList.toggle("homework-pair-rail-on", pair);
+  if (progressRail) progressRail.setAttribute("aria-label", zoomOn && !readOn ? "Preguntas" : "Clase");
+  if (pair && zoomDots && zoomPrev && zoomNext && readDots && readPrev && readNext) {
+    progressDots.replaceChildren(readDots);
+    progressNav.replaceChildren(readPrev, readNext);
+    pairDots.replaceChildren(zoomDots);
+    pairNav.replaceChildren(zoomPrev, zoomNext);
+    revealDot(readDots);
+    revealDot(zoomDots);
+    return;
+  }
+  pairDots.replaceChildren();
+  pairNav.replaceChildren();
   if (zoomOn && zoomDots && zoomPrev && zoomCount && zoomNext) {
     parkReadProgress();
     progressDots.replaceChildren(zoomDots);

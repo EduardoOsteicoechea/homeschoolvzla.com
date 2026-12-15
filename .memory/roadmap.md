@@ -33,6 +33,7 @@
 | web | La clase, el par y la actividad tienen una barra de progreso: puntos en columna y, abajo, anterior y siguiente. Esos modos ya no tienen botón de cerrar. | El avance vivía en la cabecera, y cerrar repetía los botones de modo. |
 | web | El «n de m» va en vertical entre las dos flechas de la barra de progreso. La cabecera de esos modos desaparece. | Esa franja solo repetía el contador y restaba alto a la hoja. |
 | web | Los puntos de la barra de progreso son cuadritos con el número de la pregunta. Abajo quedan solo las dos flechas. | El contador en vertical entre las flechas no se leía, y el círculo no decía cuál pregunta era. |
+| web | En el par, la cuarta barra mueve los párrafos de la clase y, entre las dos vistas, otra barra mueve las preguntas. | Las preguntas ocupaban la barra de la clase, y el avance de la lectura seguía en la cabecera. |
 
 ## Siguiente, en orden
 
