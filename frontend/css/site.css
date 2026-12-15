@@ -5175,7 +5175,7 @@ body[data-page="clases"] main {
 .homework-ink-rail .homework-task__swatch {
   width: var(--icon-size);
   height: var(--icon-size);
-  border: var(--border-width) solid var(--color-border);
+  border: var(--border-width) solid var(--color-text);
   border-radius: 50%;
 }
 
@@ -5616,6 +5616,13 @@ body:has(.homework-task__zoom:not([hidden])) .homework-task__fit {
   gap: var(--rail-gap);
 }
 
+.homework-task__zoom-tools .homework-task__swatch {
+  width: var(--icon-size);
+  height: var(--icon-size);
+  border: var(--border-width) solid var(--color-text);
+  border-radius: 50%;
+}
+
 .homework-task__zoom-tools button[data-ink="erase"] {
   color: var(--color-err);
 }
@@ -6033,7 +6040,7 @@ html[data-theme="dark"] .homework-task__zoom-bg:not([data-photo]) {
 .site-rail .homework-task__swatch {
   width: var(--icon-size);
   height: var(--icon-size);
-  border: var(--border-width) solid var(--color-border);
+  border: var(--border-width) solid var(--color-text);
   border-radius: 50%;
 }
 
