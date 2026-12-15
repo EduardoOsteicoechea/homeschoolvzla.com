@@ -56,4 +56,6 @@ Al actualizar IA, actualiza también el sandbox local que lee la ventana del ni�
 - `ai_signature/todays_homework/AGENTS.md`
 - `ai_signature/todays_homework/.cursor/rules/hoy.mdc`
 
-Sustitúyelos con la tarea de ese día. No copies la tarea a `ai_signature/AGENTS.md`, a `ai_signature/.cursor/rules/` ni a `orden.md`. Esa carpeta no se sube a git. Igual se escribe en el disco de esta máquina.
+Sustitúyelos con la tarea de ese día. No copies la tarea a `ai_signature/AGENTS.md`, a `ai_signature/.cursor/rules/` ni a `orden.md`. No sustituyas `ai_signature/todays_homework/.cursor/rules/entrega.mdc`. Esa carpeta no se sube a git. Igual se escribe en el disco de esta máquina.
+
+Al cerrar la actividad, publica también la fecha en `eliasosteic.com`, como dice `todays-homework-agent.mdc`: síntesis de Elías, poster y video comprimidos, commit y push a `main` para el menú de Lego Architect. Sin la síntesis no se publica la fecha.
