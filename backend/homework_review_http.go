@@ -269,7 +269,7 @@ func (a *App) writeHomeworkReview(w http.ResponseWriter, r *http.Request, user *
 func (a *App) storeHomeworkReview(r *http.Request, user *User, ownerID, studentKey string, planDay int, section string, read reviewRead, pages map[int][]byte) (map[string]any, error) {
 	fills := reviewFills(read)
 	transcript := reviewTranscript(planDay, section, read.Summary, fills)
-	record, err := normalizeEoschoolActivityRecord(reviewRecord(read.Summary, transcript, fills), studentKey, fmt.Sprintf("d%d", planDay), section)
+	record, err := normalizeEoschoolActivityRecord(reviewRecord(read.Summary, transcript, read), studentKey, fmt.Sprintf("d%d", planDay), section)
 	if err != nil {
 		return nil, err
 	}

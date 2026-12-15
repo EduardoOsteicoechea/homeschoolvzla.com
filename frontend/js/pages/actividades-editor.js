@@ -2161,6 +2161,15 @@ function openReviewDialog(transcript, pdfBase64, filename, attempt, score, items
     for (const item of items) {
       const block = el("article", { class: "homework-task__transcript-item" });
       const ask = el("p", { class: "homework-task__transcript-ask" });
+      const correct = item.correct === true;
+      const missed = item.correct === false;
+      if (correct || missed) {
+        ask.append(el("span", {
+          class: "material-symbols-outlined homework-task__mark",
+          "data-mark": correct ? "ok" : "bad",
+          "aria-label": correct ? "Bien" : "Mal",
+        }, correct ? "check" : "close"));
+      }
       ask.append(el("strong", {}, String(item.prompt || "").trim() || "Pregunta"));
       block.append(ask);
       for (const line of reviewStoryLines(item)) block.append(el("p", {}, line));
@@ -2346,8 +2355,17 @@ function wait(ms) {
 }
 
 function applyReviewResult(data) {
+  const score = Number(data?.score);
+  placeReviewedItems(data?.items);
+  paintZoomHits();
   forgetScores();
+  rememberReviewScore(score);
   openReviewDialog(data.transcript, data.pdf_base64, data.filename, data.attempt, data.score, data.items, data.workflow);
+  void loadScores().then(() => {
+    rememberReviewScore(score);
+    seedRegionScores();
+    paintZoomHits();
+  }).catch(() => {});
 }
 
 let reviewWatch = null;
@@ -2807,44 +2825,113 @@ function sheetRegions() {
   return out;
 }
 
+function itemScore(item) {
+  if (!item || item.score == null || item.score === "") {
+    if (item?.correct === true) return 100;
+    if (item?.correct === false) return 0;
+    return null;
+  }
+  const n = Number(item.score);
+  if (!Number.isInteger(n) || n < 0 || n > 100) return null;
+  return n;
+}
+
+function seedRegionScores() {
+  const questions = classQuestions();
+  const key = `d${planDay}:${section}`;
+  const attempt = latestAttempt(state.attempts?.[key]);
+  const items = attempt?.items || state.records?.[key]?.items || [];
+  items.forEach((item, index) => {
+    const score = itemScore(item);
+    if (!Number.isInteger(score)) return;
+    const page = Number(item.page) || questions[index]?.sheet || 0;
+    const id = String(item.region || questions[index]?.id || "");
+    if (!page || !id) return;
+    const slot = `${planDay}:${section}:${page}:${id}`;
+    if (regionScores.has(slot)) return;
+    regionScores.set(slot, {
+      score,
+      correct: item.correct === true,
+      prompt: item.prompt || "",
+      answer: item.answer || "",
+      narration: item.note || item.narration || "",
+    });
+  });
+}
+
+function placeReviewedItems(items) {
+  if (!Array.isArray(items)) return;
+  const questions = classQuestions();
+  items.forEach((item, index) => {
+    const score = itemScore(item);
+    if (!Number.isInteger(score)) return;
+    const page = Number(item.page) || questions[index]?.sheet || state.sheetIndex;
+    const id = String(item.region || questions[index]?.id || "");
+    if (!page || !id) return;
+    regionScores.set(`${planDay}:${section}:${page}:${id}`, {
+      score,
+      correct: item.correct === true,
+      prompt: item.prompt || "",
+      answer: item.answer || "",
+      narration: item.narration || "",
+      cuento: item.cuento || "",
+    });
+  });
+}
+
+function rememberReviewScore(score) {
+  const n = Number(score);
+  const key = `d${planDay}:${section}`;
+  if (!planDay || !section || !Number.isInteger(n)) return;
+  if (!state.scores) state.scores = {};
+  state.scores[key] = n;
+}
+
+function paintScoreBadge(region, saved) {
+  const badge = document.createElementNS(SVG_NS, "g");
+  badge.setAttribute("pointer-events", "none");
+  const mark = document.createElementNS(SVG_NS, "rect");
+  const boxW = 8;
+  const boxH = 4.2;
+  mark.setAttribute("class", "homework-task__score-box");
+  mark.setAttribute("data-mark", saved.correct ? "ok" : "bad");
+  mark.setAttribute("x", String(region.x + region.w - boxW));
+  mark.setAttribute("y", String(region.y));
+  mark.setAttribute("width", String(boxW));
+  mark.setAttribute("height", String(boxH));
+  const text = document.createElementNS(SVG_NS, "text");
+  text.setAttribute("x", String(region.x + region.w - boxW / 2));
+  text.setAttribute("y", String(region.y + 3));
+  text.setAttribute("text-anchor", "middle");
+  text.setAttribute("font-size", "2.4");
+  text.setAttribute("fill", saved.correct ? "#14281a" : "#f8fafc");
+  text.textContent = String(saved.score);
+  badge.append(mark, text);
+  zoomHits.append(badge);
+}
+
 function paintZoomHits() {
   if (!zoomHits) return;
   zoomHits.replaceChildren();
-  if (locked() || !activitySheet()) return;
+  seedRegionScores();
+  if (!activitySheet()) return;
+  const open = !locked();
   for (const region of sheetRegions()) {
-    const rect = document.createElementNS(SVG_NS, "rect");
-    rect.setAttribute("x", String(region.x));
-    rect.setAttribute("y", String(region.y));
-    rect.setAttribute("width", String(region.w));
-    rect.setAttribute("height", String(region.promptH || region.h));
-    rect.addEventListener("pointerdown", (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      openZoom(region);
-    });
-    zoomHits.append(rect);
-    const saved = regionScores.get(regionScoreKey(region));
-    if (saved && Number.isInteger(saved.score)) {
-      const badge = document.createElementNS(SVG_NS, "g");
-      badge.setAttribute("pointer-events", "none");
-      const mark = document.createElementNS(SVG_NS, "rect");
-      const boxW = 8;
-      const boxH = 4.2;
-      mark.setAttribute("x", String(region.x + region.w - boxW));
-      mark.setAttribute("y", String(region.y));
-      mark.setAttribute("width", String(boxW));
-      mark.setAttribute("height", String(boxH));
-      mark.setAttribute("fill", saved.correct ? "#22c55e" : "#b91c1c");
-      const text = document.createElementNS(SVG_NS, "text");
-      text.setAttribute("x", String(region.x + region.w - boxW / 2));
-      text.setAttribute("y", String(region.y + 3));
-      text.setAttribute("text-anchor", "middle");
-      text.setAttribute("font-size", "2.4");
-      text.setAttribute("fill", saved.correct ? "#14281a" : "#f8fafc");
-      text.textContent = String(saved.score);
-      badge.append(mark, text);
-      zoomHits.append(badge);
+    if (open) {
+      const rect = document.createElementNS(SVG_NS, "rect");
+      rect.setAttribute("x", String(region.x));
+      rect.setAttribute("y", String(region.y));
+      rect.setAttribute("width", String(region.w));
+      rect.setAttribute("height", String(region.promptH || region.h));
+      rect.addEventListener("pointerdown", (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        openZoom(region);
+      });
+      zoomHits.append(rect);
     }
+    const saved = regionScores.get(regionScoreKey(region));
+    if (saved && Number.isInteger(saved.score)) paintScoreBadge(region, saved);
   }
 }
 
@@ -5865,6 +5952,8 @@ async function paintClassTreat() {
   } catch {
     /* a saved joke still shows from this device */
   }
+  seedRegionScores();
+  paintZoomHits();
   const earned = (state.sectionsDone || []).includes(key) || rememberedTreats(studentKey).includes(key);
   if (!earned) {
     classTreat.hidden = true;

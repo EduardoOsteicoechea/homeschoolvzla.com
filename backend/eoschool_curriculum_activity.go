@@ -108,9 +108,19 @@ func normalizeEoschoolActivityItem(item EoschoolActivityItem) (EoschoolActivityI
 	item.Note = clipEoschoolText(item.Note, eoschoolActivityNoteMax)
 	switch item.Kind {
 	case "text":
-		item.Page, item.Row, item.Col = 0, 0, 0
+		if item.Page < 0 || item.Page > 12 {
+			item.Page = 0
+		}
+		item.Row, item.Col = 0, 0
 		item.A, item.B, item.Expected = 0, 0, 0
 		item.Given = nil
+		item.Region = clipEoschoolText(strings.TrimSpace(item.Region), 40)
+		if item.Score < 0 {
+			item.Score = 0
+		}
+		if item.Score > 100 {
+			item.Score = 100
+		}
 		if item.Prompt == "" && item.Answer == "" && item.Rewrite == "" {
 			return item, errEoschoolActivityRecord
 		}

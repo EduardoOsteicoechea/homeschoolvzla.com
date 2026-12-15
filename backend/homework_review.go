@@ -31,6 +31,8 @@ type reviewItem struct {
 	Narration string `json:"narration"`
 	Score     int    `json:"score,omitempty"`
 	Cuento    string `json:"cuento,omitempty"`
+	Page      int    `json:"page,omitempty"`
+	Region    string `json:"region,omitempty"`
 }
 
 type reviewRead struct {
@@ -429,7 +431,8 @@ func reviewSubjectName(section string) string {
 	return section
 }
 
-func reviewRecord(summary, transcript string, fills []pdf.ClassRetryAnswer) EoschoolActivityRecord {
+func reviewRecord(summary, transcript string, read reviewRead) EoschoolActivityRecord {
+	fills := reviewFills(read)
 	if strings.TrimSpace(summary) == "" {
 		blank := 0
 		for _, fill := range fills {
@@ -440,14 +443,34 @@ func reviewRecord(summary, transcript string, fills []pdf.ClassRetryAnswer) Eosc
 		summary = fmt.Sprintf("Escribió %d respuestas. %d quedaron en blanco.", len(fills), blank)
 	}
 	items := make([]EoschoolActivityItem, 0, len(fills))
-	for _, fill := range fills {
+	for i, fill := range fills {
 		ok := fill.Correct
+		score := 0
+		page := 0
+		region := ""
+		if i < len(read.Items) {
+			score = read.Items[i].Score
+			page = read.Items[i].Page
+			region = read.Items[i].Region
+		}
+		if score == 0 && ok {
+			score = 100
+		}
+		if score < 0 {
+			score = 0
+		}
+		if score > 100 {
+			score = 100
+		}
 		items = append(items, EoschoolActivityItem{
 			Kind:    "text",
 			Prompt:  fill.Prompt,
 			Answer:  fill.Answer,
 			Correct: &ok,
 			Note:    fill.Narration,
+			Score:   score,
+			Page:    page,
+			Region:  region,
 		})
 	}
 	return EoschoolActivityRecord{

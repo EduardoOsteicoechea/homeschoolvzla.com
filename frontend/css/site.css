@@ -5557,6 +5557,19 @@ html[data-theme="dark"] .homework-task__bg:not([data-photo]) {
   cursor: pointer;
 }
 
+.homework-task__zoom-hits rect.homework-task__score-box {
+  pointer-events: none;
+  cursor: default;
+}
+
+.homework-task__zoom-hits rect.homework-task__score-box[data-mark="ok"] {
+  fill: var(--color-ok);
+}
+
+.homework-task__zoom-hits rect.homework-task__score-box[data-mark="bad"] {
+  fill: var(--color-err);
+}
+
 .homework-task__zoom {
   position: fixed;
   z-index: 2;
@@ -6553,7 +6566,26 @@ body[data-page="agentes"] main {
 }
 
 .homework-task__transcript-ask {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--rail-gap);
   font-weight: 700;
+}
+
+.homework-task__mark {
+  flex: 0 0 auto;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  font-size: var(--icon-size);
+  line-height: 1;
+}
+
+.homework-task__mark[data-mark="ok"] {
+  color: var(--color-ok);
+}
+
+.homework-task__mark[data-mark="bad"] {
+  color: var(--color-err);
 }
 
 .homework-task__transcript p {

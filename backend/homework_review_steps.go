@@ -274,6 +274,11 @@ func (a *App) gradeSheet(ctx context.Context, r *http.Request, ownerID, studentK
 				}
 			}
 			item, image := a.gradeTarget(ctx, target, crop, sheet, age, reprint, prior)
+			if strings.TrimSpace(item.Prompt) == "" {
+				item.Prompt = target.Prompt
+			}
+			item.Page = target.Page
+			item.Region = target.ID
 			items[i] = item
 			images[i] = image
 			n := int(finished.Add(1))
@@ -978,6 +983,9 @@ func reviewPublicItems(read reviewRead, images []string) []map[string]any {
 			"correct":   fill.Correct,
 			"narration": fill.Narration,
 			"cuento":    reviewCuento(item, fill.Prompt, fill.Answer, fill.Narration, score),
+			"score":     score,
+			"page":      item.Page,
+			"region":    item.Region,
 		}
 		if i < len(images) && images[i] != "" {
 			row["image"] = images[i]

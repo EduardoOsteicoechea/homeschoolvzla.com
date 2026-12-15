@@ -89,6 +89,8 @@ type EoschoolActivityItem struct {
 	Expected int    `json:"expected,omitempty" bson:"expected,omitempty"`
 	Correct  *bool  `json:"correct,omitempty" bson:"correct,omitempty"`
 	Note     string `json:"note,omitempty" bson:"note,omitempty"`
+	Score    int    `json:"score,omitempty" bson:"score,omitempty"`
+	Region   string `json:"region,omitempty" bson:"region,omitempty"`
 }
 
 // EoschoolActivityRecord is the graded reading of one day+section.
