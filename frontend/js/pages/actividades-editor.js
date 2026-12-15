@@ -3240,14 +3240,14 @@ function syncProgressRail() {
   if (zoomOn && zoomDots && zoomPrev && zoomCount && zoomNext) {
     parkReadProgress();
     progressDots.replaceChildren(zoomDots);
-    progressNav.replaceChildren(zoomPrev, zoomCount, zoomNext);
+    progressNav.replaceChildren(zoomPrev, zoomNext);
     revealDot(zoomDots);
     return;
   }
   parkZoomProgress();
   if (readOn && readDots && readPrev && readCount && readNext) {
     progressDots.replaceChildren(readDots);
-    progressNav.replaceChildren(readPrev, readCount, readNext);
+    progressNav.replaceChildren(readPrev, readNext);
     revealDot(readDots);
     return;
   }
@@ -3534,7 +3534,7 @@ function paintZoomChrome() {
         class: "homework-task__zoom-dot",
         title: `Pregunta ${index + 1}`,
         "aria-label": `Pregunta ${index + 1}`,
-      });
+      }, String(index + 1));
       if (index === state.immerseAt) button.setAttribute("aria-current", "true");
       if (saved && Number.isInteger(saved.score)) button.dataset.mark = scoreBand(saved.score);
       button.addEventListener("click", () => showZoomQuestion(index));
@@ -4666,7 +4666,7 @@ function paintClassRead() {
         class: "homework-task__zoom-dot",
         title: tip,
         "aria-label": tip,
-      });
+      }, String(index + 1));
       if (index === at) button.setAttribute("aria-current", "true");
       button.addEventListener("click", () => goClassRead(index));
       return button;

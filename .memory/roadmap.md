@@ -32,6 +32,7 @@
 | web | En el par y en la actividad inmersiva, los botones de la actividad van en una tercera barra. Los puntos de las preguntas se envuelven y la cabecera crece. | Esos botones ocupaban la cabecera, y los puntos se iban de lado en una sola fila. |
 | web | La clase, el par y la actividad tienen una barra de progreso: puntos en columna y, abajo, anterior y siguiente. Esos modos ya no tienen botón de cerrar. | El avance vivía en la cabecera, y cerrar repetía los botones de modo. |
 | web | El «n de m» va en vertical entre las dos flechas de la barra de progreso. La cabecera de esos modos desaparece. | Esa franja solo repetía el contador y restaba alto a la hoja. |
+| web | Los puntos de la barra de progreso son cuadritos con el número de la pregunta. Abajo quedan solo las dos flechas. | El contador en vertical entre las flechas no se leía, y el círculo no decía cuál pregunta era. |
 
 ## Siguiente, en orden
 
