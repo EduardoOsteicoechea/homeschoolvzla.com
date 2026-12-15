@@ -1253,13 +1253,34 @@ function roomNoteDraft() {
   });
 }
 
+function mergeSnapLayers(incoming) {
+  const kept = [];
+  const seen = new Set();
+  const snapD = new Set();
+  for (const path of incoming?.original || []) {
+    kept.push(path);
+    if (path.strokeId) seen.add(path.strokeId);
+    if (path.d) snapD.add(path.d);
+  }
+  for (const path of state.layers?.original || []) {
+    if (path.strokeId) {
+      if (seen.has(path.strokeId)) continue;
+      seen.add(path.strokeId);
+      kept.push(path);
+      continue;
+    }
+    if (path.d && !snapD.has(path.d)) kept.push(path);
+  }
+  return { original: kept };
+}
+
 function applyInkSnap(svg) {
   if (!svg || !svg.includes("<svg")) return;
-  state.layers = layersFromInk(svg);
-  state.undo = [];
+  state.layers = mergeSnapLayers(layersFromInk(svg));
   remoteStrokes.clear();
   inkRemote?.replaceChildren();
   zoomRemote?.replaceChildren();
+  zoomFigureRemote?.replaceChildren();
   rememberSheetInk(planDay, section, state.sheetIndex, inkSvgFromLayers(state.layers));
   paintInk();
 }
@@ -2442,6 +2463,7 @@ async function watchReview(id) {
 
 async function reviewTask() {
   if (state.reviewing || state.payload?.readOnly || !state.payload?.sheets?.length) return;
+  commitDraft();
   state.reviewing = true;
   state.reviewProgress = "…";
   openReviewProgress("Revisando la clase");
@@ -3215,6 +3237,7 @@ function paintZoomChrome() {
 async function reviewRegion() {
   const region = state.zoomRegion;
   if (!region || state.regionReviewing || state.payload?.readOnly) return;
+  commitDraft();
   state.regionReviewing = true;
   openReviewProgress("Revisando la pregunta");
   paintReviewProgress(0, 1, "Preparando la pregunta");
@@ -3388,15 +3411,23 @@ function openRegionReviewDialog(row) {
   const close = el("button", { type: "button", title: "Cerrar", "aria-label": "Cerrar" });
   close.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "close"));
   const closeHost = () => host.remove();
-  close.addEventListener("click", closeHost);
+  close.addEventListener("click", (event) => {
+    event.stopPropagation();
+    closeHost();
+  });
   head.append(title, close);
   dialog.append(head, reviewReport(row, closeHost));
+  dialog.addEventListener("click", (event) => event.stopPropagation());
   host.append(dialog);
+  let armed = false;
+  window.setTimeout(() => { armed = true; }, 500);
   host.addEventListener("click", (event) => {
-    if (event.target === host) closeHost();
+    if (!armed || event.target !== host) return;
+    closeHost();
   });
-  root.append(host);
-  close.focus();
+  document.body.append(host);
+  dialog.tabIndex = -1;
+  dialog.focus();
 }
 
 function zoomChatContext() {
@@ -5322,8 +5353,11 @@ function onPointerUp(event) {
     if (!roomReady) publishTouched(current.points);
     return;
   }
-  const reduced = current.points.length > 2 ? simplifyPoints(current.points) : current.points;
-  const runs = clipStroke(reduced);
+  const reduced = current.points.length > 2 ? simplifyPoints(current.points) : current.points.slice();
+  if (!reduced.length) return;
+  const runs = reduced.length >= 2
+    ? clipStroke(reduced)
+    : [[reduced[0], { x: reduced[0].x + 0.02, y: reduced[0].y }]];
   if (!runs.length) return;
   const added = runs.map((run) => ({
     d: pathFromPoints(run),
@@ -5355,12 +5389,12 @@ function onPointerUp(event) {
 }
 
 function commitDraft() {
-  if (!state.draft || state.drawPointer == null) {
-    state.draft = null;
+  if (!state.draft) {
     state.drawPointer = null;
     stopSpray();
     return;
   }
+  if (state.drawPointer == null) state.drawPointer = -1;
   onPointerUp({ pointerId: state.drawPointer });
 }
 

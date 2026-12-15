@@ -28,7 +28,7 @@ Más eps significa menos puntos y trazos más "rectos". Menos eps significa más
 - Ruta: `GET /api/eoschool/curriculum/homework/ink?studentKey=…&planDay=…&section=…&sheet=…`.
 - Primero intenta **WebSocket**. Si falla, usa **SSE** (`EventSource`) para recibir y `POST` a la misma ruta para enviar.
 - Mensajes (`op`): `hello`, `begin`, `points`, `end`, `drop` (deshacer), `erase`, `ack`.
-- Al conectar, el cliente manda `hello` con el último `seq` que vio. El servidor responde `hello` con la hoja completa (`svg`) o con `reload`, para que el cliente la baje (`?snap=1`).
+- Al conectar, el cliente manda `hello` con el último `seq` que vio. El servidor responde `hello` con la hoja completa (`svg`) o con `reload`, para que el cliente la baje (`?snap=1`). Al pintar ese retrato, el cliente conserva los trazos locales que todavía no vienen en él. Una reconexión no borra el último trazo.
 - El servidor guarda la hoja en Mongo (`eoschool_homework_ink`) en lotes (`queuePersist`) y **después** manda `ack` al autor. No le reenvía al autor sus propios mensajes.
 - Archivos: `backend/ink_room.go`, web `joinInkRoom` / `flushRoom` / `acceptInk` en `actividades-editor.js`, escritorio `desktop/Ink/InkRoom.cs`. Android `InkRoom.kt` queda congelado.
 

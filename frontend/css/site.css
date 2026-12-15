@@ -6166,9 +6166,11 @@ html[data-theme="dark"] .homework-task__zoom-bg:not([data-photo]) {
   padding: var(--space-padding);
 }
 
-.homework-task__dialog--report {
+.homework-task__dialog.homework-task__dialog--report {
   flex: 1;
+  align-self: stretch;
   width: auto;
+  max-width: none;
   max-height: none;
 }
 
