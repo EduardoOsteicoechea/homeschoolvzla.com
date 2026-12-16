@@ -75,3 +75,17 @@ ____________________________________
 Dónde está Egipto: el continente, los dos mares, el delta y el desierto.
 ____________________________________
 ____________________________________
+
+## Dictado
+Diez minutos. El dictador lee una oración. Tú la copias. Luego lee la siguiente.
+@@DICTADO
+Arriba del mapa está el norte.
+Abajo está el sur.
+A la derecha queda el este.
+A la izquierda queda el oeste.
+Esa cruz es la rosa de los vientos.
+Al norte está el mar Mediterráneo.
+Al este está el mar Rojo.
+El delta es el Nilo en varios brazos.
+Al oeste está el desierto.
+Las ciudades crecieron junto al río.

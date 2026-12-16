@@ -72,3 +72,17 @@ Un titular, una frase de la vida de Carter y una frase de la crecida.
 ____________________________________
 ____________________________________
 ____________________________________
+
+## Dictado
+Diez minutos. El dictador lee una oración. Tú la copias. Luego lee la siguiente.
+@@DICTADO
+La noticia cuenta un hecho reciente.
+Dice qué pasó, cuándo y dónde.
+En 1922 hallaron una tumba en Egipto.
+El titular anuncia el hecho en una frase corta.
+El titular no cuenta toda la vida.
+La biografía cuenta una vida en orden.
+Carter nació en Inglaterra en 1874.
+De joven dibujó objetos antiguos.
+El texto informativo explica cómo ocurre algo.
+La crecida del Nilo dejaba tierra fina.

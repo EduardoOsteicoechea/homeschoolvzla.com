@@ -366,7 +366,10 @@ const dictateMarks = new Map();
 let dictateBar = null;
 let dictateNote = null;
 let dictateVoice = null;
+let dictateSpeak = null;
 let dictateToken = 0;
+let dictateRun = 0;
+const dictateWriteMs = 48000;
 let classVoice = null;
 let classVoiceToken = 0;
 const classVoiceAudio = new Map();
@@ -3289,7 +3292,7 @@ function syncProgressRail() {
     progressDots.replaceChildren(readDots);
     progressNav.replaceChildren(...[readSpeak, readPrev, readNext].filter(Boolean));
     pairDots.replaceChildren(zoomDots);
-    pairNav.replaceChildren(zoomPrev, zoomNext);
+    pairNav.replaceChildren(...[dictateControl(), zoomPrev, zoomNext].filter(Boolean));
     revealDot(readDots);
     revealDot(zoomDots);
     return;
@@ -3299,7 +3302,7 @@ function syncProgressRail() {
   if (zoomOn && zoomDots && zoomPrev && zoomCount && zoomNext) {
     parkReadProgress();
     progressDots.replaceChildren(zoomDots);
-    progressNav.replaceChildren(zoomPrev, zoomNext);
+    progressNav.replaceChildren(...[dictateControl(), zoomPrev, zoomNext].filter(Boolean));
     revealDot(zoomDots);
     return;
   }
@@ -3665,6 +3668,97 @@ function stopDictate() {
   dictateVoice.pause();
 }
 
+function dictateControl() {
+  if (!state.zoomRegion?.dictate) return null;
+  ensureDictateSpeak();
+  return dictateSpeak;
+}
+
+function ensureDictateSpeak() {
+  if (dictateSpeak) return;
+  dictateSpeak = el("button", {
+    type: "button",
+    title: "Dictador",
+    "aria-label": "Dictador",
+    "aria-pressed": "false",
+  });
+  const voice = el("span", { class: "homework-progress-rail__voice", "aria-hidden": "true" });
+  voice.append(el("span"), el("span"), el("span"));
+  dictateSpeak.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "volume_up"), voice);
+  dictateSpeak.addEventListener("click", () => { void toggleDictateVoice(); });
+}
+
+function stopDictateRun() {
+  dictateRun += 1;
+  stopDictate();
+  dictateSpeak?.setAttribute("aria-pressed", "false");
+}
+
+function waitDictate(ms, token) {
+  return new Promise((resolve) => {
+    const timer = setTimeout(resolve, ms);
+    const watch = setInterval(() => {
+      if (token !== dictateRun) {
+        clearTimeout(timer);
+        clearInterval(watch);
+        resolve();
+      }
+    }, 250);
+  });
+}
+
+function waitDictateEnd(token) {
+  return new Promise((resolve) => {
+    const audio = dictateVoice;
+    if (!audio || token !== dictateRun) {
+      resolve();
+      return;
+    }
+    const finish = () => {
+      clearInterval(watch);
+      resolve();
+    };
+    audio.addEventListener("ended", finish, { once: true });
+    const watch = setInterval(() => {
+      if (token !== dictateRun) {
+        audio.removeEventListener("ended", finish);
+        finish();
+      }
+    }, 250);
+  });
+}
+
+async function toggleDictateVoice() {
+  if (dictateSpeak?.getAttribute("aria-pressed") === "true") {
+    stopDictateRun();
+    return;
+  }
+  const region = state.zoomRegion;
+  const count = Number(region?.count) || 0;
+  if (!region?.dictate || count < 1) return;
+  stopClassVoice();
+  const token = dictateRun + 1;
+  dictateRun = token;
+  dictateSpeak?.setAttribute("aria-pressed", "true");
+  let index = Number(state.dictateAt) || 0;
+  if (index < 0 || index >= count) index = 0;
+  for (; index < count; index += 1) {
+    if (token !== dictateRun) return;
+    state.dictateAt = index;
+    paintDictateMark();
+    paintDictateBar();
+    const started = await playDictate(index);
+    if (!started || token !== dictateRun) {
+      if (token === dictateRun) dictateSpeak?.setAttribute("aria-pressed", "false");
+      return;
+    }
+    await waitDictateEnd(token);
+    if (token !== dictateRun) return;
+    await waitDictate(dictateWriteMs, token);
+  }
+  if (token === dictateRun) dictateSpeak?.setAttribute("aria-pressed", "false");
+}
+
 function paintDictateMark() {
   const old = zoomInk?.querySelector(".homework-task__dictate-line");
   old?.remove();
@@ -3723,6 +3817,7 @@ function setDictateNote(text) {
 }
 
 async function openDictateSentence(index) {
+  stopDictateRun();
   const region = state.zoomRegion;
   if (!region?.dictate || index < 0 || index >= (Number(region.count) || 0)) return;
   const host = dictateHost(index);
@@ -3739,7 +3834,7 @@ async function openDictateSentence(index) {
 
 async function playDictate(index) {
   const region = state.zoomRegion;
-  if (!region?.dictate) return;
+  if (!region?.dictate) return false;
   const token = dictateToken + 1;
   dictateToken = token;
   if (dictateVoice) dictateVoice.pause();
@@ -3753,14 +3848,14 @@ async function playDictate(index) {
     fd.append("region", region.id || "");
     fd.append("index", String(index));
     const res = await apiSend("/chat/dictate/speak", { method: "POST", body: fd }, { timeoutMs: 45000 });
-    if (token !== dictateToken) return;
+    if (token !== dictateToken) return false;
     const audio = String(res.data?.audio || "");
     if (res.status < 200 || res.status >= 300 || !audio) {
       showErrorModal({
         message: res.data?.message || "No se pudo dictar.",
         requestId: res.requestId,
       });
-      return;
+      return false;
     }
     const binary = atob(audio);
     const bytes = new Uint8Array(binary.length);
@@ -3768,7 +3863,7 @@ async function playDictate(index) {
     url = URL.createObjectURL(new Blob([bytes], { type: "audio/mpeg" }));
     dictateAudio.set(key, url);
   }
-  if (token !== dictateToken) return;
+  if (token !== dictateToken) return false;
   if (!dictateVoice) dictateVoice = new Audio();
   dictateVoice.src = url;
   try {
@@ -3782,7 +3877,9 @@ async function playDictate(index) {
     if (token === dictateToken) {
       showErrorModal({ message: "No se pudo dictar." });
     }
+    return false;
   }
+  return token === dictateToken;
 }
 
 async function dictateImage(scope) {
@@ -4151,7 +4248,7 @@ function toggleImmerseChat() {
 function closeZoomModal() {
   if (state.draft) commitDraft();
   immerseChat?.close();
-  stopDictate();
+  stopDictateRun();
   setDictateNote("");
   state.zoomRegion = null;
   state.immerseOn = false;
@@ -4231,6 +4328,7 @@ function classQuestions() {
 }
 
 function showZoomQuestion(index, opts = {}) {
+  if (!opts.keepDictate) stopDictateRun();
   const questions = classQuestions();
   if (!questions.length || !zoomModal) return;
   const keepRead = Boolean(opts.keepRead) || (state.classReadOn && !zoomModal.hidden);
