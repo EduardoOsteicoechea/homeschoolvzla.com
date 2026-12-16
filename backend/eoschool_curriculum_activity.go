@@ -155,18 +155,56 @@ func approveDay52IAVideo(row *EoschoolCurriculumProgressDoc) bool {
 	return true
 }
 
+func pastScoreKey(key string) bool {
+	return strings.HasPrefix(key, "d51:") || strings.HasPrefix(key, "d52:")
+}
+
+// restorePastScores writes back a day 51 or 52 score that remains only on an attempt.
+// Keys of any other day, including day 53, stay as they are.
+func (a *App) restorePastScores(ctx context.Context, ownerID, studentKey string, doc EoschoolCurriculumProgressDoc) EoschoolCurriculumProgressDoc {
+	if a == nil || a.eoschoolCurriculum == nil {
+		return doc
+	}
+	if doc.ActivityScores == nil {
+		doc.ActivityScores = map[string]int{}
+	}
+	for key, list := range doc.HomeworkAttempts {
+		if !pastScoreKey(key) {
+			continue
+		}
+		if _, ok := doc.ActivityScores[key]; ok {
+			continue
+		}
+		latest, ok := latestGradedAttempt(list)
+		if !ok {
+			continue
+		}
+		if err := a.eoschoolCurriculum.MergeGradedAttempt(ctx, ownerID, studentKey, key, EoschoolHomeworkAttempt{}, EoschoolActivityRecord{}, latest.Score, true, false, false); err != nil {
+			continue
+		}
+		doc.ActivityScores[key] = latest.Score
+	}
+	return doc
+}
+
 func (a *App) settleDay52IA(ctx context.Context, ownerID, studentKey string, doc EoschoolCurriculumProgressDoc) EoschoolCurriculumProgressDoc {
 	if a == nil || a.eoschoolCurriculum == nil || day52IASettled(&doc) {
 		return doc
 	}
-	next, err := a.eoschoolCurriculum.UpdateStudent(ctx, ownerID, studentKey, func(row *EoschoolCurriculumProgressDoc) error {
-		approveDay52IAVideo(row)
-		return nil
-	})
-	if err != nil {
+	approveDay52IAVideo(&doc)
+	list := doc.HomeworkAttempts[day52IAKey]
+	var attempt EoschoolHomeworkAttempt
+	for _, item := range list {
+		if item.N == latestAttemptNumber(list) {
+			attempt = item
+		}
+	}
+	attempt.Inks = nil
+	record := doc.ActivityRecords[day52IAKey]
+	if err := a.eoschoolCurriculum.MergeGradedAttempt(ctx, ownerID, studentKey, day52IAKey, attempt, record, 100, true, true, true); err != nil {
 		return doc
 	}
-	return next
+	return doc
 }
 
 func applyEoschoolActivityScore(row *EoschoolCurriculumProgressDoc, key string, score int) {

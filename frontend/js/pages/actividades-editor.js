@@ -2355,7 +2355,7 @@ function openTutorGrade() {
     required: "",
     "aria-label": "Nota",
   });
-  const known = latestAttempt(state.attempts?.[`d${planDay}:${section}`])?.score;
+  const known = gradedAttempt(state.attempts?.[`d${planDay}:${section}`])?.score;
   const stored = state.scores?.[`d${planDay}:${section}`];
   const current = Number.isInteger(known) ? known : stored;
   if (Number.isInteger(current)) scoreInput.value = String(current);
@@ -2727,6 +2727,24 @@ function latestAttempt(attempts) {
   for (const item of attempts) {
     if (!item || !Number.isInteger(item.n)) continue;
     if (!Array.isArray(item.items) || item.items.length === 0) continue;
+    if (!best || item.n > best.n) best = item;
+  }
+  return best;
+}
+
+function attemptCarriesGrade(item) {
+  if (!item || !Number.isInteger(item.n) || item.n < 1) return false;
+  if (Number.isInteger(item.score) && item.score > 0) return true;
+  const rows = Array.isArray(item.items) ? item.items : [];
+  if (rows.some((row) => row && (row.correct === true || row.correct === false))) return true;
+  return typeof item.summary === "string" && item.summary.trim() !== "" && rows.length > 0 && Number.isInteger(item.score);
+}
+
+function gradedAttempt(attempts) {
+  if (!Array.isArray(attempts)) return null;
+  let best = null;
+  for (const item of attempts) {
+    if (!attemptCarriesGrade(item)) continue;
     if (!best || item.n > best.n) best = item;
   }
   return best;
@@ -7129,7 +7147,7 @@ function dayCard(day) {
   if (day < 51 && !rows.length) body.append(el("p", { class: "homework-task__empty" }, "Sin hoja"));
   for (const [id, label] of rows) {
     const scoreKey = `d${day}:${id}`;
-    const fromAttempt = latestAttempt(state.attempts?.[scoreKey])?.score;
+    const fromAttempt = gradedAttempt(state.attempts?.[scoreKey])?.score;
     const score = Number.isInteger(fromAttempt) ? fromAttempt : state.scores?.[scoreKey];
     const row = el("button", {
       type: "button",

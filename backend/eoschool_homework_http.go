@@ -460,6 +460,26 @@ func (a *App) homeworkView(r *http.Request, user *User, ownerID, studentKey stri
 			inks = append(inks, map[string]any{"index": row.SheetIndex, "svg": svg})
 		}
 	}
+	if schoolDayPassed(planDay) && a.eoschoolCurriculum != nil {
+		key := eoschoolCurriculumSectionKey("d"+strconv.Itoa(planDay), section)
+		snaps, err := a.eoschoolCurriculum.AttemptInks(r.Context(), ownerID, studentKey, key, 1)
+		if err == nil {
+			have := map[int]bool{}
+			for _, ink := range inks {
+				svg, _ := ink["svg"].(string)
+				index, _ := ink["index"].(int)
+				if homeworkInkHasPaths(svg) {
+					have[index] = true
+				}
+			}
+			for _, snap := range snaps {
+				if have[snap.Index] || !homeworkInkHasPaths(snap.SVG) {
+					continue
+				}
+				inks = append(inks, map[string]any{"index": snap.Index, "svg": snap.SVG})
+			}
+		}
+	}
 	cols := pdf.HomeworkColumns()
 	columns := make([]map[string]any, 0, len(cols))
 	for _, col := range cols {
@@ -667,6 +687,7 @@ func (a *App) getHomeworkAttemptsHandler(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	if found {
+		doc = a.restorePastScores(r.Context(), ownerID, studentKey, doc)
 		doc = a.settleDay52IA(r.Context(), ownerID, studentKey, doc)
 		doc = a.settleLongProducts(r.Context(), ownerID, studentKey, doc)
 	}

@@ -13,6 +13,7 @@ import (
 
 var errEoschoolCurriculumStudentExists = errors.New("student_exists")
 var errEoschoolCurriculumStudentNotFound = errors.New("student_not_found")
+var errActivityScoresDropped = errors.New("activity_scores")
 
 type EoschoolCurriculumProgressStore interface {
 	GetOrCreate(ctx context.Context, ownerUserID, studentKey string) (EoschoolCurriculumProgressDoc, error)
@@ -30,6 +31,11 @@ type EoschoolCurriculumProgressStore interface {
 	// SaveHomeworkReview writes one graded attempt without loading or rewriting
 	// the ink stored on older attempts. A full document replace exceeds the gateway.
 	SaveHomeworkReview(ctx context.Context, ownerUserID, studentKey, sectionKey string, attempt EoschoolHomeworkAttempt, record EoschoolActivityRecord, score int) (int, error)
+	// MergeGradedAttempt writes one score, one attempt, or both. Other score keys stay.
+	// An attempt with no ink leaves the ink already stored on that attempt.
+	MergeGradedAttempt(ctx context.Context, ownerUserID, studentKey, sectionKey string, attempt EoschoolHomeworkAttempt, record EoschoolActivityRecord, score int, writeScore, writeRecord, markDone bool) error
+	// AttemptInks is the drawing stored on one attempt. It does not load the other days.
+	AttemptInks(ctx context.Context, ownerUserID, studentKey, sectionKey string, n int) ([]EoschoolHomeworkInkSnap, error)
 	// ActivityPhotoHead reads the grade, the open attempt and the evidence names
 	// of one subject. It does not load the drawings.
 	ActivityPhotoHead(ctx context.Context, ownerUserID, studentKey, sectionKey string) (EoschoolCurriculumProgressDoc, []string, bool, error)
@@ -166,8 +172,26 @@ func (s *memoryEoschoolCurriculumProgressStore) UpdateStudent(_ context.Context,
 	if !ok {
 		return EoschoolCurriculumProgressDoc{}, errEoschoolCurriculumStudentNotFound
 	}
+	kept := map[string]int{}
+	for scoreKey, score := range row.ActivityScores {
+		kept[scoreKey] = score
+	}
 	if err := mutate(&row); err != nil {
 		return EoschoolCurriculumProgressDoc{}, err
+	}
+	dropped := false
+	for scoreKey, score := range kept {
+		if _, ok := row.ActivityScores[scoreKey]; ok {
+			continue
+		}
+		if row.ActivityScores == nil {
+			row.ActivityScores = map[string]int{}
+		}
+		row.ActivityScores[scoreKey] = score
+		dropped = true
+	}
+	if dropped {
+		return EoschoolCurriculumProgressDoc{}, errActivityScoresDropped
 	}
 	row.UpdatedAt = time.Now().UTC()
 	s.rows[key] = row
@@ -207,6 +231,55 @@ func (s *memoryEoschoolCurriculumProgressStore) SaveHomeworkReview(_ context.Con
 	row.UpdatedAt = time.Now().UTC()
 	s.rows[key] = row
 	return n, nil
+}
+
+func (s *memoryEoschoolCurriculumProgressStore) MergeGradedAttempt(_ context.Context, ownerUserID, studentKey, sectionKey string, attempt EoschoolHomeworkAttempt, record EoschoolActivityRecord, score int, writeScore, writeRecord, markDone bool) error {
+	studentKey = normalizeEoschoolCurriculumStudentKey(studentKey)
+	key := eoschoolCurriculumProgressStoreKey(ownerUserID, studentKey)
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	row, ok := s.rows[key]
+	if !ok {
+		return errEoschoolCurriculumStudentNotFound
+	}
+	if writeScore {
+		if row.ActivityScores == nil {
+			row.ActivityScores = map[string]int{}
+		}
+		row.ActivityScores[sectionKey] = score
+	}
+	if writeRecord {
+		if row.ActivityRecords == nil {
+			row.ActivityRecords = map[string]EoschoolActivityRecord{}
+		}
+		row.ActivityRecords[sectionKey] = record
+		if row.ActivityScoreNotes == nil {
+			row.ActivityScoreNotes = map[string]string{}
+		}
+		row.ActivityScoreNotes[sectionKey] = record.Summary
+	}
+	if attempt.N > 0 {
+		attempt.Inks = nil
+		upsertHomeworkAttempt(&row, sectionKey, attempt)
+	}
+	if markDone {
+		markEoschoolSectionDone(&row, sectionKey)
+	}
+	row.UpdatedAt = time.Now().UTC()
+	s.rows[key] = row
+	return nil
+}
+
+func (s *memoryEoschoolCurriculumProgressStore) AttemptInks(_ context.Context, ownerUserID, studentKey, sectionKey string, n int) ([]EoschoolHomeworkInkSnap, error) {
+	studentKey = normalizeEoschoolCurriculumStudentKey(studentKey)
+	key := eoschoolCurriculumProgressStoreKey(ownerUserID, studentKey)
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	row, ok := s.rows[key]
+	if !ok {
+		return nil, nil
+	}
+	return append([]EoschoolHomeworkInkSnap{}, inksForAttempt(row.HomeworkAttempts[sectionKey], n)...), nil
 }
 
 func (s *memoryEoschoolCurriculumProgressStore) DeleteStudent(_ context.Context, ownerUserID, studentKey string) (EoschoolCurriculumProgressDoc, error) {
@@ -476,6 +549,111 @@ func (s *mongoEoschoolCurriculumProgressStore) SaveHomeworkReview(ctx context.Co
 		return 0, errEoschoolCurriculumStudentNotFound
 	}
 	return n, nil
+}
+
+func (s *mongoEoschoolCurriculumProgressStore) MergeGradedAttempt(ctx context.Context, ownerUserID, studentKey, sectionKey string, attempt EoschoolHomeworkAttempt, record EoschoolActivityRecord, score int, writeScore, writeRecord, markDone bool) error {
+	studentKey = normalizeEoschoolCurriculumStudentKey(studentKey)
+	if sectionKey == "" {
+		return errActivityScoresDropped
+	}
+	filter := bson.M{"owner_user_id": ownerUserID, "student_key": studentKey}
+	set := bson.M{"updated_at": time.Now().UTC()}
+	if writeScore {
+		set["activity_scores"] = mergeField("activity_scores", sectionKey, score)
+	}
+	if writeRecord {
+		set["activity_score_notes"] = mergeField("activity_score_notes", sectionKey, record.Summary)
+		set["activity_records"] = mergeField("activity_records", sectionKey, record)
+	}
+	if attempt.N > 0 {
+		attempt.Inks = nil
+		set["homework_attempts"] = mergeField("homework_attempts", sectionKey, attemptListExpr(sectionKey, attempt))
+	}
+	if markDone {
+		set["sections_done"] = bson.M{"$setUnion": bson.A{
+			bson.M{"$ifNull": bson.A{"$sections_done", bson.A{}}},
+			bson.A{sectionKey},
+		}}
+	}
+	res, err := s.col.UpdateOne(ctx, filter, mongo.Pipeline{bson.D{{Key: "$set", Value: set}}})
+	if err != nil {
+		return err
+	}
+	if res.MatchedCount == 0 {
+		return errEoschoolCurriculumStudentNotFound
+	}
+	return nil
+}
+
+func (s *mongoEoschoolCurriculumProgressStore) AttemptInks(ctx context.Context, ownerUserID, studentKey, sectionKey string, n int) ([]EoschoolHomeworkInkSnap, error) {
+	studentKey = normalizeEoschoolCurriculumStudentKey(studentKey)
+	filter := bson.M{"owner_user_id": ownerUserID, "student_key": studentKey}
+	listExpr := bson.M{"$ifNull": bson.A{bson.M{"$getField": bson.M{
+		"field": sectionKey,
+		"input": bson.M{"$ifNull": bson.A{"$homework_attempts", bson.M{}}},
+	}}, bson.A{}}}
+	pipeline := mongo.Pipeline{
+		bson.D{{Key: "$match", Value: filter}},
+		bson.D{{Key: "$project", Value: bson.M{
+			"inks": bson.M{"$let": bson.M{
+				"vars": bson.M{"list": listExpr},
+				"in": bson.M{"$ifNull": bson.A{bson.M{"$getField": bson.M{
+					"field": "inks",
+					"input": bson.M{"$arrayElemAt": bson.A{bson.M{"$filter": bson.M{
+						"input": "$$list",
+						"as":    "a",
+						"cond":  bson.M{"$eq": bson.A{"$$a.n", n}},
+					}}, 0}},
+				}}, bson.A{}}},
+			}},
+		}}},
+	}
+	cur, err := s.col.Aggregate(ctx, pipeline)
+	if err != nil {
+		return nil, err
+	}
+	defer cur.Close(ctx)
+	if !cur.Next(ctx) {
+		return nil, cur.Err()
+	}
+	var row struct {
+		Inks []EoschoolHomeworkInkSnap `bson:"inks"`
+	}
+	if err = cur.Decode(&row); err != nil {
+		return nil, err
+	}
+	return row.Inks, nil
+}
+
+func (s *mongoEoschoolCurriculumProgressStore) activityScoreKeys(ctx context.Context, ownerUserID, studentKey string) ([]string, error) {
+	pipeline := mongo.Pipeline{
+		bson.D{{Key: "$match", Value: bson.M{"owner_user_id": ownerUserID, "student_key": studentKey}}},
+		bson.D{{Key: "$project", Value: bson.M{
+			"keys": bson.M{"$map": bson.M{
+				"input": bson.M{"$objectToArray": bson.M{"$ifNull": bson.A{"$activity_scores", bson.M{}}}},
+				"as":    "pair",
+				"in":    "$$pair.k",
+			}},
+		}}},
+	}
+	cur, err := s.col.Aggregate(ctx, pipeline)
+	if err != nil {
+		return nil, err
+	}
+	defer cur.Close(ctx)
+	if !cur.Next(ctx) {
+		if err = cur.Err(); err != nil {
+			return nil, err
+		}
+		return nil, errEoschoolCurriculumStudentNotFound
+	}
+	var row struct {
+		Keys []string `bson:"keys"`
+	}
+	if err = cur.Decode(&row); err != nil {
+		return nil, err
+	}
+	return row.Keys, nil
 }
 
 func (s *memoryEoschoolCurriculumProgressStore) ActivityPhotoHead(_ context.Context, ownerUserID, studentKey, sectionKey string) (EoschoolCurriculumProgressDoc, []string, bool, error) {
@@ -787,6 +965,15 @@ func (s *mongoEoschoolCurriculumProgressStore) UpdateStudent(ctx context.Context
 	}
 	if err := mutate(&row); err != nil {
 		return row, err
+	}
+	storedKeys, err := s.activityScoreKeys(ctx, ownerUserID, row.StudentKey)
+	if err != nil {
+		return row, err
+	}
+	for _, scoreKey := range storedKeys {
+		if _, ok := row.ActivityScores[scoreKey]; !ok {
+			return row, errActivityScoresDropped
+		}
 	}
 	row.UpdatedAt = time.Now().UTC()
 	_, err = s.col.ReplaceOne(ctx, bson.M{"owner_user_id": ownerUserID, "student_key": row.StudentKey}, row)

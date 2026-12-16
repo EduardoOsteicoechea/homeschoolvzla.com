@@ -45,6 +45,7 @@
 | web | La caricatura de la revisión queda al doble, en el mismo panel de la izquierda. | Se leía chica al lado del informe. |
 | web | La foto de una sola pregunta sale a la misma escala que la hoja, sin agrandarla a 1600 px. | Esa foto grande hacía que una pregunta tardara más que la clase entera. |
 | web | La pregunta suelta pide la foto en detalle bajo. La clase completa sigue en detalle alto. | El detalle alto conservaba la foto y alargaba esa única llamada. |
+| web | La nota visible es la del último intento corregido. Los días 51, 52 y 53 tienen una celda por materia de la ficha. Asentar el día 52 o las cuentas largas escribe solo esos campos, y un guardado que borraría notas se rechaza. | Una copia incompleta del alumno, al reemplazar el documento, podía dejar la semana y Progreso sin las notas que seguían en el intento. |
 
 ## Siguiente, en orden
 

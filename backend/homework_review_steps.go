@@ -696,24 +696,47 @@ func rescoreAttemptDivisions(attempt *EoschoolHomeworkAttempt, byID map[string]p
 	return true
 }
 
+func attemptGradeStamp(list []EoschoolHomeworkAttempt) string {
+	var b strings.Builder
+	for _, attempt := range list {
+		fmt.Fprintf(&b, "%d:%d:%d;", attempt.N, attempt.Score, len(attempt.Items))
+		for _, item := range attempt.Items {
+			fmt.Fprintf(&b, "%d,", item.Score)
+		}
+	}
+	return b.String()
+}
+
 func (a *App) settleLongProducts(ctx context.Context, ownerID, studentKey string, doc EoschoolCurriculumProgressDoc) EoschoolCurriculumProgressDoc {
 	if a == nil || a.eoschoolCurriculum == nil {
 		return doc
+	}
+	before := map[string]string{}
+	for key, list := range doc.HomeworkAttempts {
+		before[key] = attemptGradeStamp(list)
 	}
 	products := rescoreLongProducts(&doc)
 	divisions := rescoreDivisionAnswers(&doc)
 	if !products && !divisions {
 		return doc
 	}
-	next, err := a.eoschoolCurriculum.UpdateStudent(ctx, ownerID, studentKey, func(row *EoschoolCurriculumProgressDoc) error {
-		rescoreLongProducts(row)
-		rescoreDivisionAnswers(row)
-		return nil
-	})
-	if err != nil {
-		return doc
+	for key, list := range doc.HomeworkAttempts {
+		if before[key] == attemptGradeStamp(list) {
+			continue
+		}
+		latest, graded := latestGradedAttempt(list)
+		record, hasRecord := doc.ActivityRecords[key]
+		for i := range list {
+			attempt := list[i]
+			attempt.Inks = nil
+			last := i == len(list)-1
+			writeRecord := last && graded && hasRecord
+			if err := a.eoschoolCurriculum.MergeGradedAttempt(ctx, ownerID, studentKey, key, attempt, record, latest.Score, last && graded, writeRecord, false); err != nil {
+				return doc
+			}
+		}
 	}
-	return next
+	return doc
 }
 
 func (a *App) gradeDivision(ctx context.Context, target pdf.ReviewTarget, crop []byte, prior []pdf.ClassRetryAnswer) (reviewItem, string) {

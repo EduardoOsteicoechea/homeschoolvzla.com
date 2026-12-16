@@ -167,11 +167,26 @@ func applyLatestAttemptGrades(scores map[string]int, notes map[string]string, re
 	}
 }
 
+func attemptCarriesGrade(item EoschoolHomeworkAttempt) bool {
+	if item.N < 1 {
+		return false
+	}
+	if item.Score > 0 {
+		return true
+	}
+	for _, row := range item.Items {
+		if row.Correct != nil {
+			return true
+		}
+	}
+	return strings.TrimSpace(item.Summary) != "" && len(item.Items) > 0
+}
+
 func latestGradedAttempt(list []EoschoolHomeworkAttempt) (EoschoolHomeworkAttempt, bool) {
 	var found EoschoolHomeworkAttempt
 	ok := false
 	for _, item := range list {
-		if len(item.Items) == 0 {
+		if !attemptCarriesGrade(item) {
 			continue
 		}
 		if !ok || item.N > found.N {
