@@ -14,6 +14,8 @@ Al cambiar de día, sustituye esos dos archivos. No copies la tarea a `ai_signat
 
 Elías tiene 8 años. La regla y la hoja de la web cuentan la tarea en frases cortas, en orden, y explican cada palabra nueva. Sin dibujos, sin emojis y sin voz de bebé.
 
+El modelado, los materiales, la animación, la cámara y el render van por Baku, el Blender sin ventana. La regla fija está en `ai_signature/todays_homework/.cursor/rules/baku.mdc` y no se sustituye al cambiar de día. No uses el addon de la ventana de Blender: esa ventana traba la computadora.
+
 ## Entrega en eliasosteic.com
 
 Al cerrar la actividad de IA, además de la hoja, se publica la fecha de ese día en `c:\Users\eduar\Documents\work\int\eduardoos_services\eliasosteic.com`. El orden está en `entrega.mdc`: Elías dicta la síntesis y, sin ese texto, no hay commit; el poster y el video se comprimen; los tres archivos entran en `entregas/legoarchitect/YYYY-MM-DD/`; el push a `main` hace que el Deploy los muestre en el menú lateral de Lego Architect.

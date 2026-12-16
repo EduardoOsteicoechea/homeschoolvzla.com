@@ -556,23 +556,32 @@ func (f *nileFigure) model(day int) {
 		f.box(126, 34, 64, 18, 1)
 		f.label(158, 96, "Tachón adentro")
 	case 53:
-		f.box(3, 4, 127, 92, 5)
-		f.box(7, 8, 119, 84, 3)
-		f.brick(15, 16, 2, "#2674bc")
-		f.brick(45, 16, 4, "#dfae20")
-		f.brick(95, 16, 2, "#2674bc")
-		f.brick(15, 54, 4, "#dfae20")
-		f.brick(63, 54, 2, "#2674bc")
-		f.brick(90, 54, 0, "#36845c")
-		f.label(175, 13, "Lista / List")
-		f.box(137, 18, 78, 71, 2)
-		f.line("M137 40H215M137 63H215M197 18V89")
-		f.label(167, 31, "2 × 2")
-		f.label(167, 54, "2 × 4")
-		f.label(167, 78, "Pendiente / Slope")
-		f.label(206, 31, "3")
-		f.label(206, 54, "2")
-		f.label(206, 78, "2")
+		// Six courses on a base. Blue rows use fewer, wider pieces.
+		type course struct {
+			n     int
+			color string
+			name  string
+		}
+		courses := []course{
+			{16, "#b4332a", "6 Roja"},
+			{8, "#dfae20", "5 Amarilla"},
+			{4, "#2674bc", "4 Azul"},
+			{16, "#b4332a", "3 Roja"},
+			{8, "#dfae20", "2 Amarilla"},
+			{4, "#2674bc", "1 Azul"},
+		}
+		const wallX, wallW = 8, 128
+		for i, course := range courses {
+			y := 2 + i*12
+			seg := wallW / course.n
+			for s := 0; s < course.n; s++ {
+				f.box(wallX+s*seg, y, seg-1, 10, 1)
+			}
+			fmt.Fprintf(f, `<path stroke="%s" stroke-width="2.2" d="M%d %dh%d"/>`, course.color, wallX, y+9, wallW-2)
+			f.label(176, y+8, course.name)
+		}
+		f.box(4, 76, 140, 12, 1)
+		f.label(74, 84, "Base")
 	case 54:
 		f.box(4, 3, 212, 94, 4)
 		f.line("M4 17H216M28 10H192M112 17V97M112 37H216M112 57H216M112 77H216")

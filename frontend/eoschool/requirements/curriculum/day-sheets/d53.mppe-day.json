@@ -130,19 +130,19 @@
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Unir los ladrillos en un ensamble y guardar su render.",
-      "learning": "El niño decide y verifica. El agente hace en Blender solo la orden que el niño acaba de decir.",
-      "canDo": "Puedo pedir el conjunto unido y guardar la foto de ese ensamble.",
+      "objective": "Pedir la pared de seis hiladas, un paso por mensaje, y subir el render y la animación.",
+      "learning": "El niño manda una sola orden cada vez. El agente la hace en Baku y espera la siguiente.",
+      "canDo": "Puedo terminar las trece órdenes, una por mensaje, y subir la foto y el video.",
       "mode": "directo",
       "activityKind": "ai",
       "minutesEstimate": 10,
-      "topicShort": "El ensamble de los ladrillos",
+      "topicShort": "Cómo pedir la pared",
       "activities": [
-        "Pide el ensamble de los ladrillos, sin cambiar los colores.",
-        "Sube el render del ensamble, el blend y el video."
+        "Lee la explicación y manda las seis hiladas, una por mensaje: azul ancha, amarilla hasta el mismo ancho, roja hasta el mismo ancho, y otra vez las tres.",
+        "Sigue con materiales, base, cámara, render con HDRI, animación, la edición de esa animación y la subida. En la hoja de evidencias dejas la foto y el video."
       ],
       "references": [
-        "Taller propio de IA. La evidencia es el render, el archivo blend y el video."
+        "Taller propio de IA. La evidencia es el render y la animación."
       ]
     }
   ],

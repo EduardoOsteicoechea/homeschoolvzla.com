@@ -1,58 +1,25 @@
-@@TITULO Inteligencia artificial — El ensamble
+@@TITULO Inteligencia artificial — Cómo pedir la pared
 @@SUB Día 53 · 16 de diciembre de 2026
 
-Lo que aprendes hoy: a armar las piezas en un ensamble y a guardar el render de ese conjunto.
-Esto es importante porque: ayer mirabas si el tachón quedaba adentro. Hoy los ladrillos tienen que quedar unidos.
+Lo que aprendes hoy: a pedirle al agente la pared de seis hiladas, un paso por mensaje, y a subir el render y la animación.
+Esto es importante porque: si mandas dos órdenes juntas, el agente hace solo la primera que falta y se detiene.
 
-## El ensamble
-@@C
-Pides que los ladrillos de la semana queden unidos, no regados. Se tocan en el orden de la lista.
+## Un paso
+Un paso es una sola orden. Un prompt es la frase que le escribes. El agente solo acepta un paso por mensaje, y hay que terminar los trece, uno por uno, sin saltar ninguno.
 
-Ensamble es ese conjunto ya unido. Tres ladrillos sueltos no son la torre.
+Si escribes la cámara antes de terminar las hiladas, no la hace. Te dice cuál paso sigue. Una hilada es una fila de ladrillos. El tachón es el circulito de arriba. Encajar es meter ese tachón en el hueco del ladrillo de encima.
 
-## El render
-@@C
-La orden dice que se guarde la foto del conjunto unido.
+## Las seis hiladas
+La hilada 1 es azul y lleva 10 ladrillos anchos. La 2 es amarilla y completa ese mismo ancho con los ladrillos que hagan falta. La 3 es roja y completa ese mismo ancho. Cada hilada es un mensaje distinto.
 
-Render del ensamble es esa foto. No es la foto de un ladrillo solo.
+Luego se repite. La 4 es azul, igual que la 1. La 5 es amarilla, igual que la 2. La 6 es roja, igual que la 3. El mensaje dice el número y el color. No pidas dos hiladas en el mismo texto.
 
-## Lo que subes
-@@C
-Subes el render, el archivo blend de ese conjunto y un video corto de cómo se juntan.
+## Materiales, base y cámara
+Cuando las seis hiladas ya están, pides la piel. Material es el plástico del ladrillo, con relieve, no un color plano. El mensaje es este: «Pon material de plástico a las seis hiladas.»
 
-Blend es el archivo de Blender, el programa donde vive el modelo. Si el video termina con piezas separadas, el ensamble no quedó. Hoy no cambias los colores.
-@@HOJA
-@@TITULO Actividades
-@@SUB Día 53 · 16 de diciembre de 2026 · La respuesta está en la clase.
+Después pides la base. La base es una losa debajo de la pared, más ancha que el muro, también con material. El mensaje que sigue crea una cámara. Una cámara es el ojo que mira la pared: «Crea una cámara que mire la pared.»
 
-## Actividades
-1. Cuenta en el dibujo los ladrillos unidos y compáralos con la lista.
-____________________________________
+## La foto, el video y la web
+El render es la foto ya calculada. El cielo HDRI es una foto del entorno que ilumina la escena, no un color liso detrás. El mensaje es: «Pide el render con el cielo HDRI.»
 
-2. ¿Qué es un ensamble?
-____________________________________
-
-3. ¿El render del ensamble es la foto de un ladrillo solo?
-____________________________________
-
-4. ¿Qué tres cosas subes?
-____________________________________
-
-5. ¿Qué es el blend?
-____________________________________
-
-6. Si el video termina con piezas separadas, ¿el ensamble quedó?
-____________________________________
-
-7. ¿Hoy cambias los colores?
-____________________________________
-
-8. Si falta una pieza en la foto, ¿está ensamblado?
-____________________________________
-
-9. Si sobra una pieza que no pediste, ¿la orden se pasó?
-____________________________________
-
-## Escribe
-La orden: unir los ladrillos sin cambiar los colores y guardar el render del conjunto.
-____________________________________
+La animación es el video de cómo se arman las hiladas. El mensaje siguiente la pide. Editar la animación es cambiarla: más lenta, y la cámara recorre la pared. El último mensaje sube el resultado a la web. Antes dices, con tus palabras, qué hiciste. Sin esas palabras no se publica. En la hoja de evidencias subes la foto del render y el video de la animación.
