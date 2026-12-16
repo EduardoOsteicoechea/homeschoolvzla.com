@@ -48,6 +48,7 @@
 | web | La foto de una sola pregunta sale a la misma escala que la hoja, sin agrandarla a 1600 px. | Esa foto grande hacía que una pregunta tardara más que la clase entera. |
 | web | La pregunta suelta pide la foto en detalle bajo. La clase completa sigue en detalle alto. | El detalle alto conservaba la foto y alargaba esa única llamada. |
 | web | La nota visible es la del último intento corregido. Los días 51, 52 y 53 tienen una celda por materia de la ficha. Asentar el día 52 o las cuentas largas escribe solo esos campos, y un guardado que borraría notas se rechaza. | Una copia incompleta del alumno, al reemplazar el documento, podía dejar la semana y Progreso sin las notas que seguían en el intento. |
+| web | Inteligencia artificial del día 53 queda en 100 cuando se sube el video de la pared. Solo se escribe esa materia. | La actividad es la foto y la animación, y la hoja no tiene preguntas. |
 
 ## Siguiente, en orden
 

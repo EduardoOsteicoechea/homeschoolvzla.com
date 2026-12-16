@@ -539,6 +539,9 @@ func (a *App) postHomeworkEvidenceHandler(w http.ResponseWriter, r *http.Request
 			return nil
 		})
 	}
+	if key == day53IAKey && evidenceIsVideo(name) {
+		_ = a.gradeDay53IA(r.Context(), ownerID, studentKey)
+	}
 	q := url.Values{}
 	q.Set("studentKey", studentKey)
 	q.Set("dayId", dayID)
