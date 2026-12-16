@@ -3,7 +3,10 @@ package pdf
 import (
 	"fmt"
 	"math"
+	"strconv"
 	"strings"
+	"sync"
+	"time"
 )
 
 const (
@@ -781,13 +784,65 @@ func (f *unitFlow) parkWide() {
 	f.row = len(f.bands)
 }
 
+// One render serves every sentence of the same class. Repeating it for each
+// voice redraws the whole sheet and leaves the API stuck.
+var dictationPageMu sync.Mutex
+var dictationPageReady = map[string]dictationPageHit{}
+var dictationPageBusy = map[string]*dictationPageCall{}
+
+type dictationPageHit struct {
+	pages []HomeworkPage
+	ok    bool
+	at    time.Time
+}
+
+type dictationPageCall struct {
+	done  chan struct{}
+	pages []HomeworkPage
+	ok    bool
+}
+
+func dictationPages(planDay int, section string) (pages []HomeworkPage, ok bool) {
+	key := strconv.Itoa(planDay) + "|" + section
+	dictationPageMu.Lock()
+	if hit, found := dictationPageReady[key]; found && time.Since(hit.at) < 2*time.Minute {
+		dictationPageMu.Unlock()
+		return hit.pages, hit.ok
+	}
+	if call, found := dictationPageBusy[key]; found {
+		dictationPageMu.Unlock()
+		<-call.done
+		return call.pages, call.ok
+	}
+	call := &dictationPageCall{done: make(chan struct{})}
+	dictationPageBusy[key] = call
+	dictationPageMu.Unlock()
+	defer func() {
+		if rec := recover(); rec != nil {
+			dictationPageMu.Lock()
+			delete(dictationPageBusy, key)
+			dictationPageMu.Unlock()
+			close(call.done)
+			panic(rec)
+		}
+	}()
+	pages, ok = HomeworkSectionPages(planDay, section)
+	dictationPageMu.Lock()
+	call.pages, call.ok = pages, ok
+	dictationPageReady[key] = dictationPageHit{pages: pages, ok: ok, at: time.Now()}
+	delete(dictationPageBusy, key)
+	dictationPageMu.Unlock()
+	close(call.done)
+	return pages, ok
+}
+
 // DictationExpected reads one sentence, or the whole dictation, for a region.
 // The words are not part of the sheet JSON.
 func DictationExpected(planDay int, section, regionID string, index int, whole bool) (string, bool) {
 	if !dictationSection(section) || regionID == "" {
 		return "", false
 	}
-	pages, ok := HomeworkSectionPages(planDay, section)
+	pages, ok := dictationPages(planDay, section)
 	if !ok {
 		return "", false
 	}

@@ -23,7 +23,7 @@ var dictateAudioSaved = struct {
 	clip map[string][]byte
 }{clip: map[string][]byte{}}
 
-var dictateSpeakGate = make(chan struct{}, 3)
+var dictateSpeakGate = make(chan struct{}, 1)
 
 const dictateSystem = `Eres el revisor del dictado en Homeschool Venezuela.
 El niño tiene 8 años. Hablas en español, en frases cortas. No uses voz de bebé ni emojis.

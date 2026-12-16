@@ -399,6 +399,10 @@ func (a *App) postChatSpeak(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+// elevenClient dies on its own if ElevenLabs stops answering. The shared
+// client has no deadline, and a stuck call there holds the API.
+var elevenClient = &http.Client{Timeout: 8 * time.Second}
+
 // Premade voices the free text-to-speech key can use. Library voices answer 402.
 var premadeVoices = []string{
 	"JBFqnCBsd6RMkjVDRZzb",
@@ -466,7 +470,7 @@ func elevenTTS(ctx context.Context, key, voice, model, text string, withLang boo
 	req.Header.Set("xi-api-key", key)
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Accept", "audio/mpeg")
-	resp, err := http.DefaultClient.Do(req)
+	resp, err := elevenClient.Do(req)
 	if err != nil {
 		return nil, err
 	}

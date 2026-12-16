@@ -95,7 +95,7 @@ func (a *App) publishHomeworkSheet(r *http.Request, ownerID, studentKey string, 
 		defer cancel()
 		key, err := a.writeHomeworkSheet(ctx, ownerID, studentKey, planDay, section, sheet, inkCopy, func(stage, message string) {
 			setHomeworkSaveProgress(ownerID, studentKey, planDay, section, sheet, stage, message)
-		})
+		}, false)
 		if err != nil {
 			setHomeworkSaveProgress(ownerID, studentKey, planDay, section, sheet, "error", "El dibujo quedó guardado. La foto de la hoja falló.")
 			log.Printf("curriculum.homework.sheet request_id=%s err=%s", reqID, err.Error())
@@ -124,7 +124,10 @@ func (a *App) publishSavedSheets() {
 	}
 	n := 0
 	for _, row := range rows {
-		key, err := a.writeHomeworkSheet(ctx, row.OwnerUserID, row.StudentKey, row.PlanDay, row.SectionID, row.SheetIndex, row.SVG, nil)
+		if ctx.Err() != nil {
+			return
+		}
+		key, err := a.writeHomeworkSheet(ctx, row.OwnerUserID, row.StudentKey, row.PlanDay, row.SectionID, row.SheetIndex, row.SVG, nil, true)
 		if err != nil {
 			log.Printf("sheet snapshot %s %d %s %d: %s", row.StudentKey, row.PlanDay, row.SectionID, row.SheetIndex, err.Error())
 			continue
@@ -138,7 +141,7 @@ func (a *App) publishSavedSheets() {
 	log.Printf("sheet snapshots %d", n)
 }
 
-func (a *App) writeHomeworkSheet(ctx context.Context, ownerID, studentKey string, planDay int, section string, sheet int, ink string, onStage func(stage, message string)) (string, error) {
+func (a *App) writeHomeworkSheet(ctx context.Context, ownerID, studentKey string, planDay int, section string, sheet int, ink string, onStage func(stage, message string), keep bool) (string, error) {
 	if a == nil || a.s3media == nil || planDay < s3MediaFromPlanDay {
 		return "", nil
 	}
@@ -149,16 +152,8 @@ func (a *App) writeHomeworkSheet(ctx context.Context, ownerID, studentKey string
 	if !ok || sheet < 1 || sheet > len(pages) {
 		return "", fmt.Errorf("sheet %d", sheet)
 	}
-	if onStage != nil {
-		onStage("raster", "Dibujando la foto de la hoja…")
-	}
-	body, err := rasterHomeworkWebP(composeHomeworkSVG(pages[sheet-1], ink))
-	if err != nil {
-		return "", err
-	}
 	dayID := "d" + strconv.Itoa(planDay)
 	sectionKey := eoschoolCurriculumSectionKey(dayID, section)
-	// Only the grade and attempt number are needed for the object key.
 	head, _, found, err := a.eoschoolCurriculum.ActivityPhotoHead(ctx, ownerID, studentKey, sectionKey)
 	if err != nil {
 		return "", err
@@ -172,6 +167,22 @@ func (a *App) writeHomeworkSheet(ctx context.Context, ownerID, studentKey string
 	attempt := openAttemptNumber(row, sectionKey)
 	year := pdf.HomeworkCalendar(planDay).Year()
 	key, err := classObjectKey(ownerID, studentKey, grade, section, year, planDay, attempt, homeworkSheetPageBase+sheet)
+	if err != nil {
+		return "", err
+	}
+	if keep {
+		there, err := a.s3media.exists(ctx, key)
+		if err != nil {
+			return "", err
+		}
+		if there {
+			return "", nil
+		}
+	}
+	if onStage != nil {
+		onStage("raster", "Dibujando la foto de la hoja…")
+	}
+	body, err := rasterHomeworkWebP(composeHomeworkSVG(pages[sheet-1], ink))
 	if err != nil {
 		return "", err
 	}

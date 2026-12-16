@@ -5089,7 +5089,7 @@ function fetchDictateVoice(region, index) {
 }
 
 function pumpWarm() {
-  while (warmRunning < 3 && warmQueue.length) {
+  while (warmRunning < 1 && warmQueue.length) {
     const job = warmQueue.shift();
     if (job.token !== warmToken) continue;
     warmRunning += 1;

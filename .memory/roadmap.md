@@ -37,6 +37,7 @@
 | web | La voz del dictado espera como máximo doce segundos y solo una oración llama a ElevenLabs a la vez. | Varias llamadas largas ocupaban las conexiones y la página quedaba pegada. |
 | web | En la clase inmersiva y en el par, el dictador de la barra de la clase lee la diapositiva que está en pantalla. Mientras suena, la corneta se vuelve tres palitos que se mueven. | El niño oye el párrafo grande y ve que la voz sigue. |
 | web | Al abrir la clase, el dictador baja en segundo plano las voces de las diapositivas y del dictado, y las guarda. | El toque suena al instante, sin esperar a que se genere la voz. |
+| web | El servidor genera una sola voz a la vez, reutiliza el dibujo de la hoja y no vuelve a rasterizar una foto que ya está guardada. | El API sigue atendiendo la clase mientras prepara el audio. |
 | web | En el par y en la actividad inmersiva, los botones de la actividad van en una tercera barra. Los puntos de las preguntas se envuelven y la cabecera crece. | Esos botones ocupaban la cabecera, y los puntos se iban de lado en una sola fila. |
 | web | La clase, el par y la actividad tienen una barra de progreso: puntos en columna y, abajo, anterior y siguiente. Esos modos ya no tienen botón de cerrar. | El avance vivía en la cabecera, y cerrar repetía los botones de modo. |
 | web | El «n de m» va en vertical entre las dos flechas de la barra de progreso. La cabecera de esos modos desaparece. | Esa franja solo repetía el contador y restaba alto a la hoja. |
