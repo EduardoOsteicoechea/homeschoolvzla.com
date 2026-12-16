@@ -386,7 +386,7 @@ func (a *App) postChatSpeak(w http.ResponseWriter, r *http.Request) {
 		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
 		return
 	}
-	audio, err := elevenSpeak(r.Context(), text)
+	audio, err := a.dictateClip(r.Context(), text)
 	if err != nil || len(audio) == 0 {
 		a.auditEvent(r, "chat_speak", "error", user.ID)
 		writeErr(w, r, http.StatusInternalServerError, "internal_error", "No se pudo leer en voz.")

@@ -377,6 +377,11 @@ const dictateWriteMs = 48000;
 let classVoice = null;
 let classVoiceToken = 0;
 const classVoiceAudio = new Map();
+const classVoiceJobs = new Map();
+const dictateJobs = new Map();
+let warmToken = 0;
+let warmRunning = 0;
+const warmQueue = [];
 let zoomInk = null;
 let zoomRemote = null;
 let zoomLive = null;
@@ -3969,37 +3974,15 @@ async function playDictate(index) {
   if (!region?.dictate) return false;
   const token = dictateToken + 1;
   dictateToken = token;
-  abortDictateFetch();
   releaseDictateVoice();
   const key = dictateKey(index);
-  let url = dictateAudio.get(key);
-  if (!url) {
-    const controller = new AbortController();
-    dictateFetch = controller;
-    const fd = new FormData();
-    fd.append("studentKey", studentKey);
-    fd.append("planDay", String(planDay));
-    fd.append("section", section);
-    fd.append("region", region.id || "");
-    fd.append("index", String(index));
-    const res = await apiSend("/chat/dictate/speak", { method: "POST", body: fd }, { timeoutMs: 45000, signal: controller.signal, retries: 0 });
-    if (dictateFetch === controller) dictateFetch = null;
-    if (token !== dictateToken || res.data?.error === "aborted") return false;
-    const clip = String(res.data?.audio || "");
-    if (res.status < 200 || res.status >= 300 || !clip) {
-      showErrorModal({
-        message: res.data?.message || "No se pudo dictar.",
-        requestId: res.requestId,
-      });
-      return false;
-    }
-    const binary = atob(clip);
-    const bytes = new Uint8Array(binary.length);
-    for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
-    url = URL.createObjectURL(new Blob([bytes], { type: "audio/mpeg" }));
-    dictateAudio.set(key, url);
-  }
+  preferWarm(`dict:${key}`);
+  const url = await fetchDictateVoice(region, index);
   if (token !== dictateToken) return false;
+  if (!url) {
+    showErrorModal({ message: "No se pudo dictar." });
+    return false;
+  }
   if (!dictateVoice) dictateVoice = new Audio();
   const audio = dictateVoice;
   const replay = audio.getAttribute("src") === url;
@@ -5037,13 +5020,132 @@ function figureHref(svg) {
   return "";
 }
 
-function classSlideText() {
-  const item = classParagraphs()[state.classReadAt];
-  if (!item) return "";
-  const heading = String(item.heading || "").replace(/\s+/g, " ").trim();
-  const text = String(item.text || "").replace(/\s+/g, " ").trim();
+function slideTextOf(item) {
+  const heading = String(item?.heading || "").replace(/\s+/g, " ").trim();
+  const text = String(item?.text || "").replace(/\s+/g, " ").trim();
   if (heading && text) return /[.!?…]$/.test(heading) ? `${heading} ${text}` : `${heading}. ${text}`;
   return heading || text;
+}
+
+function classSlideText() {
+  return slideTextOf(classParagraphs()[state.classReadAt]);
+}
+
+function audioUrlFromBase64(clip) {
+  const binary = atob(clip);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+  return URL.createObjectURL(new Blob([bytes], { type: "audio/mpeg" }));
+}
+
+function fetchClassVoice(text) {
+  if (!text) return Promise.resolve("");
+  const saved = classVoiceAudio.get(text);
+  if (saved) return Promise.resolve(saved);
+  const pending = classVoiceJobs.get(text);
+  if (pending) return pending;
+  const job = (async () => {
+    const res = await apiSend("/chat/speak", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text }),
+    }, { timeoutMs: 45000, retries: 0 });
+    const audio = String(res.data?.audio || "");
+    if (res.status < 200 || res.status >= 300 || !audio) return "";
+    const url = audioUrlFromBase64(audio);
+    classVoiceAudio.set(text, url);
+    return url;
+  })().finally(() => {
+    if (classVoiceJobs.get(text) === job) classVoiceJobs.delete(text);
+  });
+  classVoiceJobs.set(text, job);
+  return job;
+}
+
+function fetchDictateVoice(region, index) {
+  const key = dictateScoreKey(region?.dict, index);
+  const saved = dictateAudio.get(key);
+  if (saved) return Promise.resolve(saved);
+  const pending = dictateJobs.get(key);
+  if (pending) return pending;
+  const job = (async () => {
+    const fd = new FormData();
+    fd.append("studentKey", studentKey);
+    fd.append("planDay", String(planDay));
+    fd.append("section", section);
+    fd.append("region", region?.id || "");
+    fd.append("index", String(index));
+    const res = await apiSend("/chat/dictate/speak", { method: "POST", body: fd }, { timeoutMs: 45000, retries: 0 });
+    const clip = String(res.data?.audio || "");
+    if (res.status < 200 || res.status >= 300 || !clip) return "";
+    const url = audioUrlFromBase64(clip);
+    dictateAudio.set(key, url);
+    return url;
+  })().finally(() => {
+    if (dictateJobs.get(key) === job) dictateJobs.delete(key);
+  });
+  dictateJobs.set(key, job);
+  return job;
+}
+
+function pumpWarm() {
+  while (warmRunning < 3 && warmQueue.length) {
+    const job = warmQueue.shift();
+    if (job.token !== warmToken) continue;
+    warmRunning += 1;
+    Promise.resolve()
+      .then(job.run)
+      .catch(() => {})
+      .finally(() => {
+        warmRunning -= 1;
+        pumpWarm();
+      });
+  }
+}
+
+function preferWarm(key) {
+  const at = warmQueue.findIndex((job) => job.token === warmToken && job.key === key);
+  if (at <= 0) return;
+  const [job] = warmQueue.splice(at, 1);
+  warmQueue.unshift(job);
+  pumpWarm();
+}
+
+function warmClassAudio() {
+  warmToken += 1;
+  const token = warmToken;
+  warmQueue.length = 0;
+  const slides = [];
+  const seenText = new Set();
+  for (const item of classParagraphs()) {
+    const text = slideTextOf(item);
+    if (!text || seenText.has(text)) continue;
+    seenText.add(text);
+    slides.push(text);
+  }
+  const at = Math.min(Math.max(state.classReadAt, 0), Math.max(slides.length - 1, 0));
+  if (slides.length > 1 && at > 0) {
+    const [current] = slides.splice(at, 1);
+    slides.unshift(current);
+  }
+  for (const text of slides) {
+    warmQueue.push({ token, key: `slide:${text}`, run: () => fetchClassVoice(text) });
+  }
+  const seenLine = new Set();
+  for (const region of classQuestions()) {
+    if (!region.dictate) continue;
+    for (const line of region.lines || []) {
+      const key = dictateScoreKey(region.dict, line.i);
+      if (seenLine.has(key)) continue;
+      seenLine.add(key);
+      warmQueue.push({
+        token,
+        key: `dict:${key}`,
+        run: () => fetchDictateVoice(region, line.i),
+      });
+    }
+  }
+  pumpWarm();
 }
 
 function stopClassVoice() {
@@ -5062,30 +5164,14 @@ async function toggleClassVoice() {
   const token = classVoiceToken + 1;
   classVoiceToken = token;
   readSpeak?.setAttribute("aria-pressed", "true");
-  let url = classVoiceAudio.get(text);
-  if (!url) {
-    const res = await apiSend("/chat/speak", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text }),
-    }, { timeoutMs: 45000 });
-    if (token !== classVoiceToken) return;
-    const audio = String(res.data?.audio || "");
-    if (res.status < 200 || res.status >= 300 || !audio) {
-      readSpeak?.setAttribute("aria-pressed", "false");
-      showErrorModal({
-        message: res.data?.message || "No se pudo leer la diapositiva.",
-        requestId: res.requestId,
-      });
-      return;
-    }
-    const binary = atob(audio);
-    const bytes = new Uint8Array(binary.length);
-    for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
-    url = URL.createObjectURL(new Blob([bytes], { type: "audio/mpeg" }));
-    classVoiceAudio.set(text, url);
-  }
+  preferWarm(`slide:${text}`);
+  const url = await fetchClassVoice(text);
   if (token !== classVoiceToken) return;
+  if (!url) {
+    readSpeak?.setAttribute("aria-pressed", "false");
+    showErrorModal({ message: "No se pudo leer la diapositiva." });
+    return;
+  }
   if (!classVoice) classVoice = new Audio();
   classVoice.onended = () => {
     if (token === classVoiceToken) readSpeak?.setAttribute("aria-pressed", "false");
@@ -5121,6 +5207,8 @@ function openClassRead(index) {
   syncPair();
   paintRail();
   writePlace();
+  const text = classSlideText();
+  if (text) preferWarm(`slide:${text}`);
 }
 
 function closeClassRead() {
@@ -5184,6 +5272,8 @@ function goClassRead(index) {
   state.classReadAt = index;
   paintClassRead();
   writePlace();
+  const text = classSlideText();
+  if (text) preferWarm(`slide:${text}`);
 }
 
 function stepClassRead(dir) {
@@ -6743,6 +6833,8 @@ function restorePlace(params) {
   }
   if (act >= 0 && classQuestions().length) showZoomQuestion(act);
   else if (read >= 0) openClassRead(read);
+  const text = classSlideText();
+  if (text) preferWarm(`slide:${text}`);
 }
 
 const studentNames = new Map();
@@ -7257,6 +7349,7 @@ function applySheet(sectionId, data, sheetIndex, opts = {}) {
   showSheet(pick);
   void flushOutbox();
   if (!opts.keepPlace) openClassRead(0);
+  warmClassAudio();
 }
 
 async function keepRicherLocal(day, sectionId, serverPayload) {
