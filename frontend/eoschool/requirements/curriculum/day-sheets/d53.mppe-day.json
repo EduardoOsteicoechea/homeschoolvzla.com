@@ -130,16 +130,16 @@
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Pedir la pared de seis hiladas, un paso por mensaje, y subir el render y la animación.",
+      "objective": "Pedir la pared de seis hiladas, las tres luces, un paso por mensaje, y subir el render y la animación.",
       "learning": "El niño manda una sola orden cada vez. El agente la hace en Baku y espera la siguiente.",
-      "canDo": "Puedo terminar las trece órdenes, una por mensaje, y subir la foto y el video.",
+      "canDo": "Puedo terminar las catorce órdenes, una por mensaje, y subir la foto y el video.",
       "mode": "directo",
       "activityKind": "ai",
       "minutesEstimate": 10,
       "topicShort": "Cómo pedir la pared",
       "activities": [
         "Lee la explicación y manda las seis hiladas, una por mensaje: azul ancha, amarilla hasta el mismo ancho, roja hasta el mismo ancho, y otra vez las tres.",
-        "Sigue con materiales, base, cámara, render con HDRI, animación, la edición de esa animación y la subida. En la hoja de evidencias dejas la foto y el video."
+        "Sigue con materiales, base, las tres luces (principal, ambiente y contra), cámara, render con HDRI, animación, la edición de esa animación y la subida. En la hoja de evidencias dejas la foto y el video."
       ],
       "references": [
         "Taller propio de IA. La evidencia es el render y la animación."

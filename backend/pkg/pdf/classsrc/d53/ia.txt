@@ -1,11 +1,11 @@
 @@TITULO Inteligencia artificial — Cómo pedir la pared
 @@SUB Día 53 · 16 de diciembre de 2026
 
-Lo que aprendes hoy: a pedirle al agente la pared de seis hiladas, un paso por mensaje, y a subir el render y la animación.
+Lo que aprendes hoy: a pedirle al agente la pared de seis hiladas, las tres luces, un paso por mensaje, y a subir el render y la animación.
 Esto es importante porque: si mandas dos órdenes juntas, el agente hace solo la primera que falta y se detiene.
 
 ## Un paso
-Un paso es una sola orden. Un prompt es la frase que le escribes. El agente solo acepta un paso por mensaje, y hay que terminar los trece, uno por uno, sin saltar ninguno.
+Un paso es una sola orden. Un prompt es la frase que le escribes. El agente solo acepta un paso por mensaje, y hay que terminar los catorce, uno por uno, sin saltar ninguno.
 
 Si escribes la cámara antes de terminar las hiladas, no la hace. Te dice cuál paso sigue. Una hilada es una fila de ladrillos. El tachón es el circulito de arriba. Encajar es meter ese tachón en el hueco del ladrillo de encima.
 
@@ -17,7 +17,9 @@ Luego se repite. La 4 es azul, igual que la 1. La 5 es amarilla, igual que la 2.
 ## Materiales, base y cámara
 Cuando las seis hiladas ya están, pides la piel. Material es el plástico del ladrillo, con relieve, no un color plano. El mensaje es este: «Pon material de plástico a las seis hiladas.»
 
-Después pides la base. La base es una losa debajo de la pared, más ancha que el muro, también con material. El mensaje que sigue crea una cámara. Una cámara es el ojo que mira la pared: «Crea una cámara que mire la pared.»
+Después pides la base. La base es una losa debajo de la pared, más ancha que el muro, también con material. Luego pides tres luces en un solo mensaje. La principal es la luz fuerte de frente. La de ambiente es la luz suave que rellena las sombras. La de contra queda detrás, para separar la pared del fondo. El mensaje es: «Pon la luz principal, la de ambiente y la de contra.»
+
+El mensaje que sigue crea una cámara. Una cámara es el ojo que mira la pared: «Crea una cámara que mire la pared.»
 
 ## La foto, el video y la web
 El render es la foto ya calculada. El cielo HDRI es una foto del entorno que ilumina la escena, no un color liso detrás. El mensaje es: «Pide el render con el cielo HDRI.»
