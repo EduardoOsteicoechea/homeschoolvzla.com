@@ -3175,8 +3175,9 @@ function paintRegionZoom(keep) {
   if (availW <= 0 || availH <= 0 || frame.w <= 0 || frame.h <= 0) return;
   const prevW = Math.max(body.scrollWidth, 1);
   const prevH = Math.max(body.scrollHeight, 1);
+  const fitWidth = Boolean(region.dictate);
   const cx = keep ? (body.scrollLeft + body.clientWidth / 2) / prevW : 0.5;
-  const cy = keep ? (body.scrollTop + body.clientHeight / 2) / prevH : 0.5;
+  const cy = keep ? (body.scrollTop + body.clientHeight / 2) / prevH : (fitWidth ? 0 : 0.5);
   stage.style.minWidth = `${availW}px`;
   stage.style.minHeight = `${availH}px`;
   const zoom = state.regionZoom || 1;
@@ -3190,7 +3191,7 @@ function paintRegionZoom(keep) {
     zoomFigure.style.width = `${Math.max(width, 1)}px`;
     zoomFigure.style.height = `${Math.max(width * fAspect, 1)}px`;
   } else {
-    const scale = Math.min(availW / frame.w, availH / frame.h) * zoom;
+    const scale = (fitWidth ? availW / frame.w : Math.min(availW / frame.w, availH / frame.h)) * zoom;
     zoomInk.style.width = `${Math.max(frame.w * scale, 1)}px`;
     zoomInk.style.height = `${Math.max(frame.h * scale, 1)}px`;
   }
