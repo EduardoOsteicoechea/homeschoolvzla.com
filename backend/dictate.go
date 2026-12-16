@@ -1,15 +1,26 @@
 package main
 
 import (
+	"context"
+	"crypto/sha256"
 	"encoding/base64"
+	"encoding/hex"
 	"encoding/json"
 	"net/http"
+	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
+	"sync"
 	"unicode/utf8"
 
 	"github.com/EduardoOsteicoechea/homeschoolvzla.com/backend/pkg/pdf"
 )
+
+var dictateAudioSaved = struct {
+	sync.Mutex
+	clip map[string][]byte
+}{clip: map[string][]byte{}}
 
 const dictateSystem = `Eres el revisor del dictado en Homeschool Venezuela.
 El niño tiene 8 años. Hablas en español, en frases cortas. No uses voz de bebé ni emojis.
@@ -43,7 +54,7 @@ func (a *App) postDictateSpeak(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, r, http.StatusNotFound, "not_found", "Esa oración no está en el dictado.")
 		return
 	}
-	audio, err := elevenSpeak(r.Context(), sentence)
+	audio, err := a.dictateClip(r.Context(), sentence)
 	if err != nil || len(audio) == 0 {
 		a.auditEvent(r, "dictate_speak", "error", user.ID)
 		writeErr(w, r, http.StatusInternalServerError, "internal_error", "No se pudo dictar.")
@@ -105,6 +116,41 @@ func (a *App) postDictateCheck(w http.ResponseWriter, r *http.Request) {
 	}
 	a.auditEvent(r, "dictate_check", "ok", user.ID)
 	writeJSON(w, http.StatusOK, map[string]any{"ok": copied, "text": text})
+}
+
+func (a *App) dictateClip(ctx context.Context, sentence string) ([]byte, error) {
+	sum := sha256.Sum256([]byte(strings.TrimSpace(sentence)))
+	key := hex.EncodeToString(sum[:])
+	dictateAudioSaved.Lock()
+	if audio, ok := dictateAudioSaved.clip[key]; ok && len(audio) > 32 {
+		dictateAudioSaved.Unlock()
+		return audio, nil
+	}
+	dictateAudioSaved.Unlock()
+	path := filepath.Join(a.mediaRoot, "dictate-audio", key+".mp3")
+	if audio, err := os.ReadFile(path); err == nil && len(audio) > 32 {
+		dictateAudioSaved.Lock()
+		dictateAudioSaved.clip[key] = audio
+		dictateAudioSaved.Unlock()
+		return audio, nil
+	}
+	audio, err := elevenSpeak(ctx, sentence)
+	if err != nil || len(audio) < 32 {
+		if err == nil {
+			err = errReviewEmpty
+		}
+		return nil, err
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0o750); err == nil {
+		tmp := path + ".part"
+		if writeErr := os.WriteFile(tmp, audio, 0o640); writeErr == nil {
+			_ = os.Rename(tmp, path)
+		}
+	}
+	dictateAudioSaved.Lock()
+	dictateAudioSaved.clip[key] = audio
+	dictateAudioSaved.Unlock()
+	return audio, nil
 }
 
 func dictateIndex(raw string) (int, bool) {

@@ -518,10 +518,11 @@ func dictateHalves() [2][2]float64 {
 	}
 }
 
-func dictateLineRule(width float64) string {
+func dictateLineRule(width float64, n int) string {
 	y := snapMm(dictateLineH - 0.35)
-	return fmt.Sprintf(`<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke="#000" stroke-width="0.30"/>`,
-		unitInset, y, snapMm(width-unitInset), y)
+	numW := 6.0
+	return fmt.Sprintf(`<text x="%.2f" y="%.2f" font-size="3" font-family="Helvetica, Arial, sans-serif">%d</text><line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke="#000" stroke-width="0.30"/>`,
+		unitInset, snapMm(dictateLineH*0.62), n, snapMm(numW), y, snapMm(width-unitInset), y)
 }
 
 func dictateBodies(src string) []string {
@@ -753,7 +754,7 @@ func (f *unitFlow) placeDictation(text string, seq *int) {
 		}
 		left := cols[col][0]
 		width := snapMm(cols[col][1] - left)
-		f.placeFixed(f.nextID("answer"), "answer", dictateLineRule(width), left, y, width, dictateLineH)
+		f.placeFixed(f.nextID("answer"), "answer", dictateLineRule(width, i+1), left, y, width, dictateLineH)
 		page := f.pages[len(f.pages)-1]
 		unit := page[len(page)-1]
 		if first == nil {

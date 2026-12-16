@@ -372,6 +372,7 @@ let dictateRailList = null;
 let dictateToken = 0;
 let dictateRun = 0;
 let dictatePlaying = -1;
+let dictateFetch = null;
 const dictateWriteMs = 48000;
 let classVoice = null;
 let classVoiceToken = 0;
@@ -3698,22 +3699,21 @@ function sheetAt(index) {
   return sheets.find((item) => item.index === index) || null;
 }
 
+function abortDictateFetch() {
+  if (!dictateFetch) return;
+  dictateFetch.abort();
+  dictateFetch = null;
+}
+
 function releaseDictateVoice() {
-  const audio = dictateVoice;
-  dictateVoice = null;
-  if (!audio) return;
-  audio.pause();
-  audio.removeAttribute("src");
-  try {
-    audio.load();
-  } catch {
-    /* el elemento ya se soltó */
-  }
+  if (!dictateVoice) return;
+  dictateVoice.pause();
 }
 
 function stopDictate() {
   dictateToken += 1;
   dictatePlaying = -1;
+  abortDictateFetch();
   releaseDictateVoice();
 }
 
@@ -3884,6 +3884,7 @@ function paintDictateRail() {
   dictateRailList.replaceChildren(...lines.map((line) => {
     const label = `Oración ${line.i + 1}`;
     const row = el("div", { class: "homework-dictate-rail__row" });
+    row.append(el("span", { class: "homework-dictate-rail__n" }, String(line.i + 1)));
     const speak = el("button", {
       type: "button",
       class: "homework-dictate-rail__speak",
@@ -3950,36 +3951,48 @@ async function playDictate(index) {
   if (!region?.dictate) return false;
   const token = dictateToken + 1;
   dictateToken = token;
+  abortDictateFetch();
   releaseDictateVoice();
-  dictateToken = token;
   const key = dictateKey(index);
   let url = dictateAudio.get(key);
   if (!url) {
+    const controller = new AbortController();
+    dictateFetch = controller;
     const fd = new FormData();
     fd.append("studentKey", studentKey);
     fd.append("planDay", String(planDay));
     fd.append("section", section);
     fd.append("region", region.id || "");
     fd.append("index", String(index));
-    const res = await apiSend("/chat/dictate/speak", { method: "POST", body: fd }, { timeoutMs: 45000 });
-    if (token !== dictateToken) return false;
-    const audio = String(res.data?.audio || "");
-    if (res.status < 200 || res.status >= 300 || !audio) {
+    const res = await apiSend("/chat/dictate/speak", { method: "POST", body: fd }, { timeoutMs: 45000, signal: controller.signal, retries: 0 });
+    if (dictateFetch === controller) dictateFetch = null;
+    if (token !== dictateToken || res.data?.error === "aborted") return false;
+    const clip = String(res.data?.audio || "");
+    if (res.status < 200 || res.status >= 300 || !clip) {
       showErrorModal({
         message: res.data?.message || "No se pudo dictar.",
         requestId: res.requestId,
       });
       return false;
     }
-    const binary = atob(audio);
+    const binary = atob(clip);
     const bytes = new Uint8Array(binary.length);
     for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
     url = URL.createObjectURL(new Blob([bytes], { type: "audio/mpeg" }));
     dictateAudio.set(key, url);
   }
   if (token !== dictateToken) return false;
-  const audio = new Audio(url);
-  dictateVoice = audio;
+  if (!dictateVoice) dictateVoice = new Audio();
+  const audio = dictateVoice;
+  const replay = audio.getAttribute("src") === url;
+  audio.src = url;
+  if (replay) {
+    try {
+      audio.currentTime = 0;
+    } catch {
+      /* el audio guardado todavía no tiene duración */
+    }
+  }
   try {
     await audio.play();
   } catch {
