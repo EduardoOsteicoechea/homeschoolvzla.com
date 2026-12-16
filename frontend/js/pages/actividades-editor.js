@@ -3698,11 +3698,23 @@ function sheetAt(index) {
   return sheets.find((item) => item.index === index) || null;
 }
 
+function releaseDictateVoice() {
+  const audio = dictateVoice;
+  dictateVoice = null;
+  if (!audio) return;
+  audio.pause();
+  audio.removeAttribute("src");
+  try {
+    audio.load();
+  } catch {
+    /* el elemento ya se soltó */
+  }
+}
+
 function stopDictate() {
   dictateToken += 1;
   dictatePlaying = -1;
-  if (!dictateVoice) return;
-  dictateVoice.pause();
+  releaseDictateVoice();
 }
 
 function dictateControl() {
@@ -3729,17 +3741,22 @@ function stopDictateRun() {
   dictateRun += 1;
   stopDictate();
   dictateSpeak?.setAttribute("aria-pressed", "false");
+  paintDictateRail();
 }
 
 function waitDictate(ms, token) {
   return new Promise((resolve) => {
-    const timer = setTimeout(resolve, ms);
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      clearInterval(watch);
+      resolve();
+    };
+    const timer = setTimeout(finish, ms);
     const watch = setInterval(() => {
-      if (token !== dictateRun) {
-        clearTimeout(timer);
-        clearInterval(watch);
-        resolve();
-      }
+      if (token !== dictateRun) finish();
     }, 250);
   });
 }
@@ -3751,16 +3768,32 @@ function waitDictateEnd(token) {
       resolve();
       return;
     }
+    let done = false;
+    let watch = 0;
+    let cap = 0;
     const finish = () => {
+      if (done) return;
+      done = true;
       clearInterval(watch);
+      clearTimeout(cap);
+      audio.removeEventListener("ended", finish);
+      audio.removeEventListener("error", finish);
       resolve();
     };
-    audio.addEventListener("ended", finish, { once: true });
-    const watch = setInterval(() => {
-      if (token !== dictateRun) {
-        audio.removeEventListener("ended", finish);
+    if (audio.ended || audio.error) {
+      finish();
+      return;
+    }
+    audio.addEventListener("ended", finish);
+    audio.addEventListener("error", finish);
+    cap = setTimeout(finish, 45000);
+    watch = setInterval(() => {
+      if (token !== dictateRun || audio.ended || audio.error) {
         finish();
+        return;
       }
+      const duration = audio.duration;
+      if (Number.isFinite(duration) && duration > 0 && audio.currentTime >= duration - 0.05) finish();
     }, 250);
   });
 }
@@ -3917,7 +3950,8 @@ async function playDictate(index) {
   if (!region?.dictate) return false;
   const token = dictateToken + 1;
   dictateToken = token;
-  if (dictateVoice) dictateVoice.pause();
+  releaseDictateVoice();
+  dictateToken = token;
   const key = dictateKey(index);
   let url = dictateAudio.get(key);
   if (!url) {
@@ -3944,22 +3978,17 @@ async function playDictate(index) {
     dictateAudio.set(key, url);
   }
   if (token !== dictateToken) return false;
-  if (!dictateVoice) dictateVoice = new Audio();
-  dictateVoice.src = url;
+  const audio = new Audio(url);
+  dictateVoice = audio;
   try {
-    dictateVoice.currentTime = 0;
-  } catch {
-    /* el audio nuevo todavía no tiene duración */
-  }
-  try {
-    await dictateVoice.play();
+    await audio.play();
   } catch {
     if (token === dictateToken) {
       showErrorModal({ message: "No se pudo dictar." });
     }
     return false;
   }
-  if (token !== dictateToken) return false;
+  if (token !== dictateToken || dictateVoice !== audio) return false;
   dictatePlaying = index;
   paintDictateRail();
   return true;
