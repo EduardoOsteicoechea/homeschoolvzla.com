@@ -416,6 +416,8 @@ func elevenSpeak(ctx context.Context, text string) ([]byte, error) {
 	if model == "" {
 		model = "eleven_flash_v2_5"
 	}
+	ctx, cancel := context.WithTimeout(ctx, 12*time.Second)
+	defer cancel()
 	seen := map[string]bool{}
 	voices := make([]string, 0, len(premadeVoices)+1)
 	if id := strings.TrimSpace(os.Getenv("ELEVEN_LABS_VOICE_ID")); id != "" {
@@ -424,7 +426,7 @@ func elevenSpeak(ctx context.Context, text string) ([]byte, error) {
 	voices = append(voices, premadeVoices...)
 	var last error = errReviewEmpty
 	for _, voice := range voices {
-		if seen[voice] {
+		if seen[voice] || ctx.Err() != nil {
 			continue
 		}
 		seen[voice] = true
@@ -454,7 +456,7 @@ func elevenTTS(ctx context.Context, key, voice, model, text string, withLang boo
 	if err != nil {
 		return nil, err
 	}
-	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
+	ctx, cancel := context.WithTimeout(ctx, 8*time.Second)
 	defer cancel()
 	endpoint := "https://api.elevenlabs.io/v1/text-to-speech/" + url.PathEscape(voice) + "?output_format=mp3_44100_128"
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint, bytes.NewReader(body))

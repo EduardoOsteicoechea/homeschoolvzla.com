@@ -12,6 +12,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"time"
 	"unicode/utf8"
 
 	"github.com/EduardoOsteicoechea/homeschoolvzla.com/backend/pkg/pdf"
@@ -21,6 +22,8 @@ var dictateAudioSaved = struct {
 	sync.Mutex
 	clip map[string][]byte
 }{clip: map[string][]byte{}}
+
+var dictateSpeakGate = make(chan struct{}, 1)
 
 const dictateSystem = `Eres el revisor del dictado en Homeschool Venezuela.
 El niño tiene 8 años. Hablas en español, en frases cortas. No uses voz de bebé ni emojis.
@@ -128,12 +131,24 @@ func (a *App) dictateClip(ctx context.Context, sentence string) ([]byte, error) 
 	}
 	dictateAudioSaved.Unlock()
 	path := filepath.Join(a.mediaRoot, "dictate-audio", key+".mp3")
-	if audio, err := os.ReadFile(path); err == nil && len(audio) > 32 {
+	if audio := readDictateFile(path); len(audio) > 32 {
 		dictateAudioSaved.Lock()
 		dictateAudioSaved.clip[key] = audio
 		dictateAudioSaved.Unlock()
 		return audio, nil
 	}
+	select {
+	case dictateSpeakGate <- struct{}{}:
+		defer func() { <-dictateSpeakGate }()
+	case <-ctx.Done():
+		return nil, ctx.Err()
+	}
+	dictateAudioSaved.Lock()
+	if audio, ok := dictateAudioSaved.clip[key]; ok && len(audio) > 32 {
+		dictateAudioSaved.Unlock()
+		return audio, nil
+	}
+	dictateAudioSaved.Unlock()
 	audio, err := elevenSpeak(ctx, sentence)
 	if err != nil || len(audio) < 32 {
 		if err == nil {
@@ -141,16 +156,40 @@ func (a *App) dictateClip(ctx context.Context, sentence string) ([]byte, error) 
 		}
 		return nil, err
 	}
-	if err := os.MkdirAll(filepath.Dir(path), 0o750); err == nil {
-		tmp := path + ".part"
-		if writeErr := os.WriteFile(tmp, audio, 0o640); writeErr == nil {
-			_ = os.Rename(tmp, path)
-		}
-	}
 	dictateAudioSaved.Lock()
 	dictateAudioSaved.clip[key] = audio
 	dictateAudioSaved.Unlock()
+	go writeDictateFile(path, audio)
 	return audio, nil
+}
+
+func readDictateFile(path string) []byte {
+	done := make(chan []byte, 1)
+	go func() {
+		audio, err := os.ReadFile(path)
+		if err != nil || len(audio) < 32 {
+			done <- nil
+			return
+		}
+		done <- audio
+	}()
+	select {
+	case audio := <-done:
+		return audio
+	case <-time.After(time.Second):
+		return nil
+	}
+}
+
+func writeDictateFile(path string, audio []byte) {
+	if err := os.MkdirAll(filepath.Dir(path), 0o750); err != nil {
+		return
+	}
+	tmp := path + ".part"
+	if err := os.WriteFile(tmp, audio, 0o640); err != nil {
+		return
+	}
+	_ = os.Rename(tmp, path)
 }
 
 func dictateIndex(raw string) (int, bool) {
