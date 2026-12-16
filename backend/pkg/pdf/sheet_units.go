@@ -814,7 +814,17 @@ func (f *unitFlow) placeAt(col, row int, kind, body string, rows int) SheetUnit 
 	return unit
 }
 
+// egyptMapHref is the 1997 CIA shaded-relief map of Egypt.
+// It is a work of the United States Government and is in the public domain.
+const egyptMapHref = "/mapas/egipto.jpg"
+
 func (f *unitFlow) figureBody(width, height float64) (string, error) {
+	if f.section == "ide" && f.day == 53 {
+		return fmt.Sprintf(
+			`<image href="%s" x="0" y="0" width="%.2f" height="%.2f" preserveAspectRatio="xMidYMid meet"/>`,
+			egyptMapHref, snapMm(width), snapMm(height),
+		), nil
+	}
 	figure := week11Figure(f.day, f.section)
 	if figure == "" {
 		return "", fmt.Errorf("missing figure for day %d %s", f.day, f.section)
@@ -1045,7 +1055,10 @@ func (f *unitFlow) placeClassMap() {
 		span = 1
 	}
 	width := snapMm(f.cols[f.col+span-1][1] - f.cols[f.col][0])
-	height := snapMm(width * 100 / 220)
+	height := snapMm(width * 1197 / 1000)
+	if height > 108 {
+		height = 108
+	}
 	if height < 36 {
 		height = 36
 	}

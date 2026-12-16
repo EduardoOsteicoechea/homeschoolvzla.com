@@ -4754,7 +4754,12 @@ function paintClassRead() {
   block.replaceChildren();
   if (!item) return;
   if (item.heading) block.append(el("p", { class: "homework-task__read-title" }, item.heading));
-  if (item.figure?.svg) {
+  const href = figureHref(item.figure?.svg);
+  if (href) {
+    const fig = el("div", { class: "homework-task__read-figure" });
+    fig.append(el("img", { src: href, alt: "Mapa de Egipto" }));
+    block.append(fig);
+  } else if (item.figure?.svg) {
     const fig = el("div", { class: "homework-task__read-figure" });
     const parsed = new DOMParser().parseFromString(item.figure.svg, "image/svg+xml");
     const svg = parsed.documentElement;
@@ -4764,6 +4769,14 @@ function paintClassRead() {
     block.append(fig);
   }
   if (item.text) block.append(el("p", { class: "homework-task__read-text" }, item.text));
+}
+
+function figureHref(svg) {
+  const match = String(svg || "").match(/\bhref="([^"]+)"/);
+  if (!match) return "";
+  const href = match[1];
+  if (href.startsWith("/") || href.startsWith("https://")) return href;
+  return "";
 }
 
 function classSlideText() {
