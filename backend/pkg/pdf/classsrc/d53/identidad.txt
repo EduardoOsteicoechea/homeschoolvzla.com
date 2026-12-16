@@ -2,83 +2,75 @@
 @@SUB Día 53 · 16 de diciembre de 2026
 
 Lo que aprendes hoy: a ubicar Egipto entre el desierto y dos mares.
-@@EN What you learn today: how to locate Egypt between the desert and two seas.
-Esto es importante porque: el mapa ayuda a explicar dónde crecieron las ciudades.
-@@EN Why this matters: the map helps explain where cities grew.
+Esto es importante porque: el lunes el mapa seguía el río. Hoy las cuatro direcciones explican dónde crecieron las ciudades.
 
-## Cuatro pistas para orientarte
-@@EN Four clues to find your way
-En este mapa, arriba está el norte y abajo el sur. A tu derecha queda el este y a tu izquierda el oeste. La cruz que marca estas cuatro direcciones se llama rosa de los vientos.
-@@EN On this map, north is up and south is down. East is to your right and west is to your left. The cross marking these four directions is a compass rose.
+## La rosa de los vientos
+@@C
+En este mapa, arriba está el norte y abajo el sur. A tu derecha queda el este y a tu izquierda el oeste.
 
-El lunes la N ya estaba arriba. Hoy la rosa muestra también el este y el oeste, no solo el camino del río.
-@@EN On Monday the N was already at the top. Today the compass rose also shows east and west, not only the river’s path.
+Esta cruz es la rosa de los vientos. Marca las cuatro direcciones. El lunes la N ya estaba arriba. Hoy también se ven el este y el oeste.
 
-## Entre dos mares
-@@EN Between two seas
-Egipto está en la esquina de África que queda al norte y al este, el noreste. Al norte de Egipto está el mar Mediterráneo. Al este del Nilo se alarga el mar Rojo.
-@@EN Egypt is in the corner of Africa that lies to the north and east, the northeast. The Mediterranean Sea lies north of Egypt. The Red Sea stretches east of the Nile.
+## El Mediterráneo
+@@C
+Al norte de Egipto está el mar Mediterráneo. Es el mar de arriba, el de la desembocadura.
 
-El Mediterráneo es el mar de arriba, el de la desembocadura. El mar Rojo queda a la derecha del río, no al final del mismo.
-@@EN The Mediterranean is the sea at the top, the one at the river’s mouth. The Red Sea lies to the right of the river, not at the end of it.
+Mediterráneo es ese mar. La desembocadura es donde el río llega al mar. Egipto está en el noreste de África, la esquina que queda al norte y al este.
 
-@@COL
-## Donde el río se divide
-@@EN Where the river splits
-Sigue el Nilo hacia el norte. Cerca del mar se divide en brazos, caminos de agua que dejan tierra entre ellos. Esa zona en forma de abanico se llama delta.
-@@EN Follow the Nile north. Near the sea it splits into branches, paths of water with land between them. This fan-shaped area is called a delta.
+## El mar Rojo
+@@C
+Al este del Nilo se alarga el mar Rojo. Queda a la derecha del río, no al final.
 
-El delta no es otro país. Es el mismo Nilo, abierto en varios brazos antes de llegar al Mediterráneo.
-@@EN The delta is not another country. It is the same Nile, opened into several branches before it reaches the Mediterranean.
+El mar Rojo no es el Mediterráneo. Uno está al norte y el otro al este.
 
-## Un lugar para vivir
-@@EN A place to live
-Al oeste del Nilo hay una gran zona seca del desierto del Sahara. Junto al río, la tierra fértil permite que crezcan cultivos. Muchas ciudades crecieron allí porque había agua para regar y barcas para llevar el grano.
-@@EN West of the Nile is a large dry area of the Sahara Desert. Beside the river, fertile soil lets crops grow. Many cities grew there because people had water for crops and boats to carry grain.
+## El delta
+@@C
+Cerca del Mediterráneo el Nilo se divide en brazos. Entre ellos queda tierra. La zona tiene forma de abanico.
 
-Fértil quiere decir que la tierra puede alimentar plantas. El desierto de la izquierda no lo es. Por eso las ciudades no se alejaron del río.
-@@EN Fertile means the soil can feed plants. The desert on the left is not fertile. That is why the cities did not move away from the river.
+Esa zona es el delta. No es otro país. Es el mismo Nilo, abierto en varios brazos.
+
+## El desierto
+@@C
+Al oeste del Nilo hay una zona seca del Sahara. Junto al río la tierra es fértil y crecen cultivos.
+
+Fértil quiere decir que la tierra puede alimentar plantas. El desierto no lo es. Por eso las ciudades crecieron junto al río, donde había agua y barcas.
 @@HOJA
 @@TITULO Actividades
 @@SUB Día 53 · 16 de diciembre de 2026 · La respuesta está en la clase.
 
 ## Actividades
-@@EN Activities
 1. En la rosa de los vientos, escribe el nombre de cada punta. Norte queda arriba.
-@@EN On the compass rose, write the name of each point. North is at the top.
 @@FIG 55
-@@TRES
-2. Norte
-@@EN North
-____________________________________
-@@|
-3. Sur
-@@EN South
-____________________________________
-@@|
-4. Este
-@@EN East
-____________________________________
-@@|
-5. Oeste
-@@EN West
-____________________________________
-@@COL
-## Usa las pistas
-@@EN Use the clues
-6. ¿Qué mar queda al norte de Egipto y qué mar queda al este del Nilo?
-@@EN Which sea lies north of Egypt, and which sea lies east of the Nile?
+2. Norte.
 ____________________________________
 
-7. ¿Por qué las ciudades crecieron junto al río y no en el Sahara?
-@@EN Why did cities grow beside the river and not in the Sahara?
+3. Sur.
+____________________________________
+
+4. Este.
+____________________________________
+
+5. Oeste.
+____________________________________
+
+6. ¿Qué mar queda al norte de Egipto?
+____________________________________
+
+7. ¿Qué mar queda al este del Nilo?
+____________________________________
+
+8. ¿El delta es otro país o el mismo río abierto en brazos?
+____________________________________
+
+9. ¿Por qué las ciudades crecieron junto al río y no en el Sahara?
+____________________________________
+
+10. ¿Fértil quiere decir seco o que la tierra alimenta plantas?
+____________________________________
+
+11. Si la N queda abajo, ¿el mapa sigue bien orientado?
 ____________________________________
 
 ## Escribe
-@@EN Write
 Dónde está Egipto: el continente, los dos mares, el delta y el desierto.
-@@EN Write where Egypt is: the continent, the two seas, the delta and the desert.
-____________________________________
-____________________________________
 ____________________________________
 ____________________________________

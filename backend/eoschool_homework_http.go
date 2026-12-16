@@ -37,7 +37,7 @@ func homeworkSheetCount(planDay int, section string) int {
 	if ok {
 		count = len(pages)
 	}
-	if count > 0 {
+	if count > 0 && homeworkHasEvidence(planDay, section) {
 		count++
 	}
 	homeworkSheetCounts.Store(key, count)
@@ -55,10 +55,17 @@ func homeworkSheetKind(planDay int, section string, sheet int) string {
 		}
 		return pdf.HomeworkKindClass
 	}
-	if sheet == len(pages)+1 {
+	if homeworkHasEvidence(planDay, section) && sheet == len(pages)+1 {
 		return pdf.HomeworkKindEvidence
 	}
 	return ""
+}
+
+func homeworkHasEvidence(planDay int, section string) bool {
+	if planDay == 53 {
+		return section == "cie" || section == "ia"
+	}
+	return true
 }
 
 func (a *App) getEoschoolHomeworkHandler(w http.ResponseWriter, r *http.Request) {
@@ -368,7 +375,7 @@ func (a *App) homeworkPhotoNames(ctx context.Context, ownerID, studentKey string
 }
 
 func appendPhotoSheets(planDay int, section string, sheets []map[string]any) []map[string]any {
-	if !eoschoolCurriculumSectionIDs[section] || len(sheets) == 0 {
+	if !eoschoolCurriculumSectionIDs[section] || len(sheets) == 0 || !homeworkHasEvidence(planDay, section) {
 		return sheets
 	}
 	start := len(sheets)
@@ -414,7 +421,7 @@ func (a *App) homeworkView(r *http.Request, user *User, ownerID, studentKey stri
 		}
 		sheets = append(sheets, sheet)
 	}
-	if photos, custom := a.publishedEvidencePhotos(planDay, section); custom {
+	if photos, custom := a.publishedEvidencePhotos(planDay, section); custom && homeworkHasEvidence(planDay, section) {
 		start := len(sheets)
 		sheets = append(sheets, map[string]any{
 			"index":         start + 1,

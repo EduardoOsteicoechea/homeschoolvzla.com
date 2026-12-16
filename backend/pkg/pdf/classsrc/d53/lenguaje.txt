@@ -2,83 +2,73 @@
 @@SUB Día 53 · 16 de diciembre de 2026
 
 Lo que aprendes hoy: a reconocer tres textos que cuentan hechos reales.
-@@EN What you learn today: how to recognize three kinds of writing about real facts.
-Esto es importante porque: puedes elegir qué leer según el dato que buscas.
-@@EN Why this matters: you can choose what to read based on the information you need.
+Esto es importante porque: ayer el cuento podía inventar el problema. Hoy eliges qué leer según el dato que buscas.
 
-## Lo que ocurrió
-@@EN What happened
-En 1922, el equipo de Howard Carter encontró la tumba del rey Tutankamón en Egipto. Al contar un hecho reciente, una noticia dice qué pasó, cuándo y dónde. Así se habría contado entonces.
-@@EN In 1922, Howard Carter’s team found King Tutankhamun’s tomb in Egypt. A news report tells what happened, when and where, while the event is still recent. That is how it could have been reported then.
+## La noticia
+@@C
+En 1922, el equipo de Howard Carter encontró la tumba del rey Tutankamón en Egipto.
 
-Ayer leíste un cuento de Meri. Ese cuento puede inventar el problema. La noticia de 1922 cuenta un hallazgo que ocurrió.
-@@EN Yesterday you read Meri’s story. That story may invent the problem. The 1922 news report tells a discovery that happened.
+Este párrafo es una noticia. Cuenta un hecho reciente: qué pasó, cuándo y dónde. El cuento de Meri podía inventar. Esta noticia cuenta un hallazgo que ocurrió.
 
-## El nombre grande
-@@EN The big name at the top
-«Encuentran la tumba de un rey» podría ir arriba de la noticia. Esa frase corta que anuncia el hecho es el titular. Debajo se añaden los detalles.
-@@EN “King’s tomb found” could go above the news report. That short phrase announcing the event is the headline. Details come below it.
+## El titular
+@@C
+Encuentran la tumba de un rey.
 
-El titular no explica toda la vida de Carter. Solo anuncia el hecho. El año y el lugar van debajo.
-@@EN The headline does not tell Carter’s whole life. It only announces the event. The year and the place come below.
+Este párrafo es un titular. Es la frase corta que anuncia el hecho. No cuenta la vida de Carter. El año y el lugar van debajo.
 
-@@COL
-## La vida de una persona
-@@EN A person’s life
-Howard Carter nació en Inglaterra en 1874. De joven dibujó objetos antiguos en Egipto y años después dirigió la búsqueda de la tumba. Contar en orden la vida de alguien es escribir una biografía.
-@@EN Howard Carter was born in England in 1874. As a young man he drew ancient objects in Egypt and years later led the search for the tomb. Telling someone’s life story in order means writing a biography.
+## La biografía
+@@C
+Howard Carter nació en Inglaterra en 1874. De joven dibujó objetos antiguos en Egipto y años después dirigió la búsqueda de la tumba.
 
-La biografía empieza antes de 1922. La noticia empieza en el día del hallazgo. No cuentan el mismo tramo de tiempo.
-@@EN The biography starts before 1922. The news report starts on the day of the discovery. They do not cover the same stretch of time.
+Este párrafo es una biografía. Cuenta en orden la vida de una persona. Empieza antes de 1922. La noticia empieza el día del hallazgo.
 
-## Cómo ocurría la crecida
-@@EN How the flood happened
-Las lluvias lejos de Egipto hacían subir el Nilo. El agua cubría los campos y al bajar dejaba tierra fina. Un texto informativo como este explica cómo ocurre algo.
-@@EN Rain far from Egypt made the Nile rise. Water covered the fields and left fine soil behind as it fell. An informational text like this explains how something happens.
+## El texto informativo
+@@C
+Las lluvias lejos de Egipto hacían subir el Nilo. El agua cubría los campos y al bajar dejaba tierra fina.
 
-No nombra un día ni una persona. Explica un proceso: por qué subía el río y qué dejaba al bajar.
-@@EN It does not name one day or one person. It explains a process: why the river rose and what it left when it fell.
+Este párrafo es un texto informativo. Explica cómo ocurre algo. No nombra un día ni una persona.
 @@HOJA
 @@TITULO Actividades
 @@SUB Día 53 · 16 de diciembre de 2026 · La respuesta está en la clase.
 
 ## Actividades
-@@EN Activities
-1. En la imagen hay tres recuadros. Escribe en cada columna qué tipo de texto es. En la cuarta, el año del hallazgo.
-@@EN The picture has three boxes. In each column write what kind of text it is. In the fourth, write the year of the discovery.
+1. Mira los tres recuadros. Escribe el tipo de cada uno. La cuarta raya pide el año del hallazgo.
 @@FIG 55
-@@TRES
-2. Vida
-@@EN Life
+2. Tipo del recuadro «Vida».
 ____________________________________
-@@|
-3. Explicación
-@@EN Explanation
+
+3. Tipo del recuadro «Explicación».
 ____________________________________
-@@|
-4. Noticia
-@@EN News
+
+4. Tipo del recuadro «Hecho reciente».
 ____________________________________
-@@|
-5. 1922
-@@EN 1922
+
+5. Año del hallazgo.
 ____________________________________
-@@COL
-## Usa las pistas
-@@EN Use the clues
-6. ¿Qué dato pide una noticia que una biografía puede contar más tarde?
-@@EN What fact does a news report give that a biography may tell later?
+
+6. ¿Qué dato da la noticia que la biografía puede contar más tarde?
 ____________________________________
 
 7. ¿El texto de la crecida cuenta un día o explica un proceso?
-@@EN Does the flood text tell about one day or explain a process?
+____________________________________
+
+8. Si inventas que Carter encontró un dragón, ¿sigue siendo noticia?
+____________________________________
+
+9. ¿El titular cuenta toda la vida de Carter?
+____________________________________
+
+10. Escribe un titular del hallazgo de 1922.
+____________________________________
+
+11. Escribe una frase de la biografía de Carter.
+____________________________________
+
+12. Escribe una frase que explique la crecida, sin nombrar un día.
 ____________________________________
 
 ## Escribe
-@@EN Write
-Un titular de la noticia, una frase de la biografía de Carter y una frase que explique la crecida.
-@@EN Write a headline for the news report, one sentence from Carter’s biography and one sentence that explains the flood.
-____________________________________
+Un titular, una frase de la vida de Carter y una frase de la crecida.
 ____________________________________
 ____________________________________
 ____________________________________

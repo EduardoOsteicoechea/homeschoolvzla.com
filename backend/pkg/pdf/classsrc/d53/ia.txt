@@ -2,17 +2,57 @@
 @@SUB Día 53 · 16 de diciembre de 2026
 
 Lo que aprendes hoy: a armar las piezas en un ensamble y a guardar el render de ese conjunto.
-Esto es importante porque: tres ladrillos sueltos no son la torre. El ensamble es el modelo ya unido.
+Esto es importante porque: ayer mirabas si el tachón quedaba adentro. Hoy los ladrillos tienen que quedar unidos.
 
-## Juntar
-Ensamble es el conjunto de piezas colocadas para que se toquen en el orden que pediste. Pides que los ladrillos de la semana queden unidos, no regados en la escena.
+## El ensamble
+@@C
+Pides que los ladrillos de la semana queden unidos, no regados. Se tocan en el orden de la lista.
 
-La orden nombra el orden y dice que se guarde el render del conjunto. Render del ensamble es la foto de las piezas ya unidas, no la foto de un ladrillo solo.
+Ensamble es ese conjunto ya unido. Tres ladrillos sueltos no son la torre.
+
+## El render
+@@C
+La orden dice que se guarde la foto del conjunto unido.
+
+Render del ensamble es esa foto. No es la foto de un ladrillo solo.
 
 ## Lo que subes
-Subes el render del ensamble, el archivo blend de ese conjunto y un video corto donde se ve cómo se juntan. Si el video muestra piezas separadas al final, el ensamble no quedó.
+@@C
+Subes el render, el archivo blend de ese conjunto y un video corto de cómo se juntan.
 
-No cambies los colores en este paso. Hoy el trabajo es unir, no pintar de nuevo.
+Blend es el archivo de Blender, el programa donde vive el modelo. Si el video termina con piezas separadas, el ensamble no quedó. Hoy no cambias los colores.
+@@HOJA
+@@TITULO Actividades
+@@SUB Día 53 · 16 de diciembre de 2026 · La respuesta está en la clase.
 
-## Cómo lo miras
-Cuentas las piezas en la foto del conjunto. Si falta una, no está ensamblado. Si sobra una que no pediste, la orden se pasó de la instrucción.
+## Actividades
+1. Cuenta en el dibujo los ladrillos unidos y compáralos con la lista.
+____________________________________
+
+2. ¿Qué es un ensamble?
+____________________________________
+
+3. ¿El render del ensamble es la foto de un ladrillo solo?
+____________________________________
+
+4. ¿Qué tres cosas subes?
+____________________________________
+
+5. ¿Qué es el blend?
+____________________________________
+
+6. Si el video termina con piezas separadas, ¿el ensamble quedó?
+____________________________________
+
+7. ¿Hoy cambias los colores?
+____________________________________
+
+8. Si falta una pieza en la foto, ¿está ensamblado?
+____________________________________
+
+9. Si sobra una pieza que no pediste, ¿la orden se pasó?
+____________________________________
+
+## Escribe
+La orden: unir los ladrillos sin cambiar los colores y guardar el render del conjunto.
+____________________________________

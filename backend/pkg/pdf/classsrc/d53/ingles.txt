@@ -2,44 +2,67 @@
 @@SUB Día 53 · 16 de diciembre de 2026
 
 Lo que aprendes hoy: a unir tres oraciones en inglés sobre Egipto.
-Esto es importante porque: una frase sola nombra algo. Tres frases cuentan una idea.
+Esto es importante porque: ayer una frase decía cómo es el río o dónde está la casa. Hoy tres frases cuentan una idea.
 
-## La primera
-«The river is long» ya la conoces. Es la frase del río largo. Sirve de inicio porque el que lee sabe de qué lugar hablas.
+## The river is long
+@@C
+The river is long.
 
-No la cambies por una lista de palabras. River, long, Egypt no es una frase. Falta is y falta el punto.
+Esta frase dice cómo es el río. River es río. Long es largo. Is significa es. Sirve de inicio porque el que lee sabe de qué lugar hablas.
 
-## La segunda y la tercera
-«Egypt has a river» dice que Egipto tiene un río. «People live near it because they need water» dice que la gente vive cerca porque necesita agua.
+## Egypt has a river
+@@C
+Egypt has a river.
 
-People es la gente. Live es viven. Because quiere decir porque. It, aquí, es el río que ya nombraste. Las tres frases se leen en ese orden: cómo es, quién lo tiene, por qué viven cerca.
+Esta frase dice que Egipto tiene un río. Egypt es Egipto. Has significa tiene. A river es un río. Has no es is: una dice cómo es y la otra dice que el lugar lo tiene.
 
-## Cómo las lees
-Lees la primera, paras en el punto, y sigues. Si because queda al principio y sin la razón, la tercera frase no se entiende.
+## People live near it because they need water
+@@C
+People live near it because they need water.
 
-Hoy escribes las tres. No repitas solo la del lunes.
-@@MEDIO
-## Practica
-1. Ordena: is / The river / long.
+Esta frase dice que la gente vive cerca porque necesita agua. People es la gente. Live es viven. Near quiere decir cerca. Because quiere decir porque. It, aquí, es el río. Water es agua.
+
+## El orden
+@@C
+The river is long. Egypt has a river. People live near it because they need water.
+
+Las tres se leen así: cómo es, quién lo tiene, por qué viven cerca. River, long, Egypt no es una frase: faltan is y el punto. Si because queda al principio y sin la razón, la tercera no se entiende.
+@@HOJA
+@@TITULO Actividades
+@@SUB Día 53 · 16 de diciembre de 2026 · La respuesta está en la clase.
+
+## Actividades
+1. Mira el río, el desierto y la casa junto al cultivo. Señala qué frase va con cada dibujo.
+@@FIG 55
+2. Ordena: is / The river / long.
 ____________________________________
 
-2. Escribe la segunda frase: Egypt has a river.
+3. Escribe: Egypt has a river.
 ____________________________________
 
-3. ¿Because quiere decir porque?
+4. ¿Has significa tiene o es?
 ____________________________________
 
-4. ¿It, en la tercera frase, es el río?
+5. ¿Because quiere decir porque?
 ____________________________________
 
-5. Escribe: People live near it.
+6. ¿It, en la tercera frase, es el río?
 ____________________________________
 
-6. ¿Por qué viven cerca? Escríbelo en inglés.
+7. Escribe: People live near it.
 ____________________________________
 
-7. ¿Una lista de palabras es una frase?
+8. Escribe en inglés por qué viven cerca.
 ____________________________________
 
-8. Copia las tres frases en orden.
+9. ¿Una lista de palabras es una frase?
+____________________________________
+
+10. Copia las tres frases en orden.
+____________________________________
+
+## Escribe
+Las tres frases, en orden, cada una con punto.
+____________________________________
+____________________________________
 ____________________________________

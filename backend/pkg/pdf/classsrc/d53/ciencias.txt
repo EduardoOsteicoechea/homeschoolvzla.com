@@ -2,42 +2,61 @@
 @@SUB Día 53 · 16 de diciembre de 2026
 
 Lo que aprendes hoy: a separar arena con un filtro y a separar sal dejando que el agua se evapore.
-Esto es importante porque: una mezcla homogénea y una heterogénea no se separan del mismo modo.
+Esto es importante porque: ayer la sal se veía igual en todas partes y el aceite formaba capa. Hoy cada mezcla se separa de un modo distinto.
 
 ## El filtro
-Doblas un papel de filtro, o un papel que deje pasar el agua y detenga la arena, y lo pones como cono sobre un vaso. Echas agua con arena.
+@@C
+Doblas el papel, lo pones como cono sobre un vaso y echas agua con arena. El agua pasa. La arena se queda.
 
-El agua pasa. La arena se queda en el papel. Filtrar es separar con algo que deja pasar una parte y detiene la otra. La arena no se había disuelto: por eso el papel puede atraparla.
+Filtrar es separar con algo que deja pasar una parte y detiene la otra. La arena no se había disuelto: por eso el papel puede atraparla. Disolver es que el agua se lleve algo por todo el vaso, como la sal de ayer.
 
 ## La evaporación
-En un plato poco hondo pones agua con sal, de la que ayer se veía igual en todas partes. Lo dejas quieto, al sol o junto a una ventana.
+@@C
+En un plato poco hondo pones el agua con sal, la que ayer se veía igual en todas partes. Lo dejas quieto, al sol.
 
-El agua se evapora. Evaporar es pasar de líquido a vapor, sin que la veas hervir a borbotones. La sal se queda en el plato, en granos otra vez. El filtro no habría separado esa sal, porque estaba disuelta y habría pasado con el agua.
+Evaporar es pasar de líquido a vapor, sin hervir a borbotones. La sal se queda en el plato, en granos. El filtro no la habría separado: estaba disuelta y habría pasado con el agua.
 
-## Qué guardas
-No pruebes. Guardas el papel con arena y el plato con sal como evidencia. Cada uno muestra un modo distinto de separar.
+## Lo que guardas
+@@C
+Guardas el papel con arena y el plato con sal. No los pruebas.
+
+Cada uno muestra un modo distinto de separar. Las fotos van en la última hoja.
 @@HOJA
-## Preguntas
-1. ¿Qué detuvo el papel: el agua o la arena?
+@@TITULO Actividades
+@@SUB Día 53 · 16 de diciembre de 2026 · La respuesta está en la clase.
+
+## Actividades
+1. Compara el filtro de papel con el plato al sol. No pruebes ninguno.
 ____________________________________
 
-2. ¿Filtrar es dejar pasar una parte y detener la otra?
+2. ¿Qué detuvo el papel: el agua o la arena?
 ____________________________________
 
-3. ¿La arena estaba disuelta?
+3. ¿Filtrar es dejar pasar una parte y detener la otra?
 ____________________________________
 
-4. ¿Qué le pasó al agua del plato?
+4. ¿La arena estaba disuelta?
 ____________________________________
 
-5. ¿Evaporar es que el agua pase a vapor?
+5. ¿Qué le pasó al agua del plato?
 ____________________________________
 
-6. ¿La sal se fue con el vapor o se quedó?
+6. ¿Evaporar es que el agua pase a vapor?
 ____________________________________
 
-7. ¿El filtro separa la sal disuelta?
+7. ¿La sal se fue con el vapor o se quedó?
 ____________________________________
 
-8. ¿Qué dos evidencias guardas?
+8. ¿El filtro separa la sal disuelta?
+____________________________________
+
+9. ¿Por qué el papel atrapa la arena y no atraparía la sal?
+____________________________________
+
+10. ¿Qué dos cosas guardas, y en qué hoja van las fotos?
+____________________________________
+
+## Escribe
+Un paso del filtro y un paso de la evaporación.
+____________________________________
 ____________________________________
