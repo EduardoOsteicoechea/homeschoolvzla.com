@@ -201,7 +201,7 @@ func parseUnitItems(src string) []unitItem {
 	nextItalic := false
 	for i := 0; i < len(lines); i++ {
 		raw := strings.TrimSpace(lines[i])
-		if raw == "@@COL" || strings.HasPrefix(raw, "@@TITULO ") || strings.HasPrefix(raw, "@@SUB ") || raw == "@@MAPA" {
+		if raw == "@@COL" || strings.HasPrefix(raw, "@@TITULO ") || strings.HasPrefix(raw, "@@SUB ") {
 			if raw == "@@COL" {
 				inGroup = false
 			}
@@ -219,6 +219,11 @@ func parseUnitItems(src string) []unitItem {
 			if len(items) == 0 || items[len(items)-1].kind != "gap" {
 				items = append(items, unitItem{kind: "gap"})
 			}
+			continue
+		}
+		if raw == "@@MAPA" {
+			inGroup = false
+			items = append(items, unitItem{kind: "map"})
 			continue
 		}
 		if raw == "@@MEDIO" {
@@ -895,8 +900,10 @@ func (f *unitFlow) sheet() {
 		f.kinds = append(f.kinds, "actividad")
 		f.col = 0
 		f.row = unitContent
+		f.blocked = nil
 	} else {
 		f.kinds[len(f.kinds)-1] = "actividad"
+		f.blocked = nil
 	}
 }
 
@@ -1029,6 +1036,51 @@ func (f *unitFlow) paintFigure(page int, x, y, w, h float64) {
 	})
 }
 
+func (f *unitFlow) placeClassMap() {
+	span := 2
+	if f.col+span > len(f.cols) {
+		span = len(f.cols) - f.col
+	}
+	if span < 1 {
+		span = 1
+	}
+	width := snapMm(f.cols[f.col+span-1][1] - f.cols[f.col][0])
+	height := snapMm(width * 100 / 220)
+	if height < 36 {
+		height = 36
+	}
+	rows := rowsFromHeight(height)
+	if f.row+rows > len(f.bands) {
+		f.advance()
+	}
+	start := f.row
+	f.paintFigure(len(f.pages)-1, f.cols[f.col][0], f.bands[start].top, width, height)
+	f.blockSpan(f.col, span, start, rows)
+	f.row = start + rows
+	if f.row >= len(f.bands) {
+		f.advance()
+	}
+}
+
+// blockSpan reserves the map's rows in the columns it covers.
+// The next column still starts at the top and skips those rows.
+func (f *unitFlow) blockSpan(col, span, row, n int) {
+	if f.blocked == nil {
+		f.blocked = make([][]bool, len(f.cols))
+		for i := range f.blocked {
+			f.blocked[i] = make([]bool, len(f.bands))
+		}
+	}
+	for c := col; c < col+span && c < len(f.blocked); c++ {
+		for i := 0; i < n; i++ {
+			r := row + i
+			if r >= 0 && r < len(f.blocked[c]) {
+				f.blocked[c][r] = true
+			}
+		}
+	}
+}
+
 func (f *unitFlow) paintSideFigure(page int) {
 	x := f.cols[2][0]
 	w := f.cols[3][1] - x
@@ -1159,12 +1211,11 @@ func renderSheetUnits(planDay int, section, src string, layout *SheetLayout) ([]
 		flow.armEven(itemsUntil(items, "half"), 2)
 	} else if spread && (section == "ia" || section == "cie") {
 		flow.colMax = 2
-		flow.armEven(itemsUntil(items, "sheet"), 2)
 	} else if spread && section == "bib" {
 		flow.armEven(items, 4)
 	} else if spread && section == "mat" {
 		flow.colMax = 1
-	} else if spread {
+	} else if spread && section == "eng" {
 		flow.armEven(itemsUntil(items, "sheet"), 4)
 	}
 	consumed := map[int]bool{}
@@ -1274,6 +1325,9 @@ func renderSheetUnits(planDay int, section, src string, layout *SheetLayout) ([]
 		case "gap":
 			closeQuestion()
 			flow.gap()
+		case "map":
+			closeQuestion()
+			flow.placeClassMap()
 		case "figure":
 			closeQuestion()
 		case "heading":

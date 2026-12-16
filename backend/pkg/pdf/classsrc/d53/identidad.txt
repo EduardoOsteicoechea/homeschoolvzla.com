@@ -5,6 +5,7 @@ Lo que aprendes hoy: a ubicar Egipto entre el desierto y dos mares.
 Esto es importante porque: el lunes el mapa seguía el río. Hoy las cuatro direcciones explican dónde crecieron las ciudades.
 
 ## La rosa de los vientos
+@@MAPA
 @@C
 En este mapa, arriba está el norte y abajo el sur. A tu derecha queda el este y a tu izquierda el oeste.
 

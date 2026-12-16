@@ -6181,6 +6181,15 @@ body.homework-zoom-rail-on:has(.site-menu:not([hidden])) .homework-progress-rail
   margin: auto;
 }
 
+.homework-task__read-figure {
+  width: 20rem;
+}
+
+.homework-task__read-figure svg {
+  width: 20rem;
+  height: auto;
+}
+
 .homework-task__read-title,
 .homework-task__read-text {
   margin: 0;

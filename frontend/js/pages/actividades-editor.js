@@ -4638,14 +4638,20 @@ function classParagraphs() {
   let heading = "";
   let headingId = "";
   let headingShown = false;
+  let pendingFigure = null;
   const flushHeading = () => {
     if (!heading || headingShown) return;
-    out.push({ heading, text: "", id: headingId });
+    out.push({ heading, text: "", id: headingId, figure: pendingFigure });
+    pendingFigure = null;
     headingShown = true;
   };
   for (const item of state.payload?.sheets || []) {
     if (item?.kind !== "clase" || !Array.isArray(item.units)) continue;
     for (const unit of item.units) {
+      if (unit?.kind === "figure") {
+        pendingFigure = unit;
+        continue;
+      }
       if (unit?.kind === "heading") {
         flushHeading();
         heading = unitPlainText(unit);
@@ -4656,7 +4662,8 @@ function classParagraphs() {
       if (unit?.kind !== "paragraph") continue;
       const text = unitPlainText(unit);
       if (!text) continue;
-      out.push({ heading, text, id: String(unit.id || "") });
+      out.push({ heading, text, id: String(unit.id || ""), figure: pendingFigure });
+      pendingFigure = null;
       headingShown = true;
     }
   }
@@ -4747,6 +4754,15 @@ function paintClassRead() {
   block.replaceChildren();
   if (!item) return;
   if (item.heading) block.append(el("p", { class: "homework-task__read-title" }, item.heading));
+  if (item.figure?.svg) {
+    const fig = el("div", { class: "homework-task__read-figure" });
+    const parsed = new DOMParser().parseFromString(item.figure.svg, "image/svg+xml");
+    const svg = parsed.documentElement;
+    if (svg && svg.localName === "svg" && !parsed.querySelector("parsererror")) {
+      fig.append(document.importNode(svg, true));
+    }
+    block.append(fig);
+  }
   if (item.text) block.append(el("p", { class: "homework-task__read-text" }, item.text));
 }
 
