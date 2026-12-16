@@ -697,8 +697,8 @@ func (f *unitFlow) placeDictation(text string, seq *int) {
 		f.newLatticePage()
 	}
 	cols := dictateHalves()
-	top := dictateGutter
-	bottom := unitPageH - dictateGutter
+	top := f.bands[unitContent].top
+	bottom := unitPageH - unitMargin
 	per := int((bottom - top + 0.001) / dictateLineH)
 	if per < 1 {
 		per = 1

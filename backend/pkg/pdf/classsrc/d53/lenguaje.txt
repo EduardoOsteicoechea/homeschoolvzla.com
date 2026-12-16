@@ -74,15 +74,25 @@ ____________________________________
 ____________________________________
 
 ## Dictado
-Diez minutos. El dictador lee una oración. Tú la copias. Luego lee la siguiente.
+Veinte minutos. El dictador lee una oración. Tú la copias. Luego lee la siguiente.
 @@DICTADO
-La noticia cuenta un hecho reciente.
+Una noticia cuenta un hecho que ocurrió.
 Dice qué pasó, cuándo y dónde.
 En 1922 hallaron una tumba en Egipto.
-El titular anuncia el hecho en una frase corta.
-El titular no cuenta toda la vida.
+El equipo de Carter encontró al rey Tutankamón.
+El cuento de Meri podía inventar el problema.
+La noticia no inventa: cuenta el hallazgo.
+El titular anuncia el hecho en una frase.
+Encuentran la tumba de un rey.
+El titular no cuenta toda la vida de Carter.
+El año y el lugar van debajo de esa frase.
 La biografía cuenta una vida en orden.
+Empieza antes del día del hallazgo.
 Carter nació en Inglaterra en 1874.
-De joven dibujó objetos antiguos.
+De joven dibujó objetos antiguos en Egipto.
+Años después dirigió la búsqueda de la tumba.
 El texto informativo explica cómo ocurre algo.
-La crecida del Nilo dejaba tierra fina.
+No nombra un día ni una persona.
+Las lluvias lejos de Egipto hacían subir el Nilo.
+El agua cubría los campos y luego bajaba.
+Al bajar, dejaba tierra fina sobre la orilla.
