@@ -17,7 +17,8 @@ const (
 	unitContent   = 2
 	unitRules     = 2
 	unitPromptPad = 1
-	dictateRows   = 4
+	dictateLineH  = 7.0
+	dictateGutter = 5.0
 )
 
 type unitBand struct{ top, bot float64 }
@@ -509,11 +510,16 @@ func isDigitRune(r rune) bool {
 	return r >= '0' && r <= '9'
 }
 
-func dictateRule(width float64, rows int) string {
-	if rows < 1 {
-		rows = 1
+func dictateHalves() [2][2]float64 {
+	half := unitPageW / 2
+	return [2][2]float64{
+		{dictateGutter, half - dictateGutter},
+		{half + dictateGutter, unitPageW - dictateGutter},
 	}
-	y := snapMm(float64(rows-1)*(unitRow+unitRowGap) + unitRow*0.91)
+}
+
+func dictateLineRule(width float64) string {
+	y := snapMm(dictateLineH - 0.35)
 	return fmt.Sprintf(`<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke="#000" stroke-width="0.30"/>`,
 		unitInset, y, snapMm(width-unitInset), y)
 }
@@ -676,7 +682,9 @@ func (f *unitFlow) placeWide(kind, body string, rows int) SheetUnit {
 	return unit
 }
 
-// placeDictation draws one full-width rule per sentence and one region per page.
+// placeDictation draws one 7 mm rule per sentence.
+// Each column is half the page, with 5 mm clear on both sides of that half.
+// The first column is one dictation. The continuation, in the next column, is another.
 // The sentence text is not written into the SVG.
 func (f *unitFlow) placeDictation(text string, seq *int) {
 	sentences := dictationSentences(text)
@@ -685,59 +693,80 @@ func (f *unitFlow) placeDictation(text string, seq *int) {
 	}
 	*seq++
 	dictID := *seq
-	if f.col != 0 || f.row != unitContent {
+	if f.col != 0 || f.row != unitContent || len(f.pages[len(f.pages)-1]) > 0 {
 		f.newLatticePage()
 	}
+	cols := dictateHalves()
+	top := dictateGutter
+	bottom := unitPageH - dictateGutter
+	per := int((bottom - top + 0.001) / dictateLineH)
+	if per < 1 {
+		per = 1
+	}
+	leftCount := per
+	if len(sentences) <= per*len(cols) && len(sentences) > 1 {
+		leftCount = (len(sentences) + 1) / 2
+	}
+	colH := snapMm(bottom - top)
+	col := 0
+	y := top
+	placed := 0
 	var lines []DictationLine
 	var first *SheetUnit
-	sheet := -1
+	sheet := len(f.pages) - 1
 	flush := func() {
-		if first == nil || len(lines) == 0 || sheet < 0 || sheet >= len(f.regions) {
+		if first == nil || len(lines) == 0 || sheet < 0 || sheet >= len(f.regions) || col >= len(cols) {
 			lines = nil
 			first = nil
 			return
 		}
-		box := HomeworkRegion{
+		left := cols[col][0]
+		width := snapMm(cols[col][1] - left)
+		f.regions[sheet] = append(f.regions[sheet], HomeworkRegion{
 			ID:      first.ID,
-			X:       first.X,
-			Y:       first.Y,
-			W:       first.W,
-			H:       first.H,
+			X:       snapMm(left),
+			Y:       snapMm(top),
+			W:       width,
+			H:       colH,
 			Dictate: true,
 			Dict:    dictID,
-			Count:   len(sentences),
+			Count:   len(lines),
 			Lines:   append([]DictationLine(nil), lines...),
-		}
-		for _, line := range lines {
-			x2 := math.Max(box.X+box.W, line.X+line.W)
-			y2 := math.Max(box.Y+box.H, line.Y+line.H)
-			box.X = math.Min(box.X, line.X)
-			box.Y = math.Min(box.Y, line.Y)
-			box.W = snapMm(x2 - box.X)
-			box.H = snapMm(y2 - box.Y)
-		}
-		f.regions[sheet] = append(f.regions[sheet], box)
+		})
 		lines = nil
 		first = nil
 	}
-	for i := range sentences {
-		if f.row+dictateRows > len(f.bands) {
-			flush()
+	nextColumn := func() {
+		flush()
+		col++
+		y = top
+		placed = 0
+		if col >= len(cols) {
 			f.newLatticePage()
+			sheet = len(f.pages) - 1
+			col = 0
 		}
-		width := snapMm(f.spanWidth())
-		unit := f.placeWide("answer", dictateRule(width, dictateRows), dictateRows)
+	}
+	for i := range sentences {
+		if placed >= per || (col == 0 && placed >= leftCount) {
+			nextColumn()
+		}
+		left := cols[col][0]
+		width := snapMm(cols[col][1] - left)
+		f.placeFixed(f.nextID("answer"), "answer", dictateLineRule(width), left, y, width, dictateLineH)
+		page := f.pages[len(f.pages)-1]
+		unit := page[len(page)-1]
 		if first == nil {
 			copy := unit
 			first = &copy
 			sheet = unit.Sheet - 1
 		}
 		lines = append(lines, DictationLine{I: i, X: unit.X, Y: unit.Y, W: unit.W, H: unit.H})
+		y = snapMm(y + dictateLineH)
+		placed++
 	}
 	flush()
-	if n := len(f.pages); n > 0 && len(f.pages[n-1]) > 0 {
-		f.parkWide()
-	}
+	f.parkWide()
 }
 
 // parkWide leaves the cursor past the last column so the next block

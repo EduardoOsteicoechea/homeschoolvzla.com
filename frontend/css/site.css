@@ -5699,15 +5699,18 @@ html[data-theme="dark"] .homework-task__bg:not([data-photo]) {
   cursor: default;
 }
 
-.homework-task__zoom-hits rect.homework-task__score-box[data-mark="ok"] {
+.homework-task__zoom-hits rect.homework-task__score-box[data-mark="ok"],
+.homework-task__zoom-sheet rect.homework-task__score-box[data-mark="ok"] {
   fill: #22c55e;
 }
 
-.homework-task__zoom-hits rect.homework-task__score-box[data-mark="mid"] {
+.homework-task__zoom-hits rect.homework-task__score-box[data-mark="mid"],
+.homework-task__zoom-sheet rect.homework-task__score-box[data-mark="mid"] {
   fill: #eab308;
 }
 
-.homework-task__zoom-hits rect.homework-task__score-box[data-mark="bad"] {
+.homework-task__zoom-hits rect.homework-task__score-box[data-mark="bad"],
+.homework-task__zoom-sheet rect.homework-task__score-box[data-mark="bad"] {
   fill: var(--color-err);
 }
 
@@ -5989,6 +5992,91 @@ body.homework-zoom-rail-on:has(.site-menu:not([hidden])) .homework-progress-rail
   .homework-progress-rail__voice span:nth-child(2) {
     transform: scaleY(1);
   }
+}
+
+.homework-dictate-rail {
+  position: fixed;
+  z-index: 20;
+  top: 0;
+  bottom: 0;
+  left: calc((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 4);
+  display: none;
+  flex-direction: column;
+  align-items: stretch;
+  width: calc((var(--button-size) * 2) + (var(--rail-gap) * 3) + var(--border-width));
+  padding: 0;
+  overflow: hidden;
+  border-right: var(--border-width) solid var(--color-border);
+  background: var(--color-bg);
+}
+
+body.homework-dictate-rail-on .homework-dictate-rail {
+  display: flex;
+}
+
+body:has(.site-menu:not([hidden])) .homework-dictate-rail {
+  left: calc(((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 4) + var(--modal-width));
+}
+
+.homework-dictate-rail__list {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--rail-gap);
+  min-height: 0;
+  width: 100%;
+  padding: var(--rail-gap) 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.homework-dictate-rail__list::-webkit-scrollbar {
+  width: 0.25rem;
+}
+
+.homework-dictate-rail__row {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--rail-gap);
+}
+
+.homework-dictate-rail button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--button-size);
+  height: var(--button-size);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.homework-dictate-rail button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.homework-dictate-rail button[aria-current="true"] {
+  color: var(--color-accent);
+  box-shadow: inset 0 calc(var(--border-width) * -3) 0 var(--color-accent);
+}
+
+.homework-dictate-rail .material-symbols-outlined {
+  font-size: var(--icon-size);
+  line-height: 1;
+}
+
+.homework-dictate-rail button[aria-pressed="true"] .material-symbols-outlined {
+  display: none;
+}
+
+.homework-dictate-rail button[aria-pressed="true"] .homework-progress-rail__voice {
+  display: flex;
 }
 
 .homework-task__dictate {
@@ -7750,6 +7838,46 @@ body.homework-pair-rail-on:has(.site-menu:not([hidden])):has(.chat-tray--immerse
 
 body.homework-pair-rail-on:has(.site-menu:not([hidden])):has(.chat-tray--immerse:not([hidden])) .homework-pair-rail {
   left: calc((((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 4) + (var(--modal-width) * 2)) + ((100% - (((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 5) + (var(--modal-width) * 2))) / 2));
+}
+
+body.homework-dictate-rail-on:not(.homework-pair-rail-on):not(:has(.site-menu:not([hidden]))) .homework-task,
+body.homework-dictate-rail-on:not(.homework-pair-rail-on):not(:has(.site-menu:not([hidden]))) .homework-task__zoom,
+body.homework-dictate-rail-on:not(.homework-pair-rail-on):not(:has(.site-menu:not([hidden]))) .homework-task__modal {
+  left: calc(((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 4) + ((var(--button-size) * 2) + (var(--rail-gap) * 3) + var(--border-width)));
+}
+
+body.homework-dictate-rail-on:not(.homework-pair-rail-on):not(:has(.site-menu:not([hidden])))[data-page="clases"] main,
+body.homework-dictate-rail-on:not(.homework-pair-rail-on):not(:has(.site-menu:not([hidden])))[data-page="actividades-editor"] main {
+  margin-left: calc(((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 4) + ((var(--button-size) * 2) + (var(--rail-gap) * 3) + var(--border-width)));
+}
+
+body.homework-dictate-rail-on:not(.homework-pair-rail-on):has(.site-menu:not([hidden])) .homework-task,
+body.homework-dictate-rail-on:not(.homework-pair-rail-on):has(.site-menu:not([hidden])) .homework-task__zoom,
+body.homework-dictate-rail-on:not(.homework-pair-rail-on):has(.site-menu:not([hidden])) .homework-task__modal {
+  left: calc(((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 4) + var(--modal-width) + ((var(--button-size) * 2) + (var(--rail-gap) * 3) + var(--border-width)));
+}
+
+body.homework-dictate-rail-on:not(.homework-pair-rail-on):has(.site-menu:not([hidden]))[data-page="clases"] main,
+body.homework-dictate-rail-on:not(.homework-pair-rail-on):has(.site-menu:not([hidden]))[data-page="actividades-editor"] main {
+  margin-left: calc(((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 4) + var(--modal-width) + ((var(--button-size) * 2) + (var(--rail-gap) * 3) + var(--border-width)));
+}
+
+body.homework-dictate-rail-on.homework-pair-rail-on:not(:has(.site-menu:not([hidden]))) .homework-task__zoom.homework-task--pair:not(.homework-task__read) {
+  left: calc(((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 5) + ((100% - ((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 5)) / 2) + ((var(--button-size) * 2) + (var(--rail-gap) * 3) + var(--border-width)));
+  width: calc(((100% - ((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 5)) / 2) - ((var(--button-size) * 2) + (var(--rail-gap) * 3) + var(--border-width)));
+}
+
+body.homework-dictate-rail-on.homework-pair-rail-on:not(:has(.site-menu:not([hidden]))) .homework-dictate-rail {
+  left: calc(((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 5) + ((100% - ((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 5)) / 2));
+}
+
+body.homework-dictate-rail-on.homework-pair-rail-on:has(.site-menu:not([hidden])) .homework-task__zoom.homework-task--pair:not(.homework-task__read) {
+  left: calc((((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 5) + var(--modal-width)) + ((100% - (((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 5) + var(--modal-width))) / 2) + ((var(--button-size) * 2) + (var(--rail-gap) * 3) + var(--border-width)));
+  width: calc(((100% - (((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 5) + var(--modal-width))) / 2) - ((var(--button-size) * 2) + (var(--rail-gap) * 3) + var(--border-width)));
+}
+
+body.homework-dictate-rail-on.homework-pair-rail-on:has(.site-menu:not([hidden])) .homework-dictate-rail {
+  left: calc((((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 5) + var(--modal-width)) + ((100% - (((var(--button-size) + (var(--rail-gap) * 3) + var(--border-width)) * 5) + var(--modal-width))) / 2));
 }
 
 body:has(.site-menu:not([hidden]))[data-page="agentes"] main {

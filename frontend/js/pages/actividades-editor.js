@@ -362,13 +362,16 @@ let zoomReview = null;
 const regionScores = new Map();
 const scoreByPrompt = new Map();
 const dictateAudio = new Map();
-const dictateMarks = new Map();
+const dictateScores = new Map();
 let dictateBar = null;
 let dictateNote = null;
 let dictateVoice = null;
 let dictateSpeak = null;
+let dictateRail = null;
+let dictateRailList = null;
 let dictateToken = 0;
 let dictateRun = 0;
+let dictatePlaying = -1;
 const dictateWriteMs = 48000;
 let classVoice = null;
 let classVoiceToken = 0;
@@ -2919,6 +2922,17 @@ function sheetRegions() {
     if (region.exercise) row.exercise = String(region.exercise);
     if (Number.isFinite(Number(region.a))) row.a = Number(region.a);
     if (Number.isFinite(Number(region.b))) row.b = Number(region.b);
+    if (region.dictate) {
+      row.dictate = true;
+      row.dict = Number(region.dict) || 0;
+      row.lines = (Array.isArray(region.lines) ? region.lines : []).map((line) => ({
+        i: Number(line?.i),
+        x: Number(line?.x),
+        y: Number(line?.y),
+        w: Number(line?.w),
+        h: Number(line?.h),
+      })).filter((line) => Number.isFinite(line.i) && line.w > 0 && line.h > 0);
+    }
     out.push(row);
   }
   return out;
@@ -3072,8 +3086,10 @@ function savedForRegion(region, index, regions) {
   return null;
 }
 
-function paintScoreBadge(region, saved) {
+function appendScoreBadge(parent, region, saved) {
+  if (!parent) return;
   const badge = document.createElementNS(SVG_NS, "g");
+  if (parent === zoomInk) badge.setAttribute("class", "homework-task__dictate-score");
   badge.setAttribute("pointer-events", "none");
   const mark = document.createElementNS(SVG_NS, "rect");
   const boxW = Math.min(8, region.w);
@@ -3093,7 +3109,11 @@ function paintScoreBadge(region, saved) {
   text.setAttribute("fill", band === "bad" ? "#f8fafc" : "#14281a");
   text.textContent = String(saved.score);
   badge.append(mark, text);
-  zoomHits.append(badge);
+  parent.append(badge);
+}
+
+function paintScoreBadge(region, saved) {
+  appendScoreBadge(zoomHits, region, saved);
 }
 
 function paintZoomHits() {
@@ -3120,6 +3140,13 @@ function paintZoomHits() {
   }
   if (!activitySheet()) return;
   regions.forEach((region, index) => {
+    if (region.dictate && region.lines?.length) {
+      for (const line of region.lines) {
+        const saved = dictateScores.get(dictateScoreKey(region.dict, line.i));
+        if (saved && Number.isInteger(saved.score)) paintScoreBadge(line, saved);
+      }
+      return;
+    }
     const saved = savedForRegion(region, index, regions);
     if (saved && Number.isInteger(saved.score)) paintScoreBadge(region, saved);
   });
@@ -3295,6 +3322,7 @@ function syncProgressRail() {
     pairNav.replaceChildren(...[dictateControl(), zoomPrev, zoomNext].filter(Boolean));
     revealDot(readDots);
     revealDot(zoomDots);
+    syncDictateRail();
     return;
   }
   pairDots.replaceChildren();
@@ -3304,6 +3332,7 @@ function syncProgressRail() {
     progressDots.replaceChildren(zoomDots);
     progressNav.replaceChildren(...[dictateControl(), zoomPrev, zoomNext].filter(Boolean));
     revealDot(zoomDots);
+    syncDictateRail();
     return;
   }
   parkZoomProgress();
@@ -3311,11 +3340,13 @@ function syncProgressRail() {
     progressDots.replaceChildren(readDots);
     progressNav.replaceChildren(...[readSpeak, readPrev, readNext].filter(Boolean));
     revealDot(readDots);
+    syncDictateRail();
     return;
   }
   parkReadProgress();
   progressDots.replaceChildren();
   progressNav.replaceChildren();
+  syncDictateRail();
 }
 
 function syncZoomRail() {
@@ -3563,24 +3594,18 @@ function paintZoomChrome() {
     ];
     if (state.zoomRegion?.dictate) {
       const busy = state.dictateBusy || off || Boolean(state.payload?.readOnly);
-      tools.push(railButton("Revisar esta oración", () => { void checkDictate("esta"); }, {
-        mark: "esta",
-        className: "homework-task__dictate-go",
-        disabled: busy,
-      }));
-      tools.push(railButton("Revisar todo el dictado", () => { void checkDictate("todo"); }, {
-        mark: "todo",
-        className: "homework-task__dictate-go",
+      tools.push(railButton("Revisar el dictado", () => { void checkDictateAll(); }, {
+        icon: "fact_check",
         disabled: busy,
       }));
     } else {
       tools.push(zoomReview);
-    }
-    if (state.immerseOn) {
-      tools.push(railButton("Chat", () => toggleImmerseChat(), {
-        icon: "forum",
-        pressed: Boolean(immerseChat?.isOpen()),
-      }));
+      if (state.immerseOn) {
+        tools.push(railButton("Chat", () => toggleImmerseChat(), {
+          icon: "forum",
+          pressed: Boolean(immerseChat?.isOpen()),
+        }));
+      }
     }
     zoomTools.replaceChildren(...tools);
   }
@@ -3641,9 +3666,19 @@ function syncDictateFocus(region) {
   }
 }
 
+function dictateScoreKey(dict, index) {
+  return `${planDay}:${section}:${dict || 0}:${index}`;
+}
+
 function dictateKey(index) {
   const region = state.zoomRegion;
-  return `${planDay}:${section}:${region?.dict || 0}:${index}`;
+  return dictateScoreKey(region?.dict || dictateHost(index)?.dict, index);
+}
+
+function dictateLines() {
+  const region = state.zoomRegion;
+  if (!region?.dictate) return [];
+  return (region.lines || []).filter((line) => Number.isFinite(line.i));
 }
 
 function dictatePieces() {
@@ -3664,6 +3699,7 @@ function sheetAt(index) {
 
 function stopDictate() {
   dictateToken += 1;
+  dictatePlaying = -1;
   if (!dictateVoice) return;
   dictateVoice.pause();
 }
@@ -3734,19 +3770,20 @@ async function toggleDictateVoice() {
     return;
   }
   const region = state.zoomRegion;
-  const count = Number(region?.count) || 0;
-  if (!region?.dictate || count < 1) return;
+  const lines = dictateLines();
+  if (!region?.dictate || !lines.length) return;
   stopClassVoice();
   const token = dictateRun + 1;
   dictateRun = token;
   dictateSpeak?.setAttribute("aria-pressed", "true");
-  let index = Number(state.dictateAt) || 0;
-  if (index < 0 || index >= count) index = 0;
-  for (; index < count; index += 1) {
+  let at = lines.findIndex((line) => line.i === state.dictateAt);
+  if (at < 0) at = 0;
+  for (; at < lines.length; at += 1) {
     if (token !== dictateRun) return;
+    const index = lines[at].i;
     state.dictateAt = index;
     paintDictateMark();
-    paintDictateBar();
+    paintDictateRail();
     const started = await playDictate(index);
     if (!started || token !== dictateRun) {
       if (token === dictateRun) dictateSpeak?.setAttribute("aria-pressed", "false");
@@ -3773,40 +3810,82 @@ function paintDictateMark() {
   rect.setAttribute("width", String(line.w));
   rect.setAttribute("height", String(line.h));
   zoomInk.append(rect);
+  paintDictateScores();
+}
+
+function paintDictateScores() {
+  zoomInk?.querySelectorAll(".homework-task__dictate-score").forEach((node) => node.remove());
+  const region = state.zoomRegion;
+  if (!region?.dictate || !zoomInk) return;
+  for (const line of region.lines || []) {
+    const saved = dictateScores.get(dictateScoreKey(region.dict, line.i));
+    if (!saved || !Number.isInteger(saved.score)) continue;
+    appendScoreBadge(zoomInk, line, saved);
+  }
+}
+
+function ensureDictateRail() {
+  if (dictateRail) return;
+  dictateRail = el("aside", { class: "homework-dictate-rail", "aria-label": "Dictado" });
+  dictateRailList = el("div", { class: "homework-dictate-rail__list" });
+  dictateRail.append(dictateRailList);
+  document.body.append(dictateRail);
+}
+
+function syncDictateRail() {
+  ensureDictateRail();
+  const on = Boolean(zoomModal && !zoomModal.hidden && state.zoomRegion?.dictate);
+  document.body.classList.toggle("homework-dictate-rail-on", on);
+  paintDictateRail();
+}
+
+function paintDictateRail() {
+  if (dictateBar) {
+    dictateBar.hidden = true;
+    dictateBar.replaceChildren();
+  }
+  if (!dictateRailList) return;
+  const lines = dictateLines();
+  const busy = state.dictateBusy || Boolean(state.payload?.readOnly);
+  dictateRailList.replaceChildren(...lines.map((line) => {
+    const label = `Oración ${line.i + 1}`;
+    const row = el("div", { class: "homework-dictate-rail__row" });
+    const speak = el("button", {
+      type: "button",
+      class: "homework-dictate-rail__speak",
+      title: label,
+      "aria-label": label,
+      "aria-pressed": dictatePlaying === line.i ? "true" : "false",
+    });
+    if (line.i === state.dictateAt) speak.setAttribute("aria-current", "true");
+    const voice = el("span", { class: "homework-progress-rail__voice", "aria-hidden": "true" });
+    voice.append(el("span"), el("span"), el("span"));
+    speak.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "volume_up"), voice);
+    speak.addEventListener("click", () => { void openDictateSentence(line.i); });
+    const review = el("button", {
+      type: "button",
+      title: `Revisar ${label}`,
+      "aria-label": `Revisar ${label}`,
+    });
+    review.disabled = busy;
+    review.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "fact_check"));
+    review.addEventListener("click", () => { void checkDictateLine(line.i); });
+    row.append(speak, review);
+    return row;
+  }));
+  const current = dictateRailList.querySelector("[aria-current='true']");
+  if (current) {
+    window.requestAnimationFrame(() => {
+      const scroller = dictateRailList;
+      if (!scroller || !current.isConnected) return;
+      const top = current.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop;
+      scroller.scrollTop = Math.max(0, top - (scroller.clientHeight - current.offsetHeight) / 2);
+    });
+  }
 }
 
 function paintDictateBar() {
-  if (!dictateBar) return;
-  const region = state.zoomRegion;
-  const count = region?.dictate ? Number(region.count) || 0 : 0;
-  dictateBar.hidden = count === 0;
-  if (!count) {
-    dictateBar.replaceChildren();
-    if (dictateNote && !state.dictateBusy) {
-      dictateNote.hidden = true;
-      dictateNote.textContent = "";
-    }
-    return;
-  }
-  dictateBar.replaceChildren(...Array.from({ length: count }, (_, index) => {
-    const label = `Oración ${index + 1}`;
-    const button = el("button", {
-      type: "button",
-      class: "homework-task__zoom-dot",
-      title: label,
-      "aria-label": label,
-    });
-    if (index === state.dictateAt) button.setAttribute("aria-current", "true");
-    const mark = dictateMarks.get(dictateKey(index));
-    if (mark) button.dataset.mark = mark;
-    button.addEventListener("click", () => { void openDictateSentence(index); });
-    return button;
-  }));
-  const current = dictateBar.querySelector("[aria-current='true']");
-  if (current) {
-    const left = current.offsetLeft - (dictateBar.clientWidth - current.offsetWidth) / 2;
-    dictateBar.scrollLeft = Math.max(0, left);
-  }
+  paintDictateRail();
 }
 
 function setDictateNote(text) {
@@ -3819,15 +3898,15 @@ function setDictateNote(text) {
 async function openDictateSentence(index) {
   stopDictateRun();
   const region = state.zoomRegion;
-  if (!region?.dictate || index < 0 || index >= (Number(region.count) || 0)) return;
   const host = dictateHost(index);
+  if (!region?.dictate || !host) return;
   state.dictateAt = index;
-  if (host && (host.sheet !== region.sheet || host.id !== region.id)) {
+  if (host.sheet !== region.sheet || host.id !== region.id) {
     const at = classQuestions().findIndex((item) => item.sheet === host.sheet && item.id === host.id);
-    if (at >= 0) showZoomQuestion(at);
+    if (at >= 0) showZoomQuestion(at, { keepDictate: true });
   } else {
     paintDictateMark();
-    paintDictateBar();
+    paintDictateRail();
   }
   await playDictate(index);
 }
@@ -3879,7 +3958,10 @@ async function playDictate(index) {
     }
     return false;
   }
-  return token === dictateToken;
+  if (token !== dictateToken) return false;
+  dictatePlaying = index;
+  paintDictateRail();
+  return true;
 }
 
 async function dictateImage(scope) {
@@ -3934,6 +4016,22 @@ function stitchBlobs(blobs) {
   });
 }
 
+async function checkDictateLine(index) {
+  if (state.dictateBusy || state.payload?.readOnly) return;
+  state.dictateAt = index;
+  paintDictateMark();
+  paintDictateRail();
+  await checkDictate("esta");
+}
+
+async function checkDictateAll() {
+  const lines = dictateLines();
+  for (const line of lines) {
+    if (!state.zoomRegion?.dictate) return;
+    await checkDictateLine(line.i);
+  }
+}
+
 async function checkDictate(scope) {
   const region = state.zoomRegion;
   if (!region?.dictate || state.dictateBusy || state.payload?.readOnly) return;
@@ -3963,14 +4061,14 @@ async function checkDictate(scope) {
       return;
     }
     const copied = Boolean(res.data?.ok);
-    const mark = copied ? "ok" : "bad";
-    if (scope === "todo") {
-      const count = Number(region.count) || 0;
-      for (let i = 0; i < count; i += 1) dictateMarks.set(dictateKey(i), mark);
-    } else {
-      dictateMarks.set(dictateKey(state.dictateAt), mark);
-    }
+    const score = copied ? 100 : 0;
+    dictateScores.set(dictateScoreKey(host.dict, state.dictateAt), {
+      score,
+      text: res.data?.text || "",
+    });
     setDictateNote(res.data?.text || (copied ? "Copiaste esta parte." : "Falta algo. Escucha otra vez."));
+    paintDictateScores();
+    paintZoomHits();
   } catch (err) {
     setDictateNote("");
     showErrorModal({ message: err instanceof Error ? err.message : "No se pudo revisar el dictado." });
@@ -4339,6 +4437,7 @@ function showZoomQuestion(index, opts = {}) {
   state.immerseAt = at;
   const q = questions[at];
   state.zoomRegion = q;
+  if (q.dictate) immerseChat?.close();
   syncDictateFocus(q);
   if (q.sheet !== state.sheetIndex) showSheet(q.sheet, { keepZoom: true, keepRead: true });
   fillZoomSheet(q);
