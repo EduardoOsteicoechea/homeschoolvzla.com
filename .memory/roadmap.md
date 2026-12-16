@@ -50,6 +50,7 @@
 | web | La nota visible es la del último intento corregido. Los días 51, 52 y 53 tienen una celda por materia de la ficha. Asentar el día 52 o las cuentas largas escribe solo esos campos, y un guardado que borraría notas se rechaza. | Una copia incompleta del alumno, al reemplazar el documento, podía dejar la semana y Progreso sin las notas que seguían en el intento. |
 | web | Inteligencia artificial del día 53 queda en 100 cuando se sube el video de la pared. Solo se escribe esa materia. | La actividad es la foto y la animación, y la hoja no tiene preguntas. |
 | web | Cada multiplicación larga y cada división de la planilla va en una hoja de recuadros cuadrados. El recuadro sigue diciendo si es multiplicación o división y cuáles son los dos números. Las tablas no cambian. | La cuenta salía en cifras sueltas y el recorte no mostraba los lugares, así que la revisión leía mal la imagen. |
+| web | La planilla de Matemática del día 54 es una cuadrícula de cuadros de 3 mm, sin hueco, de borde a borde. Cada tabla, producto y división ocupa casillas enteras, y la tinta usa esas mismas casillas. | El fondo y el recuadro de dibujo tenían medidas distintas, y la revisión no sabía dónde recortar. |
 
 ## Siguiente, en orden
 

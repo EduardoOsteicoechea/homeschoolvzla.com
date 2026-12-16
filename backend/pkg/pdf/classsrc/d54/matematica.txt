@@ -17,6 +17,7 @@ Si en la fila hay un círculo, esa casilla sobra. Si hay una casa sin el lado de
 No copies el número de la figura de al lado. Cuentas cada borde desde una esquina y no la cuentas dos veces.
 
 ## La planilla
-La segunda hoja sigue siendo la planilla del día 49, con números distintos. Sirve de repaso de las cuentas.
+La segunda hoja es una cuadrícula. Cuadrícula quiere decir cuadros iguales, pegados, sin hueco entre ellos.
+Ahí van las tablas, los productos y las divisiones. Sirve de repaso de las cuentas.
 
 En las figuras, deja fuera el círculo y la figura abierta. El resto entra si el borde cierra.

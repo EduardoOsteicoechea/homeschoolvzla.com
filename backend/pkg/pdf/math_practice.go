@@ -9,12 +9,17 @@ import (
 )
 
 const (
-	mathTop    = 14.0
-	mathBottom = 206.0
-	mathStep   = 4.0
-	mathSub    = 29.85
-	mathSubW   = 28.0
-	gridN      = 8
+	mathTop        = 14.0
+	mathBottom     = 206.0
+	mathStep       = 4.0
+	mathSub        = 29.85
+	mathSubW       = 28.0
+	gridN          = 8
+	mathCell       = 3.0
+	mathOriginX    = 6.0
+	mathOriginY    = 6.0
+	mathSquareCols = 89
+	mathSquareRows = 68
 )
 
 func (f *unitFlow) put(kind string, x, y, w, h float64, body string) SheetUnit {
@@ -49,6 +54,9 @@ func (f *unitFlow) attachMathPractice() {
 }
 
 func (f *unitFlow) mathPractice() ([]SheetUnit, []HomeworkRegion) {
+	if f.day == 54 {
+		return f.mathSquareSheet()
+	}
 	var units []SheetUnit
 	var regions []HomeworkRegion
 	mults, left, thirds, fourths := f.practiceNumbers()
@@ -231,7 +239,124 @@ func gridRule(b *strings.Builder, row int, cell float64) {
 	fmt.Fprintf(b, `<line x1="0.30" y1="%.2f" x2="%.2f" y2="%.2f" stroke="#111111" stroke-width="0.35"/>`, y, side-0.30, y)
 }
 
-func (f *unitFlow) tableColumn(bottomY float64) ([]SheetUnit, []HomeworkRegion) {
+func mathAt(col, row int) (float64, float64) {
+	return snapMm(mathOriginX + float64(col)*mathCell), snapMm(mathOriginY + float64(row)*mathCell)
+}
+
+func (f *unitFlow) mathSquareSheet() ([]SheetUnit, []HomeworkRegion) {
+	mults, left, thirds, fourths := f.practiceNumbers()
+	var body strings.Builder
+	paintSquareLattice(&body)
+	var regions []HomeworkRegion
+	facts := f.shuffledFacts()
+	const tableRows = 24
+	const tableCols = 10
+	for side := 0; side < 2; side++ {
+		chunk := facts[side*tableRows : (side+1)*tableRows]
+		col := side * tableCols
+		for i, fact := range chunk {
+			row := 1 + i
+			paintTableFact(&body, col, row, fact[0], fact[1])
+			regions = append(regions, f.squareRegion(col, row, tableCols, 1, col+6, row, 4, 1, "tabla", fact[0], fact[1]))
+		}
+	}
+	regions = append(regions, f.paintProduct(&body, 0, 25, left[0][0], left[0][1]))
+	regions = append(regions, f.paintProduct(&body, 8, 25, left[1][0], left[1][1]))
+	for i, item := range mults {
+		regions = append(regions, f.paintProduct(&body, 20, 1+i*8, item[0], item[1]))
+	}
+	for i, item := range thirds {
+		regions = append(regions, f.paintDivision(&body, 28, 1+i*8, 8, item[0], item[1]))
+	}
+	for i, item := range fourths {
+		regions = append(regions, f.paintDivision(&body, 36, 1+i*8, 10, item[0], item[1]))
+	}
+	return []SheetUnit{f.put("grid", 0, 0, unitPageW, unitPageH, body.String())}, regions
+}
+
+func paintSquareLattice(b *strings.Builder) {
+	x0, yTop := mathAt(0, 1)
+	x1, _ := mathAt(mathSquareCols, 0)
+	_, yBot := mathAt(0, mathSquareRows)
+	for c := 0; c <= mathSquareCols; c++ {
+		x, _ := mathAt(c, 0)
+		fmt.Fprintf(b, `<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke="#c6c6c6" stroke-width="0.18"/>`, x, yTop, x, yBot)
+	}
+	for r := 1; r <= mathSquareRows; r++ {
+		_, y := mathAt(0, r)
+		fmt.Fprintf(b, `<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke="#c6c6c6" stroke-width="0.18"/>`, x0, y, x1, y)
+	}
+}
+
+func (f *unitFlow) squareRegion(col, row, cols, rows, inkCol, inkRow, inkCols, inkRows int, exercise string, a, b int) HomeworkRegion {
+	x, y := mathAt(col, row)
+	ix, iy := mathAt(inkCol, inkRow)
+	h := snapMm(float64(rows) * mathCell)
+	return HomeworkRegion{
+		ID: f.nextID("question"), X: x, Y: y,
+		W: snapMm(float64(cols) * mathCell), H: h,
+		PromptH: h,
+		InkX:    ix, InkY: iy,
+		InkW:     snapMm(float64(inkCols) * mathCell),
+		InkH:     snapMm(float64(inkRows) * mathCell),
+		Exercise: exercise, A: a, B: b,
+	}
+}
+
+func paintTableFact(b *strings.Builder, col, row, a, n int) {
+	x, y := mathAt(col, row)
+	fmt.Fprintf(b, `<text x="%.2f" y="%.2f" font-size="2.10" font-family="Helvetica, Arial, sans-serif" fill="#111111">%d × %d =</text>`, x+0.35, y+2.15, a, n)
+}
+
+func (f *unitFlow) paintProduct(b *strings.Builder, col, row, a, n int) HomeworkRegion {
+	writeRightAt(b, a, row+1, col+gridN-1)
+	writeRightAt(b, n, row+2, col+gridN-1)
+	width := len(strconv.Itoa(a))
+	if places := len(strconv.Itoa(n)); places > width {
+		width = places
+	}
+	squareLabel(b, col+gridN-1-width, row+2, "×")
+	squareRule(b, col, row+3, gridN)
+	squareRule(b, col, row+6, gridN)
+	return f.squareRegion(col, row, gridN, gridN, col, row, gridN, gridN, "multiplicacion", a, n)
+}
+
+func (f *unitFlow) paintDivision(b *strings.Builder, col, row, cols, dividend, divisor int) HomeworkRegion {
+	text := strconv.Itoa(dividend)
+	for i := 0; i < len(text); i++ {
+		squareLabel(b, col+i, row+1, text[i:i+1])
+	}
+	barX, _ := mathAt(col+len(text), 0)
+	_, top := mathAt(0, row)
+	_, mid := mathAt(0, row+1)
+	_, bot := mathAt(0, row+4)
+	right, _ := mathAt(col+cols, 0)
+	fmt.Fprintf(b, `<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke="#111111" stroke-width="0.40"/>`, barX, top+0.25, barX, bot)
+	fmt.Fprintf(b, `<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke="#111111" stroke-width="0.40"/>`, barX, mid, right-0.25, mid)
+	squareLabel(b, col+len(text), row+1, strconv.Itoa(divisor))
+	return f.squareRegion(col, row, cols, gridN, col, row, cols, gridN, "division", dividend, divisor)
+}
+
+func writeRightAt(b *strings.Builder, n, row, lastCol int) {
+	text := strconv.Itoa(n)
+	for i := 0; i < len(text); i++ {
+		squareLabel(b, lastCol-(len(text)-1-i), row, text[i:i+1])
+	}
+}
+
+func squareLabel(b *strings.Builder, col, row int, s string) {
+	x, y := mathAt(col, row)
+	fmt.Fprintf(b, `<text x="%.2f" y="%.2f" text-anchor="middle" font-size="2.00" font-family="Helvetica, Arial, sans-serif" fill="#111111">%s</text>`,
+		x+mathCell*0.5, y+mathCell*0.72, xmlText(s))
+}
+
+func squareRule(b *strings.Builder, col, row, cols int) {
+	x0, y := mathAt(col, row)
+	x1, _ := mathAt(col+cols, 0)
+	fmt.Fprintf(b, `<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke="#111111" stroke-width="0.35"/>`, x0+0.2, y, x1-0.2, y)
+}
+
+func (f *unitFlow) shuffledFacts() [][2]int {
 	facts := make([][2]int, 0, 84)
 	for n := 6; n <= 12; n++ {
 		for k := 1; k <= 12; k++ {
@@ -254,6 +379,11 @@ func (f *unitFlow) tableColumn(bottomY float64) ([]SheetUnit, []HomeworkRegion) 
 		}
 		facts[i], facts[j] = facts[j], facts[i]
 	}
+	return facts
+}
+
+func (f *unitFlow) tableColumn(bottomY float64) ([]SheetUnit, []HomeworkRegion) {
+	facts := f.shuffledFacts()
 	h := bottomY - mathTop - 2
 	const line = 5.0
 	rows := int((h - 2.75) / line)
