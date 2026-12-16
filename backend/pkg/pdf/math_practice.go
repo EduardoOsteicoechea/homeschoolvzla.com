@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math"
 	"math/rand"
+	"strconv"
 	"strings"
 )
 
@@ -11,9 +12,9 @@ const (
 	mathTop    = 14.0
 	mathBottom = 206.0
 	mathStep   = 4.0
-	mathDigit  = 6.0
 	mathSub    = 29.85
 	mathSubW   = 28.0
+	gridN      = 8
 )
 
 func (f *unitFlow) put(kind string, x, y, w, h float64, body string) SheetUnit {
@@ -54,33 +55,32 @@ func (f *unitFlow) mathPractice() ([]SheetUnit, []HomeworkRegion) {
 	const multH = 6 * mathStep
 	pitch := (mathBottom - mathTop - multH) / 4
 	fourthY := mathTop + 3*pitch
-	fifthY := mathTop + 4*pitch
 	facts, factRegions := f.tableColumn(fourthY)
 	units = append(units, facts...)
 	regions = append(regions, factRegions...)
-	leftA := f.multUnit(0, left[0][0], left[0][1], fourthY)
-	leftB := f.multUnit(0, left[1][0], left[1][1], fifthY)
-	units = append(units, leftA, leftB)
-	regions = append(regions, practiceRoom(leftA, fifthY, "multiplicacion", left[0][0], left[0][1]), practiceRoom(leftB, mathBottom, "multiplicacion", left[1][0], left[1][1]))
+	slot := (mathBottom - mathTop) / float64(len(mults))
 	for i, item := range mults {
-		y := mathTop + float64(i)*pitch
-		unit := f.multUnit(1, item[0], item[1], y)
+		unit, region := f.placeSquared(1, mathTop+float64(i)*slot, slot, "multiplicacion", item[0], item[1], multGrid)
 		units = append(units, unit)
-		next := y + pitch
-		if i == len(mults)-1 {
-			next = mathBottom
-		}
-		regions = append(regions, practiceRoom(unit, next, "multiplicacion", item[0], item[1]))
+		regions = append(regions, region)
 	}
+	leftSlot := (mathBottom - fourthY) / float64(len(left))
+	for i, item := range left {
+		unit, region := f.placeSquared(0, fourthY+float64(i)*leftSlot, leftSlot, "multiplicacion", item[0], item[1], multGrid)
+		units = append(units, unit)
+		regions = append(regions, region)
+	}
+	thirdSlot := (mathBottom - mathTop) / float64(len(thirds))
 	for i, item := range thirds {
-		unit := f.longDiv(2, 14+float64(i)*48, 46, item[0], item[1])
+		unit, region := f.placeSquared(2, mathTop+float64(i)*thirdSlot, thirdSlot, "division", item[0], item[1], divGrid)
 		units = append(units, unit)
-		regions = append(regions, practiceBox(unit, 12, "division", item[0], item[1]))
+		regions = append(regions, region)
 	}
+	fourthSlot := (mathBottom - mathTop) / float64(len(fourths))
 	for i, item := range fourths {
-		unit := f.longDiv(3, 14+float64(i)*64, 62, item[0], item[1])
+		unit, region := f.placeSquared(3, mathTop+float64(i)*fourthSlot, fourthSlot, "division", item[0], item[1], divGrid)
 		units = append(units, unit)
-		regions = append(regions, practiceBox(unit, 12, "division", item[0], item[1]))
+		regions = append(regions, region)
 	}
 	return units, regions
 }
@@ -139,63 +139,96 @@ func practiceBox(unit SheetUnit, promptH float64, exercise string, a, b int) Hom
 	}
 }
 
-// practiceRoom is the printed problem plus the blank lines under it, up to the next problem.
-func practiceRoom(unit SheetUnit, next float64, exercise string, a, b int) HomeworkRegion {
-	h := next - unit.Y
-	if next < mathBottom-0.5 {
-		h -= 2
+func (f *unitFlow) placeSquared(col int, y, slot float64, exercise string, a, b int, draw func(int, int, float64) string) (SheetUnit, HomeworkRegion) {
+	room := slot - 1.5
+	if room < 18 {
+		room = slot
 	}
-	if h < unit.H {
-		h = unit.H
-	}
-	h = snapMm(h)
-	inkY := unit.Y + unit.H
-	inkH := h - unit.H
-	if inkH < 8 {
-		inkY = unit.Y
-		inkH = h
-	}
-	return HomeworkRegion{
-		ID: unit.ID, X: unit.X, Y: unit.Y, W: unit.W, H: h,
-		PromptH:  h,
-		InkX:     unit.X,
-		InkY:     snapMm(inkY),
-		InkW:     unit.W,
-		InkH:     snapMm(inkH),
-		Exercise: exercise,
-		A:        a,
-		B:        b,
-	}
+	limit := math.Min(f.mathW()-0.4, room)
+	cell, side := fitSquare(limit, gridN)
+	x := snapMm(f.cols[col][0] + f.mathW() - side)
+	unit := f.put("question", x, y, side, side, draw(a, b, cell))
+	return unit, practiceBox(unit, side, exercise, a, b)
 }
 
-func (f *unitFlow) multUnit(col, a, b int, y float64) SheetUnit {
+func fitSquare(limit float64, n int) (cell, side float64) {
+	if limit < 16 {
+		limit = 16
+	}
+	cell = snapMm(limit / float64(n))
+	for cell > unitQuantum && float64(n)*cell > limit+0.001 {
+		cell = snapMm(cell - unitQuantum)
+	}
+	side = snapMm(float64(n) * cell)
+	return cell, side
+}
+
+func multGrid(a, b int, cell float64) string {
 	var body strings.Builder
-	f.writeDigits(&body, a, 4, 0)
-	fmt.Fprintf(&body, `<text x="%.2f" y="%.2f" font-size="3.00" font-weight="400" font-family="Helvetica, Arial, sans-serif">×</text>`, f.cellX(3)+1.5, mathRowY(1))
-	f.writeDigits(&body, b, 3, 1)
-	f.mathRule(&body, 2)
-	return f.put("question", f.cols[col][0], y, f.mathW(), 6*mathStep, body.String())
+	squarePaper(&body, cell, gridN)
+	writeRight(&body, a, 1, gridN-1, cell)
+	writeRight(&body, b, 2, gridN-1, cell)
+	width := len(strconv.Itoa(a))
+	if places := len(strconv.Itoa(b)); places > width {
+		width = places
+	}
+	cellLabel(&body, gridN-1-width, 2, cell, "×")
+	gridRule(&body, 3, cell)
+	gridRule(&body, 6, cell)
+	return body.String()
 }
 
-func (f *unitFlow) writeDigits(b *strings.Builder, n, places, row int) {
-	digits := fmt.Sprintf("%0*d", places, n)
-	for i := 0; i < places; i++ {
-		place := places - 1 - i
-		fmt.Fprintf(b, `<text x="%.2f" y="%.2f" font-size="3.00" font-weight="400" font-family="Helvetica, Arial, sans-serif">%c</text>`,
-			f.cellX(place)+1.70, mathRowY(row), digits[i])
+func divGrid(dividend, divisor int, cell float64) string {
+	var body strings.Builder
+	squarePaper(&body, cell, gridN)
+	text := strconv.Itoa(dividend)
+	for i := 0; i < len(text); i++ {
+		cellLabel(&body, i, 1, cell, text[i:i+1])
+	}
+	barX := snapMm(float64(len(text)) * cell)
+	side := snapMm(float64(gridN) * cell)
+	barY := snapMm(cell)
+	fmt.Fprintf(&body, `<line x1="%.2f" y1="0.25" x2="%.2f" y2="%.2f" stroke="#111111" stroke-width="0.40"/>`, barX, barX, snapMm(4*cell))
+	fmt.Fprintf(&body, `<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke="#111111" stroke-width="0.40"/>`, barX, barY, side-0.25, barY)
+	cellLabel(&body, len(text), 1, cell, strconv.Itoa(divisor))
+	return body.String()
+}
+
+func squarePaper(b *strings.Builder, cell float64, n int) {
+	side := snapMm(float64(n) * cell)
+	fmt.Fprintf(b, `<rect x="0" y="0" width="%.2f" height="%.2f" fill="#ffffff"/>`, side, side)
+	for i := 1; i < n; i++ {
+		p := snapMm(float64(i) * cell)
+		fmt.Fprintf(b, `<line x1="%.2f" y1="0" x2="%.2f" y2="%.2f" stroke="#c6c6c6" stroke-width="0.18"/>`, p, p, side)
+		fmt.Fprintf(b, `<line x1="0" y1="%.2f" x2="%.2f" y2="%.2f" stroke="#c6c6c6" stroke-width="0.18"/>`, p, side, p)
+	}
+	fmt.Fprintf(b, `<rect x="0.15" y="0.15" width="%.2f" height="%.2f" fill="none" stroke="#b0b0b0" stroke-width="0.30"/>`, side-0.30, side-0.30)
+}
+
+func writeRight(b *strings.Builder, n, row, lastCol int, cell float64) {
+	text := strconv.Itoa(n)
+	for i := 0; i < len(text); i++ {
+		cellLabel(b, lastCol-(len(text)-1-i), row, cell, text[i:i+1])
 	}
 }
 
-func (f *unitFlow) cellX(placeFromRight int) float64 {
-	return f.mathW() - 1 - float64(placeFromRight+1)*mathDigit
+func cellLabel(b *strings.Builder, col, row int, cell float64, s string) {
+	x := snapMm((float64(col) + 0.5) * cell)
+	y := snapMm((float64(row) + 0.72) * cell)
+	size := snapMm(cell * 0.52)
+	if size > 3.2 {
+		size = 3.2
+	}
+	if size < 2 {
+		size = 2
+	}
+	fmt.Fprintf(b, `<text x="%.2f" y="%.2f" text-anchor="middle" font-size="%.2f" font-family="Helvetica, Arial, sans-serif" fill="#111111">%s</text>`, x, y, size, xmlText(s))
 }
 
-func mathRowY(row int) float64 { return float64(row)*mathStep + 2.75 }
-
-func (f *unitFlow) mathRule(b *strings.Builder, afterRow int) {
-	y := float64(afterRow) * mathStep
-	fmt.Fprintf(b, `<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke="#000" stroke-width="0.30"/>`,
-		f.cellX(6), y, f.mathW()-1, y)
+func gridRule(b *strings.Builder, row int, cell float64) {
+	y := snapMm(float64(row) * cell)
+	side := snapMm(float64(gridN) * cell)
+	fmt.Fprintf(b, `<line x1="0.30" y1="%.2f" x2="%.2f" y2="%.2f" stroke="#111111" stroke-width="0.35"/>`, y, side-0.30, y)
 }
 
 func (f *unitFlow) tableColumn(bottomY float64) ([]SheetUnit, []HomeworkRegion) {
@@ -244,28 +277,6 @@ func (f *unitFlow) tableColumn(bottomY float64) ([]SheetUnit, []HomeworkRegion) 
 		}
 	}
 	return units, regions
-}
-
-func (f *unitFlow) longDiv(col int, y, h float64, dividend, divisor int) SheetUnit {
-	body := mathDivision(dividend, divisor, 5, 4, mathDigit)
-	return f.put("question", f.cols[col][0], y, f.mathW(), h, body)
-}
-
-func mathDivision(dividend, divisor int, baseline, x0, step float64) string {
-	text := fmt.Sprintf("%d", dividend)
-	var b strings.Builder
-	x := x0
-	size := 3.0
-	for _, ch := range text {
-		fmt.Fprintf(&b, `<text x="%.2f" y="%.2f" font-size="%.2f" font-weight="400" font-family="Helvetica, Arial, sans-serif">%c</text>`, x, baseline, size, ch)
-		x += step
-	}
-	barX := x + 0.6
-	barY := baseline + 0.8
-	fmt.Fprintf(&b, `<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke="#000" stroke-width="0.30"/>`, barX, baseline-2.6, barX, barY+3)
-	fmt.Fprintf(&b, `<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke="#000" stroke-width="0.30"/>`, barX, barY, barX+step*2.2, barY)
-	fmt.Fprintf(&b, `<text x="%.2f" y="%.2f" font-size="%.2f" font-weight="400" font-family="Helvetica, Arial, sans-serif">%d</text>`, barX+0.8, baseline, size, divisor)
-	return b.String()
 }
 
 func (f *unitFlow) mathShapes() []SheetUnit {
