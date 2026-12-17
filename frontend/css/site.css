@@ -8302,6 +8302,49 @@ body[data-page="preparacion"] main {
   overflow-x: auto;
 }
 
+body.homework-plan-sheet.homework-zoom-rail-on .homework-zoom-rail,
+body.homework-plan-sheet.homework-progress-rail-on .homework-progress-rail,
+body.homework-plan-sheet.homework-pair-rail-on .homework-pair-rail,
+body.homework-plan-sheet.homework-dictate-rail-on .homework-dictate-rail {
+  display: none;
+}
+
+body.homework-plan-sheet.homework-zoom-rail-on:not(:has(.site-menu:not([hidden]))):not(:has(.chat-tray--immerse:not([hidden]))) .homework-task,
+body.homework-plan-sheet.homework-zoom-rail-on:not(:has(.site-menu:not([hidden]))):not(:has(.chat-tray--immerse:not([hidden]))) .homework-task__modal,
+body.homework-plan-sheet.homework-progress-rail-on:not(.homework-zoom-rail-on):not(:has(.site-menu:not([hidden]))) .homework-task,
+body.homework-plan-sheet.homework-progress-rail-on:not(.homework-zoom-rail-on):not(:has(.site-menu:not([hidden]))) .homework-task__modal,
+body.homework-plan-sheet.homework-dictate-rail-on:not(.homework-pair-rail-on):not(:has(.site-menu:not([hidden]))) .homework-task,
+body.homework-plan-sheet.homework-dictate-rail-on:not(.homework-pair-rail-on):not(:has(.site-menu:not([hidden]))) .homework-task__modal {
+  left: calc((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width));
+}
+
+body.homework-plan-sheet.homework-zoom-rail-on:not(:has(.site-menu:not([hidden]))):not(:has(.chat-tray--immerse:not([hidden])))[data-page="clases"] main,
+body.homework-plan-sheet.homework-zoom-rail-on:not(:has(.site-menu:not([hidden]))):not(:has(.chat-tray--immerse:not([hidden])))[data-page="actividades-editor"] main,
+body.homework-plan-sheet.homework-progress-rail-on:not(.homework-zoom-rail-on):not(:has(.site-menu:not([hidden])))[data-page="clases"] main,
+body.homework-plan-sheet.homework-progress-rail-on:not(.homework-zoom-rail-on):not(:has(.site-menu:not([hidden])))[data-page="actividades-editor"] main,
+body.homework-plan-sheet.homework-dictate-rail-on:not(.homework-pair-rail-on):not(:has(.site-menu:not([hidden])))[data-page="clases"] main,
+body.homework-plan-sheet.homework-dictate-rail-on:not(.homework-pair-rail-on):not(:has(.site-menu:not([hidden])))[data-page="actividades-editor"] main {
+  margin-left: calc((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width));
+}
+
+body.homework-plan-sheet.homework-zoom-rail-on:has(.site-menu:not([hidden])):not(:has(.chat-tray--immerse:not([hidden]))) .homework-task,
+body.homework-plan-sheet.homework-zoom-rail-on:has(.site-menu:not([hidden])):not(:has(.chat-tray--immerse:not([hidden]))) .homework-task__modal,
+body.homework-plan-sheet.homework-progress-rail-on:not(.homework-zoom-rail-on):has(.site-menu:not([hidden])) .homework-task,
+body.homework-plan-sheet.homework-progress-rail-on:not(.homework-zoom-rail-on):has(.site-menu:not([hidden])) .homework-task__modal,
+body.homework-plan-sheet.homework-dictate-rail-on:not(.homework-pair-rail-on):has(.site-menu:not([hidden])) .homework-task,
+body.homework-plan-sheet.homework-dictate-rail-on:not(.homework-pair-rail-on):has(.site-menu:not([hidden])) .homework-task__modal {
+  left: calc((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width) + var(--modal-width));
+}
+
+body.homework-plan-sheet.homework-zoom-rail-on:has(.site-menu:not([hidden])):not(:has(.chat-tray--immerse:not([hidden])))[data-page="clases"] main,
+body.homework-plan-sheet.homework-zoom-rail-on:has(.site-menu:not([hidden])):not(:has(.chat-tray--immerse:not([hidden])))[data-page="actividades-editor"] main,
+body.homework-plan-sheet.homework-progress-rail-on:not(.homework-zoom-rail-on):has(.site-menu:not([hidden]))[data-page="clases"] main,
+body.homework-plan-sheet.homework-progress-rail-on:not(.homework-zoom-rail-on):has(.site-menu:not([hidden]))[data-page="actividades-editor"] main,
+body.homework-plan-sheet.homework-dictate-rail-on:not(.homework-pair-rail-on):has(.site-menu:not([hidden]))[data-page="clases"] main,
+body.homework-plan-sheet.homework-dictate-rail-on:not(.homework-pair-rail-on):has(.site-menu:not([hidden]))[data-page="actividades-editor"] main {
+  margin-left: calc((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width) + var(--modal-width));
+}
+
 @media print {
   .site-rail,
   .site-menu,

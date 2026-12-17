@@ -3343,6 +3343,15 @@ function parkReadProgress() {
 function syncProgressRail() {
   ensureProgressRail();
   ensurePairRail();
+  if (planningOpen()) {
+    document.body.classList.remove(
+      "homework-zoom-rail-on",
+      "homework-progress-rail-on",
+      "homework-pair-rail-on",
+      "homework-dictate-rail-on",
+    );
+    return;
+  }
   const zoomOn = Boolean(zoomModal && !zoomModal.hidden);
   const readOn = Boolean(classRead && !classRead.hidden);
   const pair = zoomOn && readOn;
@@ -3901,6 +3910,10 @@ function ensureDictateRail() {
 
 function syncDictateRail() {
   ensureDictateRail();
+  if (planningOpen()) {
+    document.body.classList.remove("homework-dictate-rail-on");
+    return;
+  }
   const on = Boolean(zoomModal && !zoomModal.hidden && state.zoomRegion?.dictate);
   document.body.classList.toggle("homework-dictate-rail-on", on);
   paintDictateRail();
@@ -5342,6 +5355,7 @@ function syncPlanRail() {
   const plan = planningOpen();
   document.body.classList.toggle("homework-plan-sheet", plan);
   if (inkRail) inkRail.hidden = plan;
+  syncProgressRail();
   return plan;
 }
 
