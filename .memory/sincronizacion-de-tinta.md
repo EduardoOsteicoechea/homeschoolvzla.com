@@ -44,7 +44,7 @@ Más eps significa menos puntos y trazos más "rectos". Menos eps significa más
 ### 3. Sin conexión: la cola
 
 - Web: IndexedDB (`frontend/js/lib/homework-store.js`), stores `ink` y `outbox`. `flushOutbox` reintenta con `RETRY_MS = [1000, 3000, 8000, 20000, 45000, 60000]`.
-- El botón **Subir** de la barra izquierda lista las hojas de esa cola y, al confirmar, las manda. Incluye las que un «Este día ya pasó» había detenido y las que el servidor rechazó una vez. Ese 409 no vuelve a detenerlas. Un envío de Subir se une al dibujo que ya está en el servidor, también si la materia ya tiene nota. Una hoja cerrada con el candado sigue quieta.
+- El botón **Subir** de la barra izquierda lista las hojas de esa cola y los dibujos de ese día que ya están en el aparato, aunque no hayan entrado en la cola. Al confirmar, las manda. Incluye las que un «Este día ya pasó» había detenido y las que el servidor rechazó una vez. Ese 409 no vuelve a detenerlas. Un envío de Subir se une al dibujo que ya está en el servidor, también si la materia ya tiene nota. Una hoja cerrada con el candado sigue quieta.
 - Un día ya pasado acepta el dibujo cuando esa materia no tiene nota ni intento calificado. Si ya tiene nota, la hoja no se pisa.
 - Escritorio: archivos `queue/*.json` (`UploadQueue` en `desktop/Store/UploadQueue.cs`). Corre al abrir la hoja y en cada reconexión de eventos.
   - Antes de enviar comprueba `GET /api/health`.

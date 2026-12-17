@@ -129,6 +129,18 @@ export async function readInk(student, day, section, index) {
   return typeof value === "string" ? value : "";
 }
 
+export async function listDayInk(student, day) {
+  const rows = await prefixed("ink", `${student}|${day}|`);
+  return rows.flatMap((row) => {
+    const parts = String(row.key).split("|");
+    const sheet = Number(parts.at(-1));
+    const section = parts.at(-2) || "";
+    const svg = typeof row.value === "string" ? row.value : "";
+    if (!section || !(sheet >= 1) || !svg.includes("<path")) return [];
+    return [{ key: row.key, day: Number(day), section, sheet, svg }];
+  });
+}
+
 async function prefixed(storeName, prefix) {
   const base = await database();
   const tx = base.transaction(storeName, "readonly");

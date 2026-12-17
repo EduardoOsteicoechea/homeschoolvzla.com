@@ -38,6 +38,7 @@ import {
   loadSection,
   pendingOutbox,
   persistHomeworkStore,
+  listDayInk,
   readInk,
   uploadOutbox,
   replaceFromServer,
@@ -6295,9 +6296,33 @@ function releaseRetryWait() {
   retryWindowMs = 0;
 }
 
-async function confirmUpload() {
+async function sheetsToUpload() {
   const rows = (await uploadOutbox()).filter((row) => row.key && row.body);
+  const seen = new Set(rows.map((row) => row.key));
+  const add = (day, sectionId, sheet, svg) => {
+    if (!svgHasInk(svg)) return;
+    const key = homeworkInkKey(studentKey, day, sectionId, sheet);
+    if (seen.has(key)) return;
+    seen.add(key);
+    rows.push({
+      key,
+      body: homeworkInkBody(studentKey, day, sectionId, sheet, svg, true),
+      day,
+      section: sectionId,
+      sheet,
+      stop: "",
+    });
+  };
+  if (planDay) {
+    for (const ink of await listDayInk(studentKey, planDay)) add(ink.day, ink.section, ink.sheet, ink.svg);
+  }
+  if (planDay && section && state.inkReady) add(planDay, section, state.sheetIndex, inkSvgFromLayers(state.layers));
   rows.sort((a, b) => a.day - b.day || String(a.section).localeCompare(String(b.section)) || a.sheet - b.sheet);
+  return rows;
+}
+
+async function confirmUpload() {
+  const rows = await sheetsToUpload();
   closeUploadConfirm();
   const host = el("div", {
     class: "error-modal",
@@ -6366,9 +6391,19 @@ async function sheetUploadBody(row) {
 async function startUpload(rows) {
   for (const row of rows) {
     const body = await sheetUploadBody(row);
-    if (body !== row.body) {
-      const replaced = await replaceOutboxBody(row.key, row.body, body);
-      if (replaced) row.body = body;
+    const replaced = await replaceOutboxBody(row.key, row.body, body);
+    if (replaced) row.body = body;
+    else {
+      let svg = "";
+      try {
+        svg = JSON.parse(body)?.svg || "";
+      } catch {
+        svg = "";
+      }
+      if (svgHasInk(svg)) {
+        const saved = await saveInk(studentKey, row.day, row.section, row.sheet, svg, true);
+        row.body = saved.body;
+      }
     }
     if (row.stop) await stopOutbox(row.key, "");
     dirtySet.add(row.key);
