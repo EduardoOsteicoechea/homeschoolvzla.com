@@ -46,7 +46,8 @@ function applyProgress(root, done) {
     paintDayProgress(card, finished, scheduled.length);
   });
   paintCurriculumSubjectScores(root);
-  void paintKeptTreats(root, done);
+  // Premios apagados por ahora.
+  // void paintKeptTreats(root, done);
   root.querySelectorAll("[data-curriculum-week]").forEach((week) => {
     const dayCards = daysInWeek(week);
     const doneCount = dayCards.filter((c) => {
@@ -215,7 +216,7 @@ async function initCurriculumProgress(root) {
       if (sep < 1) continue;
       const sectionId = key.slice(sep + 1);
       if (!CURRICULUM_SECTION_IDS.includes(sectionId)) continue;
-      void openCurriculumTreatModal(key.slice(0, sep), sectionId);
+      // void openCurriculumTreatModal(key.slice(0, sep), sectionId);
     }
   });
 }

@@ -70,6 +70,7 @@
 | web | Subir también ofrece los dibujos de ese día que están en el aparato y no entraron en la cola. | Lenguaje del día 53 se veía en la tablet y el botón decía que no había nada por subir. |
 | web | La nube de cada día pide confirmación y guarda en `app/archive/` una copia nueva: el PDF con la tinta y los cuadritos, y un zip con los fondos y las evidencias. La carpeta de al lado lista esas copias por fecha. | El botón solo traía el fondo en blanco y no quedaba un respaldo del día hecho. |
 | web | Inteligencia artificial del día 54 da la escala en la clase. El niño pide cada paso por voz, mira un render preliminar y sube las fotos finales y el video. La materia es esa clase y la hoja de evidencias, y queda en 100 con el video. | La escala ya está dicha, y la entrega también va al sitio con la fecha del día. |
+| web | Los premios (chiste o adivinanza al terminar una materia, y la línea que quedaba arriba de la hoja) quedan comentados. | Por ahora no se muestran. El catálogo sigue en el repo. |
 
 ## Siguiente, en orden
 

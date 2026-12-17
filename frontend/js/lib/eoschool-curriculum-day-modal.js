@@ -156,7 +156,7 @@ function setModalSectionContent(modal, card, sectionId, sheet) {
   if (fromSheet) {
     paintTema(tema, fromSheet);
     paintAprendizajes(learn, fromSheet);
-    void appendClassTreat(learn, card, sectionId);
+    // void appendClassTreat(learn, card, sectionId);
     return;
   }
   const source = card.querySelector(`[data-curriculum-section="${sectionId}"]`);
@@ -169,7 +169,8 @@ function setModalSectionContent(modal, card, sectionId, sheet) {
   } else {
     paintAprendizajes(learn, void 0);
   }
-  void appendClassTreat(learn, card, sectionId);
+  // Premios apagados por ahora.
+  // void appendClassTreat(learn, card, sectionId);
 }
 async function appendClassTreat(learn, card, sectionId) {
   const dayId = card?.dataset.curriculumDay;

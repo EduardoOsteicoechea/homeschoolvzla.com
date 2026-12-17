@@ -474,8 +474,9 @@ function build() {
     el("span", {}, "Cargando"),
   );
   stage.append(sheetLoader);
-  classTreat = el("p", { class: "eoschool-curriculum-treat__kept", hidden: "" });
-  stage.prepend(classTreat);
+  // Premios apagados por ahora.
+  // classTreat = el("p", { class: "eoschool-curriculum-treat__kept", hidden: "" });
+  // stage.prepend(classTreat);
   rail = document.querySelector("[data-site-rail-tools]");
   sheetRail = sheetDock();
   if (!inkRail) {
@@ -8009,7 +8010,7 @@ async function showSection(sectionId, sheetIndex) {
     const data = await resolveHomework(planDay, sectionId);
     if (ticket !== viewTicket) return;
     if (!data) {
-      void paintClassTreat();
+      // void paintClassTreat();
       return;
     }
     history.replaceState(null, "", sheetUrl(planDay, sectionId, sheetIndex));
@@ -8018,7 +8019,7 @@ async function showSection(sectionId, sheetIndex) {
     await sheetPainted();
     if (ticket !== viewTicket) return;
     prefetchDay(planDay, sectionId);
-    void paintClassTreat();
+    // void paintClassTreat();
   } finally {
     if (ticket === viewTicket) setSheetLoading(false);
   }
