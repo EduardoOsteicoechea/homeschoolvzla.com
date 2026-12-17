@@ -59,6 +59,7 @@
 | web | Matemática del día 54 es solo la cuadrícula. Cada redondeo dice el lugar y el modo, y la casilla de la respuesta va en verde claro. | La clase abría otra hoja, y centena no decía si era alza, baja o aproximada. |
 | web | La barra izquierda tiene Subir, con confirmación. Un día ya pasado acepta el dibujo si esa materia no tiene nota. El reloj escribe solo los segundos. | Las hojas del día 53 seguían en la tablet y el servidor las rechazaba porque el día ya pasó. |
 | web | El botón verde de revisar queda activo en un día ya pasado si esa materia no tiene nota. El toque que abre la revisión no la cierra. | El día 53 apagaba revisar, y en la tablet el aviso se iba al instante. |
+| web | El veredicto de la revisión empieza después de las dos barras. | El recuadro arrancaba en el borde y la segunda barra tapaba la nota y el dibujo. |
 
 ## Siguiente, en orden
 
