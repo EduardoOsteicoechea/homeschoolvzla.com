@@ -180,17 +180,21 @@ button, input, select, textarea {
 .site-rail__balance {
   display: flex;
   flex: 0 0 auto;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
+  align-self: stretch;
+  gap: calc(var(--rail-gap) * 2);
   margin: 0;
-  min-height: 0;
   padding: var(--rail-gap);
-  overflow: hidden;
   color: var(--color-muted);
   font-size: var(--font-size-xs);
   text-align: center;
+}
+
+.site-rail__balance p {
+  margin: 0;
   white-space: pre-line;
-  overflow-wrap: anywhere;
 }
 
 .site-rail__balance[hidden] {

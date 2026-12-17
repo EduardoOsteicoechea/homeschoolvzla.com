@@ -4531,11 +4531,10 @@ function paintInkRail() {
   if (!balance) return;
   if (canLock()) {
     balance.hidden = false;
-    balance.textContent = [deepSeekBalanceText, elevenBalanceText].filter(Boolean).join("\n") || "…";
+    paintProviderBalances();
     ensureDeepSeekBalance(false);
   } else {
     balance.hidden = true;
-    balance.textContent = "";
   }
 }
 
@@ -4552,8 +4551,10 @@ function countLabel(value) {
 function paintProviderBalances() {
   const node = document.querySelector("[data-site-rail-balance]");
   if (!node || node.hidden) return;
-  const lines = [deepSeekBalanceText, elevenBalanceText].filter(Boolean);
-  node.textContent = lines.join("\n") || "…";
+  const deep = node.querySelector("[data-balance-deep]");
+  const eleven = node.querySelector("[data-balance-eleven]");
+  if (deep) deep.textContent = deepSeekBalanceText || "DpSk\n…";
+  if (eleven) eleven.textContent = elevenBalanceText || "ELVN\n…";
 }
 
 function holdOverlayClick(node) {
@@ -4576,11 +4577,10 @@ function ensureDeepSeekBalance(force) {
   void apiSend("/eoschool/curriculum/homework/deepseek-balance").then((res) => {
     const ok = res.status >= 200 && res.status < 300;
     const total = String(res.data?.total || "").trim();
-    const currency = String(res.data?.currency || "").trim();
-    deepSeekBalanceText = ok && total ? `DeepSeek\n${total} ${currency}`.trim() : "DeepSeek\n—";
+    deepSeekBalanceText = ok && total ? `DpSk\n${total}` : "DpSk\n—";
     elevenBalanceText = ok && res.data?.elevenAvailable
-      ? `Eleven\n${countLabel(res.data.elevenRemaining)}`
-      : "Eleven\n—";
+      ? `ELVN\n${countLabel(res.data.elevenRemaining)}`
+      : "ELVN\n—";
     paintProviderBalances();
   });
 }
@@ -4632,12 +4632,16 @@ function railBalance() {
   if (!siteRail) return null;
   let node = siteRail.querySelector("[data-site-rail-balance]");
   if (!node) {
-    node = el("p", {
+    node = el("div", {
       class: "site-rail__balance",
       title: "Saldo de DeepSeek y de Eleven Labs",
       hidden: "",
     });
     node.dataset.siteRailBalance = "";
+    node.append(
+      el("p", { "data-balance-deep": "" }, "DpSk\n…"),
+      el("p", { "data-balance-eleven": "" }, "ELVN\n…"),
+    );
   }
   return node;
 }
