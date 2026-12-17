@@ -204,6 +204,7 @@ func (a *App) runReviewJob(r *http.Request, job *reviewJob, user *User, ownerID,
 	read, images, err := a.gradeSheet(ctx, r, ownerID, studentKey, planDay, section, pages, job)
 	if err != nil {
 		if errors.Is(err, errReviewCancelled) || ctx.Err() != nil {
+			job.fail("La revisión tardó demasiado.")
 			return
 		}
 		if errors.Is(err, errReviewEmpty) {
@@ -215,6 +216,7 @@ func (a *App) runReviewJob(r *http.Request, job *reviewJob, user *User, ownerID,
 		return
 	}
 	if ctx.Err() != nil {
+		job.fail("La revisión tardó demasiado.")
 		return
 	}
 	body, err := a.storeHomeworkReview(r, user, ownerID, studentKey, planDay, section, read, pages)

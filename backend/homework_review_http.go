@@ -176,6 +176,7 @@ func (a *App) runRegionJob(r *http.Request, job *reviewJob, user *User, ownerID,
 	reviewNote(ctx, "edad", strconv.Itoa(age))
 	item, image := a.gradeTarget(ctx, target, crop, sheet, age, false, nil)
 	if ctx.Err() != nil {
+		job.fail("La revisión tardó demasiado.")
 		return
 	}
 	fills := reviewFills(reviewRead{Items: []reviewItem{item}})

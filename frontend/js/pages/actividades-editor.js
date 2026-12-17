@@ -2495,7 +2495,7 @@ function openReviewProgress(title) {
     cancel,
   );
   host.append(box);
-  root.append(host);
+  document.body.append(host);
   reviewWatch = { host, step, waitLine, fill, count, cancelled: false, stepText: "", stepAt: Date.now(), id: "" };
   cancel.addEventListener("click", () => { void cancelReviewWatch(); });
   reviewWatch.timer = window.setInterval(paintReviewWait, 1000);
@@ -2550,9 +2550,14 @@ async function cancelReviewWatch() {
   if (reviewWatch === watch) closeReviewProgress();
 }
 
+function reviewPollFailed(status) {
+  return status === 0 || status === 502 || status === 503 || status === 504;
+}
+
 async function watchReview(id) {
   if (reviewWatch) reviewWatch.id = id;
-  for (let n = 0; n < 450; n += 1) {
+  const deadline = Date.now() + (20 * 60 * 1000);
+  while (Date.now() < deadline) {
     if (reviewStopped()) return { cancelled: true };
     await wait(400);
     if (reviewStopped()) return { cancelled: true };
@@ -2562,6 +2567,7 @@ async function watchReview(id) {
       { timeoutMs: 20000 },
     );
     if (reviewStopped()) return { cancelled: true };
+    if (reviewPollFailed(st.status)) continue;
     if (st.status < 200 || st.status >= 300) {
       return { error: st.data?.message || "La revisión se interrumpió.", requestId: st.requestId };
     }
@@ -4305,14 +4311,7 @@ function openRegionReviewDialog(row) {
   });
   head.append(title, close);
   dialog.append(head, reviewReport(row, closeHost));
-  dialog.addEventListener("click", (event) => event.stopPropagation());
   host.append(dialog);
-  let armed = false;
-  window.setTimeout(() => { armed = true; }, 500);
-  host.addEventListener("click", (event) => {
-    if (!armed || event.target !== host) return;
-    closeHost();
-  });
   document.body.append(host);
   dialog.tabIndex = -1;
   dialog.focus();
