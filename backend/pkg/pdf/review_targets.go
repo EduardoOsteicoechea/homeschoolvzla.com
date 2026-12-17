@@ -188,7 +188,7 @@ func applyExerciseTarget(item *ReviewTarget) bool {
 }
 
 func roundingPrompt(n, mode, place int) string {
-	modes := []string{"", "al aproximado", "a la baja", "a la alta"}
+	modes := []string{"", "aproximada", "baja", "alza"}
 	places := []string{"", "la unidad", "la decena", "la centena", "la unidad de mil", "la decena de mil", "la centena de mil"}
 	return strconv.Itoa(n) + ", " + modes[mode] + ", " + places[place]
 }

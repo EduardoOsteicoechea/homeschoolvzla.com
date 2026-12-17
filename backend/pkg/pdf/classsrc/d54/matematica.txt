@@ -15,8 +15,8 @@ En el mismo plano hay un círculo y una casa a la que le falta el lado de abajo.
 Esas dos no entran al montón. No copies el número de la figura de al lado. Cuentas cada borde desde una esquina y no la cuentas dos veces.
 
 ## La cuadrícula
-La segunda hoja es una cuadrícula. Cuadrícula quiere decir cuadros iguales, pegados. La primera fila, justo bajo el nombre, queda en blanco. La cuadrícula empieza debajo.
+La clase es esta hoja. Cuadrícula quiere decir cuadros iguales, pegados. La primera fila, justo bajo el nombre, queda en blanco. La cuadrícula empieza debajo.
 
-Cada columna se parte en dos y el cuadro gris del medio no se escribe. A la izquierda van las tablas, con una fila en blanco entre una y otra. Al lado redondeas 348219: al aproximado, a la baja y a la alta. Aproximado es el número más cercano. A la baja es el de abajo, sin pasar. A la alta es el que sigue.
+Cada columna se parte en dos y el cuadro gris del medio no se escribe. A la izquierda van las tablas, con una fila en blanco entre una y otra. Al lado redondeas 348219. Cada fila dice el lugar y el modo: aproximada, baja o alza. Aproximada es el número más cercano. Baja es el de abajo, sin pasar. Alza es el que sigue.
 
-En la segunda columna hay multiplicaciones. En la tercera, divisiones. Donde se escribe la respuesta, el fondo es verde claro. En la cuarta hay tres fotos, un poco más claras. Encima dibujas la figura y, en las cinco filas de abajo, escribes una propiedad. En las figuras de la primera hoja, deja fuera el círculo y la figura abierta. El resto entra si el borde cierra.
+En la segunda columna hay multiplicaciones. En la tercera, divisiones. Donde se escribe la respuesta, el fondo es verde claro. En la cuarta hay tres fotos, un poco más claras. Encima dibujas la figura y, en las cinco filas de abajo, escribes una propiedad. Deja fuera el círculo y la figura abierta. El resto entra si el borde cierra.

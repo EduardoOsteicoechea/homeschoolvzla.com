@@ -564,7 +564,7 @@ func homeworkPageSVGs(pages []HomeworkPage) []string {
 }
 
 func optionalMathPractice(planDay int) bool {
-	return planDay == 54 || planDay == 55
+	return planDay == 55
 }
 
 func renderMathPractice(planDay int, head homeworkHead, page int) (string, []HomeworkRegion) {

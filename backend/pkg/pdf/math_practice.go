@@ -57,6 +57,13 @@ func (f *unitFlow) mathW() float64 {
 }
 
 func (f *unitFlow) attachMathPractice() {
+	if f.day == 54 {
+		units, regions := f.mathSquareSheet()
+		f.pages = [][]SheetUnit{units}
+		f.regions = [][]HomeworkRegion{regions}
+		f.kinds = []string{"actividad"}
+		return
+	}
 	for _, unit := range f.mathShapes() {
 		f.pages[0] = append(f.pages[0], unit)
 	}
@@ -348,6 +355,9 @@ func paintAnswerGreen(b *strings.Builder) {
 		fillCells(b, 61, row, 5, 1)
 		fillCells(b, 57, row+2, 9, 6)
 	}
+	for _, item := range roundingSlots() {
+		fillCells(b, 13, item.answer, 6, 1)
+	}
 }
 
 func fillCells(b *strings.Builder, col, row, cols, rows int) {
@@ -431,24 +441,36 @@ func (f *unitFlow) paintDivision(b *strings.Builder, col, row, cols, dividend, d
 	return f.squareRegion(col, row, cols, 8, col, row, cols, 8, "division", dividend, divisor)
 }
 
+type roundingSlot struct {
+	mode, place, label, number, answer int
+	name                               string
+}
+
+func roundingSlots() []roundingSlot {
+	modes := []string{"aproximada", "baja", "alza"}
+	places := []string{"unidad", "decena", "centena", "unidad de mil", "decena de mil", "centena de mil"}
+	var out []roundingSlot
+	row := mathGridRow
+	for mode, word := range modes {
+		for place, name := range places {
+			out = append(out, roundingSlot{
+				mode: mode, place: place,
+				label: row, number: row + 1, answer: row + 2,
+				name: name + " " + word,
+			})
+			row += 3
+		}
+	}
+	return out
+}
+
 func (f *unitFlow) paintRounding(b *strings.Builder) []HomeworkRegion {
 	const number = 348219
-	modes := []string{"Aproximado", "A la baja", "A la alta"}
-	places := []string{"unidad", "decena", "centena", "unidad de mil", "decena de mil", "centena de mil"}
 	var regions []HomeworkRegion
-	row := mathGridRow
-	for mode, title := range modes {
-		squareText(b, 10, row, title)
-		row++
-		for place, name := range places {
-			labelRow := row
-			squareText(b, 10, row, name)
-			row++
-			writeRightAt(b, number, row, 18)
-			row++
-			regions = append(regions, f.squareRegion(10, labelRow, 9, 3, 13, row, 6, 1, "redondeo", number, (mode+1)*10+(place+1)))
-			row++
-		}
+	for _, item := range roundingSlots() {
+		squareTextSize(b, 10, item.label, item.name, 1.55)
+		writeRightAt(b, number, item.number, 18)
+		regions = append(regions, f.squareRegion(10, item.label, 9, 3, 13, item.answer, 6, 1, "redondeo", number, (item.mode+1)*10+(item.place+1)))
 	}
 	return regions
 }
@@ -467,9 +489,13 @@ func (f *unitFlow) paintFigureBlocks(b *strings.Builder) []HomeworkRegion {
 }
 
 func squareText(b *strings.Builder, col, row int, s string) {
+	squareTextSize(b, col, row, s, 2.10)
+}
+
+func squareTextSize(b *strings.Builder, col, row int, s string, size float64) {
 	x, y := mathAt(col, row)
-	fmt.Fprintf(b, `<text x="%.2f" y="%.2f" font-size="2.10" font-family="Helvetica, Arial, sans-serif" fill="#111111">%s</text>`,
-		x+0.25, y+2.20, xmlText(s))
+	fmt.Fprintf(b, `<text x="%.2f" y="%.2f" font-size="%.2f" font-family="Helvetica, Arial, sans-serif" fill="#111111">%s</text>`,
+		x+0.25, y+2.20, size, xmlText(s))
 }
 
 func writeRightAt(b *strings.Builder, n, row, lastCol int) {
