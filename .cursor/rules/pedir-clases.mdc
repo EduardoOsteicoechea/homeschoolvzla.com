@@ -59,8 +59,18 @@ Las siete materias del día se generan. IA sigue su propio bloque, al final de e
 - De tres a cinco títulos `## `. No se usan Resumen, Conclusión, Puntos principales ni Aprendizaje clave.
 - Se conservan el proyecto, la fase, el objetivo y las dos actividades de la ficha.
 - No se usan `@@EN`, `@@COL` ni `@@TRES`. Desde el día 49 la hoja baja sola por cuatro columnas.
-- La pregunta 1 lleva `@@FIG 55` cuando la ficha pide mirar una imagen o cuando el día modelo de esa materia tenía imagen.
+- No se usa `@@FIG`. No se dibuja una figura de líneas en la hoja ni en la pregunta 1. Esas figuras salen feas y la revisión lee el dibujo en vez de la tinta. La pregunta no dice «en la imagen».
 - La clase cabe en la primera hoja.
+
+## Cuántas preguntas
+
+Biblia, Lenguaje, Identidad, Ciencias e Inglés llevan quince preguntas numeradas, de la 1 a la 15. Tres o diez no alcanzan. `## Escribe` no cuenta entre las quince.
+
+Antes de publicar, se cuentan. Si no llegan a quince, faltan preguntas y el día no está listo.
+
+Cada una de las quince lleva su raya `____________________________________` debajo. Esa raya es el espacio SVG donde el niño escribe. Sin raya, la pregunta no existe.
+
+Las quince salen de las dos actividades de la ficha, partidas en pasos chicos del mismo tema. Se mezclan sí o no, elige una, escribe solo y frase corta. No se rellena con otra materia ni con un matiz que la clase no dijo.
 
 ## Las preguntas, la raya y la metadata
 
@@ -68,8 +78,8 @@ Toda pregunta que el niño contesta nace con su raya. Sin raya no hay dónde esc
 
 En Biblia, Lenguaje, Identidad, Ciencias e Inglés:
 
-- Cada pregunta numerada lleva debajo la raya `____________________________________`.
-- La pregunta 1, aunque lleve `@@FIG 55`, también tiene su raya si ahí se escribe.
+- Cada pregunta numerada, de la 1 a la 15, lleva debajo la raya `____________________________________`.
+- No hay `@@FIG` en ninguna pregunta.
 - La metadata de estas preguntas es el propio recuadro. No hace falta A ni B.
 - El dictado es otro recuadro. Entra solo en las materias que lo trajeron el día modelo. El texto no se imprime. Al revisar, un punto, una coma, ¿, ? o una tilde que falte o que sobre es un fallo. La frase del revisor dice el tipo de fallo y no escribe el texto correcto.
 
@@ -93,9 +103,32 @@ Inglés:
 
 ## Matemática
 
-Si el día es de planilla, cada cuenta es una pregunta con recuadro y con metadata: `exercise`, A, B y el rectángulo de tinta. Sin eso la imagen no se puede calificar. Los tipos son solo tabla, multiplicacion, division, redondeo y figura. Los números van en el recuadro, no en el texto de la pregunta. No se publica una cuenta en blanco. Si la planilla es la clase, entra en la nota.
+Matemática no es una hoja de texto con un dibujo. Es la planilla del día 54, que quedó bien, y así se hace cada día.
 
-Si el día no es de cuentas, como las caras y las aristas de la semana 12, la hoja es texto con rayas. No se le pega la planilla del 6 al 9 ni se inventan A y B.
+Una sola hoja: la cuadrícula de cuadros de 3 mm. No hay hoja de párrafos delante y no hay `@@FIG`.
+
+La cuadrícula se parte en cuatro columnas. Los huecos entre columnas quedan blancos, sin gris y sin cuadros. Cada columna de cuentas se parte con una casilla en blanco en el medio.
+
+- Primera columna: tablas, con una fila en blanco entre una y otra, y al lado el redondeo. Cada redondeo dice el lugar y el modo: «centena aproximada», «centena baja», «centena alza», y lo mismo con los otros lugares. El número va en su fila. La respuesta va en la fila de abajo, en verde claro.
+- Segunda columna: multiplicaciones. El área donde se escriben los productos va en verde claro.
+- Tercera columna: divisiones. El dividendo y el divisor van en la fila de arriba. La raya horizontal pasa por debajo, hacia la derecha. La raya vertical sube por la fila de los números y baja un cuadro. La fila de debajo va entera en verde, y el trabajo de más abajo también.
+- Cuarta columna: si el día pide dibujar, son las fotos ya usadas el día 54, un poco más claras, sin verde, y cinco filas debajo para la propiedad. No se inventa un dibujo de líneas.
+
+Cada cuenta es un recuadro SVG con metadata. Sin eso la revisión no sabe qué imagen calificar.
+
+- `exercise`: solo `tabla`, `multiplicacion`, `division`, `redondeo` o `figura`.
+- `A` y `B`: los dos números de esa cuenta. Van en el recuadro, no escritos como respuesta.
+- El rectángulo de tinta es el área verde, la misma donde el niño escribe. El recorte de la revisión es ese rectángulo.
+
+Qué va en A y en B:
+
+- `tabla`. A y B son los factores.
+- `multiplicacion`. A y B son los factores.
+- `division`. A es el dividendo. B es el divisor.
+- `redondeo`. A es el número. B junta el modo y el lugar: modo 1 aproximada, 2 baja, 3 alza; lugar 1 unidad hasta 6 centena de mil. B se guarda como modo × 10 + lugar.
+- `figura`. No es una cuenta. El recuadro es la foto y las cinco filas.
+
+No se publica una pregunta de casillas vacías. No se sustituye esta planilla por tres preguntas sobre una caja dibujada. La planilla es la clase y entra en la nota.
 
 ## Qué no se hace
 
@@ -110,10 +143,11 @@ Si el día no es de cuentas, como las caras y las aristas de la semana 12, la ho
 - Los cuatro datos están repetidos: nivel, semana, día y cada materia.
 - Cada hoja dice lo mismo que la ficha: proyecto, fase, objetivo y las dos actividades.
 - Hay clase antes de `@@HOJA`, salvo la Biblia del repaso.
-- Cada pregunta tiene su raya.
-- Cada pregunta dice el tipo de respuesta.
-- En Inglés se ve la lengua y lo que la respuesta debe incluir, sin la frase hecha.
-- En Matemática de planilla, cada cuenta tiene exercise, A, B y el rectángulo de tinta.
+- Cada pregunta tiene su raya. Biblia, Lenguaje, Identidad, Ciencias e Inglés tienen quince, contadas. Si hay tres, no está listo.
+- Cada pregunta dice el tipo de respuesta: sí o no, una elección, una letra, una palabra o una frase corta.
+- En Inglés se ve si se contesta en inglés o en español, y qué debe incluir, sin la frase hecha.
+- No hay `@@FIG` ni la frase «en la imagen».
+- En Matemática la hoja es la planilla del día 54, y cada cuenta tiene exercise, A, B y el área verde.
 - El dictado, si entra, revisa signos y tildes.
 - No quedó tema del día siguiente.
 

@@ -12,7 +12,9 @@ El formato base usa `## ` (negrita y un hueco), una línea en blanco (pausa cort
 
 La hoja se lee en español. La materia Inglés sigue en el programa: el niño escribe ahí las frases en inglés que pide esa clase, dentro del texto en español.
 
-La pregunta 1 lleva `@@FIG 55` antes de la raya cuando la ficha pide mirar una imagen o cuando el día modelo de esa materia la tenía. `55` es la marca de la imagen; la caja la fija Preparación en la web. Cada semana registra sus ilustraciones en `backend/pkg/pdf/sheet_figures.go`. Esas marcas envuelven el contenido de la ficha del día: el proyecto, la fase, el objetivo y las dos actividades se conservan como indica `pedir-clases.mdc`. La ficha no sustituye a la hoja.
+La hoja se lee en español. No pongas `@@EN` debajo de cada frase. Si una fuente vieja todavía trae esa línea, el render no la dibuja. La materia Inglés sigue en el programa: el niño escribe ahí las frases en inglés que pide esa clase, dentro del texto en español.
+
+No uses `@@FIG`. No dibujes una figura de líneas en la pregunta. Esas figuras salen feas y la revisión mira el dibujo en vez de lo que el niño escribió. La pregunta no dice «en la imagen».
 
 La primera hoja es clase. Lo que sigue a `@@HOJA` es actividad. La de fotos es evidencia. El zoom solo existe en la de actividad. El detalle está en `sheet-kinds.mdc`. Al generar la clase salen juntos la hoja, la clase inmersiva (los párrafos de antes de `@@HOJA`), el modo inmersivo (las preguntas) y el par inmersivo (los dos a la vez). Una clase que empieza en `@@HOJA` no trae la clase inmersiva ni el par.
 
@@ -36,13 +38,13 @@ Van en la hoja siguiente, separadas de la clase con `@@HOJA`.
 
 `@@DICTADO` solo entra en Lenguaje, Identidad, Ciencias y Matemática. El bloque va después de `@@HOJA` y sigue hasta la marca siguiente (`@@HOJA`, `@@FIG`, `## ` o una pregunta numerada). El texto no se imprime: cada oración, hasta el punto, es una raya a lo ancho de la hoja. Esas rayas son un recuadro. En la actividad inmersiva, una barra de puntos dicta cada oración y se puede revisar esa oración o el dictado completo. El texto no viaja al navegador.
 
-- La imagen va en la pregunta 1, con `@@FIG 55` después de la pregunta y antes de la raya. La caja la fija el administrador en `/app/preparacion` y Guardar la publica. El `*.disp.json` embebido es el respaldo si todavía no hay disposición publicada. Sin ninguna de las dos, la imagen no se dibuja y la pregunta baja en una columna. El dibujo entra en la caja con una sola escala, centrado, y el papel que sobra queda en blanco. El recuadro de zoom es esa caja.
+- Biblia, Lenguaje, Identidad, Ciencias e Inglés: quince preguntas numeradas, cada una con su raya. Menos de quince no se publica.
+- No hay `@@FIG`. La pregunta no dice «en la imagen».
 - Cada pregunta numerada lleva su raya debajo. `## Escribe` también. No uses `@@TRES` ni `@@|`.
 - Lo que no está fijado baja por las columnas que la disposición dejó libres.
 
 ```text
 1. Contesta sí o no: ¿la tarjeta trae un título?
-@@FIG 55
 ____________________________________
 
 2. Elige una y escríbela: cuento o poema.
@@ -53,8 +55,8 @@ Contesta con una frase corta, en español.
 ____________________________________
 ```
 
-❌ BAD: @@TRES, @@COL o @@EN en una hoja nueva
-✅ GOOD: la clase recorre las cuatro columnas, cada pregunta tiene su raya, y la imagen queda en la caja de Preparación
+❌ BAD: tres preguntas, un @@FIG y la frase «en la imagen»
+✅ GOOD: quince preguntas, cada una con su raya, sin figura
 
 ## Inglés
 
@@ -62,4 +64,4 @@ Inglés entra en la semana igual que las otras materias. El año enseña a escri
 
 ## Matemática
 
-La primera hoja sigue siendo la clase del día. La planilla de cuentas solo entra si ese día es de cuentas: tabla, multiplicación, división, redondeo o figura de planilla. Cada cuenta lleva exercise, A, B y el área donde se escribe. En S11 esa planilla acompaña la actividad. En D54 y D55 es referencia opcional y no se califica. La semana 12 es caras, aristas y vértices: no se le pega la planilla del 6 al 9.
+La clase de Matemática es la planilla del día 54: una sola hoja, cuadrícula de 3 mm, tablas, redondeo, multiplicaciones, divisiones y, si hace falta dibujar, las fotos con cinco filas. Cada cuenta lleva exercise, A, B y el área verde. No se cambia por una hoja de texto con un dibujo de líneas.

@@ -8,7 +8,7 @@ alwaysApply: false
 
 La hoja la lee un niño de 8 años. Se entiende a la primera. No es un resumen para el adulto ni una lista de datos sueltos.
 
-El formato de marcas (`## `, `@@HOJA`, `@@C`, `@@FIG`, rayas) está en `class-sheet-format.mdc`. El pedido del día está en `pedir-clases.mdc`. Esta regla es la voz. No uses `@@EN`, `@@COL` ni `@@TRES`.
+El formato de marcas (`## `, `@@HOJA`, `@@C`, rayas) está en `class-sheet-format.mdc`. El pedido del día está en `pedir-clases.mdc`. Esta regla es la voz. No uses `@@EN`, `@@COL`, `@@TRES` ni `@@FIG`.
 
 ## La voz
 

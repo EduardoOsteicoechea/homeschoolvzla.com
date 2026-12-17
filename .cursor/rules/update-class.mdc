@@ -28,7 +28,7 @@ Desde el día 51, abre la ficha de ese día antes de redactar y escribe la hoja 
 
 La guía del año está en `docs/tercero-semanas-11-40.md`. De la ficha salen el proyecto de la semana (`weekProject`), la fase (`phase`) y, en cada materia, el objetivo, el aprendizaje, la meta (`canDo`), las dos actividades y las referencias. El aprendizaje de la ficha es la frase que empieza «Lo que aprendes hoy:».
 
-La hoja explica ese contenido con la voz de `class-redaccion.mdc` y las marcas de `class-sheet-format.mdc` y de `pedir-clases.mdc`: el ejemplo, un segundo caso en el mismo apartado y, cuando la ficha mira una imagen, `@@FIG 55` en la pregunta 1. La hoja va en español. La materia Inglés sigue en el programa. La clase y las preguntas van en la retícula de cuatro columnas del día 49. No uses `@@EN`, `@@COL` ni `@@TRES`. La caja la fija el administrador en `/app/preparacion` y Guardar la publica. Sin esa disposición publicada, y sin el `*.disp.json` embebido de respaldo, la imagen no se dibuja y el texto baja por las columnas. Puede precisar el caso y las palabras nuevas. Conserva el proyecto, la fase, el objetivo y las dos actividades. No cambies el tema, no adelantes el de otra semana y no conviertas una referencia parcial o de un grado anterior en un desempeño de secundaria.
+La hoja explica ese contenido con la voz de `class-redaccion.mdc` y las marcas de `class-sheet-format.mdc` y de `pedir-clases.mdc`: el ejemplo, un segundo caso en el mismo apartado, y quince preguntas con raya en Biblia, Lenguaje, Identidad, Ciencias e Inglés. No uses `@@FIG`. La pregunta no dice «en la imagen». La hoja va en español. La materia Inglés sigue en el programa. La clase y las preguntas van en la retícula de cuatro columnas del día 49. No uses `@@EN`, `@@COL` ni `@@TRES`. Matemática es la planilla del día 54, con exercise, A, B y el área verde. Conserva el proyecto, la fase, el objetivo y las dos actividades. No cambies el tema, no adelantes el de otra semana y no conviertas una referencia parcial o de un grado anterior en un desempeño de secundaria.
 
 La fase decide la tarea:
 
@@ -42,7 +42,7 @@ Un feriado (`dayKind` holiday) se queda como está: solo Biblia. No se le agrega
 
 Al generar una semana, escribe las siete materias de cada día lectivo de esa semana. Los días 51 a 60 ya tienen hoja; al corregirlos, la hoja publicada y la ficha siguen diciendo lo mismo. Del 61 al 200 la ficha es la fuente y la hoja no existe hasta este paso. Un feriado de esa semana se queda en solo Biblia.
 
-La hoja no queda publicada con solo el `.txt`. En el mismo cambio registra el texto para que `homeworkSources` lo sirva y registra la imagen de ese día y esa materia en el selector de figuras. Sin esas dos piezas, la interfaz sigue diciendo que la clase no está.
+La hoja no queda publicada con solo el `.txt`. En el mismo cambio registra el texto para que `homeworkSources` lo sirva. No registres una figura de líneas para la pregunta: `@@FIG` no se usa.
 
 El mismo texto deja en la interfaz la hoja y los tres modos. No publiques una clase que abra solo en preguntas, salvo la Biblia de un repaso: esa empieza en `@@HOJA`, con quince preguntas en tres bloques, como el día 53.
 
