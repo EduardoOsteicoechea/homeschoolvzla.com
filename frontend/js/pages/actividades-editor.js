@@ -7519,26 +7519,168 @@ async function toggleDayArchive(day, box) {
   await fillDayArchive(day, box);
 }
 
+let archiveWatch = null;
+
+function openArchiveProgress(title) {
+  closeArchiveProgress();
+  const host = el("div", {
+    class: "homework-review-progress",
+    role: "dialog",
+    "aria-modal": "true",
+    "aria-labelledby": "homework-archive-progress-title",
+  });
+  const box = el("div", { class: "homework-task__dialog" });
+  const step = el("p", { class: "homework-review-progress__step" }, "Preparando el día");
+  const waitLine = el("p", { class: "homework-review-progress__wait" }, "En este paso desde hace 0 s");
+  const track = el("div", { class: "homework-review-progress__track" });
+  const fill = el("div", { class: "homework-review-progress__fill" });
+  track.append(fill);
+  const count = el("p", { class: "homework-review-progress__count" }, "");
+  const cancel = el("button", { type: "button", class: "button" }, "Cancelar");
+  box.append(
+    el("p", { class: "homework-task__dialog-title", id: "homework-archive-progress-title" }, title),
+    step,
+    waitLine,
+    track,
+    count,
+    cancel,
+  );
+  host.append(box);
+  document.body.append(host);
+  holdOverlayClick(host);
+  archiveWatch = { host, step, waitLine, fill, count, cancelled: false, failed: false, stepText: "Preparando el día", stepAt: Date.now(), id: "" };
+  cancel.addEventListener("click", () => {
+    if (archiveWatch?.failed) {
+      closeArchiveProgress();
+      return;
+    }
+    void cancelArchiveWatch();
+  });
+  archiveWatch.timer = window.setInterval(paintArchiveWait, 1000);
+}
+
+function paintArchiveProgress(done, total, step) {
+  const watch = archiveWatch;
+  if (!watch || watch.cancelled || watch.failed) return;
+  const text = String(step || "").trim() || "Preparando el día";
+  if (text !== watch.stepText) {
+    watch.stepText = text;
+    watch.stepAt = Date.now();
+    watch.step.textContent = text;
+  }
+  const ratio = total > 0 ? Math.max(0, Math.min(1, done / total)) : 0;
+  watch.fill.style.transform = `scaleX(${ratio})`;
+  watch.count.textContent = total > 0 ? `${done} de ${total}` : "";
+  paintArchiveWait();
+}
+
+function paintArchiveWait() {
+  const watch = archiveWatch;
+  if (!watch) return;
+  const seconds = Math.max(0, Math.round((Date.now() - watch.stepAt) / 1000));
+  watch.waitLine.textContent = `En este paso desde hace ${seconds} s`;
+}
+
+function closeArchiveProgress() {
+  const watch = archiveWatch;
+  if (!watch) return;
+  window.clearInterval(watch.timer);
+  watch.host.remove();
+  archiveWatch = null;
+}
+
+function failArchiveProgress(message) {
+  const watch = archiveWatch;
+  if (!watch) return;
+  watch.failed = true;
+  watch.step.textContent = message;
+  const button = watch.host.querySelector("button");
+  if (button) button.textContent = "Cerrar";
+}
+
+async function cancelArchiveWatch() {
+  const watch = archiveWatch;
+  if (!watch || watch.cancelled) return;
+  watch.cancelled = true;
+  const id = watch.id;
+  closeArchiveProgress();
+  if (!id) return;
+  await apiSend("/eoschool/curriculum/archive/cancel", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id }),
+  }, { timeoutMs: 15000 });
+}
+
+async function watchArchive(id) {
+  const deadline = Date.now() + (4 * 60 * 1000);
+  while (Date.now() < deadline) {
+    if (!archiveWatch || archiveWatch.cancelled) return { cancelled: true };
+    await wait(400);
+    if (!archiveWatch || archiveWatch.cancelled) return { cancelled: true };
+    const st = await apiSend(
+      `/eoschool/curriculum/archive?id=${encodeURIComponent(id)}`,
+      { method: "GET" },
+      { timeoutMs: 20000 },
+    );
+    if (!archiveWatch || archiveWatch.cancelled) return { cancelled: true };
+    if (st.status === 0 || st.status === 502 || st.status === 503 || st.status === 504) continue;
+    if (st.status < 200 || st.status >= 300) {
+      return { error: st.data?.message || "No se pudo guardar el archivo.", requestId: st.requestId };
+    }
+    paintArchiveProgress(Number(st.data.done) || 0, Number(st.data.total) || 0, st.data.step);
+    if (st.data.status === "cancelled") return { cancelled: true };
+    if (st.data.status === "error") {
+      return { error: st.data.message || "No se pudo guardar el archivo.", requestId: st.requestId };
+    }
+    if (st.data.status === "done") return { stamp: st.data.stamp };
+  }
+  return { error: "El archivo está tardando. Inténtalo otra vez." };
+}
+
 async function saveDayArchive(day, button) {
   if (!window.confirm(`¿Guardar una copia del día ${day} con las respuestas y los puntajes? Queda en el archivo y se baja el PDF.`)) return;
   button.disabled = true;
   const previous = button.title;
   button.title = "Guardando…";
+  openArchiveProgress(`Archivo del día ${day}`);
   try {
-    const result = await apiBinary("/eoschool/curriculum/archive", {
+    const start = await apiSend("/eoschool/curriculum/archive", {
       method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/pdf, application/json" },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ studentKey, planDay: day }),
-    }, { timeoutMs: 190000 });
+    }, { timeoutMs: 20000 });
+    if (!archiveWatch || archiveWatch.cancelled) {
+      if (start.data?.id) {
+        await apiSend("/eoschool/curriculum/archive/cancel", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: start.data.id }),
+        }, { timeoutMs: 15000 });
+      }
+      return;
+    }
+    if (start.status < 200 || start.status >= 300 || !start.data?.id) {
+      failArchiveProgress(start.data?.message || "No se pudo guardar el archivo.");
+      return;
+    }
+    archiveWatch.id = start.data.id;
+    const watched = await watchArchive(start.data.id);
+    if (!archiveWatch || watched.cancelled || archiveWatch.cancelled) return;
+    if (watched.error) {
+      failArchiveProgress(watched.error);
+      return;
+    }
+    paintArchiveProgress(1, 1, "Bajando el PDF");
+    const params = new URLSearchParams({ studentKey, planDay: String(day), at: watched.stamp, kind: "pdf" });
+    const result = await apiBinary(`/eoschool/curriculum/archive?${params}`, {}, { timeoutMs: 60000 });
+    if (!archiveWatch || archiveWatch.cancelled) return;
     if (!result.blob) {
-      const slow = result.data?.error === "timeout";
-      showErrorModal({
-        message: result.data?.message || (slow ? "El archivo está tardando. Inténtalo otra vez." : "No se pudo guardar el archivo."),
-        requestId: result.requestId,
-      });
+      failArchiveProgress("La copia quedó guardada. No se pudo bajar el PDF.");
       return;
     }
     downloadBlob(result.blob, result.filename || `dia-${day}.pdf`);
+    closeArchiveProgress();
     const box = button.closest("article")?.querySelector(".homework-task__archive");
     if (box && !box.hidden) await fillDayArchive(day, box);
   } finally {

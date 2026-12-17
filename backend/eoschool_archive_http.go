@@ -11,6 +11,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/EduardoOsteicoechea/homeschoolvzla.com/backend/pkg/pdf"
@@ -161,6 +162,120 @@ func writeArchiveFile(w http.ResponseWriter, body []byte, name, contentType stri
 	_, _ = w.Write(body)
 }
 
+type archiveJob struct {
+	mu         sync.Mutex
+	ownerID    string
+	studentKey string
+	planDay    int
+	status     string
+	step       string
+	done       int
+	total      int
+	message    string
+	stamp      string
+	created    time.Time
+	cancel     context.CancelFunc
+}
+
+var archiveJobs sync.Map
+
+func validArchiveJobID(id string) bool {
+	if len(id) != 32 {
+		return false
+	}
+	for _, r := range id {
+		if (r < '0' || r > '9') && (r < 'a' || r > 'f') {
+			return false
+		}
+	}
+	return true
+}
+
+func sweepArchiveJobs() {
+	archiveJobs.Range(func(key, value any) bool {
+		job, _ := value.(*archiveJob)
+		if job == nil {
+			return true
+		}
+		job.mu.Lock()
+		old := time.Since(job.created) > 20*time.Minute
+		job.mu.Unlock()
+		if old {
+			archiveJobs.Delete(key)
+		}
+		return true
+	})
+}
+
+func (job *archiveJob) beat(done, total int, step string) {
+	job.mu.Lock()
+	defer job.mu.Unlock()
+	if job.status != "running" {
+		return
+	}
+	job.done = done
+	job.total = total
+	job.step = step
+}
+
+func (job *archiveJob) finish(status, message, stamp string) {
+	job.mu.Lock()
+	defer job.mu.Unlock()
+	if job.status != "running" {
+		return
+	}
+	job.status = status
+	job.message = message
+	job.stamp = stamp
+	if status == "done" {
+		job.done = job.total
+		job.step = "Listo"
+	}
+}
+
+func (job *archiveJob) snapshot() (status, step, message, stamp string, done, total int) {
+	job.mu.Lock()
+	defer job.mu.Unlock()
+	return job.status, job.step, job.message, job.stamp, job.done, job.total
+}
+
+func (a *App) runArchiveJob(ctx context.Context, job *archiveJob, r *http.Request, userID string, doc EoschoolCurriculumProgressDoc) {
+	defer job.cancel()
+	built, err := a.buildDayArchive(ctx, job.ownerID, job.studentKey, job.planDay, doc, job.beat)
+	if err != nil {
+		switch {
+		case errors.Is(err, context.Canceled):
+			job.finish("cancelled", "", "")
+		case errors.Is(err, context.DeadlineExceeded):
+			job.finish("error", "El archivo está tardando. Inténtalo otra vez.", "")
+		case errors.Is(err, errArchiveEmpty):
+			job.finish("error", "Este día no tiene clases hechas.", "")
+		case errors.Is(err, errArchiveTooBig):
+			job.finish("error", "El archivo de este día es demasiado grande.", "")
+		default:
+			a.mustLogf(r, "curriculum.archive.build", "day", job.planDay)
+			job.finish("error", "No se pudo guardar el archivo.", "")
+		}
+		return
+	}
+	n := len(pdf.HomeworkSectionIDs(job.planDay))
+	job.beat(n, n, "Guardando la copia")
+	year := pdf.HomeworkCalendar(job.planDay).Year()
+	stamp, err := a.storeDayArchive(ctx, job.ownerID, job.studentKey, doc.Grade, year, job.planDay, built)
+	if err != nil {
+		if errors.Is(err, context.Canceled) {
+			job.finish("cancelled", "", "")
+			return
+		}
+		a.mustLogf(r, "curriculum.archive.put", "day", job.planDay)
+		job.finish("error", "No se pudo guardar el archivo.", "")
+		return
+	}
+	job.finish("done", "", stamp)
+	a.auditEvent(r, "curriculum_archive", "ok", userID)
+	a.mustLogf(r, "curriculum.archive.ok", "day", job.planDay, "stamp", stamp)
+}
+
 func (a *App) postCurriculumArchiveHandler(w http.ResponseWriter, r *http.Request) {
 	if !a.validOrigin(r) || !a.validCSRF(r) {
 		a.writeSafeError(w, r, http.StatusForbidden, "forbidden")
@@ -199,35 +314,94 @@ func (a *App) postCurriculumArchiveHandler(w http.ResponseWriter, r *http.Reques
 		writeErr(w, r, http.StatusInternalServerError, "internal_error", "No se pudo guardar el archivo.")
 		return
 	}
-	ctx, cancel := context.WithTimeout(r.Context(), 3*time.Minute)
-	defer cancel()
-	built, err := a.buildDayArchive(ctx, r, ownerID, studentKey, body.PlanDay, doc)
-	if err != nil {
-		if errors.Is(err, errArchiveEmpty) {
-			writeErr(w, r, http.StatusConflict, "conflict", "Este día no tiene clases hechas.")
-			return
-		}
-		if errors.Is(err, errArchiveTooBig) {
-			writeErr(w, r, http.StatusRequestEntityTooLarge, "payload_too_large", "El archivo de este día es demasiado grande.")
-			return
-		}
-		a.mustLogf(r, "curriculum.archive.build", "day", body.PlanDay)
-		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+	sweepArchiveJobs()
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
+	id := randomID(16)
+	job := &archiveJob{
+		ownerID:    ownerID,
+		studentKey: studentKey,
+		planDay:    body.PlanDay,
+		status:     "running",
+		step:       "Preparando el día",
+		created:    time.Now(),
+		cancel:     cancel,
+	}
+	archiveJobs.Store(id, job)
+	go a.runArchiveJob(ctx, job, r, user.ID, doc)
+	writeJSON(w, http.StatusOK, map[string]string{"id": id})
+}
+
+func (a *App) postCurriculumArchiveCancelHandler(w http.ResponseWriter, r *http.Request) {
+	if !a.validOrigin(r) || !a.validCSRF(r) {
+		a.writeSafeError(w, r, http.StatusForbidden, "forbidden")
 		return
 	}
-	year := pdf.HomeworkCalendar(body.PlanDay).Year()
-	stamp, err := a.storeDayArchive(ctx, ownerID, studentKey, doc.Grade, year, body.PlanDay, built)
+	raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 4096))
 	if err != nil {
-		a.mustLogf(r, "curriculum.archive.put", "day", body.PlanDay)
-		writeErr(w, r, http.StatusInternalServerError, "internal_error", "No se pudo guardar el archivo.")
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
 		return
 	}
-	a.auditEvent(r, "curriculum_archive", "ok", user.ID)
-	a.mustLogf(r, "curriculum.archive.ok", "day", body.PlanDay, "stamp", stamp)
-	writeArchiveFile(w, built.PDF, archiveDownloadName(body.PlanDay, stamp, ".pdf"), "application/pdf")
+	var body struct {
+		ID string `json:"id"`
+	}
+	if err := json.Unmarshal(raw, &body); err != nil || !validArchiveJobID(body.ID) {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	value, ok := archiveJobs.Load(body.ID)
+	if !ok {
+		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
+		return
+	}
+	job := value.(*archiveJob)
+	if _, _, ok = a.requireEoschoolCurriculumOwner(w, r, job.studentKey); !ok {
+		return
+	}
+	job.mu.Lock()
+	if job.status == "running" {
+		job.status = "cancelled"
+		job.step = "Cancelado"
+		job.cancel()
+	}
+	job.mu.Unlock()
+	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
+}
+
+func (a *App) getArchiveJob(w http.ResponseWriter, r *http.Request, id string) {
+	if !validArchiveJobID(id) {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	value, ok := archiveJobs.Load(id)
+	if !ok {
+		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
+		return
+	}
+	job := value.(*archiveJob)
+	_, ownerID, ok := a.requireEoschoolCurriculumOwner(w, r, job.studentKey)
+	if !ok {
+		return
+	}
+	if ownerID != job.ownerID {
+		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
+		return
+	}
+	status, step, message, stamp, done, total := job.snapshot()
+	writeJSON(w, http.StatusOK, map[string]any{
+		"status":  status,
+		"step":    step,
+		"message": message,
+		"stamp":   stamp,
+		"done":    done,
+		"total":   total,
+	})
 }
 
 func (a *App) getCurriculumArchiveHandler(w http.ResponseWriter, r *http.Request) {
+	if id := strings.TrimSpace(r.URL.Query().Get("id")); id != "" {
+		a.getArchiveJob(w, r, id)
+		return
+	}
 	studentKey := normalizeEoschoolCurriculumStudentKey(r.URL.Query().Get("studentKey"))
 	planDay, err := strconv.Atoi(strings.TrimSpace(r.URL.Query().Get("planDay")))
 	if err != nil || planDay < 1 || planDay > 200 || studentKey == "" {

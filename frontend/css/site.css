@@ -5131,7 +5131,8 @@ body.homework-plan-sheet .homework-ink-rail {
   display: none;
 }
 
-body.homework-plan-sheet .homework-task {
+body.homework-plan-sheet .homework-task,
+body.homework-plan-sheet .homework-task__modal {
   left: calc((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width));
 }
 
@@ -5140,7 +5141,8 @@ body.homework-plan-sheet[data-page="actividades-editor"] main {
   margin-left: calc((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width));
 }
 
-body.homework-plan-sheet:has(.site-menu:not([hidden])) .homework-task {
+body.homework-plan-sheet:has(.site-menu:not([hidden])) .homework-task,
+body.homework-plan-sheet:has(.site-menu:not([hidden])) .homework-task__modal {
   left: calc((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width) + var(--modal-width));
 }
 

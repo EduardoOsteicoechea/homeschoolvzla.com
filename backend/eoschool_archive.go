@@ -12,7 +12,6 @@ import (
 	"image/draw"
 	"image/jpeg"
 	_ "image/png"
-	"net/http"
 	"strconv"
 	"strings"
 	"time"
@@ -83,11 +82,19 @@ type archiveManifestItem struct {
 	Note    string `json:"note,omitempty"`
 }
 
-func (a *App) buildDayArchive(ctx context.Context, r *http.Request, ownerID, studentKey string, planDay int, doc EoschoolCurriculumProgressDoc) (dayArchive, error) {
+func (a *App) buildDayArchive(ctx context.Context, ownerID, studentKey string, planDay int, doc EoschoolCurriculumProgressDoc, beat func(done, total int, step string)) (dayArchive, error) {
 	ids := pdf.HomeworkSectionIDs(planDay)
 	if len(ids) == 0 {
 		return dayArchive{}, errArchiveEmpty
 	}
+	total := len(ids)
+	done := 0
+	report := func(step string) {
+		if beat != nil {
+			beat(done, total, step)
+		}
+	}
+	report("Leyendo el día")
 	dayID := "d" + strconv.Itoa(planDay)
 	var dayPages [][]byte
 	manifest := archiveManifest{
@@ -119,6 +126,11 @@ func (a *App) buildDayArchive(ctx context.Context, r *http.Request, ownerID, stu
 		if ctx.Err() != nil {
 			return dayArchive{}, ctx.Err()
 		}
+		label := archiveSectionLabel[section]
+		if label == "" {
+			label = section
+		}
+		report("Dibujando " + label)
 		key := eoschoolCurriculumSectionKey(dayID, section)
 		attempts := []EoschoolHomeworkAttempt{}
 		if doc.HomeworkAttempts != nil {
@@ -177,18 +189,31 @@ func (a *App) buildDayArchive(ctx context.Context, r *http.Request, ownerID, stu
 			}
 			evidence = append(evidence, file)
 		}
-		pages := a.homeworkSheetDetail(r, ownerID, studentKey, planDay, section)
+		pages, pagesOK := pdf.HomeworkSectionPages(planDay, section)
+		if pagesOK {
+			pages = a.applyStoredUnits(ctx, planDay, section, pages)
+		} else {
+			pages = nil
+		}
 		if !hasInk && !hasScore && !gradedOK && filled == 0 && activityPhotosFilled(names) == 0 {
+			done++
+			report("Dibujando " + label)
 			continue
 		}
 		if len(pages) == 0 && filled == 0 && activityPhotosFilled(names) == 0 {
+			done++
+			report("Dibujando " + label)
 			continue
 		}
 		sectionPages := []archiveManifestSheet{}
 		blankPages := [][]byte{}
 		first := true
 		for i, page := range pages {
+			if ctx.Err() != nil {
+				return dayArchive{}, ctx.Err()
+			}
 			index := i + 1
+			report(fmt.Sprintf("Dibujando %s, hoja %d", label, index))
 			kind := page.Kind
 			regions := page.Regions
 			if kind != pdf.HomeworkKindActivity {
@@ -225,7 +250,11 @@ func (a *App) buildDayArchive(ctx context.Context, r *http.Request, ownerID, stu
 			})
 		}
 		if homeworkHasEvidence(planDay, section) && activityPhotosFilled(names) > 0 {
+			if ctx.Err() != nil {
+				return dayArchive{}, ctx.Err()
+			}
 			index := len(pages) + 1
+			report(fmt.Sprintf("Dibujando %s, evidencia", label))
 			background := pdf.HomeworkPhotoSVG(planDay, section, index)
 			backgroundName := fmt.Sprintf("%s/fondo-%d.svg", section, index)
 			if err := add(backgroundName, []byte(background)); err != nil {
@@ -286,10 +315,14 @@ func (a *App) buildDayArchive(ctx context.Context, r *http.Request, ownerID, stu
 			row.Score = &n
 		}
 		manifest.Sections = append(manifest.Sections, row)
+		done++
+		report("Dibujando " + label)
 	}
 	if len(dayPages) == 0 {
 		return dayArchive{}, errArchiveEmpty
 	}
+	done = total
+	report("Armando el PDF")
 	dayPDF, err := pdf.BuildRasterPDF(dayPages, pdf.HomeworkPageWidthMm, pdf.HomeworkPageHeightMm)
 	if err != nil {
 		return dayArchive{}, err
