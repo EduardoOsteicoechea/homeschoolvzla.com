@@ -133,19 +133,19 @@
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Medir el ladrillo y armar un dormitorio de 4 por 3 metros y 2,5 de alto.",
-      "learning": "Un punto del ladrillo vale 25 centímetros. El niño pide cada pared y cada mueble, un paso por mensaje.",
-      "canDo": "Puedo decir a cuántos metros equivale un punto y pedir el cuarto.",
+      "objective": "Armar un dormitorio de 4 por 3 metros y 2,5 de alto con la escala ya dada.",
+      "learning": "A armar el dormitorio de 4 por 3 metros y 2,5 de alto, un paso por voz.",
+      "canDo": "Puedo pedir un paso por voz y revisar el render preliminar.",
       "mode": "repaso",
       "activityKind": "review",
       "minutesEstimate": 4,
       "topicShort": "Un cuarto de 4 por 3",
       "activities": [
-        "Si faltaste, recupera la pared de seis hiladas. Si estás al día, mide el ladrillo y arma el dormitorio.",
-        "Sube el render de adentro, el render desde arriba en diagonal y el video."
+        "Si faltó la pared de ayer, la recuperas primero. Si estás al día, pides por voz cada paso de la clase, esperas y miras un render preliminar si hay que ajustar.",
+        "En la hoja de evidencias subes los renders finales y el video, y pides publicarlos en el sitio con la fecha de hoy."
       ],
       "references": [
-        "Taller propio de IA. La evidencia es el render, el archivo blend y el video."
+        "Taller propio de IA. La materia es la clase y la hoja de evidencias. En esa hoja van los renders finales y el video."
       ]
     }
   ],

@@ -1,25 +1,53 @@
 @@TITULO Inteligencia artificial — Un cuarto de Lego a escala
 @@SUB Día 54 · 17 de diciembre de 2026
 
-Lo que aprendes hoy: a medir un ladrillo y a pedir un dormitorio de 4 por 3 metros y 2,5 de alto, un paso por mensaje.
-Esto es importante porque: si un punto no vale una medida de verdad, la cama de 2 metros no cabe en el cuarto.
+Lo que aprendes hoy: a armar el dormitorio de 4 por 3 metros y 2,5 de alto, un paso por voz.
+Esto es importante porque: si pides dos cosas juntas, el agente se detiene, y sin la foto rápida no ves el error.
 
-## La medida
-Un ladrillo tiene un punto de 8 milímetros de ancho y un cuerpo de 9,6 milímetros de alto, casi un centímetro. Cuatro puntos en fila valen 1 metro: esa es la sugerencia de hoy. Un punto es el circulito de arriba y equivale a 25 centímetros.
+## El objetivo
+Es un cuarto real en Lego: paredes con puerta y ventanas, cama de 2 por 1,5, dos mesas de noche, escritorio, taburete y clóset. Sin techo.
 
-Con esa medida el cuarto por dentro tiene 16 puntos de ancho y 12 de fondo. El alto son 8 ladrillos y 1 placa. Una placa es la pieza delgada, la tercera parte de un ladrillo. Esos 8 ladrillos y esa placa miden 2,5 metros.
+Lo pides por voz, un paso, y esperas. Un render preliminar es la foto rápida. Si no coincide con esta hoja, pides el ajuste.
 
-## Las paredes
-La pared del frente deja un hueco de 4 puntos de ancho y 2 metros de alto. Ese hueco es la puerta. La pared del fondo y la del escritorio dejan cada una otro hueco de 4 puntos. Esos huecos son las ventanas. El antepecho es el muro bajo la ventana y mide 3 ladrillos.
+## La escala
+Un punto vale 25 centímetros. Cuatro puntos valen 1 metro. No mides: esta es la referencia. Por dentro, 16 por 12 puntos son 4 metros por 3. El alto, 8 ladrillos y 1 placa, son 2,5 metros.
 
-Las cuatro paredes son blancas y no llevan techo. El marco es el borde negro del hueco. El suelo es una sola placa gris, para que los muebles no queden en el aire.
+La puerta mide 4 puntos por 2 metros. Cada ventana mide 4 puntos y debajo hay 3 ladrillos. Paredes blancas, marco negro, suelo gris.
 
-## Los muebles
-La cama es azul y mide 8 puntos por 6: 2 metros por 1,5. Lleva una frazada roja y una almohada amarilla. A cada lado de la almohada va una mesa de noche naranja, de 2 por 2 puntos. La mesa de noche es la mesita junto a la cama.
+## Los pasos
+Paso uno. «Haz el suelo gris, de una placa.»
 
-El escritorio es verde y mide 5 por 3 puntos: un metro y cuarto por 75 centímetros. Delante va un taburete negro. El taburete es el asiento sin respaldo. El clóset es gris, mide 4 por 2 puntos y 2 metros de alto. El clóset es el armario.
+Paso dos. «Haz la pared del frente, blanca, con la puerta.»
 
-## La luz y las fotos
-Ayer la foto salía blancuzca. Blancuzco es un blanco lavado, sin sombra y sin el color del ladrillo. Hoy la luz fuerte entra por la ventana y es cálida. La luz de ambiente queda baja, la de contra queda poca y el cielo HDRI también queda bajo.
+Paso tres. «Haz la pared del fondo, blanca, con una ventana.»
 
-Un paso es una sola orden. Primero la medida, después el suelo, después cada pared y cada mueble, y al final las dos fotos y el video. Una cámara dentro mira el cuarto. Otra, desde arriba y en diagonal, lo mira en perspectiva: lo de lejos se ve más chico. Si la pared de ayer no está, la recuperas antes. Si ya está, empiezas por la medida. En la hoja de evidencias subes las dos fotos y el video. Antes dices, con tus palabras, qué mediste. Sin esas palabras no se publica.
+Paso cuatro. «Haz la pared de la cabecera, blanca, sin hueco.»
+
+Paso cinco. «Haz la pared del escritorio, blanca, con la otra ventana.»
+
+Paso seis. «Haz un render preliminar de las paredes.» Si un hueco falla, pide el cambio.
+
+Paso siete. «Haz la cama azul de 8 por 6, con frazada roja y almohada amarilla.»
+
+Paso ocho. «Haz dos mesas de noche naranjas, de 2 por 2, junto a la almohada.»
+
+Paso nueve. «Haz el escritorio verde, de 5 por 3.» Son 1,25 metros por 0,75.
+
+Paso diez. «Haz el taburete negro delante del escritorio.»
+
+Paso once. «Haz el clóset gris, de 4 por 2 y 2 metros de alto.»
+
+Paso doce. «Haz un render preliminar de los muebles.» Si uno no cabe, pide moverlo.
+
+## La entrega
+Paso trece. «Pon material de plástico.» Material es la piel, con relieve.
+
+Paso catorce. «Pon la luz cálida en la ventana y baja las otras.» Blancuzco es blanco lavado.
+
+Paso quince. «Cámara de adentro y un render preliminar.» Si sale blancuzco, di: «Baja la luz.»
+
+Paso dieciséis. «Cámara de arriba, en diagonal, y un render preliminar.» Lo lejos se ve más chico.
+
+Paso diecisiete. «Pide los dos renders finales y el video.»
+
+Paso dieciocho. Di qué armaste. «Súbelos a evidencias y a mi sitio, el 17 de diciembre de 2026.»
