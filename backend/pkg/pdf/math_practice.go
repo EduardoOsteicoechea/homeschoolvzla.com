@@ -251,33 +251,45 @@ func (f *unitFlow) mathSquareSheet() ([]SheetUnit, []HomeworkRegion) {
 	facts := f.shuffledFacts()
 	const tableRows = 24
 	const tableCols = 10
+	// One blank grid row between table facts. The two lists sit in the
+	// first two sheet columns, clear of the gray gutters.
+	tableCol := [2]int{0, 23}
 	for side := 0; side < 2; side++ {
 		chunk := facts[side*tableRows : (side+1)*tableRows]
-		col := side * tableCols
+		col := tableCol[side]
 		for i, fact := range chunk {
-			row := 1 + i
+			row := 1 + i*2
 			paintTableFact(&body, col, row, fact[0], fact[1])
 			regions = append(regions, f.squareRegion(col, row, tableCols, 1, col+6, row, 4, 1, "tabla", fact[0], fact[1]))
 		}
 	}
-	regions = append(regions, f.paintProduct(&body, 0, 25, left[0][0], left[0][1]))
-	regions = append(regions, f.paintProduct(&body, 8, 25, left[1][0], left[1][1]))
+	regions = append(regions, f.paintProduct(&body, 0, 49, left[0][0], left[0][1]))
+	regions = append(regions, f.paintProduct(&body, 8, 49, left[1][0], left[1][1]))
 	for i, item := range mults {
-		regions = append(regions, f.paintProduct(&body, 20, 1+i*8, item[0], item[1]))
+		regions = append(regions, f.paintProduct(&body, 47, 1+i*8, item[0], item[1]))
 	}
 	for i, item := range thirds {
-		regions = append(regions, f.paintDivision(&body, 28, 1+i*8, 8, item[0], item[1]))
+		regions = append(regions, f.paintDivision(&body, 70, 1+i*8, 8, item[0], item[1]))
 	}
 	for i, item := range fourths {
-		regions = append(regions, f.paintDivision(&body, 36, 1+i*8, 10, item[0], item[1]))
+		regions = append(regions, f.paintDivision(&body, 78, 1+i*8, 10, item[0], item[1]))
 	}
 	return []SheetUnit{f.put("grid", 0, 0, unitPageW, unitPageH, body.String())}, regions
 }
+
+// mathColumnGaps are the 12 mm gutters of unitColumns, snapped to the
+// 3 mm cells that fall mostly inside each gutter. Four cells, three gutters.
+var mathColumnGaps = []int{19, 20, 21, 22, 43, 44, 45, 46, 66, 67, 68, 69}
 
 func paintSquareLattice(b *strings.Builder) {
 	x0, yTop := mathAt(0, 1)
 	x1, _ := mathAt(mathSquareCols, 0)
 	_, yBot := mathAt(0, mathSquareRows)
+	gapH := snapMm(yBot - yTop)
+	for _, c := range mathColumnGaps {
+		x, _ := mathAt(c, 0)
+		fmt.Fprintf(b, `<rect x="%.2f" y="%.2f" width="%.2f" height="%.2f" fill="#ddd"/>`, x, yTop, mathCell, gapH)
+	}
 	for c := 0; c <= mathSquareCols; c++ {
 		x, _ := mathAt(c, 0)
 		fmt.Fprintf(b, `<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke="#c6c6c6" stroke-width="0.18"/>`, x, yTop, x, yBot)

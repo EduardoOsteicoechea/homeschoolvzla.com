@@ -15,6 +15,6 @@ En el mismo plano hay un círculo y una casa a la que le falta el lado de abajo.
 Esas dos no entran al montón. No copies el número de la figura de al lado. Cuentas cada borde desde una esquina y no la cuentas dos veces.
 
 ## La cuadrícula
-La segunda hoja es una cuadrícula. Cuadrícula quiere decir cuadros iguales, pegados, sin hueco entre ellos.
+La segunda hoja es una cuadrícula. Cuadrícula quiere decir cuadros iguales, pegados. Ahí van las tablas, los productos y las divisiones.
 
-Ahí van las tablas, los productos y las divisiones. Cada cifra queda en su cuadro. Sirve de repaso de las cuentas. En las figuras, deja fuera el círculo y la figura abierta. El resto entra si el borde cierra.
+Las columnas grises son el espacio entre las columnas de la hoja. Ahí no se escribe. Entre una tabla y la siguiente queda una fila en blanco. En las figuras, deja fuera el círculo y la figura abierta. El resto entra si el borde cierra.

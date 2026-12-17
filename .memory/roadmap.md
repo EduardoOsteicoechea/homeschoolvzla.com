@@ -53,6 +53,7 @@
 | web | La planilla de Matemática del día 54 es una cuadrícula de cuadros de 3 mm, sin hueco, de borde a borde. Cada tabla, producto y división ocupa casillas enteras, y la tinta usa esas mismas casillas. | El fondo y el recuadro de dibujo tenían medidas distintas, y la revisión no sabía dónde recortar. |
 | web | En esa cuadrícula cada cifra, el signo y el igual van centrados en su cuadro, un poco más grandes. | «9 × 12 =» salía en una sola frase y cruzaba las líneas. |
 | web | El día 54 abre las siete clases del repaso con el molde del día 53: ejemplo, nombre y preguntas. Ciencias e IA conservan la hoja de fotos. | Las hojas de hoy traían inglés debajo de cada frase y no seguían la ficha del 17 de diciembre. |
+| web | En la cuadrícula del día 54, las tablas dejan una fila en blanco entre preguntas y las casillas del hueco entre columnas quedan en #ddd. | Las tablas iban pegadas y el hueco de las otras hojas no se veía en esta planilla. |
 
 ## Siguiente, en orden
 
