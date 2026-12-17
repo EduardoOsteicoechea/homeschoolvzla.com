@@ -19,4 +19,4 @@ La segunda hoja es una cuadrícula. Cuadrícula quiere decir cuadros iguales, pe
 
 Cada columna se parte en dos y el cuadro gris del medio no se escribe. A la izquierda van las tablas, con una fila en blanco entre una y otra. Al lado redondeas 348219: al aproximado, a la baja y a la alta. Aproximado es el número más cercano. A la baja es el de abajo, sin pasar. A la alta es el que sigue.
 
-En la segunda columna hay multiplicaciones. En la tercera, divisiones. En la cuarta hay tres fotos muy suaves, sobre verde claro. Encima dibujas la figura y, en las filas en blanco, escribes una propiedad. En las figuras de la primera hoja, deja fuera el círculo y la figura abierta. El resto entra si el borde cierra.
+En la segunda columna hay multiplicaciones. En la tercera, divisiones. Donde se escribe la respuesta, el fondo es verde claro. En la cuarta hay tres fotos, un poco más claras. Encima dibujas la figura y, en las cinco filas de abajo, escribes una propiedad. En las figuras de la primera hoja, deja fuera el círculo y la figura abierta. El resto entra si el borde cierra.

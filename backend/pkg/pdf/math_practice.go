@@ -262,7 +262,9 @@ func mathAt(col, row int) (float64, float64) {
 func (f *unitFlow) mathSquareSheet() ([]SheetUnit, []HomeworkRegion) {
 	var body strings.Builder
 	paintFigureGrounds(&body)
+	paintAnswerGreen(&body)
 	paintSquareLattice(&body)
+	paintFigureGrid(&body)
 	var regions []HomeworkRegion
 	facts := f.shuffledFacts()
 	for i, fact := range facts[:33] {
@@ -298,16 +300,60 @@ var mathColumnGaps = []int{9, 19, 20, 21, 22, 30, 43, 44, 45, 46, 56, 66, 67, 68
 func paintFigureGrounds(b *strings.Builder) {
 	photos := [][]byte{day54Opera, day54Wheel, day54Building}
 	const blockH = 16
-	const stride = blockH + 6
+	const stride = blockH + 5
 	for i, raw := range photos {
 		row := mathGridRow + i*stride
 		x, y := mathAt(70, row)
 		w := snapMm(19 * mathCell)
 		h := snapMm(float64(blockH) * mathCell)
-		fmt.Fprintf(b, `<rect x="%.2f" y="%.2f" width="%.2f" height="%.2f" fill="#f0f8f0"/>`, x, y, w, h)
-		fmt.Fprintf(b, `<image x="%.2f" y="%.2f" width="%.2f" height="%.2f" preserveAspectRatio="xMidYMid slice" opacity="0.05" href="data:image/jpeg;base64,%s"/>`,
+		fmt.Fprintf(b, `<image x="%.2f" y="%.2f" width="%.2f" height="%.2f" preserveAspectRatio="xMidYMid slice" href="data:image/jpeg;base64,%s"/>`,
 			x, y, w, h, base64.StdEncoding.EncodeToString(raw))
+		fmt.Fprintf(b, `<rect x="%.2f" y="%.2f" width="%.2f" height="%.2f" fill="#ffffff" opacity="0.02"/>`, x, y, w, h)
 	}
+}
+
+func paintFigureGrid(b *strings.Builder) {
+	const blockH = 16
+	const stride = blockH + 5
+	for i := 0; i < 3; i++ {
+		row := mathGridRow + i*stride
+		x0, y0 := mathAt(70, row)
+		x1, _ := mathAt(89, 0)
+		_, y1 := mathAt(0, row+blockH)
+		for c := 70; c <= 89; c++ {
+			x, _ := mathAt(c, 0)
+			fmt.Fprintf(b, `<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke="#ffffff" stroke-width="%.2f" opacity="0.55"/>`, x, y0, x, y1, mathGridStroke)
+		}
+		for r := row; r <= row+blockH; r++ {
+			_, y := mathAt(0, r)
+			fmt.Fprintf(b, `<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke="#ffffff" stroke-width="%.2f" opacity="0.55"/>`, x0, y, x1, y, mathGridStroke)
+		}
+	}
+}
+
+func paintAnswerGreen(b *strings.Builder) {
+	for i := 0; i < 33; i++ {
+		fillCells(b, 6, mathGridRow+i*2, 3, 1)
+	}
+	for i := 0; i < 9; i++ {
+		fillCells(b, 23, mathGridRow+i*7+2, 7, 4)
+	}
+	for i := 0; i < 8; i++ {
+		fillCells(b, 31, mathGridRow+i*8+2, 12, 5)
+	}
+	for i := 0; i < 8; i++ {
+		row := mathGridRow + i*8
+		fillCells(b, 51, row, 5, 1)
+		fillCells(b, 47, row+2, 9, 6)
+		fillCells(b, 61, row, 5, 1)
+		fillCells(b, 57, row+2, 9, 6)
+	}
+}
+
+func fillCells(b *strings.Builder, col, row, cols, rows int) {
+	x, y := mathAt(col, row)
+	fmt.Fprintf(b, `<rect x="%.2f" y="%.2f" width="%.2f" height="%.2f" fill="#f0f8f0"/>`,
+		x, y, snapMm(float64(cols)*mathCell), snapMm(float64(rows)*mathCell))
 }
 
 func paintSquareLattice(b *strings.Builder) {
@@ -377,11 +423,10 @@ func (f *unitFlow) paintDivision(b *strings.Builder, col, row, cols, dividend, d
 		squareLabel(b, barCol+i, row+1, divText[i:i+1])
 	}
 	barX, _ := mathAt(barCol, 0)
-	_, top := mathAt(0, row)
 	_, mid := mathAt(0, row+1)
-	_, bot := mathAt(0, row+7)
+	bot := snapMm(mid + 3*mathCell)
 	right, _ := mathAt(col+cols, 0)
-	fmt.Fprintf(b, `<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke="#111111" stroke-width="0.40"/>`, barX, top+0.25, barX, bot)
+	fmt.Fprintf(b, `<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke="#111111" stroke-width="0.40"/>`, barX, mid, barX, bot)
 	fmt.Fprintf(b, `<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke="#111111" stroke-width="0.40"/>`, barX, mid, right-0.25, mid)
 	return f.squareRegion(col, row, cols, 8, col, row, cols, 8, "division", dividend, divisor)
 }
@@ -396,11 +441,12 @@ func (f *unitFlow) paintRounding(b *strings.Builder) []HomeworkRegion {
 		squareText(b, 10, row, title)
 		row++
 		for place, name := range places {
+			labelRow := row
 			squareText(b, 10, row, name)
 			row++
 			writeRightAt(b, number, row, 18)
 			row++
-			regions = append(regions, f.squareRegion(10, row, 9, 1, 13, row, 6, 1, "redondeo", number, (mode+1)*10+(place+1)))
+			regions = append(regions, f.squareRegion(10, labelRow, 9, 3, 13, row, 6, 1, "redondeo", number, (mode+1)*10+(place+1)))
 			row++
 		}
 	}
@@ -410,11 +456,11 @@ func (f *unitFlow) paintRounding(b *strings.Builder) []HomeworkRegion {
 func (f *unitFlow) paintFigureBlocks(b *strings.Builder) []HomeworkRegion {
 	var regions []HomeworkRegion
 	const blockH = 16
-	const stride = blockH + 6
+	const writeH = 5
+	const stride = blockH + writeH
 	for i := 0; i < 3; i++ {
 		row := mathGridRow + i*stride
-		regions = append(regions, f.squareRegion(70, row, 19, blockH, 70, row, 19, blockH, "figura", i+1, 0))
-		regions = append(regions, f.squareRegion(70, row+blockH, 19, 6, 70, row+blockH, 19, 6, "propiedad", i+1, 0))
+		regions = append(regions, f.squareRegion(70, row, 19, blockH+writeH, 70, row, 19, blockH+writeH, "figura", i+1, writeH))
 	}
 	_ = b
 	return regions
