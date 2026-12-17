@@ -73,6 +73,8 @@ const day52IAKey = "d52:ia"
 const day52IASummary = "El video está subido. La actividad está aprobada."
 const day53IAKey = "d53:ia"
 const day53IASummary = "La pared de seis hiladas está hecha. La foto y el video están subidos."
+const day54IAKey = "d54:ia"
+const day54IASummary = "El dormitorio de 4 por 3 está armado. Las fotos y el video están subidos."
 
 func evidenceIsVideo(name string) bool {
 	switch strings.ToLower(filepath.Ext(name)) {
@@ -219,6 +221,38 @@ func (a *App) gradeDay53IA(ctx context.Context, ownerID, studentKey string) erro
 		Items:   []EoschoolActivityItem{day53IAApprovedItem()},
 	}
 	return a.eoschoolCurriculum.MergeGradedAttempt(ctx, ownerID, studentKey, day53IAKey, attempt, record, 100, true, true, true)
+}
+
+func day54IAApprovedItem() EoschoolActivityItem {
+	ok := true
+	return EoschoolActivityItem{
+		Kind:    "text",
+		Prompt:  "El cuarto",
+		Answer:  "Subido",
+		Correct: &ok,
+		Score:   100,
+	}
+}
+
+// gradeDay54IA marks day 54 IA at 100 when the animation video is stored.
+// It writes only that subject. The rest of the student record stays.
+func (a *App) gradeDay54IA(ctx context.Context, ownerID, studentKey string) error {
+	if a == nil || a.eoschoolCurriculum == nil {
+		return nil
+	}
+	attempt := EoschoolHomeworkAttempt{
+		N:       1,
+		Score:   100,
+		Summary: day54IASummary,
+		Items:   []EoschoolActivityItem{day54IAApprovedItem()},
+		At:      time.Now().UTC(),
+	}
+	record := EoschoolActivityRecord{
+		Summary: day54IASummary,
+		Kind:    "prose",
+		Items:   []EoschoolActivityItem{day54IAApprovedItem()},
+	}
+	return a.eoschoolCurriculum.MergeGradedAttempt(ctx, ownerID, studentKey, day54IAKey, attempt, record, 100, true, true, true)
 }
 
 func (a *App) settleDay52IA(ctx context.Context, ownerID, studentKey string, doc EoschoolCurriculumProgressDoc) EoschoolCurriculumProgressDoc {
@@ -848,6 +882,19 @@ func (a *App) postEoschoolCurriculumActivityPhotoHandler(w http.ResponseWriter, 
 			}
 			doc.ActivityScoreNotes[day53IAKey] = day53IASummary
 			markEoschoolSectionDone(&doc, day53IAKey)
+		}
+	}
+	if err == nil && key == day54IAKey && evidenceIsVideo(name) {
+		if gradeErr := a.gradeDay54IA(r.Context(), ownerID, studentKey); gradeErr == nil {
+			if doc.ActivityScores == nil {
+				doc.ActivityScores = map[string]int{}
+			}
+			doc.ActivityScores[day54IAKey] = 100
+			if doc.ActivityScoreNotes == nil {
+				doc.ActivityScoreNotes = map[string]string{}
+			}
+			doc.ActivityScoreNotes[day54IAKey] = day54IASummary
+			markEoschoolSectionDone(&doc, day54IAKey)
 		}
 	}
 	if err != nil {

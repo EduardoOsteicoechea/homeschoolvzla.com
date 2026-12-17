@@ -1,20 +1,25 @@
-@@TITULO Inteligencia artificial — Una pieza que no coincide
+@@TITULO Inteligencia artificial — Un cuarto de Lego a escala
 @@SUB Día 54 · 17 de diciembre de 2026
 
-Lo que aprendes hoy: a revisar el modelo y a corregir una sola pieza que no coincide.
-Esto es importante porque: si faltó el modelo, lo recuperas hoy. Si estás al día, un ladrillo de otro color o de otra forma cambia el muro aunque el resto esté bien.
+Lo que aprendes hoy: a medir un ladrillo y a pedir un dormitorio de 4 por 3 metros y 2,5 de alto, un paso por mensaje.
+Esto es importante porque: si un punto no vale una medida de verdad, la cama de 2 metros no cabe en el cuarto.
 
-## La orden de ayer
-La pared de ayer tiene seis hiladas. Una hilada es una fila de ladrillos. La 1 es azul, la 2 es amarilla y la 3 es roja. Luego se repite: azul, amarilla, roja. El tachón es el circulito de arriba.
+## La medida
+Un ladrillo tiene un punto de 8 milímetros de ancho y un cuerpo de 9,6 milímetros de alto, casi un centímetro. Cuatro puntos en fila valen 1 metro: esa es la sugerencia de hoy. Un punto es el circulito de arriba y equivale a 25 centímetros.
 
-Si esa pared no está, la pides otra vez, un paso por mensaje. Un paso es una sola orden. No pidas dos hiladas en el mismo texto.
+Con esa medida el cuarto por dentro tiene 16 puntos de ancho y 12 de fondo. El alto son 8 ladrillos y 1 placa. Una placa es la pieza delgada, la tercera parte de un ladrillo. Esos 8 ladrillos y esa placa miden 2,5 metros.
 
-## La pieza que no coincide
-Abres el archivo. Cuentas las piezas y miras el color contra esa orden. Anotas una sola que no coincide: un color distinto, un hueco o una pieza de más.
+## Las paredes
+La pared del frente deja un hueco de 4 puntos de ancho y 2 metros de alto. Ese hueco es la puerta. La pared del fondo y la del escritorio dejan cada una otro hueco de 4 puntos. Esos huecos son las ventanas. El antepecho es el muro bajo la ventana y mide 3 ladrillos.
 
-No reescribas todo el modelo. La orden de hoy dice cuál pieza se corrige y cómo debe quedar. Si una hilada azul tiene un ladrillo verde, ese es el que cambia. Verde no está en la orden.
+Las cuatro paredes son blancas y no llevan techo. El marco es el borde negro del hueco. El suelo es una sola placa gris, para que los muebles no queden en el aire.
 
-## Lo que subes
-Después de corregir, guardas el archivo, el render y un video corto. El render es la foto ya calculada. El video muestra la pieza mal y la pieza ya en su sitio.
+## Los muebles
+La cama es azul y mide 8 puntos por 6: 2 metros por 1,5. Lleva una frazada roja y una almohada amarilla. A cada lado de la almohada va una mesa de noche naranja, de 2 por 2 puntos. La mesa de noche es la mesita junto a la cama.
 
-Si el render sigue con el color viejo, la corrección no se guardó. Vuelves a abrir el archivo y miras esa pieza, no el escenario entero. En la hoja de evidencias subes el archivo corregido, la foto y el video. Antes dices, con tus palabras, qué corregiste. Sin esas palabras no se publica en la galería.
+El escritorio es verde y mide 5 por 3 puntos: un metro y cuarto por 75 centímetros. Delante va un taburete negro. El taburete es el asiento sin respaldo. El clóset es gris, mide 4 por 2 puntos y 2 metros de alto. El clóset es el armario.
+
+## La luz y las fotos
+Ayer la foto salía blancuzca. Blancuzco es un blanco lavado, sin sombra y sin el color del ladrillo. Hoy la luz fuerte entra por la ventana y es cálida. La luz de ambiente queda baja, la de contra queda poca y el cielo HDRI también queda bajo.
+
+Un paso es una sola orden. Primero la medida, después el suelo, después cada pared y cada mueble, y al final las dos fotos y el video. Una cámara dentro mira el cuarto. Otra, desde arriba y en diagonal, lo mira en perspectiva: lo de lejos se ve más chico. Si la pared de ayer no está, la recuperas antes. Si ya está, empiezas por la medida. En la hoja de evidencias subes las dos fotos y el video. Antes dices, con tus palabras, qué mediste. Sin esas palabras no se publica.

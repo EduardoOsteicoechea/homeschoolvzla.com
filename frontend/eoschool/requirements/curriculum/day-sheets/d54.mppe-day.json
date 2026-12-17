@@ -133,16 +133,16 @@
     {
       "id": "ia",
       "label": "Inteligencia Artificial",
-      "objective": "Corregir una sola pieza que no coincide con la orden.",
-      "learning": "El niño decide y verifica. El agente hace en Blender solo la orden que el niño acaba de decir.",
-      "canDo": "Puedo revisar el modelo y corregir una pieza.",
+      "objective": "Medir el ladrillo y armar un dormitorio de 4 por 3 metros y 2,5 de alto.",
+      "learning": "Un punto del ladrillo vale 25 centímetros. El niño pide cada pared y cada mueble, un paso por mensaje.",
+      "canDo": "Puedo decir a cuántos metros equivale un punto y pedir el cuarto.",
       "mode": "repaso",
       "activityKind": "review",
       "minutesEstimate": 4,
-      "topicShort": "Una pieza que no coincide",
+      "topicShort": "Un cuarto de 4 por 3",
       "activities": [
-        "Si faltaste, recupera el modelo pendiente. Si estás al día, corrige una sola pieza.",
-        "Sube el blend corregido, el render y el video."
+        "Si faltaste, recupera la pared de seis hiladas. Si estás al día, mide el ladrillo y arma el dormitorio.",
+        "Sube el render de adentro, el render desde arriba en diagonal y el video."
       ],
       "references": [
         "Taller propio de IA. La evidencia es el render, el archivo blend y el video."

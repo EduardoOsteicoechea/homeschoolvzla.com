@@ -66,6 +66,7 @@
 | web | Subir ofrece la hoja que el servidor rechazó. Al confirmar, el dibujo se une al que ya está guardado, aunque la materia tenga nota. | Matemática del día 53 seguía en la cola y el botón decía que no había nada. |
 | web | Subir también ofrece los dibujos de ese día que están en el aparato y no entraron en la cola. | Lenguaje del día 53 se veía en la tablet y el botón decía que no había nada por subir. |
 | web | La nube de cada día pide confirmación y guarda en `app/archive/` una copia nueva: el PDF con la tinta y los cuadritos, y un zip con los fondos y las evidencias. La carpeta de al lado lista esas copias por fecha. | El botón solo traía el fondo en blanco y no quedaba un respaldo del día hecho. |
+| web | Inteligencia artificial del día 54 enseña el dormitorio de Lego a escala y queda en 100 cuando se sube el video. | La actividad es medir el ladrillo, armar paredes y muebles, y entregar las dos vistas y el video. |
 
 ## Siguiente, en orden
 
