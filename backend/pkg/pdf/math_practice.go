@@ -300,8 +300,8 @@ func (f *unitFlow) mathSquareSheet() ([]SheetUnit, []HomeworkRegion) {
 	return []SheetUnit{f.put("grid", 0, 0, unitPageW, unitPageH, body.String())}, regions
 }
 
-// mathColumnGaps are the 12 mm gutters between the four sheet columns, plus
-// the single gray cell that splits each of the first three columns.
+// mathColumnGaps are the blank columns between the four sheet columns, plus
+// the blank cell that splits each of the first three columns. No grid there.
 var mathColumnGaps = []int{9, 19, 20, 21, 22, 30, 43, 44, 45, 46, 56, 66, 67, 68, 69}
 
 func paintFigureGrounds(b *strings.Builder) {
@@ -350,14 +350,20 @@ func paintAnswerGreen(b *strings.Builder) {
 	}
 	for i := 0; i < 8; i++ {
 		row := mathGridRow + i*8
-		fillCells(b, 51, row, 5, 1)
-		fillCells(b, 47, row+2, 9, 6)
-		fillCells(b, 61, row, 5, 1)
-		fillCells(b, 57, row+2, 9, 6)
+		fillDivisionGreen(b, 47, row, 9, 4, 1)
+		fillDivisionGreen(b, 57, row, 9, 4, 2)
 	}
 	for _, item := range roundingSlots() {
 		fillCells(b, 13, item.answer, 6, 1)
 	}
+}
+
+func fillDivisionGreen(b *strings.Builder, col, row, cols, dividendDigits, divisorDigits int) {
+	used := dividendDigits + divisorDigits
+	if rest := cols - used; rest > 0 {
+		fillCells(b, col+used, row+1, rest, 1)
+	}
+	fillCells(b, col, row+2, cols, 6)
 }
 
 func fillCells(b *strings.Builder, col, row, cols, rows int) {
@@ -367,21 +373,37 @@ func fillCells(b *strings.Builder, col, row, cols, rows int) {
 }
 
 func paintSquareLattice(b *strings.Builder) {
-	x0, yTop := mathAt(0, mathGridRow)
-	x1, _ := mathAt(mathSquareCols, 0)
+	_, yTop := mathAt(0, mathGridRow)
 	_, yBot := mathAt(0, mathSquareRows)
-	gapH := snapMm(yBot - yTop)
+	gap := map[int]bool{}
 	for _, c := range mathColumnGaps {
-		x, _ := mathAt(c, 0)
-		fmt.Fprintf(b, `<rect x="%.2f" y="%.2f" width="%.2f" height="%.2f" fill="#ddd"/>`, x, yTop, mathCell, gapH)
+		gap[c] = true
 	}
 	for c := 0; c <= mathSquareCols; c++ {
+		leftGap := c > 0 && gap[c-1]
+		rightGap := c < mathSquareCols && gap[c]
+		if leftGap && rightGap {
+			continue
+		}
 		x, _ := mathAt(c, 0)
 		fmt.Fprintf(b, `<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke="#f0f0f0" stroke-width="%.2f"/>`, x, yTop, x, yBot, mathGridStroke)
 	}
 	for r := mathGridRow; r <= mathSquareRows; r++ {
 		_, y := mathAt(0, r)
-		fmt.Fprintf(b, `<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke="#f0f0f0" stroke-width="%.2f"/>`, x0, y, x1, y, mathGridStroke)
+		c := 0
+		for c < mathSquareCols {
+			if gap[c] {
+				c++
+				continue
+			}
+			start := c
+			for c < mathSquareCols && !gap[c] {
+				c++
+			}
+			x0, _ := mathAt(start, 0)
+			x1, _ := mathAt(c, 0)
+			fmt.Fprintf(b, `<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke="#f0f0f0" stroke-width="%.2f"/>`, x0, y, x1, y, mathGridStroke)
+		}
 	}
 }
 
@@ -425,19 +447,19 @@ func (f *unitFlow) paintProduct(b *strings.Builder, col, row, cols, a, n, partia
 func (f *unitFlow) paintDivision(b *strings.Builder, col, row, cols, dividend, divisor int) HomeworkRegion {
 	text := strconv.Itoa(dividend)
 	for i := 0; i < len(text); i++ {
-		squareLabel(b, col+i, row+1, text[i:i+1])
+		squareLabel(b, col+i, row, text[i:i+1])
 	}
 	barCol := col + len(text)
 	divText := strconv.Itoa(divisor)
 	for i := 0; i < len(divText); i++ {
-		squareLabel(b, barCol+i, row+1, divText[i:i+1])
+		squareLabel(b, barCol+i, row, divText[i:i+1])
 	}
 	barX, _ := mathAt(barCol, 0)
-	_, mid := mathAt(0, row+1)
-	bot := snapMm(mid + 3*mathCell)
+	_, lineY := mathAt(0, row+1)
+	bot := snapMm(lineY + mathCell)
 	right, _ := mathAt(col+cols, 0)
-	fmt.Fprintf(b, `<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke="#111111" stroke-width="0.40"/>`, barX, mid, barX, bot)
-	fmt.Fprintf(b, `<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke="#111111" stroke-width="0.40"/>`, barX, mid, right-0.25, mid)
+	fmt.Fprintf(b, `<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke="#111111" stroke-width="0.40"/>`, barX, lineY, barX, bot)
+	fmt.Fprintf(b, `<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke="#111111" stroke-width="0.40"/>`, barX, lineY, right-0.25, lineY)
 	return f.squareRegion(col, row, cols, 8, col, row, cols, 8, "division", dividend, divisor)
 }
 
