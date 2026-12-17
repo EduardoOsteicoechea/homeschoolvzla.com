@@ -1,0 +1,37 @@
+@@TITULO Matemática — Sin contar dos veces
+@@SUB Día 57 · 22 de diciembre de 2026
+
+Lo que aprendes hoy: a marcar aristas y vértices de una caja sin contar dos veces el mismo.
+Esto es importante porque: en la aplicación guiada del taller de cajas y filtros, la caja de ayer cambia de condición: ahora la recorres. El marcado se guarda para el día 70.
+
+## La misma caja, otro recorrido
+@@C
+Ayer trazaste una cara y era un rectángulo. Hoy no trazas la cara. Pones un punto en cada vértice, que es la esquina, y una raya en cada arista, que es el filo.
+
+Si la esquina de arriba ya tiene punto, no le pones otro al volver. Contar dos veces es anotar la misma esquina como si fueran dos.
+
+## Cómo no te repites
+Empiezas por una esquina y sigues en un solo sentido. Sentido es la dirección del recorrido. Cuando vuelves a la primera, paras.
+
+Una arista pertenece a dos caras, pero se cuenta una vez. No sumes la arista de la cara de enfrente y otra vez la de la cara de al lado si es el mismo filo.
+
+## Se lo enseñas a otra persona
+Le muestras la caja marcada y dices: «Este punto es un vértice. Esta raya es una arista. Este ya lo conté». Si no puedes señalarlo, la cuenta no está clara.
+@@HOJA
+@@TITULO Actividades
+@@SUB Día 57 · 22 de diciembre de 2026 · La respuesta está en la clase.
+
+## Actividades
+1. Contesta sí o no: en la imagen, ¿una esquina marcada lleva dos puntos?
+@@FIG 55
+____________________________________
+
+2. Elige una y escríbela: arista o vértice. Es el filo, no la esquina.
+____________________________________
+
+3. Contesta con una frase corta: ¿qué haces al volver a la primera esquina?
+____________________________________
+
+## Escribe
+Contesta con una frase corta, en español. Explica cómo evitaste contar dos veces. Esta frase se guarda para el día 70.
+____________________________________

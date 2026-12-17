@@ -1,0 +1,40 @@
+@@TITULO Identidad — El escriba y el vendedor
+@@SUB Día 57 · 22 de diciembre de 2026
+
+Lo que aprendes hoy: a comparar cómo un escriba de otro tiempo y un vendedor de hoy anotan cantidades.
+Esto es importante porque: en la aplicación guiada del taller de cajas y filtros, la cantidad dice cuánto hay. El registro que expliques se guarda para el día 70.
+
+## La tablilla
+@@C
+Un escriba es la persona que escribía para otros. En una tablilla anota «grano: diez marcas». Cada marca vale una medida. No usa nuestros números.
+
+Anotar es dejar el dato guardado. Una cantidad es el cuánto.
+
+## El cuaderno de hoy
+@@C
+Un vendedor de cajas escribe «arroz: 10». El 10 es la misma idea: cuántas unidades hay. La unidad es cada caja o cada medida.
+
+Cambió el signo. No cambió la necesidad de no perder la cuenta.
+
+## Qué le explicas a otra persona
+Le muestras los dos registros y dices qué cambió: las marcas y el número. Después dices qué permanece: saber cuánto hay antes de abrir la caja.
+
+Si el número no coincide con las cajas, el registro falla. Igual fallaba una marca de más en la tablilla.
+@@HOJA
+@@TITULO Actividades
+@@SUB Día 57 · 22 de diciembre de 2026 · La respuesta está en la clase.
+
+## Actividades
+1. Contesta sí o no: en la imagen, ¿la tablilla y el cuaderno anotan una cantidad?
+@@FIG 55
+____________________________________
+
+2. Elige una y escríbela: marcas o número. Es la forma del escriba.
+____________________________________
+
+3. Contesta con una frase corta: ¿qué necesidad permanece en los dos registros?
+____________________________________
+
+## Escribe
+Contesta con una frase corta, en español. Explica un paso de la comparación a otra persona: qué cambió y qué sigue. Esta frase se guarda para el día 70.
+____________________________________

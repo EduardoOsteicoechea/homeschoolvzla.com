@@ -754,7 +754,7 @@ func evidenceContentType(name string) string {
 }
 
 func prepareClassEvidence(planDay int, section string, data []byte) ([]byte, string, error) {
-	if planDay >= 51 && planDay <= 55 && section == "ia" {
+	if planDay >= 51 && planDay <= 58 && section == "ia" {
 		if ext, _, ok := sniffEvidenceFile(data); ok {
 			if int64(len(data)) > eoschoolCurriculumStudentMaxPhoto {
 				return nil, "", errAvatarTooLarge

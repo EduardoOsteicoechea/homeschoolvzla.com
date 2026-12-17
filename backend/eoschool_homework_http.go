@@ -62,8 +62,11 @@ func homeworkSheetKind(planDay int, section string, sheet int) string {
 }
 
 func homeworkHasEvidence(planDay int, section string) bool {
-	if planDay == 53 || planDay == 54 {
+	if planDay == 53 || planDay == 54 || (planDay >= 56 && planDay <= 58) {
 		return section == "cie" || section == "ia"
+	}
+	if planDay == 59 || planDay == 60 {
+		return false
 	}
 	return true
 }

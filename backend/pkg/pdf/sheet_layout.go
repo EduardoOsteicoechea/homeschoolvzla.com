@@ -16,7 +16,7 @@ import (
 	"github.com/gen2brain/webp"
 )
 
-//go:embed classsrc/d5[1-5]/*.disp.json
+//go:embed classsrc/d5[1-9]/*.disp.json
 var week11Layouts embed.FS
 
 // SheetLayout is the adult's placement for the sheets of one class.

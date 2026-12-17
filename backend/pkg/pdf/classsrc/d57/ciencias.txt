@@ -1,0 +1,37 @@
+@@TITULO Ciencias — Grava y agua
+@@SUB Día 57 · 22 de diciembre de 2026
+
+Lo que aprendes hoy: a elegir un filtro para separar grava del agua y a dibujar qué queda.
+Esto es importante porque: la fase es la aplicación guiada del taller de cajas y filtros. Ayer comparaste huecos. Hoy eliges uno para otro caso. El dibujo se guarda para el día 70.
+
+## El caso de hoy
+@@C
+En un vaso hay agua y grava. Quieres el agua sin piedras. Eliges el filtro de hueco chico: el agua pasa y la grava se queda encima.
+
+Separar es dejar cada parte en su lugar. No hace falta hervir ni hablar de lo que no se ve.
+
+## Qué dibujas
+Dibujas el filtro, la grava arriba y el agua abajo. Rotulas las dos partes. Rotular es escribir el nombre al lado.
+
+Si eliges el hueco grande, la grava también puede colarse. Por eso no sirve para este caso.
+
+## Se lo explicas a otra persona
+Un paso basta: «Elegí el hueco chico porque la piedra no pasa». La otra persona debe ver en tu dibujo la grava y el agua, cada una con su nombre.
+@@HOJA
+@@TITULO Actividades
+@@SUB Día 57 · 22 de diciembre de 2026 · La respuesta está en la clase.
+
+## Actividades
+1. Contesta sí o no: en la imagen, ¿la grava queda arriba del filtro?
+@@FIG 55
+____________________________________
+
+2. Elige una y escríbela: hueco grande o hueco chico. Es el que separa la grava del agua.
+____________________________________
+
+3. Escribe solo una: grava o agua. Es lo que pasa al otro lado.
+____________________________________
+
+## Escribe
+Contesta con una frase corta, en español. Di qué filtro elegiste y qué queda a cada lado. Esta frase se guarda para el día 70. No hables de moléculas.
+____________________________________

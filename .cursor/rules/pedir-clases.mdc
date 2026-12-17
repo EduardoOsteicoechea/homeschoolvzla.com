@@ -1,0 +1,190 @@
+---
+description: Manual para generar las clases del día y la de IA. Se mejora aquí cuando cambie el modo de trabajo.
+globs: backend/pkg/pdf/classsrc/**/*.txt,frontend/eoschool/requirements/curriculum/day-sheets/**/*.json,ai_signature/todays_homework/AGENTS.md,ai_signature/todays_homework/.cursor/rules/hoy.mdc
+alwaysApply: false
+---
+
+# Manual para pedir las clases del día
+
+Cada día lectivo se pide así. Se rellenan los huecos con la ficha de ese día. No se cambia el modo de trabajo. Este archivo es el que se corrige cuando el manual mejore. La publicación de la hoja sigue `update-class.mdc`. La voz corta sigue `class-redaccion.mdc`. Las marcas siguen `class-sheet-format.mdc`.
+
+Las siete materias del día se generan. IA sigue su propio bloque, al final de esta regla. Matemática, si el día es planilla, se pide con el bloque de Matemática. No se le pega un texto de las otras.
+
+## Datos del día
+
+- Nivel: 3er grado
+- Semana, día y fecha: los de la ficha
+- Proyecto de la semana y fase: los de la ficha
+- Materias: Biblia, Lenguaje, Identidad, Ciencias, Matemática, Inglés, Inteligencia artificial
+- Día modelo: el día anterior ya publicado, para la voz. El tema no se copia de ese día.
+
+## De dónde sale el tema
+
+- Antes de redactar, abre la ficha: `frontend/eoschool/requirements/curriculum/day-sheets/d{día}.mppe-day.json`
+- De la ficha salen el proyecto, la fase, el objetivo, el aprendizaje, la meta, las dos actividades y las referencias.
+- «Lo que aprendes hoy:» es el aprendizaje de la ficha, dicho en corto.
+- La guía del año está en `docs/tercero-semanas-11-40.md`.
+- El tema no se cambia, no se adelanta el del día siguiente y una referencia parcial no se convierte en tema de secundaria.
+- Si falta el nivel, la semana, el día o la materia, se pregunta y se espera. No se completa con el archivo abierto ni con el día anterior.
+- Si el mensaje ya trae los cuatro datos, se repiten en una línea y se sigue.
+- Un feriado (`dayKind` holiday) se queda como está: solo Biblia.
+
+## La fase decide la tarea
+
+- Explorar, o un taller esencial. Un caso visible. El nombre de la idea va después del ejemplo.
+- Practicar. Se cambia una condición del mismo caso.
+- Aplicar, o una aplicación guiada. Un caso distinto, y una evidencia que se guarda para la exposición.
+- Repaso o recuperación. Si faltó, el ejemplo esencial del día perdido. Si está al día, una dificultad de esta semana. Las dos rutas van en la actividad. No se adelanta el tema siguiente.
+- Exposición. Mostrar la evidencia y explicarla en un minuto. No se vuelve a producir el trabajo.
+
+## Cómo queda cada materia
+
+- El texto vive en `backend/pkg/pdf/classsrc/d{día}/` y es la hoja que el niño abre.
+- La hoja, la clase inmersiva, el modo de preguntas y el par salen del mismo texto.
+- La primera hoja es la clase. No lleva zoom.
+- Las preguntas van después de `@@HOJA`. Ahí sí hay recuadros.
+- Biblia, en un día de repaso como el 53, el 54 y el 58, empieza en `@@HOJA`: solo las preguntas, quince, en tres bloques. No se le agrega una clase de párrafos si el día modelo de repaso tampoco la tenía.
+- Un día de enseñanza lleva clase antes de `@@HOJA`, también en Biblia.
+- La hoja de fotos solo entra donde ese día la pide `sheet-kinds.mdc`.
+- Inglés sigue en el programa. La hoja se lee en español. El niño escribe en inglés solo lo que la pregunta pida.
+
+## Cómo se escribe la hoja
+
+- La voz es la del día modelo, no una voz nueva.
+- Corta, para un niño de 8 años. Cada palabra nueva se explica en esa frase o en la siguiente.
+- Sin dibujos, sin emojis y sin voz de bebé.
+- Después de `@@SUB`, y antes del primer `## `, van dos frases: «Lo que aprendes hoy:» y «Esto es importante porque:».
+- Primero el ejemplo, después el nombre. El ejemplo suele ir marcado con `@@C`.
+- Cada `## ` son dos o tres frases. Línea en blanco entre párrafos.
+- De tres a cinco títulos `## `. No se usan Resumen, Conclusión, Puntos principales ni Aprendizaje clave.
+- Se conservan el proyecto, la fase, el objetivo y las dos actividades de la ficha.
+- No se usan `@@EN`, `@@COL` ni `@@TRES`. Desde el día 49 la hoja baja sola por cuatro columnas.
+- La pregunta 1 lleva `@@FIG 55` cuando la ficha pide mirar una imagen o cuando el día modelo de esa materia tenía imagen.
+- La clase cabe en la primera hoja.
+
+## Las preguntas, la raya y la metadata
+
+Toda pregunta que el niño contesta nace con su raya. Sin raya no hay dónde escribir.
+
+En Biblia, Lenguaje, Identidad, Ciencias e Inglés:
+
+- Cada pregunta numerada lleva debajo la raya `____________________________________`.
+- La pregunta 1, aunque lleve `@@FIG 55`, también tiene su raya si ahí se escribe.
+- La metadata de estas preguntas es el propio recuadro. No hace falta A ni B.
+- El dictado es otro recuadro. Entra solo en las materias que lo trajeron el día modelo. El texto no se imprime. Al revisar, un punto, una coma, ¿, ? o una tilde que falte o que sobre es un fallo. La frase del revisor dice el tipo de fallo y no escribe el texto correcto.
+
+Cómo se escriben para que el niño no se pierda:
+
+- Sí o no: la pregunta empieza por «Contesta sí o no:».
+- Una de dos: «Elige una y escríbela:», y se nombran las dos opciones. No se dice cuál es.
+- Una letra, una palabra o un tipo: «Escribe solo…» y se nombra la lista, sin marcar la correcta.
+- Una frase corta: «Contesta con una frase corta» y se dice de qué.
+- No se usan matices rebuscados, dobles negaciones ni trampas. La pregunta no suelta la respuesta.
+- En `## Escribe` van las dos rutas de la fase cuando el día es repaso, con su raya, y se dice en qué lengua y en cuántas frases.
+
+Inglés:
+
+- Cada pregunta dice si la respuesta va en español o en inglés.
+- Si va en inglés, dice qué debe incluir y qué no debe quedar, sin escribir la frase correcta.
+- Si va en español, es un sí o no o una elección de significado.
+- No se imprime la oración ya reparada.
+- Cada día pide una escritura distinta. No se repite el mismo ciclo de presente, pasado, futuro y preposición.
+- La respuesta en inglés se escribe en la raya.
+
+## Matemática
+
+Si el día es de planilla, cada cuenta es una pregunta con recuadro y con metadata: `exercise`, A, B y el rectángulo de tinta. Sin eso la imagen no se puede calificar. Los tipos son solo tabla, multiplicacion, division, redondeo y figura. Los números van en el recuadro, no en el texto de la pregunta. No se publica una cuenta en blanco. Si la planilla es la clase, entra en la nota.
+
+Si el día no es de cuentas, como las caras y las aristas de la semana 12, la hoja es texto con rayas. No se le pega la planilla del 6 al 9 ni se inventan A y B.
+
+## Qué no se hace
+
+- No se adelanta el tema del día siguiente ni el de otra semana.
+- No se mezcla una materia con otra.
+- No se publica una clase que abra solo en preguntas, salvo la Biblia del repaso.
+- No se deja el cambio solo en un borrador. La hoja publicada y la ficha dicen lo mismo.
+- No se deja una pregunta sin raya, ni una cuenta de planilla sin exercise, A y B.
+
+## Antes de decir que el día está listo
+
+- Los cuatro datos están repetidos: nivel, semana, día y cada materia.
+- Cada hoja dice lo mismo que la ficha: proyecto, fase, objetivo y las dos actividades.
+- Hay clase antes de `@@HOJA`, salvo la Biblia del repaso.
+- Cada pregunta tiene su raya.
+- Cada pregunta dice el tipo de respuesta.
+- En Inglés se ve la lengua y lo que la respuesta debe incluir, sin la frase hecha.
+- En Matemática de planilla, cada cuenta tiene exercise, A, B y el rectángulo de tinta.
+- El dictado, si entra, revisa signos y tildes.
+- No quedó tema del día siguiente.
+
+# Manual para pedir una clase de IA
+
+Cada día de IA se pide con este bloque. La ficha dice la obra del proyecto. La escala la escribe la clase. El niño no mide.
+
+## Qué se construye
+
+- Obra: lo que la ficha pide armar con Baku, dentro del proyecto de la semana.
+- Escala, dicha por la clase: 1 punto = los centímetros de ese día. 4 puntos = 1 metro. Medidas reales y su equivalencia en puntos.
+- Piezas: solo lo que se nombre. Colores nombrados.
+- Vistas finales: interior, y desde arriba en diagonal, en perspectiva.
+- Video: cómo se arma, y la cámara pasa de adentro a la vista de arriba.
+
+## Cómo queda la materia
+
+- Solo dos hojas: la clase y la hoja de evidencias.
+- La clase explica el objetivo, la escala ya hecha y cada paso.
+- Cada paso dice la frase exacta que el niño le dice al agente, entre comillas angulares.
+- En la hoja de evidencias se suben los renders finales y el video.
+- El último paso pide subirlos también al sitio de Elías, con la fecha de ese día.
+- El niño dice, con sus palabras, qué armó. Sin esas palabras no se publica.
+- La ficha dice lo mismo que la hoja.
+- Si la ficha pide comprobar el paso por escrito, la pregunta lleva raya. IA no usa exercise, A ni B. Esas preguntas no abren una tercera hoja: en el taller de la semana 12 la comprobación va dicha en un paso.
+
+## Cómo trabaja el niño
+
+- Habla por voz. Un paso es una sola orden. Espera el «Listo».
+- Mira. Si hace falta, pide un render preliminar: una foto rápida.
+- Si algo no coincide, pide el ajuste y espera.
+- Los renders preliminares van después del cuerpo, después de los objetos y después de cada cámara.
+- Los renders finales y el video van al cierre.
+
+## Cómo se escribe la hoja
+
+- Voz corta, para un niño de 8 años. Cada palabra nueva se explica en la frase.
+- Arranque: «Lo que aprendes hoy:» y «Esto es importante porque:».
+- La escala va en números, antes de los pasos.
+- Los pasos se nombran «Paso uno.», «Paso dos.», y siguen así.
+- La clase cabe en una sola hoja.
+
+## El sandbox
+
+La ventana del niño es `ai_signature/todays_homework/`. No se sube a git. Se escribe en el disco el mismo día, antes de que él empiece. Si el sandbox sigue en el día anterior, el agente construye la obra vieja.
+
+Se sustituyen solo estos dos archivos, con la tarea de ese día:
+
+- `ai_signature/todays_homework/AGENTS.md`
+- `ai_signature/todays_homework/.cursor/rules/hoy.mdc`
+
+No se copian a `ai_signature/AGENTS.md`, ni a `ai_signature/.cursor/rules/`, ni a `orden.md`. No se sustituyen `baku.mdc` ni `entrega.mdc`.
+
+Al generar una semana entera, el sandbox queda en el primer día lectivo de esa semana. Los días siguientes quedan en la hoja. Su sandbox se sustituye cuando llegue ese día.
+
+`AGENTS.md` queda corto: la primera línea dice el día, el grado, la semana, la fecha y la materia. Elías tiene 8 años. Habla en español, por voz. Un paso por mensaje. La escala ya está escrita. La obra se pide en Baku, sin abrir la ventana de Blender. La primera respuesta repite la escala y la lista de pasos. No construye nada. Si manda varias órdenes, se hace solo la primera que falta. Se dice «Listo» y se para. Al cerrar, la fecha se publica solo si él dictó qué armó.
+
+`hoy.mdc` manda la construcción. La sesión es `lego-d{día}`. Se abre una vez. La escala en centímetros: punto 0,8, alto del ladrillo 0,96, placa 0,32, y a cuántos centímetros reales equivale un punto. Cada pieza: color, puntos, alto y esquina. Cada orden, numerada, con la frase y qué hay que ver. El render preliminar no pisa el nombre de las fotos finales. La luz: plástico que no sea blanco puro, luz cálida por la ventana, ambiente y contra bajas, cielo HDRI bajo. Si la foto sale blancuzca, se bajan las luces y se repite. Archivos del día: `modelo/d{día}-…-adentro.png`, `modelo/d{día}-…-arriba.png`, `completo/d{día}-….blend`, `completo/d{día}-….mp4`, `modelo/entorno.hdr`. El poster es la foto de adentro. El video es el mp4.
+
+## Los pasos que la clase y el sandbox traen iguales
+
+1. La base o el suelo, con su color y su medida.
+2. Cada parte de la obra, una por paso, con color y medida en puntos.
+3. Un render preliminar al cerrar el cuerpo principal.
+4. Cada objeto, uno por paso.
+5. Un render preliminar de esos objetos.
+6. El material de plástico.
+7. La luz cálida de la ventana y las otras dos bajas.
+8. La cámara de adentro y un render preliminar.
+9. La cámara de arriba, en diagonal, y un render preliminar.
+10. Los dos renders finales y el video.
+11. Decir qué armó, subir fotos y video, y pedir subirlos al sitio de Elías con la fecha de ese día.
+
+En un repaso no se vuelve a armar. Las dos rutas van en la clase. El sandbox de ese día no abre una obra nueva.

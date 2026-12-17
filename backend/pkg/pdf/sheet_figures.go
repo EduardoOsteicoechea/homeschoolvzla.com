@@ -9,6 +9,9 @@ import (
 // week11Figure draws inside the activity's 220 × 100 coordinate system.
 // Keep the paper white: the child supplies the fills, labels and missing lines.
 func week11Figure(day int, section string) string {
+	if day >= 56 && day <= 58 {
+		return week12Figure(day, section)
+	}
 	if day < 51 || day > 55 {
 		return ""
 	}
@@ -612,5 +615,157 @@ func (f *nileFigure) model(day int) {
 			f.box(x, 57, 8, 8, 0)
 			f.label(x+32, 63, text)
 		}
+	}
+}
+
+// week12Figure draws the box-and-filter workshop. The child fills the blanks.
+func week12Figure(day int, section string) string {
+	var f nileFigure
+	f.WriteString(`<g fill="none" stroke="#24333b" stroke-width="0.85" stroke-linejoin="round" stroke-linecap="round" font-family="Arial, Liberation Sans, sans-serif">`)
+	switch section {
+	case "len":
+		f.week12Cards(day)
+	case "ide":
+		f.week12Labels(day)
+	case "cie":
+		f.week12Filters(day)
+	case "mat":
+		f.week12MathBox(day)
+	case "eng":
+		f.week12EnglishBox(day)
+	case "ia":
+		f.week12ModelBox(day)
+	default:
+		return ""
+	}
+	f.WriteString(`</g>`)
+	return f.String()
+}
+
+func (f *nileFigure) week12Cards(day int) {
+	switch day {
+	case 57:
+		f.box(8, 8, 90, 70, 3)
+		f.box(122, 8, 90, 70, 3)
+		f.label(53, 22, "A")
+		f.label(167, 22, "B")
+		f.label(53, 40, "Me gusta")
+		f.line("M140 36H196M140 46H190M140 56H176")
+	case 58:
+		f.box(36, 8, 148, 78, 3)
+		f.line("M52 28H168M52 44H140M52 60H120")
+		f.label(110, 96, "Titulo, autor, motivo")
+	default:
+		f.box(8, 8, 90, 70, 3)
+		f.box(122, 8, 90, 70, 3)
+		f.label(53, 22, "Cuento")
+		f.label(167, 22, "Poema")
+		f.line("M20 36H86M20 48H70M134 36H200M134 48H180")
+	}
+}
+
+func (f *nileFigure) week12Labels(day int) {
+	f.line("M18 78C18 40 70 40 70 78M28 40C34 18 54 18 60 40")
+	f.line("M40 28H52M36 34H48")
+	f.box(120, 28, 78, 50, 2)
+	f.box(132, 40, 54, 16, 1)
+	switch day {
+	case 57:
+		f.line("M24 58H30M32 58H38M40 58H46M48 58H54")
+		f.label(159, 51, "10")
+		f.label(44, 92, "Escriba")
+		f.label(159, 92, "Vendedor")
+	case 58:
+		f.label(44, 92, "Cantaro")
+		f.label(159, 92, "Caja")
+	default:
+		f.label(44, 92, "Cantaro")
+		f.label(159, 92, "Caja")
+	}
+}
+
+func (f *nileFigure) week12Filters(day int) {
+	switch day {
+	case 57:
+		f.line("M70 18H150L130 48H90Z")
+		f.line("M96 48H124V78H96Z")
+		f.dot(100, 30, 3)
+		f.dot(118, 34, 3)
+		f.dot(108, 40, 2)
+		f.line("M100 62H120M102 68H118M106 74H114")
+		f.label(110, 94, "Grava arriba")
+	case 58:
+		f.box(16, 16, 80, 64, 2)
+		f.box(124, 16, 80, 64, 2)
+		f.line("M28 32H84M28 44H76M28 56H80")
+		f.line("M136 32H192M136 44H170")
+		f.label(56, 94, "Observado")
+		f.label(164, 94, "Supuesto")
+	default:
+		f.box(16, 18, 80, 60, 2)
+		f.box(124, 18, 80, 60, 2)
+		f.dot(36, 36, 6)
+		f.dot(60, 52, 6)
+		f.dot(48, 66, 5)
+		f.dot(144, 34, 2)
+		f.dot(160, 42, 2)
+		f.dot(176, 36, 2)
+		f.dot(150, 56, 2)
+		f.dot(168, 64, 2)
+		f.label(56, 94, "Hueco grande")
+		f.label(164, 94, "Hueco chico")
+	}
+}
+
+func (f *nileFigure) openBox() {
+	f.line("M40 62H130V28H40Z")
+	f.line("M130 28L158 16H68L40 28")
+	f.line("M130 62L158 50V16")
+	f.line("M40 28L68 16V50L40 62")
+}
+
+func (f *nileFigure) week12MathBox(day int) {
+	f.openBox()
+	switch day {
+	case 57:
+		for _, p := range [][2]int{{40, 62}, {130, 62}, {40, 28}, {130, 28}} {
+			f.dot(p[0], p[1], 2)
+		}
+		f.label(99, 90, "Un punto por esquina")
+	default:
+		f.dot(40, 62, 2)
+		f.line("M36 66H48")
+		f.label(40, 90, "Cara")
+		f.label(150, 90, "Arista")
+	}
+}
+
+func (f *nileFigure) week12EnglishBox(day int) {
+	f.openBox()
+	switch day {
+	case 57:
+		f.line("M42 60H128V30H42Z")
+		f.label(99, 90, "Una pared distinta")
+	case 58:
+		f.line("M36 70H52M70 70H86M110 70H126")
+		f.label(99, 90, "1 caja")
+	default:
+		f.label(99, 90, "1 caja")
+	}
+}
+
+func (f *nileFigure) week12ModelBox(day int) {
+	f.openBox()
+	switch day {
+	case 57:
+		f.line("M42 60H128")
+		f.box(96, 40, 22, 16, 1)
+		f.line("M104 44H110M104 52H110")
+		f.label(99, 90, "Marco 2 x 2")
+	case 58:
+		f.box(168, 58, 18, 12, 1)
+		f.label(177, 84, "Sobra")
+	default:
+		f.label(99, 90, "Sin tapa")
 	}
 }

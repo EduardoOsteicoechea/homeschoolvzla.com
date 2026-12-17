@@ -1228,6 +1228,16 @@ func latticeMeta(planDay int) (level string, week int, date string, ok bool) {
 		return "3er", 11, "2026-12-17", true
 	case 55:
 		return "3er", 11, "2026-12-18", true
+	case 56:
+		return "3er", 12, "2026-12-21", true
+	case 57:
+		return "3er", 12, "2026-12-22", true
+	case 58:
+		return "3er", 12, "2026-12-23", true
+	case 59:
+		return "3er", 12, "2026-12-24", true
+	case 60:
+		return "3er", 12, "2026-12-25", true
 	default:
 		return "", 0, "", false
 	}
@@ -1246,7 +1256,7 @@ func figureAhead(items []unitItem) bool {
 }
 
 // RenderSheetUnits lays the sheet on the four-column, 3 mm grid used on day 49.
-// The orange lattice is not drawn. Days 51–55 use that same grid.
+// The orange lattice is not drawn. Days 51–60 use that same grid.
 // A disposition file places the saved boxes. Without one, the figure waits for a box.
 func RenderSheetUnits(planDay int, section, src string) ([]HomeworkPage, error) {
 	var layout *SheetLayout
@@ -1304,16 +1314,16 @@ func renderSheetUnits(planDay int, section, src string, layout *SheetLayout) ([]
 		answers = nil
 	}
 	items := parseUnitItems(src)
-	spread := planDay >= 51 && planDay <= 55
+	spread := planDay >= 51 && planDay <= 60
 	if strings.Contains(src, "@@MEDIO") {
 		flow.armEven(itemsUntil(items, "half"), 2)
-	} else if spread && (section == "ia" || section == "cie") {
+	} else if spread && planDay <= 58 && (section == "ia" || section == "cie") {
 		flow.colMax = 2
 	} else if spread && section == "bib" {
 		flow.armEven(items, 4)
-	} else if spread && section == "mat" {
+	} else if planDay >= 51 && planDay <= 55 && section == "mat" {
 		flow.colMax = 1
-	} else if spread && section == "eng" {
+	} else if spread && planDay <= 58 && section == "eng" {
 		flow.armEven(itemsUntil(items, "sheet"), 4)
 	}
 	consumed := map[int]bool{}
@@ -1495,14 +1505,16 @@ func renderSheetUnits(planDay int, section, src string, layout *SheetLayout) ([]
 	if section == "mat" && (planDay == 49 || (planDay >= 51 && planDay <= 55)) && !hidesSheetText(layout, planDay) {
 		flow.attachMathPractice()
 	}
-	if planDay >= 51 && planDay <= 55 {
+	if planDay >= 51 && planDay <= 58 {
 		switch section {
 		case "ia", "cie":
 			flow.paintSideFigure(0)
 		case "eng":
 			flow.paintBottomFigure(0)
 		case "bib":
-			flow.paintBottomFigure(flow.activityPage())
+			if planDay <= 55 {
+				flow.paintBottomFigure(flow.activityPage())
+			}
 		}
 	}
 	if pinned && layout != nil {

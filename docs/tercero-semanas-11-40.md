@@ -1,6 +1,6 @@
 # Tercer grado · Guía para acompañar las semanas 11 a 40
 
-En **Clases → semana → Ver plan** están el proyecto, el objetivo de cada materia, la actividad, el criterio de logro y sus referencias. La [malla diaria](../frontend/eoschool/requirements/curriculum/day-sheets/) conserva los días 1 a 50. La semana 11 tiene además [hojas bilingües](../backend/pkg/pdf/classsrc/d51/) con imágenes para trabajar con lápiz. Los días 56 a 200 son programación docente, no hojas interactivas ya redactadas.
+En **Clases → semana → Ver plan** están el proyecto, el objetivo de cada materia, la actividad, el criterio de logro y sus referencias. La [malla diaria](../frontend/eoschool/requirements/curriculum/day-sheets/) conserva los días 1 a 50. La semana 11 tiene además [hojas](../backend/pkg/pdf/classsrc/d51/) con imágenes para trabajar con lápiz. La semana 12, días 56 a 60, también tiene hoja redactada: el taller de cajas y filtros, y solo Biblia en Nochebuena y Navidad. Los días 61 a 200 son programación docente, no hojas interactivas ya redactadas.
 
 ## Una semana que admite una ausencia
 

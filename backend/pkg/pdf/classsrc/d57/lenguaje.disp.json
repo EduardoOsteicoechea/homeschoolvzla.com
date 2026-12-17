@@ -1,0 +1,47 @@
+{
+  "grid": "day49",
+  "w": 279.4,
+  "h": 215.9,
+  "rects": [
+    {
+      "id": "imagen-1",
+      "type": "imagen",
+      "x": 6,
+      "y": 14,
+      "w": 57.85,
+      "h": 62,
+      "promptH": 0,
+      "cols": [1]
+    },
+    {
+      "id": "pregunta-1",
+      "type": "pregunta",
+      "x": 6,
+      "y": 80,
+      "w": 57.85,
+      "h": 52,
+      "promptH": 38,
+      "cols": [1]
+    },
+    {
+      "id": "pregunta-2",
+      "type": "pregunta",
+      "x": 75.85,
+      "y": 14,
+      "w": 57.85,
+      "h": 58,
+      "promptH": 44,
+      "cols": [2]
+    },
+    {
+      "id": "pregunta-3",
+      "type": "pregunta",
+      "x": 145.7,
+      "y": 14,
+      "w": 57.85,
+      "h": 58,
+      "promptH": 44,
+      "cols": [3]
+    }
+  ]
+}

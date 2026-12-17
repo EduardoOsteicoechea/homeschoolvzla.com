@@ -1,0 +1,40 @@
+@@TITULO Matemática — Cara, filo y esquina
+@@SUB Día 58 · 23 de diciembre de 2026
+
+Lo que aprendes hoy: a recuperar la cara de la caja, o a comprobar el recorrido sin mirar la respuesta.
+Esto es importante porque: el repaso del taller de cajas y filtros no pide un cuerpo nuevo. Un dibujo ya hecho se guarda para el día 70.
+
+## Si faltó la cara
+@@C
+La cara de enfrente de la caja es un rectángulo. La trazas y la nombras. Una cara es la parte plana. Una arista es el filo. Un vértice es la esquina. La cara no es toda la caja.
+
+Ese es el ejemplo esencial. No hace falta medir los lados.
+
+## Si ya está hecho
+Tapas la respuesta y recorres otra vez las esquinas. Si un vértice tiene dos puntos, contaste dos veces. Borras el que sobra.
+
+Comprobar es revisar con otro dibujo, no copiar el número que ya escribiste.
+
+## Lo que no haces
+No adelantas otra figura. No conviertes la caja en una cuenta de multiplicar. Eliges el dibujo de la cara o el de las esquinas, ya hecho, para el día 70.
+@@HOJA
+@@TITULO Actividades
+@@SUB Día 58 · 23 de diciembre de 2026 · La respuesta está en la clase.
+
+## Actividades
+1. Contesta sí o no: en la imagen, ¿la cara marcada es toda la caja?
+@@FIG 55
+____________________________________
+
+2. Escribe solo una: cara, arista o vértice. Es la esquina.
+____________________________________
+
+3. Contesta sí o no: ¿un mismo filo se cuenta una sola vez?
+____________________________________
+
+## Escribe
+Si faltaste, escribe una frase corta en español: nombra la figura de la cara y di qué es una arista.
+____________________________________
+
+Si estás al día, escribe una frase corta en español: di cómo supiste que una esquina estaba contada dos veces. Elige una imagen ya hecha para el día 70. No repitas las otras tareas.
+____________________________________
