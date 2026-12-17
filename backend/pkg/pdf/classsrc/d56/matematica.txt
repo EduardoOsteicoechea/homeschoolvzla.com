@@ -1,37 +1,15 @@
 @@TITULO Matemática — Caras y esquinas
 @@SUB Día 56 · 21 de diciembre de 2026
 
-Lo que aprendes hoy: a trazar una cara de una caja y a nombrar su figura plana, y a distinguir cara, arista y vértice.
-Esto es importante porque: en el taller esencial de cajas y filtros, la caja no es un dibujo plano. Tiene caras que se tocan.
+Lo que aprendes hoy: a distinguir una cara, una arista y un vértice en la cuadrícula de cuentas.
+Esto es importante porque: en el taller esencial de cajas y filtros, la caja es un cuerpo y una cara es solo una parte plana.
 
-## La tapa que se ve plana
-@@C
-Miras de frente una caja de zapatos. La cara de enfrente es un rectángulo: cuatro lados rectos. La trazas, es decir, sigues su borde con el lápiz, y nombras esa figura.
+## La cuadrícula
+La clase es esta hoja. Cuadrícula quiere decir cuadros iguales, pegados. La primera fila, justo bajo el nombre, queda en blanco. La cuadrícula empieza debajo.
 
-Una cara es la parte plana. No es toda la caja. La caja es un cuerpo: ocupa lugar y tiene varias caras.
+Cada columna se parte y el espacio del medio queda en blanco, sin cuadros. A la izquierda van las tablas, con una fila en blanco entre una y otra. Al lado redondeas. Cada fila dice el lugar y el modo: aproximada, baja o alza. Aproximada es el número más cercano. Baja es el de abajo, sin pasar. Alza es el que sigue.
 
-## Donde se juntan
-Una arista es el filo donde se juntan dos caras. Un vértice es la esquina donde se juntan las aristas.
+## Dónde se escribe
+En la segunda columna hay multiplicaciones. En la tercera, divisiones. Donde se escribe la respuesta, el fondo es verde claro. En la cuarta hay tres fotos, un poco más claras. Encima dibujas la figura y, en las cinco filas de abajo, escribes una propiedad.
 
-Si cuentas los lados del rectángulo, cuentas la cara. Si cuentas los filos de la caja, cuentas aristas. No es la misma cuenta.
-
-## Lo que no hace falta hoy
-No hace falta medir los lados en centímetros ni decir si el rectángulo es regular. Hace falta ver la cara, el filo y la esquina, y no llamar cuerpo a una sola cara.
-@@HOJA
-@@TITULO Actividades
-@@SUB Día 56 · 21 de diciembre de 2026 · La respuesta está en la clase.
-
-## Actividades
-1. Contesta sí o no: en la imagen, ¿la cara marcada es toda la caja?
-@@FIG 55
-____________________________________
-
-2. Escribe solo una: cara, arista o vértice. Es la parte plana que trazaste.
-____________________________________
-
-3. Elige una y escríbela: arista o vértice. Es la esquina, no el filo.
-____________________________________
-
-## Escribe
-Contesta con una frase corta, en español. Nombra la figura plana de esa cara y di por qué no es el cuerpo entero.
-____________________________________
+Una cara es la parte plana. Una arista es el filo. Un vértice es la esquina. Hoy la clase es esta planilla.

@@ -56,8 +56,12 @@ func (f *unitFlow) mathW() float64 {
 	return snapMm(f.cols[0][1] - f.cols[0][0])
 }
 
+func mathSquareDay(day int) bool {
+	return day == 54 || day == 56
+}
+
 func (f *unitFlow) attachMathPractice() {
-	if f.day == 54 {
+	if mathSquareDay(f.day) {
 		units, regions := f.mathSquareSheet()
 		f.pages = [][]SheetUnit{units}
 		f.regions = [][]HomeworkRegion{regions}
@@ -77,7 +81,7 @@ func (f *unitFlow) attachMathPractice() {
 }
 
 func (f *unitFlow) mathPractice() ([]SheetUnit, []HomeworkRegion) {
-	if f.day == 54 {
+	if mathSquareDay(f.day) {
 		return f.mathSquareSheet()
 	}
 	var units []SheetUnit
@@ -545,7 +549,7 @@ func (f *unitFlow) shuffledFacts() [][2]int {
 		}
 	}
 	seed := int64(49)
-	if f.day >= 51 && f.day <= 55 {
+	if f.day >= 51 && f.day <= 56 {
 		seed = int64(f.day)
 	}
 	r := rand.New(rand.NewSource(seed))

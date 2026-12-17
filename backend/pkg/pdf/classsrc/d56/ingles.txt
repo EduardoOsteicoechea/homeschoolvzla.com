@@ -17,7 +17,7 @@ These are the edges. These significa estas, varias y cerca de ti. Are significa 
 These no sirve para una sola cara. It no sirve para el montón de filos.
 
 ## Tu frase, no la copiada
-Lees el modelo y miras el dibujo. Después escribes una frase parecida, de la caja que ves. Parecida no es idéntica: idéntica sería copiarla letra por letra.
+Lees el modelo y miras la caja. Después escribes una frase parecida, de la caja que ves. Parecida no es idéntica: idéntica sería copiarla letra por letra.
 
 Una oración en inglés empieza con mayúscula y cierra con punto.
 @@HOJA
@@ -25,16 +25,47 @@ Una oración en inglés empieza con mayúscula y cierra con punto.
 @@SUB Día 56 · 21 de diciembre de 2026 · La respuesta está en la clase.
 
 ## Actividades
-1. Contesta sí o no, en español: en la imagen, ¿it nombra una sola caja?
-@@FIG 55
+1. Contesta sí o no, en español: ¿it nombra una sola cosa?
 ____________________________________
 
-2. Elige una y escríbela, en inglés: it o these. Es la palabra de las aristas. No escribas la oración entera.
+2. Contesta sí o no, en español: ¿these nombra varias cosas cercanas?
 ____________________________________
 
-3. Elige una y escríbela, en español: caras o aristas. Es lo que significa faces.
+3. Elige una y escríbela, en inglés: it o these. Sirve para una sola caja. No escribas una oración.
 ____________________________________
 
-## Escribe
-Escribe en inglés una sola oración sobre la caja del dibujo. Debe incluir it y la palabra faces. Debe llevar mayúscula y punto. No debe ser la oración del modelo, copiada igual.
+4. Elige una y escríbela, en inglés: it o these. Sirve para las aristas, que son varias. No escribas una oración.
+____________________________________
+
+5. Elige una y escríbela, en español: caras o aristas. Es lo que significa faces.
+____________________________________
+
+6. Elige una y escríbela, en español: caras o aristas. Es lo que significa edges.
+____________________________________
+
+7. Contesta sí o no, en español: ¿has significa tiene?
+____________________________________
+
+8. Contesta sí o no, en español: ¿are significa son?
+____________________________________
+
+9. Elige una y escríbela, en español: una caja o varios filos. Es lo que describe it. No copies la oración del modelo.
+____________________________________
+
+10. Elige una y escríbela, en español: una caja o varios filos. Es lo que describe these. No copies la oración del modelo.
+____________________________________
+
+11. Contesta sí o no, en español: ¿these sirve para una sola cara?
+____________________________________
+
+12. Escribe solo una palabra, en inglés. Es la que significa estas, varias y cerca. No copies la oración del modelo.
+____________________________________
+
+13. Contesta con una frase corta, en español: qué lleva una oración en inglés al empezar y al cerrar.
+____________________________________
+
+14. Escribe en inglés una sola oración sobre una caja. Debe incluir it y faces. Debe llevar mayúscula y punto. No debe ser la oración del modelo, copiada igual.
+____________________________________
+
+15. Escribe en inglés una sola oración sobre varios filos. Debe incluir these y edges. Debe llevar mayúscula y punto. No debe ser la oración del modelo, copiada igual.
 ____________________________________

@@ -1274,7 +1274,7 @@ func renderSheetUnits(planDay int, section, src string, layout *SheetLayout) ([]
 		return nil, fmt.Errorf("sin retícula para el día %d", planDay)
 	}
 	var held []string
-	if section == "mat" && (planDay == 49 || (planDay >= 51 && planDay <= 55)) {
+	if section == "mat" && (planDay == 49 || (planDay >= 51 && planDay <= 56)) {
 		if cut := strings.Index(src, "\n@@HOJA"); cut >= 0 {
 			held = dictateBodies(src[cut:])
 			src = src[:cut]
@@ -1317,7 +1317,7 @@ func renderSheetUnits(planDay int, section, src string, layout *SheetLayout) ([]
 	spread := planDay >= 51 && planDay <= 60
 	if strings.Contains(src, "@@MEDIO") {
 		flow.armEven(itemsUntil(items, "half"), 2)
-	} else if spread && planDay <= 58 && (section == "ia" || section == "cie") {
+	} else if spread && planDay <= 58 && planDay != 56 && (section == "ia" || section == "cie") {
 		flow.colMax = 2
 	} else if spread && section == "bib" {
 		flow.armEven(items, 4)
@@ -1502,10 +1502,10 @@ func renderSheetUnits(planDay int, section, src string, layout *SheetLayout) ([]
 			}
 		}
 	}
-	if section == "mat" && (planDay == 49 || (planDay >= 51 && planDay <= 55)) && !hidesSheetText(layout, planDay) {
+	if section == "mat" && (planDay == 49 || (planDay >= 51 && planDay <= 56)) && !hidesSheetText(layout, planDay) {
 		flow.attachMathPractice()
 	}
-	if planDay >= 51 && planDay <= 58 {
+	if planDay >= 51 && planDay <= 58 && planDay != 56 {
 		switch section {
 		case "ia", "cie":
 			flow.paintSideFigure(0)
