@@ -7592,6 +7592,7 @@ async function resolveHomework(day, sectionId) {
     if (local || !serverOk) {
       if (serverOk && local) {
         const shown = withServerSheets(local, result.data);
+        shown.inks = mergedInks(local, result.data);
         rememberPayload(day, sectionId, shown);
         return shown;
       }
@@ -7621,6 +7622,20 @@ async function resolveHomework(day, sectionId) {
   const snap = payloadSnapshot(day, sectionId, result.data);
   if (snap) payloadMemory.set(localKey, snap);
   return result.data;
+}
+
+function mergedInks(local, server) {
+  const indexes = new Set();
+  for (const item of server?.inks || []) indexes.add(item.index);
+  for (const item of local?.inks || []) indexes.add(item.index);
+  const inks = [];
+  for (const index of indexes) {
+    const localSvg = (local?.inks || []).find((item) => item.index === index)?.svg || "";
+    const serverSvg = (server?.inks || []).find((item) => item.index === index)?.svg || "";
+    const svg = richerInk(localSvg, serverSvg);
+    if (svgHasInk(svg)) inks.push({ index, svg });
+  }
+  return inks;
 }
 
 function withServerSheets(local, server) {
