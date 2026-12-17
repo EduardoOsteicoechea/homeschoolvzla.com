@@ -447,7 +447,7 @@ func elevenCredits(ctx context.Context) (int, int, error) {
 func fetchElevenCredits(ctx context.Context) (int, int, error) {
 	key := strings.TrimSpace(os.Getenv("ELEVEN_LABS_API_KEY"))
 	if key == "" {
-		return 0, 0, errReviewEmpty
+		return 0, 0, nil
 	}
 	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)
 	defer cancel()
@@ -463,21 +463,51 @@ func fetchElevenCredits(ctx context.Context) (int, int, error) {
 	}
 	defer resp.Body.Close()
 	raw, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
+	if resp.StatusCode == http.StatusUnauthorized || resp.StatusCode == http.StatusPaymentRequired {
+		return 0, 0, nil
+	}
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 		return 0, 0, errReviewEmpty
 	}
-	var parsed struct {
-		CharacterCount int `json:"character_count"`
-		CharacterLimit int `json:"character_limit"`
+	count, limit, ok := elevenCharacterCounts(raw)
+	if !ok {
+		return 0, 0, nil
 	}
-	if json.Unmarshal(raw, &parsed) != nil || parsed.CharacterLimit < 0 {
-		return 0, 0, errReviewEmpty
-	}
-	left := parsed.CharacterLimit - parsed.CharacterCount
+	left := int(limit - count)
 	if left < 0 {
 		left = 0
 	}
-	return left, parsed.CharacterLimit, nil
+	if limit < 0 {
+		limit = 0
+	}
+	return left, int(limit), nil
+}
+
+func elevenCharacterCounts(raw []byte) (count, limit float64, ok bool) {
+	var obj map[string]json.RawMessage
+	if json.Unmarshal(raw, &obj) != nil {
+		return 0, 0, false
+	}
+	src := obj
+	if _, has := obj["character_limit"]; !has {
+		var sub map[string]json.RawMessage
+		if json.Unmarshal(obj["subscription"], &sub) != nil {
+			return 0, 0, false
+		}
+		src = sub
+	}
+	if _, has := src["character_limit"]; !has {
+		return 0, 0, false
+	}
+	return jsonFloat(src["character_count"]), jsonFloat(src["character_limit"]), true
+}
+
+func jsonFloat(raw json.RawMessage) float64 {
+	var n float64
+	if json.Unmarshal(raw, &n) != nil {
+		return 0
+	}
+	return n
 }
 
 func elevenSpeak(ctx context.Context, text string) ([]byte, error) {

@@ -165,16 +165,9 @@ button, input, select, textarea {
 }
 
 .site-rail__gap {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  align-self: stretch;
-  gap: var(--rail-gap);
+  flex: 0 0 0;
   min-height: 0;
-  overflow-x: hidden;
-  overflow-y: auto;
+  overflow: hidden;
 }
 
 .site-rail__balance {
@@ -234,7 +227,7 @@ button, input, select, textarea {
 
 .site-rail__scroll {
   display: flex;
-  flex: 0 1 auto;
+  flex: 1 1 auto;
   flex-direction: column;
   align-items: center;
   align-self: stretch;
@@ -254,6 +247,7 @@ button, input, select, textarea {
   justify-content: flex-start;
   align-self: stretch;
   gap: var(--rail-gap);
+  margin-top: auto;
   min-height: min-content;
   padding: var(--rail-gap);
   border-top: var(--border-width) solid var(--color-border);
@@ -5126,6 +5120,28 @@ body[data-page="clases"] main {
   margin-left: calc(((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width)) * 2);
   margin-right: 0;
   padding: 0;
+}
+
+body.homework-plan-sheet .homework-ink-rail {
+  display: none;
+}
+
+body.homework-plan-sheet .homework-task {
+  left: calc((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width));
+}
+
+body.homework-plan-sheet[data-page="clases"] main,
+body.homework-plan-sheet[data-page="actividades-editor"] main {
+  margin-left: calc((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width));
+}
+
+body.homework-plan-sheet:has(.site-menu:not([hidden])) .homework-task {
+  left: calc((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width) + var(--modal-width));
+}
+
+body.homework-plan-sheet:has(.site-menu:not([hidden]))[data-page="clases"] main,
+body.homework-plan-sheet:has(.site-menu:not([hidden]))[data-page="actividades-editor"] main {
+  margin-left: calc((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width) + var(--modal-width));
 }
 
 .homework-ink-rail {

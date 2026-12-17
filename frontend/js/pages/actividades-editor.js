@@ -4555,7 +4555,7 @@ function paintProviderBalances() {
   const deep = node.querySelector("[data-balance-deep]");
   const eleven = node.querySelector("[data-balance-eleven]");
   if (deep) deep.textContent = deepSeekBalanceText || "DpSk\n…";
-  if (eleven) eleven.textContent = elevenBalanceText || "ELVN\n…";
+  if (eleven) eleven.textContent = elevenBalanceText || "Elvn\n0";
 }
 
 function holdOverlayClick(node) {
@@ -4579,9 +4579,8 @@ function ensureDeepSeekBalance(force) {
     const ok = res.status >= 200 && res.status < 300;
     const total = String(res.data?.total || "").trim();
     deepSeekBalanceText = ok && total ? `DpSk\n${total}` : "DpSk\n—";
-    elevenBalanceText = ok && res.data?.elevenAvailable
-      ? `ELVN\n${countLabel(res.data.elevenRemaining)}`
-      : "ELVN\n—";
+    const left = Number(res.data?.elevenRemaining);
+    elevenBalanceText = `Elvn\n${ok && Number.isFinite(left) ? countLabel(Math.max(0, left)) : "0"}`;
     paintProviderBalances();
   });
 }
@@ -4641,7 +4640,7 @@ function railBalance() {
     node.dataset.siteRailBalance = "";
     node.append(
       el("p", { "data-balance-deep": "" }, "DpSk\n…"),
-      el("p", { "data-balance-eleven": "" }, "ELVN\n…"),
+      el("p", { "data-balance-eleven": "" }, "Elvn\n…"),
     );
   }
   return node;
@@ -5314,8 +5313,31 @@ function stepClassRead(dir) {
   goClassRead(state.classReadAt + dir);
 }
 
+function planSheet() {
+  const item = sheet();
+  return item?.kind === "clase" && !state.classReadOn && !state.zoomRegion;
+}
+
+function syncPlanRail() {
+  const plan = planSheet();
+  document.body.classList.toggle("homework-plan-sheet", plan);
+  if (inkRail) inkRail.hidden = plan;
+  return plan;
+}
+
+function sheetButtons() {
+  return (state.payload?.sheets || []).map((item) => railButton(sheetRailLabel(item), () => showSheet(item.index), {
+    mark: `h${item.index}`,
+    pressed: state.sheetIndex === item.index,
+  }));
+}
+
 function paintDrawRail() {
   if (!inkRail) return;
+  if (syncPlanRail()) {
+    inkRail.replaceChildren();
+    return;
+  }
   const off = locked();
   const modes = el("div", { class: "homework-ink-rail__modes", role: "group", "aria-label": "Modo de la clase" });
   const readable = classParagraphs().length > 0;
@@ -5364,12 +5386,7 @@ function paintDrawRail() {
   }
   tools.append(...nodes);
   const sheets = el("div", { class: "homework-ink-rail__sheets", role: "group", "aria-label": "Hojas" });
-  for (const item of state.payload?.sheets || []) {
-    sheets.append(railButton(sheetRailLabel(item), () => showSheet(item.index), {
-      mark: `h${item.index}`,
-      pressed: state.sheetIndex === item.index,
-    }));
-  }
+  sheets.append(...sheetButtons());
   inkRail.replaceChildren(modes, tools, sheets);
 }
 
@@ -5389,6 +5406,7 @@ function paintRail() {
     nodes.push(paintSync());
     nodes.push(railButton("Subir", () => { void confirmUpload(); }, { icon: "cloud_upload" }));
   }
+  if (planSheet()) nodes.push(...sheetButtons());
   if (state.reviewOn || state.savedView) {
     nodes.push(railButton("Tarea del niño", () => {
       state.reviewOn = false;

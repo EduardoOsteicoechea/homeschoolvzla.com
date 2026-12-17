@@ -219,14 +219,13 @@ func (a *App) getDeepSeekBalanceHandler(w http.ResponseWriter, r *http.Request) 
 		a.writeSafeError(w, r, http.StatusForbidden, "forbidden")
 		return
 	}
-	out := map[string]any{"available": false, "elevenAvailable": false}
+	out := map[string]any{"available": false, "elevenAvailable": true, "elevenRemaining": 0, "elevenLimit": 0}
 	if body, err := deepSeekBalance(r.Context()); err == nil {
 		for key, value := range body {
 			out[key] = value
 		}
 	}
 	if left, limit, err := elevenCredits(r.Context()); err == nil {
-		out["elevenAvailable"] = true
 		out["elevenRemaining"] = left
 		out["elevenLimit"] = limit
 	}
