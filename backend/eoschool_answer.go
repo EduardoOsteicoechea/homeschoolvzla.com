@@ -262,12 +262,13 @@ func (a *App) putAnswerHandler(w http.ResponseWriter, r *http.Request) {
 		a.writeSafeError(w, r, http.StatusForbidden, "forbidden")
 		return
 	}
-	if a.homeworkFrozen(r.Context(), ownerID, studentKey, body.PlanDay, section) {
-		writeErr(w, r, http.StatusConflict, "conflict", "Este día ya pasó.")
+	message, blocked, blockErr := a.homeworkInkBlocked(r, ownerID, studentKey, body.PlanDay, section)
+	if blockErr != nil {
+		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
 		return
 	}
-	if a.homeworkLocked(r, ownerID, studentKey, body.PlanDay, section) {
-		writeErr(w, r, http.StatusConflict, "conflict", "La hoja está cerrada.")
+	if blocked {
+		writeErr(w, r, http.StatusConflict, "conflict", message)
 		return
 	}
 	if a.answerInk == nil {

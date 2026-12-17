@@ -162,12 +162,13 @@ func (a *App) putEoschoolHomeworkHandler(w http.ResponseWriter, r *http.Request)
 		a.writeSafeError(w, r, http.StatusForbidden, "forbidden")
 		return
 	}
-	if a.homeworkFrozen(r.Context(), ownerID, studentKey, body.PlanDay, section) {
-		writeErr(w, r, http.StatusConflict, "conflict", "Este día ya pasó.")
+	message, blocked, blockErr := a.homeworkInkBlocked(r, ownerID, studentKey, body.PlanDay, section)
+	if blockErr != nil {
+		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
 		return
 	}
-	if a.homeworkLocked(r, ownerID, studentKey, body.PlanDay, section) {
-		writeErr(w, r, http.StatusConflict, "conflict", "La hoja está cerrada.")
+	if blocked {
+		writeErr(w, r, http.StatusConflict, "conflict", message)
 		return
 	}
 	svg := strings.TrimSpace(body.SVG)
@@ -558,17 +559,8 @@ func (a *App) putHomeworkTimeHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	key := eoschoolCurriculumSectionKey("d"+strconv.Itoa(body.PlanDay), section)
 	stopped := a.homeworkFrozen(r.Context(), ownerID, studentKey, body.PlanDay, section)
-	stored := body.Seconds
-	if _, err = a.eoschoolCurriculum.UpdateStudent(r.Context(), ownerID, studentKey, func(row *EoschoolCurriculumProgressDoc) error {
-		if row.HomeworkElapsed == nil {
-			row.HomeworkElapsed = map[string]int{}
-		}
-		if body.Seconds > row.HomeworkElapsed[key] {
-			row.HomeworkElapsed[key] = body.Seconds
-		}
-		stored = row.HomeworkElapsed[key]
-		return nil
-	}); err != nil {
+	stored, err := a.eoschoolCurriculum.BumpHomeworkElapsed(r.Context(), ownerID, studentKey, key, body.Seconds)
+	if err != nil {
 		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
 		return
 	}
@@ -578,6 +570,44 @@ func (a *App) putHomeworkTimeHandler(w http.ResponseWriter, r *http.Request) {
 
 func (a *App) homeworkFrozen(_ context.Context, _, _ string, planDay int, _ string) bool {
 	return schoolDayPassed(planDay)
+}
+
+// homeworkInkBlocked stops a drawing that would replace a closed or already graded sheet.
+// A past day with no grade still accepts the drawing waiting on the device.
+func (a *App) homeworkInkBlocked(r *http.Request, ownerID, studentKey string, planDay int, section string) (string, bool, error) {
+	if a.homeworkLocked(r, ownerID, studentKey, planDay, section) {
+		return "La hoja está cerrada.", true, nil
+	}
+	if !schoolDayPassed(planDay) {
+		return "", false, nil
+	}
+	held, err := a.homeworkGradeHeld(r.Context(), ownerID, studentKey, planDay, section)
+	if err != nil {
+		return "", false, err
+	}
+	if held {
+		return "La hoja está cerrada.", true, nil
+	}
+	return "", false, nil
+}
+
+func (a *App) homeworkGradeHeld(ctx context.Context, ownerID, studentKey string, planDay int, section string) (bool, error) {
+	if a.eoschoolCurriculum == nil {
+		return false, nil
+	}
+	doc, found, err := a.eoschoolCurriculum.GetWithoutInks(ctx, ownerID, studentKey)
+	if err != nil {
+		return false, err
+	}
+	if !found {
+		return true, nil
+	}
+	key := eoschoolCurriculumSectionKey("d"+strconv.Itoa(planDay), section)
+	if _, ok := doc.ActivityScores[key]; ok {
+		return true, nil
+	}
+	_, graded := latestGradedAttempt(doc.HomeworkAttempts[key])
+	return graded, nil
 }
 
 func schoolDayPassed(planDay int) bool {

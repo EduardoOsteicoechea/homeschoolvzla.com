@@ -276,7 +276,8 @@ func (a *App) inkWritable(r *http.Request, user *User, ownerID, studentKey strin
 	if user.Role == roleStudent && kind != "actividad" && kind != "evidencia" && kind != "clase" {
 		return false
 	}
-	if a.homeworkLocked(r, ownerID, studentKey, planDay, section) || a.homeworkFrozen(r.Context(), ownerID, studentKey, planDay, section) {
+	_, blocked, err := a.homeworkInkBlocked(r, ownerID, studentKey, planDay, section)
+	if err != nil || blocked {
 		return false
 	}
 	return true

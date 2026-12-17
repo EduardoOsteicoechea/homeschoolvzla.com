@@ -26,6 +26,8 @@ type EoschoolCurriculumProgressStore interface {
 	ListStudents(ctx context.Context, ownerUserID string) ([]EoschoolCurriculumStudent, error)
 	CreateStudent(ctx context.Context, doc EoschoolCurriculumProgressDoc) (EoschoolCurriculumProgressDoc, error)
 	UpdateStudent(ctx context.Context, ownerUserID, studentKey string, mutate func(*EoschoolCurriculumProgressDoc) error) (EoschoolCurriculumProgressDoc, error)
+	// BumpHomeworkElapsed raises one subject's seconds. It does not rewrite the rest of the student.
+	BumpHomeworkElapsed(ctx context.Context, ownerUserID, studentKey, sectionKey string, seconds int) (int, error)
 	// SaveStudentProfile writes the name and grade without loading the drawings.
 	SaveStudentProfile(ctx context.Context, ownerUserID, studentKey, first, last, grade string) (EoschoolCurriculumProgressDoc, error)
 	// SaveHomeworkReview writes one graded attempt without loading or rewriting
@@ -196,6 +198,26 @@ func (s *memoryEoschoolCurriculumProgressStore) UpdateStudent(_ context.Context,
 	row.UpdatedAt = time.Now().UTC()
 	s.rows[key] = row
 	return row, nil
+}
+
+func (s *memoryEoschoolCurriculumProgressStore) BumpHomeworkElapsed(_ context.Context, ownerUserID, studentKey, sectionKey string, seconds int) (int, error) {
+	studentKey = normalizeEoschoolCurriculumStudentKey(studentKey)
+	key := eoschoolCurriculumProgressStoreKey(ownerUserID, studentKey)
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	row, ok := s.rows[key]
+	if !ok {
+		return 0, errEoschoolCurriculumStudentNotFound
+	}
+	if row.HomeworkElapsed == nil {
+		row.HomeworkElapsed = map[string]int{}
+	}
+	if seconds > row.HomeworkElapsed[sectionKey] {
+		row.HomeworkElapsed[sectionKey] = seconds
+	}
+	row.UpdatedAt = time.Now().UTC()
+	s.rows[key] = row
+	return row.HomeworkElapsed[sectionKey], nil
 }
 
 func (s *memoryEoschoolCurriculumProgressStore) SaveStudentProfile(_ context.Context, ownerUserID, studentKey, first, last, grade string) (EoschoolCurriculumProgressDoc, error) {
@@ -981,6 +1003,49 @@ func (s *mongoEoschoolCurriculumProgressStore) UpdateStudent(ctx context.Context
 		return row, err
 	}
 	return row, nil
+}
+
+func (s *mongoEoschoolCurriculumProgressStore) BumpHomeworkElapsed(ctx context.Context, ownerUserID, studentKey, sectionKey string, seconds int) (int, error) {
+	studentKey = normalizeEoschoolCurriculumStudentKey(studentKey)
+	if sectionKey == "" || seconds < 0 {
+		return 0, errEoschoolCurriculumStudentNotFound
+	}
+	filter := bson.M{"owner_user_id": ownerUserID, "student_key": studentKey}
+	elapsed := bson.M{"$ifNull": bson.A{"$homework_elapsed", bson.M{}}}
+	asObject := bson.M{"$cond": bson.A{
+		bson.M{"$eq": bson.A{bson.M{"$type": elapsed}, "object"}},
+		elapsed,
+		bson.M{},
+	}}
+	current := bson.M{"$convert": bson.M{
+		"input":   bson.M{"$getField": bson.M{"field": sectionKey, "input": asObject}},
+		"to":      "int",
+		"onError": 0,
+		"onNull":  0,
+	}}
+	update := mongo.Pipeline{bson.D{{Key: "$set", Value: bson.M{
+		"updated_at": time.Now().UTC(),
+		"homework_elapsed": bson.M{"$setField": bson.M{
+			"field": sectionKey,
+			"input": asObject,
+			"value": bson.M{"$max": bson.A{current, seconds}},
+		}},
+	}}}}
+	res, err := s.col.UpdateOne(ctx, filter, update)
+	if err != nil {
+		return 0, err
+	}
+	if res.MatchedCount == 0 {
+		return 0, errEoschoolCurriculumStudentNotFound
+	}
+	var row struct {
+		Elapsed map[string]int `bson:"homework_elapsed"`
+	}
+	err = s.col.FindOne(ctx, filter, options.FindOne().SetProjection(bson.M{"homework_elapsed": 1})).Decode(&row)
+	if err != nil {
+		return 0, err
+	}
+	return row.Elapsed[sectionKey], nil
 }
 
 func (s *mongoEoschoolCurriculumProgressStore) SaveStudentProfile(ctx context.Context, ownerUserID, studentKey, first, last, grade string) (EoschoolCurriculumProgressDoc, error) {

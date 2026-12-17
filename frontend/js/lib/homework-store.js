@@ -276,16 +276,31 @@ export async function stopOutbox(key, stop) {
   await transactionDone(tx);
 }
 
+function outboxRows(rows, includeLocked) {
+  return rows.map((row) => ({ key: row.key, ...(row.value || {}) })).filter((row) => {
+    if (!row.body || row.stop === "stuck") return false;
+    if (!includeLocked && row.stop === "locked") return false;
+    if (row.stop === "invalid" && row.body.length < 500000) return false;
+    return true;
+  });
+}
+
 export async function pendingOutbox() {
   const base = await database();
   const tx = base.transaction("outbox", "readonly");
   const rows = await collect(tx.objectStore("outbox"), "");
   await transactionDone(tx);
-  return rows.map((row) => ({ key: row.key, ...(row.value || {}) })).filter((row) => {
-    if (!row.body || row.stop === "locked" || row.stop === "stuck") return false;
-    if (row.stop === "invalid" && row.body.length < 500000) return false;
-    return true;
-  });
+  return outboxRows(rows, false);
+}
+
+// uploadOutbox is every sheet still on this device, including one the day-passed
+// refusal had stopped. The Subir button sends these after the person confirms.
+export async function uploadOutbox() {
+  const base = await database();
+  const tx = base.transaction("outbox", "readonly");
+  const rows = await collect(tx.objectStore("outbox"), "");
+  await transactionDone(tx);
+  return outboxRows(rows, true);
 }
 
 function refillInks(store, prefix, items) {

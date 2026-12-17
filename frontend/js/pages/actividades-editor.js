@@ -38,6 +38,7 @@ import {
   loadSection,
   pendingOutbox,
   persistHomeworkStore,
+  uploadOutbox,
   replaceFromServer,
   replaceOutboxBody,
   saveInk,
@@ -5386,6 +5387,7 @@ function paintRail() {
   if (planDay && section) {
     nodes.push(railButton("Criterios generales", () => { void openGeneralCriteria(); }, { icon: "rule" }));
     nodes.push(paintSync());
+    nodes.push(railButton("Subir", () => { void confirmUpload(); }, { icon: "cloud_upload" }));
   }
   if (state.reviewOn || state.savedView) {
     nodes.push(railButton("Tarea del niño", () => {
@@ -6201,12 +6203,18 @@ async function sendOutboxRow(row) {
     return;
   }
   if (status === 409) {
+    const message = String(data?.message || "");
+    if (message.includes("Este día ya pasó")) {
+      lastSaveNote = "El día ya pasó y la hoja sigue en este aparato. Se reintenta el envío.";
+      armRetry(row.key);
+      return;
+    }
     await stopOutbox(row.key, "locked");
     keepaliveBodies.delete(row.key);
     if (row.day === planDay && row.section === section && state.payload) state.payload.locked = true;
     paintRail();
-    lastSaveNote = "La tarea ya está corregida.";
-    noteHard(data?.message || "La tarea ya está corregida. El dibujo sigue en este aparato.");
+    lastSaveNote = message || "La hoja está cerrada.";
+    noteHard(message || "La hoja está cerrada. El dibujo sigue en este aparato.");
     return;
   }
   if (status === 400 || status === 413) {
@@ -6226,6 +6234,96 @@ async function sendOutboxRow(row) {
     lastSaveNote = `El servidor respondió ${status}. Se reintenta el envío.`;
   }
   armRetry(row.key);
+}
+
+let uploadHost = null;
+let uploadKey = null;
+
+function closeUploadConfirm() {
+  if (uploadKey) {
+    document.removeEventListener("keydown", uploadKey);
+    uploadKey = null;
+  }
+  if (!uploadHost) return;
+  uploadHost.remove();
+  uploadHost = null;
+}
+
+function releaseRetryWait() {
+  if (retryTimer) {
+    window.clearTimeout(retryTimer);
+    retryTimer = 0;
+  }
+  nextRetryAt = 0;
+  retryStartedAt = 0;
+  retryWindowMs = 0;
+}
+
+async function confirmUpload() {
+  const rows = (await uploadOutbox()).filter((row) => row.key && row.body);
+  rows.sort((a, b) => a.day - b.day || String(a.section).localeCompare(String(b.section)) || a.sheet - b.sheet);
+  closeUploadConfirm();
+  const host = el("div", {
+    class: "error-modal",
+    role: "dialog",
+    "aria-modal": "true",
+    "aria-labelledby": "homework-upload-title",
+  });
+  const dialog = el("div", { class: "error-modal-dialog" });
+  const top = el("div", { class: "error-modal-top" });
+  top.append(el("h2", { id: "homework-upload-title" }, "Subir"));
+  const close = el("button", { type: "button", class: "error-modal-close", "aria-label": "Cancelar" });
+  close.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "close"));
+  close.addEventListener("click", closeUploadConfirm);
+  top.append(close);
+  const body = el("div", { class: "error-modal-body" });
+  if (!rows.length) {
+    body.append(el("p", {}, "No hay hojas pendientes en este aparato."));
+  } else {
+    body.append(el("p", {}, "Estas hojas se guardan como están. No se califican."));
+    for (const row of rows) {
+      body.append(el("p", {}, `D${row.day} · ${subjectLabel(row.section)} · hoja ${row.sheet}`));
+    }
+  }
+  const actions = el("div", { class: "error-modal-actions" });
+  const cancel = el("button", { type: "button" }, "Cancelar");
+  cancel.addEventListener("click", closeUploadConfirm);
+  actions.append(cancel);
+  let go = null;
+  if (rows.length) {
+    go = el("button", { type: "button" }, "Subir");
+    go.addEventListener("click", () => {
+      closeUploadConfirm();
+      void startUpload(rows);
+    });
+    actions.append(go);
+  }
+  dialog.append(top, body, actions);
+  host.append(dialog);
+  host.addEventListener("click", (event) => {
+    if (event.target === host) closeUploadConfirm();
+  });
+  uploadKey = (event) => {
+    if (event.key !== "Escape") return;
+    closeUploadConfirm();
+  };
+  document.addEventListener("keydown", uploadKey);
+  root.append(host);
+  uploadHost = host;
+  const focus = go || cancel;
+  if (focus instanceof HTMLElement) focus.focus();
+}
+
+async function startUpload(rows) {
+  for (const row of rows) {
+    if (row.stop) await stopOutbox(row.key, "");
+    dirtySet.add(row.key);
+    if (row.body) keepaliveBodies.set(row.key, row.body);
+  }
+  releaseRetryWait();
+  lastSaveNote = "Subiendo las hojas de este aparato.";
+  openSaveProgress();
+  void flushOutbox();
 }
 
 function flushOutbox() {

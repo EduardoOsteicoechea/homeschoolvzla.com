@@ -55,6 +55,7 @@
 | web | El día 54 abre las siete clases del repaso con el molde del día 53: ejemplo, nombre y preguntas. Ciencias e IA conservan la hoja de fotos. | Las hojas de hoy traían inglés debajo de cada frase y no seguían la ficha del 17 de diciembre. |
 | web | En la cuadrícula del día 54, las tablas dejan una fila en blanco entre preguntas y las casillas del hueco entre columnas quedan en #ddd. | Las tablas iban pegadas y el hueco de las otras hojas no se veía en esta planilla. |
 | web | La planilla del día 54 deja en blanco la fila bajo la cabecera, parte cada columna con un cuadro gris y pone tablas, redondeos, productos, divisiones y tres fotos al 5 % para dibujar. La cuadrícula es de 0,5 px y #f0f0f0. | La hoja seguía con las cuentas juntas y sin lugar para redondear ni dibujar las figuras. |
+| web | La barra izquierda tiene Subir, con confirmación. Un día ya pasado acepta el dibujo si esa materia no tiene nota. El reloj escribe solo los segundos. | Las hojas del día 53 seguían en la tablet y el servidor las rechazaba porque el día ya pasó. |
 
 ## Siguiente, en orden
 
