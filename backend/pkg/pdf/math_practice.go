@@ -304,8 +304,10 @@ func (f *unitFlow) squareRegion(col, row, cols, rows, inkCol, inkRow, inkCols, i
 }
 
 func paintTableFact(b *strings.Builder, col, row, a, n int) {
-	x, y := mathAt(col, row)
-	fmt.Fprintf(b, `<text x="%.2f" y="%.2f" font-size="2.10" font-family="Helvetica, Arial, sans-serif" fill="#111111">%d × %d =</text>`, x+0.35, y+2.15, a, n)
+	writeRightAt(b, a, row, col+1)
+	squareLabel(b, col+2, row, "×")
+	writeRightAt(b, n, row, col+4)
+	squareLabel(b, col+5, row, "=")
 }
 
 func (f *unitFlow) paintProduct(b *strings.Builder, col, row, a, n int) HomeworkRegion {
@@ -346,8 +348,8 @@ func writeRightAt(b *strings.Builder, n, row, lastCol int) {
 
 func squareLabel(b *strings.Builder, col, row int, s string) {
 	x, y := mathAt(col, row)
-	fmt.Fprintf(b, `<text x="%.2f" y="%.2f" text-anchor="middle" font-size="2.00" font-family="Helvetica, Arial, sans-serif" fill="#111111">%s</text>`,
-		x+mathCell*0.5, y+mathCell*0.72, xmlText(s))
+	fmt.Fprintf(b, `<text x="%.2f" y="%.2f" text-anchor="middle" font-size="2.40" font-family="Helvetica, Arial, sans-serif" fill="#111111">%s</text>`,
+		x+mathCell*0.5, y+2.35, xmlText(s))
 }
 
 func squareRule(b *strings.Builder, col, row, cols int) {
