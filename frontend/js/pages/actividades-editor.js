@@ -2588,7 +2588,7 @@ async function watchReview(id) {
 }
 
 async function reviewTask() {
-  if (state.reviewing || state.payload?.readOnly || !state.payload?.sheets?.length) return;
+  if (state.reviewing || reviewClosed()) return;
   commitDraft();
   state.reviewing = true;
   state.reviewProgress = "…";
@@ -3610,7 +3610,7 @@ function openZoom(region) {
 function paintZoomChrome() {
   if (zoomReview) {
     zoomReview.hidden = !state.payload;
-    zoomReview.disabled = state.regionReviewing || !state.zoomRegion || Boolean(state.payload?.readOnly);
+    zoomReview.disabled = state.regionReviewing || !state.zoomRegion || reviewClosed();
     zoomReview.title = state.regionReviewing ? "revisando" : "revisar";
     zoomReview.setAttribute("aria-label", zoomReview.title);
   }
@@ -4130,9 +4130,22 @@ async function checkDictate(scope) {
   }
 }
 
+function subjectGraded() {
+  const key = `d${planDay}:${section}`;
+  if (gradedAttempt(state.attempts?.[key])) return true;
+  return typeof state.scores?.[key] === "number";
+}
+
+function reviewClosed() {
+  if (!state.payload?.sheets?.length) return true;
+  if (!state.payload.readOnly) return false;
+  if (!state.scores && !state.attempts) return true;
+  return subjectGraded();
+}
+
 async function reviewRegion() {
   const region = state.zoomRegion;
-  if (!region || state.regionReviewing || state.payload?.readOnly) return;
+  if (!region || state.regionReviewing || reviewClosed()) return;
   commitDraft();
   state.regionReviewing = true;
   openReviewProgress("Revisando la pregunta");
@@ -4560,14 +4573,20 @@ function paintProviderBalances() {
 
 function holdOverlayClick(node) {
   node.style.pointerEvents = "none";
-  const release = () => {
+  let done = false;
+  const finish = () => {
+    if (done) return;
+    done = true;
     node.style.pointerEvents = "";
-    window.removeEventListener("pointerup", release, true);
-    window.removeEventListener("pointercancel", release, true);
+    window.removeEventListener("click", swallow, true);
   };
-  window.addEventListener("pointerup", release, true);
-  window.addEventListener("pointercancel", release, true);
-  window.setTimeout(release, 700);
+  const swallow = (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    finish();
+  };
+  window.addEventListener("click", swallow, true);
+  window.setTimeout(finish, 700);
 }
 
 function ensureDeepSeekBalance(force) {
@@ -4834,11 +4853,11 @@ function paintSheetRail() {
     const button = el("button", {
       type: "button",
       class: "site-rail__review",
-      title: state.payload?.readOnly ? (dayPassed(planDay) ? "Este día ya pasó." : "El intento ya está corregido.") : (progress || "revisar"),
+      title: reviewClosed() ? (dayPassed(planDay) && subjectGraded() ? "Este día ya pasó." : "El intento ya está corregido.") : (progress || "revisar"),
       "aria-label": progress ? `revisar ${progress}` : "revisar",
     });
     button.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "fact_check"));
-    button.disabled = state.reviewing || state.payload?.readOnly || !state.payload?.sheets?.length;
+    button.disabled = state.reviewing || reviewClosed();
     button.addEventListener("click", () => { void reviewTask(); });
     sheetRail.append(button);
   }
@@ -7528,6 +7547,10 @@ function applySheet(sectionId, data, sheetIndex, opts = {}) {
   const pick = (data.sheets || []).some((item) => item.index === sheetIndex) ? sheetIndex : first;
   showSheet(pick);
   void flushOutbox();
+  void loadScores().finally(() => {
+    paintSheetRail();
+    paintZoomChrome();
+  });
   if (!opts.keepPlace) openClassRead(0);
   warmClassAudio();
 }

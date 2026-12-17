@@ -58,6 +58,7 @@
 | web | En la planilla del día 54 el verde claro queda solo donde se escribe la tabla, el producto o la división. La foto va sin verde, con un 2 % de blanco, y cinco filas debajo. La raya vertical de la división mide tres cuadros. | El verde tapaba la foto, la raya de la división bajaba de más y salían recuadros vacíos. |
 | web | Matemática del día 54 es solo la cuadrícula. Cada redondeo dice el lugar y el modo, y la casilla de la respuesta va en verde claro. | La clase abría otra hoja, y centena no decía si era alza, baja o aproximada. |
 | web | La barra izquierda tiene Subir, con confirmación. Un día ya pasado acepta el dibujo si esa materia no tiene nota. El reloj escribe solo los segundos. | Las hojas del día 53 seguían en la tablet y el servidor las rechazaba porque el día ya pasó. |
+| web | El botón verde de revisar queda activo en un día ya pasado si esa materia no tiene nota. El toque que abre la revisión no la cierra. | El día 53 apagaba revisar, y en la tablet el aviso se iba al instante. |
 
 ## Siguiente, en orden
 

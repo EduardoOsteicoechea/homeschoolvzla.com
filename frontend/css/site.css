@@ -158,6 +158,11 @@ button, input, select, textarea {
   cursor: default;
 }
 
+.site-rail__review {
+  background: #22c55e;
+  color: #14281a;
+}
+
 .site-rail:has(.site-rail__scroll) {
   gap: 0;
   padding: 0;

@@ -40,7 +40,10 @@ func (a *App) postHomeworkReviewHandler(w http.ResponseWriter, r *http.Request) 
 	if !ok {
 		return
 	}
-	if schoolDayPassed(planDay) {
+	if closed, err := a.reviewDayClosed(r.Context(), ownerID, studentKey, planDay, section); err != nil {
+		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+		return
+	} else if closed {
 		writeErr(w, r, http.StatusConflict, "conflict", "Este día ya pasó.")
 		return
 	}
@@ -98,7 +101,10 @@ func (a *App) postHomeworkReviewRegionHandler(w http.ResponseWriter, r *http.Req
 	if !ok {
 		return
 	}
-	if schoolDayPassed(planDay) {
+	if closed, err := a.reviewDayClosed(r.Context(), ownerID, studentKey, planDay, section); err != nil {
+		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+		return
+	} else if closed {
 		writeErr(w, r, http.StatusConflict, "conflict", "Este día ya pasó.")
 		return
 	}
@@ -285,8 +291,19 @@ func (a *App) writeHomeworkReview(w http.ResponseWriter, r *http.Request, user *
 	writeJSON(w, http.StatusOK, body)
 }
 
+func (a *App) reviewDayClosed(ctx context.Context, ownerID, studentKey string, planDay int, section string) (bool, error) {
+	if !schoolDayPassed(planDay) {
+		return false, nil
+	}
+	return a.homeworkGradeHeld(ctx, ownerID, studentKey, planDay, section)
+}
+
 func (a *App) storeHomeworkReview(r *http.Request, user *User, ownerID, studentKey string, planDay int, section string, read reviewRead, pages map[int][]byte) (map[string]any, error) {
-	if schoolDayPassed(planDay) {
+	closed, err := a.reviewDayClosed(r.Context(), ownerID, studentKey, planDay, section)
+	if err != nil {
+		return nil, err
+	}
+	if closed {
 		return nil, errHomeworkFrozen
 	}
 	fills := reviewFills(read)
