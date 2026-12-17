@@ -189,6 +189,7 @@ button, input, select, textarea {
   color: var(--color-muted);
   font-size: var(--font-size-xs);
   text-align: center;
+  white-space: pre-line;
   overflow-wrap: anywhere;
 }
 

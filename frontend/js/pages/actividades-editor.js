@@ -2496,6 +2496,7 @@ function openReviewProgress(title) {
   );
   host.append(box);
   document.body.append(host);
+  holdOverlayClick(host);
   reviewWatch = { host, step, waitLine, fill, count, cancelled: false, stepText: "", stepAt: Date.now(), id: "" };
   cancel.addEventListener("click", () => { void cancelReviewWatch(); });
   reviewWatch.timer = window.setInterval(paintReviewWait, 1000);
@@ -4313,6 +4314,7 @@ function openRegionReviewDialog(row) {
   dialog.append(head, reviewReport(row, closeHost));
   host.append(dialog);
   document.body.append(host);
+  holdOverlayClick(host);
   dialog.tabIndex = -1;
   dialog.focus();
 }
@@ -4529,7 +4531,7 @@ function paintInkRail() {
   if (!balance) return;
   if (canLock()) {
     balance.hidden = false;
-    balance.textContent = deepSeekBalanceText || "…";
+    balance.textContent = [deepSeekBalanceText, elevenBalanceText].filter(Boolean).join("\n") || "…";
     ensureDeepSeekBalance(false);
   } else {
     balance.hidden = true;
@@ -4538,21 +4540,48 @@ function paintInkRail() {
 }
 
 let deepSeekBalanceText = "";
+let elevenBalanceText = "";
 let deepSeekBalanceAt = 0;
+
+function countLabel(value) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return "—";
+  return new Intl.NumberFormat("es-VE").format(n);
+}
+
+function paintProviderBalances() {
+  const node = document.querySelector("[data-site-rail-balance]");
+  if (!node || node.hidden) return;
+  const lines = [deepSeekBalanceText, elevenBalanceText].filter(Boolean);
+  node.textContent = lines.join("\n") || "…";
+}
+
+function holdOverlayClick(node) {
+  node.style.pointerEvents = "none";
+  const release = () => {
+    node.style.pointerEvents = "";
+    window.removeEventListener("pointerup", release, true);
+    window.removeEventListener("pointercancel", release, true);
+  };
+  window.addEventListener("pointerup", release, true);
+  window.addEventListener("pointercancel", release, true);
+  window.setTimeout(release, 700);
+}
 
 function ensureDeepSeekBalance(force) {
   if (!canLock()) return;
   const now = Date.now();
-  if (!force && deepSeekBalanceText && now - deepSeekBalanceAt < 45000) return;
+  if (!force && deepSeekBalanceText && elevenBalanceText && now - deepSeekBalanceAt < 45000) return;
   deepSeekBalanceAt = now;
   void apiSend("/eoschool/curriculum/homework/deepseek-balance").then((res) => {
+    const ok = res.status >= 200 && res.status < 300;
     const total = String(res.data?.total || "").trim();
     const currency = String(res.data?.currency || "").trim();
-    deepSeekBalanceText = res.status >= 200 && res.status < 300 && total
-      ? `${total} ${currency}`.trim()
-      : "—";
-    const node = document.querySelector("[data-site-rail-balance]");
-    if (node && !node.hidden) node.textContent = deepSeekBalanceText;
+    deepSeekBalanceText = ok && total ? `DeepSeek\n${total} ${currency}`.trim() : "DeepSeek\n—";
+    elevenBalanceText = ok && res.data?.elevenAvailable
+      ? `Eleven\n${countLabel(res.data.elevenRemaining)}`
+      : "Eleven\n—";
+    paintProviderBalances();
   });
 }
 
@@ -4605,7 +4634,7 @@ function railBalance() {
   if (!node) {
     node = el("p", {
       class: "site-rail__balance",
-      title: "Saldo DeepSeek",
+      title: "Saldo de DeepSeek y de Eleven Labs",
       hidden: "",
     });
     node.dataset.siteRailBalance = "";
@@ -5326,7 +5355,6 @@ function paintDrawRail() {
       railButton("Goma", () => setTool("erase"), { icon: "ink_eraser", ink: "erase", pressed: state.tool === "erase", disabled: off }),
       brushButton(),
       strokeButton(),
-      railButton("Deshacer", undoLast, { icon: "undo", disabled: off || state.undo.length === 0 }),
     );
   }
   tools.append(...nodes);

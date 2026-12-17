@@ -270,7 +270,7 @@ function mountSiteChrome() {
     if (modal.hidden) return;
     const target = event.target;
     if (!(target instanceof Node)) return;
-    if (modal.contains(target) || menuButton.contains(target)) return;
+    if (modal.contains(target) || menuButton.contains(target) || chatTray.tray.contains(target)) return;
     setOpen(false);
   });
   modal.addEventListener("click", (event) => {

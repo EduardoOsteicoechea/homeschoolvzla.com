@@ -219,12 +219,18 @@ func (a *App) getDeepSeekBalanceHandler(w http.ResponseWriter, r *http.Request) 
 		a.writeSafeError(w, r, http.StatusForbidden, "forbidden")
 		return
 	}
-	body, err := deepSeekBalance(r.Context())
-	if err != nil {
-		writeJSON(w, http.StatusOK, map[string]any{"available": false})
-		return
+	out := map[string]any{"available": false, "elevenAvailable": false}
+	if body, err := deepSeekBalance(r.Context()); err == nil {
+		for key, value := range body {
+			out[key] = value
+		}
 	}
-	writeJSON(w, http.StatusOK, body)
+	if left, limit, err := elevenCredits(r.Context()); err == nil {
+		out["elevenAvailable"] = true
+		out["elevenRemaining"] = left
+		out["elevenLimit"] = limit
+	}
+	writeJSON(w, http.StatusOK, out)
 }
 
 func (a *App) getHomeworkReviewLogHandler(w http.ResponseWriter, r *http.Request) {

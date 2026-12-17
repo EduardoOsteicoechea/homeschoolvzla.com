@@ -11,6 +11,7 @@ import (
 	"net/url"
 	"os"
 	"strings"
+	"sync"
 	"time"
 	"unicode/utf8"
 
@@ -51,6 +52,11 @@ func (a *App) postScribeToken(w http.ResponseWriter, r *http.Request) {
 	}
 	defer resp.Body.Close()
 	raw, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
+	if resp.StatusCode == http.StatusUnauthorized || resp.StatusCode == http.StatusPaymentRequired {
+		a.auditEvent(r, "scribe_token", "quota", user.ID)
+		writeErr(w, r, http.StatusInternalServerError, "internal_error", "Eleven Labs no tiene créditos.")
+		return
+	}
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 		a.auditEvent(r, "scribe_token", "denied", user.ID)
 		writeErr(w, r, http.StatusInternalServerError, "internal_error", "No se pudo abrir el audio a texto.")
@@ -409,6 +415,69 @@ var premadeVoices = []string{
 	"EXAVITQu4vr4xnSDxMaL",
 	"pNInz6obpgDQGcFmaJgB",
 	"onwK4e9ZLuTAKqWW03F9",
+}
+
+type elevenCreditSnap struct {
+	at        time.Time
+	remaining int
+	limit     int
+	err       error
+}
+
+var (
+	elevenCreditMu    sync.Mutex
+	elevenCreditCache elevenCreditSnap
+)
+
+func elevenCredits(ctx context.Context) (int, int, error) {
+	elevenCreditMu.Lock()
+	if !elevenCreditCache.at.IsZero() && time.Since(elevenCreditCache.at) < 45*time.Second {
+		remaining, limit, err := elevenCreditCache.remaining, elevenCreditCache.limit, elevenCreditCache.err
+		elevenCreditMu.Unlock()
+		return remaining, limit, err
+	}
+	elevenCreditMu.Unlock()
+	remaining, limit, err := fetchElevenCredits(ctx)
+	elevenCreditMu.Lock()
+	elevenCreditCache = elevenCreditSnap{at: time.Now(), remaining: remaining, limit: limit, err: err}
+	elevenCreditMu.Unlock()
+	return remaining, limit, err
+}
+
+func fetchElevenCredits(ctx context.Context) (int, int, error) {
+	key := strings.TrimSpace(os.Getenv("ELEVEN_LABS_API_KEY"))
+	if key == "" {
+		return 0, 0, errReviewEmpty
+	}
+	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)
+	defer cancel()
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, "https://api.elevenlabs.io/v1/user/subscription", nil)
+	if err != nil {
+		return 0, 0, err
+	}
+	req.Header.Set("xi-api-key", key)
+	req.Header.Set("Accept", "application/json")
+	resp, err := elevenClient.Do(req)
+	if err != nil {
+		return 0, 0, err
+	}
+	defer resp.Body.Close()
+	raw, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		return 0, 0, errReviewEmpty
+	}
+	var parsed struct {
+		CharacterCount int `json:"character_count"`
+		CharacterLimit int `json:"character_limit"`
+	}
+	if json.Unmarshal(raw, &parsed) != nil || parsed.CharacterLimit < 0 {
+		return 0, 0, errReviewEmpty
+	}
+	left := parsed.CharacterLimit - parsed.CharacterCount
+	if left < 0 {
+		left = 0
+	}
+	return left, parsed.CharacterLimit, nil
 }
 
 func elevenSpeak(ctx context.Context, text string) ([]byte, error) {
