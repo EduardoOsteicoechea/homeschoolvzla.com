@@ -1,20 +1,10 @@
-@@TITULO Matemática — Cuatro figuras en un minuto
+@@TITULO Matemática — La planilla
 @@SUB Día 55 · 18 de diciembre de 2026
 
-Lo que aprendes hoy: nombras cuatro figuras por el borde, en un minuto.
-Esto es importante porque: el nombre sale de los lados que cuentas, no del tamaño.
+Lo que aprendes hoy: a presentar la planilla y a nombrar, en un minuto, la casa, el patio, el círculo y la figura abierta.
+Esto es importante porque: hoy es la exposición. Muestras las cuentas de la cuadrícula. No haces otra hoja.
 
-## Lo que señalas
-Señalas una casa de cinco lados. Dices pentágono. Señalas un patio de seis. Dices hexágono.
+## La cuadrícula
+La clase es esta hoja. Cuadrícula quiere decir cuadros iguales, pegados. La primera fila, justo bajo el nombre, queda en blanco.
 
-Un círculo lo dices aparte: no entra al montón. Una figura con un hueco tampoco entra, hasta que cierres el lado que falta.
-
-## Cómo lo compruebas
-Marcas una esquina y cuentas hasta volver. No cuentas esa esquina dos veces. El número de lados y el de esquinas tienen que coincidir.
-
-Lados iguales no hacen falta para el nombre. Hacen falta solo si quieres decir que la figura es regular, es decir, que lados y aberturas son iguales.
-
-## La planilla
-Antes de hablar, haces la planilla del día 49 con los números de hoy. Después nombras las cuatro figuras.
-
-En un minuto: la casa, el patio, el círculo y la figura abierta. Cada una en su lugar.
+A la izquierda van las tablas y el redondeo. En la segunda columna hay multiplicaciones. En la tercera, divisiones. Donde se escribe, el fondo es verde claro. En la cuarta hay tres fotos, un poco más claras, y cinco filas para una propiedad.

@@ -57,7 +57,7 @@ func (f *unitFlow) mathW() float64 {
 }
 
 func mathSquareDay(day int) bool {
-	return day == 54 || day == 56
+	return day >= 54 && day <= 58
 }
 
 func (f *unitFlow) attachMathPractice() {
@@ -270,6 +270,23 @@ func mathAt(col, row int) (float64, float64) {
 	return snapMm(mathOriginX + float64(col)*mathCell), snapMm(mathOriginY + float64(row)*mathCell)
 }
 
+func (f *unitFlow) squareMultiplications() (byThree, byFour [][2]int) {
+	switch f.day {
+	case 56:
+		return [][2]int{{4126, 121}, {5234, 112}, {6108, 203}, {1840, 122}, {2510, 213}, {3405, 111}, {4620, 122}, {5312, 203}, {6084, 311}},
+			[][2]int{{4281, 1213}, {5102, 1124}, {6423, 2031}, {2510, 1212}, {1602, 3121}, {3405, 1123}, {5734, 1211}, {6204, 1022}}
+	case 57:
+		return [][2]int{{4308, 213}, {5416, 122}, {6230, 112}, {2104, 203}, {1624, 121}, {3512, 111}, {4802, 212}, {5608, 203}, {6415, 122}},
+			[][2]int{{4512, 1123}, {5306, 1212}, {6124, 2031}, {2341, 1213}, {3102, 1124}, {1846, 1211}, {5813, 1022}, {6402, 2113}}
+	case 58:
+		return [][2]int{{4612, 121}, {5520, 203}, {6304, 112}, {1420, 311}, {2735, 122}, {3012, 213}, {4908, 111}, {5146, 212}, {6702, 121}},
+			[][2]int{{4128, 1213}, {5034, 1124}, {6215, 2031}, {1846, 1212}, {2508, 3121}, {3204, 1123}, {5624, 1211}, {6082, 1022}}
+	default:
+		return [][2]int{{4012, 121}, {3204, 112}, {2314, 203}, {1602, 312}, {2510, 122}, {1423, 213}, {3405, 111}, {2104, 203}, {1320, 311}},
+			[][2]int{{2341, 1213}, {3102, 1124}, {1423, 2031}, {2510, 1212}, {1602, 3121}, {4012, 1123}, {3204, 1211}, {2134, 1022}}
+	}
+}
+
 func (f *unitFlow) mathSquareSheet() ([]SheetUnit, []HomeworkRegion) {
 	var body strings.Builder
 	paintFigureGrounds(&body)
@@ -284,11 +301,10 @@ func (f *unitFlow) mathSquareSheet() ([]SheetUnit, []HomeworkRegion) {
 		regions = append(regions, f.squareRegion(0, row, 9, 1, 6, row, 3, 1, "tabla", fact[0], fact[1]))
 	}
 	regions = append(regions, f.paintRounding(&body)...)
-	byThree := [][2]int{{4012, 121}, {3204, 112}, {2314, 203}, {1602, 312}, {2510, 122}, {1423, 213}, {3405, 111}, {2104, 203}, {1320, 311}}
+	byThree, byFour := f.squareMultiplications()
 	for i, item := range byThree {
 		regions = append(regions, f.paintProduct(&body, 23, mathGridRow+i*7, 7, item[0], item[1], 3))
 	}
-	byFour := [][2]int{{2341, 1213}, {3102, 1124}, {1423, 2031}, {2510, 1212}, {1602, 3121}, {4012, 1123}, {3204, 1211}, {2134, 1022}}
 	for i, item := range byFour {
 		regions = append(regions, f.paintProduct(&body, 31, mathGridRow+i*8, 12, item[0], item[1], 4))
 	}
@@ -549,7 +565,9 @@ func (f *unitFlow) shuffledFacts() [][2]int {
 		}
 	}
 	seed := int64(49)
-	if f.day >= 51 && f.day <= 56 {
+	if f.day == 55 {
+		seed = 54
+	} else if f.day >= 51 && f.day <= 58 {
 		seed = int64(f.day)
 	}
 	r := rand.New(rand.NewSource(seed))

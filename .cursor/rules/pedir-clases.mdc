@@ -130,7 +130,7 @@ Qué va en A y en B:
 
 No se publica una pregunta de casillas vacías. No se sustituye esta planilla por tres preguntas sobre una caja dibujada. La planilla es la clase y entra en la nota.
 
-La planilla no se escribe en el `.txt`. La dibuja `mathSquareSheet` en `backend/pkg/pdf/math_practice.go`, la misma función del día 54. Cada día de Matemática llama a esa hoja. Un `.txt` de tres preguntas con `@@FIG` no es la clase.
+La planilla no se escribe en el `.txt`. La dibuja `mathSquareSheet` en `backend/pkg/pdf/math_practice.go`. `mathSquareDay` la abre en los días 54, 55, 56, 57 y 58. El 54 y el 55 usan las mismas multiplicaciones. Un `.txt` de tres preguntas con `@@FIG` no es la clase.
 
 Cada cifra va en su cuadro, centrada. El verde claro `#f0f8f0` va solo donde se escribe: la respuesta de la tabla, la fila del redondeo, las filas de la multiplicación y, en la división, la fila de debajo de los números y el trabajo de abajo. Las fotos no llevan verde: van con un 2 % de blanco y cinco filas en el mismo recuadro.
 
