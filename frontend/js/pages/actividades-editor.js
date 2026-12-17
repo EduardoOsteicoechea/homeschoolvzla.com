@@ -2299,7 +2299,7 @@ function openReviewDialog(transcript, pdfBase64, filename, attempt, score, items
   host.addEventListener("click", (event) => {
     if (event.target === host) closeHost();
   });
-  root.append(host);
+  document.body.append(host);
   close.focus();
 }
 
@@ -2390,7 +2390,7 @@ function openTutorGrade() {
     if (event.target === host) closeTutorGrade();
   });
   document.addEventListener("keydown", onTutorGradeKey);
-  root.append(host);
+  document.body.append(host);
   gradeHost = host;
   paintTime();
   scoreInput.focus();
@@ -2816,7 +2816,7 @@ function openGrade(label, score, record, attempts) {
   host.addEventListener("click", (event) => {
     if (event.target === host) closeHost();
   });
-  root.append(host);
+  document.body.append(host);
   close.focus();
 }
 

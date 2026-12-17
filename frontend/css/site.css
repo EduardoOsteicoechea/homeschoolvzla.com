@@ -5912,16 +5912,16 @@ body.homework-zoom-rail-on:has(.site-menu:not([hidden])) .homework-progress-rail
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  width: calc(var(--font-size-lg) + var(--rail-gap));
-  height: calc(var(--font-size-lg) + var(--rail-gap));
-  min-width: calc(var(--font-size-lg) + var(--rail-gap));
-  min-height: calc(var(--font-size-lg) + var(--rail-gap));
+  width: calc((var(--font-size-lg) + var(--rail-gap)) * 1.5);
+  height: calc((var(--font-size-lg) + var(--rail-gap)) * 1.5);
+  min-width: calc((var(--font-size-lg) + var(--rail-gap)) * 1.5);
+  min-height: calc((var(--font-size-lg) + var(--rail-gap)) * 1.5);
   padding: 0;
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--border-width);
   background: var(--color-bg);
   color: var(--color-text);
-  font-size: var(--font-size-xs);
+  font-size: calc(var(--font-size-xs) * 1.5);
   line-height: 1;
 }
 
@@ -6706,6 +6706,10 @@ html[data-theme="dark"] .homework-task__zoom-bg:not([data-photo]) {
   align-items: center;
   justify-content: center;
   background: color-mix(in srgb, var(--color-bg) 72%, transparent);
+}
+
+body > .homework-task__modal {
+  z-index: calc(var(--z-modal) - 1);
 }
 
 .homework-task__modal--report {
