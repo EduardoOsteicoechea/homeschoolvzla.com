@@ -2,44 +2,67 @@
 @@SUB Día 54 · 17 de diciembre de 2026
 
 Lo que aprendes hoy: a reparar un párrafo en inglés sobre el Nilo.
-Esto es importante porque: una palabra que no coincide con el dibujo rompe la frase.
+Esto es importante porque: si faltó una clase, recuperas las tres frases. Si estás al día, cambias la palabra que no coincide con el dibujo.
 
-Si te falta una clase, recupera la frase de ese día. Si estás al día, corrige este párrafo.
+## The house is in the river
+@@C
+The house is in the river.
 
-## El párrafo
-Alguien escribió: «The river is dry. Egypt has a river. People live near it because they need water.» Dry quiere decir seco. El Nilo del dibujo no está seco: es largo y lleva agua.
+Esta frase dice que la casa está dentro del río. House es casa. In quiere decir dentro. River es río. En el dibujo la casa está al lado del agua, no dentro. Near quiere decir cerca. La frase que cabe es: The house is near the river.
 
-La primera frase es la que no coincide. Long, no dry. Las otras dos pueden quedarse si el dibujo muestra el río y la gente cerca.
+## The river is long
+@@C
+The river is long.
 
-## Cómo lo reparas
-Lees cada frase y miras el dibujo. Si la palabra no cabe, la cambias y dejas el resto. No borres el párrafo entero por una palabra.
+Esta frase dice cómo es el río. Long es largo. Is significa es. Dry quiere decir seco. El río del dibujo no está seco: lleva agua y una barca. Long, no dry.
 
-Because sigue uniendo la razón: necesitan agua. It sigue siendo el río. El punto se queda al final de cada frase.
+## Egypt has a river
+@@C
+Egypt has a river.
 
-## La frase correcta
-La primera queda «The river is long». Luego «Egypt has a river». Luego la frase de la gente. Las lees en voz alta. Si una suena a lista, le falta is o has.
-@@MEDIO
-## Practica
-1. ¿Qué palabra no coincide: dry o long?
+Esta frase dice que Egipto tiene un río. Egypt es Egipto. Has significa tiene. A river es un río. Has no es is. Una dice cómo es. La otra dice que el lugar lo tiene.
+
+## People live near it because they need water
+@@C
+People live near it because they need water.
+
+Esta frase dice que la gente vive cerca porque necesita agua. People es la gente. Live es viven. Because quiere decir porque. It, aquí, es el río. Water es agua. No borres el párrafo entero por una palabra. Cambias la que no cabe y dejas el resto.
+@@HOJA
+@@TITULO Actividades
+@@SUB Día 54 · 17 de diciembre de 2026 · La respuesta está en la clase.
+
+## Actividades
+1. Mira la casa, el río y la frase de abajo. ¿La casa está dentro del río?
+@@FIG 55
+2. Corrige: The house is in the river.
 ____________________________________
 
-2. Escribe la primera frase corregida.
+3. ¿In quiere decir dentro o cerca?
 ____________________________________
 
-3. ¿Borras todo el párrafo o solo la palabra?
+4. ¿Qué palabra no coincide con el río: dry o long?
 ____________________________________
 
-4. Completa: Egypt ___ a river.
+5. Escribe: The river is long.
 ____________________________________
 
-5. ¿Because se queda en la tercera frase?
+6. Completa: Egypt ___ a river.
 ____________________________________
 
-6. Escribe la tercera frase completa.
+7. ¿Has significa tiene o es?
 ____________________________________
 
-7. ¿It es el río o la casa?
+8. ¿Because se queda en la tercera frase?
 ____________________________________
 
-8. Lee las tres frases corregidas y cópialas.
+9. ¿It es el río o la casa?
+____________________________________
+
+10. Copia las tres frases del modelo, en orden, cada una con punto.
+____________________________________
+
+## Escribe
+Si faltaste, copia las tres frases del modelo. Si estás al día, escribe el párrafo ya reparado.
+____________________________________
+____________________________________
 ____________________________________

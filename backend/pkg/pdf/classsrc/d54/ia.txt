@@ -2,19 +2,19 @@
 @@SUB Día 54 · 17 de diciembre de 2026
 
 Lo que aprendes hoy: a revisar el modelo y a corregir una sola pieza que no coincide.
-Esto es importante porque: un ladrillo de más, o de otro color, cambia el ensamble aunque el resto esté bien.
+Esto es importante porque: si faltó el modelo, lo recuperas hoy. Si estás al día, un ladrillo de otro color o de otra forma cambia el muro aunque el resto esté bien.
 
-Si te falta una clase, recupera ese modelo hoy. Si estás al día, revisa el ensamble de ayer.
+## La orden de ayer
+La pared de ayer tiene seis hiladas. Una hilada es una fila de ladrillos. La 1 es azul, la 2 es amarilla y la 3 es roja. Luego se repite: azul, amarilla, roja. El tachón es el circulito de arriba.
 
-## La revisión
-Abres el blend. Cuentas ladrillos y miras colores contra la orden de la semana. Anotas una sola pieza que no coincide: un color distinto, un hueco o una pieza de más.
+Si esa pared no está, la pides otra vez, un paso por mensaje. Un paso es una sola orden. No pidas dos hiladas en el mismo texto.
 
-No reescribas todo el modelo. La orden de hoy dice cuál pieza se corrige y cómo debe quedar.
+## La pieza que no coincide
+Abres el archivo. Cuentas las piezas y miras el color contra esa orden. Anotas una sola que no coincide: un color distinto, un hueco o una pieza de más.
 
-## La corrección
-Después de la orden, guardas el blend corregido, el render de la pieza ya en su sitio y un video corto que muestre el error y la corrección.
+No reescribas todo el modelo. La orden de hoy dice cuál pieza se corrige y cómo debe quedar. Si una hilada azul tiene un ladrillo verde, ese es el que cambia. Verde no está en la orden.
 
-Si el render sigue mostrando el color viejo, la corrección no se guardó. Vuelves a abrir el archivo y compruebas esa pieza, no el escenario entero.
+## Lo que subes
+Después de corregir, guardas el archivo, el render y un video corto. El render es la foto ya calculada. El video muestra la pieza mal y la pieza ya en su sitio.
 
-## La evidencia
-Las tres cosas que subes son de hoy: el archivo corregido, la foto del conjunto corregido y el video. No subas el render del día en que la pieza estaba mal, salvo que el video lo muestre un instante para comparar.
+Si el render sigue con el color viejo, la corrección no se guardó. Vuelves a abrir el archivo y miras esa pieza, no el escenario entero. En la hoja de evidencias subes el archivo corregido, la foto y el video. Antes dices, con tus palabras, qué corregiste. Sin esas palabras no se publica en la galería.

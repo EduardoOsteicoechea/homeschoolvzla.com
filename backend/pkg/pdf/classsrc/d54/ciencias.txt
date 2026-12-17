@@ -1,45 +1,61 @@
 @@TITULO Ciencias — Cuatro vasos, dos grupos
 @@SUB Día 54 · 17 de diciembre de 2026
 
-Lo que aprendes hoy: a ordenar cuatro vasos en dos grupos: los que se ven iguales y los que se ven en partes.
-Esto es importante porque: si faltó un experimento, lo recuperas hoy. Si estás al día, compruebas el nombre de cada mezcla.
-
-Si te falta una clase, termínala hoy. Si estás al día, haz este repaso.
+Lo que aprendes hoy: a ordenar cuatro mezclas con agua en dos grupos.
+Esto es importante porque: si faltó un experimento, lo recuperas hoy. Si estás al día, compruebas si el vaso se ve igual o se ve en partes.
 
 ## Los cuatro vasos
-Preparas agua con sal, agua sola, agua con aceite y agua con arena. Los miras sin probarlos.
+@@C
+Preparas agua con arena, agua con aceite, agua con sal y agua con azúcar. Los miras. No los pruebas.
 
-El agua con sal, bien revuelta, se ve igual en todas partes: homogénea. El agua sola también se ve igual, y no es una mezcla de dos cosas. El agua con aceite muestra capa: heterogénea. El agua con arena, si no esperaste a que baje, se ve turbia y con partes: también heterogénea.
+Arena es la que se ve en granos. Aceite es el que forma una capa. Sal y azúcar, bien revueltas, se van por todo el vaso. Azúcar es el polvo dulce que el agua se lleva igual que la sal.
 
-## El grupo
-Pones juntos los que se ven iguales. Pones juntos los que muestran partes o capa. No agrupes por el color del vaso ni por cuál te gusta más.
+## Dos grupos
+@@C
+Pones juntos los vasos que se ven iguales en todas partes. Pones juntos los que muestran granos o capa.
 
-Si la arena ya bajó, el vaso tiene sedimento abajo y agua más clara arriba. Sigue siendo heterogénea: las partes se distinguen.
+El primer grupo es homogéneo. Homogéneo quiere decir igual en todas partes. El agua con sal y el agua con azúcar van ahí. El segundo grupo es heterogéneo. Heterogéneo quiere decir que se distinguen las partes. El agua con arena y el agua con aceite van ahí.
 
-## La palabra
-Homogénea: igual en todas partes. Heterogénea: se distinguen las partes. Escribe el grupo de cada vaso antes de la foto.
+## Lo que no sirve para agrupar
+@@C
+Si la arena ya bajó, queda abajo y el agua de arriba se ve más clara. Sigues viendo dos partes.
+
+Ese vaso sigue siendo heterogéneo. No agrupes por el color del vaso ni por cuál te gusta más. Las fotos de los dos grupos van en la última hoja.
 @@HOJA
-## Preguntas
-1. ¿Cuántos vasos preparaste?
-____________________________________
+@@TITULO Actividades
+@@SUB Día 54 · 17 de diciembre de 2026 · La respuesta está en la clase.
 
+## Actividades
+1. Ordena los cuatro vasos: los que se ven iguales y los que se ven en partes. No los pruebes.
+@@FIG 55
 2. ¿El agua con sal bien revuelta es homogénea?
 ____________________________________
 
-3. ¿El agua con aceite muestra capa?
+3. ¿El agua con azúcar se parece a la sal o a la arena?
 ____________________________________
 
-4. ¿Esa capa hace la mezcla heterogénea?
+4. ¿El agua con aceite muestra capa?
 ____________________________________
 
-5. ¿Agrupas por el color del vaso?
+5. ¿Esa capa hace la mezcla heterogénea?
 ____________________________________
 
-6. Si la arena bajó, ¿la mezcla ya es homogénea?
+6. ¿El agua con arena es homogénea?
 ____________________________________
 
-7. ¿Qué palabra quiere decir igual en todas partes?
+7. Si la arena bajó, ¿la mezcla ya es homogénea?
 ____________________________________
 
-8. ¿Probaste los vasos?
+8. ¿Agrupas por el color del vaso?
+____________________________________
+
+9. ¿Qué palabra quiere decir igual en todas partes?
+____________________________________
+
+10. ¿En qué hoja van las fotos de los dos grupos?
+____________________________________
+
+## Escribe
+Si faltaste, escribe el experimento que no hiciste. Si estás al día, di en qué grupo quedó cada vaso.
+____________________________________
 ____________________________________

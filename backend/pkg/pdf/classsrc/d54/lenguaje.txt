@@ -1,87 +1,92 @@
 @@TITULO Lenguaje — Cada texto en su buzón
 @@SUB Día 54 · 17 de diciembre de 2026
 
-Lo que aprendes hoy: a corregir preguntas y nombres de textos.
-@@EN What you learn today: how to correct questions and the names of texts.
-Esto es importante porque: una pista del texto vale más que una etiqueta equivocada.
-@@EN Why this matters: a clue in the text is worth more than a wrong label.
+Lo que aprendes hoy: a poner cada texto en su buzón y a corregir una pregunta.
+Esto es importante porque: si faltó una clase, recuperas el ejemplo de ese texto. Si estás al día, una etiqueta falsa se corrige con una pista del texto.
 
-Si te falta una clase, termínala hoy. Si estás al día, haz este repaso.
-@@EN If you missed a lesson, finish it today. If you are caught up, do this review.
+## La pregunta
+@@C
+¿Dónde está la barca?
 
-## Una pregunta sin sus signos
-@@EN A question without its marks
-«Dónde» pide un lugar y «cómo» puede pedir unos pasos. En español, conserva la tilde. Pon ¿ antes de la primera palabra y ? después de la última.
-@@EN “Where” asks for a place and “how” can ask for steps. In Spanish, keep the accent. Put ¿ before the first word and ? after the last.
+Esta línea es una pregunta. Pregunta quiere decir que pides un dato. ¿ va antes de la primera palabra y ? va después de la última. Dónde lleva tilde. Sin los dos signos, parece una frase a medias.
 
-Sin esos dos signos, «dónde está la barca» parece una frase a medias. La tilde y los signos avisan que preguntas.
-@@EN Without those two marks, “dónde está la barca” looks like a half-finished sentence. The accent and the marks show that you are asking.
+## El cuento y el poema
+@@C
+Meri corre detrás de la barca que se soltó. En otro papel, el río cabe en versos cortos que riman.
 
-## Un personaje o un hecho
-@@EN A character or an event
-Si Meri persigue la barca que se soltó, lees un cuento. Si un titular anuncia un hallazgo y debajo dice cuándo y dónde pasó, lees una noticia. Fíjate en lo que cuenta cada texto.
-@@EN If Meri chases the boat that came loose, you are reading a story. If a headline announces a discovery and the lines below say when and where it happened, you are reading news. Look at what each text tells.
+El primero es un cuento. Un cuento tiene un personaje y un problema. El segundo es un poema. Un poema se escribe en versos. Verso es una línea corta. Rimar es que dos finales suenen parecido.
 
-El cuento tiene un problema que alguien resuelve. La noticia tiene un día y un lugar.
-@@EN A story has a problem someone solves. News has a day and a place.
+## La adivinanza y la noticia
+@@C
+«Corro en el agua y no tengo pies.» En otro papel: «Encuentran una barca. Fue hoy, junto al río.»
 
-@@COL
-## Versos o pistas
-@@EN Lines or clues
-El poema del río tenía versos cortos que rimaban. La adivinanza escondía la barca y daba pistas para encontrar la respuesta. Busca en las tarjetas las líneas cortas y el signo de pregunta.
-@@EN The river poem had short lines that rhymed. The riddle hid the boat and gave clues to find the answer. On the cards, look for the short lines and the question mark.
+La primera es una adivinanza. Una adivinanza esconde el nombre y da pistas. La segunda es una noticia. Una noticia cuenta un hecho: qué pasó, cuándo y dónde. No inventa el problema.
 
-Si el texto rima, no lo llames adivinanza solo porque es corto. La adivinanza esconde el nombre.
-@@EN If the text rhymes, do not call it a riddle only because it is short. A riddle hides the name.
+## La vida y la explicación
+@@C
+Carter nació en Inglaterra y años después buscó una tumba. En otro papel se explica por qué sube el Nilo.
 
-## Una vida o una explicación
-@@EN A life or an explanation
-Si cuentas desde el nacimiento de Carter hasta su trabajo en Egipto, escribes una biografía. Si explicas por qué subía el Nilo, escribes un texto informativo. Ambos hablan de Egipto, pero cuentan cosas distintas.
-@@EN If you tell the story from Carter’s birth to his work in Egypt, you are writing a biography. If you explain why the Nile rose, you are writing an informational text. Both are about Egypt, but they tell different things.
-
-La biografía sigue a una persona. El texto informativo sigue un proceso, como la crecida.
-@@EN A biography follows a person. An informational text follows a process, such as the flood.
+La primera es una biografía. Una biografía cuenta la vida de una persona, en orden. La segunda es un texto informativo. Explica cómo ocurre algo. No nombra un día ni sigue a una persona.
 @@HOJA
 @@TITULO Actividades
 @@SUB Día 54 · 17 de diciembre de 2026 · La respuesta está en la clase.
 
 ## Actividades
-@@EN Activities
-1. En cada buzón de la imagen, escribe el nombre del texto que muestra el dibujo.
-@@EN On each mailbox in the picture, write the name of the text the drawing shows.
+1. Mira los cuatro buzones. Escribe el tipo que muestra cada dibujo.
 @@FIG 55
-@@TRES
-2. Poema
-@@EN Poem
-____________________________________
-@@|
-3. Adivinanza
-@@EN Riddle
-____________________________________
-@@|
-4. Noticia
-@@EN News
-____________________________________
-@@|
-5. Cuento
-@@EN Story
-____________________________________
-@@COL
-## Usa las pistas
-@@EN Use the clues
-6. Corrige la pregunta: Donde dejo la vasija
-@@EN Correct the question: Donde dejo la vasija
+2. Tipo del buzón de la barca.
 ____________________________________
 
-7. ¿Carter es biografía o noticia? ¿La crecida es cuento o texto informativo?
-@@EN Is Carter a biography or news? Is the flood a story or an informational text?
+3. Tipo del buzón de los versos.
+____________________________________
+
+4. Tipo del buzón del hallazgo.
+____________________________________
+
+5. Tipo del buzón del personaje.
+____________________________________
+
+6. Corrige: Donde dejo la vasija
+____________________________________
+
+7. ¿La adivinanza dice el nombre o lo esconde?
+____________________________________
+
+8. ¿Carter es biografía o noticia?
+____________________________________
+
+9. ¿La crecida del Nilo es cuento o texto informativo?
+____________________________________
+
+10. ¿Un poema corto, solo por ser corto, es una adivinanza?
 ____________________________________
 
 ## Escribe
-@@EN Write
 Si faltaste, escribe el ejemplo del día que no viste. Si estás al día, corrige una etiqueta falsa y di qué pista del texto te avisó.
-@@EN If you missed a lesson, write the example from the day you missed. If you are caught up, correct one false label and say which clue in the text warned you.
 ____________________________________
 ____________________________________
 ____________________________________
-____________________________________
+
+## Dictado
+Veinte minutos. El dictador lee una oración. Tú la copias. Luego lee la siguiente.
+@@DICTADO
+Una pregunta pide un dato.
+El signo de abrir va antes de la primera palabra.
+El signo de cerrar va después de la última.
+Dónde lleva tilde.
+Sin esos signos, la línea parece una frase a medias.
+Un cuento tiene un personaje y un problema.
+Meri corre detrás de la barca que se soltó.
+Un poema se escribe en versos.
+Un verso es una línea corta.
+Rimar es que dos finales suenen parecido.
+Una adivinanza esconde el nombre.
+Da pistas para encontrarlo.
+Una noticia cuenta un hecho.
+Dice qué pasó, cuándo y dónde.
+La noticia no inventa el problema.
+Una biografía cuenta una vida en orden.
+Un texto informativo explica cómo ocurre algo.
+La crecida del Nilo no es un cuento.
+El buzón se elige por lo que el texto cuenta.
+Una etiqueta falsa se corrige con una pista.

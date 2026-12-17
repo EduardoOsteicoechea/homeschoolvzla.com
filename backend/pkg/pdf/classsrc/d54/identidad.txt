@@ -2,86 +2,85 @@
 @@SUB Día 54 · 17 de diciembre de 2026
 
 Lo que aprendes hoy: a corregir un mapa con las pistas del Nilo.
-@@EN What you learn today: how to correct a map using clues from the Nile.
-Esto es importante porque: un nombre mal puesto puede cambiar tu ruta.
-@@EN Why this matters: a name in the wrong place can change your route.
+Esto es importante porque: si faltó una clase, recuperas una dirección. Si estás al día, dos errores cambian la ruta y hay que nombrarlos.
 
-Si te falta una clase, termínala hoy. Si estás al día, haz este repaso.
-@@EN If you missed a lesson, finish it today. If you are caught up, do this review.
+## El mar de arriba
+@@C
+En este mapa el Mediterráneo está escrito arriba. Ese mar queda al norte de Egipto.
 
-## El mar como pista
-@@EN The sea as a clue
-En este mapa, el Mediterráneo está arriba. Ya sabes que está al norte de Egipto. Usa ese dato para comprobar las letras de la rosa de los vientos.
-@@EN On this map, the Mediterranean is at the top. You already know it lies north of Egypt. Use that fact to check the letters on the compass rose.
+El Mediterráneo sirve de pista. Si el mar de arriba es el del norte, la letra de arriba tiene que ser N. Norte es arriba. Sur es abajo.
 
-Si la letra de arriba no es N, la rosa está girada. El mar no se mueve: se corrige la letra.
-@@EN If the letter at the top is not N, the compass rose is turned. The sea does not move: the letter is what you correct.
+## La rosa girada
+@@C
+La cruz del mapa tiene la S arriba y la N abajo. La O quedó a la izquierda y la E a la derecha, pero con el norte al revés.
 
-## La dirección del agua
-@@EN The direction of the water
-Por Egipto el Nilo corre de sur a norte. Sigue la línea que llega al mar y se divide en el delta. Si un nombre dice que esa línea es tierra seca, revisa la etiqueta.
-@@EN Through Egypt the Nile flows from south to north. Follow the line that reaches the sea and splits in the delta. If a name says that line is dry land, check the label.
+Esta cruz es la rosa de los vientos. Marca las cuatro direcciones. Está girada: la N no está arriba. El mar no se mueve. Se corrige la letra.
 
-El delta sigue siendo el abanico del río, no un desierto. El agua llega arriba, al Mediterráneo.
-@@EN The delta is still the river’s fan, not a desert. The water arrives at the top, at the Mediterranean.
+## El nombre sobre el río
+@@C
+Una línea llega al mar y se abre. Alguien escribió «desierto» sobre esa línea.
 
-@@COL
-## El otro lado del río
-@@EN The other side of the river
-Al oeste del Nilo se extiende el Sahara. Al este está el mar Rojo. El río y el desierto no se reconocen solo por un color: también importa dónde quedan.
-@@EN The Sahara stretches west of the Nile. The Red Sea lies to the east. You do not recognize the river and the desert by color alone: where they lie also matters.
-
-Oeste es tu izquierda cuando el norte está arriba. Este es tu derecha. Si las letras dicen lo contrario, cámbialas.
-@@EN West is on your left when north is at the top. East is on your right. If the letters say the opposite, change them.
-
-## Del mapa a tu casa
-@@EN From the map to your home
-En la aldea, el agua llegaba a los cultivos por un canal. Hoy puedes regar una planta con una jarra. Compara qué cambia y para qué se sigue usando el agua.
-@@EN In the village, water reached the crops through a canal. Today you can water a plant with a jug. Compare what changes and what the water is still used for.
-
-El canal y la jarra no son el mismo objeto. Los dos llevan agua hasta una planta.
-@@EN The canal and the jug are not the same object. Both carry water to a plant.
+Esa línea es el Nilo. Corre de sur a norte y se abre en el delta. Delta es el abanico del río, no tierra seca. El desierto, el Sahara, queda al oeste, a la izquierda cuando el norte está arriba. El mar Rojo queda al este, a la derecha.
 @@HOJA
 @@TITULO Actividades
 @@SUB Día 54 · 17 de diciembre de 2026 · La respuesta está en la clase.
 
 ## Actividades
-@@EN Activities
-1. La rosa de la imagen tiene las letras cambiadas. Escribe en cada columna la letra correcta. El Mediterráneo queda arriba.
-@@EN The compass rose in the picture has the letters swapped. Write the correct letter in each column. The Mediterranean is at the top.
+1. La rosa de la imagen tiene las letras cambiadas. El Mediterráneo queda arriba. Escribe la letra correcta de cada punta.
 @@FIG 55
-@@TRES
-2. Arriba
-@@EN Top
-____________________________________
-@@|
-3. Abajo
-@@EN Bottom
-____________________________________
-@@|
-4. Derecha
-@@EN Right
-____________________________________
-@@|
-5. Izquierda
-@@EN Left
-____________________________________
-@@COL
-## Usa las pistas
-@@EN Use the clues
-6. ¿Hacia dónde corre el Nilo y cómo se llama la zona donde se abre?
-@@EN Which way does the Nile flow, and what is the area called where it opens?
+2. Letra de arriba.
 ____________________________________
 
-7. ¿Qué hay al oeste del río y qué hay al este?
-@@EN What lies west of the river, and what lies east?
+3. Letra de abajo.
+____________________________________
+
+4. Letra de la derecha.
+____________________________________
+
+5. Letra de la izquierda.
+____________________________________
+
+6. ¿Hacia dónde corre el Nilo?
+____________________________________
+
+7. ¿Cómo se llama la zona donde el río se abre?
+____________________________________
+
+8. ¿Qué hay al oeste del río?
+____________________________________
+
+9. ¿Qué hay al este del Nilo?
+____________________________________
+
+10. ¿El nombre «desierto» sobre el río está bien puesto?
 ____________________________________
 
 ## Escribe
-@@EN Write
-Si faltaste, explica el error del mapa que no llegaste a ver. Si estás al día, di qué letra corregiste y qué pista del Nilo usaste.
-@@EN If you missed a lesson, explain the map error you did not get to see. If you are caught up, say which letter you corrected and which Nile clue you used.
+Si faltaste, explica una dirección que no llegaste a ver. Si estás al día, di qué letra corregiste y qué pista del Nilo usaste.
 ____________________________________
 ____________________________________
 ____________________________________
-____________________________________
+
+## Dictado
+Veinte minutos. El dictador lee una oración. Tú la copias. Luego lee la siguiente.
+@@DICTADO
+El Mediterráneo está al norte de Egipto.
+En el mapa, ese mar queda arriba.
+Norte es la dirección de arriba.
+Sur es la dirección de abajo.
+La rosa de los vientos marca cuatro direcciones.
+En este mapa la N no está arriba.
+La rosa está girada.
+El mar no se mueve: se corrige la letra.
+El Nilo corre de sur a norte.
+Cerca del mar se abre en brazos.
+Esa zona se llama delta.
+El delta no es un desierto.
+El Sahara queda al oeste del río.
+Oeste es la izquierda cuando el norte está arriba.
+El mar Rojo queda al este.
+Este es la derecha.
+Un nombre sobre el río no lo vuelve tierra seca.
+La pista del agua corrige la etiqueta.
+Dos errores cambian la ruta.
+Hoy se nombran los dos.

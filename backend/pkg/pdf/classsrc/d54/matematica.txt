@@ -1,23 +1,20 @@
 @@TITULO Matemática — Cuáles entran hoy
 @@SUB Día 54 · 17 de diciembre de 2026
 
-Lo que aprendes hoy: revisas qué figuras entran al montón y cuáles se quedan fuera.
-Esto es importante porque: si faltó una clase, recuperas el borde. Si estás al día, separas el montón.
+Lo que aprendes hoy: a revisar un camino contando los lados de cada figura.
+Esto es importante porque: si faltó una clase, recuperas el borde. Si estás al día, separas las que entran de las que se quedan fuera.
 
-Si te falta una clase, termínala hoy. Si estás al día, haz este repaso.
+## El camino
+Del templo al río el plano muestra una casa de cinco trazos rectos y un patio de seis. Pasas el dedo por fuera y vuelves al inicio.
 
-## La regla
-Entra la figura cerrada de lados rectos. No entra el círculo. No entra la figura que deja un hueco.
+Eso es un polígono. Polígono quiere decir figura cerrada de lados rectos. El nombre sale del número de lados. Cinco es un pentágono. Seis es un hexágono.
 
-La casa de cinco entra si cuentas solo el borde. El patio de seis entra si cierras los seis trazos. La raya de adentro no se cuenta.
+## Lo que se queda fuera
+En el mismo plano hay un círculo y una casa a la que le falta el lado de abajo. El círculo no tiene lados rectos. La casa no cierra.
 
-## Dos que sobran
-Si en la fila hay un círculo, esa casilla sobra. Si hay una casa sin el lado de abajo, también sobra.
+Esas dos no entran al montón. No copies el número de la figura de al lado. Cuentas cada borde desde una esquina y no la cuentas dos veces.
 
-No copies el número de la figura de al lado. Cuentas cada borde desde una esquina y no la cuentas dos veces.
-
-## La planilla
+## La cuadrícula
 La segunda hoja es una cuadrícula. Cuadrícula quiere decir cuadros iguales, pegados, sin hueco entre ellos.
-Ahí van las tablas, los productos y las divisiones. Sirve de repaso de las cuentas.
 
-En las figuras, deja fuera el círculo y la figura abierta. El resto entra si el borde cierra.
+Ahí van las tablas, los productos y las divisiones. Cada cifra queda en su cuadro. Sirve de repaso de las cuentas. En las figuras, deja fuera el círculo y la figura abierta. El resto entra si el borde cierra.
