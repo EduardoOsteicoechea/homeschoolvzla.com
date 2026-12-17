@@ -350,19 +350,16 @@ func paintAnswerGreen(b *strings.Builder) {
 	}
 	for i := 0; i < 8; i++ {
 		row := mathGridRow + i*8
-		fillDivisionGreen(b, 47, row, 9, 4, 1)
-		fillDivisionGreen(b, 57, row, 9, 4, 2)
+		fillDivisionGreen(b, 47, row, 9)
+		fillDivisionGreen(b, 57, row, 9)
 	}
 	for _, item := range roundingSlots() {
 		fillCells(b, 13, item.answer, 6, 1)
 	}
 }
 
-func fillDivisionGreen(b *strings.Builder, col, row, cols, dividendDigits, divisorDigits int) {
-	used := dividendDigits + divisorDigits
-	if rest := cols - used; rest > 0 {
-		fillCells(b, col+used, row+1, rest, 1)
-	}
+func fillDivisionGreen(b *strings.Builder, col, row, cols int) {
+	fillCells(b, col, row+1, cols, 1)
 	fillCells(b, col, row+2, cols, 6)
 }
 
@@ -455,10 +452,11 @@ func (f *unitFlow) paintDivision(b *strings.Builder, col, row, cols, dividend, d
 		squareLabel(b, barCol+i, row, divText[i:i+1])
 	}
 	barX, _ := mathAt(barCol, 0)
+	_, top := mathAt(0, row)
 	_, lineY := mathAt(0, row+1)
 	bot := snapMm(lineY + mathCell)
 	right, _ := mathAt(col+cols, 0)
-	fmt.Fprintf(b, `<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke="#111111" stroke-width="0.40"/>`, barX, lineY, barX, bot)
+	fmt.Fprintf(b, `<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke="#111111" stroke-width="0.40"/>`, barX, top, barX, bot)
 	fmt.Fprintf(b, `<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke="#111111" stroke-width="0.40"/>`, barX, lineY, right-0.25, lineY)
 	return f.squareRegion(col, row, cols, 8, col, row, cols, 8, "division", dividend, divisor)
 }
