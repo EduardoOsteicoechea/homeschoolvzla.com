@@ -149,6 +149,25 @@ func applyExerciseTarget(item *ReviewTarget) bool {
 		item.Kind = "number"
 		item.Miss = "El total no es el de la cuenta."
 		return true
+	case "redondeo":
+		mode := item.B / 10
+		place := item.B % 10
+		if item.A < 1 || mode < 1 || mode > 3 || place < 1 || place > 6 {
+			return false
+		}
+		item.Prompt = roundingPrompt(item.A, mode, place)
+		item.Expected = strconv.Itoa(roundPlace(item.A, mode, place))
+		item.Kind = "number"
+		item.Miss = "El redondeo no es el de esa posición."
+		return true
+	case "figura":
+		item.Prompt = "Dibuja las figuras sobre la foto."
+		item.Kind = "name"
+		return true
+	case "propiedad":
+		item.Prompt = "Escribe una propiedad de las figuras."
+		item.Kind = "name"
+		return true
 	case "division":
 		if item.A < 1 || item.B == 0 {
 			return false
@@ -165,6 +184,38 @@ func applyExerciseTarget(item *ReviewTarget) bool {
 		return true
 	default:
 		return false
+	}
+}
+
+func roundingPrompt(n, mode, place int) string {
+	modes := []string{"", "al aproximado", "a la baja", "a la alta"}
+	places := []string{"", "la unidad", "la decena", "la centena", "la unidad de mil", "la decena de mil", "la centena de mil"}
+	return strconv.Itoa(n) + ", " + modes[mode] + ", " + places[place]
+}
+
+func roundPlace(n, mode, place int) int {
+	div := 1
+	for i := 1; i < place; i++ {
+		div *= 10
+	}
+	if div == 1 {
+		return n
+	}
+	down := (n / div) * div
+	rem := n % div
+	switch mode {
+	case 2:
+		return down
+	case 3:
+		if rem == 0 {
+			return n
+		}
+		return down + div
+	default:
+		if rem*2 >= div {
+			return down + div
+		}
+		return down
 	}
 }
 

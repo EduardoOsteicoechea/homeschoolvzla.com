@@ -1,12 +1,24 @@
 package pdf
 
 import (
+	"encoding/base64"
 	"fmt"
 	"math"
 	"math/rand"
 	"strconv"
 	"strings"
+
+	_ "embed"
 )
+
+//go:embed classsrc/d54/fondo-opera.jpg
+var day54Opera []byte
+
+//go:embed classsrc/d54/fondo-rueda.jpg
+var day54Wheel []byte
+
+//go:embed classsrc/d54/fondo-edificio.jpg
+var day54Building []byte
 
 const (
 	mathTop        = 14.0
@@ -20,6 +32,10 @@ const (
 	mathOriginY    = 6.0
 	mathSquareCols = 89
 	mathSquareRows = 68
+	// mathGridRow is the first grid row. Row 1, just under the header, stays blank.
+	mathGridRow = 2
+	// 0.5 px at 96 dpi, in the sheet's millimetres.
+	mathGridStroke = 0.13
 )
 
 func (f *unitFlow) put(kind string, x, y, w, h float64, body string) SheetUnit {
@@ -244,45 +260,58 @@ func mathAt(col, row int) (float64, float64) {
 }
 
 func (f *unitFlow) mathSquareSheet() ([]SheetUnit, []HomeworkRegion) {
-	mults, left, thirds, fourths := f.practiceNumbers()
 	var body strings.Builder
+	paintFigureGrounds(&body)
 	paintSquareLattice(&body)
 	var regions []HomeworkRegion
 	facts := f.shuffledFacts()
-	const tableRows = 24
-	const tableCols = 10
-	// One blank grid row between table facts. The two lists sit in the
-	// first two sheet columns, clear of the gray gutters.
-	tableCol := [2]int{0, 23}
-	for side := 0; side < 2; side++ {
-		chunk := facts[side*tableRows : (side+1)*tableRows]
-		col := tableCol[side]
-		for i, fact := range chunk {
-			row := 1 + i*2
-			paintTableFact(&body, col, row, fact[0], fact[1])
-			regions = append(regions, f.squareRegion(col, row, tableCols, 1, col+6, row, 4, 1, "tabla", fact[0], fact[1]))
-		}
+	for i, fact := range facts[:33] {
+		row := mathGridRow + i*2
+		paintTableFact(&body, 0, row, fact[0], fact[1])
+		regions = append(regions, f.squareRegion(0, row, 9, 1, 6, row, 3, 1, "tabla", fact[0], fact[1]))
 	}
-	regions = append(regions, f.paintProduct(&body, 0, 49, left[0][0], left[0][1]))
-	regions = append(regions, f.paintProduct(&body, 8, 49, left[1][0], left[1][1]))
-	for i, item := range mults {
-		regions = append(regions, f.paintProduct(&body, 47, 1+i*8, item[0], item[1]))
+	regions = append(regions, f.paintRounding(&body)...)
+	byThree := [][2]int{{4012, 121}, {3204, 112}, {2314, 203}, {1602, 312}, {2510, 122}, {1423, 213}, {3405, 111}, {2104, 203}, {1320, 311}}
+	for i, item := range byThree {
+		regions = append(regions, f.paintProduct(&body, 23, mathGridRow+i*7, 7, item[0], item[1], 3))
 	}
-	for i, item := range thirds {
-		regions = append(regions, f.paintDivision(&body, 70, 1+i*8, 8, item[0], item[1]))
+	byFour := [][2]int{{2341, 1213}, {3102, 1124}, {1423, 2031}, {2510, 1212}, {1602, 3121}, {4012, 1123}, {3204, 1211}, {2134, 1022}}
+	for i, item := range byFour {
+		regions = append(regions, f.paintProduct(&body, 31, mathGridRow+i*8, 12, item[0], item[1], 4))
 	}
-	for i, item := range fourths {
-		regions = append(regions, f.paintDivision(&body, 78, 1+i*8, 10, item[0], item[1]))
+	byOne := [][2]int{{3612, 6}, {4509, 3}, {5082, 6}, {4824, 6}, {3609, 3}, {5076, 6}, {4812, 6}, {5418, 6}}
+	for i, item := range byOne {
+		regions = append(regions, f.paintDivision(&body, 47, mathGridRow+i*8, 9, item[0], item[1]))
 	}
+	byTwo := [][2]int{{3612, 12}, {4500, 25}, {4848, 12}, {3600, 16}, {5076, 12}, {4816, 16}, {5424, 16}, {7350, 25}}
+	for i, item := range byTwo {
+		regions = append(regions, f.paintDivision(&body, 57, mathGridRow+i*8, 9, item[0], item[1]))
+	}
+	regions = append(regions, f.paintFigureBlocks(&body)...)
 	return []SheetUnit{f.put("grid", 0, 0, unitPageW, unitPageH, body.String())}, regions
 }
 
-// mathColumnGaps are the 12 mm gutters of unitColumns, snapped to the
-// 3 mm cells that fall mostly inside each gutter. Four cells, three gutters.
-var mathColumnGaps = []int{19, 20, 21, 22, 43, 44, 45, 46, 66, 67, 68, 69}
+// mathColumnGaps are the 12 mm gutters between the four sheet columns, plus
+// the single gray cell that splits each of the first three columns.
+var mathColumnGaps = []int{9, 19, 20, 21, 22, 30, 43, 44, 45, 46, 56, 66, 67, 68, 69}
+
+func paintFigureGrounds(b *strings.Builder) {
+	photos := [][]byte{day54Opera, day54Wheel, day54Building}
+	const blockH = 16
+	const stride = blockH + 6
+	for i, raw := range photos {
+		row := mathGridRow + i*stride
+		x, y := mathAt(70, row)
+		w := snapMm(19 * mathCell)
+		h := snapMm(float64(blockH) * mathCell)
+		fmt.Fprintf(b, `<rect x="%.2f" y="%.2f" width="%.2f" height="%.2f" fill="#f0f8f0"/>`, x, y, w, h)
+		fmt.Fprintf(b, `<image x="%.2f" y="%.2f" width="%.2f" height="%.2f" preserveAspectRatio="xMidYMid slice" opacity="0.05" href="data:image/jpeg;base64,%s"/>`,
+			x, y, w, h, base64.StdEncoding.EncodeToString(raw))
+	}
+}
 
 func paintSquareLattice(b *strings.Builder) {
-	x0, yTop := mathAt(0, 1)
+	x0, yTop := mathAt(0, mathGridRow)
 	x1, _ := mathAt(mathSquareCols, 0)
 	_, yBot := mathAt(0, mathSquareRows)
 	gapH := snapMm(yBot - yTop)
@@ -292,11 +321,11 @@ func paintSquareLattice(b *strings.Builder) {
 	}
 	for c := 0; c <= mathSquareCols; c++ {
 		x, _ := mathAt(c, 0)
-		fmt.Fprintf(b, `<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke="#c6c6c6" stroke-width="0.18"/>`, x, yTop, x, yBot)
+		fmt.Fprintf(b, `<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke="#f0f0f0" stroke-width="%.2f"/>`, x, yTop, x, yBot, mathGridStroke)
 	}
-	for r := 1; r <= mathSquareRows; r++ {
+	for r := mathGridRow; r <= mathSquareRows; r++ {
 		_, y := mathAt(0, r)
-		fmt.Fprintf(b, `<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke="#c6c6c6" stroke-width="0.18"/>`, x0, y, x1, y)
+		fmt.Fprintf(b, `<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke="#f0f0f0" stroke-width="%.2f"/>`, x0, y, x1, y, mathGridStroke)
 	}
 }
 
@@ -322,17 +351,19 @@ func paintTableFact(b *strings.Builder, col, row, a, n int) {
 	squareLabel(b, col+5, row, "=")
 }
 
-func (f *unitFlow) paintProduct(b *strings.Builder, col, row, a, n int) HomeworkRegion {
-	writeRightAt(b, a, row+1, col+gridN-1)
-	writeRightAt(b, n, row+2, col+gridN-1)
+func (f *unitFlow) paintProduct(b *strings.Builder, col, row, cols, a, n, partials int) HomeworkRegion {
+	last := col + cols - 1
+	writeRightAt(b, a, row, last)
+	writeRightAt(b, n, row+1, last)
 	width := len(strconv.Itoa(a))
 	if places := len(strconv.Itoa(n)); places > width {
 		width = places
 	}
-	squareLabel(b, col+gridN-1-width, row+2, "×")
-	squareRule(b, col, row+3, gridN)
-	squareRule(b, col, row+6, gridN)
-	return f.squareRegion(col, row, gridN, gridN, col, row, gridN, gridN, "multiplicacion", a, n)
+	squareLabel(b, last-width, row+1, "×")
+	squareRule(b, col, row+2, cols)
+	squareRule(b, col, row+2+partials, cols)
+	height := 3 + partials
+	return f.squareRegion(col, row, cols, height, col, row, cols, height, "multiplicacion", a, n)
 }
 
 func (f *unitFlow) paintDivision(b *strings.Builder, col, row, cols, dividend, divisor int) HomeworkRegion {
@@ -340,15 +371,59 @@ func (f *unitFlow) paintDivision(b *strings.Builder, col, row, cols, dividend, d
 	for i := 0; i < len(text); i++ {
 		squareLabel(b, col+i, row+1, text[i:i+1])
 	}
-	barX, _ := mathAt(col+len(text), 0)
+	barCol := col + len(text)
+	divText := strconv.Itoa(divisor)
+	for i := 0; i < len(divText); i++ {
+		squareLabel(b, barCol+i, row+1, divText[i:i+1])
+	}
+	barX, _ := mathAt(barCol, 0)
 	_, top := mathAt(0, row)
 	_, mid := mathAt(0, row+1)
-	_, bot := mathAt(0, row+4)
+	_, bot := mathAt(0, row+7)
 	right, _ := mathAt(col+cols, 0)
 	fmt.Fprintf(b, `<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke="#111111" stroke-width="0.40"/>`, barX, top+0.25, barX, bot)
 	fmt.Fprintf(b, `<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke="#111111" stroke-width="0.40"/>`, barX, mid, right-0.25, mid)
-	squareLabel(b, col+len(text), row+1, strconv.Itoa(divisor))
-	return f.squareRegion(col, row, cols, gridN, col, row, cols, gridN, "division", dividend, divisor)
+	return f.squareRegion(col, row, cols, 8, col, row, cols, 8, "division", dividend, divisor)
+}
+
+func (f *unitFlow) paintRounding(b *strings.Builder) []HomeworkRegion {
+	const number = 348219
+	modes := []string{"Aproximado", "A la baja", "A la alta"}
+	places := []string{"unidad", "decena", "centena", "unidad de mil", "decena de mil", "centena de mil"}
+	var regions []HomeworkRegion
+	row := mathGridRow
+	for mode, title := range modes {
+		squareText(b, 10, row, title)
+		row++
+		for place, name := range places {
+			squareText(b, 10, row, name)
+			row++
+			writeRightAt(b, number, row, 18)
+			row++
+			regions = append(regions, f.squareRegion(10, row, 9, 1, 13, row, 6, 1, "redondeo", number, (mode+1)*10+(place+1)))
+			row++
+		}
+	}
+	return regions
+}
+
+func (f *unitFlow) paintFigureBlocks(b *strings.Builder) []HomeworkRegion {
+	var regions []HomeworkRegion
+	const blockH = 16
+	const stride = blockH + 6
+	for i := 0; i < 3; i++ {
+		row := mathGridRow + i*stride
+		regions = append(regions, f.squareRegion(70, row, 19, blockH, 70, row, 19, blockH, "figura", i+1, 0))
+		regions = append(regions, f.squareRegion(70, row+blockH, 19, 6, 70, row+blockH, 19, 6, "propiedad", i+1, 0))
+	}
+	_ = b
+	return regions
+}
+
+func squareText(b *strings.Builder, col, row int, s string) {
+	x, y := mathAt(col, row)
+	fmt.Fprintf(b, `<text x="%.2f" y="%.2f" font-size="2.10" font-family="Helvetica, Arial, sans-serif" fill="#111111">%s</text>`,
+		x+0.25, y+2.20, xmlText(s))
 }
 
 func writeRightAt(b *strings.Builder, n, row, lastCol int) {
