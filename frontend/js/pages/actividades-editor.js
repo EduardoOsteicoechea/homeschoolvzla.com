@@ -6688,6 +6688,37 @@ function savedWeek() {
   return fromDay >= 1 && fromDay <= WEEK_COUNT ? fromDay : 1;
 }
 
+function currentSchoolWeek() {
+  const today = todayStamp();
+  let matched = 1;
+  const last = WEEK_COUNT * 5;
+  for (let day = 1; day <= last; day += 1) {
+    if (dayDate(day) <= today) matched = day;
+    else break;
+  }
+  return Math.min(WEEK_COUNT, Math.max(1, Math.ceil(matched / 5)));
+}
+
+async function gradeForStudent() {
+  if (nivel && LEVELS.some(([id]) => id === nivel)) return true;
+  const res = await apiSend("/eoschool/curriculum/students");
+  if (res.status < 200 || res.status >= 300) return false;
+  const row = (res.data.students || []).find((item) => item.studentKey === studentKey);
+  if (!row?.studentKey) return false;
+  rememberStudent(row);
+  nivel = slugForGrade(row.grade);
+  return true;
+}
+
+async function openProgramWeek(week) {
+  const number = week >= 1 && week <= WEEK_COUNT ? week : currentSchoolWeek();
+  if (!(await gradeForStudent())) {
+    await openStudents();
+    return;
+  }
+  await showWeek(number);
+}
+
 function readPlace() {
   try {
     const raw = JSON.parse(localStorage.getItem(PLACE_KEY) || "null");
@@ -7159,6 +7190,8 @@ async function showWeek(week) {
   rememberWeek(week);
   state.modalWeek = week;
   modal.hidden = false;
+  const grade = nivel || CURRICULUM_LEVEL;
+  if (studentKey) history.replaceState(null, "", clasesPath(studentKey, [grade, String(week)]));
   setBack("Semanas", false);
   modalBody.className = "homework-task__days";
   if ((nivel || CURRICULUM_LEVEL) !== CURRICULUM_LEVEL) {
@@ -7805,7 +7838,8 @@ if (root instanceof HTMLElement && (await shellReady)) {
   } else if (!seesClassFilters() && !(planDay > 0 && section)) {
     build();
     paintRail();
-    await openLastPlace();
+    const week = opened.week >= 1 && opened.week <= WEEK_COUNT ? opened.week : currentSchoolWeek();
+    await openProgramWeek(week);
   } else if (Number.isFinite(planDay) && planDay > 0 && section && (nivel || !seesClassFilters())) {
     build();
     paintRail();
@@ -7823,12 +7857,7 @@ if (root instanceof HTMLElement && (await shellReady)) {
     else if (nivel && storedWeek()) await showWeek(storedWeek());
     else if (nivel) openWeeks();
     else {
-      const place = readPlace();
-      if (place && place.student === studentKey) {
-        nivel = place.nivel;
-        history.replaceState(null, "", clasesPath(studentKey, [nivel]));
-        await showWeek(place.week);
-      } else await openStudents();
+      await openProgramWeek(currentSchoolWeek());
     }
   }
 }

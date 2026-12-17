@@ -4,7 +4,7 @@ import { authFailedOffline, currentSession, refreshAuthSession } from "./lib/aut
 import { absorbLegacyInk, hasHomework } from "./lib/homework-store.js";
 import { startErrorModal } from "./lib/error-modal.js";
 import { createChatTray } from "./lib/chat-tray.js";
-import { isStudentRoute, routeStudentKey, studentPath } from "./lib/routes.js";
+import { clasesPath, isStudentRoute, routeStudentKey, studentPath } from "./lib/routes.js";
 
 const LANDING = "/";
 const LOGIN = "/entrar";
@@ -18,6 +18,16 @@ async function redirectToStudent() {
   const first = await firstStudentKey();
   const semester = new URLSearchParams(location.search).get("semestre");
   location.replace(first ? studentPath(first, semester ? [semester] : undefined) : "/app/gestionarestudiantes");
+}
+
+function studentFromLastClass(path) {
+  if (typeof path !== "string" || !path.startsWith("/app/clases/")) return "";
+  const student = path.slice("/app/clases/".length).split("/").filter(Boolean)[0] || "";
+  try {
+    return decodeURIComponent(student);
+  } catch {
+    return student;
+  }
 }
 
 const FONT_KEY = "hs-font-px";
@@ -455,6 +465,17 @@ export async function bootShell() {
     }
   }
   if (authed && isStudentRoute() && !routeStudentKey()) {
+    const parts = location.pathname.split("/").filter(Boolean);
+    const clasesHome = parts.length === 2 && parts[0] === "app" && parts[1] === "clases";
+    if (clasesHome) {
+      const student = studentFromLastClass(currentSession()?.lastClass);
+      if (student) {
+        location.replace(clasesPath(student));
+        return false;
+      }
+      await redirectToStudent();
+      return false;
+    }
     const saved = currentSession()?.lastClass;
     if (typeof saved === "string" && saved.startsWith("/app/clases/") && saved !== location.pathname) {
       location.replace(saved);
