@@ -717,7 +717,7 @@ const PHOTO_MAX = 6;
 const PHOTO_ROWS = 3;
 
 function legoEvidence() {
-  return section === "ia" && planDay >= 51 && planDay <= 55;
+  return section === "ia" && planDay >= 51 && planDay <= 58;
 }
 
 function activePhotoMax() {
@@ -7421,10 +7421,8 @@ async function showWeek(week) {
   const first = (week - 1) * 5 + 1;
   const days = [0, 1, 2, 3, 4].map((index) => first + index);
   modalBody.replaceChildren(el("p", { class: "homework-task__empty" }, "Cargando…"));
-  await loadDayPlans(days);
-  if (state.modalWeek !== week) return;
-  paintWeek(days);
   await Promise.all([
+    loadDayPlans(days),
     loadScores().catch(() => {}),
     loadCatalog().catch(() => {}),
   ]);

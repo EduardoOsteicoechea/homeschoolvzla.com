@@ -246,10 +246,11 @@ func homeworkSectionList(planDay int) []map[string]any {
 	ids := pdf.HomeworkSectionIDs(planDay)
 	sections := make([]map[string]any, 0, len(ids))
 	for _, id := range ids {
-		sections = append(sections, map[string]any{
-			"id":     id,
-			"sheets": homeworkSheetCount(planDay, id),
-		})
+		section := map[string]any{"id": id}
+		if cached, ok := homeworkSheetCounts.Load(strconv.Itoa(planDay) + "/" + id); ok {
+			section["sheets"] = cached
+		}
+		sections = append(sections, section)
 	}
 	return sections
 }
