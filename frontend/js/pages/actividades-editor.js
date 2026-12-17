@@ -38,6 +38,7 @@ import {
   loadSection,
   pendingOutbox,
   persistHomeworkStore,
+  readInk,
   uploadOutbox,
   replaceFromServer,
   replaceOutboxBody,
@@ -6349,8 +6350,26 @@ async function confirmUpload() {
   if (focus instanceof HTMLElement) focus.focus();
 }
 
+async function sheetUploadBody(row) {
+  let queued = "";
+  try {
+    queued = JSON.parse(row.body)?.svg || "";
+  } catch {
+    queued = "";
+  }
+  const stored = await readInk(studentKey, row.day, row.section, row.sheet);
+  const svg = inkPathCount(stored) > inkPathCount(queued) ? stored : queued;
+  if (!svgHasInk(svg)) return row.body;
+  return homeworkInkBody(studentKey, row.day, row.section, row.sheet, svg, true);
+}
+
 async function startUpload(rows) {
   for (const row of rows) {
+    const body = await sheetUploadBody(row);
+    if (body !== row.body) {
+      const replaced = await replaceOutboxBody(row.key, row.body, body);
+      if (replaced) row.body = body;
+    }
     if (row.stop) await stopOutbox(row.key, "");
     dirtySet.add(row.key);
     if (row.body) keepaliveBodies.set(row.key, row.body);

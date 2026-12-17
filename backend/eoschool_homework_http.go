@@ -167,7 +167,7 @@ func (a *App) putEoschoolHomeworkHandler(w http.ResponseWriter, r *http.Request)
 		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
 		return
 	}
-	if blocked {
+	if blocked && (!body.Merge || a.homeworkLocked(r, ownerID, studentKey, body.PlanDay, section)) {
 		writeErr(w, r, http.StatusConflict, "conflict", message)
 		return
 	}
