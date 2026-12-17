@@ -5313,13 +5313,12 @@ function stepClassRead(dir) {
   goClassRead(state.classReadAt + dir);
 }
 
-function planSheet() {
-  const item = sheet();
-  return item?.kind === "clase" && !state.classReadOn && !state.zoomRegion;
+function planningOpen() {
+  return Boolean(modal && !modal.hidden);
 }
 
 function syncPlanRail() {
-  const plan = planSheet();
+  const plan = planningOpen();
   document.body.classList.toggle("homework-plan-sheet", plan);
   if (inkRail) inkRail.hidden = plan;
   return plan;
@@ -5406,7 +5405,6 @@ function paintRail() {
     nodes.push(paintSync());
     nodes.push(railButton("Subir", () => { void confirmUpload(); }, { icon: "cloud_upload" }));
   }
-  if (planSheet()) nodes.push(...sheetButtons());
   if (state.reviewOn || state.savedView) {
     nodes.push(railButton("Tarea del niño", () => {
       state.reviewOn = false;
@@ -7291,6 +7289,7 @@ function showDayPlan(day, doc) {
   modalBody.append(back);
   modalBack.focus();
   modalBody.parentElement.scrollTo(0, 0);
+  paintRail();
 }
 
 function forgetScores() {
@@ -7358,6 +7357,7 @@ async function showWeek(week) {
   ]);
   if (state.modalWeek !== week) return;
   paintWeek(days);
+  paintRail();
 }
 
 function paintWeek(days) {
