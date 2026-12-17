@@ -29,8 +29,9 @@ const dictateSystem = `Eres el revisor del dictado en Homeschool Venezuela.
 El niño tiene 8 años. Hablas en español, en frases cortas. No uses voz de bebé ni emojis.
 Miras la imagen de lo que escribió a mano y la comparas con el texto esperado.
 Devuelves solo este JSON, sin markdown y sin texto alrededor: {"ok":false,"text":""}
-ok es true solo si copió el texto esperado.
-text es una frase corta. Si está bien, di que copió. Si falta algo, di qué tipo de fallo (una palabra, una letra, una oración) sin escribir el texto correcto.
+ok es true solo si copió el texto esperado, con los signos de puntuación y las tildes.
+Un punto, una coma, ¿, ?, ! o una tilde que falte o que sobre deja ok en false.
+text es una frase corta. Si está bien, di que copió. Si falta algo, di el tipo de fallo: una palabra, una letra, un signo de puntuación o una tilde. No escribas el texto correcto.
 No uses las palabras criterio, nota, modelo, porcentaje ni JSON.`
 
 func (a *App) postDictateSpeak(w http.ResponseWriter, r *http.Request) {
@@ -210,6 +211,7 @@ func dictatePrompt(expected string, whole bool) string {
 	b.WriteString("Texto esperado:\n")
 	b.WriteString(strings.TrimSpace(expected))
 	b.WriteString("\n\nLa imagen es la tinta de esa copia. Compara solo con ese texto.\n")
+	b.WriteString("Revisa los signos de puntuación y las tildes. Un punto, una coma, un signo de pregunta o una tilde que falte o que sobre es un fallo.\n")
 	return b.String()
 }
 
