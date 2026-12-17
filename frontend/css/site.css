@@ -7373,7 +7373,10 @@ html[data-theme="dark"] .homework-task__verdict[data-mark="mid"] {
 }
 
 .homework-task__weeks button {
-  height: var(--button-size);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: calc(var(--button-size) * 2);
   padding: 0;
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--border-radius);
