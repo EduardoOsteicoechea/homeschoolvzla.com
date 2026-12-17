@@ -130,6 +130,12 @@ Qué va en A y en B:
 
 No se publica una pregunta de casillas vacías. No se sustituye esta planilla por tres preguntas sobre una caja dibujada. La planilla es la clase y entra en la nota.
 
+La planilla no se escribe en el `.txt`. La dibuja `mathSquareSheet` en `backend/pkg/pdf/math_practice.go`, la misma función del día 54. Cada día de Matemática llama a esa hoja. Un `.txt` de tres preguntas con `@@FIG` no es la clase.
+
+Cada cifra va en su cuadro, centrada. El verde claro `#f0f8f0` va solo donde se escribe: la respuesta de la tabla, la fila del redondeo, las filas de la multiplicación y, en la división, la fila de debajo de los números y el trabajo de abajo. Las fotos no llevan verde: van con un 2 % de blanco y cinco filas en el mismo recuadro.
+
+Los miles de la multiplicación no se quedan entre 1000 y 3000. En la semana 12, días 56, 57 y 58, cada clase trae multiplicaciones de cuatro cifras y, entre ellas, hay de 4000, de 5000 y de 6000. El día 55, que es la exposición, también usa esta planilla, no una hoja de texto.
+
 ## Qué no se hace
 
 - No se adelanta el tema del día siguiente ni el de otra semana.
