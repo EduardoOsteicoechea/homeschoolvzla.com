@@ -171,6 +171,55 @@ export function sendKeepalive(path, body) {
 
 export const apiRequest = apiSend;
 
+export async function apiBinary(path, init = {}, opts = {}) {
+  const headers = new Headers(init.headers);
+  const method = (init.method || "GET").toUpperCase();
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), opts.timeoutMs ?? 60000);
+  try {
+    if (isUnsafe(method)) {
+      await getCsrf(controller.signal);
+      if (csrfToken) headers.set("X-CSRF-Token", csrfToken);
+    }
+    const response = await fetch(apiUrl(path), {
+      ...init,
+      method,
+      headers,
+      credentials: "include",
+      signal: controller.signal,
+    });
+    const requestId = response.headers.get("X-Request-ID") || "";
+    if (response.status === 401 && !opts.skipAuthRetry && !isAuthPath(path)) {
+      const refreshed = await refreshSession();
+      if (refreshed.status === 200) return apiBinary(path, init, { ...opts, skipAuthRetry: true });
+    }
+    const type = response.headers.get("Content-Type") || "";
+    if (type.includes("json") || !response.ok) {
+      let data = {};
+      try {
+        data = await response.json();
+      } catch {
+        data = {};
+      }
+      if (!data.request_id && requestId) data.request_id = requestId;
+      return { status: response.status, data, requestId, blob: null, filename: "" };
+    }
+    const blob = await response.blob();
+    const match = /filename="([^"]+)"/.exec(response.headers.get("Content-Disposition") || "");
+    return { status: response.status, data: {}, requestId, blob, filename: match ? match[1] : "" };
+  } catch {
+    return {
+      status: 0,
+      data: { error: controller.signal.aborted ? "timeout" : "network" },
+      requestId: "",
+      blob: null,
+      filename: "",
+    };
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
+
 export async function apiGet(path) {
   const { status, data } = await apiSend(path);
   if (status < 200 || status >= 300) {

@@ -7496,6 +7496,29 @@ html[data-theme="dark"] .homework-task__verdict[data-mark="mid"] {
   line-height: 1;
 }
 
+.homework-task__archive {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rail-gap);
+}
+
+.homework-task__archive[hidden] {
+  display: none;
+}
+
+.homework-task__archive-row {
+  display: flex;
+  align-items: center;
+  gap: var(--rail-gap);
+  min-width: 0;
+}
+
+.homework-task__archive-row .btn {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--font-size-xs);
+}
+
 .homework-task__day-num {
   flex: 0 0 auto;
   margin: 0;

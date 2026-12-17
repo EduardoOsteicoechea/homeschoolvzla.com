@@ -32,7 +32,8 @@ var s3ObjectKeyRe = regexp.MustCompile(`^(?:` +
 	`app/[0-9a-f]{24}(?:[0-9a-f]{8})?_[a-z0-9]{1,64}_perfil\.webp|` +
 	`app/[0-9a-f]{24}(?:[0-9a-f]{8})?_[a-z0-9]{1,64}_[12][0-9]{3}_s[12]_[a-z0-9]{1,24}_[1-9][0-9]*_[1-9][0-9]*_[a-z]{2,8}_[1-9][0-9]*_[1-9][0-9]*\.(?:webp|mp4|webm|blend)|` +
 	`app/[0-9a-f]{24}(?:[0-9a-f]{8})?_[a-z0-9]{1,64}_salida_[0-9a-f]{8,40}_(?:drawing|photo)_p[0-9a-f]{16}\.webp|` +
-	`app/clase_[1-9][0-9]{0,2}_[a-z]{2,8}_[a-f0-9]{16}\.webp` +
+	`app/clase_[1-9][0-9]{0,2}_[a-z]{2,8}_[a-f0-9]{16}\.webp|` +
+	`app/archive/[0-9a-f]{24}(?:[0-9a-f]{8})?_[a-z0-9]{1,64}_[12][0-9]{3}_s[12]_[a-z0-9]{1,24}_[1-9][0-9]*_[1-9][0-9]*_[0-9]{8}t[0-9]{6}z\.(?:pdf|zip)` +
 	`)$`)
 
 type s3Media struct {
@@ -146,6 +147,47 @@ func profileObjectKey(userID, studentKey string) (string, error) {
 		return "", fmt.Errorf("invalid profile key")
 	}
 	return key, nil
+}
+
+const archiveObjectMax = 120 << 20
+
+func archiveDayPrefix(userID, studentKey, grade string, year, planDay int) (string, error) {
+	user := s3UserToken(userID)
+	student := studentFileToken(studentKey)
+	level := gradeFileToken(grade)
+	if user == "" || student == "" || year < 1000 || planDay < 1 || planDay > 200 {
+		return "", fmt.Errorf("invalid archive key")
+	}
+	week := (planDay-1)/5 + 1
+	return fmt.Sprintf("app/archive/%s_%s_%d_%s_%s_%d_%d_", user, student, year, studyPeriod(planDay), level, week, planDay), nil
+}
+
+func archiveObjectKey(userID, studentKey, grade string, year, planDay int, at time.Time, ext string) (string, error) {
+	if ext != ".pdf" && ext != ".zip" {
+		return "", fmt.Errorf("invalid archive key")
+	}
+	prefix, err := archiveDayPrefix(userID, studentKey, grade, year, planDay)
+	if err != nil {
+		return "", err
+	}
+	key := prefix + at.UTC().Format("20060102t150405z") + ext
+	if !validS3ObjectKey(key) {
+		return "", fmt.Errorf("invalid archive key")
+	}
+	return key, nil
+}
+
+func validArchivePrefix(prefix string) bool {
+	if !strings.HasPrefix(prefix, "app/archive/") || !strings.HasSuffix(prefix, "_") || strings.Contains(prefix, "..") {
+		return false
+	}
+	for _, r := range prefix {
+		ok := (r >= 'a' && r <= 'z') || (r >= '0' && r <= '9') || r == '_' || r == '/'
+		if !ok {
+			return false
+		}
+	}
+	return true
 }
 
 func classObjectKey(userID, studentKey, grade, section string, year, planDay, attempt, page int) (string, error) {
@@ -275,7 +317,11 @@ func (m *s3Media) put(ctx context.Context, key string, body []byte, contentType 
 }
 
 func (m *s3Media) get(ctx context.Context, key string) ([]byte, error) {
-	if m == nil || !validS3ObjectKey(key) {
+	return m.readObject(ctx, key, eoschoolCurriculumStudentMaxPhoto+1)
+}
+
+func (m *s3Media) readObject(ctx context.Context, key string, limit int64) ([]byte, error) {
+	if m == nil || !validS3ObjectKey(key) || limit < 1 {
 		return nil, fmt.Errorf("invalid s3 get")
 	}
 	ctx, cancel := s3CallContext(ctx)
@@ -291,7 +337,46 @@ func (m *s3Media) get(ctx context.Context, key string) ([]byte, error) {
 		return nil, err
 	}
 	defer out.Body.Close()
-	return io.ReadAll(io.LimitReader(out.Body, eoschoolCurriculumStudentMaxPhoto+1))
+	body, err := io.ReadAll(io.LimitReader(out.Body, limit+1))
+	if err != nil {
+		return nil, err
+	}
+	if int64(len(body)) > limit {
+		return nil, fmt.Errorf("s3 object too large")
+	}
+	return body, nil
+}
+
+func (m *s3Media) listPrefix(ctx context.Context, prefix string) ([]string, error) {
+	if m == nil || !validArchivePrefix(prefix) {
+		return nil, fmt.Errorf("invalid s3 list")
+	}
+	ctx, cancel := s3CallContext(ctx)
+	defer cancel()
+	var keys []string
+	var token *string
+	for {
+		out, err := m.client.ListObjectsV2(ctx, &s3.ListObjectsV2Input{
+			Bucket:            aws.String(m.bucket),
+			Prefix:            aws.String(prefix),
+			ContinuationToken: token,
+			MaxKeys:           aws.Int32(200),
+		})
+		if err != nil {
+			return nil, err
+		}
+		for _, obj := range out.Contents {
+			key := aws.ToString(obj.Key)
+			if strings.HasPrefix(key, prefix) && validS3ObjectKey(key) {
+				keys = append(keys, key)
+			}
+		}
+		if !aws.ToBool(out.IsTruncated) || len(keys) >= 200 || out.NextContinuationToken == nil {
+			break
+		}
+		token = out.NextContinuationToken
+	}
+	return keys, nil
 }
 
 func (m *s3Media) delete(ctx context.Context, key string) error {

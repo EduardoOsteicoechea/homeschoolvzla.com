@@ -64,6 +64,7 @@
 | web | El veredicto de la revisión empieza después de las dos barras. | El recuadro arrancaba en el borde y la segunda barra tapaba la nota y el dibujo. |
 | web | Si el servidor tiene más trazos que la copia de este aparato, la hoja muestra el dibujo del servidor. | La computadora seguía con una copia vacía y tapaba el SVG que ya había subido la tablet. |
 | web | Subir ofrece la hoja que el servidor rechazó. Al confirmar, el dibujo se une al que ya está guardado, aunque la materia tenga nota. | Matemática del día 53 seguía en la cola y el botón decía que no había nada. |
+| web | La nube de cada día pide confirmación y guarda en `app/archive/` una copia nueva: el PDF con la tinta y los cuadritos, y un zip con los fondos y las evidencias. La carpeta de al lado lista esas copias por fecha. | El botón solo traía el fondo en blanco y no quedaba un respaldo del día hecho. |
 
 ## Siguiente, en orden
 

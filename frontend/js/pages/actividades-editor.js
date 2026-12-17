@@ -1,6 +1,6 @@
 import { shellReady } from "/js/app.js";
 import { currentSession } from "/js/lib/auth.js";
-import { apiSend, refreshSession, sendKeepalive } from "/js/lib/api.js";
+import { apiBinary, apiSend, refreshSession, sendKeepalive } from "/js/lib/api.js";
 import { createChatTray } from "/js/lib/chat-tray.js";
 import { showErrorModal } from "/js/lib/error-modal.js";
 import { clasesPath, routeStudentKey, routeTail } from "/js/lib/routes.js";
@@ -7412,6 +7412,106 @@ function paintWeek(days) {
   modalBody.replaceChildren(row);
 }
 
+function archiveStampLabel(stamp) {
+  const match = /^(\d{4})(\d{2})(\d{2})t(\d{2})(\d{2})(\d{2})z$/.exec(stamp);
+  if (!match) return stamp;
+  const date = new Date(Date.UTC(+match[1], +match[2] - 1, +match[3], +match[4], +match[5], +match[6]));
+  return date.toLocaleString("es", { dateStyle: "medium", timeStyle: "short" });
+}
+
+function downloadBlob(blob, name) {
+  const url = URL.createObjectURL(blob);
+  const link = el("a", { href: url, download: name });
+  document.body.append(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
+async function pullArchive(day, stamp, kind) {
+  const params = new URLSearchParams({ studentKey, planDay: String(day), at: stamp, kind });
+  const result = await apiBinary(`/eoschool/curriculum/archive?${params}`);
+  if (!result.blob) {
+    showErrorModal({
+      message: result.data?.message || "No se pudo bajar el archivo.",
+      requestId: result.requestId,
+    });
+    return;
+  }
+  downloadBlob(result.blob, result.filename || `dia-${day}.${kind}`);
+}
+
+async function fillDayArchive(day, box) {
+  box.replaceChildren(el("p", { class: "hint" }, "Cargando…"));
+  const params = new URLSearchParams({ studentKey, planDay: String(day) });
+  const { status, data, requestId } = await apiSend(`/eoschool/curriculum/archive?${params}`, { cache: "no-store" });
+  if (status < 200 || status >= 300) {
+    box.replaceChildren(el("p", { class: "hint" }, "No se pudo cargar el archivo."));
+    showErrorModal({ message: data?.message || "No se pudo cargar el archivo.", requestId });
+    return;
+  }
+  const copies = Array.isArray(data.copies) ? data.copies : [];
+  if (!copies.length) {
+    box.replaceChildren(el("p", { class: "hint" }, "Todavía no hay copias de este día."));
+    return;
+  }
+  box.replaceChildren();
+  for (const copy of copies) {
+    const stamp = String(copy?.at || "");
+    if (!stamp) continue;
+    const row = el("div", { class: "homework-task__archive-row" });
+    const pdf = el("button", { type: "button", class: "btn" }, archiveStampLabel(stamp));
+    pdf.addEventListener("click", () => { void pullArchive(day, stamp, "pdf"); });
+    const zip = el("button", {
+      type: "button",
+      class: "homework-task__day-download",
+      title: "Bajar las piezas",
+      "aria-label": `Bajar las piezas del ${archiveStampLabel(stamp)}`,
+    });
+    zip.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "folder_zip"));
+    zip.addEventListener("click", () => { void pullArchive(day, stamp, "zip"); });
+    row.append(pdf, zip);
+    box.append(row);
+  }
+}
+
+async function toggleDayArchive(day, box) {
+  if (!box.hidden) {
+    box.hidden = true;
+    return;
+  }
+  box.hidden = false;
+  await fillDayArchive(day, box);
+}
+
+async function saveDayArchive(day, button) {
+  if (!window.confirm(`¿Guardar una copia del día ${day} con las respuestas y los puntajes? Queda en el archivo y se baja el PDF.`)) return;
+  button.disabled = true;
+  const previous = button.title;
+  button.title = "Guardando…";
+  try {
+    const result = await apiBinary("/eoschool/curriculum/archive", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/pdf, application/json" },
+      body: JSON.stringify({ studentKey, planDay: day }),
+    }, { timeoutMs: 190000 });
+    if (!result.blob) {
+      const slow = result.data?.error === "timeout";
+      showErrorModal({
+        message: result.data?.message || (slow ? "El archivo está tardando. Inténtalo otra vez." : "No se pudo guardar el archivo."),
+        requestId: result.requestId,
+      });
+      return;
+    }
+    downloadBlob(result.blob, result.filename || `dia-${day}.pdf`);
+    const box = button.closest("article")?.querySelector(".homework-task__archive");
+    if (box && !box.hidden) await fillDayArchive(day, box);
+  } finally {
+    button.disabled = false;
+    button.title = previous;
+  }
+}
+
 function dayCard(day) {
   const past = dayPassed(day);
   const card = el("article", {
@@ -7429,17 +7529,27 @@ function dayCard(day) {
   const downloadDay = el("button", {
     type: "button",
     class: "homework-task__day-download",
-    title: "Descargar el día",
-    "aria-label": `Descargar el día ${day}`,
+    title: "Archivar el día",
+    "aria-label": `Archivar el día ${day}`,
   });
   downloadDay.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "cloud_download"));
-  downloadDay.addEventListener("click", () => { void downloadBase([day]); });
+  downloadDay.addEventListener("click", () => { void saveDayArchive(day, downloadDay); });
+  const viewArchive = el("button", {
+    type: "button",
+    class: "homework-task__day-download",
+    title: "Ver el archivo",
+    "aria-label": `Ver el archivo del día ${day}`,
+  });
+  viewArchive.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "folder_open"));
+  const archiveList = el("div", { class: "homework-task__archive", hidden: "" });
+  viewArchive.addEventListener("click", () => { void toggleDayArchive(day, archiveList); });
   const sections = dayRow(day)?.sections || [];
   const known = new Map(sections.map((item) => [item.id, item]));
   head.append(el("p", { class: "homework-task__day-date" }, dayDate(day)));
-  if (day <= 55 || known.size) head.append(downloadDay);
+  if (day <= 55 || known.size) head.append(downloadDay, viewArchive);
   head.append(bubble);
   body.append(head);
+  if (day <= 55 || known.size) body.append(archiveList);
   const doc = state.dayPlans.get(day);
   const topics = new Map((doc?.sections || []).map((item) => [item.id, item]));
   if (day >= 51) {

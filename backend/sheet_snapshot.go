@@ -223,7 +223,7 @@ func inkInner(ink string) string {
 	return body
 }
 
-func rasterHomeworkWebP(svg string) ([]byte, error) {
+func rasterHomeworkImage(svg string) (*image.RGBA, error) {
 	icon, err := oksvg.ReadIconStream(strings.NewReader(svg))
 	if err != nil {
 		return nil, err
@@ -242,6 +242,14 @@ func rasterHomeworkWebP(svg string) ([]byte, error) {
 	scanner := rasterx.NewScannerGV(w, h, img, img.Bounds())
 	icon.Draw(rasterx.NewDasher(w, h, scanner), 1)
 	drawSheetText(img, svg, icon.ViewBox.W, icon.ViewBox.H)
+	return img, nil
+}
+
+func rasterHomeworkWebP(svg string) ([]byte, error) {
+	img, err := rasterHomeworkImage(svg)
+	if err != nil {
+		return nil, err
+	}
 	var buf bytes.Buffer
 	if err = webp.Encode(&buf, img, webp.Options{Quality: homeworkSheetWebpQuality}); err != nil {
 		return nil, err

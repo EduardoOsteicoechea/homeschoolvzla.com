@@ -201,6 +201,8 @@ func main() {
 	mux.HandleFunc("POST /api/chat/speak", app.postChatSpeak)
 	mux.HandleFunc("POST /api/chat/dictate/speak", app.postDictateSpeak)
 	mux.HandleFunc("POST /api/chat/dictate/check", app.postDictateCheck)
+	mux.HandleFunc("POST /api/eoschool/curriculum/archive", app.postCurriculumArchiveHandler)
+	mux.HandleFunc("GET /api/eoschool/curriculum/archive", app.getCurriculumArchiveHandler)
 	mux.HandleFunc("GET /api/eoschool/curriculum/homework/attempts", app.getHomeworkAttemptsHandler)
 	mux.HandleFunc("POST /api/eoschool/curriculum/homework/attempt", app.postHomeworkAttemptHandler)
 	mux.HandleFunc("GET /api/v1/docs", app.getHomeworkDocsHandler)
