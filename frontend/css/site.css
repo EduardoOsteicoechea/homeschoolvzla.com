@@ -5131,6 +5131,10 @@ body.homework-plan-sheet .homework-ink-rail {
   display: none;
 }
 
+body.homework-plan-sheet .site-rail [data-ereport-bug] {
+  display: none;
+}
+
 body.homework-plan-sheet .homework-task,
 body.homework-plan-sheet .homework-task__modal {
   left: calc((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width));

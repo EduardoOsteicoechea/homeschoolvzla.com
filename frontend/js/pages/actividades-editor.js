@@ -4559,7 +4559,7 @@ function openPencil() {
 function paintInkRail() {
   const balance = railBalance();
   if (!balance) return;
-  if (canLock()) {
+  if (canLock() && !planningOpen()) {
     balance.hidden = false;
     paintProviderBalances();
     ensureDeepSeekBalance(false);
@@ -4848,6 +4848,10 @@ function sheetRailLabel(item) {
 
 function paintSheetRail() {
   if (!sheetRail) return;
+  if (planningOpen()) {
+    sheetRail.replaceChildren();
+    return;
+  }
   const nodes = [];
   if (planDay && section) {
     nodes.push(railButton("Criterios de esta clase", () => { void openClassCriteria(); }, { icon: "smart_toy" }));
@@ -5429,11 +5433,19 @@ function paintRail() {
   paintSheetRail();
   paintDrawRail();
   if (!rail) return;
+  const fullscreen = railButton(document.fullscreenElement ? "Salir de pantalla completa" : "Pantalla completa", toggleFullscreen, {
+    icon: document.fullscreenElement ? "fullscreen_exit" : "fullscreen",
+    pressed: Boolean(document.fullscreenElement),
+  });
+  if (planningOpen()) {
+    rail.replaceChildren(fullscreen);
+    const gap = document.querySelector("[data-site-rail-gap]");
+    if (gap) gap.replaceChildren();
+    paintInkRail();
+    return;
+  }
   const nodes = [
-    railButton(document.fullscreenElement ? "Salir de pantalla completa" : "Pantalla completa", toggleFullscreen, {
-      icon: document.fullscreenElement ? "fullscreen_exit" : "fullscreen",
-      pressed: Boolean(document.fullscreenElement),
-    }),
+    fullscreen,
     railButton("Imprimir", printSheet, { icon: "print", disabled: emptyEvidenceSheet() }),
   ];
   if (planDay && section) {
