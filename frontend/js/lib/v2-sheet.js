@@ -1,0 +1,199 @@
+const PAGE_W = 279.4;
+const PAGE_H = 215.9;
+const MARGIN = 6;
+const ROW = 3;
+const GAP = 1;
+const CONTENT_Y = 14;
+
+export function mm(n) {
+  return `${n}mm`;
+}
+
+export function drawLattice(svg) {
+  const ns = "http://www.w3.org/2000/svg";
+  let y = MARGIN;
+  while (y + ROW <= PAGE_H - MARGIN + 0.001) {
+    const line = document.createElementNS(ns, "rect");
+    line.setAttribute("x", String(MARGIN));
+    line.setAttribute("y", String(y));
+    line.setAttribute("width", String(PAGE_W - 2 * MARGIN));
+    line.setAttribute("height", String(ROW));
+    line.setAttribute("fill", "none");
+    line.setAttribute("stroke", "#e4e4e7");
+    line.setAttribute("stroke-width", "0.15");
+    svg.appendChild(line);
+    y += ROW + GAP;
+  }
+}
+
+export function blankSheetSVG(header, showLattice) {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", `0 0 ${PAGE_W} ${PAGE_H}`);
+  svg.setAttribute("class", "v2-sheet__bg");
+  const bg = document.createElementNS(ns, "rect");
+  bg.setAttribute("width", String(PAGE_W));
+  bg.setAttribute("height", String(PAGE_H));
+  bg.setAttribute("fill", "#ffffff");
+  svg.appendChild(bg);
+  if (showLattice) drawLattice(svg);
+  const text = document.createElementNS(ns, "text");
+  text.setAttribute("x", String(MARGIN));
+  text.setAttribute("y", "8.4");
+  text.setAttribute("font-size", "2.4");
+  text.setAttribute("font-family", "Raleway, sans-serif");
+  text.textContent = header || "";
+  svg.appendChild(text);
+  return svg;
+}
+
+export function itemIsAnswer(kind) {
+  return kind === "respuesta" || kind === "mat-respuesta" || kind === "dictado-respuesta" || kind === "foto";
+}
+
+export function placeItem(host, item, opts) {
+  const box = document.createElement("div");
+  box.className = "v2-item";
+  box.dataset.item = item.id;
+  box.dataset.kind = item.kind;
+  box.style.left = `${(item.x / PAGE_W) * 100}%`;
+  box.style.top = `${(item.y / PAGE_H) * 100}%`;
+  box.style.width = `${(item.w / PAGE_W) * 100}%`;
+  box.style.height = `${(item.h / PAGE_H) * 100}%`;
+  if (item.kind === "blanco") box.classList.add("v2-item--blank");
+  if (opts?.selected === item.id) box.classList.add("v2-item--on");
+  if (item.svg) {
+    const wrap = document.createElement("div");
+    wrap.className = "v2-item__svg";
+    wrap.innerHTML = item.svg;
+    box.appendChild(wrap);
+  } else if (item.text) {
+    const p = document.createElement("p");
+    p.className = "v2-item__text";
+    p.textContent = item.text;
+    box.appendChild(p);
+  }
+  if (item.kind === "foto") {
+    const img = document.createElement("img");
+    img.className = "v2-item__photo";
+    img.alt = "";
+    if (opts?.photoUrl) img.src = opts.photoUrl;
+    box.appendChild(img);
+    if (opts?.onPhoto) {
+      const input = document.createElement("input");
+      input.type = "file";
+      input.accept = "image/*";
+      input.addEventListener("change", () => {
+        if (input.files?.[0]) opts.onPhoto(item, input.files[0]);
+      });
+      box.appendChild(input);
+    }
+  }
+  if (itemIsAnswer(item.kind) && item.kind !== "foto" && opts?.ink !== false) {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("class", "v2-item__ink");
+    svg.setAttribute("viewBox", `0 0 ${item.w} ${item.h}`);
+    if (opts?.svg) svg.innerHTML = innerSVG(opts.svg);
+    box.appendChild(svg);
+    if (opts?.draw) bindInk(svg, item, opts.draw);
+  }
+  if (opts?.score != null) {
+    const mark = document.createElement("span");
+    mark.className = "v2-item__score";
+    mark.textContent = String(opts.score);
+    box.appendChild(mark);
+  }
+  host.appendChild(box);
+  return box;
+}
+
+function innerSVG(raw) {
+  const text = String(raw || "");
+  const start = text.indexOf(">");
+  const end = text.lastIndexOf("</svg>");
+  if (start < 0 || end < 0) return "";
+  return text.slice(start + 1, end);
+}
+
+function bindInk(svg, item, onDone) {
+  let drawing = false;
+  let path = null;
+  let points = [];
+  const local = (event) => {
+    const rect = svg.getBoundingClientRect();
+    const x = ((event.clientX - rect.left) / rect.width) * item.w;
+    const y = ((event.clientY - rect.top) / rect.height) * item.h;
+    return [Math.max(0, Math.min(item.w, x)), Math.max(0, Math.min(item.h, y))];
+  };
+  svg.addEventListener("pointerdown", (event) => {
+    drawing = true;
+    svg.setPointerCapture(event.pointerId);
+    points = [local(event)];
+    path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("fill", "none");
+    path.setAttribute("stroke", "#0b0b0c");
+    path.setAttribute("stroke-width", "0.35");
+    path.setAttribute("stroke-linecap", "round");
+    path.setAttribute("d", `M ${points[0][0]} ${points[0][1]}`);
+    svg.appendChild(path);
+  });
+  svg.addEventListener("pointermove", (event) => {
+    if (!drawing || !path) return;
+    const pt = local(event);
+    const last = points[points.length - 1];
+    const dx = pt[0] - last[0];
+    const dy = pt[1] - last[1];
+    if (dx * dx + dy * dy < 0.0009) return;
+    points.push(pt);
+    path.setAttribute("d", `${path.getAttribute("d")} L ${pt[0]} ${pt[1]}`);
+  });
+  const end = () => {
+    if (!drawing) return;
+    drawing = false;
+    onDone(svg);
+  };
+  svg.addEventListener("pointerup", end);
+  svg.addEventListener("pointercancel", end);
+}
+
+export function svgFromInk(svg, item) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${item.w} ${item.h}">${svg.innerHTML}</svg>`;
+}
+
+export async function cropItem(sheetEl, item) {
+  const canvas = document.createElement("canvas");
+  const scale = 4;
+  canvas.width = Math.max(1, Math.round(item.w * scale));
+  canvas.height = Math.max(1, Math.round(item.h * scale));
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  const box = sheetEl.querySelector(`[data-item="${CSS.escape(item.id)}"]`);
+  const ink = box?.querySelector(".v2-item__ink");
+  if (ink) {
+    const xml = new XMLSerializer().serializeToString(ink);
+    const url = URL.createObjectURL(new Blob([xml], { type: "image/svg+xml" }));
+    const img = await loadImage(url);
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    URL.revokeObjectURL(url);
+  }
+  const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+  return blob;
+}
+
+function loadImage(url) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = url;
+  });
+}
+
+export function pairItems(items, item) {
+  if (!item?.pairId) return [item];
+  const pair = items.find((row) => row.id === item.pairId);
+  return pair ? [item, pair] : [item];
+}
+
+export { PAGE_W, PAGE_H, MARGIN, CONTENT_Y };

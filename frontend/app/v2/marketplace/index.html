@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es" style="color-scheme: light; background-color: #f4f4f5">
+<head>
+  <meta charset="utf-8">
+  <script>
+    (function () {
+      var dark = false;
+      var root = document.documentElement;
+      try { dark = localStorage.getItem("hs-theme") === "dark"; } catch (e) {}
+      if (dark) root.dataset.theme = "dark";
+      root.style.colorScheme = dark ? "dark" : "light";
+      root.style.backgroundColor = dark ? "#0b0b0c" : "#f4f4f5";
+      var size = 16;
+      try {
+        var saved = Number(localStorage.getItem("hs-font-px"));
+        if (saved >= 12 && saved <= 24) size = Math.round(saved);
+      } catch (e) {}
+      root.style.fontSize = size + "px";
+    })();
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Marketplace</title>
+  <meta name="description" content="Clases por autor, tutoría y diseño particular.">
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="canonical" href="https://homeschoolvzla.com/app/v2/marketplace">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;650&amp;family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0">
+  <link rel="stylesheet" href="/css/site.css?v=73">
+</head>
+<body data-page="v2-marketplace" data-require-session="true">
+<header class="site-header">
+  <a href="/">Homeschool</a>
+  <a href="/app" data-app-link hidden>App</a>
+  <button type="button" data-logout hidden>Salir</button>
+</header>
+<main>
+<h1 class="page-title-sr">Marketplace</h1>
+<section class="v2-app product-dash" data-v2-market>
+  <p class="status" data-banner>Cargando…</p>
+  <div data-gate hidden class="product-gate">
+    <p class="hint">Solo el administrador entra al marketplace mientras no esté estable.</p>
+    <a class="button" href="/app">Volver</a>
+  </div>
+  <div class="v2-toolbar" data-tools hidden>
+    <button type="button" data-sort="author">Por autor</button>
+    <button type="button" data-sort="popular">Por popularidad</button>
+  </div>
+  <div class="product-dash__grid" data-classes></div>
+  <h2 class="product-dash__card-title">Tutoría</h2>
+  <form class="product-dash__card" data-tutor hidden>
+    <label>Nombre <input name="name" required></label>
+    <label>Materia <input name="subject" required></label>
+    <label>Presentación <input name="bio" required></label>
+    <button type="submit">Publicar tutor</button>
+  </form>
+  <form class="product-dash__card" data-offer hidden>
+    <label>Tutor <input name="tutorId" required></label>
+    <label>Materia <input name="subject" required></label>
+    <label>Horario <input name="schedule" required></label>
+    <label>Tope <input name="limit" required></label>
+    <button type="submit">Dejar oferta</button>
+  </form>
+  <form class="product-dash__card" data-message hidden>
+    <label>Tutor <input name="tutorId" required></label>
+    <label>Mensaje <input name="text" required></label>
+    <button type="submit">Escribir</button>
+  </form>
+  <h2 class="product-dash__card-title">Diseño de clase particular</h2>
+  <form class="product-dash__card" data-request hidden>
+    <label>Niño <input name="studentKey" required></label>
+    <label>Característica <input name="trait" required></label>
+    <label>Qué debe cubrir <input name="need" required></label>
+    <button type="submit">Pedir clase</button>
+  </form>
+  <div data-side></div>
+  <dialog class="v2-modal" data-assign>
+    <form method="dialog" data-assign-form>
+      <p>Asignar esta clase. El marketplace no vende el PDF.</p>
+      <label>Niño <select name="studentKey"></select></label>
+      <label>Nivel <input name="level" value="3er grado"></label>
+      <label>Día <input name="planDay" type="number" min="56" value="56"></label>
+      <label>Materia <input name="section" value="bib"></label>
+      <button type="submit">Asignar</button>
+    </form>
+  </dialog>
+</section>
+</main>
+<div id="error-modal" class="error-modal" hidden>
+  <div class="error-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="error-modal-title">
+    <header class="error-modal-top">
+      <h2 id="error-modal-title">Error</h2>
+      <button class="error-modal-close" type="button" data-error-close aria-label="Cerrar">
+        <span class="material-symbols-outlined" aria-hidden="true">close</span>
+      </button>
+    </header>
+    <div class="error-modal-body">
+      <p class="error-modal-box" data-error-message></p>
+      <pre class="error-modal-box" data-error-details hidden></pre>
+      <pre class="error-modal-box" data-error-debug hidden></pre>
+    </div>
+    <footer class="error-modal-actions">
+      <button type="button" data-error-copy-message>Copiar mensaje</button>
+      <button type="button" data-error-copy-details>Copiar detalles</button>
+      <button type="button" data-error-copy-debug hidden>Copiar debug</button>
+    </footer>
+  </div>
+</div>
+<script type="module" src="/js/app.js"></script>
+<script type="module" src="/js/pages/v2-marketplace.js"></script>
+</body>
+</html>

@@ -1,0 +1,1537 @@
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"io"
+	"net/http"
+	"regexp"
+	"sort"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/EduardoOsteicoechea/homeschoolvzla.com/backend/pkg/pdf"
+	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/mongo"
+	"go.mongodb.org/mongo-driver/mongo/options"
+)
+
+const (
+	colHomeworkV2Sheets   = "eoschool_homework_v2_sheets"
+	colHomeworkV2Assign   = "eoschool_homework_v2_assign"
+	colHomeworkV2Items    = "eoschool_homework_v2_items"
+	colMarketplaceTutors  = "eoschool_marketplace_tutors"
+	colMarketplaceOffers  = "eoschool_marketplace_offers"
+	colMarketplaceNotes   = "eoschool_marketplace_messages"
+	colMarketplaceReqs    = "eoschool_marketplace_requests"
+	colCreditsWallet      = "eoschool_credits_wallet"
+	colCreditsLedger      = "eoschool_credits_ledger"
+	homeworkV2FromDay     = 56
+	homeworkV2PageW       = 279.4
+	homeworkV2PageH       = 215.9
+	homeworkV2Margin      = 6.0
+	homeworkV2Row         = 3.0
+	homeworkV2Gap         = 1.0
+	homeworkV2HeaderY     = 6.0
+	homeworkV2BlankTop    = 10.0
+	homeworkV2ContentY    = 14.0
+	homeworkV2InkMax      = 2_000_000
+	homeworkV2SheetMax    = 8 << 20
+	homeworkV2AuthorUser  = "eduardooost"
+	homeworkV2PlatformMin = 1
+	homeworkV2AuthorGain  = 1
+)
+
+var homeworkV2ItemID = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]{0,63}$`)
+var homeworkV2IndexOnce sync.Once
+
+var homeworkV2ServiceKeys = []string{
+	"clases", "guardar", "audio", "dictado", "comparacion", "chat",
+	"revision", "portafolio", "trabajoSemestral", "progreso", "xray",
+}
+
+type homeworkV2Item struct {
+	ID      string  `json:"id" bson:"id"`
+	Kind    string  `json:"kind" bson:"kind"`
+	Sheet   int     `json:"sheet" bson:"sheet"`
+	X       float64 `json:"x" bson:"x"`
+	Y       float64 `json:"y" bson:"y"`
+	W       float64 `json:"w" bson:"w"`
+	H       float64 `json:"h" bson:"h"`
+	Text    string  `json:"text,omitempty" bson:"text,omitempty"`
+	SVG     string  `json:"svg,omitempty" bson:"svg,omitempty"`
+	PairID  string  `json:"pairId,omitempty" bson:"pair_id,omitempty"`
+	Image   string  `json:"image,omitempty" bson:"image,omitempty"`
+	Read    bool    `json:"read,omitempty" bson:"read,omitempty"`
+	Section string  `json:"section,omitempty" bson:"section,omitempty"`
+	PlanDay int     `json:"planDay,omitempty" bson:"plan_day,omitempty"`
+}
+
+type homeworkV2SheetDoc struct {
+	ID        string           `json:"id" bson:"_id"`
+	AuthorID  string           `json:"authorId" bson:"author_id"`
+	Author    string           `json:"author" bson:"author"`
+	Title     string           `json:"title" bson:"title"`
+	Level     string           `json:"level" bson:"level"`
+	Section   string           `json:"section" bson:"section"`
+	PlanDay   int              `json:"planDay,omitempty" bson:"plan_day,omitempty"`
+	Published bool             `json:"published" bson:"published"`
+	Uses      int              `json:"uses" bson:"uses"`
+	Rev       int              `json:"rev" bson:"rev"`
+	Sheets    []homeworkV2Page `json:"sheets" bson:"sheets"`
+	Items     []homeworkV2Item `json:"items" bson:"items"`
+	UpdatedAt time.Time        `json:"updatedAt" bson:"updated_at"`
+}
+
+type homeworkV2Page struct {
+	Index  int    `json:"index" bson:"index"`
+	Kind   string `json:"kind" bson:"kind"`
+	Header string `json:"header" bson:"header"`
+}
+
+type homeworkV2AssignDoc struct {
+	ID         string    `json:"id" bson:"_id"`
+	OwnerID    string    `json:"ownerId" bson:"owner_id"`
+	StudentKey string    `json:"studentKey" bson:"student_key"`
+	Level      string    `json:"level" bson:"level"`
+	PlanDay    int       `json:"planDay" bson:"plan_day"`
+	Section    string    `json:"section" bson:"section"`
+	SheetID    string    `json:"sheetId" bson:"sheet_id"`
+	UpdatedAt  time.Time `json:"updatedAt" bson:"updated_at"`
+}
+
+type homeworkV2WorkDoc struct {
+	ID         string    `json:"id" bson:"_id"`
+	OwnerID    string    `json:"ownerId" bson:"owner_id"`
+	StudentKey string    `json:"studentKey" bson:"student_key"`
+	PlanDay    int       `json:"planDay" bson:"plan_day"`
+	Section    string    `json:"section" bson:"section"`
+	Sheet      int       `json:"sheet" bson:"sheet"`
+	ItemID     string    `json:"itemId" bson:"item_id"`
+	Kind       string    `json:"kind" bson:"kind"`
+	PairID     string    `json:"pairId,omitempty" bson:"pair_id,omitempty"`
+	X          float64   `json:"x" bson:"x"`
+	Y          float64   `json:"y" bson:"y"`
+	W          float64   `json:"w" bson:"w"`
+	H          float64   `json:"h" bson:"h"`
+	SVG        string    `json:"svg,omitempty" bson:"svg,omitempty"`
+	PhotoKey   string    `json:"photoKey,omitempty" bson:"photo_key,omitempty"`
+	Rev        int       `json:"rev" bson:"rev"`
+	Score      *int      `json:"score,omitempty" bson:"score,omitempty"`
+	Correct    *bool     `json:"correct,omitempty" bson:"correct,omitempty"`
+	Narration  string    `json:"narration,omitempty" bson:"narration,omitempty"`
+	ReviewedAt time.Time `json:"reviewedAt,omitempty" bson:"reviewed_at,omitempty"`
+	UpdatedAt  time.Time `json:"updatedAt" bson:"updated_at"`
+}
+
+func (a *App) homeworkV2Sheets() *mongo.Collection  { return a.db.Collection(colHomeworkV2Sheets) }
+func (a *App) homeworkV2Assign() *mongo.Collection  { return a.db.Collection(colHomeworkV2Assign) }
+func (a *App) homeworkV2Items() *mongo.Collection   { return a.db.Collection(colHomeworkV2Items) }
+func (a *App) marketplaceTutors() *mongo.Collection { return a.db.Collection(colMarketplaceTutors) }
+func (a *App) marketplaceOffers() *mongo.Collection { return a.db.Collection(colMarketplaceOffers) }
+func (a *App) marketplaceNotes() *mongo.Collection  { return a.db.Collection(colMarketplaceNotes) }
+func (a *App) marketplaceReqs() *mongo.Collection   { return a.db.Collection(colMarketplaceReqs) }
+func (a *App) creditsWallet() *mongo.Collection     { return a.db.Collection(colCreditsWallet) }
+func (a *App) creditsLedger() *mongo.Collection     { return a.db.Collection(colCreditsLedger) }
+
+func (a *App) ensureHomeworkV2Indexes(ctx context.Context) {
+	homeworkV2IndexOnce.Do(func() {
+		_, _ = a.homeworkV2Assign().Indexes().CreateOne(ctx, mongo.IndexModel{
+			Keys:    bson.D{{Key: "owner_id", Value: 1}, {Key: "student_key", Value: 1}, {Key: "plan_day", Value: 1}, {Key: "section", Value: 1}},
+			Options: options.Index().SetUnique(true),
+		})
+		_, _ = a.homeworkV2Items().Indexes().CreateOne(ctx, mongo.IndexModel{
+			Keys:    bson.D{{Key: "owner_id", Value: 1}, {Key: "student_key", Value: 1}, {Key: "plan_day", Value: 1}, {Key: "section", Value: 1}, {Key: "sheet", Value: 1}, {Key: "item_id", Value: 1}},
+			Options: options.Index().SetUnique(true),
+		})
+		_, _ = a.homeworkV2Sheets().Indexes().CreateOne(ctx, mongo.IndexModel{Keys: bson.D{{Key: "author_id", Value: 1}, {Key: "published", Value: 1}}})
+	})
+}
+
+func (a *App) requireV2Admin(w http.ResponseWriter, r *http.Request) *User {
+	return a.requireAdminRead(w, r)
+}
+
+func canCreateHomeworkV2(user *User) bool {
+	if user == nil {
+		return false
+	}
+	if user.Role == roleAdmin {
+		return true
+	}
+	return strings.EqualFold(user.Username, homeworkV2AuthorUser)
+}
+
+func homeworkV2AssignID(owner, student string, day int, section string) string {
+	return strings.Join([]string{owner, student, strconv.Itoa(day), section}, "|")
+}
+
+func homeworkV2WorkID(owner, student string, day int, section string, sheet int, itemID string) string {
+	return strings.Join([]string{owner, student, strconv.Itoa(day), section, strconv.Itoa(sheet), itemID}, "|")
+}
+
+func classV2ObjectKey(userID, studentKey, grade, section string, year, planDay, attempt, page int) (string, error) {
+	base, err := classObjectKey(userID, studentKey, grade, section, year, planDay, attempt, page)
+	if err != nil {
+		return "", err
+	}
+	key := strings.TrimSuffix(base, ".webp") + "_v2.webp"
+	if !validS3ObjectKey(key) {
+		return "", fmt.Errorf("invalid class key")
+	}
+	return key, nil
+}
+
+func homeworkV2Header(planDay int, section string, sheet int) string {
+	level, week, date, ok := "3er", (planDay-1)/5+1, "", false
+	if lv, wk, dt, hit := pdfLatticeMeta(planDay); hit {
+		level, week, date, ok = lv, wk, dt, true
+	}
+	if !ok {
+		date = time.Now().UTC().Format("2006-01-02")
+	}
+	return fmt.Sprintf("%s.%d.%d.%s.%d.1.%s", level, week, planDay, section, sheet, date)
+}
+
+func pdfLatticeMeta(planDay int) (string, int, string, bool) {
+	raw, err := loadMPPEDaySheetBytes(planDay)
+	if err != nil {
+		return "", 0, "", false
+	}
+	var sheet struct {
+		Week         int    `json:"week"`
+		Grade        string `json:"grade"`
+		CalendarDate string `json:"calendarDate"`
+	}
+	if json.Unmarshal(raw, &sheet) != nil {
+		return "", 0, "", false
+	}
+	level := "3er"
+	if strings.Contains(sheet.Grade, "1") {
+		level = "1er"
+	} else if strings.Contains(sheet.Grade, "2") {
+		level = "2do"
+	}
+	week := sheet.Week
+	if week < 1 {
+		week = (planDay-1)/5 + 1
+	}
+	return level, week, sheet.CalendarDate, sheet.CalendarDate != ""
+}
+
+func clampHomeworkV2Box(item *homeworkV2Item) bool {
+	if item.W < 4 || item.H < 3 {
+		return false
+	}
+	if item.X < homeworkV2Margin-0.05 || item.Y < homeworkV2ContentY-0.05 {
+		return false
+	}
+	if item.X+item.W > homeworkV2PageW-homeworkV2Margin+0.05 {
+		return false
+	}
+	if item.Y+item.H > homeworkV2PageH-homeworkV2Margin+0.05 {
+		return false
+	}
+	if item.Y < homeworkV2ContentY {
+		item.Y = homeworkV2ContentY
+	}
+	return true
+}
+
+func homeworkV2KindOK(kind string) bool {
+	switch kind {
+	case "titulo", "parrafo", "pregunta", "respuesta", "imagen", "dictado", "dictado-respuesta", "mat", "mat-respuesta", "foto", "blanco", "unidad":
+		return true
+	default:
+		return false
+	}
+}
+
+func generateHomeworkV2(planDay int, section string) (homeworkV2SheetDoc, error) {
+	var out homeworkV2SheetDoc
+	if planDay < homeworkV2FromDay || planDay > 200 || !eoschoolCurriculumSectionIDs[section] {
+		return out, fmt.Errorf("day")
+	}
+	pages, ok := pdf.HomeworkSectionPages(planDay, section)
+	if !ok || len(pages) == 0 {
+		return out, fmt.Errorf("sheet")
+	}
+	text, _ := pdf.ReviewSheetText(planDay, section)
+	dictates := homeworkV2DictationBlocks(text)
+	prompts := map[string]string{}
+	if targets, found := pdf.HomeworkPracticeTargets(planDay, section); found {
+		for _, target := range targets {
+			prompts[target.ID] = target.Prompt
+		}
+	}
+	out.Title = homeworkV2Title(text, planDay, section)
+	out.Level = "3er grado"
+	out.Section = section
+	out.PlanDay = planDay
+	seq := 0
+	nextID := func(prefix string) string {
+		seq++
+		return prefix + strconv.Itoa(seq)
+	}
+	dictUsed := 0
+	for i, page := range pages {
+		sheet := i + 1
+		kind := page.Kind
+		if kind == "" {
+			kind = pdf.HomeworkKindClass
+		}
+		out.Sheets = append(out.Sheets, homeworkV2Page{Index: sheet, Kind: kind, Header: homeworkV2Header(planDay, section, sheet)})
+		if homeworkV2PageHasDictate(page) {
+			body := ""
+			if dictUsed < len(dictates) {
+				body = dictates[dictUsed]
+				dictUsed++
+			}
+			out.Items = append(out.Items, homeworkV2DictationItems(sheet, body, nextID)...)
+			continue
+		}
+		if len(page.Regions) == 0 {
+			for _, unit := range page.Units {
+				item := homeworkV2Item{
+					ID: unit.ID, Kind: "unidad", Sheet: sheet,
+					X: unit.X, Y: unit.Y, W: unit.W, H: unit.H,
+					SVG: unit.SVG, Read: true, Section: section, PlanDay: planDay,
+				}
+				if item.ID == "" || !homeworkV2ItemID.MatchString(item.ID) {
+					item.ID = nextID("u")
+				}
+				if item.Y < homeworkV2ContentY {
+					continue
+				}
+				out.Items = append(out.Items, item)
+			}
+		}
+		for _, region := range page.Regions {
+			promptH := region.PromptH
+			if promptH < 3 {
+				promptH = region.H * 0.35
+			}
+			if promptH > region.H-3 {
+				promptH = region.H * 0.4
+			}
+			qid := region.ID
+			if qid == "" || !homeworkV2ItemID.MatchString(qid) {
+				qid = nextID("q")
+			}
+			aid := qid + "-r"
+			prompt := homeworkV2Item{
+				ID: qid, Kind: "pregunta", Sheet: sheet,
+				X: region.X, Y: region.Y, W: region.W, H: promptH,
+				PairID: aid, Read: true, Section: section, PlanDay: planDay,
+				Text: homeworkV2RegionPrompt(region, prompts),
+			}
+			if region.Exercise != "" {
+				prompt.Kind = "mat"
+			}
+			inkX, inkY, inkW, inkH := region.InkX, region.InkY, region.InkW, region.InkH
+			if inkW < 4 || inkH < 3 {
+				inkX, inkY, inkW, inkH = region.X, region.Y+promptH, region.W, region.H-promptH
+			}
+			answer := homeworkV2Item{
+				ID: aid, Kind: "respuesta", Sheet: sheet,
+				X: inkX, Y: inkY, W: inkW, H: inkH,
+				PairID: qid, Section: section, PlanDay: planDay,
+			}
+			if region.Exercise != "" {
+				answer.Kind = "mat-respuesta"
+			}
+			if prompt.Y >= homeworkV2ContentY {
+				out.Items = append(out.Items, prompt)
+			}
+			if answer.Y >= homeworkV2ContentY && answer.H >= 3 {
+				out.Items = append(out.Items, answer)
+			}
+		}
+	}
+	photoSheet := len(out.Sheets) + 1
+	out.Sheets = append(out.Sheets, homeworkV2Page{Index: photoSheet, Kind: pdf.HomeworkKindEvidence, Header: homeworkV2Header(planDay, section, photoSheet)})
+	out.Items = append(out.Items, homeworkV2PhotoItems(photoSheet, section, planDay)...)
+	return out, nil
+}
+
+func homeworkV2Title(text string, planDay int, section string) string {
+	for _, line := range strings.Split(text, "\n") {
+		line = strings.TrimSpace(line)
+		if strings.HasPrefix(line, "@@TITULO ") {
+			return strings.TrimSpace(strings.TrimPrefix(line, "@@TITULO "))
+		}
+	}
+	return fmt.Sprintf("Día %d · %s", planDay, section)
+}
+
+func homeworkV2PageHasDictate(page pdf.HomeworkPage) bool {
+	for _, region := range page.Regions {
+		if region.Dictate {
+			return true
+		}
+	}
+	return false
+}
+
+func homeworkV2DictationBlocks(src string) []string {
+	src = strings.ReplaceAll(src, "\r\n", "\n")
+	lines := strings.Split(src, "\n")
+	var out []string
+	for i := 0; i < len(lines); i++ {
+		if strings.TrimSpace(lines[i]) != "@@DICTADO" {
+			continue
+		}
+		var block []string
+		for i+1 < len(lines) {
+			next := strings.TrimSpace(lines[i+1])
+			if next == "" && len(block) > 0 {
+				break
+			}
+			if strings.HasPrefix(next, "@@") || strings.HasPrefix(next, "## ") {
+				break
+			}
+			i++
+			if next != "" {
+				block = append(block, next)
+			}
+		}
+		if text := strings.TrimSpace(strings.Join(block, " ")); text != "" {
+			out = append(out, text)
+		}
+	}
+	return out
+}
+
+func homeworkV2DictationItems(sheet int, body string, nextID func(string) string) []homeworkV2Item {
+	if strings.TrimSpace(body) == "" {
+		body = "Copia el párrafo que se lee en esta hoja."
+	}
+	qid := nextID("d")
+	aid := qid + "-r"
+	return []homeworkV2Item{
+		{ID: qid, Kind: "dictado", Sheet: sheet, X: homeworkV2Margin, Y: homeworkV2ContentY, W: homeworkV2PageW - 2*homeworkV2Margin, H: 28, Text: body, PairID: aid, Read: true},
+		{ID: aid, Kind: "dictado-respuesta", Sheet: sheet, X: homeworkV2Margin, Y: 46, W: homeworkV2PageW - 2*homeworkV2Margin, H: homeworkV2PageH - homeworkV2Margin - 46, PairID: qid},
+	}
+}
+
+func homeworkV2PhotoItems(sheet int, section string, planDay int) []homeworkV2Item {
+	cols := [2]float64{homeworkV2Margin, homeworkV2PageW/2 + homeworkV2Margin}
+	colW := homeworkV2PageW/2 - 2*homeworkV2Margin
+	gap := 4.0
+	top := homeworkV2ContentY
+	rowH := (homeworkV2PageH - homeworkV2Margin - top - 2*gap) / 3
+	var out []homeworkV2Item
+	n := 0
+	for _, x := range cols {
+		for i := 0; i < 3; i++ {
+			n++
+			out = append(out, homeworkV2Item{
+				ID: "foto" + strconv.Itoa(n), Kind: "foto", Sheet: sheet,
+				X: x, Y: top + float64(i)*(rowH+gap), W: colW, H: rowH,
+				Section: section, PlanDay: planDay,
+			})
+		}
+	}
+	return out
+}
+
+func homeworkV2RegionPrompt(region pdf.HomeworkRegion, prompts map[string]string) string {
+	if text := strings.TrimSpace(prompts[region.ID]); text != "" {
+		return text
+	}
+	if region.Exercise != "" {
+		return strings.TrimSpace(fmt.Sprintf("%s %d %d", region.Exercise, region.A, region.B))
+	}
+	return ""
+}
+
+func decodeHomeworkV2JSON(r *http.Request, dst any, limit int64) error {
+	defer r.Body.Close()
+	dec := json.NewDecoder(io.LimitReader(r.Body, limit))
+	dec.DisallowUnknownFields()
+	return dec.Decode(dst)
+}
+
+func (a *App) getHomeworkV2Handler(w http.ResponseWriter, r *http.Request) {
+	user := a.requireV2Admin(w, r)
+	if user == nil {
+		return
+	}
+	a.ensureHomeworkV2Indexes(r.Context())
+	studentKey := normalizeEoschoolCurriculumStudentKey(r.URL.Query().Get("studentKey"))
+	rawDay := strings.TrimSpace(r.URL.Query().Get("planDay"))
+	section := strings.TrimSpace(r.URL.Query().Get("section"))
+	if rawDay == "" {
+		writeJSON(w, http.StatusOK, map[string]any{"fromDay": homeworkV2FromDay, "days": homeworkV2DayCatalog()})
+		return
+	}
+	planDay, err := strconv.Atoi(rawDay)
+	if err != nil || planDay < 1 || planDay > 200 {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	if section == "" {
+		writeJSON(w, http.StatusOK, map[string]any{"planDay": planDay, "sections": homeworkV2SectionList(planDay)})
+		return
+	}
+	if !eoschoolCurriculumSectionIDs[section] {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	_, ownerID, ok := a.requireEoschoolCurriculumOwner(w, r, studentKey)
+	if !ok {
+		return
+	}
+	var assign homeworkV2AssignDoc
+	err = a.homeworkV2Assign().FindOne(r.Context(), bson.M{"_id": homeworkV2AssignID(ownerID, studentKey, planDay, section)}).Decode(&assign)
+	preview := false
+	var sheet homeworkV2SheetDoc
+	if err == mongo.ErrNoDocuments {
+		if planDay < homeworkV2FromDay {
+			writeJSON(w, http.StatusOK, map[string]any{"assigned": false, "message": "Este niño no tiene clase v2 asignada."})
+			return
+		}
+		generated, genErr := generateHomeworkV2(planDay, section)
+		if genErr != nil {
+			writeJSON(w, http.StatusOK, map[string]any{"assigned": false, "message": "Este niño no tiene clase v2 asignada."})
+			return
+		}
+		sheet = generated
+		preview = true
+	} else if err != nil {
+		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+		return
+	} else if err = a.homeworkV2Sheets().FindOne(r.Context(), bson.M{"_id": assign.SheetID}).Decode(&sheet); err != nil {
+		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
+		return
+	}
+	works, _ := a.listHomeworkV2Work(r.Context(), ownerID, studentKey, planDay, section)
+	writeJSON(w, http.StatusOK, map[string]any{
+		"assigned":   !preview,
+		"preview":    preview,
+		"studentKey": studentKey,
+		"planDay":    planDay,
+		"section":    section,
+		"page": map[string]any{
+			"widthMm": homeworkV2PageW, "heightMm": homeworkV2PageH,
+			"marginMm": homeworkV2Margin, "headerY": homeworkV2HeaderY,
+			"blankTop": homeworkV2BlankTop, "contentY": homeworkV2ContentY,
+			"rowMm": homeworkV2Row, "gapMm": homeworkV2Gap,
+		},
+		"class":  sheet,
+		"works":  works,
+		"score":  homeworkV2Average(works),
+		"access": a.homeworkV2Access(r, user),
+	})
+}
+
+func homeworkV2DayCatalog() []int {
+	var days []int
+	for day := homeworkV2FromDay; day <= 200; day++ {
+		if pdf.HomeworkHasSheet(day, "bib") || pdf.HomeworkHasSheet(day, "mat") {
+			days = append(days, day)
+		}
+	}
+	return days
+}
+
+func homeworkV2SectionList(planDay int) []map[string]any {
+	order := []string{"bib", "len", "ide", "cie", "mat", "eng", "ia"}
+	var out []map[string]any
+	for _, section := range order {
+		if pdf.HomeworkHasSheet(planDay, section) {
+			out = append(out, map[string]any{"id": section, "ready": true})
+		}
+	}
+	return out
+}
+
+func (a *App) homeworkV2Access(r *http.Request, user *User) map[string]bool {
+	out := map[string]bool{}
+	for _, key := range homeworkV2ServiceKeys {
+		out[key] = user.Role == roleAdmin
+	}
+	doc, ok := a.currentUser(r)
+	if !ok || doc.Services == nil {
+		return out
+	}
+	if user.Role == roleAdmin {
+		return out
+	}
+	for _, key := range homeworkV2ServiceKeys {
+		out[key] = doc.Services[key]
+	}
+	return out
+}
+
+func (a *App) listHomeworkV2Work(ctx context.Context, owner, student string, day int, section string) ([]homeworkV2WorkDoc, error) {
+	cur, err := a.homeworkV2Items().Find(ctx, bson.M{"owner_id": owner, "student_key": student, "plan_day": day, "section": section})
+	if err != nil {
+		return nil, err
+	}
+	var rows []homeworkV2WorkDoc
+	if err = cur.All(ctx, &rows); err != nil {
+		return nil, err
+	}
+	if rows == nil {
+		rows = []homeworkV2WorkDoc{}
+	}
+	return rows, nil
+}
+
+func homeworkV2Average(works []homeworkV2WorkDoc) map[string]any {
+	sum, n := 0, 0
+	for _, work := range works {
+		if work.Score == nil {
+			continue
+		}
+		sum += *work.Score
+		n++
+	}
+	if n == 0 {
+		return map[string]any{"count": 0}
+	}
+	return map[string]any{"count": n, "average": sum / n}
+}
+
+func (a *App) getHomeworkV2ItemHandler(w http.ResponseWriter, r *http.Request) {
+	user := a.requireV2Admin(w, r)
+	if user == nil {
+		return
+	}
+	studentKey := normalizeEoschoolCurriculumStudentKey(r.URL.Query().Get("studentKey"))
+	planDay, _ := strconv.Atoi(strings.TrimSpace(r.URL.Query().Get("planDay")))
+	section := strings.TrimSpace(r.URL.Query().Get("section"))
+	sheet, _ := strconv.Atoi(strings.TrimSpace(r.URL.Query().Get("sheet")))
+	itemID := strings.TrimSpace(r.URL.Query().Get("item"))
+	if planDay < 1 || sheet < 1 || !eoschoolCurriculumSectionIDs[section] || !homeworkV2ItemID.MatchString(itemID) {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	_, ownerID, ok := a.requireEoschoolCurriculumOwner(w, r, studentKey)
+	if !ok {
+		return
+	}
+	var work homeworkV2WorkDoc
+	err := a.homeworkV2Items().FindOne(r.Context(), bson.M{"_id": homeworkV2WorkID(ownerID, studentKey, planDay, section, sheet, itemID)}).Decode(&work)
+	if err == mongo.ErrNoDocuments {
+		writeJSON(w, http.StatusOK, map[string]any{"item": nil})
+		return
+	}
+	if err != nil {
+		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"item": work})
+}
+
+func (a *App) putHomeworkV2ItemHandler(w http.ResponseWriter, r *http.Request) {
+	if !a.requireUnsafe(w, r) {
+		return
+	}
+	user := a.requireV2Admin(w, r)
+	if user == nil {
+		return
+	}
+	var body struct {
+		StudentKey string  `json:"studentKey"`
+		PlanDay    int     `json:"planDay"`
+		Section    string  `json:"section"`
+		Sheet      int     `json:"sheet"`
+		ItemID     string  `json:"itemId"`
+		Kind       string  `json:"kind"`
+		PairID     string  `json:"pairId"`
+		X          float64 `json:"x"`
+		Y          float64 `json:"y"`
+		W          float64 `json:"w"`
+		H          float64 `json:"h"`
+		SVG        string  `json:"svg"`
+		Rev        int     `json:"rev"`
+	}
+	if err := decodeHomeworkV2JSON(r, &body, homeworkV2InkMax+4096); err != nil {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	studentKey := normalizeEoschoolCurriculumStudentKey(body.StudentKey)
+	body.Section = strings.TrimSpace(body.Section)
+	body.ItemID = strings.TrimSpace(body.ItemID)
+	if body.PlanDay < homeworkV2FromDay || body.Sheet < 1 || !eoschoolCurriculumSectionIDs[body.Section] || !homeworkV2ItemID.MatchString(body.ItemID) {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	if strings.TrimSpace(body.SVG) != "" && !validHomeworkInkSVG(body.SVG) {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	_, ownerID, ok := a.requireEoschoolCurriculumOwner(w, r, studentKey)
+	if !ok {
+		return
+	}
+	id := homeworkV2WorkID(ownerID, studentKey, body.PlanDay, body.Section, body.Sheet, body.ItemID)
+	var prev homeworkV2WorkDoc
+	err := a.homeworkV2Items().FindOne(r.Context(), bson.M{"_id": id}).Decode(&prev)
+	if err != nil && err != mongo.ErrNoDocuments {
+		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+		return
+	}
+	if err == nil && body.Rev > 0 && prev.Rev > body.Rev {
+		writeJSON(w, http.StatusConflict, map[string]any{"error": "conflict", "message": "Ese ítem tiene una copia más nueva.", "item": prev})
+		return
+	}
+	now := time.Now().UTC()
+	rev := prev.Rev + 1
+	if rev < 1 {
+		rev = 1
+	}
+	doc := homeworkV2WorkDoc{
+		ID: id, OwnerID: ownerID, StudentKey: studentKey, PlanDay: body.PlanDay, Section: body.Section,
+		Sheet: body.Sheet, ItemID: body.ItemID, Kind: body.Kind, PairID: body.PairID,
+		X: body.X, Y: body.Y, W: body.W, H: body.H, SVG: body.SVG, PhotoKey: prev.PhotoKey,
+		Rev: rev, Score: prev.Score, Correct: prev.Correct, Narration: prev.Narration, ReviewedAt: prev.ReviewedAt, UpdatedAt: now,
+	}
+	_, err = a.homeworkV2Items().ReplaceOne(r.Context(), bson.M{"_id": id}, doc, options.Replace().SetUpsert(true))
+	if err != nil {
+		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"item": doc})
+}
+
+func (a *App) postHomeworkV2ReviewItemHandler(w http.ResponseWriter, r *http.Request) {
+	if !a.requireUnsafe(w, r) {
+		return
+	}
+	user := a.requireV2Admin(w, r)
+	if user == nil {
+		return
+	}
+	r.Body = http.MaxBytesReader(w, r.Body, reviewImageBytes+1<<20)
+	if err := r.ParseMultipartForm(reviewImageBytes + 1<<20); err != nil {
+		a.writeSafeError(w, r, http.StatusRequestEntityTooLarge, "payload_too_large")
+		return
+	}
+	studentKey := normalizeEoschoolCurriculumStudentKey(r.FormValue("studentKey"))
+	planDay, _ := strconv.Atoi(strings.TrimSpace(r.FormValue("planDay")))
+	section := strings.TrimSpace(r.FormValue("section"))
+	sheet, _ := strconv.Atoi(strings.TrimSpace(r.FormValue("sheet")))
+	itemID := strings.TrimSpace(r.FormValue("item"))
+	prompt := strings.TrimSpace(r.FormValue("prompt"))
+	if planDay < homeworkV2FromDay || sheet < 1 || !eoschoolCurriculumSectionIDs[section] || !homeworkV2ItemID.MatchString(itemID) {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	_, ownerID, ok := a.requireEoschoolCurriculumOwner(w, r, studentKey)
+	if !ok {
+		return
+	}
+	crop, err := reviewOneImage(r)
+	if err != nil || len(crop) == 0 {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	if prompt == "" {
+		prompt = "Revisa esta respuesta."
+	}
+	target := pdf.ReviewTarget{Page: sheet, ID: itemID, Prompt: prompt}
+	if targets, found := pdf.HomeworkPracticeTargets(planDay, section); found {
+		for _, hit := range targets {
+			if hit.ID == itemID || hit.ID+"-r" == itemID {
+				target = hit
+				break
+			}
+		}
+	}
+	ctx, cancel := context.WithTimeout(r.Context(), 4*time.Minute)
+	defer cancel()
+	_, _, age := a.reviewContext(ctx, ownerID, studentKey, planDay, section)
+	sheetText, _ := pdf.ReviewSheetText(planDay, section)
+	item, _ := a.gradeTarget(ctx, target, crop, sheetText, age, false, nil)
+	score := item.Score
+	if score == 0 && item.Correct {
+		score = 100
+	}
+	if score < 0 {
+		score = 0
+	}
+	if score > 100 {
+		score = 100
+	}
+	id := homeworkV2WorkID(ownerID, studentKey, planDay, section, sheet, itemID)
+	now := time.Now().UTC()
+	correct := item.Correct
+	_, err = a.homeworkV2Items().UpdateOne(r.Context(), bson.M{"_id": id}, bson.M{
+		"$set": bson.M{
+			"score": score, "correct": correct, "narration": item.Narration, "reviewed_at": now, "updated_at": now,
+			"owner_id": ownerID, "student_key": studentKey, "plan_day": planDay, "section": section, "sheet": sheet, "item_id": itemID,
+		},
+		"$setOnInsert": bson.M{"rev": 1},
+	}, options.Update().SetUpsert(true))
+	if err != nil {
+		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+		return
+	}
+	works, _ := a.listHomeworkV2Work(r.Context(), ownerID, studentKey, planDay, section)
+	writeJSON(w, http.StatusOK, map[string]any{
+		"score": score, "correct": correct, "narration": item.Narration, "answer": item.Answer, "average": homeworkV2Average(works),
+	})
+}
+
+func (a *App) postHomeworkV2PhotoHandler(w http.ResponseWriter, r *http.Request) {
+	if !a.requireUnsafe(w, r) {
+		return
+	}
+	user := a.requireV2Admin(w, r)
+	if user == nil {
+		return
+	}
+	r.Body = http.MaxBytesReader(w, r.Body, int64(eoschoolCurriculumStudentMaxPhoto)+1<<20)
+	if err := r.ParseMultipartForm(int64(eoschoolCurriculumStudentMaxPhoto) + 1<<20); err != nil {
+		a.writeSafeError(w, r, http.StatusRequestEntityTooLarge, "payload_too_large")
+		return
+	}
+	studentKey := normalizeEoschoolCurriculumStudentKey(r.FormValue("studentKey"))
+	planDay, _ := strconv.Atoi(strings.TrimSpace(r.FormValue("planDay")))
+	section := strings.TrimSpace(r.FormValue("section"))
+	sheet, _ := strconv.Atoi(strings.TrimSpace(r.FormValue("sheet")))
+	itemID := strings.TrimSpace(r.FormValue("item"))
+	if planDay < homeworkV2FromDay || sheet < 1 || !eoschoolCurriculumSectionIDs[section] || !homeworkV2ItemID.MatchString(itemID) {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	_, ownerID, ok := a.requireEoschoolCurriculumOwner(w, r, studentKey)
+	if !ok {
+		return
+	}
+	file, _, err := r.FormFile("image")
+	if err != nil {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	defer file.Close()
+	raw, err := io.ReadAll(io.LimitReader(file, int64(eoschoolCurriculumStudentMaxPhoto)+1))
+	if err != nil {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	webpBody, err := classPhotoWebP(raw)
+	if err != nil {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	if a.s3media == nil {
+		a.writeSafeError(w, r, http.StatusServiceUnavailable, "internal_error")
+		return
+	}
+	page := sheet
+	if n, convErr := strconv.Atoi(strings.TrimPrefix(itemID, "foto")); convErr == nil && n > 0 {
+		page = n
+	}
+	key, err := classV2ObjectKey(ownerID, studentKey, "3er grado", section, time.Now().Year(), planDay, 1, page)
+	if err != nil {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	if err = a.s3media.put(r.Context(), key, webpBody, "image/webp"); err != nil {
+		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+		return
+	}
+	id := homeworkV2WorkID(ownerID, studentKey, planDay, section, sheet, itemID)
+	now := time.Now().UTC()
+	_, err = a.homeworkV2Items().UpdateOne(r.Context(), bson.M{"_id": id}, bson.M{
+		"$set": bson.M{"photo_key": key, "updated_at": now, "owner_id": ownerID, "student_key": studentKey, "plan_day": planDay, "section": section, "sheet": sheet, "item_id": itemID, "kind": "foto"},
+		"$inc": bson.M{"rev": 1},
+	}, options.Update().SetUpsert(true))
+	if err != nil {
+		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"key": key})
+}
+
+func (a *App) getHomeworkV2PhotoHandler(w http.ResponseWriter, r *http.Request) {
+	user := a.requireV2Admin(w, r)
+	if user == nil {
+		return
+	}
+	studentKey := normalizeEoschoolCurriculumStudentKey(r.URL.Query().Get("studentKey"))
+	planDay, _ := strconv.Atoi(strings.TrimSpace(r.URL.Query().Get("planDay")))
+	section := strings.TrimSpace(r.URL.Query().Get("section"))
+	sheet, _ := strconv.Atoi(strings.TrimSpace(r.URL.Query().Get("sheet")))
+	itemID := strings.TrimSpace(r.URL.Query().Get("item"))
+	_, ownerID, ok := a.requireEoschoolCurriculumOwner(w, r, studentKey)
+	if !ok {
+		return
+	}
+	var work homeworkV2WorkDoc
+	err := a.homeworkV2Items().FindOne(r.Context(), bson.M{"_id": homeworkV2WorkID(ownerID, studentKey, planDay, section, sheet, itemID)}).Decode(&work)
+	if err != nil || !validS3ObjectKey(work.PhotoKey) || a.s3media == nil {
+		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
+		return
+	}
+	body, err := a.s3media.get(r.Context(), work.PhotoKey)
+	if err != nil {
+		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
+		return
+	}
+	w.Header().Set("Content-Type", "image/webp")
+	w.Header().Set("Cache-Control", "private, no-store")
+	_, _ = w.Write(body)
+}
+
+func (a *App) getHomeworkV2SheetHandler(w http.ResponseWriter, r *http.Request) {
+	user := a.requireV2Admin(w, r)
+	if user == nil {
+		return
+	}
+	id := strings.TrimSpace(r.URL.Query().Get("id"))
+	if id == "" {
+		cur, err := a.homeworkV2Sheets().Find(r.Context(), bson.M{"author_id": user.ID})
+		if err != nil {
+			a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+			return
+		}
+		var rows []homeworkV2SheetDoc
+		_ = cur.All(r.Context(), &rows)
+		if rows == nil {
+			rows = []homeworkV2SheetDoc{}
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"sheets": rows})
+		return
+	}
+	var sheet homeworkV2SheetDoc
+	if err := a.homeworkV2Sheets().FindOne(r.Context(), bson.M{"_id": id}).Decode(&sheet); err != nil {
+		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"sheet": sheet})
+}
+
+func (a *App) putHomeworkV2SheetHandler(w http.ResponseWriter, r *http.Request) {
+	if !a.requireUnsafe(w, r) {
+		return
+	}
+	user := a.requireV2Admin(w, r)
+	if user == nil {
+		return
+	}
+	if !canCreateHomeworkV2(user) {
+		a.writeSafeError(w, r, http.StatusForbidden, "forbidden")
+		return
+	}
+	var body homeworkV2SheetDoc
+	if err := decodeHomeworkV2JSON(r, &body, homeworkV2SheetMax); err != nil {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	saved, err := a.saveHomeworkV2Sheet(r.Context(), user, body)
+	if err != nil {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"sheet": saved})
+}
+
+func (a *App) postHomeworkV2GenerateHandler(w http.ResponseWriter, r *http.Request) {
+	if !a.requireUnsafe(w, r) {
+		return
+	}
+	user := a.requireV2Admin(w, r)
+	if user == nil {
+		return
+	}
+	if !canCreateHomeworkV2(user) {
+		a.writeSafeError(w, r, http.StatusForbidden, "forbidden")
+		return
+	}
+	var body struct {
+		PlanDay int    `json:"planDay"`
+		Section string `json:"section"`
+	}
+	if err := readJSON(r, &body); err != nil {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	generated, err := generateHomeworkV2(body.PlanDay, strings.TrimSpace(body.Section))
+	if err != nil {
+		writeErr(w, r, http.StatusBadRequest, "invalid_request", "La generación empieza en el día 56.")
+		return
+	}
+	generated.Published = false
+	saved, err := a.saveHomeworkV2Sheet(r.Context(), user, generated)
+	if err != nil {
+		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"sheet": saved})
+}
+
+func (a *App) saveHomeworkV2Sheet(ctx context.Context, user *User, body homeworkV2SheetDoc) (homeworkV2SheetDoc, error) {
+	if strings.TrimSpace(body.Title) == "" {
+		body.Title = "Clase nueva"
+	}
+	if body.Level == "" {
+		body.Level = "3er grado"
+	}
+	if body.Section != "" && !eoschoolCurriculumSectionIDs[body.Section] {
+		return body, fmt.Errorf("section")
+	}
+	for i := range body.Items {
+		item := &body.Items[i]
+		if item.ID == "" {
+			item.ID = "i" + strconv.Itoa(i+1)
+		}
+		if !homeworkV2ItemID.MatchString(item.ID) || !homeworkV2KindOK(item.Kind) {
+			return body, fmt.Errorf("item")
+		}
+		if item.Sheet < 1 {
+			item.Sheet = 1
+		}
+		if !clampHomeworkV2Box(item) {
+			return body, fmt.Errorf("box")
+		}
+		if item.SVG != "" && !strings.HasPrefix(strings.ToLower(strings.TrimSpace(item.SVG)), "<svg") {
+			item.SVG = ""
+		}
+	}
+	if len(body.Sheets) == 0 {
+		body.Sheets = []homeworkV2Page{{Index: 1, Kind: pdf.HomeworkKindClass, Header: homeworkV2Header(body.PlanDay, body.Section, 1)}}
+	}
+	now := time.Now().UTC()
+	if body.ID == "" {
+		body.ID = randomID(12)
+		body.Rev = 1
+	} else {
+		var prev homeworkV2SheetDoc
+		if err := a.homeworkV2Sheets().FindOne(ctx, bson.M{"_id": body.ID}).Decode(&prev); err == nil {
+			if prev.AuthorID != user.ID && user.Role != roleAdmin {
+				return body, fmt.Errorf("owner")
+			}
+			body.Rev = prev.Rev + 1
+			body.Uses = prev.Uses
+			if body.AuthorID == "" {
+				body.AuthorID = prev.AuthorID
+			}
+		} else {
+			body.Rev = 1
+		}
+	}
+	body.AuthorID = user.ID
+	body.Author = user.Username
+	body.UpdatedAt = now
+	_, err := a.homeworkV2Sheets().ReplaceOne(ctx, bson.M{"_id": body.ID}, body, options.Replace().SetUpsert(true))
+	return body, err
+}
+
+func (a *App) getHomeworkV2MarketplaceHandler(w http.ResponseWriter, r *http.Request) {
+	user := a.requireV2Admin(w, r)
+	if user == nil {
+		return
+	}
+	sortBy := strings.TrimSpace(r.URL.Query().Get("sort"))
+	filter := bson.M{"published": true}
+	if author := strings.TrimSpace(r.URL.Query().Get("author")); author != "" {
+		filter["author"] = author
+	}
+	cur, err := a.homeworkV2Sheets().Find(r.Context(), filter)
+	if err != nil {
+		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+		return
+	}
+	var sheets []homeworkV2SheetDoc
+	_ = cur.All(r.Context(), &sheets)
+	if sortBy == "popular" {
+		sort.Slice(sheets, func(i, j int) bool { return sheets[i].Uses > sheets[j].Uses })
+	} else {
+		sort.Slice(sheets, func(i, j int) bool {
+			if sheets[i].Author == sheets[j].Author {
+				return sheets[i].Title < sheets[j].Title
+			}
+			return sheets[i].Author < sheets[j].Author
+		})
+	}
+	if sheets == nil {
+		sheets = []homeworkV2SheetDoc{}
+	}
+	tutors := a.listMarketplaceDocs(r.Context(), a.marketplaceTutors())
+	offers := a.listMarketplaceDocs(r.Context(), a.marketplaceOffers())
+	reqs := a.listMarketplaceDocs(r.Context(), a.marketplaceReqs())
+	writeJSON(w, http.StatusOK, map[string]any{"classes": sheets, "tutors": tutors, "offers": offers, "requests": reqs})
+}
+
+func (a *App) listMarketplaceDocs(ctx context.Context, col *mongo.Collection) []bson.M {
+	cur, err := col.Find(ctx, bson.M{})
+	if err != nil {
+		return []bson.M{}
+	}
+	var rows []bson.M
+	_ = cur.All(ctx, &rows)
+	if rows == nil {
+		return []bson.M{}
+	}
+	return rows
+}
+
+func (a *App) putHomeworkV2AssignHandler(w http.ResponseWriter, r *http.Request) {
+	if !a.requireUnsafe(w, r) {
+		return
+	}
+	user := a.requireV2Admin(w, r)
+	if user == nil {
+		return
+	}
+	var body struct {
+		SheetID    string `json:"sheetId"`
+		StudentKey string `json:"studentKey"`
+		Level      string `json:"level"`
+		PlanDay    int    `json:"planDay"`
+		Section    string `json:"section"`
+	}
+	if err := readJSON(r, &body); err != nil {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	studentKey := normalizeEoschoolCurriculumStudentKey(body.StudentKey)
+	body.Section = strings.TrimSpace(body.Section)
+	if body.PlanDay < homeworkV2FromDay || !eoschoolCurriculumSectionIDs[body.Section] || strings.TrimSpace(body.SheetID) == "" {
+		writeErr(w, r, http.StatusBadRequest, "invalid_request", "La asignación empieza en el día 56.")
+		return
+	}
+	_, ownerID, ok := a.requireEoschoolCurriculumOwner(w, r, studentKey)
+	if !ok {
+		return
+	}
+	var sheet homeworkV2SheetDoc
+	if err := a.homeworkV2Sheets().FindOne(r.Context(), bson.M{"_id": body.SheetID, "published": true}).Decode(&sheet); err != nil {
+		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
+		return
+	}
+	now := time.Now().UTC()
+	assign := homeworkV2AssignDoc{
+		ID: homeworkV2AssignID(ownerID, studentKey, body.PlanDay, body.Section), OwnerID: ownerID, StudentKey: studentKey,
+		Level: body.Level, PlanDay: body.PlanDay, Section: body.Section, SheetID: sheet.ID, UpdatedAt: now,
+	}
+	if assign.Level == "" {
+		assign.Level = "3er grado"
+	}
+	_, err := a.homeworkV2Assign().ReplaceOne(r.Context(), bson.M{"_id": assign.ID}, assign, options.Replace().SetUpsert(true))
+	if err != nil {
+		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+		return
+	}
+	_, _ = a.homeworkV2Sheets().UpdateOne(r.Context(), bson.M{"_id": sheet.ID}, bson.M{"$inc": bson.M{"uses": 1}})
+	a.creditHomeworkV2Use(r.Context(), sheet, ownerID, studentKey)
+	writeJSON(w, http.StatusOK, map[string]any{"assign": assign})
+}
+
+func (a *App) creditHomeworkV2Use(ctx context.Context, sheet homeworkV2SheetDoc, ownerID, studentKey string) {
+	now := time.Now().UTC()
+	_, _ = a.creditsLedger().InsertOne(ctx, bson.M{
+		"_id": randomID(12), "sheetId": sheet.ID, "authorId": sheet.AuthorID, "ownerId": ownerID, "studentKey": studentKey,
+		"platform": homeworkV2PlatformMin, "author": homeworkV2AuthorGain, "at": now,
+	})
+	_, _ = a.creditsWallet().UpdateOne(ctx, bson.M{"_id": sheet.AuthorID}, bson.M{
+		"$inc": bson.M{"credits": homeworkV2AuthorGain},
+		"$set": bson.M{"updatedAt": now},
+	}, options.Update().SetUpsert(true))
+}
+
+func (a *App) postHomeworkV2OfferHandler(w http.ResponseWriter, r *http.Request) {
+	a.postMarketplaceDoc(w, r, a.marketplaceOffers(), []string{"tutorId", "subject", "schedule", "limit"})
+}
+
+func (a *App) postHomeworkV2MessageHandler(w http.ResponseWriter, r *http.Request) {
+	a.postMarketplaceDoc(w, r, a.marketplaceNotes(), []string{"tutorId", "text"})
+}
+
+func (a *App) postHomeworkV2RequestHandler(w http.ResponseWriter, r *http.Request) {
+	a.postMarketplaceDoc(w, r, a.marketplaceReqs(), []string{"studentKey", "trait", "need"})
+}
+
+func (a *App) postHomeworkV2TutorHandler(w http.ResponseWriter, r *http.Request) {
+	a.postMarketplaceDoc(w, r, a.marketplaceTutors(), []string{"name", "subject", "bio"})
+}
+
+func (a *App) postMarketplaceDoc(w http.ResponseWriter, r *http.Request, col *mongo.Collection, fields []string) {
+	if !a.requireUnsafe(w, r) {
+		return
+	}
+	user := a.requireV2Admin(w, r)
+	if user == nil {
+		return
+	}
+	var body map[string]string
+	if err := readJSON(r, &body); err != nil {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	doc := bson.M{"_id": randomID(12), "userId": user.ID, "createdAt": time.Now().UTC(), "status": "abierta"}
+	for _, field := range fields {
+		value := strings.TrimSpace(body[field])
+		if value == "" {
+			a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+			return
+		}
+		if len(value) > 2000 {
+			value = value[:2000]
+		}
+		doc[field] = value
+	}
+	if _, err := col.InsertOne(r.Context(), doc); err != nil {
+		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"item": doc})
+}
+
+func (a *App) getHomeworkV2XrayHandler(w http.ResponseWriter, r *http.Request) {
+	user := a.requireV2Admin(w, r)
+	if user == nil {
+		return
+	}
+	studentKey := normalizeEoschoolCurriculumStudentKey(r.URL.Query().Get("studentKey"))
+	_, ownerID, ok := a.requireEoschoolCurriculumOwner(w, r, studentKey)
+	if !ok {
+		return
+	}
+	cur, err := a.homeworkV2Items().Find(r.Context(), bson.M{"owner_id": ownerID, "student_key": studentKey})
+	if err != nil {
+		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+		return
+	}
+	var works []homeworkV2WorkDoc
+	_ = cur.All(r.Context(), &works)
+	bySection := map[string][]int{}
+	byTopic := map[string][]int{}
+	reviewed, photos, saved := 0, 0, 0
+	var scores []int
+	for _, work := range works {
+		saved++
+		if work.PhotoKey != "" {
+			photos++
+		}
+		if work.Score == nil {
+			continue
+		}
+		reviewed++
+		scores = append(scores, *work.Score)
+		bySection[work.Section] = append(bySection[work.Section], *work.Score)
+		topic := homeworkV2Topic(work.PlanDay, work.Section)
+		byTopic[topic] = append(byTopic[topic], *work.Score)
+	}
+	writeJSON(w, http.StatusOK, map[string]any{
+		"studentKey": studentKey,
+		"stats": map[string]any{
+			"saved": saved, "reviewed": reviewed, "photos": photos, "average": avgInts(scores),
+		},
+		"progress":  homeworkV2Progress(works),
+		"overall":   homeworkV2Strengths(scores),
+		"bySection": summarizeScoreGroups(bySection),
+		"byTopic":   summarizeScoreGroups(byTopic),
+	})
+}
+
+func homeworkV2Topic(day int, section string) string {
+	raw, err := loadMPPEDaySheetBytes(day)
+	if err != nil {
+		return fmt.Sprintf("d%d.%s", day, section)
+	}
+	var sheet struct {
+		Sections []struct {
+			ID        string `json:"id"`
+			Objective string `json:"objective"`
+			Learning  string `json:"learning"`
+		} `json:"sections"`
+	}
+	if json.Unmarshal(raw, &sheet) != nil {
+		return fmt.Sprintf("d%d.%s", day, section)
+	}
+	for _, item := range sheet.Sections {
+		if item.ID == section {
+			if item.Objective != "" {
+				return item.Objective
+			}
+			return item.Learning
+		}
+	}
+	return fmt.Sprintf("d%d.%s", day, section)
+}
+
+func homeworkV2Progress(works []homeworkV2WorkDoc) []map[string]any {
+	type key struct {
+		day     int
+		section string
+	}
+	groups := map[key][]int{}
+	for _, work := range works {
+		if work.Score == nil {
+			continue
+		}
+		k := key{work.PlanDay, work.Section}
+		groups[k] = append(groups[k], *work.Score)
+	}
+	var keys []key
+	for k := range groups {
+		keys = append(keys, k)
+	}
+	sort.Slice(keys, func(i, j int) bool {
+		if keys[i].day == keys[j].day {
+			return keys[i].section < keys[j].section
+		}
+		return keys[i].day < keys[j].day
+	})
+	out := make([]map[string]any, 0, len(keys))
+	for _, k := range keys {
+		out = append(out, map[string]any{"planDay": k.day, "section": k.section, "average": avgInts(groups[k])})
+	}
+	return out
+}
+
+func homeworkV2Strengths(scores []int) map[string]any {
+	if len(scores) == 0 {
+		return map[string]any{"strong": []string{}, "weak": []string{}}
+	}
+	avg := avgInts(scores)
+	strong, weak := []string{}, []string{}
+	if avg >= 70 {
+		strong = append(strong, "El promedio de las respuestas revisadas está en aprobado.")
+	} else {
+		weak = append(weak, "El promedio de las respuestas revisadas todavía no llega a 70.")
+	}
+	return map[string]any{"average": avg, "strong": strong, "weak": weak}
+}
+
+func summarizeScoreGroups(groups map[string][]int) []map[string]any {
+	keys := make([]string, 0, len(groups))
+	for key := range groups {
+		keys = append(keys, key)
+	}
+	sort.Strings(keys)
+	out := make([]map[string]any, 0, len(keys))
+	for _, key := range keys {
+		avg := avgInts(groups[key])
+		row := map[string]any{"name": key, "average": avg, "count": len(groups[key])}
+		if avg >= 70 {
+			row["strong"] = true
+		} else {
+			row["weak"] = true
+		}
+		out = append(out, row)
+	}
+	return out
+}
+
+func avgInts(values []int) int {
+	if len(values) == 0 {
+		return 0
+	}
+	sum := 0
+	for _, value := range values {
+		sum += value
+	}
+	return sum / len(values)
+}
+
+func (a *App) getUserServicesHandler(w http.ResponseWriter, r *http.Request) {
+	admin := a.requireAdminRead(w, r)
+	if admin == nil {
+		return
+	}
+	id := strings.TrimSpace(r.PathValue("id"))
+	var doc userDoc
+	if err := a.users().FindOne(r.Context(), bson.M{"_id": id}).Decode(&doc); err != nil {
+		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"id": doc.ID, "plan": doc.Plan, "period": doc.PlanPeriod, "services": normalizeServices(doc.Services)})
+}
+
+func (a *App) putUserServicesHandler(w http.ResponseWriter, r *http.Request) {
+	if !a.requireUnsafe(w, r) {
+		return
+	}
+	admin := a.requireAdminRead(w, r)
+	if admin == nil {
+		return
+	}
+	id := strings.TrimSpace(r.PathValue("id"))
+	var body struct {
+		Service string `json:"service"`
+		On      bool   `json:"on"`
+		Plan    string `json:"plan"`
+		Period  string `json:"period"`
+		Addon   bool   `json:"addon"`
+	}
+	if err := readJSON(r, &body); err != nil {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	var doc userDoc
+	if err := a.users().FindOne(r.Context(), bson.M{"_id": id}).Decode(&doc); err != nil {
+		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
+		return
+	}
+	services := normalizeServices(doc.Services)
+	plan := doc.Plan
+	period := doc.PlanPeriod
+	if body.Plan != "" {
+		next, ok := servicesForPlan(body.Plan, body.Addon)
+		if !ok {
+			a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+			return
+		}
+		services = next
+		plan = body.Plan
+		if body.Period == "month" || body.Period == "year" {
+			period = body.Period
+		}
+	} else {
+		if !serviceKeyOK(body.Service) {
+			a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+			return
+		}
+		services[body.Service] = body.On
+	}
+	_, err := a.users().UpdateOne(r.Context(), bson.M{"_id": id}, bson.M{"$set": bson.M{"services": services, "plan": plan, "planPeriod": period}})
+	if err != nil {
+		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"id": id, "plan": plan, "period": period, "services": services})
+}
+
+func normalizeServices(in map[string]bool) map[string]bool {
+	out := map[string]bool{}
+	for _, key := range homeworkV2ServiceKeys {
+		out[key] = in[key]
+	}
+	return out
+}
+
+func serviceKeyOK(key string) bool {
+	for _, item := range homeworkV2ServiceKeys {
+		if item == key {
+			return true
+		}
+	}
+	return false
+}
+
+func servicesForPlan(plan string, addon bool) (map[string]bool, bool) {
+	out := normalizeServices(nil)
+	switch plan {
+	case "minimo":
+		out["clases"] = true
+		if addon {
+			out["comparacion"] = true
+		}
+	case "estudio":
+		for _, key := range []string{"clases", "comparacion", "guardar", "audio", "dictado", "chat", "revision", "progreso"} {
+			out[key] = true
+		}
+	case "completo":
+		for _, key := range homeworkV2ServiceKeys {
+			out[key] = true
+		}
+	default:
+		return nil, false
+	}
+	return out, true
+}
+
+func (a *App) homeworkV2APIUser(w http.ResponseWriter, r *http.Request) *User {
+	user := a.homeworkAPIUser(w, r)
+	if user == nil {
+		return nil
+	}
+	if !canCreateHomeworkV2(user) {
+		a.writeSafeError(w, r, http.StatusForbidden, "forbidden")
+		return nil
+	}
+	return user
+}
+
+func (a *App) postHomeworkV2APISheetHandler(w http.ResponseWriter, r *http.Request) {
+	user := a.homeworkV2APIUser(w, r)
+	if user == nil {
+		return
+	}
+	var body homeworkV2SheetDoc
+	if r.Body != nil {
+		_ = decodeHomeworkV2JSON(r, &body, homeworkV2SheetMax)
+	}
+	body.ID = ""
+	body.Published = false
+	if body.Title == "" {
+		body.Title = "Clase vacía"
+	}
+	saved, err := a.saveHomeworkV2Sheet(r.Context(), user, body)
+	if err != nil {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"sheet": saved})
+}
+
+func (a *App) putHomeworkV2APISheetHandler(w http.ResponseWriter, r *http.Request) {
+	user := a.homeworkV2APIUser(w, r)
+	if user == nil {
+		return
+	}
+	var body homeworkV2SheetDoc
+	if err := decodeHomeworkV2JSON(r, &body, homeworkV2SheetMax); err != nil || body.ID == "" {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	saved, err := a.saveHomeworkV2Sheet(r.Context(), user, body)
+	if err != nil {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"sheet": saved})
+}
+
+func (a *App) postHomeworkV2APIPublishHandler(w http.ResponseWriter, r *http.Request) {
+	user := a.homeworkV2APIUser(w, r)
+	if user == nil {
+		return
+	}
+	var body struct {
+		ID string `json:"id"`
+	}
+	if err := readJSON(r, &body); err != nil || strings.TrimSpace(body.ID) == "" {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	res, err := a.homeworkV2Sheets().UpdateOne(r.Context(), bson.M{"_id": body.ID, "author_id": user.ID}, bson.M{"$set": bson.M{"published": true, "updated_at": time.Now().UTC()}})
+	if err != nil || res.MatchedCount == 0 {
+		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"id": body.ID, "published": true})
+}
+
+func (a *App) postHomeworkV2PublishHandler(w http.ResponseWriter, r *http.Request) {
+	if !a.requireUnsafe(w, r) {
+		return
+	}
+	user := a.requireV2Admin(w, r)
+	if user == nil {
+		return
+	}
+	var body struct {
+		ID string `json:"id"`
+	}
+	if err := readJSON(r, &body); err != nil || strings.TrimSpace(body.ID) == "" {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	res, err := a.homeworkV2Sheets().UpdateOne(r.Context(), bson.M{"_id": body.ID}, bson.M{"$set": bson.M{"published": true, "updated_at": time.Now().UTC()}})
+	if err != nil || res.MatchedCount == 0 {
+		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"id": body.ID, "published": true})
+}

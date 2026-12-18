@@ -29,23 +29,26 @@ const (
 )
 
 type userDoc struct {
-	ID             string   `bson:"_id"`
-	Email          string   `bson:"email"`
-	Username       string   `bson:"username,omitempty"`
-	PasswordHash   string   `bson:"passwordHash"`
-	Role           string   `bson:"role"`
-	Phone          string   `bson:"phone,omitempty"`
-	WhatsApp       string   `bson:"whatsapp,omitempty"`
-	Nationality    string   `bson:"nationality,omitempty"`
-	Country        string   `bson:"country,omitempty"`
-	State          string   `bson:"state,omitempty"`
-	City           string   `bson:"city,omitempty"`
-	Municipality   string   `bson:"municipality,omitempty"`
-	Parish         string   `bson:"parish,omitempty"`
-	PhotoObjectKey string   `bson:"photoObjectKey,omitempty"`
-	StudentKey     string   `bson:"studentKey,omitempty"`
-	TutorIDs       []string `bson:"tutorIds,omitempty"`
-	LastClass      string   `bson:"lastClass,omitempty"`
+	ID             string          `bson:"_id"`
+	Email          string          `bson:"email"`
+	Username       string          `bson:"username,omitempty"`
+	PasswordHash   string          `bson:"passwordHash"`
+	Role           string          `bson:"role"`
+	Phone          string          `bson:"phone,omitempty"`
+	WhatsApp       string          `bson:"whatsapp,omitempty"`
+	Nationality    string          `bson:"nationality,omitempty"`
+	Country        string          `bson:"country,omitempty"`
+	State          string          `bson:"state,omitempty"`
+	City           string          `bson:"city,omitempty"`
+	Municipality   string          `bson:"municipality,omitempty"`
+	Parish         string          `bson:"parish,omitempty"`
+	PhotoObjectKey string          `bson:"photoObjectKey,omitempty"`
+	StudentKey     string          `bson:"studentKey,omitempty"`
+	TutorIDs       []string        `bson:"tutorIds,omitempty"`
+	LastClass      string          `bson:"lastClass,omitempty"`
+	Services       map[string]bool `bson:"services,omitempty"`
+	Plan           string          `bson:"plan,omitempty"`
+	PlanPeriod     string          `bson:"planPeriod,omitempty"`
 }
 
 type sessionDoc struct {

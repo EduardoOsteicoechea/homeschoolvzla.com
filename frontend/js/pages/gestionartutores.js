@@ -177,7 +177,7 @@ function renderAccount(account) {
   head.append(title, desc);
   const pieces = [head, placeLine(account)];
   if (account.userId && account.email) pieces.push(recoveryButton(account.userId));
-  pieces.push(editButton(), renderEdit(account));
+  pieces.push(editButton(), renderEdit(account), renderServices(account));
   card.append(...pieces);
   const form = document.createElement("form");
   form.className = "eoschool-tutors__form";
@@ -324,8 +324,51 @@ function renderChild(student) {
   const pieces = [head, placeLine(account)];
   if (account.userId) pieces.push(recoveryButton(account.userId));
   pieces.push(editButton(), form);
+  if (account?.userId) pieces.push(renderServices(account));
   card.append(...pieces);
   return card;
+}
+
+const SERVICE_LABEL = {
+  clases: "Clases",
+  guardar: "Guardar",
+  audio: "Audio",
+  dictado: "Dictado",
+  comparacion: "Comparación",
+  chat: "Chat",
+  revision: "Revisión",
+  portafolio: "Portafolio",
+  trabajoSemestral: "Trabajo semestral",
+  progreso: "Progreso",
+  xray: "X-ray",
+};
+
+function renderServices(account) {
+  const row = document.createElement("div");
+  row.className = "v2-services";
+  const current = account.services || {};
+  for (const [key, label] of Object.entries(SERVICE_LABEL)) {
+    const wrap = document.createElement("label");
+    const box = document.createElement("input");
+    box.type = "checkbox";
+    box.checked = Boolean(current[key]);
+    box.addEventListener("change", async () => {
+      const res = await apiSend(`/auth/users/${account.userId}/services`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ service: key, on: box.checked }),
+      });
+      if (res.status !== 200) {
+        box.checked = !box.checked;
+        showSave("err", res.data?.message || "No se guardó la casilla.");
+        return;
+      }
+      account.services = res.data.services;
+    });
+    wrap.append(box, document.createTextNode(label));
+    row.appendChild(wrap);
+  }
+  return row;
 }
 
 function passwordField() {

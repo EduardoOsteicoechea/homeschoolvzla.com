@@ -81,6 +81,10 @@ El número abajo a la derecha es la cantidad de cambios pendientes. Al tocarlo s
 - Web: `paintSync()` en `actividades-editor.js`; CSS `.homework-task__sync` en `site.css`. Cuenta `dirtySet + roomAck + roomOut + saveJob`.
 - Escritorio: el botón de sincronización en `desktop/Ui/EditorView.cs`. Cuenta lo que la sala no ha confirmado más los trabajos de la cola. Se actualiza cada segundo.
 
+## Tinta de v2
+
+La clase v2 no usa la sala ni el SVG de la hoja. Cada ítem de respuesta guarda su propio SVG, en coordenadas locales de esa caja, con `PUT /api/eoschool/curriculum/homework-v2/item`. La copia local vive en IndexedDB `hs-homework-v2`. Un guardado no toca `eoschool_homework_ink` ni la tinta de otro ítem. La nota de ese ítem queda en el mismo documento. El promedio de la materia se queda en v2 y no escribe `activity_scores`.
+
 ## Prueba a mano (no hay tests automáticos)
 
 1. Abre la misma hoja en la web y en el escritorio. El indicador debe ponerse verde en los dos.

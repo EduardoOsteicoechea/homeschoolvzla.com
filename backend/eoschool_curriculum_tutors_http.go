@@ -13,22 +13,24 @@ import (
 )
 
 type eoschoolAccountRow struct {
-	UserID       string   `json:"userId"`
-	Email        string   `json:"email"`
-	Username     string   `json:"username"`
-	DisplayName  string   `json:"displayName"`
-	Role         string   `json:"role"`
-	StudentKeys  []string `json:"studentKeys"`
-	TutorIDs     []string `json:"tutorIds"`
-	StudentKey   string   `json:"studentKey"`
-	Phone        string   `json:"phone"`
-	WhatsApp     string   `json:"whatsapp"`
-	Nationality  string   `json:"nationality"`
-	Country      string   `json:"country"`
-	State        string   `json:"state"`
-	City         string   `json:"city"`
-	Municipality string   `json:"municipality"`
-	Parish       string   `json:"parish"`
+	UserID       string          `json:"userId"`
+	Email        string          `json:"email"`
+	Username     string          `json:"username"`
+	DisplayName  string          `json:"displayName"`
+	Role         string          `json:"role"`
+	StudentKeys  []string        `json:"studentKeys"`
+	TutorIDs     []string        `json:"tutorIds"`
+	StudentKey   string          `json:"studentKey"`
+	Phone        string          `json:"phone"`
+	WhatsApp     string          `json:"whatsapp"`
+	Nationality  string          `json:"nationality"`
+	Country      string          `json:"country"`
+	State        string          `json:"state"`
+	City         string          `json:"city"`
+	Municipality string          `json:"municipality"`
+	Parish       string          `json:"parish"`
+	Plan         string          `json:"plan,omitempty"`
+	Services     map[string]bool `json:"services,omitempty"`
 }
 
 func (a *App) listEoschoolCurriculumTutorsHandler(w http.ResponseWriter, r *http.Request) {
@@ -71,7 +73,7 @@ func (a *App) listEoschoolCurriculumTutorsHandler(w http.ResponseWriter, r *http
 		if display == "" {
 			display = u.Username
 		}
-		rows = append(rows, eoschoolAccountRow{
+		row := eoschoolAccountRow{
 			UserID:       u.ID,
 			Email:        u.Email,
 			Username:     u.Username,
@@ -88,7 +90,13 @@ func (a *App) listEoschoolCurriculumTutorsHandler(w http.ResponseWriter, r *http
 			City:         u.City,
 			Municipality: u.Municipality,
 			Parish:       u.Parish,
-		})
+		}
+		var doc userDoc
+		if a.users().FindOne(r.Context(), bson.M{"_id": u.ID}).Decode(&doc) == nil {
+			row.Plan = doc.Plan
+			row.Services = normalizeServices(doc.Services)
+		}
+		rows = append(rows, row)
 	}
 	students, err := a.eoschoolCurriculum.ListStudents(r.Context(), admin.ID)
 	if err != nil {
