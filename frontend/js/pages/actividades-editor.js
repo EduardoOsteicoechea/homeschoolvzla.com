@@ -41,9 +41,9 @@ import {
   listDayInk,
   readInk,
   uploadOutbox,
-  replaceFromServer,
   replaceOutboxBody,
   saveInk,
+  writeInk,
   stopOutbox,
   writeOpenSheet,
   writePayload,
@@ -1331,7 +1331,9 @@ function applyInkSnap(svg) {
   inkRemote?.replaceChildren();
   zoomRemote?.replaceChildren();
   zoomFigureRemote?.replaceChildren();
-  rememberSheetInk(planDay, section, state.sheetIndex, inkSvgFromLayers(state.layers));
+  const kept = inkSvgFromLayers(state.layers);
+  rememberSheetInk(planDay, section, state.sheetIndex, kept);
+  noteInkCopy(`sala hoja ${state.sheetIndex} trazos ${inkPathCount(kept)}`);
   paintInk();
 }
 
@@ -4222,6 +4224,8 @@ async function reviewRegion() {
     paintZoomHits();
     paintZoomChrome();
     openRegionReviewDialog(row);
+    forgetScores();
+    void paintSavedScores().catch(() => {});
   } catch (err) {
     closeReviewProgress();
     showErrorModal({ message: err instanceof Error ? err.message : "No se pudo revisar la pregunta." });
@@ -5577,13 +5581,6 @@ function inkPathCount(svg) {
   return Math.max(0, parts.length - 1);
 }
 
-function richerInk(a, b) {
-  const left = String(a || "");
-  const right = String(b || "");
-  if (inkPathCount(left) === inkPathCount(right)) return left || right;
-  return inkPathCount(left) > inkPathCount(right) ? left : right;
-}
-
 function payloadHasInk(payload) {
   return (payload?.inks || []).some((item) => svgHasInk(item.svg));
 }
@@ -6492,6 +6489,7 @@ function rememberSheetInk(day, sectionId, index, svg) {
   if (cached && cached !== state.payload) applyInk(cached, index, svg);
   rememberPayload(day, sectionId, day === planDay && sectionId === section ? state.payload : cached);
   noteInk(day, sectionId, index, svg);
+  if (studentKey && svg) void writeInk(studentKey, day, sectionId, index, svg).catch(() => {});
 }
 
 async function flushSave() {
@@ -6513,6 +6511,7 @@ async function flushSave() {
   if (roomReady && !roomForceSave) {
     lastSaveNote = "En vivo.";
     paintSaveProgress();
+    noteInkCopy(`guardar hoja ${job.index} en vivo trazos ${inkPathCount(svg)}`);
     return;
   }
   const merge = roomForceSave && !job.cleared;
@@ -6877,7 +6876,7 @@ function showSheet(index, opts = {}) {
   const saved = (state.payload?.inks || []).find((item) => item.index === index);
   const serverSvg = saved?.svg || "";
   const localSvg = readLocalInk(planDay, section, index);
-  const svg = richerInk(localSvg, serverSvg);
+  const svg = readLocalInk(planDay, section, index) || serverSvg || localSvg;
   state.layers = svgHasInk(svg) ? layersFromInk(svg) : emptyHomeworkLayers();
   state.inkReady = true;
   state.undo = [];
@@ -7398,16 +7397,22 @@ function forgetScores() {
   state.attempts = null;
 }
 
-async function paintClassTreat() {
-  if (!classTreat || planDay <= 0 || !section) return;
-  const key = `d${planDay}:${section}`;
+async function paintSavedScores() {
+  if (planDay <= 0 || !section) return;
   try {
     await loadScores();
   } catch {
-    /* a saved joke still shows from this device */
+    /* the sheet still opens if the progress read fails */
   }
   seedRegionScores();
   paintZoomHits();
+}
+
+async function paintClassTreat() {
+  if (planDay <= 0 || !section) return;
+  await paintSavedScores();
+  if (!classTreat) return;
+  const key = `d${planDay}:${section}`;
   const earned = (state.sectionsDone || []).includes(key) || rememberedTreats(studentKey).includes(key);
   if (!earned) {
     classTreat.hidden = true;
@@ -7422,7 +7427,7 @@ async function paintClassTreat() {
 
 async function loadScores() {
   if (state.scores && state.records && state.sectionsDone) return;
-  const { status, data } = await apiSend(`/eoschool/curriculum/progress?${new URLSearchParams({ studentKey })}`);
+  const { status, data } = await apiSend(`/eoschool/curriculum/progress?${new URLSearchParams({ studentKey })}`, { cache: "no-store" });
   const ok = status >= 200 && status < 300;
   state.scores = ok ? data.activityScores || {} : {};
   state.records = ok ? data.activityRecords || {} : {};
@@ -7878,7 +7883,7 @@ function applySheet(sectionId, data, sheetIndex, opts = {}) {
   const pick = (data.sheets || []).some((item) => item.index === sheetIndex) ? sheetIndex : first;
   showSheet(pick);
   void flushOutbox();
-  void loadScores().finally(() => {
+  void paintSavedScores().finally(() => {
     paintSheetRail();
     paintZoomChrome();
   });
@@ -7886,87 +7891,284 @@ function applySheet(sectionId, data, sheetIndex, opts = {}) {
   warmClassAudio();
 }
 
-async function keepRicherLocal(day, sectionId, serverPayload) {
-  const prefix = `${homeworkSheetKey(studentKey, day, sectionId)}|`;
-  for (const [key, svg] of inkMemory) {
-    if (!key.startsWith(prefix) || !svgHasInk(svg)) continue;
-    const index = Number(key.slice(prefix.length));
-    if (!Number.isFinite(index) || index < 1) continue;
-    const serverSvg = (serverPayload?.inks || []).find((item) => item.index === index)?.svg || "";
-    if (svg.split("<path").length <= String(serverSvg).split("<path").length) continue;
-    dirtySet.add(key);
-    if (keepaliveBodies.has(key)) continue;
-    try {
-      const row = await saveInk(studentKey, day, sectionId, index, svg);
-      if (row?.body) keepaliveBodies.set(key, row.body);
-    } catch {
-      /* this visit still shows the copy on this device */
+const inkCopyLog = [];
+
+function noteInkCopy(line) {
+  const text = String(line || "").trim();
+  if (!text) return;
+  inkCopyLog.push(text);
+  if (inkCopyLog.length > 40) inkCopyLog.shift();
+}
+
+function sheetAreas(page) {
+  const areas = [];
+  const regions = Array.isArray(page?.regions) ? page.regions : [];
+  regions.forEach((region, index) => {
+    const id = String(region?.id || `p${index + 1}`);
+    const x = Number(region?.x);
+    const y = Number(region?.y);
+    const w = Number(region?.w);
+    const h = Number(region?.h);
+    if (![x, y, w, h].every(Number.isFinite) || w <= 0 || h <= 0) return;
+    const promptH = Number(region?.promptH);
+    const questionH = Number.isFinite(promptH) && promptH > 0 ? promptH : h;
+    const inkW = Number(region?.inkW);
+    const inkH = Number(region?.inkH);
+    const hasInkBox = Number.isFinite(inkW) && inkW > 0 && Number.isFinite(inkH) && inkH > 0;
+    const answer = hasInkBox
+      ? { x: Number(region.inkX), y: Number(region.inkY), w: inkW, h: inkH }
+      : { x, y, w, h };
+    const sameBox = answer.x === x && answer.y === y && answer.w === w && answer.h === questionH;
+    if (!sameBox) {
+      areas.push({ id: `${id}:pregunta`, region: id, kind: "pregunta", label: `Pregunta ${index + 1}`, x, y, w, h: questionH });
+    }
+    if (region?.dictate && Array.isArray(region.lines) && region.lines.length) {
+      region.lines.forEach((line) => {
+        const lx = Number(line?.x);
+        const ly = Number(line?.y);
+        const lw = Number(line?.w);
+        const lh = Number(line?.h);
+        if (![lx, ly, lw, lh].every(Number.isFinite) || lw <= 0 || lh <= 0) return;
+        areas.push({
+          id: `${id}:r${line.i}`,
+          region: id,
+          kind: "respuesta",
+          label: `Respuesta ${index + 1}.${line.i}`,
+          x: lx,
+          y: ly,
+          w: lw,
+          h: lh,
+        });
+      });
+      return;
+    }
+    areas.push({
+      id: `${id}:respuesta`,
+      region: id,
+      kind: "respuesta",
+      label: `Respuesta ${index + 1}`,
+      ...answer,
+    });
+  });
+  areas.push({
+    id: "fuera",
+    region: "",
+    kind: "fuera",
+    label: "Fuera de las preguntas",
+    x: 0,
+    y: 0,
+    w: HOMEWORK_PAGE_W,
+    h: HOMEWORK_PAGE_H,
+  });
+  return areas;
+}
+
+function pathKey(path) {
+  if (path?.strokeId) return `id:${path.strokeId}`;
+  return `d:${String(path?.d || "")}`;
+}
+
+function areaPaths(svg, areas) {
+  const paths = layersFromInk(String(svg || "")).original || [];
+  const buckets = new Map(areas.map((area) => [area.id, []]));
+  for (const path of paths) {
+    let hit = "";
+    for (const area of areas) {
+      if (area.kind !== "respuesta") continue;
+      if (pathHitsBox(path, area)) {
+        hit = area.id;
+        break;
+      }
+    }
+    if (!hit) {
+      for (const area of areas) {
+        if (area.kind !== "pregunta") continue;
+        if (pathHitsBox(path, area)) {
+          hit = area.id;
+          break;
+        }
+      }
+    }
+    if (!hit) hit = "fuera";
+    buckets.get(hit)?.push(path);
+  }
+  return buckets;
+}
+
+function samePathSet(left, right) {
+  if (left.length !== right.length) return false;
+  const keys = new Set(left.map(pathKey));
+  return right.every((path) => keys.has(pathKey(path)));
+}
+
+function sheetBackground(page) {
+  if (Array.isArray(page?.units) && page.units.length) return composeUnits(page.units);
+  return page?.backgroundSvg || "";
+}
+
+function inkFromBuckets(areas, chosen) {
+  const paths = [];
+  const seen = new Set();
+  for (const area of areas) {
+    for (const path of chosen.get(area.id) || []) {
+      const key = pathKey(path);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      paths.push(path);
     }
   }
+  const layers = emptyHomeworkLayers();
+  layers.original = paths;
+  return inkSvgFromLayers(layers);
+}
+
+async function askInkRace(race, at, total) {
+  const host = el("div", { class: "homework-task__modal" });
+  const dialog = el("div", {
+    class: "homework-task__dialog homework-task__dialog--ink-race",
+    role: "dialog",
+    "aria-modal": "true",
+    "aria-labelledby": "homework-ink-race-title",
+  });
+  const title = el("p", { class: "homework-task__dialog-title", id: "homework-ink-race-title" }, `${race.label} · ${at} de ${total}`);
+  dialog.append(title);
+  const pair = el("div", { class: "homework-task__ink-race" });
+  const crop = { x: race.x, y: race.y, w: race.w, h: race.h };
+  for (const side of [
+    { name: "Este aparato", svg: race.localSvg },
+    { name: "Servidor", svg: race.serverSvg },
+  ]) {
+    const figure = el("figure");
+    figure.append(el("figcaption", {}, side.name));
+    try {
+      const blob = await rasterSvg(composedSheetSvg(race.background, side.svg), crop, { max: 800, type: "image/jpeg", quality: 0.7 });
+      const img = document.createElement("img");
+      img.alt = side.name;
+      img.src = URL.createObjectURL(blob);
+      figure.append(img);
+    } catch {
+      figure.append(el("p", {}, "No se pudo mostrar esta copia."));
+    }
+    pair.append(figure);
+  }
+  dialog.append(pair);
+  const log = el("p", { class: "homework-task__ink-log" }, inkCopyLog.slice(-8).join(" · "));
+  dialog.append(log);
+  const actions = el("div", { class: "homework-task__ink-race-actions" });
+  const choice = await new Promise((resolve) => {
+    for (const [label, value] of [["Este aparato", "local"], ["Servidor", "server"]]) {
+      const button = el("button", { class: "btn", type: "button" }, label);
+      button.addEventListener("click", () => resolve(value));
+      actions.append(button);
+    }
+    dialog.append(actions);
+    host.append(dialog);
+    document.body.append(host);
+    holdOverlayClick(host);
+    dialog.tabIndex = -1;
+    dialog.focus();
+  });
+  for (const img of dialog.querySelectorAll("img")) URL.revokeObjectURL(img.src);
+  host.remove();
+  noteInkCopy(`elige ${race.label} ${choice === "server" ? "servidor" : "aparato"}`);
+  return choice;
+}
+
+async function reconcileSheetInk(day, sectionId, page, localSvg, serverSvg) {
+  const areas = sheetAreas(page);
+  const localBuckets = areaPaths(localSvg, areas);
+  const serverBuckets = areaPaths(serverSvg, areas);
+  const chosen = new Map();
+  const races = [];
+  for (const area of areas) {
+    const localPaths = localBuckets.get(area.id) || [];
+    const serverPaths = serverBuckets.get(area.id) || [];
+    noteInkCopy(`hoja ${page.index} ${area.label} aparato ${localPaths.length} servidor ${serverPaths.length}`);
+    if (!localPaths.length && !serverPaths.length) {
+      chosen.set(area.id, []);
+      continue;
+    }
+    if (localPaths.length && !serverPaths.length) {
+      chosen.set(area.id, localPaths);
+      continue;
+    }
+    if (!localPaths.length && serverPaths.length) {
+      chosen.set(area.id, serverPaths);
+      continue;
+    }
+    if (samePathSet(localPaths, serverPaths)) {
+      chosen.set(area.id, localPaths);
+      continue;
+    }
+    races.push({
+      ...area,
+      localPaths,
+      serverPaths,
+      localSvg,
+      serverSvg,
+      background: sheetBackground(page),
+    });
+  }
+  for (let i = 0; i < races.length; i += 1) {
+    const race = races[i];
+    const side = await askInkRace(race, i + 1, races.length);
+    chosen.set(race.id, side === "server" ? race.serverPaths : race.localPaths);
+  }
+  const svg = inkFromBuckets(areas, chosen);
+  if (!svgHasInk(svg) && (svgHasInk(localSvg) || svgHasInk(serverSvg))) {
+    return svgHasInk(localSvg) ? localSvg : serverSvg;
+  }
+  if (svg !== serverSvg && svgHasInk(svg)) {
+    try {
+      const row = await saveInk(studentKey, day, sectionId, page.index, svg, false);
+      if (row?.body) keepaliveBodies.set(homeworkInkKey(studentKey, day, sectionId, page.index), row.body);
+      dirtySet.add(homeworkInkKey(studentKey, day, sectionId, page.index));
+    } catch {
+      /* the composed sheet still stays on this device */
+    }
+  } else if (svgHasInk(svg)) {
+    try {
+      await writeInk(studentKey, day, sectionId, page.index, svg);
+    } catch {
+      /* memory still holds the sheet */
+    }
+  }
+  inkMemory.set(homeworkInkKey(studentKey, day, sectionId, page.index), svg);
+  return svg;
 }
 
 async function resolveHomework(day, sectionId) {
   await prepareLocal(day, sectionId);
   let result;
   try {
-    result = await fetchHomework(day, sectionId);
+    result = await fetchHomework(day, sectionId, { fresh: true });
   } catch {
     result = { status: 0, data: {} };
   }
   const localKey = homeworkSheetKey(studentKey, day, sectionId);
   const local = payloadMemory.get(localKey) || null;
   const serverOk = result.status >= 200 && result.status < 300 && Array.isArray(result.data?.sheets) && result.data.sheets.length;
-  const emptyServer = serverOk && !payloadHasInk(result.data) && (payloadHasInk(local) || memoryHasInk(day, sectionId));
-  if (serverOk) await keepRicherLocal(day, sectionId, result.data);
-  if (!serverOk || sectionDirty(day, sectionId) || emptyServer) {
-    if (emptyServer || sectionDirty(day, sectionId)) sheetCache.delete(sheetKey(day, sectionId));
-    if (local || !serverOk) {
-      if (serverOk && local) {
-        const shown = withServerSheets(local, result.data);
-        shown.inks = mergedInks(local, result.data);
-        rememberPayload(day, sectionId, shown);
-        return shown;
-      }
-      return local;
-    }
-    const prefix = `${localKey}|`;
-    for (const [key, svg] of inkMemory) {
-      if (!key.startsWith(prefix) || !svgHasInk(svg)) continue;
-      const index = Number(key.slice(prefix.length));
-      if (index >= 1) applyInk(result.data, index, svg);
-    }
-    rememberPayload(day, sectionId, result.data);
-    return result.data;
-  }
-  try {
-    await replaceFromServer(studentKey, day, sectionId, result.data);
-  } catch {
-    /* this visit still shows the server copy */
-  }
-  const prefix = `${localKey}|`;
-  for (const key of [...inkMemory.keys()]) {
-    if (key.startsWith(prefix)) inkMemory.delete(key);
-  }
-  for (const item of result.data.inks || []) {
-    if (item?.svg) inkMemory.set(homeworkInkKey(studentKey, day, sectionId, item.index), item.svg);
-  }
-  const snap = payloadSnapshot(day, sectionId, result.data);
-  if (snap) payloadMemory.set(localKey, snap);
-  return result.data;
-}
-
-function mergedInks(local, server) {
+  if (!serverOk) return local;
+  const shown = local ? withServerSheets(local, result.data) : { ...result.data };
+  shown.inks = [];
   const indexes = new Set();
-  for (const item of server?.inks || []) indexes.add(item.index);
+  for (const page of result.data.sheets || []) indexes.add(page.index);
+  for (const item of result.data.inks || []) indexes.add(item.index);
   for (const item of local?.inks || []) indexes.add(item.index);
-  const inks = [];
   for (const index of indexes) {
-    const localSvg = (local?.inks || []).find((item) => item.index === index)?.svg || "";
-    const serverSvg = (server?.inks || []).find((item) => item.index === index)?.svg || "";
-    const svg = richerInk(localSvg, serverSvg);
-    if (svgHasInk(svg)) inks.push({ index, svg });
+    if (!Number.isFinite(index) || index < 1) continue;
+    const page = (result.data.sheets || []).find((item) => item.index === index) || { index, regions: [] };
+    const localSvg = readLocalInk(day, sectionId, index) || (local?.inks || []).find((item) => item.index === index)?.svg || "";
+    const serverSvg = (result.data.inks || []).find((item) => item.index === index)?.svg || "";
+    noteInkCopy(`abrir hoja ${index} aparato ${inkPathCount(localSvg)} servidor ${inkPathCount(serverSvg)}`);
+    const svg = await reconcileSheetInk(day, sectionId, page, localSvg, serverSvg);
+    if (svgHasInk(svg)) shown.inks.push({ index, svg });
+    applyInk(shown, index, svg);
   }
-  return inks;
+  rememberPayload(day, sectionId, shown);
+  sheetCache.set(sheetKey(day, sectionId), shown);
+  void flushOutbox();
+  return shown;
 }
 
 function withServerSheets(local, server) {

@@ -204,6 +204,11 @@ export function compactOutboxBody(body) {
   }
 }
 
+export async function writeInk(student, day, section, index, svg) {
+  const key = homeworkInkKey(student, day, section, index);
+  await writeValue("ink", key, svg);
+}
+
 export async function saveInk(student, day, section, index, svg, merge = false) {
   const key = homeworkInkKey(student, day, section, index);
   const base = await database();

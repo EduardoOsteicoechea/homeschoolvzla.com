@@ -124,6 +124,10 @@ func homeworkInkHasPaths(svg string) bool {
 	return strings.Contains(strings.ToLower(svg), "<path")
 }
 
+func homeworkInkPathCount(svg string) int {
+	return strings.Count(strings.ToLower(svg), "<path")
+}
+
 func (s *memoryEoschoolHomeworkInkStore) Upsert(_ context.Context, ink EoschoolHomeworkInk) (EoschoolHomeworkInk, error) {
 	ink.StudentKey = normalizeEoschoolCurriculumStudentKey(ink.StudentKey)
 	if homeworkInkHasPaths(ink.SVG) {

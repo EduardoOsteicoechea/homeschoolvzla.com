@@ -1,11 +1,13 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"math"
 	"regexp"
 	"strings"
+	"time"
 
 	"github.com/EduardoOsteicoechea/homeschoolvzla.com/backend/pkg/pdf"
 )
@@ -100,6 +102,108 @@ func reviewFills(read reviewRead) []pdf.ClassRetryAnswer {
 		})
 	}
 	return out
+}
+
+func activityItemMean(items []EoschoolActivityItem) int {
+	if len(items) == 0 {
+		return 0
+	}
+	sum := 0
+	for _, item := range items {
+		score := item.Score
+		if score == 0 && item.Correct != nil && *item.Correct {
+			score = 100
+		}
+		if score < 0 {
+			score = 0
+		}
+		if score > 100 {
+			score = 100
+		}
+		sum += score
+	}
+	return int(math.Round(float64(sum) / float64(len(items))))
+}
+
+func sameReviewSlot(item EoschoolActivityItem, page int, region, prompt string) bool {
+	if region != "" && item.Region == region && (item.Page == 0 || item.Page == page) {
+		return true
+	}
+	return prompt != "" && item.Prompt == prompt && (item.Page == 0 || item.Page == page)
+}
+
+func (a *App) mergeRegionReview(ctx context.Context, ownerID, studentKey string, planDay int, section string, item reviewItem) ([]EoschoolActivityItem, int, error) {
+	if a.eoschoolCurriculum == nil {
+		return nil, 0, errEoschoolCurriculumStudentNotFound
+	}
+	closed, err := a.reviewDayClosed(ctx, ownerID, studentKey, planDay, section)
+	if err != nil {
+		return nil, 0, err
+	}
+	if closed {
+		return nil, 0, errHomeworkFrozen
+	}
+	read := reviewRead{Items: []reviewItem{item}}
+	record, err := normalizeEoschoolActivityRecord(reviewRecord("", "", read), studentKey, fmt.Sprintf("d%d", planDay), section)
+	if err != nil {
+		return nil, 0, err
+	}
+	if len(record.Items) == 0 {
+		return nil, 0, errEoschoolActivityRecord
+	}
+	next := record.Items[0]
+	key := eoschoolCurriculumSectionKey(fmt.Sprintf("d%d", planDay), section)
+	doc, found, err := a.eoschoolCurriculum.GetWithoutInks(ctx, ownerID, studentKey)
+	if err != nil {
+		return nil, 0, err
+	}
+	if !found {
+		doc, err = a.eoschoolCurriculum.GetOrCreate(ctx, ownerID, studentKey)
+		if err != nil {
+			return nil, 0, err
+		}
+	}
+	list := doc.HomeworkAttempts[key]
+	retry := 0
+	if doc.HomeworkRetry != nil {
+		retry = doc.HomeworkRetry[key]
+	}
+	n, err := homeworkReviewTarget(list, retry)
+	if err != nil {
+		return nil, 0, err
+	}
+	var attempt EoschoolHomeworkAttempt
+	for _, row := range list {
+		if row.N == n {
+			attempt = row
+			break
+		}
+	}
+	attempt.N = n
+	attempt.Inks = nil
+	attempt.At = time.Now().UTC()
+	replaced := false
+	for i, row := range attempt.Items {
+		if sameReviewSlot(row, next.Page, next.Region, next.Prompt) {
+			attempt.Items[i] = next
+			replaced = true
+			break
+		}
+	}
+	if !replaced {
+		attempt.Items = append(attempt.Items, next)
+	}
+	score := activityItemMean(attempt.Items)
+	attempt.Score = score
+	if strings.TrimSpace(attempt.Summary) == "" {
+		attempt.Summary = record.Summary
+	}
+	record.Items = attempt.Items
+	record.Summary = attempt.Summary
+	if err := a.eoschoolCurriculum.MergeGradedAttempt(ctx, ownerID, studentKey, key, attempt, record, score, true, true, false); err != nil {
+		return nil, 0, err
+	}
+	return attempt.Items, score, nil
 }
 
 func reviewMean(items []reviewItem) int {

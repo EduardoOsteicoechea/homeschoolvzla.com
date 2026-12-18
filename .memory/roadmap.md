@@ -72,6 +72,7 @@
 | web | Inteligencia artificial del día 54 da la escala en la clase. El niño pide cada paso por voz, mira un render preliminar y sube las fotos finales y el video. La materia es esa clase y la hoja de evidencias, y queda en 100 con el video. | La escala ya está dicha, y la entrega también va al sitio con la fecha del día. |
 | web | Los premios (chiste o adivinanza al terminar una materia, y la línea que quedaba arriba de la hoja) quedan comentados. | Por ahora no se muestran. El catálogo sigue en el repo. |
 | web | En la vista de semana la barra izquierda deja solo el menú y la pantalla completa. | Imprimir, las herramientas de la clase y los botones de Clases y Comparación no sirven mientras se elige el día. |
+| web | Al abrir la hoja, cada área de pregunta y de respuesta se queda con la copia que tiene tinta. Si las dos copias tienen tinta distinta, se pregunta de a un área, lado a lado. La tinta queda en el aparato aunque la sala esté en vivo. Al recargar se pintan las notas, y revisar una pregunta guarda ese ítem sin borrar los demás. | Al recargar, una copia incompleta pisaba el último grupo de cuentas, y las notas no se veían en la tableta. |
 
 ## Siguiente, en orden
 

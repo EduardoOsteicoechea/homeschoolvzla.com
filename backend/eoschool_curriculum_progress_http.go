@@ -131,6 +131,7 @@ func (a *App) getEoschoolCurriculumProgressHandler(w http.ResponseWriter, r *htt
 	doc = a.restorePastScores(r.Context(), ownerID, studentKey, doc)
 	doc = a.settleDay52IA(r.Context(), ownerID, studentKey, doc)
 	doc = a.settleLongProducts(r.Context(), ownerID, studentKey, doc)
+	w.Header().Set("Cache-Control", "private, no-store")
 	writeJSON(w, http.StatusOK, curriculumProgressJSON(doc))
 }
 

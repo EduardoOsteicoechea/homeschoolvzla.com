@@ -7047,6 +7047,49 @@ body[data-page="agentes"] main {
   max-height: calc(100% - 2rem);
 }
 
+.homework-task__dialog--ink-race {
+  width: min(100%, 72rem);
+  max-height: calc(100% - 2rem);
+}
+
+.homework-task__ink-race {
+  display: flex;
+  gap: var(--rail-gap);
+  overflow-x: auto;
+}
+
+.homework-task__ink-race figure {
+  flex: 0 0 auto;
+  margin: 0;
+  width: var(--modal-width);
+}
+
+.homework-task__ink-race img {
+  display: block;
+  width: var(--modal-width);
+  height: auto;
+  border: var(--border-width) solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.homework-task__ink-race figcaption,
+.homework-task__ink-log {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--font-size-xs);
+}
+
+.homework-task__ink-log {
+  max-height: calc(var(--textarea-min-height) * 2);
+  overflow: auto;
+}
+
+.homework-task__ink-race-actions {
+  display: flex;
+  gap: var(--rail-gap);
+  overflow-x: auto;
+}
+
 .homework-task__dialog--compare[data-loading] {
   min-height: calc(var(--button-size) * 6);
 }

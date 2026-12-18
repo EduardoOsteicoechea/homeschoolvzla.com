@@ -197,6 +197,15 @@ func (a *App) runRegionJob(r *http.Request, job *reviewJob, user *User, ownerID,
 	if score > 100 {
 		score = 100
 	}
+	item.Score = score
+	item.Page = page
+	item.Region = regionID
+	saveCtx, saveCancel := context.WithTimeout(context.Background(), 15*time.Second)
+	savedItems, savedScore, saveErr := a.mergeRegionReview(saveCtx, ownerID, studentKey, planDay, section, item)
+	saveCancel()
+	if saveErr != nil {
+		a.mustLogf(r, "homework.review.region.save", "day", planDay, "section", section, "page", page)
+	}
 	a.auditEvent(r, "homework_review", "region", user.ID)
 	out := map[string]any{
 		"prompt":    fill.Prompt,
@@ -208,6 +217,10 @@ func (a *App) runRegionJob(r *http.Request, job *reviewJob, user *User, ownerID,
 		"age":       age,
 		"workflow":  trace.text(),
 		"logId":     trace.ID,
+	}
+	if saveErr == nil {
+		out["attemptScore"] = savedScore
+		out["items"] = savedItems
 	}
 	if image != "" {
 		out["image"] = image
