@@ -86,6 +86,7 @@
 | web | El creador v2 elige la hoja con un desplegable y muestra las capas en una barra a la izquierda. | La clase generada tiene varias hojas y el tray de capas quedaba debajo, fuera de la vista. |
 | web | En clases v2 el botón de grosor muestra el icono, y el área dibujable de la actividad inmersiva guarda la misma proporción que el fragmento de la hoja. | El grosor quedaba en un hueco vacío y el lienzo inmersivo se estiraba distinto al recuadro de la respuesta. |
 | web | El creador v2 elige año, semana, día, materia y hoja; añade fragmentos con +, los mueve y redimensiona, y guarda sus datos y campos extra. | Hacía falta colocar cada caja, ver el objetivo de la ficha y editar la metadata de la pregunta. |
+| web | En el creador v2, año, semana, día, materia, hoja, título y objetivo quedan en una barra izquierda, delante de las unidades. | Esos datos ocupaban la franja de arriba y tapaban la hoja. |
 
 ## Siguiente, en orden
 

@@ -24,7 +24,7 @@
   <meta name="robots" content="noindex,nofollow">
   <link rel="canonical" href="https://homeschoolvzla.com/app/v2/creador">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;650&amp;family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0">
-  <link rel="stylesheet" href="/css/site.css?v=86">
+  <link rel="stylesheet" href="/css/site.css?v=87">
 </head>
 <body data-page="v2-creador" data-require-session="true">
 <header class="site-header">
@@ -40,15 +40,15 @@
     <p class="hint">Solo el administrador entra al creador v2 mientras no esté estable.</p>
     <a class="button" href="/app">Volver</a>
   </div>
-  <div class="v2-toolbar" data-tools hidden>
+  <aside class="v2-toolbar" data-tools hidden aria-label="Datos de la clase">
     <label>Año <select name="level"></select></label>
     <label>Semana <select name="week"></select></label>
     <label>Día <select name="planDay"></select></label>
     <label>Materia <select name="section"></select></label>
     <label>Hoja <select name="sheet"></select></label>
     <label>Título <input name="title" maxlength="120"></label>
-    <label class="v2-objective">Objetivo <textarea name="objective" readonly rows="2"></textarea></label>
-  </div>
+    <label class="v2-objective">Objetivo <textarea name="objective" readonly rows="4"></textarea></label>
+  </aside>
   <div class="v2-stage" data-stage hidden>
     <div class="v2-sheet v2-sheet--edit" data-sheet></div>
     <div class="v2-preview" data-preview hidden></div>

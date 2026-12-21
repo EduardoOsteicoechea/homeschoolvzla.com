@@ -8454,7 +8454,29 @@ body.homework-plan-sheet.homework-dictate-rail-on:not(.homework-pair-rail-on):ha
   font-size: var(--font-size-sm);
   resize: none;
 }
-.v2-objective { min-width: 16rem; }
+.v2-objective { min-width: 0; }
+body[data-page="v2-creador"] .v2-toolbar {
+  position: fixed;
+  z-index: 19;
+  top: 0;
+  bottom: 0;
+  left: calc((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width));
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: var(--rail-gap);
+  width: var(--modal-width);
+  overflow: auto;
+  padding: var(--space-padding);
+  border-right: var(--border-width) solid var(--color-border);
+  background: var(--color-bg);
+}
+body[data-page="v2-creador"] .v2-toolbar[hidden] { display: none; }
+body[data-page="v2-creador"] .v2-toolbar input,
+body[data-page="v2-creador"] .v2-toolbar select {
+  width: 100%;
+}
 .v2-sheet { position: relative; width: min(100%, 70rem); aspect-ratio: 279.4 / 215.9; background: var(--color-surface); border: var(--border-width) solid var(--color-border); }
 .v2-sheet--mini { width: 100%; }
 .v2-sheet__bg { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -8632,56 +8654,59 @@ body[data-page="v2-creador"] .v2-item[data-kind="mat"] { pointer-events: auto; }
   overflow-x: auto;
 }
 body[data-page="v2-creador"] .v2-layers {
-  left: calc((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width));
+  left: calc((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width) + var(--modal-width));
 }
 body[data-page="v2-creador"] .v2-edit-rail {
-  left: calc((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width));
+  left: calc((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width) + var(--modal-width));
 }
 body[data-page="v2-creador"]:has(.v2-layers:not([hidden])) .v2-edit-rail {
-  left: calc((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width) + var(--modal-width));
-}
-body[data-page="v2-creador"] .v2-frag-data {
-  left: calc(((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width)) * 2);
-}
-body[data-page="v2-creador"]:has(.v2-layers:not([hidden])) .v2-frag-data {
-  left: calc(((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width)) * 2 + var(--modal-width));
-}
-body[data-page="v2-creador"] main {
-  margin-left: calc(((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width)) * 2);
-}
-body[data-page="v2-creador"]:has(.v2-layers:not([hidden])) main {
-  margin-left: calc(((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width)) * 2 + var(--modal-width));
-}
-body[data-page="v2-creador"]:has(.v2-frag-data:not([hidden])) main {
-  margin-left: calc(((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width)) * 2 + var(--modal-width));
-}
-body[data-page="v2-creador"]:has(.v2-layers:not([hidden])):has(.v2-frag-data:not([hidden])) main {
-  margin-left: calc(((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width)) * 2 + var(--modal-width) + var(--modal-width));
-}
-body[data-page="v2-creador"]:has(.site-menu:not([hidden])) .v2-layers {
-  left: calc((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width) + var(--modal-width));
-}
-body[data-page="v2-creador"]:has(.site-menu:not([hidden])) .v2-edit-rail {
-  left: calc(((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width)) + var(--modal-width));
-}
-body[data-page="v2-creador"]:has(.site-menu:not([hidden])):has(.v2-layers:not([hidden])) .v2-edit-rail {
   left: calc((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width) + var(--modal-width) + var(--modal-width));
 }
-body[data-page="v2-creador"]:has(.site-menu:not([hidden])) .v2-frag-data {
+body[data-page="v2-creador"] .v2-frag-data {
   left: calc(((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width)) * 2 + var(--modal-width));
 }
-body[data-page="v2-creador"]:has(.site-menu:not([hidden])):has(.v2-layers:not([hidden])) .v2-frag-data {
+body[data-page="v2-creador"]:has(.v2-layers:not([hidden])) .v2-frag-data {
   left: calc(((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width)) * 2 + var(--modal-width) + var(--modal-width));
 }
-body[data-page="v2-creador"]:has(.site-menu:not([hidden])) main {
+body[data-page="v2-creador"] main {
   margin-left: calc(((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width)) * 2 + var(--modal-width));
+}
+body[data-page="v2-creador"]:has(.v2-layers:not([hidden])) main {
+  margin-left: calc(((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width)) * 2 + var(--modal-width) + var(--modal-width));
+}
+body[data-page="v2-creador"]:has(.v2-frag-data:not([hidden])) main {
+  margin-left: calc(((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width)) * 2 + var(--modal-width) + var(--modal-width));
+}
+body[data-page="v2-creador"]:has(.v2-layers:not([hidden])):has(.v2-frag-data:not([hidden])) main {
+  margin-left: calc(((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width)) * 2 + var(--modal-width) + var(--modal-width) + var(--modal-width));
+}
+body[data-page="v2-creador"]:has(.site-menu:not([hidden])) .v2-toolbar {
+  left: calc((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width) + var(--modal-width));
+}
+body[data-page="v2-creador"]:has(.site-menu:not([hidden])) .v2-layers {
+  left: calc((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width) + var(--modal-width) + var(--modal-width));
+}
+body[data-page="v2-creador"]:has(.site-menu:not([hidden])) .v2-edit-rail {
+  left: calc((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width) + var(--modal-width) + var(--modal-width));
+}
+body[data-page="v2-creador"]:has(.site-menu:not([hidden])):has(.v2-layers:not([hidden])) .v2-edit-rail {
+  left: calc((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width) + var(--modal-width) + var(--modal-width) + var(--modal-width));
+}
+body[data-page="v2-creador"]:has(.site-menu:not([hidden])) .v2-frag-data {
+  left: calc(((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width)) * 2 + var(--modal-width) + var(--modal-width));
+}
+body[data-page="v2-creador"]:has(.site-menu:not([hidden])):has(.v2-layers:not([hidden])) .v2-frag-data {
+  left: calc(((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width)) * 2 + var(--modal-width) + var(--modal-width) + var(--modal-width));
+}
+body[data-page="v2-creador"]:has(.site-menu:not([hidden])) main {
+  margin-left: calc(((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width)) * 2 + var(--modal-width) + var(--modal-width));
 }
 body[data-page="v2-creador"]:has(.site-menu:not([hidden])):has(.v2-layers:not([hidden])) main,
 body[data-page="v2-creador"]:has(.site-menu:not([hidden])):has(.v2-frag-data:not([hidden])) main {
-  margin-left: calc(((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width)) * 2 + var(--modal-width) + var(--modal-width));
+  margin-left: calc(((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width)) * 2 + var(--modal-width) + var(--modal-width) + var(--modal-width));
 }
 body[data-page="v2-creador"]:has(.site-menu:not([hidden])):has(.v2-layers:not([hidden])):has(.v2-frag-data:not([hidden])) main {
-  margin-left: calc(((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width)) * 2 + var(--modal-width) + var(--modal-width) + var(--modal-width));
+  margin-left: calc(((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width)) * 2 + var(--modal-width) + var(--modal-width) + var(--modal-width) + var(--modal-width));
 }
 .v2-modal { position: fixed; inset: 0; background: var(--color-bg); z-index: var(--z-modal); padding: var(--space-padding); }
 .v2-modal[hidden] { display: none; }
