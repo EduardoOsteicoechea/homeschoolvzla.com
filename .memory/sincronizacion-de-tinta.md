@@ -97,7 +97,7 @@ La clase inmersiva de v2 lee el texto fuente de cada unidad, con `**negrita**` y
 
 En la barra de progreso de v2, los cuadritos van en un bloque que crece hasta las flechas de abajo y se desplaza, igual que las otras barras laterales.
 
-En la actividad inmersiva de v2, el recuadro donde se dibuja guarda el ancho y el alto del ítem de respuesta, la misma caja que Fragment View marca en la hoja.
+En la actividad inmersiva de v2, el recuadro de la pregunta y el de la respuesta guardan el mismo ancho, alto y sitio relativo que en el editor. La tinta sigue en coordenadas locales de la caja de respuesta, la misma que Fragment View marca en la hoja.
 
 ## Prueba a mano (no hay tests automáticos)
 

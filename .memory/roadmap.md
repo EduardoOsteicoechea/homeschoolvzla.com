@@ -100,6 +100,7 @@
 | web | El creador v2 sube un JSON `homework-v2-class` y genera la clase colocada. En hojas de filas el alto va en filas y el ancho en %; en la cuadrícula el ancho va en filas. | Un agente puede entregar la clase hecha, con el placing, y la app la lee entera. |
 | web | `GET /api/v1/docs` trae el esquema y la instrucción precisa del JSON de clase. El creador baja ese JSON y copia la documentación para pegarla en un chat. | El agente lee el contrato vivo, y el adulto saca la clase o el texto sin armarlo a mano. |
 | web | El panel principal del creador v2 queda sin padding. El texto de título, párrafo y pregunta conserva el tamaño de la fila, hace wrap y se oculta al pasar el alto del recuadro. | Al acercar la hoja el padding recortaba el zoom, y el texto se salía de la caja. |
+| web | La actividad inmersiva de clases v2 pinta el par pregunta y respuesta con las mismas cajas y proporciones del editor. | El enunciado se reacomodaba fuera del recuadro y el fragmento no coincidía con la hoja. |
 
 ## Siguiente, en orden
 

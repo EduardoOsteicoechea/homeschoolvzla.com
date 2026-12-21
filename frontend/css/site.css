@@ -8844,18 +8844,17 @@ body[data-page="v2-creador"] [data-collapsed="true"] > .v2-bar-label {
   display: flex;
   flex: 1;
   flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
   min-height: 0;
-  padding: var(--space-padding);
-  gap: var(--rail-gap);
+  padding: 0;
+  gap: 0;
 }
 
-.v2-ask-card .homework-task__read-text {
+.v2-ask-card .v2-sheet--ask {
   flex: 0 0 auto;
-}
-
-.v2-ask-card .v2-sheet--mini {
-  flex: 0 0 auto;
-  align-self: center;
   width: auto;
   max-width: 100%;
   max-height: 100%;
@@ -8863,9 +8862,27 @@ body[data-page="v2-creador"] [data-collapsed="true"] > .v2-bar-label {
   aspect-ratio: auto;
 }
 
-.v2-sheet--answer {
-  width: 100%;
+body[data-page="v2-clases"] .v2-ask-card .v2-item {
   border: var(--border-width) solid var(--color-border);
+}
+
+body[data-page="v2-clases"] .v2-ask-card .v2-item[data-kind="respuesta"],
+body[data-page="v2-clases"] .v2-ask-card .v2-item[data-kind="mat-respuesta"],
+body[data-page="v2-clases"] .v2-ask-card .v2-item[data-kind="dictado-respuesta"] {
+  border-color: #1d4ed8;
+  background: color-mix(in srgb, #93c5fd 42%, var(--color-surface));
+}
+
+body[data-page="v2-clases"] .v2-ask-card .v2-item__text {
+  padding: 0;
+  font-size: inherit;
+  line-height: inherit;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
 }
 
 .v2-frag-tray {

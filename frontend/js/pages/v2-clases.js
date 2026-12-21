@@ -16,6 +16,7 @@ import {
   nestPairs,
   paintOrder,
   placeItem,
+  sheetLattice,
   splitParagraphs,
   svgFromInk,
   svgPlain,
@@ -1133,6 +1134,12 @@ function paintRead() {
   readPane.append(body);
 }
 
+function askFrame(item) {
+  const prompt = (state.data?.class?.items || []).find((row) => row.id === item.pairId);
+  if (prompt?.w > 0 && prompt?.h > 0) return { prompt, frame: prompt };
+  return { prompt: null, frame: item };
+}
+
 function paintAsk() {
   const units = askUnits();
   const item = units[state.askAt] || units[0];
@@ -1141,24 +1148,30 @@ function paintAsk() {
     zoomPane.append(el("p", {}, "Esta hoja no tiene preguntas."));
     return;
   }
-  const prompt = (state.data.class.items || []).find((row) => row.id === item.pairId);
+  const { prompt, frame } = askFrame(item);
   const card = el("div", { class: "v2-ask-card" });
-  const promptText = unitText(prompt);
-  if (promptText) card.append(el("p", { class: "homework-task__read-text" }, promptText));
-  const box = el("div", { class: "v2-sheet v2-sheet--mini v2-sheet--answer" });
-  box.style.aspectRatio = `${item.w} / ${item.h}`;
-  const clone = { ...item, x: 0, y: 0 };
+  const box = el("div", { class: "v2-sheet v2-sheet--ask" });
+  box.dataset.frameW = String(frame.w);
+  box.dataset.frameH = String(frame.h);
+  box.style.aspectRatio = `${frame.w} / ${frame.h}`;
   void readV2Item(v2ItemKey(state.studentKey, state.planDay, state.section, item.sheet, item.id)).then((local) => {
     const work = (state.data.works || []).find((row) => row.sheet === item.sheet && row.itemId === item.id);
-    placeItem(box, clone, {
+    if (prompt) {
+      placeItem(box, { ...prompt, x: prompt.x - frame.x, y: prompt.y - frame.y }, {
+        pageW: frame.w,
+        pageH: frame.h,
+        ink: false,
+      });
+    }
+    placeItem(box, { ...item, x: item.x - frame.x, y: item.y - frame.y }, {
       svg: local?.svg || work?.svg,
-      pageW: item.w,
-      pageH: item.h,
+      pageW: frame.w,
+      pageH: frame.h,
       ink: state.data.access?.guardar !== false,
       tool: () => state.tool,
       color: () => state.color,
       stroke: () => state.stroke,
-      draw: (svg, row) => void onInkDone(item, svg),
+      draw: (svg) => void onInkDone(item, svg),
     });
     fitAskAnswer();
     void paintFragmentView();
@@ -1166,29 +1179,42 @@ function paintAsk() {
   card.append(box);
   zoomPane.append(card);
   fitAskAnswer();
+  requestAnimationFrame(() => fitAskAnswer());
 }
 
 function fitAskAnswer() {
   const card = zoomPane?.querySelector(".v2-ask-card");
-  const box = card?.querySelector(".v2-sheet--answer");
-  const item = askUnits()[state.askAt] || askUnits()[0];
-  if (!card || !box || !item?.w || !item?.h) return;
+  const box = card?.querySelector(".v2-sheet--ask");
+  const frameW = Number(box?.dataset.frameW);
+  const frameH = Number(box?.dataset.frameH);
+  if (!card || !box || !(frameW > 0) || !(frameH > 0)) return;
   const styles = getComputedStyle(card);
   const padX = (Number.parseFloat(styles.paddingLeft) || 0) + (Number.parseFloat(styles.paddingRight) || 0);
   const padY = (Number.parseFloat(styles.paddingTop) || 0) + (Number.parseFloat(styles.paddingBottom) || 0);
-  const gap = Number.parseFloat(styles.gap) || 0;
-  const prompt = card.querySelector(".homework-task__read-text");
   const availW = Math.max(0, card.clientWidth - padX);
-  const availH = Math.max(0, card.clientHeight - padY - (prompt ? prompt.offsetHeight + gap : 0));
+  const availH = Math.max(0, card.clientHeight - padY);
   let width = availW;
-  let height = width * (item.h / item.w);
+  let height = width * (frameH / frameW);
   if (height > availH && availH > 0) {
     height = availH;
-    width = height * (item.w / item.h);
+    width = height * (frameW / frameH);
   }
   const rootSize = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
   box.style.width = `${width / rootSize}rem`;
   box.style.height = `${height / rootSize}rem`;
+  fitAskFont(box, frameW);
+}
+
+function fitAskFont(stage, frameW) {
+  const width = stage.clientWidth;
+  if (!(width > 0) || !(frameW > 0)) return;
+  const root = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  const mm = width / frameW;
+  const page = currentPage();
+  const lattice = sheetLattice(state.section, page?.lattice);
+  const step = lattice === "grid" ? 3 : 4;
+  stage.style.fontSize = `${(3 * mm) / root}rem`;
+  stage.style.lineHeight = `${(step * mm) / root}rem`;
 }
 
 function paintProgress() {
