@@ -6,91 +6,106 @@
       "n": 1,
       "prompt": "Escribe solo los dos datos que faltan si alguien dice «léete ese poema, es increíble».",
       "expected": "El título y el autor. Si ayuda, también el tipo: cuento o poema.",
-      "kind": "identificacion"
+      "kind": "identificacion",
+      "example": "Le falta el nombre del poema y quién lo escribió; si no, no lo puedo buscar."
     },
     {
       "n": 2,
       "prompt": "Contesta sí o no: ¿«me gustó mucho» es una evidencia del texto?",
       "expected": "No. Es una opinión.",
-      "kind": "si-no"
+      "kind": "si-no",
+      "example": "No. «Me gustó mucho» habla de mí, no de lo que pasa en el texto."
     },
     {
       "n": 3,
       "prompt": "Contesta con una frase corta: en qué se diferencia una opinión de una evidencia.",
       "expected": "La opinión dice un gusto personal. La evidencia es un hecho del texto que se puede comprobar.",
-      "kind": "frase-corta"
+      "kind": "frase-corta",
+      "example": "Opinión es decir «me encantó», que solo habla de mí. Evidencia es decir algo que pasa de verdad en el cuento para que el otro sepa de qué trata."
     },
     {
       "n": 4,
       "prompt": "Contesta sí o no: ¿conviene contar quién es el culpable al recomendar un cuento de misterio?",
       "expected": "No.",
-      "kind": "si-no"
+      "kind": "si-no",
+      "example": "No. Si digo quién es el culpable, le quito la gracia al misterio."
     },
     {
       "n": 5,
       "prompt": "Contesta con una frase corta: por qué no se cuenta el final al recomendar.",
       "expected": "Porque contar el final quita la duda que invita a leer. Recomendar despierta interés, no resume el cierre.",
-      "kind": "frase-corta"
+      "kind": "frase-corta",
+      "example": "Porque si digo quién es el culpable, le quito la gracia al misterio y ya no va a querer leerlo para descubrirlo."
     },
     {
       "n": 6,
       "prompt": "Ficha: autor Horacio Quiroga, género cuento, detalle: un padre y su hijo intentan sobrevivir en la selva. Escribe solo lo que falta para identificar la obra.",
       "expected": "El título.",
-      "kind": "palabra"
+      "kind": "palabra",
+      "example": "Falta el título del cuento. Y también podría decir a quién le gustaría."
     },
     {
       "n": 7,
       "prompt": "convierte «Un poema cortito de lluvia que está chévere» en una recomendación.",
       "expected": "Una recomendación con título y autor, o por confirmar si no se saben, un rasgo concreto del poema y a quién le sirve.",
-      "kind": "frase-corta"
+      "kind": "frase-corta",
+      "example": "Te recomiendo un poema de lluvia (título y autor por confirmar) que describe muy bien el ruido del agua al caer. Te sirve si te gustan los textos cortos y fáciles de imaginar."
     },
     {
       "n": 8,
       "prompt": "a un compañero le aburren las historias largas y le gustan los acertijos. ¿Le recomiendas un cuento largo de detectives?",
       "expected": "Una condición: sí solo si el acertijo le importa más que lo largo; si no, no.",
-      "kind": "frase-corta"
+      "kind": "frase-corta",
+      "example": "Le diría que es largo, así que solo se lo recomiendo si le importa más resolver el acertijo que el hecho de que tenga muchas páginas."
     },
     {
       "n": 9,
       "prompt": "Contesta sí o no: ¿en una charla corta conviene empezar por el título y el autor?",
       "expected": "Sí.",
-      "kind": "si-no"
+      "kind": "si-no",
+      "example": "Sí. Así la persona sabe desde el principio de qué libro hablo."
     },
     {
       "n": 10,
       "prompt": "Contesta con una frase corta: por qué el título y el autor van primero.",
       "expected": "Porque así quien oye sabe de qué obra se habla mientras escucha el resto.",
-      "kind": "frase-corta"
+      "kind": "frase-corta",
+      "example": "Para que la persona sepa desde el principio de qué libro estoy hablando y no esté perdida escuchando detalles sin saber de qué es."
     },
     {
       "n": 11,
       "prompt": "Contesta con una frase corta: qué haces si no recuerdas con seguridad el autor.",
       "expected": "Decir que no se recuerda, o comprobarlo. No inventarlo.",
-      "kind": "frase-corta"
+      "kind": "frase-corta",
+      "example": "Decir la verdad: que no me acuerdo del autor y que hay que buscarlo, en vez de inventar un nombre."
     },
     {
       "n": 12,
       "prompt": "Escribe solo el título del cuento de la clase.",
       "expected": "La caja vacía.",
-      "kind": "palabra"
+      "kind": "palabra",
+      "example": "La caja vacía."
     },
     {
       "n": 13,
       "prompt": "Escribe solo el nombre de quien escribió «Azul de cartón».",
       "expected": "Luis Peña.",
-      "kind": "palabra"
+      "kind": "palabra",
+      "example": "Luis Peña."
     },
     {
       "n": 14,
       "prompt": "Elige una y escríbela: cuento o poema. Es «Azul de cartón».",
       "expected": "Poema.",
-      "kind": "eleccion"
+      "kind": "eleccion",
+      "example": "Poema."
     },
     {
       "n": 15,
       "prompt": "recomienda «La caja vacía» con su título, su autor, una evidencia sin final y a quién le sirve.",
       "expected": "La caja vacía, de Ana Ríos. Es un cuento. La caja llega cerrada. Sirve a quien quiere un misterio corto, sin contar el final.",
-      "kind": "frase-corta"
+      "kind": "frase-corta",
+      "example": "Te recomiendo «La caja vacía», de Ana Ríos. Es un cuento y la caja llega cerrada. Te sirve si te gusta un misterio corto."
     }
   ]
 }

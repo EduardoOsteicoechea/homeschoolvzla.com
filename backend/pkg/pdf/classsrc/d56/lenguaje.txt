@@ -1,36 +1,83 @@
 @@TITULO Lenguaje — Dos recomendaciones
 @@SUB Día 56 · 21 de diciembre de 2026
 
-Lo que aprendes hoy: a recomendar un cuento o un poema con el título, el autor y un motivo que se pueda comprobar.
-Esto es importante porque: en el taller de cajas y filtros, fase de taller esencial, otra persona tiene que poder encontrar la obra y decidir si le conviene.
+Lo que aprendes hoy: a recomendar obras literarias, cuentos o poemas, de modo que otra persona pueda ubicarlas, verificarlas y decidir si le conviene leerlas.
+Esto es importante porque: en el taller de cajas y filtros, fase de taller esencial, una recomendación sin estructura no se puede comprobar.
 
-## Un mensaje sin datos
+Hola. Hoy vas a trabajar en un problema que parece sencillo, pero en realidad es un ejercicio de **lógica, precisión y comunicación**: **recomendar obras literarias** (cuentos o poemas) de modo que otra persona pueda ubicarlas, verificarlas y decidir si le conviene leerlas.
+
+Si lees esto despacio, en voz alta o en silencio, deteniéndote a pensar en cada recuadro, al terminar tendrás un método completo que puedes usar en tu cuaderno y en exposiciones orales.
+
+## Qué es una estructura lógica
 @@C
-Alguien dice: «Ese cuento está buenísimo, léelo.» No hay título, así que no sabes qué buscar. No hay autor, así que no sabes quién lo escribió. «Buenísimo» es una opinión: dice cómo se sintió esa persona, no un hecho del texto.
+Mira la tarjeta: «La caja vacía», de Ana Ríos. Trae título, autor y un dato del cuento. Esa tarjeta se puede comprobar. Eso es una **estructura lógica**: un orden fijo de piezas donde cada parte depende de la anterior para que el resultado sea verificable.
 
-Una recomendación sin esos datos es como un paquete sin etiqueta. Puede traer algo bueno, y quien la oye no sabe cómo usarla.
+* Si falta la **entrada** (título y autor), no puedes comprobar el registro.
+* Si entregas **evidencia sin final**, creas un motivo real para leer.
+* Si aplicas una **condición** (si pasa X, entonces te sirve Y), la decisión deja de ser un azar.
 
-## Tres piezas de la recomendación
+## El fallo de las recomendaciones vagas
 @@C
-La tarjeta del cuento dice «La caja vacía», de Ana Ríos. Es un cuento: cuenta que una caja llega cerrada. Eso es la identificación: título, autor y tipo de obra, cuento o poema.
+Piensa en este mensaje: «Ese cuento está buenísimo, léelo.» ¿Qué ocurre si intentas actuar según esa instrucción?
 
-La evidencia es uno o dos datos reales del texto, sin contar el final. Aquí la evidencia es que la caja llega cerrada. La regla de ajuste dice a quién le sirve: si te gusta un misterio corto, este cuento te conviene porque quieres saber qué hay dentro.
+1. **No hay identificador:** no sabes qué título buscar en una biblioteca, catálogo o estante.
+2. **No hay autoría:** no sabes quién escribió el texto, lo cual importa para comparar estilos, ediciones o repertorios.
+3. **No hay evidencia:** «buenísimo» es una etiqueta subjetiva, no un hecho del texto.
+4. **No hay regla de encaje:** no sabes si el texto encaja con lo que a ti te interesa o te aburre.
 
-Si no recuerdas el título o el autor, no lo inventes. Escribe «por confirmar». Inventar rompe la pista: ya no se puede comprobar.
+En otras palabras: una recomendación sin estructura es como un paquete sin etiqueta. Puede contener algo valioso, pero el receptor no tiene cómo procesarlo.
 
-## Opinión, evidencia y el final
+## Los tres componentes obligatorios
 @@C
-«Me encantó» es una opinión. «Empieza con una caja cerrada» es evidencia: se puede mirar en el texto.
+Para que una recomendación literaria sea válida, debe incluir tres piezas en orden. En «La caja vacía», de Ana Ríos, el cuento cuenta que una caja llega cerrada.
 
-Recomendar no es contar el final. Si dices cómo termina, quitas la duda que invita a leer. La evidencia habla del comienzo o de la forma, nunca del cierre.
+* **Componente A — Identificación:** título exacto, nombre del autor o autora y tipo de obra (cuento o poema).
+* **Componente B — Evidencia pertinente (sin spoiler):** uno o dos datos reales del texto (el conflicto inicial, el escenario, el tono o una imagen central) que prueben de qué trata sin revelar el desenlace.
+* **Componente C — Regla de ajuste:** una conclusión condicional que conecta el texto con un perfil de lector («Si te interesa X, este texto te conviene porque Y»).
 
-## El orden y la condición
+**Regla de control de integridad:** si falta el título o el autor, no lo completes inventando. Marca el campo como «por confirmar». Inventar datos rompe la trazabilidad: ya no se puede seguir de dónde salió cada dato.
+
+## Opinión, evidencia y el spoiler
 @@C
-En una charla corta, primero van título, autor y tipo. Después la evidencia. Al final, a quién le sirve. Si dejas el título para el final, quien oye guarda detalles sueltos.
+No todo lo que dices sobre un libro tiene el mismo peso lógico.
 
-A veces dos cosas chocan. Un cuento de detectives puede ser largo. Si a alguien le aburren las historias largas y le gustan los acertijos, la respuesta es una condición: te lo recomiendo solo si el acertijo te importa más que lo largo.
+* **Opinión subjetiva:** «Me encantó», «es súper chévere», «me dio flojera». Informa sobre tu estado de ánimo, no sobre el contenido del texto.
+* **Evidencia textual:** «Empieza con una caja cerrada», «usa comparaciones cortas sobre el ruido de la lluvia». Informa sobre propiedades observables de la obra.
 
-La plantilla tiene cuatro líneas: título y autor, tipo, evidencia sin final, y a quién le sirve. El poema de la otra tarjeta es «Azul de cartón», de Luis Peña. Juega con la palabra azul.
+Una recomendación sólida puede incluir gusto personal al final, pero **se sostiene sobre evidencia**.
+
+Recomendar no es resumir el expediente completo. Si entregas el final o la identidad del culpable:
+
+* Destruyes la **incertidumbre útil** que motiva la lectura.
+* Conviertes una invitación en una entrega anticipada de resultados.
+
+Por eso, la evidencia debe describir el **planteamiento** o la **forma**, nunca el cierre. Spoiler es contar el final antes de tiempo.
+
+## El orden, la condición y la plantilla
+@@C
+Cuando recomiendas en voz alta, por ejemplo en una charla corta, el orden de los datos cambia la carga mental de quien escucha:
+
+1. **Primero:** el marco de referencia (título, autor o autora y género). Así el oyente sabe qué carpeta abrir en su mente.
+2. **Segundo:** la evidencia sin spoiler. Así evalúa el contenido mientras escucha.
+3. **Tercero:** la condición de ajuste. Así decide si le sirve o lo descarta.
+
+Si dejas el título para el final, obligas al oyente a retener detalles sueltos sin ancla.
+
+A veces dos reglas chocan:
+
+* Un cuento tiene un misterio excelente (punto a favor), pero es muy largo (posible punto en contra para quien se cansa rápido).
+* Un poema tiene imágenes muy claras, pero no recuerdas el nombre del autor.
+
+En esos casos, la respuesta madura no es un «sí» o «no» automático, sino una **condición**: «Te lo recomiendo solo si el acertijo te importa más que la extensión; si no, descártalo.»
+
+Antes de pasar a las preguntas, copia y llena estas cuatro líneas con un cuento o poema que ya conozcas. El poema de la otra tarjeta es «Azul de cartón», de Luis Peña. Juega con la palabra azul.
+
+1. **Título y autor o autora (o «por confirmar»):**
+2. **Tipo de obra:** cuento o poema
+3. **Evidencia real (sin final):**
+4. **Condición de ajuste («Sirve para quien... porque...»):**
+
+Léelo en voz alta una vez y comprueba: ¿cumple los tres componentes y respeta el orden?
 @@HOJA
 @@TITULO Actividades
 @@SUB Día 56 · 21 de diciembre de 2026 · La respuesta está en la clase.

@@ -16,6 +16,7 @@ type ReviewAnswerMeta struct {
 	Prompt   string `json:"prompt"`
 	Expected string `json:"expected"`
 	Kind     string `json:"kind"`
+	Example  string `json:"example"`
 }
 
 type reviewMetaDoc struct {

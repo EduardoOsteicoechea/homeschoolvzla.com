@@ -93,6 +93,8 @@ En la actividad y en el par, Deshacer quita el último trazo de esa caja, tambi�
 
 Matemática v2 pinta las unidades de la planilla, incluida la cuadrícula, y deja la tinta en las cajas verdes. El chat inmersivo recorta la pregunta abierta y manda ese recorte con el mensaje.
 
+La clase inmersiva de v2 lee el texto fuente de cada unidad, con `**negrita**` y listas, y no solo el SVG plano. El dictador lee ese mismo texto sin las marcas.
+
 ## Prueba a mano (no hay tests automáticos)
 
 1. Abre la misma hoja en la web y en el escritorio. El indicador debe ponerse verde en los dos.

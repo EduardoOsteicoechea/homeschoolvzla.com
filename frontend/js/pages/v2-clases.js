@@ -784,6 +784,58 @@ function unitText(item) {
   return svgPlain(item?.svg);
 }
 
+function speakPlain(text) {
+  return String(text || "")
+    .replace(/\*\*/g, "")
+    .replace(/^\s*(?:[*-]|\d+\.)\s+/gm, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function listKind(line) {
+  const raw = String(line || "").trim();
+  if (raw.startsWith("* ") || raw.startsWith("- ")) return "ul";
+  if (/^\d+\.\s/.test(raw)) return "ol";
+  return "";
+}
+
+function appendRichInline(parent, text) {
+  const raw = String(text || "");
+  const re = /\*\*(.+?)\*\*/g;
+  let last = 0;
+  let match = re.exec(raw);
+  while (match) {
+    if (match.index > last) parent.append(document.createTextNode(raw.slice(last, match.index)));
+    parent.append(el("strong", {}, match[1]));
+    last = match.index + match[0].length;
+    match = re.exec(raw);
+  }
+  if (last < raw.length) parent.append(document.createTextNode(raw.slice(last)));
+}
+
+function paintRich(block, raw) {
+  const lines = String(raw || "").split(/\n/).map((line) => line.trim()).filter(Boolean);
+  if (!lines.length) return false;
+  const kind = listKind(lines[0]);
+  if (kind && lines.every((line) => listKind(line) === kind)) {
+    const list = el(kind, { class: "homework-task__read-list" });
+    for (const line of lines) {
+      const body = kind === "ul" ? line.replace(/^[*-]\s+/, "") : line.replace(/^\d+\.\s+/, "");
+      const item = el("li");
+      appendRichInline(item, body);
+      list.append(item);
+    }
+    block.append(list);
+    return true;
+  }
+  for (const line of lines) {
+    const p = el("p", { class: "homework-task__read-text" });
+    appendRichInline(p, line);
+    block.append(p);
+  }
+  return true;
+}
+
 function classUnits() {
   const sheet = classSheetIndex();
   if (!sheet) return [];
@@ -1065,8 +1117,9 @@ function paintRead() {
   readPane.replaceChildren();
   const body = el("div", { class: "homework-task__read-body" });
   const block = el("div", { class: "homework-task__read-block" });
-  const text = unitText(item);
-  if (text) block.append(el("p", { class: "homework-task__read-text" }, text));
+  const marked = String(item?.text || "").trim();
+  if (marked) paintRich(block, marked);
+  else if (unitText(item)) block.append(el("p", { class: "homework-task__read-text" }, unitText(item)));
   else if (item?.svg) {
     const wrap = el("div", { class: "v2-item__svg" });
     wrap.innerHTML = item.svg;
@@ -1160,7 +1213,7 @@ function classSpeakButton() {
   if (state.data?.access?.audio === false) return null;
   const button = railButton("Dictador", () => {
     const unit = classUnits()[state.classAt];
-    void playSpeak(unitText(unit));
+    void playSpeak(speakPlain(unitText(unit)));
   }, { icon: "volume_up" });
   const voice = el("span", { class: "homework-progress-rail__voice", "aria-hidden": "true" });
   voice.append(el("span"), el("span"), el("span"));

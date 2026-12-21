@@ -35,11 +35,18 @@ type unitItem struct {
 	italic  bool
 }
 
+type textRun struct {
+	text string
+	bold bool
+}
+
 type unitLine struct {
 	text   string
 	bold   bool
 	italic bool
 	gray   bool
+	indent float64
+	runs   []textRun
 }
 
 func snapMm(v float64) float64 {
@@ -203,6 +210,7 @@ func parseUnitItems(src string) []unitItem {
 	group := 0
 	inGroup := false
 	nextItalic := false
+	inActivity := false
 	for i := 0; i < len(lines); i++ {
 		raw := strings.TrimSpace(lines[i])
 		if raw == "@@COL" || strings.HasPrefix(raw, "@@TITULO ") || strings.HasPrefix(raw, "@@SUB ") {
@@ -237,6 +245,7 @@ func parseUnitItems(src string) []unitItem {
 		}
 		if raw == "@@HOJA" {
 			inGroup = false
+			inActivity = true
 			items = append(items, unitItem{kind: "sheet"})
 			continue
 		}
@@ -291,22 +300,33 @@ func parseUnitItems(src string) []unitItem {
 			items = append(items, item)
 			continue
 		}
-		if _, ok := activityNumber(raw); ok {
-			rules := 0
-			if i+1 < len(lines) && strings.HasPrefix(strings.TrimSpace(lines[i+1]), "____") {
-				rules = unitRules
-				for i+1 < len(lines) && strings.HasPrefix(strings.TrimSpace(lines[i+1]), "____") {
-					i++
+		if inActivity {
+			if _, ok := activityNumber(raw); ok {
+				rules := 0
+				if i+1 < len(lines) && strings.HasPrefix(strings.TrimSpace(lines[i+1]), "____") {
+					rules = unitRules
+					for i+1 < len(lines) && strings.HasPrefix(strings.TrimSpace(lines[i+1]), "____") {
+						i++
+					}
 				}
+				item := unitItem{kind: "question", text: raw, rules: rules}
+				if inGroup {
+					item.group = group
+				}
+				items = append(items, item)
+				continue
 			}
-			item := unitItem{kind: "question", text: raw, rules: rules}
-			if inGroup {
-				item.group = group
+		}
+		if isListLine(raw) {
+			if len(items) > 0 && items[len(items)-1].kind == "paragraph" && paragraphIsList(items[len(items)-1].text) {
+				items[len(items)-1].text += "\n" + raw
+				continue
 			}
-			items = append(items, item)
+			items = append(items, unitItem{kind: "paragraph", text: raw, italic: nextItalic})
+			nextItalic = false
 			continue
 		}
-		if len(items) > 0 && items[len(items)-1].kind == "paragraph" {
+		if len(items) > 0 && items[len(items)-1].kind == "paragraph" && !paragraphIsList(items[len(items)-1].text) {
 			items[len(items)-1].text += " " + raw
 			continue
 		}
@@ -323,14 +343,176 @@ func parseUnitItems(src string) []unitItem {
 }
 
 func wrapItem(text, _ string, width float64, bold bool) []unitLine {
-	var lines []unitLine
-	for _, line := range wrapText(text, width, bold) {
-		lines = append(lines, unitLine{text: line, bold: bold})
+	if paragraphIsList(text) {
+		var lines []unitLine
+		for _, raw := range strings.Split(text, "\n") {
+			lines = append(lines, wrapListLine(strings.TrimSpace(raw), width, bold)...)
+		}
+		return lines
 	}
+	lines := wrapRich(text, width, bold)
 	if len(lines) == 0 && text != "" {
-		lines = []unitLine{{text: text, bold: bold}}
+		plain := stripBoldMarks(text)
+		lines = []unitLine{{text: plain, bold: bold, runs: []textRun{{text: plain, bold: bold}}}}
 	}
 	return lines
+}
+
+func isListLine(raw string) bool {
+	if strings.HasPrefix(raw, "* ") || strings.HasPrefix(raw, "- ") {
+		return true
+	}
+	_, ok := activityNumber(raw)
+	return ok
+}
+
+func paragraphIsList(text string) bool {
+	first := text
+	if i := strings.IndexByte(text, '\n'); i >= 0 {
+		first = text[:i]
+	}
+	return isListLine(strings.TrimSpace(first))
+}
+
+func listPrefix(raw string) (string, string) {
+	if strings.HasPrefix(raw, "* ") || strings.HasPrefix(raw, "- ") {
+		return "• ", strings.TrimSpace(raw[2:])
+	}
+	if n, ok := activityNumber(raw); ok {
+		rest := strings.TrimSpace(raw[len(n)+1:])
+		return n + ". ", rest
+	}
+	return "", raw
+}
+
+func stripBoldMarks(s string) string {
+	return strings.ReplaceAll(s, "**", "")
+}
+
+type richWord struct {
+	text string
+	bold bool
+	glue bool
+}
+
+func splitRichWords(s string, forceBold bool) []richWord {
+	var words []richWord
+	bold := forceBold
+	var cur strings.Builder
+	curBold := bold
+	glue := false
+	flush := func() {
+		if cur.Len() == 0 {
+			return
+		}
+		words = append(words, richWord{text: cur.String(), bold: curBold, glue: glue})
+		cur.Reset()
+		glue = true
+	}
+	runes := []rune(s)
+	for i := 0; i < len(runes); i++ {
+		if i+1 < len(runes) && runes[i] == '*' && runes[i+1] == '*' {
+			flush()
+			if !forceBold {
+				bold = !bold
+			}
+			curBold = bold
+			i++
+			continue
+		}
+		if runes[i] == ' ' || runes[i] == '\t' {
+			flush()
+			curBold = bold
+			glue = false
+			continue
+		}
+		if cur.Len() == 0 {
+			curBold = bold
+		}
+		cur.WriteRune(runes[i])
+	}
+	flush()
+	return words
+}
+
+func richWordWidth(word richWord) float64 {
+	return textWidth(word.text, word.bold)
+}
+
+func wrapRich(s string, width float64, forceBold bool) []unitLine {
+	words := splitRichWords(s, forceBold)
+	if len(words) == 0 {
+		return nil
+	}
+	var lines []unitLine
+	var cur []richWord
+	curW := 0.0
+	flush := func() {
+		if len(cur) == 0 {
+			return
+		}
+		lines = append(lines, lineFromWords(cur, forceBold))
+		cur = nil
+		curW = 0
+	}
+	for _, word := range words {
+		add := richWordWidth(word)
+		if len(cur) > 0 && !word.glue {
+			add += textWidth(" ", forceBold || word.bold)
+		}
+		if len(cur) > 0 && curW+add > width {
+			flush()
+			word.glue = false
+			add = richWordWidth(word)
+		}
+		cur = append(cur, word)
+		curW += add
+	}
+	flush()
+	return lines
+}
+
+func lineFromWords(words []richWord, forceBold bool) unitLine {
+	var runs []textRun
+	var plain strings.Builder
+	for i, word := range words {
+		piece := word.text
+		if i > 0 && !word.glue {
+			piece = " " + piece
+		}
+		plain.WriteString(piece)
+		if n := len(runs); n > 0 && runs[n-1].bold == word.bold {
+			runs[n-1].text += piece
+			continue
+		}
+		runs = append(runs, textRun{text: piece, bold: word.bold || forceBold})
+	}
+	return unitLine{text: plain.String(), bold: forceBold, runs: runs}
+}
+
+func wrapListLine(raw string, width float64, bold bool) []unitLine {
+	prefix, body := listPrefix(raw)
+	prefixW := textWidth(prefix, bold)
+	inner := width - prefixW
+	if inner < unitRow {
+		inner = width
+		prefixW = 0
+		prefix = ""
+	}
+	wrapped := wrapRich(body, inner, bold)
+	if len(wrapped) == 0 {
+		plain := prefix + stripBoldMarks(body)
+		return []unitLine{{text: plain, bold: bold, runs: []textRun{{text: plain, bold: bold}}}}
+	}
+	for i := range wrapped {
+		if i == 0 && prefix != "" {
+			wrapped[i].runs = append([]textRun{{text: prefix, bold: bold}}, wrapped[i].runs...)
+			wrapped[i].text = prefix + wrapped[i].text
+			continue
+		}
+		wrapped[i].indent = prefixW
+	}
+	return wrapped
 }
 
 type unitFlow struct {
@@ -430,8 +612,22 @@ func textBodyLines(lines []unitLine) string {
 		if line.italic {
 			style = ` font-style="italic"`
 		}
+		x := snapMm(unitInset + line.indent)
+		if len(line.runs) > 0 {
+			fmt.Fprintf(&b, `<text x="%.2f" y="%.2f" font-size="%.2f" font-weight="400"%s%s font-family="Helvetica, Arial, sans-serif">`,
+				x, y, unitRow, style, fill)
+			for _, run := range line.runs {
+				if run.bold {
+					fmt.Fprintf(&b, `<tspan font-weight="700">%s</tspan>`, xmlText(run.text))
+					continue
+				}
+				b.WriteString(xmlText(run.text))
+			}
+			b.WriteString(`</text>`)
+			continue
+		}
 		fmt.Fprintf(&b, `<text x="%.2f" y="%.2f" font-size="%.2f" font-weight="%s"%s%s font-family="Helvetica, Arial, sans-serif">%s</text>`,
-			unitInset, y, unitRow, weight, style, fill, xmlText(line.text))
+			x, y, unitRow, weight, style, fill, xmlText(line.text))
 	}
 	return b.String()
 }
@@ -619,6 +815,16 @@ func (f *unitFlow) place(kind, body string, rows int, bold bool) SheetUnit {
 		f.advance()
 	}
 	return unit
+}
+
+func (f *unitFlow) stampText(text string) {
+	for p := len(f.pages) - 1; p >= 0; p-- {
+		if len(f.pages[p]) == 0 {
+			continue
+		}
+		f.pages[p][len(f.pages[p])-1].Text = text
+		return
+	}
 }
 
 func (f *unitFlow) gap() {
@@ -1337,6 +1543,7 @@ func renderSheetUnits(planDay int, section, src string, layout *SheetLayout) ([]
 			flow.skip(promptRows + rules)
 		}
 		q := flow.place("question", textBodyLines(lines), promptRows, false)
+		flow.stampText(item.text)
 		open = &q
 		if rules > 0 {
 			ans := flow.place("answer", ruleBody(rules, q.W), rules, false)
@@ -1452,6 +1659,7 @@ func renderSheetUnits(planDay int, section, src string, layout *SheetLayout) ([]
 			} else {
 				flow.place("heading", body, len(lines), true)
 			}
+			flow.stampText(item.text)
 		case "paragraph":
 			closeQuestion()
 			width := flow.width()
@@ -1468,6 +1676,7 @@ func renderSheetUnits(planDay int, section, src string, layout *SheetLayout) ([]
 				break
 			}
 			flow.place("paragraph", textBodyLines(lines), len(lines), false)
+			flow.stampText(item.text)
 		case "question":
 			closeQuestion()
 			extra := 0

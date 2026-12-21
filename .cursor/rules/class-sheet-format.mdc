@@ -10,6 +10,8 @@ La hoja es apaisada, dos columnas. El texto se lee. Un renglón por frase, sin a
 
 El formato base usa `## ` (negrita y un hueco), una línea en blanco (pausa corta), `@@HOJA` (otra hoja), `@@C` (el párrafo siguiente va en letra inclinada: es el ejemplo, y la frase de después dice qué tipo es) y `____________________________________` (raya para escribir). No uses `@@EN`, `@@COL` ni `@@TRES`. Si una hoja vieja todavía los trae, no los copies a la siguiente.
 
+Dentro de un párrafo, `**así**` pinta esa parte en negrita. Una línea que empieza por `* ` o `- ` es una viñeta. Antes de `@@HOJA`, una línea que empieza por `1. ` es un ítem de lista numerada, no una pregunta. Cada ítem va en su renglón, sin línea en blanco entre ítems de la misma lista. La hoja y la clase inmersiva muestran esas marcas.
+
 La hoja se lee en español. La materia Inglés sigue en el programa: el niño escribe ahí las frases en inglés que pide esa clase, dentro del texto en español.
 
 La hoja se lee en español. No pongas `@@EN` debajo de cada frase. Si una fuente vieja todavía trae esa línea, el render no la dibuja. La materia Inglés sigue en el programa: el niño escribe ahí las frases en inglés que pide esa clase, dentro del texto en español.

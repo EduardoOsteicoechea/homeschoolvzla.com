@@ -300,6 +300,7 @@ type SheetUnit struct {
 	H     float64 `json:"h"`
 	Rev   int     `json:"rev"`
 	SVG   string  `json:"svg"`
+	Text  string  `json:"text,omitempty"`
 }
 
 // HomeworkPage is one physical sheet and, on an activity sheet, its question rectangles.

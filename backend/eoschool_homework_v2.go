@@ -313,7 +313,7 @@ func generateHomeworkV2(planDay int, section string) (homeworkV2SheetDoc, error)
 				item := homeworkV2Item{
 					ID: unit.ID, Kind: "unidad", Sheet: sheet,
 					X: unit.X, Y: unit.Y, W: unit.W, H: unit.H,
-					SVG: unit.SVG, Read: true, Section: section, PlanDay: planDay,
+					Text: unit.Text, SVG: unit.SVG, Read: true, Section: section, PlanDay: planDay,
 				}
 				if item.ID == "" || !homeworkV2ItemID.MatchString(item.ID) {
 					item.ID = nextID("u")

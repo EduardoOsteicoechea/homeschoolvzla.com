@@ -571,6 +571,10 @@ func (a *App) reviewJudgeUser(ctx context.Context, age int, sheet, question, ans
 		b.WriteString(strings.TrimSpace(meta.Expected))
 		b.WriteString("\nTipo de respuesta:\n")
 		b.WriteString(strings.TrimSpace(meta.Kind))
+		if example := strings.TrimSpace(meta.Example); example != "" {
+			b.WriteString("\nEjemplo aceptable:\n")
+			b.WriteString(example)
+		}
 		b.WriteString("\nLa respuesta esperada no se le dicta al niño. Sirve para juzgar si lo escrito cumple.")
 	}
 	b.WriteString("\nLa nota es solo de esta pregunta. Las otras preguntas son contexto. Si esta habla de un color o de un rollo, el dato está en la pregunta que pide pintar, no en otro párrafo de la clase.\n\nRespuesta del niño:\n")
