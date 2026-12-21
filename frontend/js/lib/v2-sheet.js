@@ -27,19 +27,47 @@ export function drawLattice(svg) {
   }
 }
 
+const MATH_GAPS = new Set([9, 19, 20, 21, 22, 30, 43, 44, 45, 46, 56, 66, 67, 68, 69]);
+const MATH_COLS = 89;
+const MATH_ROWS = 68;
+const MATH_GRID_ROW = 2;
+
 export function drawGrid(svg) {
   const ns = "http://www.w3.org/2000/svg";
-  for (let y = MARGIN; y + CELL <= PAGE_H - MARGIN + 0.001; y += CELL) {
-    for (let x = MARGIN; x + CELL <= PAGE_W - MARGIN + 0.001; x += CELL) {
-      const cell = document.createElementNS(ns, "rect");
-      cell.setAttribute("x", String(x));
-      cell.setAttribute("y", String(y));
-      cell.setAttribute("width", String(CELL));
-      cell.setAttribute("height", String(CELL));
-      cell.setAttribute("fill", "none");
-      cell.setAttribute("stroke", "#e4e4e7");
-      cell.setAttribute("stroke-width", "0.13");
-      svg.appendChild(cell);
+  const yTop = MARGIN + MATH_GRID_ROW * CELL;
+  const yBot = MARGIN + MATH_ROWS * CELL;
+  for (let c = 0; c <= MATH_COLS; c += 1) {
+    const leftGap = c > 0 && MATH_GAPS.has(c - 1);
+    const rightGap = c < MATH_COLS && MATH_GAPS.has(c);
+    if (leftGap && rightGap) continue;
+    const line = document.createElementNS(ns, "line");
+    const x = MARGIN + c * CELL;
+    line.setAttribute("x1", String(x));
+    line.setAttribute("y1", String(yTop));
+    line.setAttribute("x2", String(x));
+    line.setAttribute("y2", String(yBot));
+    line.setAttribute("stroke", "#f0f0f0");
+    line.setAttribute("stroke-width", "0.13");
+    svg.appendChild(line);
+  }
+  for (let r = MATH_GRID_ROW; r <= MATH_ROWS; r += 1) {
+    const y = MARGIN + r * CELL;
+    let c = 0;
+    while (c < MATH_COLS) {
+      if (MATH_GAPS.has(c)) {
+        c += 1;
+        continue;
+      }
+      const start = c;
+      while (c < MATH_COLS && !MATH_GAPS.has(c)) c += 1;
+      const line = document.createElementNS(ns, "line");
+      line.setAttribute("x1", String(MARGIN + start * CELL));
+      line.setAttribute("y1", String(y));
+      line.setAttribute("x2", String(MARGIN + c * CELL));
+      line.setAttribute("y2", String(y));
+      line.setAttribute("stroke", "#f0f0f0");
+      line.setAttribute("stroke-width", "0.13");
+      svg.appendChild(line);
     }
   }
 }
@@ -384,9 +412,9 @@ export function snapSheetItems(items, lattice) {
       item.w = parent.w;
       item.y = parent.y + (parent.promptH || 0) + GAP;
       parent.h = (parent.promptH || 0) + GAP + item.h;
+      item.x = Math.min(Math.max(parent.x, item.x), parent.x + parent.w - item.w);
+      item.y = Math.min(Math.max(parent.y, item.y), parent.y + parent.h - item.h);
     }
-    item.x = Math.min(Math.max(parent.x, item.x), parent.x + parent.w - item.w);
-    item.y = Math.min(Math.max(parent.y, item.y), parent.y + parent.h - item.h);
   }
 }
 

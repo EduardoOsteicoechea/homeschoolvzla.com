@@ -880,7 +880,8 @@ async function paint() {
   const page = currentPage();
   sheetEl.replaceChildren();
   sheetEl.classList.add("v2-sheet");
-  sheetEl.appendChild(blankSheetSVG(page?.header || "", false));
+  const lattice = sheetLattice(state.section, page?.lattice);
+  sheetEl.appendChild(blankSheetSVG(page?.header || "", lattice === "grid" ? "grid" : false));
   const works = new Map((state.data.works || []).map((row) => [`${row.sheet}|${row.itemId}`, row]));
   for (const item of paintOrder(pageItems())) {
     const key = v2ItemKey(state.studentKey, state.planDay, state.section, item.sheet, item.id);
@@ -1214,7 +1215,13 @@ function paintRead() {
 
 function askFrame(item) {
   const prompt = (state.data?.class?.items || []).find((row) => row.id === item.pairId);
-  if (prompt?.w > 0 && prompt?.h > 0) return { prompt, frame: prompt };
+  if (prompt?.w > 0 && prompt?.h > 0) {
+    const x = Math.min(prompt.x, item.x);
+    const y = Math.min(prompt.y, item.y);
+    const right = Math.max(prompt.x + prompt.w, item.x + item.w);
+    const bottom = Math.max(prompt.y + prompt.h, item.y + item.h);
+    return { prompt, frame: { x, y, w: right - x, h: bottom - y } };
+  }
   return { prompt: null, frame: item };
 }
 
