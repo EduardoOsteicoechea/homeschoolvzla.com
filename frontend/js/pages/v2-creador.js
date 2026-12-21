@@ -53,12 +53,15 @@ const tray = root.querySelector("[data-layers-tray]");
 const layersList = root.querySelector("[data-layers-list]");
 const editRail = root.querySelector("[data-edit-rail]");
 const dataTray = root.querySelector("[data-frag-data]");
+const dataFields = root.querySelector("[data-frag-fields]");
 const addModal = root.querySelector("[data-add-modal]");
 const collapseTools = root.querySelector("[data-collapse=tools]");
 const collapseLayers = root.querySelector("[data-collapse=layers]");
 const collapseRail = root.querySelector("[data-collapse=rail]");
+const collapseData = root.querySelector("[data-collapse=data]");
 const RAIL_W = "calc((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width))";
 const MODAL_W = "var(--modal-width)";
+const COLLAPSED_W = "calc(var(--icon-size) * 1.25)";
 const state = {
   id: "",
   title: "Clase nueva",
@@ -94,6 +97,7 @@ if (!isPlatformAdmin()) {
   collapseTools.hidden = false;
   collapseLayers.hidden = false;
   collapseRail.hidden = false;
+  collapseData.hidden = true;
   fillTools();
   bind();
   paintRail();
@@ -190,6 +194,7 @@ function bind() {
     paintLayers();
   });
   collapseRail.addEventListener("click", () => toggleCollapse(editRail, collapseRail, "Plegar edición", "Mostrar edición"));
+  collapseData.addEventListener("click", () => toggleCollapse(dataTray, collapseData, "Plegar datos del fragmento", "Mostrar datos del fragmento"));
   const menu = document.querySelector(".site-menu");
   if (menu) new MutationObserver(() => layoutBars()).observe(menu, { attributes: true, attributeFilter: ["hidden"] });
 }
@@ -198,30 +203,51 @@ function joinLeft(parts) {
   return parts.length === 1 ? parts[0] : `calc(${parts.join(" + ")})`;
 }
 
+function barOpen(panel) {
+  return !panel.hidden;
+}
+
+function barCollapsed(panel) {
+  return panel.dataset.collapsed === "true";
+}
+
+function barWidth(panel, openW) {
+  return barCollapsed(panel) ? COLLAPSED_W : openW;
+}
+
+function showDataTray(on) {
+  dataTray.hidden = !on;
+  collapseData.hidden = !on;
+}
+
 function layoutBars() {
   const parts = [RAIL_W];
   if (document.querySelector(".site-menu:not([hidden])")) parts.push(MODAL_W);
   tools.style.left = joinLeft(parts);
-  if (!tools.hidden) parts.push(MODAL_W);
+  if (barOpen(tools)) parts.push(barWidth(tools, MODAL_W));
   collapseTools.style.left = joinLeft(parts);
   tray.style.left = joinLeft(parts);
-  if (!tray.hidden) parts.push(MODAL_W);
+  if (barOpen(tray)) parts.push(barWidth(tray, MODAL_W));
   collapseLayers.style.left = joinLeft(parts);
   editRail.style.left = joinLeft(parts);
-  if (!editRail.hidden) parts.push(RAIL_W);
+  if (barOpen(editRail)) parts.push(barWidth(editRail, RAIL_W));
   collapseRail.style.left = joinLeft(parts);
   dataTray.style.left = joinLeft(parts);
-  if (!dataTray.hidden) parts.push(MODAL_W);
+  if (barOpen(dataTray)) parts.push(barWidth(dataTray, MODAL_W));
+  collapseData.style.left = joinLeft(parts);
   const main = document.querySelector("main");
   if (main) main.style.marginLeft = joinLeft(parts);
 }
 
+function setCollapsed(panel, button, collapsed, closeLabel, openLabel) {
+  panel.dataset.collapsed = collapsed ? "true" : "false";
+  button.setAttribute("aria-expanded", String(!collapsed));
+  button.setAttribute("aria-label", collapsed ? openLabel : closeLabel);
+  button.querySelector(".material-symbols-outlined").textContent = collapsed ? "chevron_right" : "chevron_left";
+}
+
 function toggleCollapse(panel, button, closeLabel, openLabel) {
-  panel.hidden = !panel.hidden;
-  const open = !panel.hidden;
-  button.setAttribute("aria-expanded", String(open));
-  button.setAttribute("aria-label", open ? closeLabel : openLabel);
-  button.querySelector(".material-symbols-outlined").textContent = open ? "chevron_left" : "chevron_right";
+  setCollapsed(panel, button, !barCollapsed(panel), closeLabel, openLabel);
   layoutBars();
 }
 
@@ -241,17 +267,15 @@ function railButton(title, onClick, icon, pressed) {
 }
 
 function paintRail() {
+  const railLabel = editRail.querySelector(".v2-bar-label");
   editRail.replaceChildren(
+    ...(railLabel ? [railLabel] : []),
     railButton("Añadir", openAddModal, "add"),
     railButton("Fragmentos", () => {
-      tray.hidden = !tray.hidden;
-      collapseLayers.setAttribute("aria-expanded", String(!tray.hidden));
-      collapseLayers.setAttribute("aria-label", tray.hidden ? "Mostrar fragmentos" : "Plegar fragmentos");
-      collapseLayers.querySelector(".material-symbols-outlined").textContent = tray.hidden ? "chevron_right" : "chevron_left";
+      toggleCollapse(tray, collapseLayers, "Plegar fragmentos", "Mostrar fragmentos");
       paintRail();
       paintLayers();
-      layoutBars();
-    }, "layers", !tray.hidden),
+    }, "layers", !barCollapsed(tray)),
     railButton("Mover", () => {
       state.tool = state.tool === "pan" ? "edit" : "pan";
       paintRail();
@@ -362,7 +386,7 @@ function addItem(kind) {
     state.selected = id;
   }
   state.mode = "sheet";
-  dataTray.hidden = false;
+  showDataTray(true);
   paintRail();
   paint();
 }
@@ -503,7 +527,7 @@ function selectItem(id, cycle) {
   const item = state.items.find((row) => row.id === id);
   if (cycle && item && state.selected === id && item.pairId) state.selected = item.pairId;
   else state.selected = id;
-  dataTray.hidden = !state.selected;
+  showDataTray(Boolean(state.selected));
   paint();
 }
 
@@ -732,14 +756,14 @@ function field(label, value, onInput, multiline) {
 
 function paintData() {
   const item = selectedItem();
-  dataTray.hidden = !item;
-  dataTray.replaceChildren();
+  showDataTray(Boolean(item));
+  dataFields.replaceChildren();
   if (!item) return;
   const title = document.createElement("h2");
   title.className = "v2-layers__title";
   title.textContent = item.kind;
-  dataTray.append(title);
-  dataTray.append(field("Texto", item.text, (value) => { item.text = value; paintSheetText(item); }, true));
+  dataFields.append(title);
+  dataFields.append(field("Texto", item.text, (value) => { item.text = value; paintSheetText(item); }, true));
   if (item.kind === "pregunta" || item.kind === "mat" || item.kind === "multiplicacion" || item.kind === "division" || item.kind === "redondeo") {
     const type = document.createElement("label");
     type.textContent = "Tipo de pregunta";
@@ -753,16 +777,16 @@ function paintData() {
     }
     select.addEventListener("change", () => { item.questionType = select.value; });
     type.append(select);
-    dataTray.append(type);
-    dataTray.append(field("Objetivo de aprendizaje", item.objective, (value) => { item.objective = value; }, true));
-    dataTray.append(field("Pista de respuesta", item.hint, (value) => { item.hint = value; }, true));
+    dataFields.append(type);
+    dataFields.append(field("Objetivo de aprendizaje", item.objective, (value) => { item.objective = value; }, true));
+    dataFields.append(field("Pista de respuesta", item.hint, (value) => { item.hint = value; }, true));
   }
   const metaTitle = document.createElement("p");
   metaTitle.textContent = "Campos extra";
-  dataTray.append(metaTitle);
+  dataFields.append(metaTitle);
   item.meta = item.meta || [];
   item.meta.forEach((row, index) => {
-    dataTray.append(field(row.key || `Campo ${index + 1}`, row.value, (value) => { row.value = value; }));
+    dataFields.append(field(row.key || `Campo ${index + 1}`, row.value, (value) => { row.value = value; }));
   });
   const add = document.createElement("button");
   add.type = "button";
@@ -771,7 +795,7 @@ function paintData() {
     item.meta.push({ key: `campo${item.meta.length + 1}`, value: "" });
     paintData();
   });
-  dataTray.append(add);
+  dataFields.append(add);
 }
 
 function paintSheetText(item) {
