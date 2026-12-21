@@ -8546,8 +8546,12 @@ body[data-page="v2-creador"]:has(.site-menu:not([hidden])):has(.v2-layers:not([h
 }
 
 .v2-ask-card .v2-sheet--mini {
-  flex: 1;
-  min-height: 12rem;
+  flex: 0 0 auto;
+  align-self: center;
+  width: auto;
+  max-width: 100%;
+  max-height: 100%;
+  min-height: 0;
   aspect-ratio: auto;
 }
 

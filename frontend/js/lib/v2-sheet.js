@@ -99,6 +99,7 @@ export function placeItem(host, item, opts) {
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("class", "v2-item__ink");
     svg.setAttribute("viewBox", `0 0 ${item.w} ${item.h}`);
+    svg.setAttribute("preserveAspectRatio", "none");
     if (opts?.svg) svg.innerHTML = innerSVG(opts.svg);
     box.appendChild(svg);
     if (opts?.draw) bindInk(svg, item, opts);

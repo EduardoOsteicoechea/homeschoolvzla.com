@@ -84,6 +84,7 @@
 | web | La hoja y la clase inmersiva de v2 muestran viñetas y negritas. Lenguaje del día 56 usa esas marcas en la recomendación literaria. | Las listas se aplastaban en un párrafo y la lectura grande perdía el formato. |
 | web | En clases v2, los cuadritos de la barra de progreso se desplazan y dejan ver las flechas de abajo. | Con muchas unidades, los cuadritos tapaban la sección inferior de esa barra. |
 | web | El creador v2 elige la hoja con un desplegable y muestra las capas en una barra a la izquierda. | La clase generada tiene varias hojas y el tray de capas quedaba debajo, fuera de la vista. |
+| web | En clases v2 el botón de grosor muestra el icono, y el área dibujable de la actividad inmersiva guarda la misma proporción que el fragmento de la hoja. | El grosor quedaba en un hueco vacío y el lienzo inmersivo se estiraba distinto al recuadro de la respuesta. |
 
 ## Siguiente, en orden
 

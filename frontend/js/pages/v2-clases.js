@@ -181,11 +181,7 @@ function colorButton() {
 }
 
 function strokeButton() {
-  const button = railButton(`Grosor ${state.stroke} mm`, openStrokeModal, {});
-  const mark = el("span", { class: "homework-task__stroke" });
-  mark.style.height = `${Math.max(0.125, state.stroke * 4)}rem`;
-  button.replaceChildren(mark);
-  return button;
+  return railButton(`Grosor ${state.stroke} mm`, openStrokeModal, { icon: "line_weight" });
 }
 
 function brushButton() {
@@ -220,7 +216,10 @@ function build() {
   compareModal = buildCompareModal();
   fragTray = el("aside", { class: "v2-frag-tray", hidden: "", "aria-label": "Fragmentos" });
   document.body.append(fragTray);
-  window.addEventListener("resize", fitSheet);
+  window.addEventListener("resize", () => {
+    fitSheet();
+    fitAskAnswer();
+  });
   window.addEventListener("online", () => { void flushQueue(); paintSync(); });
   window.addEventListener("offline", paintSync);
   document.addEventListener("fullscreenchange", paintRail);
@@ -1144,6 +1143,7 @@ function paintAsk() {
   const promptText = unitText(prompt);
   if (promptText) card.append(el("p", { class: "homework-task__read-text" }, promptText));
   const box = el("div", { class: "v2-sheet v2-sheet--mini v2-sheet--answer" });
+  box.style.aspectRatio = `${item.w} / ${item.h}`;
   const clone = { ...item, x: 0, y: 0 };
   void readV2Item(v2ItemKey(state.studentKey, state.planDay, state.section, item.sheet, item.id)).then((local) => {
     const work = (state.data.works || []).find((row) => row.sheet === item.sheet && row.itemId === item.id);
@@ -1157,10 +1157,35 @@ function paintAsk() {
       stroke: () => state.stroke,
       draw: (svg, row) => void onInkDone(item, svg),
     });
+    fitAskAnswer();
     void paintFragmentView();
   });
   card.append(box);
   zoomPane.append(card);
+  fitAskAnswer();
+}
+
+function fitAskAnswer() {
+  const card = zoomPane?.querySelector(".v2-ask-card");
+  const box = card?.querySelector(".v2-sheet--answer");
+  const item = askUnits()[state.askAt] || askUnits()[0];
+  if (!card || !box || !item?.w || !item?.h) return;
+  const styles = getComputedStyle(card);
+  const padX = (Number.parseFloat(styles.paddingLeft) || 0) + (Number.parseFloat(styles.paddingRight) || 0);
+  const padY = (Number.parseFloat(styles.paddingTop) || 0) + (Number.parseFloat(styles.paddingBottom) || 0);
+  const gap = Number.parseFloat(styles.gap) || 0;
+  const prompt = card.querySelector(".homework-task__read-text");
+  const availW = Math.max(0, card.clientWidth - padX);
+  const availH = Math.max(0, card.clientHeight - padY - (prompt ? prompt.offsetHeight + gap : 0));
+  let width = availW;
+  let height = width * (item.h / item.w);
+  if (height > availH && availH > 0) {
+    height = availH;
+    width = height * (item.w / item.h);
+  }
+  const rootSize = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  box.style.width = `${width / rootSize}rem`;
+  box.style.height = `${height / rootSize}rem`;
 }
 
 function paintProgress() {
@@ -1531,6 +1556,7 @@ function openColorModal() {
   input.addEventListener("input", () => {
     state.color = input.value;
     paintRail();
+    paintZoomRail();
   });
   host._body.replaceChildren(input);
 }
@@ -1542,6 +1568,7 @@ function openStrokeModal() {
   input.addEventListener("input", () => {
     state.stroke = Number(input.value);
     paintRail();
+    paintZoomRail();
   });
   host._body.replaceChildren(input);
 }
