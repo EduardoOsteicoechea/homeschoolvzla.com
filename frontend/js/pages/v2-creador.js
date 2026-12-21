@@ -191,6 +191,12 @@ function bind() {
     snapSheetItems(pageItems(), lattice());
     paint();
   });
+  tools.querySelector("[data-upload-json]").addEventListener("click", () => tools.querySelector("[data-class-json]").click());
+  tools.querySelector("[data-class-json]").addEventListener("change", (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (file) void uploadClassJSON(file);
+  });
   addModal.querySelector("[data-add-close]").addEventListener("click", () => { addModal.hidden = true; });
   addModal.querySelector("[data-add-meta]").addEventListener("click", addPendingMeta);
   stage.addEventListener("wheel", onWheel, { passive: false });
@@ -299,6 +305,7 @@ function paintRail() {
     railButton("Par inmersivo", () => setMode("pair"), "vertical_split", state.mode === "pair"),
     railButton("Actividad inmersiva", () => setMode("activity"), "quiz", state.mode === "activity"),
     railButton("Hoja", () => setMode("sheet"), "description", state.mode === "sheet"),
+    railButton("Subir JSON", () => tools.querySelector("[data-class-json]").click(), "upload_file"),
     railButton("Guardar borrador", () => void save(false), "save"),
     railButton("Publicar", () => void save(true), "publish"),
   );
@@ -431,6 +438,43 @@ async function generate() {
     return;
   }
   loadSheet(res.data.sheet);
+}
+
+async function uploadClassJSON(file) {
+  const docs = await fetch("/api/v1/docs");
+  if (!docs.ok) {
+    apiFail("No se pudo leer la documentación viva.");
+    return;
+  }
+  let body;
+  try {
+    body = JSON.parse(await file.text());
+  } catch (e) {
+    apiFail("El archivo no es JSON.");
+    return;
+  }
+  const res = await apiSend("/eoschool/curriculum/homework-v2/from-json", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (res.status !== 200) {
+    apiFail(res.data?.message || "No se generó la clase desde el JSON.");
+    return;
+  }
+  if (res.data.sheet?.planDay) {
+    state.planDay = res.data.sheet.planDay;
+    state.week = weekOf(state.planDay);
+  }
+  if (res.data.sheet?.section) state.section = res.data.sheet.section;
+  if (res.data.objective) state.objective = res.data.objective;
+  else await loadObjective();
+  loadSheet(res.data.sheet);
+  if (res.data.objective) {
+    state.objective = res.data.objective;
+    tools.querySelector("[name=objective]").value = state.objective;
+  }
+  banner.textContent = "Clase generada desde el JSON.";
 }
 
 function loadSheet(sheet) {

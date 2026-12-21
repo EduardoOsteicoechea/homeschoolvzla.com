@@ -97,6 +97,7 @@
 | web | El nombre de la barra plegada del creador v2 queda arriba. | El texto vertical estaba en el centro y costaba leer de qué barra se trataba. |
 | web | En el creador v2, la fuente sigue la retícula de la hoja. Las hojas de filas encajan las cajas en vertical; las reticulares de Matemática encajan en horizontal y en vertical. | El texto y los recuadros no caían sobre las bandas del fondo. |
 | web | El creador v2 deja elegir el tipo de hoja, Filas o Reticular, y muestra el título de la actividad en la primera línea. | El tipo no estaba en la barra de datos, y la pregunta 1 empezaba debajo de un título que no se veía. |
+| web | El creador v2 sube un JSON `homework-v2-class` y genera la clase colocada. En hojas de filas el alto va en filas y el ancho en %; en la cuadrícula el ancho va en filas. | Un agente puede entregar la clase hecha, con el placing, y la app la lee entera. |
 
 ## Siguiente, en orden
 

@@ -90,6 +90,7 @@ func (a *App) getHomeworkDocsHandler(w http.ResponseWriter, r *http.Request) {
 			{"method": "POST", "path": "/api/v1/homework-v2/sheet", "does": "Crea la clase vacía del autor. Antes de escribir, lee este catálogo."},
 			{"method": "PUT", "path": "/api/v1/homework-v2/sheet", "does": "Coloca cada ítem en la hoja de esa clase."},
 			{"method": "POST", "path": "/api/v1/homework-v2/publish", "does": "Publica la clase en el marketplace, bajo ese autor."},
+			{"method": "POST", "path": "/api/v1/homework-v2/from-json", "does": "Lee el JSON homework-v2-class y genera la clase colocada."},
 		},
 		"payloadSchema": map[string]any{
 			"review": map[string]any{
@@ -113,6 +114,7 @@ func (a *App) getHomeworkDocsHandler(w http.ResponseWriter, r *http.Request) {
 					"Leer GET /api/v1/docs.",
 					"Crear la clase vacía del autor con POST /api/v1/homework-v2/sheet.",
 					"Colocar cada ítem con PUT /api/v1/homework-v2/sheet.",
+					"O entregar la clase hecha con POST /api/v1/homework-v2/from-json.",
 					"Publicar con POST /api/v1/homework-v2/publish.",
 				},
 				"fromDay": 56,
@@ -120,6 +122,7 @@ func (a *App) getHomeworkDocsHandler(w http.ResponseWriter, r *http.Request) {
 					"id": "", "title": "Clase nueva", "level": "3er grado", "section": "bib",
 					"items": []map[string]any{{"id": "q1", "kind": "pregunta", "sheet": 1, "x": 6, "y": 14, "w": 60, "h": 12, "text": "la pregunta", "pairId": "q1-r"}},
 				},
+				"classJson": homeworkV2ClassJSONSchema(),
 			},
 		},
 	})

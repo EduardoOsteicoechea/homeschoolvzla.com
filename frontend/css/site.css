@@ -8474,7 +8474,8 @@ body[data-page="v2-creador"] .v2-toolbar {
 }
 body[data-page="v2-creador"] .v2-toolbar[hidden] { display: none; }
 body[data-page="v2-creador"] .v2-toolbar input,
-body[data-page="v2-creador"] .v2-toolbar select {
+body[data-page="v2-creador"] .v2-toolbar select,
+body[data-page="v2-creador"] .v2-toolbar button {
   width: 100%;
 }
 .v2-sheet { position: relative; width: min(100%, 70rem); aspect-ratio: 279.4 / 215.9; background: var(--color-surface); border: var(--border-width) solid var(--color-border); }
