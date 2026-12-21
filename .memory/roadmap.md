@@ -93,6 +93,7 @@
 | web | La generación v2 ajusta cada caja a los módulos de línea y estima las líneas de respuesta por la cantidad de palabras. | El recuadro de respuesta no seguía la retícula y no tenía en cuenta cuánto hay que escribir. |
 | web | En el creador v2, el recuadro de respuesta se pinta de azul. | El acento era el mismo negro del texto y la caja de respuesta no se distinguía de la pregunta. |
 | web | Al plegar una barra del creador v2 queda una franja de 30 px con el nombre en vertical, y los datos del rectángulo también se pliegan. | Al recoger la barra desaparecía y no se sabía qué se había plegado; el panel del fragmento no tenía plegador. |
+| web | En el creador v2, al elegir la pregunta el recuadro de respuesta queda punteado, y al elegir la respuesta queda punteada la pregunta que la contiene. | No se veía el par inseparable mientras se editaba una de las dos cajas. |
 
 ## Siguiente, en orden
 

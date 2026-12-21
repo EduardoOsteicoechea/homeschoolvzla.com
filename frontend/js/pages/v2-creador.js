@@ -549,8 +549,11 @@ function paint() {
   const page = state.sheets.find((row) => row.index === state.sheet) || state.sheets[0];
   sheetEl.replaceChildren();
   sheetEl.appendChild(blankSheetSVG(page?.header || "", true));
+  const selected = selectedItem();
+  const pair = selected ? (parentOf(selected) || pairOf(selected)) : null;
   for (const item of paintOrder(pageItems())) {
     const box = placeItem(sheetEl, item, { selected: state.selected, ink: false });
+    if (pair && item.id === pair.id) box.classList.add("v2-item--pair");
     box.addEventListener("pointerdown", (event) => onItemDown(event, item));
     box.addEventListener("click", (event) => onItemClick(event, item));
     if (item.id === state.selected && state.tool !== "pan") paintHandles(box, item);

@@ -8502,6 +8502,10 @@ body[data-page="v2-creador"] .v2-item[data-kind="dictado-respuesta"] {
   background: color-mix(in srgb, #93c5fd 42%, var(--color-surface));
 }
 body[data-page="v2-creador"] .v2-item--on { overflow: visible; }
+body[data-page="v2-creador"] .v2-item--pair {
+  outline: calc(var(--border-width) * 2) dashed var(--color-err);
+  outline-offset: calc(var(--border-width) * -2);
+}
 body[data-page="v2-creador"] .v2-item[data-kind="unidad"],
 body[data-page="v2-creador"] .v2-item[data-kind="mat"] { pointer-events: auto; }
 .v2-item--blank { background: var(--color-surface); }
