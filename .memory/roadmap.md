@@ -83,6 +83,7 @@
 | web | En clases v2, Abrir en creador lleva a `/app/v2/creador?planDay=&section=` y genera esa clase si hay permiso. Lenguaje del día 56 enseña a recomendar con título, autor, evidencia y ajuste, con metadata de revisión. | Desde la hoja no se podía abrir el generador de esa misma clase, y la revisión no tenía la respuesta esperada ni el tipo. |
 | web | La hoja y la clase inmersiva de v2 muestran viñetas y negritas. Lenguaje del día 56 usa esas marcas en la recomendación literaria. | Las listas se aplastaban en un párrafo y la lectura grande perdía el formato. |
 | web | En clases v2, los cuadritos de la barra de progreso se desplazan y dejan ver las flechas de abajo. | Con muchas unidades, los cuadritos tapaban la sección inferior de esa barra. |
+| web | El creador v2 elige la hoja con un desplegable y muestra las capas en una barra a la izquierda. | La clase generada tiene varias hojas y el tray de capas quedaba debajo, fuera de la vista. |
 
 ## Siguiente, en orden
 

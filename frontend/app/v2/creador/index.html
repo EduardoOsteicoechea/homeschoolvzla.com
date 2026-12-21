@@ -24,7 +24,7 @@
   <meta name="robots" content="noindex,nofollow">
   <link rel="canonical" href="https://homeschoolvzla.com/app/v2/creador">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;650&amp;family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0">
-  <link rel="stylesheet" href="/css/site.css?v=83">
+  <link rel="stylesheet" href="/css/site.css?v=84">
 </head>
 <body data-page="v2-creador" data-require-session="true">
 <header class="site-header">
@@ -44,6 +44,7 @@
     <label>Título <input name="title" maxlength="120"></label>
     <label>Materia <input name="section" maxlength="8" value="bib"></label>
     <label>Día <input name="planDay" type="number" min="56" max="200" value="56"></label>
+    <label>Hoja <select name="sheet"></select></label>
     <button type="button" data-generate>Generar desde el día</button>
     <button type="button" data-add="titulo">Título</button>
     <button type="button" data-add="parrafo">Párrafo</button>
@@ -57,7 +58,10 @@
     <button type="button" data-publish>Publicar</button>
   </div>
   <div class="v2-sheet v2-sheet--edit" data-sheet hidden></div>
-  <aside class="v2-layers" data-layers-tray hidden></aside>
+  <aside class="v2-layers" data-layers-tray hidden aria-label="Capas">
+    <h2 class="v2-layers__title">Capas</h2>
+    <div class="v2-layers__list" data-layers-list></div>
+  </aside>
   <div class="v2-modal" data-immerse hidden>
     <div class="v2-modal__dialog" data-immerse-body></div>
     <button type="button" data-immerse-close>Cerrar</button>
@@ -85,6 +89,6 @@
   </div>
 </div>
 <script type="module" src="/js/app.js"></script>
-<script type="module" src="/js/pages/v2-creador.js?v=1"></script>
+<script type="module" src="/js/pages/v2-creador.js?v=2"></script>
 </body>
 </html>

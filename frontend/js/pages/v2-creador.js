@@ -11,6 +11,7 @@ const gate = root.querySelector("[data-gate]");
 const tools = root.querySelector("[data-tools]");
 const sheetEl = root.querySelector("[data-sheet]");
 const tray = root.querySelector("[data-layers-tray]");
+const layersList = root.querySelector("[data-layers-list]");
 const modal = root.querySelector("[data-immerse]");
 const state = {
   id: "",
@@ -32,6 +33,7 @@ if (!isPlatformAdmin()) {
   banner.textContent = "Coloca ítems desde y = 14 mm. La cabecera y la fila de debajo quedan libres.";
   tools.hidden = false;
   sheetEl.hidden = false;
+  tray.hidden = false;
   bind();
   paint();
   openFromURL();
@@ -53,6 +55,11 @@ function bind() {
   tools.querySelector("[name=title]").addEventListener("input", (event) => { state.title = event.target.value; });
   tools.querySelector("[name=section]").addEventListener("input", (event) => { state.section = event.target.value.trim() || "bib"; });
   tools.querySelector("[name=planDay]").addEventListener("input", (event) => { state.planDay = Number(event.target.value) || 56; });
+  tools.querySelector("[name=sheet]").addEventListener("change", (event) => {
+    state.sheet = Number(event.target.value) || 1;
+    state.selected = "";
+    paint();
+  });
   tools.querySelector("[data-generate]").addEventListener("click", () => void generate());
   tools.querySelector("[data-save]").addEventListener("click", () => void save(false));
   tools.querySelector("[data-publish]").addEventListener("click", () => void save(true));
@@ -111,7 +118,8 @@ function loadSheet(sheet) {
   state.planDay = sheet.planDay || state.planDay;
   state.sheets = sheet.sheets || state.sheets;
   state.items = sheet.items || [];
-  state.sheet = 1;
+  state.sheet = state.sheets[0]?.index || 1;
+  state.selected = "";
   tools.querySelector("[name=title]").value = state.title;
   paint();
 }
@@ -146,7 +154,22 @@ async function save(publish) {
   else banner.textContent = "Clase publicada en el marketplace.";
 }
 
+function paintSheets() {
+  const select = tools.querySelector("[name=sheet]");
+  const current = state.sheets.some((row) => row.index === state.sheet) ? state.sheet : (state.sheets[0]?.index || 1);
+  state.sheet = current;
+  select.replaceChildren();
+  for (const page of state.sheets) {
+    const option = document.createElement("option");
+    option.value = String(page.index);
+    option.textContent = `Hoja ${page.index} · ${page.kind || "hoja"}`;
+    if (page.index === state.sheet) option.selected = true;
+    select.append(option);
+  }
+}
+
 function paint() {
+  paintSheets();
   const page = state.sheets.find((row) => row.index === state.sheet) || state.sheets[0];
   sheetEl.replaceChildren();
   sheetEl.appendChild(blankSheetSVG(page?.header || "", true));
@@ -162,17 +185,18 @@ function paint() {
 }
 
 function paintLayers() {
-  tray.replaceChildren();
+  layersList.replaceChildren();
   for (const item of state.items.filter((row) => row.sheet === state.sheet)) {
     const row = document.createElement("button");
     row.type = "button";
     row.textContent = `${item.kind} · ${item.id}`;
+    if (item.id === state.selected) row.setAttribute("aria-current", "true");
     row.addEventListener("click", () => {
       state.selected = item.id;
       paint();
     });
     row.addEventListener("dblclick", () => openItem(item));
-    tray.appendChild(row);
+    layersList.appendChild(row);
   }
 }
 
