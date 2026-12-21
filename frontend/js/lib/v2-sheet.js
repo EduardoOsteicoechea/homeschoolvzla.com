@@ -44,7 +44,8 @@ export function drawGrid(svg) {
   }
 }
 
-export function sheetLattice(section) {
+export function sheetLattice(section, lattice) {
+  if (lattice === "grid" || lattice === "rows") return lattice;
   return section === "mat" ? "grid" : "rows";
 }
 

@@ -101,9 +101,20 @@ type homeworkV2SheetDoc struct {
 }
 
 type homeworkV2Page struct {
-	Index  int    `json:"index" bson:"index"`
-	Kind   string `json:"kind" bson:"kind"`
-	Header string `json:"header" bson:"header"`
+	Index   int    `json:"index" bson:"index"`
+	Kind    string `json:"kind" bson:"kind"`
+	Header  string `json:"header" bson:"header"`
+	Lattice string `json:"lattice,omitempty" bson:"lattice,omitempty"`
+}
+
+func homeworkV2Lattice(section, lattice string) string {
+	if lattice == "grid" || lattice == "rows" {
+		return lattice
+	}
+	if section == "mat" {
+		return "grid"
+	}
+	return "rows"
 }
 
 type homeworkV2AssignDoc struct {
@@ -309,7 +320,7 @@ func generateHomeworkV2(planDay int, section string) (homeworkV2SheetDoc, error)
 		if kind == "" {
 			kind = pdf.HomeworkKindClass
 		}
-		out.Sheets = append(out.Sheets, homeworkV2Page{Index: sheet, Kind: kind, Header: homeworkV2Header(planDay, section, sheet)})
+		out.Sheets = append(out.Sheets, homeworkV2Page{Index: sheet, Kind: kind, Header: homeworkV2Header(planDay, section, sheet), Lattice: homeworkV2Lattice(section, "")})
 		if homeworkV2PageHasDictate(page) {
 			body := ""
 			if dictUsed < len(dictates) {
@@ -319,25 +330,26 @@ func generateHomeworkV2(planDay int, section string) (homeworkV2SheetDoc, error)
 			out.Items = append(out.Items, homeworkV2DictationItems(sheet, body, nextID)...)
 			continue
 		}
-		if len(page.Regions) == 0 || section == "mat" {
-			for _, unit := range page.Units {
-				item := homeworkV2Item{
-					ID: unit.ID, Kind: "unidad", Sheet: sheet,
-					X: unit.X, Y: unit.Y, W: unit.W, H: unit.H,
-					Text: unit.Text, SVG: unit.SVG, Read: true, Section: section, PlanDay: planDay,
-				}
-				if item.ID == "" || !homeworkV2ItemID.MatchString(item.ID) {
-					item.ID = nextID("u")
-				}
-				if item.W < 4 || item.H < 3 {
-					continue
-				}
-				if len(page.Regions) == 0 && item.Y < homeworkV2ContentY {
-					continue
-				}
-				homeworkV2SnapItem(&item, section == "mat")
-				out.Items = append(out.Items, item)
+		for _, unit := range page.Units {
+			if len(page.Regions) > 0 && section != "mat" && (unit.Kind == "question" || unit.Kind == "answer" || unit.Kind == "code") {
+				continue
 			}
+			item := homeworkV2Item{
+				ID: unit.ID, Kind: "unidad", Sheet: sheet,
+				X: unit.X, Y: unit.Y, W: unit.W, H: unit.H,
+				Text: unit.Text, SVG: unit.SVG, Read: true, Section: section, PlanDay: planDay,
+			}
+			if item.ID == "" || !homeworkV2ItemID.MatchString(item.ID) {
+				item.ID = nextID("u")
+			}
+			if item.W < 4 || item.H < 3 {
+				continue
+			}
+			if item.Y < homeworkV2ContentY {
+				continue
+			}
+			homeworkV2SnapItem(&item, section == "mat")
+			out.Items = append(out.Items, item)
 		}
 		for _, region := range page.Regions {
 			promptH := region.PromptH
@@ -424,7 +436,7 @@ func generateHomeworkV2(planDay int, section string) (homeworkV2SheetDoc, error)
 	}
 	homeworkV2ReflowPairs(&out)
 	photoSheet := len(out.Sheets) + 1
-	out.Sheets = append(out.Sheets, homeworkV2Page{Index: photoSheet, Kind: pdf.HomeworkKindEvidence, Header: homeworkV2Header(planDay, section, photoSheet)})
+	out.Sheets = append(out.Sheets, homeworkV2Page{Index: photoSheet, Kind: pdf.HomeworkKindEvidence, Header: homeworkV2Header(planDay, section, photoSheet), Lattice: homeworkV2Lattice(section, "")})
 	out.Items = append(out.Items, homeworkV2PhotoItems(photoSheet, section, planDay)...)
 	return out, nil
 }
@@ -1256,7 +1268,10 @@ func (a *App) saveHomeworkV2Sheet(ctx context.Context, user *User, body homework
 		}
 	}
 	if len(body.Sheets) == 0 {
-		body.Sheets = []homeworkV2Page{{Index: 1, Kind: pdf.HomeworkKindClass, Header: homeworkV2Header(body.PlanDay, body.Section, 1)}}
+		body.Sheets = []homeworkV2Page{{Index: 1, Kind: pdf.HomeworkKindClass, Header: homeworkV2Header(body.PlanDay, body.Section, 1), Lattice: homeworkV2Lattice(body.Section, "")}}
+	}
+	for i := range body.Sheets {
+		body.Sheets[i].Lattice = homeworkV2Lattice(body.Section, body.Sheets[i].Lattice)
 	}
 	now := time.Now().UTC()
 	if body.ID == "" {

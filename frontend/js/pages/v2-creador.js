@@ -78,7 +78,7 @@ const state = {
   panX: 0,
   panY: 0,
   objective: "",
-  sheets: [{ index: 1, kind: "clase", header: "3er.12.56.len.1.1" }],
+  sheets: [{ index: 1, kind: "clase", header: "3er.12.56.len.1.1", lattice: "rows" }],
   items: [],
   pendingMeta: [],
 };
@@ -136,6 +136,7 @@ function fillTools() {
   fillSelect(tools.querySelector("[name=week]"), weeks, state.week);
   fillSelect(tools.querySelector("[name=planDay]"), daysOf(state.week).map((day) => [day, `Día ${day}`]), state.planDay);
   fillSelect(tools.querySelector("[name=section]"), SUBJECTS, state.section);
+  fillSelect(tools.querySelector("[name=lattice]"), [["rows", "Filas"], ["grid", "Reticular"]], lattice());
   tools.querySelector("[name=title]").value = state.title;
   tools.querySelector("[name=objective]").value = state.objective;
 }
@@ -181,6 +182,13 @@ function bind() {
   tools.querySelector("[name=sheet]").addEventListener("change", (event) => {
     state.sheet = Number(event.target.value) || 1;
     state.selected = "";
+    fillTools();
+    paint();
+  });
+  tools.querySelector("[name=lattice]").addEventListener("change", (event) => {
+    const page = state.sheets.find((row) => row.index === state.sheet);
+    if (page) page.lattice = event.target.value === "grid" ? "grid" : "rows";
+    snapSheetItems(pageItems(), lattice());
     paint();
   });
   addModal.querySelector("[data-add-close]").addEventListener("click", () => { addModal.hidden = true; });
@@ -361,7 +369,7 @@ function addItem(kind) {
     const answerH = kind === "dictado" ? moduleHeight(20) : moduleHeight(2);
     const w = kind === "dictado" ? 200 : 90;
     const box = centerBox(w, promptH + 1 + answerH);
-    snapModuleBox(box, sheetLattice(state.section));
+    snapModuleBox(box, lattice());
     const prompt = {
       id, kind: kind === "pregunta" ? "pregunta" : kind, sheet: state.sheet,
       ...box, h: promptH + 1 + answerH, promptH, text: kind, read: true, pairId: `${id}-r`,
@@ -377,7 +385,7 @@ function addItem(kind) {
     const w = kind === "foto" || kind === "tabla" ? 120 : 90;
     const h = kind === "blanco" || kind === "foto" || kind === "tabla" ? 28 : 16;
     const box = centerBox(w, h);
-    snapModuleBox(box, sheetLattice(state.section));
+    snapModuleBox(box, lattice());
     state.items.push({
       id, kind, sheet: state.sheet, ...box,
       text: kind === "blanco" ? "" : kind,
@@ -433,7 +441,10 @@ function loadSheet(sheet) {
   state.week = weekOf(state.planDay);
   state.sheets = sheet.sheets || state.sheets;
   state.items = nestPairs(sheet.items || []);
-  snapSheetItems(state.items, sheetLattice(state.section));
+  for (const page of state.sheets) {
+    page.lattice = sheetLattice(state.section, page.lattice);
+    snapSheetItems(state.items.filter((item) => item.sheet === page.index), page.lattice);
+  }
   state.sheet = state.sheets[0]?.index || 1;
   state.selected = "";
   state.mode = "sheet";
@@ -618,7 +629,8 @@ function parentOf(item) {
 }
 
 function lattice() {
-  return sheetLattice(state.section);
+  const page = state.sheets.find((row) => row.index === state.sheet) || state.sheets[0];
+  return sheetLattice(state.section, page?.lattice);
 }
 
 function fitSheetFont() {

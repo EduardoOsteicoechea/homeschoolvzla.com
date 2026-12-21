@@ -96,6 +96,7 @@
 | web | En el creador v2, al elegir la pregunta el recuadro de respuesta queda punteado, y al elegir la respuesta queda punteada la pregunta que la contiene. | No se veía el par inseparable mientras se editaba una de las dos cajas. |
 | web | El nombre de la barra plegada del creador v2 queda arriba. | El texto vertical estaba en el centro y costaba leer de qué barra se trataba. |
 | web | En el creador v2, la fuente sigue la retícula de la hoja. Las hojas de filas encajan las cajas en vertical; las reticulares de Matemática encajan en horizontal y en vertical. | El texto y los recuadros no caían sobre las bandas del fondo. |
+| web | El creador v2 deja elegir el tipo de hoja, Filas o Reticular, y muestra el título de la actividad en la primera línea. | El tipo no estaba en la barra de datos, y la pregunta 1 empezaba debajo de un título que no se veía. |
 
 ## Siguiente, en orden
 
