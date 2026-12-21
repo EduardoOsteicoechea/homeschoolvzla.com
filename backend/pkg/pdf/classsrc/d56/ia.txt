@@ -1,41 +1,18 @@
-@@TITULO Inteligencia artificial — Consignas y piezas
+@@TITULO Inteligencia artificial — Un minuto con el video
 @@SUB Día 56 · 21 de diciembre de 2026
 
-Lo que aprendes hoy: a pedir una caja con consignas y a comprobar una pieza que se ve.
-Esto es importante porque: en el taller de cajas y filtros, fase de taller esencial, tú decides qué entra. El agente solo arma lo que dices.
+Lo que aprendes hoy: a mostrar en un minuto el video del ensamble y a decir qué orden lo produjo.
+Esto es importante porque: el archivo y el render sirven si puedes explicarlos, no solo si existen.
 
-## La escala
-Un punto vale 25 centímetros. Cuatro puntos valen 1 metro. La caja de verdad mide 1 metro de largo, 75 centímetros de ancho y 50 de alto. En puntos: 4 de largo, 3 de ancho y 2 de alto. Tú no mides.
+## Qué enseñas
+Pones el video. Dices cuántos ladrillos hay, en qué orden y cuál condición cambiaste el martes. Señalas el render del ensamble mientras hablas.
 
-En la mesa, el punto del ladrillo mide 0,8 centímetros, el ladrillo mide 0,96 de alto y la placa, que es la pieza delgada, mide 0,32. El alto de 2 puntos son 2 ladrillos.
+No vuelves a modelar la torre hoy. El trabajo es mostrar lo que ya guardaste: blend, render y video.
 
-## Lo que se ve y lo que queda fuera
-El suelo es gris, de una placa, de 4 por 3 puntos. Las cuatro paredes son azules, de 2 ladrillos. No hay tapa: arriba queda abierto para mirar adentro. No hay objetos dentro.
+## La frase
+Una frase basta para la orden: «Pedí tres ladrillos, cambié un color y los dejé unidos». Si el video muestra otra cosa, paras y dices qué no coincide.
 
-Una consigna es la frase que dices. Una pieza es cada parte que se arma. Dictas qué debe verse y qué debe quedar fuera. El ejemplo es este taller, no otra escena.
+Ensamble, render y blend son las tres palabras de la evidencia. Ensamble es el conjunto unido. Render es la foto calculada. Blend es el archivo de Blender.
 
-## Cómo lo pides
-Hablas por voz. Un paso es una sola orden. Esperas. Cuando oyes «Listo», miras. Un render preliminar es una foto rápida. Si algo no coincide, pides el ajuste y esperas. Si la foto sale blancuzca, que es un blanco lavado, dices «Baja la luz».
-
-## Los pasos
-Paso uno. «Haz el suelo gris, de una placa, de 4 por 3 puntos.»
-
-Paso dos. «Haz las cuatro paredes azules, de 2 ladrillos, sin tapa.»
-
-Paso tres. «Muéstrame una foto rápida de la caja.» Señalas el detalle que puedes comprobar: el color, el alto o que no hay tapa.
-
-Paso cuatro. «No pongas nada dentro.»
-
-Paso cinco. «Muéstrame otra foto rápida, todavía vacía.»
-
-Paso seis. «Pon el plástico, que no sea blanco puro.»
-
-Paso siete. «Pon la luz cálida de la ventana, y deja bajas la de ambiente y la de contra.»
-
-Paso ocho. «Pon la cámara de adentro y muéstrame una foto rápida.»
-
-Paso nueve. «Pon la cámara de arriba, en diagonal, y muéstrame una foto rápida.»
-
-Paso diez. «Haz las dos fotos finales y el video de cómo se arma.»
-
-Paso once. Di qué armaste, con tus palabras. Sube las fotos y el video en la hoja de evidencias. «Súbelos a mi sitio, el 21 de diciembre de 2026.»
+## Lo que subes
+Si falta uno de los tres, lo guardas antes de hablar. La evidencia de este día 56 es nueva: el video que muestras, el render del ensamble y el blend que abre ese modelo. Las fotos del viernes no sustituyen esta subida.

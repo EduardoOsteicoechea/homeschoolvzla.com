@@ -4,66 +4,72 @@
 Lo que aprendes hoy: a comparar el tamaño de los huecos de dos filtros y a decir qué material pasa.
 Esto es importante porque: en el taller esencial de cajas y filtros, el hueco decide qué se queda y qué sigue.
 
-## Dos telas con huecos
+## Dos cosas juntas
 @@C
-Un filtro es una tela o una malla con huecos. El filtro A tiene huecos grandes. El filtro B tiene huecos chicos. Una mezcla es cuando dos cosas están juntas, como agua y granos.
+Echas arena en un vaso de agua. Las dos cosas quedan juntas y cada una sigue siendo lo que era. Esa unión se llama mezcla. Mezclar no fabrica una sustancia nueva.
 
-Por el filtro A pasa el agua y también la arena fina. La grava, que es la piedra menuda, se queda. Por el filtro B el agua pasa y la arena se queda.
+Si ves los granos, puedes señalarlos. Si la sal se disolvió, el agua se ve igual en todas partes y ya no señalas la sal.
 
 ## Homogénea y heterogénea
-Si no puedes señalar una parte distinta de otra, la mezcla se ve homogénea: se ve igual. Si ves trozos o capas, se ve heterogénea: se distinguen las partes.
+Si distingues las partes a simple vista, la mezcla es heterogénea: agua con arena, o arroz con frijoles. Heterogénea quiere decir que las partes no se ven iguales.
 
-El filtro no explica de qué están hechas las partículas por dentro. Solo muestra qué tamaño pasa y qué tamaño no.
+Si todo se ve como una sola cosa, la mezcla es homogénea: agua con sal bien disuelta. Homogénea quiere decir que se ve igual. Un filtro de cocina no saca esa sal, porque la sal pasó a trozos tan chicos que atraviesan el hueco con el agua.
 
-## El rótulo del esquema
-Rotular es poner el nombre al lado del dibujo. En el filtro A escribes «hueco grande». En el filtro B, «hueco chico». Al lado, qué se quedó.
+## El hueco y el grano
+@@C
+Un filtro es una malla o un papel con huecos. El filtro A tiene huecos grandes. El filtro B tiene huecos chicos. Si el grano es más chico que el hueco, pasa. Si el grano es más grande que el hueco, se queda.
 
-El detalle en el que te fijas primero es el tamaño del hueco, no el color de la tela.
+Lo que se queda arriba se llama retenido. Lo que atraviesa se llama filtrado. Por el filtro A pasan el agua y la arena fina, y la grava se queda. Por el filtro B el agua pasa y la arena se queda.
+
+## Cómo eliges
+Primero miras si la mezcla es homogénea o heterogénea. Después miras el tamaño de lo que quieres detener. Luego comparas los huecos de los dos filtros. Eliges el filtro cuyo hueco sea más chico que ese grano.
+
+Rotular es poner el nombre al lado. En el filtro A escribes «hueco grande». En el filtro B, «hueco chico». El detalle en el que te fijas primero es el tamaño del hueco, no el color de la tela.
 @@HOJA
 @@TITULO Actividades
 @@SUB Día 56 · 21 de diciembre de 2026 · La respuesta está en la clase.
 
 ## Actividades
-1. Contesta sí o no: ¿los dos filtros tienen huecos del mismo tamaño?
+1. Contesta sí o no: ¿una mezcla junta dos cosas sin fabricar una sustancia nueva?
 ____________________________________
 
-2. Elige una y escríbela: filtro A o filtro B. Es el de huecos grandes.
+2. Elige una y escríbela: homogénea o heterogénea. Es el agua con arena, donde ves los granos.
 ____________________________________
 
-3. Elige una y escríbela: filtro A o filtro B. Es el de huecos chicos.
+3. Elige una y escríbela: homogénea o heterogénea. Es el agua con sal bien disuelta.
 ____________________________________
 
-4. Escribe solo una: grava o agua. Es lo que se queda en el filtro de hueco grande.
+4. Contesta sí o no: ¿los dos filtros tienen huecos del mismo tamaño?
 ____________________________________
 
-5. Escribe solo una: arena fina o grava. Es lo que pasa por el filtro de hueco grande, junto con el agua.
+5. Elige una y escríbela: filtro A o filtro B. Es el de huecos grandes.
 ____________________________________
 
-6. Contesta sí o no: ¿en el filtro B se queda la arena?
+6. Elige una y escríbela: filtro A o filtro B. Es el de huecos chicos.
 ____________________________________
 
-7. Contesta sí o no: ¿el agua pasa por los dos filtros?
+7. Contesta sí o no: si el grano es más chico que el hueco, ¿pasa?
 ____________________________________
 
-8. Elige una y escríbela: homogénea o heterogénea. Es la mezcla en la que ves trozos o capas.
+8. Contesta sí o no: si el grano es más grande que el hueco, ¿se queda?
 ____________________________________
 
-9. Elige una y escríbela: homogénea o heterogénea. Es la mezcla que se ve igual en todas sus partes.
+9. Elige una y escríbela: retenido o filtrado. Es lo que se queda arriba del filtro.
 ____________________________________
 
-10. Contesta con una frase corta: qué es un filtro.
+10. Elige una y escríbela: retenido o filtrado. Es lo que atraviesa el filtro.
 ____________________________________
 
-11. Contesta sí o no: ¿el filtro explica de qué están hechas las partículas por dentro?
+11. Escribe solo una: grava o agua. Es lo que se queda en el filtro de hueco grande.
 ____________________________________
 
-12. Escribe solo el rótulo del filtro A. La lista es hueco grande o hueco chico.
+12. Contesta sí o no: ¿un filtro de cocina saca la sal que ya está disuelta?
 ____________________________________
 
-13. Escribe solo el rótulo del filtro B. La lista es hueco grande o hueco chico.
+13. Escribe solo el rótulo del filtro A. La lista es hueco grande o hueco chico.
 ____________________________________
 
-14. Contesta con una frase corta: relaciona el tamaño del hueco con lo que pasa.
+14. Escribe solo el rótulo del filtro B. La lista es hueco grande o hueco chico.
 ____________________________________
 
 15. Elige una y escríbela: el tamaño del hueco o el color de la tela. Es el detalle en el que te fijas primero.

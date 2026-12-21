@@ -8,18 +8,32 @@ Esto es importante porque: en el taller esencial de cajas y filtros, la caja es 
 @@C
 It has six faces. It significa eso, una cosa. Has significa tiene. Faces son las caras. Six es seis.
 
-Si señalas una sola caja, empiezas con it. No uses these para una sola cosa.
+Si señalas una sola caja, empiezas con it. El verbo va en singular: is, has. No uses these para una sola cosa. «These is a box» no coincide: these pide varias, y is pide una.
 
 ## Varias aristas
 @@C
 These are the edges. These significa estas, varias y cerca de ti. Are significa son. Edges son las aristas, los filos.
 
-These no sirve para una sola cara. It no sirve para el montón de filos.
+These no sirve para una sola cara. It no sirve para el montón de filos. «It are edges» tampoco coincide: it pide una, y are pide varias.
 
-## Tu frase, no la copiada
-Lees el modelo y miras la caja. Después escribes una frase parecida, de la caja que ves. Parecida no es idéntica: idéntica sería copiarla letra por letra.
+## Una cara y varias caras
+@@C
+It has one face here. Señalas una sola cara de la caja. La frase habla de una.
 
-Una oración en inglés empieza con mayúscula y cierra con punto.
+These are the faces. Ahora señalas varias caras, cerca de tu mano. El nombre pasa a plural: faces, con s. El verbo también: are, no is.
+
+## Un vértice y varios vértices
+@@C
+It has a corner. Corner es la esquina, el vértice. A corner es una sola esquina.
+
+These are the corners. Corners son las esquinas. Otra vez: una, it. Varias y cerca, these. El color de la caja no cambia la palabra.
+
+## Cerca y el número
+Cuentas primero. Una cosa: it. Varias y cerca: these. Si el objeto está lejos y es uno solo, these tampoco sirve.
+
+Miras dos cosas: cuántas piezas hay, y si el nombre termina en s cuando son varias. Face pasa a faces. Edge pasa a edges. Corner pasa a corners.
+
+Lees el modelo y miras la caja. Después escribes una frase parecida, de la caja que ves. Parecida no es idéntica: idéntica sería copiarla letra por letra. Una oración en inglés empieza con mayúscula y cierra con punto. No copies el modelo letra por letra.
 @@HOJA
 @@TITULO Actividades
 @@SUB Día 56 · 21 de diciembre de 2026 · La respuesta está en la clase.
@@ -34,7 +48,7 @@ ____________________________________
 3. Elige una y escríbela, en inglés: it o these. Sirve para una sola caja. No escribas una oración.
 ____________________________________
 
-4. Elige una y escríbela, en inglés: it o these. Sirve para las aristas, que son varias. No escribas una oración.
+4. Elige una y escríbela, en inglés: it o these. Sirve para las aristas, que son varias y están cerca. No escribas una oración.
 ____________________________________
 
 5. Elige una y escríbela, en español: caras o aristas. Es lo que significa faces.
@@ -49,10 +63,10 @@ ____________________________________
 8. Contesta sí o no, en español: ¿are significa son?
 ____________________________________
 
-9. Elige una y escríbela, en español: una caja o varios filos. Es lo que describe it. No copies la oración del modelo.
+9. Contesta sí o no, en español: ¿«these is a box» coincide con una sola caja?
 ____________________________________
 
-10. Elige una y escríbela, en español: una caja o varios filos. Es lo que describe these. No copies la oración del modelo.
+10. Contesta sí o no, en español: ¿«it are edges» coincide con varios filos?
 ____________________________________
 
 11. Contesta sí o no, en español: ¿these sirve para una sola cara?
@@ -61,7 +75,7 @@ ____________________________________
 12. Escribe solo una palabra, en inglés. Es la que significa estas, varias y cerca. No copies la oración del modelo.
 ____________________________________
 
-13. Contesta con una frase corta, en español: qué lleva una oración en inglés al empezar y al cerrar.
+13. Elige una y escríbela, en español: el número de cosas o el color de la caja. Es lo que miras primero.
 ____________________________________
 
 14. Escribe en inglés una sola oración sobre una caja. Debe incluir it y faces. Debe llevar mayúscula y punto. No debe ser la oración del modelo, copiada igual.
