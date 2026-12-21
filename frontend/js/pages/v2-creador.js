@@ -65,6 +65,7 @@ const state = {
   selected: "",
   mode: "sheet",
   tool: "edit",
+  showRects: true,
   zoom: 1,
   panX: 0,
   panY: 0,
@@ -195,12 +196,19 @@ function paintRail() {
     railButton("Añadir", openAddModal, "add"),
     railButton("Fragmentos", () => {
       tray.hidden = !tray.hidden;
+      paintRail();
       paintLayers();
     }, "layers", !tray.hidden),
     railButton("Mover", () => {
       state.tool = state.tool === "pan" ? "edit" : "pan";
       paintRail();
+      paint();
     }, "pan_tool", state.tool === "pan"),
+    railButton(state.showRects ? "Ocultar rectángulos de fragmentos" : "Mostrar rectángulos de fragmentos", () => {
+      state.showRects = !state.showRects;
+      paintRail();
+      paint();
+    }, state.showRects ? "crop_free" : "hide_image", state.showRects),
     railButton("Clase inmersiva", () => setMode("class"), "auto_stories", state.mode === "class"),
     railButton("Par inmersivo", () => setMode("pair"), "vertical_split", state.mode === "pair"),
     railButton("Actividad inmersiva", () => setMode("activity"), "quiz", state.mode === "activity"),
@@ -446,6 +454,8 @@ function selectItem(id, cycle) {
 function paint() {
   paintSheets();
   applyView();
+  stage.dataset.tool = state.tool;
+  stage.dataset.rects = state.showRects ? "on" : "off";
   const sheetOn = state.mode === "sheet";
   sheetEl.hidden = !sheetOn;
   preview.hidden = sheetOn;
@@ -462,7 +472,7 @@ function paint() {
     const box = placeItem(sheetEl, item, { selected: state.selected, ink: false });
     box.addEventListener("pointerdown", (event) => onItemDown(event, item));
     box.addEventListener("click", (event) => onItemClick(event, item));
-    if (item.id === state.selected) paintHandles(box, item);
+    if (item.id === state.selected && state.tool !== "pan") paintHandles(box, item);
   }
   paintLayers();
   paintData();
@@ -545,7 +555,8 @@ function onItemClick(event, item) {
 }
 
 function onItemDown(event, item) {
-  if (state.tool === "pan" || event.target.closest(".v2-handle")) return;
+  if (state.tool === "pan") return;
+  if (event.target.closest(".v2-handle")) return;
   event.preventDefault();
   event.stopPropagation();
   dragMoved = false;
@@ -584,6 +595,7 @@ function onItemDown(event, item) {
 }
 
 function onResizeDown(event, item, handle) {
+  if (state.tool === "pan") return;
   event.preventDefault();
   event.stopPropagation();
   state.selected = item.id;

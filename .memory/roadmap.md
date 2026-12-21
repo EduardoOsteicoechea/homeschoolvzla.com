@@ -88,6 +88,7 @@
 | web | El creador v2 elige año, semana, día, materia y hoja; añade fragmentos con +, los mueve y redimensiona, y guarda sus datos y campos extra. | Hacía falta colocar cada caja, ver el objetivo de la ficha y editar la metadata de la pregunta. |
 | web | En el creador v2, año, semana, día, materia, hoja, título y objetivo quedan en una barra izquierda, delante de las unidades. | Esos datos ocupaban la franja de arriba y tapaban la hoja. |
 | web | En v2, el recuadro de respuesta queda dentro del ítem de la pregunta y se mueve con ella. | La respuesta era una caja hermana y se podía separar del enunciado. |
+| web | En el creador v2, el botón activo queda marcado, la mano panea sin arrastrar ítems, y los rectángulos de fragmentos se ven hasta que se ocultan. | El acento no se distinguía del texto, la mano seguía moviendo cajas y no había cómo apagar los recuadros. |
 
 ## Siguiente, en orden
 

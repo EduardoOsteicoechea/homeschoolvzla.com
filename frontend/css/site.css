@@ -8484,6 +8484,17 @@ body[data-page="v2-creador"] .v2-toolbar select {
 body[data-page="v2-creador"] .v2-item {
   border: var(--border-width) solid var(--color-border);
 }
+body[data-page="v2-creador"] .v2-stage[data-rects="off"] .v2-item {
+  border-color: transparent;
+  background: transparent;
+}
+body[data-page="v2-creador"] .v2-stage[data-tool="pan"] .v2-item,
+body[data-page="v2-creador"] .v2-stage[data-tool="pan"] .v2-handle {
+  pointer-events: none;
+}
+body[data-page="v2-creador"] .v2-stage[data-tool="pan"] {
+  cursor: grab;
+}
 body[data-page="v2-creador"] .v2-item[data-kind="respuesta"],
 body[data-page="v2-creador"] .v2-item[data-kind="mat-respuesta"],
 body[data-page="v2-creador"] .v2-item[data-kind="dictado-respuesta"] {
@@ -8596,7 +8607,10 @@ body[data-page="v2-creador"] .v2-item[data-kind="mat"] { pointer-events: auto; }
   color: var(--color-text);
   cursor: pointer;
 }
-.v2-edit-rail button[aria-pressed="true"] { color: var(--color-accent); }
+.v2-edit-rail button[aria-pressed="true"] {
+  background: var(--color-text);
+  color: var(--color-bg);
+}
 .v2-edit-rail .material-symbols-outlined {
   font-size: calc(var(--icon-size) * 1.5);
   line-height: 1;
