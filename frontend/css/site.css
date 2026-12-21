@@ -8438,6 +8438,9 @@ body.homework-plan-sheet.homework-dictate-rail-on:not(.homework-pair-rail-on):ha
 .v2-item__svg, .v2-item__svg svg, .v2-item__ink, .v2-item__photo { width: 100%; height: 100%; display: block; }
 .v2-item__ink { position: absolute; inset: 0; touch-action: none; }
 .v2-item__score { position: absolute; right: 0; top: 0; font-size: var(--font-size-xs); background: var(--color-surface); }
+.v2-item--frag { outline: calc(var(--border-width) * 2) dashed var(--color-text); outline-offset: calc(var(--border-width) * -2); }
+.v2-item--frag-ok { background: color-mix(in srgb, #86efac 45%, transparent); }
+.v2-item--frag-warn { background: color-mix(in srgb, #fde047 50%, transparent); }
 .v2-actions { display: flex; flex-wrap: nowrap; gap: var(--rail-gap); overflow-x: auto; }
 .v2-layers { display: flex; flex-direction: column; gap: var(--rail-gap); max-height: 20rem; overflow: auto; border: var(--border-width) solid var(--color-border); padding: var(--space-padding); }
 .v2-layers[hidden] { display: none; }

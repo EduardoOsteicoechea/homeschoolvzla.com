@@ -79,6 +79,7 @@
 | web | En clases v2, Par y Actividad abren desde la hoja de clase. La clase inmersiva lee el párrafo en grande, con Dictador. Deshacer borra el trazo de la caja acercada y la hoja muestra esa misma tinta. | En la hoja 1 esos modos quedaban apagados, Deshacer no tocaba la caja abierta y el trazo no volvía a la hoja. |
 | web | Matemática v2 muestra la misma planilla de v1, con la cuadrícula y las primeras filas. El chat inmersivo manda la foto de la pregunta abierta. | La hoja de cuentas salía sin cuadrícula, las filas de 3 mm se encogían y el chat no tenía la pregunta. |
 | web | En Ver plan de clases v2 las materias van de a tres por columna. | Las siete tarjetas ocupaban el ancho entero, una debajo de otra. |
+| web | Fragment View en la primera barra de clases v2 marca las cajas de respuesta: verde pastel si no están en cola, amarillo pastel si siguen en cola o no se guardaron. | Hacía falta ver de un vistazo qué fragmentos de la hoja ya llegaron al servidor. |
 
 ## Siguiente, en orden
 

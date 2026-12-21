@@ -83,6 +83,8 @@ const state = {
   saving: false,
   reviewView: false,
   trayOpen: false,
+  fragmentView: false,
+  photoWarn: new Set(),
   fragments: null,
   chat: null,
 };
@@ -845,6 +847,7 @@ async function paint() {
   fitSheet();
   paintModes();
   paintClock();
+  await paintFragmentView();
 }
 
 function fitSheet() {
@@ -897,6 +900,7 @@ async function saveItem(item, svg, force) {
   await reportFragment(item, svg, res.status !== 200);
   await refreshPending();
   paintSync();
+  if (state.fragmentView) await paintFragmentView();
 }
 
 async function refreshPending() {
@@ -921,6 +925,7 @@ async function flushQueue() {
   }
   await refreshPending();
   paintSync();
+  if (state.fragmentView) await paintFragmentView();
 }
 
 async function savePhoto(item, file) {
@@ -932,8 +937,15 @@ async function savePhoto(item, file) {
   body.set("item", item.id);
   body.set("image", file);
   const res = await apiSend("/eoschool/curriculum/homework-v2/photo", { method: "POST", body });
-  if (res.status !== 200) apiFail(res.data?.message || "No se guardó la foto.");
-  else await openClass();
+  const key = v2ItemKey(state.studentKey, state.planDay, state.section, item.sheet, item.id);
+  if (res.status !== 200) {
+    state.photoWarn.add(key);
+    apiFail(res.data?.message || "No se guardó la foto.");
+    if (state.fragmentView) await paintFragmentView();
+  } else {
+    state.photoWarn.delete(key);
+    await openClass();
+  }
 }
 
 async function itemInkSVG(item) {
@@ -1092,6 +1104,7 @@ function paintAsk() {
       stroke: () => state.stroke,
       draw: (svg, row) => void onInkDone(item, svg),
     });
+    void paintFragmentView();
   });
   card.append(box);
   zoomPane.append(card);
@@ -1299,9 +1312,15 @@ function paintRail() {
     icon: document.fullscreenElement ? "fullscreen_exit" : "fullscreen",
     pressed: Boolean(document.fullscreenElement),
   });
+  const classOpen = !document.body.classList.contains("homework-plan-sheet") && Boolean(state.data?.class);
   const nodes = [
     fullscreen,
     railButton("Fragmentos", toggleTray, { icon: "view_agenda", pressed: state.trayOpen }),
+    railButton("Fragment View", toggleFragmentView, {
+      icon: "select_all",
+      pressed: state.fragmentView,
+      disabled: !classOpen,
+    }),
   ];
   if (!document.body.classList.contains("homework-plan-sheet")) {
     nodes.push(railButton("Imprimir", () => window.print(), { icon: "print" }));
@@ -1661,6 +1680,39 @@ async function toggleTray() {
   fragTray.hidden = !state.trayOpen;
   if (state.trayOpen) await paintTray();
   paintRail();
+}
+
+function toggleFragmentView() {
+  if (document.body.classList.contains("homework-plan-sheet") || !state.data?.class) return;
+  state.fragmentView = !state.fragmentView;
+  void paintFragmentView();
+  paintRail();
+}
+
+async function paintFragmentView() {
+  const hosts = [sheetEl, zoomPane].filter(Boolean);
+  for (const host of hosts) {
+    for (const box of host.querySelectorAll(".v2-item")) {
+      box.classList.remove("v2-item--frag", "v2-item--frag-ok", "v2-item--frag-warn");
+    }
+  }
+  if (!state.fragmentView || !state.data?.class) return;
+  const queued = new Set();
+  const rows = await listV2Queue();
+  for (const row of rows) {
+    if (row.studentKey !== state.studentKey || row.planDay !== state.planDay || row.section !== state.section) continue;
+    queued.add(row.key || v2ItemKey(row.studentKey, row.planDay, row.section, row.sheet, row.itemId));
+  }
+  const byId = new Map((state.data.class.items || []).map((item) => [item.id, item]));
+  for (const host of hosts) {
+    for (const box of host.querySelectorAll(".v2-item")) {
+      const item = byId.get(box.dataset.item);
+      if (!item || !itemIsAnswer(item.kind)) continue;
+      const key = v2ItemKey(state.studentKey, state.planDay, state.section, item.sheet, item.id);
+      const warn = queued.has(key) || state.photoWarn.has(key);
+      box.classList.add("v2-item--frag", warn ? "v2-item--frag-warn" : "v2-item--frag-ok");
+    }
+  }
 }
 
 async function paintTray() {
