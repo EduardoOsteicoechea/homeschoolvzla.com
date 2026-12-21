@@ -839,6 +839,7 @@ async function onInkDone(item, svg) {
   state.undo.push({ id: item.id, svg: raw });
   await saveItem(item, raw, false);
   paintRail();
+  paintZoomRail();
 }
 
 async function saveItem(item, svg, force) {
@@ -1149,6 +1150,7 @@ function undoLast() {
     if (item) void saveItem(item, svgFromInk(box, item), false);
   }
   paintRail();
+  paintZoomRail();
 }
 
 function toggleChat() {
