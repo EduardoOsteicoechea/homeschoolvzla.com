@@ -51,6 +51,10 @@ export function itemIsAnswer(kind) {
   return kind === "respuesta" || kind === "mat-respuesta" || kind === "dictado-respuesta" || kind === "foto";
 }
 
+export function itemIsRead(kind) {
+  return kind === "unidad" || kind === "pregunta" || kind === "mat" || kind === "dictado";
+}
+
 export function placeItem(host, item, opts) {
   const box = document.createElement("div");
   box.className = "v2-item";
@@ -95,7 +99,7 @@ export function placeItem(host, item, opts) {
     svg.setAttribute("viewBox", `0 0 ${item.w} ${item.h}`);
     if (opts?.svg) svg.innerHTML = innerSVG(opts.svg);
     box.appendChild(svg);
-    if (opts?.draw) bindInk(svg, item, opts.draw);
+    if (opts?.draw) bindInk(svg, item, opts);
   }
   if (opts?.score != null) {
     const mark = document.createElement("span");
@@ -107,7 +111,7 @@ export function placeItem(host, item, opts) {
   return box;
 }
 
-function innerSVG(raw) {
+export function innerSVG(raw) {
   const text = String(raw || "");
   const start = text.indexOf(">");
   const end = text.lastIndexOf("</svg>");
@@ -115,10 +119,13 @@ function innerSVG(raw) {
   return text.slice(start + 1, end);
 }
 
-function bindInk(svg, item, onDone) {
+export function bindInk(svg, item, opts) {
   let drawing = false;
   let path = null;
   let points = [];
+  const tool = () => (typeof opts.tool === "function" ? opts.tool() : opts.tool || "draw");
+  const color = () => (typeof opts.color === "function" ? opts.color() : opts.color || "#0b0b0c");
+  const width = () => (typeof opts.stroke === "function" ? opts.stroke() : opts.stroke || 0.35);
   const local = (event) => {
     const rect = svg.getBoundingClientRect();
     const x = ((event.clientX - rect.left) / rect.width) * item.w;
@@ -126,34 +133,61 @@ function bindInk(svg, item, onDone) {
     return [Math.max(0, Math.min(item.w, x)), Math.max(0, Math.min(item.h, y))];
   };
   svg.addEventListener("pointerdown", (event) => {
+    const mode = tool();
+    if (mode === "pan") return;
+    event.preventDefault();
     drawing = true;
     svg.setPointerCapture(event.pointerId);
     points = [local(event)];
+    if (mode === "erase") {
+      eraseAt(svg, points[0], width() * 3);
+      return;
+    }
     path = document.createElementNS("http://www.w3.org/2000/svg", "path");
     path.setAttribute("fill", "none");
-    path.setAttribute("stroke", "#0b0b0c");
-    path.setAttribute("stroke-width", "0.35");
+    path.setAttribute("stroke", color());
+    path.setAttribute("stroke-width", String(width()));
     path.setAttribute("stroke-linecap", "round");
     path.setAttribute("d", `M ${points[0][0]} ${points[0][1]}`);
     svg.appendChild(path);
   });
   svg.addEventListener("pointermove", (event) => {
-    if (!drawing || !path) return;
+    if (!drawing) return;
     const pt = local(event);
     const last = points[points.length - 1];
     const dx = pt[0] - last[0];
     const dy = pt[1] - last[1];
     if (dx * dx + dy * dy < 0.0009) return;
     points.push(pt);
-    path.setAttribute("d", `${path.getAttribute("d")} L ${pt[0]} ${pt[1]}`);
+    if (tool() === "erase") {
+      eraseAt(svg, pt, width() * 3);
+      return;
+    }
+    if (path) path.setAttribute("d", `${path.getAttribute("d")} L ${pt[0]} ${pt[1]}`);
   });
   const end = () => {
     if (!drawing) return;
     drawing = false;
-    onDone(svg);
+    path = null;
+    if (opts.draw) opts.draw(svg, item);
   };
   svg.addEventListener("pointerup", end);
   svg.addEventListener("pointercancel", end);
+}
+
+function eraseAt(svg, pt, radius) {
+  for (const node of [...svg.querySelectorAll("path")]) {
+    const d = node.getAttribute("d") || "";
+    const nums = d.match(/-?\d*\.?\d+/g) || [];
+    for (let i = 0; i + 1 < nums.length; i += 2) {
+      const dx = Number(nums[i]) - pt[0];
+      const dy = Number(nums[i + 1]) - pt[1];
+      if (dx * dx + dy * dy <= radius * radius) {
+        node.remove();
+        break;
+      }
+    }
+  }
 }
 
 export function svgFromInk(svg, item) {
@@ -194,6 +228,13 @@ export function pairItems(items, item) {
   if (!item?.pairId) return [item];
   const pair = items.find((row) => row.id === item.pairId);
   return pair ? [item, pair] : [item];
+}
+
+export function splitParagraphs(text) {
+  return String(text || "")
+    .split(/\n\s*\n/)
+    .map((part) => part.trim())
+    .filter(Boolean);
 }
 
 export { PAGE_W, PAGE_H, MARGIN, CONTENT_Y };

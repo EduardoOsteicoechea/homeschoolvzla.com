@@ -23,6 +23,8 @@ const (
 	colHomeworkV2Sheets   = "eoschool_homework_v2_sheets"
 	colHomeworkV2Assign   = "eoschool_homework_v2_assign"
 	colHomeworkV2Items    = "eoschool_homework_v2_items"
+	colHomeworkV2Devices  = "eoschool_homework_v2_devices"
+	colHomeworkV2DevFrags = "eoschool_homework_v2_device_frags"
 	colMarketplaceTutors  = "eoschool_marketplace_tutors"
 	colMarketplaceOffers  = "eoschool_marketplace_offers"
 	colMarketplaceNotes   = "eoschool_marketplace_messages"
@@ -46,6 +48,7 @@ const (
 )
 
 var homeworkV2ItemID = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]{0,63}$`)
+var homeworkV2DeviceID = regexp.MustCompile(`^[a-z0-9]{8,32}$`)
 var homeworkV2IndexOnce sync.Once
 
 var homeworkV2ServiceKeys = []string{
@@ -130,6 +133,10 @@ type homeworkV2WorkDoc struct {
 func (a *App) homeworkV2Sheets() *mongo.Collection  { return a.db.Collection(colHomeworkV2Sheets) }
 func (a *App) homeworkV2Assign() *mongo.Collection  { return a.db.Collection(colHomeworkV2Assign) }
 func (a *App) homeworkV2Items() *mongo.Collection   { return a.db.Collection(colHomeworkV2Items) }
+func (a *App) homeworkV2Devices() *mongo.Collection { return a.db.Collection(colHomeworkV2Devices) }
+func (a *App) homeworkV2DevFrags() *mongo.Collection {
+	return a.db.Collection(colHomeworkV2DevFrags)
+}
 func (a *App) marketplaceTutors() *mongo.Collection { return a.db.Collection(colMarketplaceTutors) }
 func (a *App) marketplaceOffers() *mongo.Collection { return a.db.Collection(colMarketplaceOffers) }
 func (a *App) marketplaceNotes() *mongo.Collection  { return a.db.Collection(colMarketplaceNotes) }
@@ -148,6 +155,14 @@ func (a *App) ensureHomeworkV2Indexes(ctx context.Context) {
 			Options: options.Index().SetUnique(true),
 		})
 		_, _ = a.homeworkV2Sheets().Indexes().CreateOne(ctx, mongo.IndexModel{Keys: bson.D{{Key: "author_id", Value: 1}, {Key: "published", Value: 1}}})
+		_, _ = a.homeworkV2Devices().Indexes().CreateOne(ctx, mongo.IndexModel{
+			Keys:    bson.D{{Key: "owner_id", Value: 1}, {Key: "student_key", Value: 1}, {Key: "plan_day", Value: 1}, {Key: "section", Value: 1}, {Key: "device_id", Value: 1}},
+			Options: options.Index().SetUnique(true),
+		})
+		_, _ = a.homeworkV2DevFrags().Indexes().CreateOne(ctx, mongo.IndexModel{
+			Keys:    bson.D{{Key: "owner_id", Value: 1}, {Key: "student_key", Value: 1}, {Key: "plan_day", Value: 1}, {Key: "section", Value: 1}, {Key: "device_id", Value: 1}, {Key: "fragment_id", Value: 1}},
+			Options: options.Index().SetUnique(true),
+		})
 	})
 }
 
@@ -1534,4 +1549,277 @@ func (a *App) postHomeworkV2PublishHandler(w http.ResponseWriter, r *http.Reques
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"id": body.ID, "published": true})
+}
+
+type homeworkV2DeviceDoc struct {
+	ID         string    `json:"id" bson:"_id"`
+	OwnerID    string    `json:"ownerId" bson:"owner_id"`
+	StudentKey string    `json:"studentKey" bson:"student_key"`
+	PlanDay    int       `json:"planDay" bson:"plan_day"`
+	Section    string    `json:"section" bson:"section"`
+	DeviceID   string    `json:"deviceId" bson:"device_id"`
+	Label      string    `json:"label" bson:"label"`
+	SeenAt     time.Time `json:"seenAt" bson:"seen_at"`
+}
+
+type homeworkV2DevFragDoc struct {
+	ID         string    `json:"id" bson:"_id"`
+	OwnerID    string    `json:"ownerId" bson:"owner_id"`
+	StudentKey string    `json:"studentKey" bson:"student_key"`
+	PlanDay    int       `json:"planDay" bson:"plan_day"`
+	Section    string    `json:"section" bson:"section"`
+	DeviceID   string    `json:"deviceId" bson:"device_id"`
+	FragmentID string    `json:"fragmentId" bson:"fragment_id"`
+	Sheet      int       `json:"sheet" bson:"sheet"`
+	SVG        string    `json:"svg,omitempty" bson:"svg,omitempty"`
+	Rev        int       `json:"rev" bson:"rev"`
+	Queued     bool      `json:"queued" bson:"queued"`
+	UpdatedAt  time.Time `json:"updatedAt" bson:"updated_at"`
+}
+
+func homeworkV2DeviceKey(owner, student string, day int, section, device string) string {
+	return strings.Join([]string{owner, student, strconv.Itoa(day), section, device}, "|")
+}
+
+func homeworkV2DevFragKey(owner, student string, day int, section, device, fragment string) string {
+	return strings.Join([]string{owner, student, strconv.Itoa(day), section, device, fragment}, "|")
+}
+
+func (a *App) putHomeworkV2PresenceHandler(w http.ResponseWriter, r *http.Request) {
+	if !a.requireUnsafe(w, r) {
+		return
+	}
+	user := a.requireV2Admin(w, r)
+	if user == nil {
+		return
+	}
+	a.ensureHomeworkV2Indexes(r.Context())
+	var body struct {
+		StudentKey string `json:"studentKey"`
+		PlanDay    int    `json:"planDay"`
+		Section    string `json:"section"`
+		DeviceID   string `json:"deviceId"`
+		Label      string `json:"label"`
+	}
+	if err := decodeHomeworkV2JSON(r, &body, 4096); err != nil {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	studentKey := normalizeEoschoolCurriculumStudentKey(body.StudentKey)
+	body.Section = strings.TrimSpace(body.Section)
+	body.DeviceID = strings.TrimSpace(body.DeviceID)
+	body.Label = strings.TrimSpace(body.Label)
+	if body.PlanDay < homeworkV2FromDay || !eoschoolCurriculumSectionIDs[body.Section] || !homeworkV2DeviceID.MatchString(body.DeviceID) {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	if body.Label == "" {
+		body.Label = "Aparato"
+	}
+	if len(body.Label) > 40 {
+		body.Label = body.Label[:40]
+	}
+	_, ownerID, ok := a.requireEoschoolCurriculumOwner(w, r, studentKey)
+	if !ok {
+		return
+	}
+	doc := homeworkV2DeviceDoc{
+		ID:      homeworkV2DeviceKey(ownerID, studentKey, body.PlanDay, body.Section, body.DeviceID),
+		OwnerID: ownerID, StudentKey: studentKey, PlanDay: body.PlanDay, Section: body.Section,
+		DeviceID: body.DeviceID, Label: body.Label, SeenAt: time.Now().UTC(),
+	}
+	_, err := a.homeworkV2Devices().ReplaceOne(r.Context(), bson.M{"_id": doc.ID}, doc, options.Replace().SetUpsert(true))
+	if err != nil {
+		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"device": doc})
+}
+
+func (a *App) putHomeworkV2FragmentHandler(w http.ResponseWriter, r *http.Request) {
+	if !a.requireUnsafe(w, r) {
+		return
+	}
+	user := a.requireV2Admin(w, r)
+	if user == nil {
+		return
+	}
+	a.ensureHomeworkV2Indexes(r.Context())
+	var body struct {
+		StudentKey string `json:"studentKey"`
+		PlanDay    int    `json:"planDay"`
+		Section    string `json:"section"`
+		DeviceID   string `json:"deviceId"`
+		FragmentID string `json:"fragmentId"`
+		Sheet      int    `json:"sheet"`
+		SVG        string `json:"svg"`
+		Queued     bool   `json:"queued"`
+	}
+	if err := decodeHomeworkV2JSON(r, &body, homeworkV2InkMax+4096); err != nil {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	studentKey := normalizeEoschoolCurriculumStudentKey(body.StudentKey)
+	body.Section = strings.TrimSpace(body.Section)
+	body.DeviceID = strings.TrimSpace(body.DeviceID)
+	body.FragmentID = strings.TrimSpace(body.FragmentID)
+	if body.PlanDay < homeworkV2FromDay || body.Sheet < 1 || !eoschoolCurriculumSectionIDs[body.Section] || !homeworkV2DeviceID.MatchString(body.DeviceID) || !homeworkV2ItemID.MatchString(body.FragmentID) {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	if strings.TrimSpace(body.SVG) != "" && !validHomeworkInkSVG(body.SVG) {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	_, ownerID, ok := a.requireEoschoolCurriculumOwner(w, r, studentKey)
+	if !ok {
+		return
+	}
+	id := homeworkV2DevFragKey(ownerID, studentKey, body.PlanDay, body.Section, body.DeviceID, body.FragmentID)
+	var prev homeworkV2DevFragDoc
+	_ = a.homeworkV2DevFrags().FindOne(r.Context(), bson.M{"_id": id}).Decode(&prev)
+	rev := prev.Rev + 1
+	if rev < 1 {
+		rev = 1
+	}
+	doc := homeworkV2DevFragDoc{
+		ID: id, OwnerID: ownerID, StudentKey: studentKey, PlanDay: body.PlanDay, Section: body.Section,
+		DeviceID: body.DeviceID, FragmentID: body.FragmentID, Sheet: body.Sheet, SVG: body.SVG,
+		Rev: rev, Queued: body.Queued, UpdatedAt: time.Now().UTC(),
+	}
+	_, err := a.homeworkV2DevFrags().ReplaceOne(r.Context(), bson.M{"_id": id}, doc, options.Replace().SetUpsert(true))
+	if err != nil {
+		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"fragment": doc})
+}
+
+func (a *App) getHomeworkV2FragmentsHandler(w http.ResponseWriter, r *http.Request) {
+	user := a.requireV2Admin(w, r)
+	if user == nil {
+		return
+	}
+	a.ensureHomeworkV2Indexes(r.Context())
+	studentKey := normalizeEoschoolCurriculumStudentKey(r.URL.Query().Get("studentKey"))
+	planDay, _ := strconv.Atoi(strings.TrimSpace(r.URL.Query().Get("planDay")))
+	section := strings.TrimSpace(r.URL.Query().Get("section"))
+	if planDay < homeworkV2FromDay || !eoschoolCurriculumSectionIDs[section] {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	_, ownerID, ok := a.requireEoschoolCurriculumOwner(w, r, studentKey)
+	if !ok {
+		return
+	}
+	devCur, err := a.homeworkV2Devices().Find(r.Context(), bson.M{"owner_id": ownerID, "student_key": studentKey, "plan_day": planDay, "section": section})
+	if err != nil {
+		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+		return
+	}
+	var devices []homeworkV2DeviceDoc
+	_ = devCur.All(r.Context(), &devices)
+	labels := map[string]string{}
+	for _, device := range devices {
+		labels[device.DeviceID] = device.Label
+	}
+	fragCur, err := a.homeworkV2DevFrags().Find(r.Context(), bson.M{"owner_id": ownerID, "student_key": studentKey, "plan_day": planDay, "section": section})
+	if err != nil {
+		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+		return
+	}
+	var frags []homeworkV2DevFragDoc
+	_ = fragCur.All(r.Context(), &frags)
+	works, _ := a.listHomeworkV2Work(r.Context(), ownerID, studentKey, planDay, section)
+	canonical := map[string]string{}
+	for _, work := range works {
+		canonical[work.ItemID] = work.SVG
+	}
+	grouped := map[string][]map[string]any{}
+	order := []string{}
+	for _, frag := range frags {
+		if _, seen := grouped[frag.FragmentID]; !seen {
+			order = append(order, frag.FragmentID)
+		}
+		grouped[frag.FragmentID] = append(grouped[frag.FragmentID], map[string]any{
+			"deviceId": frag.DeviceID,
+			"label":    labels[frag.DeviceID],
+			"rev":      frag.Rev,
+			"queued":   frag.Queued,
+			"svg":      frag.SVG,
+			"sheet":    frag.Sheet,
+		})
+	}
+	sort.Strings(order)
+	groups := make([]map[string]any, 0, len(order))
+	for _, id := range order {
+		groups = append(groups, map[string]any{
+			"fragmentId":   id,
+			"canonicalSvg": canonical[id],
+			"copies":       grouped[id],
+		})
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"devices": devices, "groups": groups})
+}
+
+func (a *App) postHomeworkV2FragmentSetHandler(w http.ResponseWriter, r *http.Request) {
+	if !a.requireUnsafe(w, r) {
+		return
+	}
+	user := a.requireV2Admin(w, r)
+	if user == nil {
+		return
+	}
+	var body struct {
+		StudentKey string `json:"studentKey"`
+		PlanDay    int    `json:"planDay"`
+		Section    string `json:"section"`
+		FragmentID string `json:"fragmentId"`
+		DeviceID   string `json:"deviceId"`
+	}
+	if err := decodeHomeworkV2JSON(r, &body, 4096); err != nil {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	studentKey := normalizeEoschoolCurriculumStudentKey(body.StudentKey)
+	body.Section = strings.TrimSpace(body.Section)
+	body.FragmentID = strings.TrimSpace(body.FragmentID)
+	body.DeviceID = strings.TrimSpace(body.DeviceID)
+	if body.PlanDay < homeworkV2FromDay || !eoschoolCurriculumSectionIDs[body.Section] || !homeworkV2ItemID.MatchString(body.FragmentID) || !homeworkV2DeviceID.MatchString(body.DeviceID) {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	_, ownerID, ok := a.requireEoschoolCurriculumOwner(w, r, studentKey)
+	if !ok {
+		return
+	}
+	var frag homeworkV2DevFragDoc
+	err := a.homeworkV2DevFrags().FindOne(r.Context(), bson.M{"_id": homeworkV2DevFragKey(ownerID, studentKey, body.PlanDay, body.Section, body.DeviceID, body.FragmentID)}).Decode(&frag)
+	if err == mongo.ErrNoDocuments {
+		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
+		return
+	}
+	if err != nil {
+		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+		return
+	}
+	id := homeworkV2WorkID(ownerID, studentKey, body.PlanDay, body.Section, frag.Sheet, frag.FragmentID)
+	var prev homeworkV2WorkDoc
+	_ = a.homeworkV2Items().FindOne(r.Context(), bson.M{"_id": id}).Decode(&prev)
+	rev := prev.Rev + 1
+	if rev < 1 {
+		rev = 1
+	}
+	doc := homeworkV2WorkDoc{
+		ID: id, OwnerID: ownerID, StudentKey: studentKey, PlanDay: body.PlanDay, Section: body.Section,
+		Sheet: frag.Sheet, ItemID: frag.FragmentID, Kind: prev.Kind, PairID: prev.PairID,
+		X: prev.X, Y: prev.Y, W: prev.W, H: prev.H, SVG: frag.SVG, PhotoKey: prev.PhotoKey,
+		Rev: rev, Score: prev.Score, Correct: prev.Correct, Narration: prev.Narration, ReviewedAt: prev.ReviewedAt, UpdatedAt: time.Now().UTC(),
+	}
+	_, err = a.homeworkV2Items().ReplaceOne(r.Context(), bson.M{"_id": id}, doc, options.Replace().SetUpsert(true))
+	if err != nil {
+		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"item": doc})
 }

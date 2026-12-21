@@ -74,6 +74,7 @@
 | web | En la vista de semana la barra izquierda deja solo el menú y la pantalla completa. | Imprimir, las herramientas de la clase y los botones de Clases y Comparación no sirven mientras se elige el día. |
 | web | Al abrir la hoja, cada área de pregunta y de respuesta se queda con la copia que tiene tinta. Si las dos copias tienen tinta distinta, se pregunta de a un área, lado a lado. La tinta queda en el aparato aunque la sala esté en vivo. Al recargar se pintan las notas, y revisar una pregunta guarda ese ítem sin borrar los demás. | Al recargar, una copia incompleta pisaba el último grupo de cuentas, y las notas no se veían en la tableta. |
 | web | Clases v2, creador, marketplace, planes y x-ray quedan detrás del administrador. La hoja es blanca, con cabecera de una fila, y cada pregunta y cada respuesta es un ítem. v1 sigue igual. | Hace falta un modelo nuevo sin pisar la foto, la nota ni las pantallas que ya usa el niño. |
+| web | `/app/v2/clases` usa las mismas barras y botones que `/app/clases`. El dictado numera párrafos. Un tray de fragmentos agrupa las copias de cada aparato, con Setear y comparación. | El formulario de v2 no era la clase, y hacía falta ver la cola de cada tableta o escritorio. |
 
 ## Siguiente, en orden
 
