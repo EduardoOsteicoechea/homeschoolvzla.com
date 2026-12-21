@@ -3,25 +3,75 @@ if (!(await shellReady)) await new Promise(() => {});
 import { apiSend } from "/js/lib/api.js";
 import { isPlatformAdmin, refreshAuthSession } from "/js/lib/auth.js";
 import { apiFail, requireService } from "/js/lib/productGate.js";
-import { blankSheetSVG, pairItems, placeItem } from "/js/lib/v2-sheet.js";
+import { blankSheetSVG, itemIsAnswer, itemIsRead, PAGE_H, PAGE_W, placeItem } from "/js/lib/v2-sheet.js";
+
+const CONTENT_Y = 14;
+const MARGIN = 6;
+const FROM_DAY = 56;
+const LAST_DAY = 200;
+const FIRST_WEEK = Math.ceil(FROM_DAY / 5);
+const LAST_WEEK = Math.ceil(LAST_DAY / 5);
+const LEVELS = [
+  ["1er-grado", "1er grado"],
+  ["2do-grado", "2do grado"],
+  ["3er-grado", "3er grado"],
+  ["4to-grado", "4to grado"],
+  ["5to-grado", "5to grado"],
+  ["6to-grado", "6to grado"],
+];
+const SUBJECTS = [
+  ["bib", "Biblia"],
+  ["len", "Lenguaje"],
+  ["ide", "Identidad"],
+  ["cie", "Ciencias"],
+  ["mat", "Matemática"],
+  ["eng", "Inglés"],
+  ["ia", "IA"],
+];
+const ADD_KINDS = [
+  ["titulo", "Título"],
+  ["parrafo", "Párrafo"],
+  ["blanco", "Blanco"],
+  ["pregunta", "Pregunta"],
+  ["dictado", "Dictado"],
+  ["foto", "Foto"],
+  ["tabla", "Tabla de multiplicar"],
+  ["multiplicacion", "Multiplicación"],
+  ["division", "División"],
+  ["redondeo", "Redondeo"],
+];
+const HANDLES = ["nw", "n", "ne", "e", "se", "s", "sw", "w"];
 
 const root = document.querySelector("[data-v2-creador]");
 const banner = root.querySelector("[data-banner]");
 const gate = root.querySelector("[data-gate]");
 const tools = root.querySelector("[data-tools]");
+const stage = root.querySelector("[data-stage]");
 const sheetEl = root.querySelector("[data-sheet]");
+const preview = root.querySelector("[data-preview]");
 const tray = root.querySelector("[data-layers-tray]");
 const layersList = root.querySelector("[data-layers-list]");
-const modal = root.querySelector("[data-immerse]");
+const editRail = root.querySelector("[data-edit-rail]");
+const dataTray = root.querySelector("[data-frag-data]");
+const addModal = root.querySelector("[data-add-modal]");
 const state = {
   id: "",
   title: "Clase nueva",
-  section: "bib",
+  level: "3er-grado",
+  section: "len",
+  week: 12,
   planDay: 56,
   sheet: 1,
   selected: "",
-  sheets: [{ index: 1, kind: "clase", header: "3er.12.56.bib.1.1" }],
+  mode: "sheet",
+  tool: "edit",
+  zoom: 1,
+  panX: 0,
+  panY: 0,
+  objective: "",
+  sheets: [{ index: 1, kind: "clase", header: "3er.12.56.len.1.1" }],
   items: [],
+  pendingMeta: [],
 };
 
 await requireService("homescool", { requireSubscription: true });
@@ -30,70 +80,245 @@ if (!isPlatformAdmin()) {
   banner.hidden = true;
   gate.hidden = false;
 } else {
-  banner.textContent = "Coloca ítems desde y = 14 mm. La cabecera y la fila de debajo quedan libres.";
+  banner.textContent = "Elige la clase, añade fragmentos y colócalos en la hoja.";
   tools.hidden = false;
-  sheetEl.hidden = false;
+  stage.hidden = false;
   tray.hidden = false;
+  editRail.hidden = false;
+  fillTools();
   bind();
+  paintRail();
   paint();
   openFromURL();
+}
+
+function weekOf(day) {
+  return Math.ceil(day / 5);
+}
+
+function daysOf(week) {
+  const start = Math.max(FROM_DAY, (week - 1) * 5 + 1);
+  const end = Math.min(LAST_DAY, week * 5);
+  const days = [];
+  for (let day = start; day <= end; day += 1) days.push(day);
+  return days;
+}
+
+function fillSelect(select, rows, value) {
+  select.replaceChildren();
+  for (const [id, label] of rows) {
+    const option = document.createElement("option");
+    option.value = String(id);
+    option.textContent = label;
+    if (String(id) === String(value)) option.selected = true;
+    select.append(option);
+  }
+}
+
+function fillTools() {
+  fillSelect(tools.querySelector("[name=level]"), LEVELS, state.level);
+  const weeks = [];
+  for (let week = FIRST_WEEK; week <= LAST_WEEK; week += 1) weeks.push([week, `Semana ${week}`]);
+  fillSelect(tools.querySelector("[name=week]"), weeks, state.week);
+  fillSelect(tools.querySelector("[name=planDay]"), daysOf(state.week).map((day) => [day, `Día ${day}`]), state.planDay);
+  fillSelect(tools.querySelector("[name=section]"), SUBJECTS, state.section);
+  tools.querySelector("[name=title]").value = state.title;
+  tools.querySelector("[name=objective]").value = state.objective;
 }
 
 function openFromURL() {
   const q = new URLSearchParams(location.search);
   const day = Number(q.get("planDay"));
   const section = String(q.get("section") || "").trim();
-  if (!(day >= 56 && day <= 200) || !section) return;
+  if (!(day >= FROM_DAY && day <= LAST_DAY) || !section) {
+    void loadObjective();
+    return;
+  }
   state.planDay = day;
   state.section = section;
-  tools.querySelector("[name=planDay]").value = String(day);
-  tools.querySelector("[name=section]").value = section;
+  state.week = weekOf(day);
+  fillTools();
   void generate();
 }
 
 function bind() {
   tools.querySelector("[name=title]").addEventListener("input", (event) => { state.title = event.target.value; });
-  tools.querySelector("[name=section]").addEventListener("input", (event) => { state.section = event.target.value.trim() || "bib"; });
-  tools.querySelector("[name=planDay]").addEventListener("input", (event) => { state.planDay = Number(event.target.value) || 56; });
+  tools.querySelector("[name=level]").addEventListener("change", (event) => {
+    state.level = event.target.value;
+    if (state.level !== "3er-grado") banner.textContent = "Las hojas publicadas de este creador empiezan en 3er grado, día 56.";
+  });
+  tools.querySelector("[name=week]").addEventListener("change", (event) => {
+    state.week = Number(event.target.value) || FIRST_WEEK;
+    const days = daysOf(state.week);
+    state.planDay = days.includes(state.planDay) ? state.planDay : days[0];
+    fillTools();
+    void generate();
+  });
+  tools.querySelector("[name=planDay]").addEventListener("change", (event) => {
+    state.planDay = Number(event.target.value) || FROM_DAY;
+    state.week = weekOf(state.planDay);
+    fillTools();
+    void generate();
+  });
+  tools.querySelector("[name=section]").addEventListener("change", (event) => {
+    state.section = event.target.value;
+    void generate();
+  });
   tools.querySelector("[name=sheet]").addEventListener("change", (event) => {
     state.sheet = Number(event.target.value) || 1;
     state.selected = "";
     paint();
   });
-  tools.querySelector("[data-generate]").addEventListener("click", () => void generate());
-  tools.querySelector("[data-save]").addEventListener("click", () => void save(false));
-  tools.querySelector("[data-publish]").addEventListener("click", () => void save(true));
-  tools.querySelector("[data-layers]").addEventListener("click", () => {
-    tray.hidden = !tray.hidden;
-    paintLayers();
-  });
-  tools.querySelectorAll("[data-add]").forEach((button) => {
-    button.addEventListener("click", () => addItem(button.dataset.add));
-  });
-  modal.querySelector("[data-immerse-close]").addEventListener("click", () => { modal.hidden = true; });
+  addModal.querySelector("[data-add-close]").addEventListener("click", () => { addModal.hidden = true; });
+  addModal.querySelector("[data-add-meta]").addEventListener("click", addPendingMeta);
+  stage.addEventListener("wheel", onWheel, { passive: false });
+  stage.addEventListener("pointerdown", onPanStart);
 }
 
-function addItem(kind) {
-  const n = state.items.length + 1;
-  const y = 14 + ((n - 1) % 8) * 8;
-  const item = { id: `i${n}`, kind, sheet: state.sheet, x: 6, y, w: 80, h: kind === "blanco" ? 16 : 12, text: kind === "blanco" ? "" : kind, read: kind !== "respuesta" && kind !== "foto" };
-  if (kind === "pregunta") {
-    item.pairId = `i${n}-r`;
-    state.items.push(item, { id: item.pairId, kind: "respuesta", sheet: state.sheet, x: 6, y: y + 12, w: 80, h: 18, pairId: item.id });
-  } else if (kind === "dictado") {
-    item.kind = "dictado";
-    item.pairId = `i${n}-r`;
-    item.h = 24;
-    item.w = 260;
-    state.items.push(item, { id: item.pairId, kind: "dictado-respuesta", sheet: state.sheet, x: 6, y: 42, w: 260, h: 80, pairId: item.id });
-  } else {
-    if (kind === "foto") item.w = 120;
-    state.items.push(item);
-  }
+function railButton(title, onClick, icon, pressed) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.title = title;
+  button.setAttribute("aria-label", title);
+  const mark = document.createElement("span");
+  mark.className = "material-symbols-outlined";
+  mark.setAttribute("aria-hidden", "true");
+  mark.textContent = icon;
+  button.append(mark);
+  if (pressed !== undefined) button.setAttribute("aria-pressed", String(pressed));
+  button.addEventListener("click", onClick);
+  return button;
+}
+
+function paintRail() {
+  editRail.replaceChildren(
+    railButton("Añadir", openAddModal, "add"),
+    railButton("Fragmentos", () => {
+      tray.hidden = !tray.hidden;
+      paintLayers();
+    }, "layers", !tray.hidden),
+    railButton("Mover", () => {
+      state.tool = state.tool === "pan" ? "edit" : "pan";
+      paintRail();
+    }, "pan_tool", state.tool === "pan"),
+    railButton("Clase inmersiva", () => setMode("class"), "auto_stories", state.mode === "class"),
+    railButton("Par inmersivo", () => setMode("pair"), "vertical_split", state.mode === "pair"),
+    railButton("Actividad inmersiva", () => setMode("activity"), "quiz", state.mode === "activity"),
+    railButton("Hoja", () => setMode("sheet"), "description", state.mode === "sheet"),
+    railButton("Guardar borrador", () => void save(false), "save"),
+    railButton("Publicar", () => void save(true), "publish"),
+  );
+}
+
+function setMode(mode) {
+  state.mode = mode;
+  paintRail();
   paint();
 }
 
+function openAddModal() {
+  const host = addModal.querySelector("[data-add-kinds]");
+  host.replaceChildren();
+  for (const [kind, label] of ADD_KINDS) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = label;
+    button.addEventListener("click", () => {
+      addItem(kind);
+      addModal.hidden = true;
+    });
+    host.append(button);
+  }
+  paintPendingMeta();
+  addModal.hidden = false;
+}
+
+function addPendingMeta() {
+  const key = addModal.querySelector("[name=metaKey]").value.trim();
+  const value = addModal.querySelector("[name=metaValue]").value.trim();
+  if (!key) return;
+  state.pendingMeta.push({ key, value });
+  addModal.querySelector("[name=metaKey]").value = "";
+  addModal.querySelector("[name=metaValue]").value = "";
+  paintPendingMeta();
+}
+
+function paintPendingMeta() {
+  const list = addModal.querySelector("[data-add-meta-list]");
+  list.replaceChildren();
+  for (const row of state.pendingMeta) {
+    const p = document.createElement("p");
+    p.textContent = `${row.key}: ${row.value}`;
+    list.append(p);
+  }
+}
+
+function nextId() {
+  return `i${Date.now().toString(36)}${state.items.length + 1}`;
+}
+
+function centerBox(w, h) {
+  return {
+    x: Math.max(MARGIN, (PAGE_W - w) / 2),
+    y: Math.max(CONTENT_Y, (PAGE_H - h) / 2),
+    w,
+    h,
+  };
+}
+
+function addItem(kind) {
+  const meta = state.pendingMeta.slice();
+  state.pendingMeta = [];
+  const id = nextId();
+  if (kind === "pregunta" || kind === "dictado" || kind === "multiplicacion" || kind === "division" || kind === "redondeo") {
+    const promptH = kind === "dictado" ? 24 : 16;
+    const answerH = kind === "dictado" ? 80 : 22;
+    const w = kind === "dictado" ? 200 : 90;
+    const box = centerBox(w, promptH + answerH);
+    const prompt = {
+      id, kind: kind === "pregunta" ? "pregunta" : kind, sheet: state.sheet,
+      ...box, h: promptH, text: kind, read: true, pairId: `${id}-r`,
+      questionType: "", objective: state.objective, hint: "", meta,
+    };
+    const answerKind = kind === "dictado" ? "dictado-respuesta" : "respuesta";
+    state.items.push(prompt, {
+      id: prompt.pairId, kind: answerKind, sheet: state.sheet,
+      x: box.x, y: box.y + promptH, w, h: answerH, pairId: prompt.id,
+    });
+    state.selected = prompt.id;
+  } else {
+    const w = kind === "foto" || kind === "tabla" ? 120 : 90;
+    const h = kind === "blanco" || kind === "foto" || kind === "tabla" ? 28 : 16;
+    state.items.push({
+      id, kind, sheet: state.sheet, ...centerBox(w, h),
+      text: kind === "blanco" ? "" : kind,
+      read: kind !== "foto",
+      meta,
+    });
+    state.selected = id;
+  }
+  state.mode = "sheet";
+  dataTray.hidden = false;
+  paintRail();
+  paint();
+}
+
+async function loadObjective() {
+  state.objective = "";
+  try {
+    const res = await fetch(`/eoschool/requirements/curriculum/day-sheets/d${state.planDay}.mppe-day.json`);
+    if (res.ok) {
+      const doc = await res.json();
+      const row = (doc.sections || []).find((section) => section.id === state.section);
+      state.objective = row?.learning || row?.objective || "";
+    }
+  } catch (e) {}
+  tools.querySelector("[name=objective]").value = state.objective;
+}
+
 async function generate() {
+  await loadObjective();
+  if (state.level !== "3er-grado") return;
   const docs = await fetch("/api/v1/docs");
   if (!docs.ok) {
     apiFail("No se pudo leer la documentación viva.");
@@ -116,10 +341,13 @@ function loadSheet(sheet) {
   state.title = sheet.title || "Clase nueva";
   state.section = sheet.section || state.section;
   state.planDay = sheet.planDay || state.planDay;
+  state.week = weekOf(state.planDay);
   state.sheets = sheet.sheets || state.sheets;
   state.items = sheet.items || [];
   state.sheet = state.sheets[0]?.index || 1;
   state.selected = "";
+  state.mode = "sheet";
+  fillTools();
   tools.querySelector("[name=title]").value = state.title;
   paint();
 }
@@ -130,11 +358,12 @@ async function save(publish) {
     apiFail("No se pudo leer la documentación viva.");
     return;
   }
+  const level = LEVELS.find(([id]) => id === state.level)?.[1] || "3er grado";
   const res = await apiSend("/eoschool/curriculum/homework-v2/sheet", {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      id: state.id, title: state.title, level: "3er grado", section: state.section,
+      id: state.id, title: state.title, level, section: state.section,
       planDay: state.planDay, published: false, sheets: state.sheets, items: state.items,
     }),
   });
@@ -143,7 +372,7 @@ async function save(publish) {
     return;
   }
   state.id = res.data.sheet.id;
-  banner.textContent = "Clase guardada.";
+  banner.textContent = "Borrador guardado.";
   if (!publish) return;
   const pub = await apiSend("/eoschool/curriculum/homework-v2/publish", {
     method: "POST",
@@ -168,45 +397,265 @@ function paintSheets() {
   }
 }
 
+function applyView() {
+  sheetEl.style.transform = `translate(${state.panX}px, ${state.panY}px) scale(${state.zoom})`;
+}
+
+function onWheel(event) {
+  if (window.matchMedia("(max-width: 47.999rem)").matches) return;
+  event.preventDefault();
+  const next = state.zoom + (event.deltaY < 0 ? 0.1 : -0.1);
+  state.zoom = Math.max(0.4, Math.min(3, Math.round(next * 10) / 10));
+  applyView();
+}
+
+function onPanStart(event) {
+  if (state.tool !== "pan" || state.mode !== "sheet") return;
+  event.preventDefault();
+  const startX = event.clientX - state.panX;
+  const startY = event.clientY - state.panY;
+  const move = (ev) => {
+    state.panX = ev.clientX - startX;
+    state.panY = ev.clientY - startY;
+    applyView();
+  };
+  const up = () => {
+    window.removeEventListener("pointermove", move);
+    window.removeEventListener("pointerup", up);
+  };
+  window.addEventListener("pointermove", move);
+  window.addEventListener("pointerup", up);
+}
+
+function pageItems() {
+  return state.items.filter((row) => row.sheet === state.sheet);
+}
+
+function selectedItem() {
+  return state.items.find((row) => row.id === state.selected) || null;
+}
+
+function selectItem(id, cycle) {
+  const item = state.items.find((row) => row.id === id);
+  if (cycle && item && state.selected === id && item.pairId) state.selected = item.pairId;
+  else state.selected = id;
+  dataTray.hidden = !state.selected;
+  paint();
+}
+
 function paint() {
   paintSheets();
+  applyView();
+  const sheetOn = state.mode === "sheet";
+  sheetEl.hidden = !sheetOn;
+  preview.hidden = sheetOn;
+  if (!sheetOn) {
+    paintPreview();
+    paintLayers();
+    paintData();
+    return;
+  }
   const page = state.sheets.find((row) => row.index === state.sheet) || state.sheets[0];
   sheetEl.replaceChildren();
   sheetEl.appendChild(blankSheetSVG(page?.header || "", true));
-  for (const item of state.items.filter((row) => row.sheet === state.sheet)) {
+  for (const item of pageItems()) {
     const box = placeItem(sheetEl, item, { selected: state.selected, ink: false });
-    box.addEventListener("click", () => {
-      state.selected = item.id;
-      paint();
-    });
-    box.addEventListener("dblclick", () => openItem(item));
+    box.addEventListener("pointerdown", (event) => onItemDown(event, item));
+    box.addEventListener("click", (event) => onItemClick(event, item));
+    if (item.id === state.selected) paintHandles(box, item);
   }
   paintLayers();
+  paintData();
+}
+
+function paintPreview() {
+  preview.replaceChildren();
+  const reads = pageItems().filter((item) => itemIsRead(item.kind) || item.kind === "unidad");
+  const asks = pageItems().filter((item) => itemIsAnswer(item.kind) && item.kind !== "foto");
+  if (state.mode === "class" || state.mode === "pair") {
+    for (const item of reads) {
+      const p = document.createElement("p");
+      p.textContent = item.text || item.kind;
+      preview.append(p);
+    }
+  }
+  if (state.mode === "activity" || state.mode === "pair") {
+    for (const item of asks) {
+      const p = document.createElement("p");
+      const prompt = state.items.find((row) => row.id === item.pairId);
+      p.textContent = prompt?.text || item.kind;
+      preview.append(p);
+    }
+  }
+}
+
+function paintHandles(box, item) {
+  for (const name of HANDLES) {
+    const handle = document.createElement("button");
+    handle.type = "button";
+    handle.className = `v2-handle v2-handle--${name}`;
+    handle.setAttribute("aria-label", `Redimensionar ${name}`);
+    handle.addEventListener("pointerdown", (event) => onResizeDown(event, item, name));
+    box.append(handle);
+  }
+}
+
+function sheetPoint(event) {
+  const rect = sheetEl.getBoundingClientRect();
+  return {
+    x: ((event.clientX - rect.left) / rect.width) * PAGE_W,
+    y: ((event.clientY - rect.top) / rect.height) * PAGE_H,
+  };
+}
+
+function clampItem(item) {
+  item.w = Math.max(8, item.w);
+  item.h = Math.max(6, item.h);
+  item.x = Math.min(Math.max(MARGIN, item.x), PAGE_W - MARGIN - item.w);
+  item.y = Math.min(Math.max(CONTENT_Y, item.y), PAGE_H - MARGIN - item.h);
+}
+
+let dragMoved = false;
+let freshSelect = false;
+
+function onItemClick(event, item) {
+  if (state.tool === "pan" || event.target.closest(".v2-handle") || dragMoved || freshSelect) {
+    freshSelect = false;
+    return;
+  }
+  if (state.selected === item.id && item.pairId) selectItem(item.id, true);
+}
+
+function onItemDown(event, item) {
+  if (state.tool === "pan" || event.target.closest(".v2-handle")) return;
+  event.preventDefault();
+  event.stopPropagation();
+  dragMoved = false;
+  freshSelect = state.selected !== item.id;
+  if (freshSelect) selectItem(item.id, false);
+  const current = selectedItem();
+  if (!current) return;
+  const start = sheetPoint(event);
+  const ox = current.x;
+  const oy = current.y;
+  const move = (ev) => {
+    dragMoved = true;
+    const now = sheetPoint(ev);
+    current.x = ox + (now.x - start.x);
+    current.y = oy + (now.y - start.y);
+    clampItem(current);
+    paint();
+  };
+  const up = () => {
+    window.removeEventListener("pointermove", move);
+    window.removeEventListener("pointerup", up);
+  };
+  window.addEventListener("pointermove", move);
+  window.addEventListener("pointerup", up);
+}
+
+function onResizeDown(event, item, handle) {
+  event.preventDefault();
+  event.stopPropagation();
+  state.selected = item.id;
+  const start = sheetPoint(event);
+  const box = { x: item.x, y: item.y, w: item.w, h: item.h };
+  const move = (ev) => {
+    const now = sheetPoint(ev);
+    const dx = now.x - start.x;
+    const dy = now.y - start.y;
+    item.x = box.x;
+    item.y = box.y;
+    item.w = box.w;
+    item.h = box.h;
+    if (handle.includes("e")) item.w = box.w + dx;
+    if (handle.includes("s")) item.h = box.h + dy;
+    if (handle.includes("w")) {
+      item.x = box.x + dx;
+      item.w = box.w - dx;
+    }
+    if (handle.includes("n")) {
+      item.y = box.y + dy;
+      item.h = box.h - dy;
+    }
+    clampItem(item);
+    paint();
+  };
+  const up = () => {
+    window.removeEventListener("pointermove", move);
+    window.removeEventListener("pointerup", up);
+  };
+  window.addEventListener("pointermove", move);
+  window.addEventListener("pointerup", up);
 }
 
 function paintLayers() {
   layersList.replaceChildren();
-  for (const item of state.items.filter((row) => row.sheet === state.sheet)) {
+  for (const item of pageItems()) {
     const row = document.createElement("button");
     row.type = "button";
     row.textContent = `${item.kind} · ${item.id}`;
     if (item.id === state.selected) row.setAttribute("aria-current", "true");
-    row.addEventListener("click", () => {
-      state.selected = item.id;
-      paint();
-    });
-    row.addEventListener("dblclick", () => openItem(item));
+    row.addEventListener("click", () => selectItem(item.id, true));
     layersList.appendChild(row);
   }
 }
 
-function openItem(item) {
-  const body = modal.querySelector("[data-immerse-body]");
-  body.replaceChildren();
-  for (const piece of pairItems(state.items, item)) {
-    const p = document.createElement("p");
-    p.textContent = piece.text || piece.kind;
-    body.appendChild(p);
+function field(label, value, onInput, multiline) {
+  const wrap = document.createElement("label");
+  wrap.textContent = label;
+  const input = document.createElement(multiline ? "textarea" : "input");
+  input.value = value || "";
+  input.addEventListener("input", () => onInput(input.value));
+  wrap.append(input);
+  return wrap;
+}
+
+function paintData() {
+  const item = selectedItem();
+  dataTray.hidden = !item;
+  dataTray.replaceChildren();
+  if (!item) return;
+  const title = document.createElement("h2");
+  title.className = "v2-layers__title";
+  title.textContent = item.kind;
+  dataTray.append(title);
+  dataTray.append(field("Texto", item.text, (value) => { item.text = value; paintSheetText(item); }, true));
+  if (item.kind === "pregunta" || item.kind === "mat" || item.kind === "multiplicacion" || item.kind === "division" || item.kind === "redondeo") {
+    const type = document.createElement("label");
+    type.textContent = "Tipo de pregunta";
+    const select = document.createElement("select");
+    for (const kind of ["", "identificacion", "si-no", "frase-corta", "evidencia", "recomendacion"]) {
+      const option = document.createElement("option");
+      option.value = kind;
+      option.textContent = kind || "Sin tipo";
+      if ((item.questionType || "") === kind) option.selected = true;
+      select.append(option);
+    }
+    select.addEventListener("change", () => { item.questionType = select.value; });
+    type.append(select);
+    dataTray.append(type);
+    dataTray.append(field("Objetivo de aprendizaje", item.objective, (value) => { item.objective = value; }, true));
+    dataTray.append(field("Pista de respuesta", item.hint, (value) => { item.hint = value; }, true));
   }
-  modal.hidden = false;
+  const metaTitle = document.createElement("p");
+  metaTitle.textContent = "Campos extra";
+  dataTray.append(metaTitle);
+  item.meta = item.meta || [];
+  item.meta.forEach((row, index) => {
+    dataTray.append(field(row.key || `Campo ${index + 1}`, row.value, (value) => { row.value = value; }));
+  });
+  const add = document.createElement("button");
+  add.type = "button";
+  add.textContent = "Añadir campo";
+  add.addEventListener("click", () => {
+    item.meta.push({ key: `campo${item.meta.length + 1}`, value: "" });
+    paintData();
+  });
+  dataTray.append(add);
+}
+
+function paintSheetText(item) {
+  const box = sheetEl.querySelector(`[data-item="${CSS.escape(item.id)}"] .v2-item__text`);
+  if (box) box.textContent = item.text || "";
 }

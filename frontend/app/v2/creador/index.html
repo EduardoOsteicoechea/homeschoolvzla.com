@@ -24,7 +24,7 @@
   <meta name="robots" content="noindex,nofollow">
   <link rel="canonical" href="https://homeschoolvzla.com/app/v2/creador">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;650&amp;family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0">
-  <link rel="stylesheet" href="/css/site.css?v=85">
+  <link rel="stylesheet" href="/css/site.css?v=86">
 </head>
 <body data-page="v2-creador" data-require-session="true">
 <header class="site-header">
@@ -41,31 +41,35 @@
     <a class="button" href="/app">Volver</a>
   </div>
   <div class="v2-toolbar" data-tools hidden>
-    <label>Título <input name="title" maxlength="120"></label>
-    <label>Materia <input name="section" maxlength="8" value="bib"></label>
-    <label>Día <input name="planDay" type="number" min="56" max="200" value="56"></label>
+    <label>Año <select name="level"></select></label>
+    <label>Semana <select name="week"></select></label>
+    <label>Día <select name="planDay"></select></label>
+    <label>Materia <select name="section"></select></label>
     <label>Hoja <select name="sheet"></select></label>
-    <button type="button" data-generate>Generar desde el día</button>
-    <button type="button" data-add="titulo">Título</button>
-    <button type="button" data-add="parrafo">Párrafo</button>
-    <button type="button" data-add="pregunta">Pregunta</button>
-    <button type="button" data-add="respuesta">Respuesta</button>
-    <button type="button" data-add="blanco">Blanco</button>
-    <button type="button" data-add="dictado">Dictado</button>
-    <button type="button" data-add="foto">Foto</button>
-    <button type="button" data-layers aria-label="Capas" title="Capas"><span class="material-symbols-outlined" aria-hidden="true">layers</span></button>
-    <button type="button" data-save>Guardar</button>
-    <button type="button" data-publish>Publicar</button>
+    <label>Título <input name="title" maxlength="120"></label>
+    <label class="v2-objective">Objetivo <textarea name="objective" readonly rows="2"></textarea></label>
   </div>
-  <div class="v2-sheet v2-sheet--edit" data-sheet hidden></div>
-  <aside class="v2-layers" data-layers-tray hidden aria-label="Capas">
-    <h2 class="v2-layers__title">Capas</h2>
+  <div class="v2-stage" data-stage hidden>
+    <div class="v2-sheet v2-sheet--edit" data-sheet></div>
+    <div class="v2-preview" data-preview hidden></div>
+    <div class="v2-add-modal" data-add-modal hidden>
+      <div class="v2-add-modal__dialog">
+        <h2>Añadir</h2>
+        <div class="v2-add-modal__kinds" data-add-kinds></div>
+        <label>Campo extra <input name="metaKey" maxlength="40" placeholder="Nombre"></label>
+        <label>Valor <input name="metaValue" maxlength="200"></label>
+        <button type="button" data-add-meta>Añadir campo</button>
+        <div data-add-meta-list></div>
+        <button type="button" data-add-close>Cerrar</button>
+      </div>
+    </div>
+  </div>
+  <aside class="v2-layers" data-layers-tray hidden aria-label="Fragmentos">
+    <h2 class="v2-layers__title">Fragmentos</h2>
     <div class="v2-layers__list" data-layers-list></div>
   </aside>
-  <div class="v2-modal" data-immerse hidden>
-    <div class="v2-modal__dialog" data-immerse-body></div>
-    <button type="button" data-immerse-close>Cerrar</button>
-  </div>
+  <aside class="v2-edit-rail" data-edit-rail hidden aria-label="Edición"></aside>
+  <aside class="v2-frag-data" data-frag-data hidden aria-label="Datos del fragmento"></aside>
 </section>
 </main>
 <div id="error-modal" class="error-modal" hidden>
@@ -89,6 +93,6 @@
   </div>
 </div>
 <script type="module" src="/js/app.js"></script>
-<script type="module" src="/js/pages/v2-creador.js?v=2"></script>
+<script type="module" src="/js/pages/v2-creador.js?v=3"></script>
 </body>
 </html>

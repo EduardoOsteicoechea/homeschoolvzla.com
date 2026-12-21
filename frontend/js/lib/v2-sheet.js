@@ -52,7 +52,7 @@ export function itemIsAnswer(kind) {
 }
 
 export function itemIsRead(kind) {
-  return kind === "unidad" || kind === "pregunta" || kind === "mat" || kind === "dictado";
+  return kind === "unidad" || kind === "pregunta" || kind === "mat" || kind === "dictado" || kind === "titulo" || kind === "parrafo" || kind === "tabla" || kind === "multiplicacion" || kind === "division" || kind === "redondeo";
 }
 
 export function placeItem(host, item, opts) {

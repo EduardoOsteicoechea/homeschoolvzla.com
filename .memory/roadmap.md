@@ -85,6 +85,7 @@
 | web | En clases v2, los cuadritos de la barra de progreso se desplazan y dejan ver las flechas de abajo. | Con muchas unidades, los cuadritos tapaban la sección inferior de esa barra. |
 | web | El creador v2 elige la hoja con un desplegable y muestra las capas en una barra a la izquierda. | La clase generada tiene varias hojas y el tray de capas quedaba debajo, fuera de la vista. |
 | web | En clases v2 el botón de grosor muestra el icono, y el área dibujable de la actividad inmersiva guarda la misma proporción que el fragmento de la hoja. | El grosor quedaba en un hueco vacío y el lienzo inmersivo se estiraba distinto al recuadro de la respuesta. |
+| web | El creador v2 elige año, semana, día, materia y hoja; añade fragmentos con +, los mueve y redimensiona, y guarda sus datos y campos extra. | Hacía falta colocar cada caja, ver el objetivo de la ficha y editar la metadata de la pregunta. |
 
 ## Siguiente, en orden
 

@@ -56,21 +56,30 @@ var homeworkV2ServiceKeys = []string{
 	"revision", "portafolio", "trabajoSemestral", "progreso", "xray",
 }
 
+type homeworkV2Meta struct {
+	Key   string `json:"key" bson:"key"`
+	Value string `json:"value" bson:"value"`
+}
+
 type homeworkV2Item struct {
-	ID      string  `json:"id" bson:"id"`
-	Kind    string  `json:"kind" bson:"kind"`
-	Sheet   int     `json:"sheet" bson:"sheet"`
-	X       float64 `json:"x" bson:"x"`
-	Y       float64 `json:"y" bson:"y"`
-	W       float64 `json:"w" bson:"w"`
-	H       float64 `json:"h" bson:"h"`
-	Text    string  `json:"text,omitempty" bson:"text,omitempty"`
-	SVG     string  `json:"svg,omitempty" bson:"svg,omitempty"`
-	PairID  string  `json:"pairId,omitempty" bson:"pair_id,omitempty"`
-	Image   string  `json:"image,omitempty" bson:"image,omitempty"`
-	Read    bool    `json:"read,omitempty" bson:"read,omitempty"`
-	Section string  `json:"section,omitempty" bson:"section,omitempty"`
-	PlanDay int     `json:"planDay,omitempty" bson:"plan_day,omitempty"`
+	ID           string           `json:"id" bson:"id"`
+	Kind         string           `json:"kind" bson:"kind"`
+	Sheet        int              `json:"sheet" bson:"sheet"`
+	X            float64          `json:"x" bson:"x"`
+	Y            float64          `json:"y" bson:"y"`
+	W            float64          `json:"w" bson:"w"`
+	H            float64          `json:"h" bson:"h"`
+	Text         string           `json:"text,omitempty" bson:"text,omitempty"`
+	SVG          string           `json:"svg,omitempty" bson:"svg,omitempty"`
+	PairID       string           `json:"pairId,omitempty" bson:"pair_id,omitempty"`
+	Image        string           `json:"image,omitempty" bson:"image,omitempty"`
+	Read         bool             `json:"read,omitempty" bson:"read,omitempty"`
+	Section      string           `json:"section,omitempty" bson:"section,omitempty"`
+	PlanDay      int              `json:"planDay,omitempty" bson:"plan_day,omitempty"`
+	QuestionType string           `json:"questionType,omitempty" bson:"question_type,omitempty"`
+	Objective    string           `json:"objective,omitempty" bson:"objective,omitempty"`
+	Hint         string           `json:"hint,omitempty" bson:"hint,omitempty"`
+	Meta         []homeworkV2Meta `json:"meta,omitempty" bson:"meta,omitempty"`
 }
 
 type homeworkV2SheetDoc struct {
@@ -258,7 +267,7 @@ func clampHomeworkV2Box(item *homeworkV2Item) bool {
 
 func homeworkV2KindOK(kind string) bool {
 	switch kind {
-	case "titulo", "parrafo", "pregunta", "respuesta", "imagen", "dictado", "dictado-respuesta", "mat", "mat-respuesta", "foto", "blanco", "unidad":
+	case "titulo", "parrafo", "pregunta", "respuesta", "imagen", "dictado", "dictado-respuesta", "mat", "mat-respuesta", "foto", "blanco", "unidad", "tabla", "multiplicacion", "division", "redondeo":
 		return true
 	default:
 		return false
@@ -349,6 +358,10 @@ func generateHomeworkV2(planDay int, section string) (homeworkV2SheetDoc, error)
 				X: region.X, Y: region.Y, W: region.W, H: promptH,
 				PairID: aid, Read: true, Section: section, PlanDay: planDay,
 				Text: homeworkV2RegionPrompt(region, prompts),
+			}
+			if meta, ok := pdf.ReviewAnswerMetaFor(planDay, section, prompt.Text); ok {
+				prompt.QuestionType = meta.Kind
+				prompt.Hint = meta.Expected
 			}
 			if region.Exercise != "" {
 				prompt.Kind = "mat"
