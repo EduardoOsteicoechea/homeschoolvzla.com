@@ -7488,6 +7488,16 @@ body[data-page="v2-clases"] .homework-task__dialog--board .item-list {
   overflow-x: auto;
 }
 
+body[data-page="v2-clases"] .v2-day-plan {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(3, auto);
+  grid-auto-columns: minmax(14rem, 1fr);
+  gap: var(--rail-gap);
+  overflow-x: auto;
+  align-items: stretch;
+}
+
 .homework-task__subject-row {
   display: flex;
   flex-direction: column;

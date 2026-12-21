@@ -574,6 +574,7 @@ function showDayPlan(day, doc) {
   modalBody.replaceChildren();
   if (doc.weekProject) modalBody.append(el("strong", {}, `Proyecto de la semana: ${doc.weekProject}`));
   if (doc.phase) modalBody.append(el("span", {}, `Fase: ${doc.phase}`));
+  const grid = el("div", { class: "v2-day-plan" });
   for (const item of doc.sections) {
     const card = el("article", { class: "product-dash__card" });
     const time = item.minutesEstimate ? ` · ${item.minutesEstimate} min` : "";
@@ -589,8 +590,9 @@ function showDayPlan(day, doc) {
       card.append(el("strong", {}, label));
       entries.forEach((text, index) => card.append(el("span", {}, `${index + 1}. ${text}`)));
     }
-    modalBody.append(card);
+    grid.append(card);
   }
+  modalBody.append(grid);
   const back = el("button", { class: "btn", type: "button" }, "Volver a la semana");
   back.addEventListener("click", () => { void showWeek(state.modalWeek); });
   modalBody.append(back);

@@ -78,6 +78,7 @@
 | web | El tablero de clases v2 ocupa el panel, con estudiante, nivel, semanas desde el día 56, días y materias. Comparar usa el mismo cuerpo y la misma carga que v1. | El tablero quedaba en una grilla estrecha, los diálogos no se ocultaban y Comparar salía vacío. |
 | web | En clases v2, Par y Actividad abren desde la hoja de clase. La clase inmersiva lee el párrafo en grande, con Dictador. Deshacer borra el trazo de la caja acercada y la hoja muestra esa misma tinta. | En la hoja 1 esos modos quedaban apagados, Deshacer no tocaba la caja abierta y el trazo no volvía a la hoja. |
 | web | Matemática v2 muestra la misma planilla de v1, con la cuadrícula y las primeras filas. El chat inmersivo manda la foto de la pregunta abierta. | La hoja de cuentas salía sin cuadrícula, las filas de 3 mm se encogían y el chat no tenía la pregunta. |
+| web | En Ver plan de clases v2 las materias van de a tres por columna. | Las siete tarjetas ocupaban el ancho entero, una debajo de otra. |
 
 ## Siguiente, en orden
 
