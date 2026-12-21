@@ -13,6 +13,8 @@ import {
   itemIsAnswer,
   PAGE_H,
   PAGE_W,
+  nestPairs,
+  paintOrder,
   placeItem,
   splitParagraphs,
   svgFromInk,
@@ -683,6 +685,7 @@ async function openClass() {
     return;
   }
   state.data = res.data;
+  if (state.data.class?.items) nestPairs(state.data.class.items);
   if (!res.data.class) {
     showLoader(false);
     openBoard();
@@ -877,7 +880,7 @@ async function paint() {
   sheetEl.classList.add("v2-sheet");
   sheetEl.appendChild(blankSheetSVG(page?.header || "", false));
   const works = new Map((state.data.works || []).map((row) => [`${row.sheet}|${row.itemId}`, row]));
-  for (const item of pageItems()) {
+  for (const item of paintOrder(pageItems())) {
     const key = v2ItemKey(state.studentKey, state.planDay, state.section, item.sheet, item.id);
     const local = await readV2Item(key);
     const work = works.get(`${item.sheet}|${item.id}`);

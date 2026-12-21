@@ -77,6 +77,10 @@ export function placeItem(host, item, opts) {
     const p = document.createElement("p");
     p.className = "v2-item__text";
     p.textContent = item.text;
+    if (item.promptH > 0 && item.h > 0) {
+      p.style.height = `${(item.promptH / item.h) * 100}%`;
+      p.style.overflow = "hidden";
+    }
     box.appendChild(p);
   }
   if (item.kind === "foto") {
@@ -256,6 +260,45 @@ export function pairItems(items, item) {
   if (!item?.pairId) return [item];
   const pair = items.find((row) => row.id === item.pairId);
   return pair ? [item, pair] : [item];
+}
+
+function boxInside(inner, outer) {
+  return inner.x >= outer.x - 0.05
+    && inner.y >= outer.y - 0.05
+    && inner.x + inner.w <= outer.x + outer.w + 0.05
+    && inner.y + inner.h <= outer.y + outer.h + 0.05;
+}
+
+export function nestPairs(items) {
+  for (const item of items || []) {
+    if (!itemIsAnswer(item.kind) || item.kind === "foto" || !item.pairId) continue;
+    const parent = items.find((row) => row.id === item.pairId);
+    if (!parent) continue;
+    if (!boxInside(item, parent)) {
+      const x = Math.min(parent.x, item.x);
+      const y = Math.min(parent.y, item.y);
+      const right = Math.max(parent.x + parent.w, item.x + item.w);
+      const bottom = Math.max(parent.y + parent.h, item.y + item.h);
+      if (!(parent.promptH > 0)) parent.promptH = parent.h;
+      parent.x = x;
+      parent.y = y;
+      parent.w = right - x;
+      parent.h = bottom - y;
+    } else if (!(parent.promptH > 0) && item.y > parent.y) {
+      parent.promptH = item.y - parent.y;
+    }
+  }
+  return items;
+}
+
+export function paintOrder(items) {
+  const parents = [];
+  const answers = [];
+  for (const item of items || []) {
+    if (itemIsAnswer(item.kind) && item.kind !== "foto") answers.push(item);
+    else parents.push(item);
+  }
+  return parents.concat(answers);
 }
 
 export function splitParagraphs(text) {

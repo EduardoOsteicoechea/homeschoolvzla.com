@@ -3,7 +3,7 @@ if (!(await shellReady)) await new Promise(() => {});
 import { apiSend } from "/js/lib/api.js";
 import { isPlatformAdmin, refreshAuthSession } from "/js/lib/auth.js";
 import { apiFail, requireService } from "/js/lib/productGate.js";
-import { blankSheetSVG, itemIsAnswer, itemIsRead, PAGE_H, PAGE_W, placeItem } from "/js/lib/v2-sheet.js";
+import { blankSheetSVG, itemIsAnswer, itemIsRead, nestPairs, PAGE_H, PAGE_W, paintOrder, placeItem } from "/js/lib/v2-sheet.js";
 
 const CONTENT_Y = 14;
 const MARGIN = 6;
@@ -277,7 +277,7 @@ function addItem(kind) {
     const box = centerBox(w, promptH + answerH);
     const prompt = {
       id, kind: kind === "pregunta" ? "pregunta" : kind, sheet: state.sheet,
-      ...box, h: promptH, text: kind, read: true, pairId: `${id}-r`,
+      ...box, promptH, text: kind, read: true, pairId: `${id}-r`,
       questionType: "", objective: state.objective, hint: "", meta,
     };
     const answerKind = kind === "dictado" ? "dictado-respuesta" : "respuesta";
@@ -343,7 +343,7 @@ function loadSheet(sheet) {
   state.planDay = sheet.planDay || state.planDay;
   state.week = weekOf(state.planDay);
   state.sheets = sheet.sheets || state.sheets;
-  state.items = sheet.items || [];
+  state.items = nestPairs(sheet.items || []);
   state.sheet = state.sheets[0]?.index || 1;
   state.selected = "";
   state.mode = "sheet";
@@ -364,7 +364,7 @@ async function save(publish) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       id: state.id, title: state.title, level, section: state.section,
-      planDay: state.planDay, published: false, sheets: state.sheets, items: state.items,
+      planDay: state.planDay, published: false, sheets: state.sheets, items: nestPairs(state.items),
     }),
   });
   if (res.status !== 200) {
@@ -458,7 +458,7 @@ function paint() {
   const page = state.sheets.find((row) => row.index === state.sheet) || state.sheets[0];
   sheetEl.replaceChildren();
   sheetEl.appendChild(blankSheetSVG(page?.header || "", true));
-  for (const item of pageItems()) {
+  for (const item of paintOrder(pageItems())) {
     const box = placeItem(sheetEl, item, { selected: state.selected, ink: false });
     box.addEventListener("pointerdown", (event) => onItemDown(event, item));
     box.addEventListener("click", (event) => onItemClick(event, item));
@@ -508,11 +508,29 @@ function sheetPoint(event) {
   };
 }
 
+function pairOf(item) {
+  if (!item?.pairId) return null;
+  return state.items.find((row) => row.id === item.pairId) || null;
+}
+
+function parentOf(item) {
+  if (!item || !itemIsAnswer(item.kind) || item.kind === "foto") return null;
+  return pairOf(item);
+}
+
 function clampItem(item) {
   item.w = Math.max(8, item.w);
   item.h = Math.max(6, item.h);
   item.x = Math.min(Math.max(MARGIN, item.x), PAGE_W - MARGIN - item.w);
   item.y = Math.min(Math.max(CONTENT_Y, item.y), PAGE_H - MARGIN - item.h);
+}
+
+function containAnswer(parent, answer) {
+  if (!parent || !answer) return;
+  answer.w = Math.min(Math.max(8, answer.w), parent.w);
+  answer.h = Math.min(Math.max(6, answer.h), parent.h);
+  answer.x = Math.min(Math.max(parent.x, answer.x), parent.x + parent.w - answer.w);
+  answer.y = Math.min(Math.max(parent.y, answer.y), parent.y + parent.h - answer.h);
 }
 
 let dragMoved = false;
@@ -538,12 +556,23 @@ function onItemDown(event, item) {
   const start = sheetPoint(event);
   const ox = current.x;
   const oy = current.y;
+  const answer = parentOf(current) ? null : pairOf(current);
+  const ax = answer?.x;
+  const ay = answer?.y;
   const move = (ev) => {
     dragMoved = true;
     const now = sheetPoint(ev);
     current.x = ox + (now.x - start.x);
     current.y = oy + (now.y - start.y);
-    clampItem(current);
+    if (parentOf(current)) containAnswer(parentOf(current), current);
+    else {
+      clampItem(current);
+      if (answer && itemIsAnswer(answer.kind)) {
+        answer.x = ax + (current.x - ox);
+        answer.y = ay + (current.y - oy);
+        containAnswer(current, answer);
+      }
+    }
     paint();
   };
   const up = () => {
@@ -578,7 +607,13 @@ function onResizeDown(event, item, handle) {
       item.y = box.y + dy;
       item.h = box.h - dy;
     }
-    clampItem(item);
+    const parent = parentOf(item);
+    if (parent) containAnswer(parent, item);
+    else {
+      clampItem(item);
+      const answer = pairOf(item);
+      if (answer && itemIsAnswer(answer.kind)) containAnswer(item, answer);
+    }
     paint();
   };
   const up = () => {
@@ -591,14 +626,27 @@ function onResizeDown(event, item, handle) {
 
 function paintLayers() {
   layersList.replaceChildren();
-  for (const item of pageItems()) {
-    const row = document.createElement("button");
-    row.type = "button";
-    row.textContent = `${item.kind} · ${item.id}`;
-    if (item.id === state.selected) row.setAttribute("aria-current", "true");
-    row.addEventListener("click", () => selectItem(item.id, true));
-    layersList.appendChild(row);
+  const items = pageItems();
+  const nested = new Set();
+  for (const item of items) {
+    if (itemIsAnswer(item.kind) && item.kind !== "foto" && item.pairId) nested.add(item.id);
   }
+  for (const item of items) {
+    if (nested.has(item.id)) continue;
+    appendLayer(item, false);
+    const answer = pairOf(item);
+    if (answer && nested.has(answer.id) && answer.sheet === item.sheet) appendLayer(answer, true);
+  }
+}
+
+function appendLayer(item, sub) {
+  const row = document.createElement("button");
+  row.type = "button";
+  if (sub) row.className = "v2-layers__sub";
+  row.textContent = `${item.kind} · ${item.id}`;
+  if (item.id === state.selected) row.setAttribute("aria-current", "true");
+  row.addEventListener("click", () => selectItem(item.id, false));
+  layersList.appendChild(row);
 }
 
 function field(label, value, onInput, multiline) {

@@ -72,6 +72,7 @@ type homeworkV2Item struct {
 	Text         string           `json:"text,omitempty" bson:"text,omitempty"`
 	SVG          string           `json:"svg,omitempty" bson:"svg,omitempty"`
 	PairID       string           `json:"pairId,omitempty" bson:"pair_id,omitempty"`
+	PromptH      float64          `json:"promptH,omitempty" bson:"prompt_h,omitempty"`
 	Image        string           `json:"image,omitempty" bson:"image,omitempty"`
 	Read         bool             `json:"read,omitempty" bson:"read,omitempty"`
 	Section      string           `json:"section,omitempty" bson:"section,omitempty"`
@@ -353,10 +354,14 @@ func generateHomeworkV2(planDay int, section string) (homeworkV2SheetDoc, error)
 				qid = nextID("q")
 			}
 			aid := qid + "-r"
+			itemH := region.H
+			if itemH < promptH {
+				itemH = promptH
+			}
 			prompt := homeworkV2Item{
 				ID: qid, Kind: "pregunta", Sheet: sheet,
-				X: region.X, Y: region.Y, W: region.W, H: promptH,
-				PairID: aid, Read: true, Section: section, PlanDay: planDay,
+				X: region.X, Y: region.Y, W: region.W, H: itemH,
+				PromptH: promptH, PairID: aid, Read: true, Section: section, PlanDay: planDay,
 				Text: homeworkV2RegionPrompt(region, prompts),
 			}
 			if meta, ok := pdf.ReviewAnswerMetaFor(planDay, section, prompt.Text); ok {
@@ -451,7 +456,7 @@ func homeworkV2DictationItems(sheet int, body string, nextID func(string) string
 	qid := nextID("d")
 	aid := qid + "-r"
 	return []homeworkV2Item{
-		{ID: qid, Kind: "dictado", Sheet: sheet, X: homeworkV2Margin, Y: homeworkV2ContentY, W: homeworkV2PageW - 2*homeworkV2Margin, H: 28, Text: body, PairID: aid, Read: true},
+		{ID: qid, Kind: "dictado", Sheet: sheet, X: homeworkV2Margin, Y: homeworkV2ContentY, W: homeworkV2PageW - 2*homeworkV2Margin, H: homeworkV2PageH - homeworkV2Margin - homeworkV2ContentY, PromptH: 28, Text: body, PairID: aid, Read: true},
 		{ID: aid, Kind: "dictado-respuesta", Sheet: sheet, X: homeworkV2Margin, Y: 46, W: homeworkV2PageW - 2*homeworkV2Margin, H: homeworkV2PageH - homeworkV2Margin - 46, PairID: qid},
 	}
 }
