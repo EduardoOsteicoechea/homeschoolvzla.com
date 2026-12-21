@@ -8734,6 +8734,28 @@ body[data-page="v2-creador"]:has(.site-menu:not([hidden])):has(.v2-frag-data:not
 body[data-page="v2-creador"]:has(.site-menu:not([hidden])):has(.v2-layers:not([hidden])):has(.v2-frag-data:not([hidden])) main {
   margin-left: calc(((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width)) * 2 + var(--modal-width) + var(--modal-width) + var(--modal-width) + var(--modal-width));
 }
+.v2-collapse {
+  position: fixed;
+  z-index: 21;
+  top: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-text);
+  color: var(--color-bg);
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+}
+.v2-collapse[hidden] { display: none; }
+.v2-collapse .material-symbols-outlined {
+  font-size: var(--icon-size);
+  line-height: 1;
+}
 .v2-modal { position: fixed; inset: 0; background: var(--color-bg); z-index: var(--z-modal); padding: var(--space-padding); }
 .v2-modal[hidden] { display: none; }
 .v2-modal__dialog { background: var(--color-surface); padding: var(--space-padding); }
@@ -8865,6 +8887,7 @@ body[data-page="v2-creador"]:has(.site-menu:not([hidden])):has(.v2-layers:not([h
   .v2-layers,
   .v2-edit-rail,
   .v2-frag-data,
+  .v2-collapse,
   .v2-add-modal,
   .v2-frag-tray,
   .homework-dictate-rail {

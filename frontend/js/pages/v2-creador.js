@@ -54,6 +54,11 @@ const layersList = root.querySelector("[data-layers-list]");
 const editRail = root.querySelector("[data-edit-rail]");
 const dataTray = root.querySelector("[data-frag-data]");
 const addModal = root.querySelector("[data-add-modal]");
+const collapseTools = root.querySelector("[data-collapse=tools]");
+const collapseLayers = root.querySelector("[data-collapse=layers]");
+const collapseRail = root.querySelector("[data-collapse=rail]");
+const RAIL_W = "calc((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width))";
+const MODAL_W = "var(--modal-width)";
 const state = {
   id: "",
   title: "Clase nueva",
@@ -86,10 +91,14 @@ if (!isPlatformAdmin()) {
   stage.hidden = false;
   tray.hidden = false;
   editRail.hidden = false;
+  collapseTools.hidden = false;
+  collapseLayers.hidden = false;
+  collapseRail.hidden = false;
   fillTools();
   bind();
   paintRail();
   paint();
+  layoutBars();
   openFromURL();
 }
 
@@ -174,6 +183,46 @@ function bind() {
   addModal.querySelector("[data-add-meta]").addEventListener("click", addPendingMeta);
   stage.addEventListener("wheel", onWheel, { passive: false });
   stage.addEventListener("pointerdown", onPanStart);
+  collapseTools.addEventListener("click", () => toggleCollapse(tools, collapseTools, "Plegar datos de la clase", "Mostrar datos de la clase"));
+  collapseLayers.addEventListener("click", () => {
+    toggleCollapse(tray, collapseLayers, "Plegar fragmentos", "Mostrar fragmentos");
+    paintRail();
+    paintLayers();
+  });
+  collapseRail.addEventListener("click", () => toggleCollapse(editRail, collapseRail, "Plegar edición", "Mostrar edición"));
+  const menu = document.querySelector(".site-menu");
+  if (menu) new MutationObserver(() => layoutBars()).observe(menu, { attributes: true, attributeFilter: ["hidden"] });
+}
+
+function joinLeft(parts) {
+  return parts.length === 1 ? parts[0] : `calc(${parts.join(" + ")})`;
+}
+
+function layoutBars() {
+  const parts = [RAIL_W];
+  if (document.querySelector(".site-menu:not([hidden])")) parts.push(MODAL_W);
+  tools.style.left = joinLeft(parts);
+  if (!tools.hidden) parts.push(MODAL_W);
+  collapseTools.style.left = joinLeft(parts);
+  tray.style.left = joinLeft(parts);
+  if (!tray.hidden) parts.push(MODAL_W);
+  collapseLayers.style.left = joinLeft(parts);
+  editRail.style.left = joinLeft(parts);
+  if (!editRail.hidden) parts.push(RAIL_W);
+  collapseRail.style.left = joinLeft(parts);
+  dataTray.style.left = joinLeft(parts);
+  if (!dataTray.hidden) parts.push(MODAL_W);
+  const main = document.querySelector("main");
+  if (main) main.style.marginLeft = joinLeft(parts);
+}
+
+function toggleCollapse(panel, button, closeLabel, openLabel) {
+  panel.hidden = !panel.hidden;
+  const open = !panel.hidden;
+  button.setAttribute("aria-expanded", String(open));
+  button.setAttribute("aria-label", open ? closeLabel : openLabel);
+  button.querySelector(".material-symbols-outlined").textContent = open ? "chevron_left" : "chevron_right";
+  layoutBars();
 }
 
 function railButton(title, onClick, icon, pressed) {
@@ -196,8 +245,12 @@ function paintRail() {
     railButton("Añadir", openAddModal, "add"),
     railButton("Fragmentos", () => {
       tray.hidden = !tray.hidden;
+      collapseLayers.setAttribute("aria-expanded", String(!tray.hidden));
+      collapseLayers.setAttribute("aria-label", tray.hidden ? "Mostrar fragmentos" : "Plegar fragmentos");
+      collapseLayers.querySelector(".material-symbols-outlined").textContent = tray.hidden ? "chevron_right" : "chevron_left";
       paintRail();
       paintLayers();
+      layoutBars();
     }, "layers", !tray.hidden),
     railButton("Mover", () => {
       state.tool = state.tool === "pan" ? "edit" : "pan";
@@ -463,6 +516,7 @@ function paint() {
     paintPreview();
     paintLayers();
     paintData();
+    layoutBars();
     return;
   }
   const page = state.sheets.find((row) => row.index === state.sheet) || state.sheets[0];
@@ -476,6 +530,7 @@ function paint() {
   }
   paintLayers();
   paintData();
+  layoutBars();
 }
 
 function paintPreview() {
