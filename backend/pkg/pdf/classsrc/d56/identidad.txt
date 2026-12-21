@@ -1,76 +1,88 @@
 @@TITULO Identidad — La Humanidad
 @@SUB Día 56 · 21 de diciembre de 2026
 
-Lo que aprendes hoy: a ver cómo un grupo pasa un dato a otro, desde un signo antiguo hasta una etiqueta de hoy.
-Esto es importante porque: en el taller esencial de cajas y filtros hay que saber qué hay dentro, y ese dato tiene que llegar a otra persona.
+Lo que aprendes hoy: a ver cómo un grupo pasa un dato, una historia o una experiencia, desde las primeras culturas hasta una etiqueta de hoy.
+Esto es importante porque: en el taller esencial de cajas y filtros hay que saber qué hay dentro, y ese dato tiene que llegar a otra persona sin inventarlo.
 
-## Si el dato se queda en una sola cabeza
+## Si el dato no se pasa
 @@C
-Hace mucho, un grupo aprende qué planta cura y cuál hace daño. Si solo una persona lo sabe y no lo dice, el dato se acaba cuando esa persona falta. Los demás vuelven a probar desde cero.
+En una de las primeras comunidades, alguien aprende qué planta cura una herida y cuál es venenosa. Si no tiene forma de pasar ese dato, el conocimiento se acaba con esa persona. La siguiente generación vuelve a descubrirlo y corre el mismo riesgo.
 
-Pasar un dato de una mente a otra se llama transmisión. Transmisión es ese paso: alguien lo guarda y otro lo recibe.
+Pasar información exacta de una mente a otra se llama transmisión. Transmisión es ese paso. La memoria sola olvida, cambia palabras y se acaba. La comunidad necesita una forma que sobreviva a las personas.
 
-## Tres piezas para que el dato llegue
-Alguien pone la idea en un medio: la voz, la piedra, la arcilla o el papel. Ese alguien es el emisor. El medio es el soporte, el material donde viaja el dato.
+## Tres pasos y cuatro datos
+Alguien convierte la idea en un código: voz, dibujo, letra o señal. Ese alguien es el emisor. Un medio guarda o lleva la idea: memoria, piedra, arcilla, papel o red. Ese medio es el soporte.
 
-Otra persona tiene que conocer el código, el acuerdo de signos o palabras, para leerlo sin inventar lo que falta. Si el soporte se rompe y no hay copia, el mensaje se pierde. Si hay copia exacta, el mensaje puede seguir.
+Otra persona conoce el código y lee la idea sin inventar lo que falta. Esa persona es el receptor. Si falta uno de los tres pasos, la transmisión no funciona.
+
+Para comparar una forma antigua con una de hoy miras cuatro datos: el soporte, el código, el alcance y la evidencia. El alcance es a cuántas personas llega y cuánto dura. Si falta un dato, lo marcas «por confirmar». No lo inventas.
+
+## Soporte y mensaje
+@@C
+Un libro viejo se rompe. El soporte es ese libro, el objeto. El mensaje es la receta o la ley escrita en él. Si existe una copia exacta en otro lado, se perdió ese soporte y el mensaje sigue.
+
+Encontrar una pintura en una pared es evidencia directa: el objeto se puede mirar. Suponer qué sentía quien la hizo es una inferencia: una idea que no está en el objeto. Si no hay resto que se conserve, marcas «por confirmar». Lo que sabemos del pasado cambia cuando aparece un resto nuevo.
+
+## Lo que ganas y lo que pierdes
+Cada mejora gana algo y pierde otra cosa. Eso se llama cambio a cambio. La voz llega al momento y no pide herramienta, pero se altera de boca en boca. La piedra dura miles de años y no se mueve de lugar.
+
+La escritura fija el mensaje y lo manda lejos, pero copiar a mano es lento. La imprenta hace muchas copias iguales y pide papel, tinta y camino. La red de hoy llega en segundos y depende de la luz y de aparatos.
+
+Una persona o un grupo puede impulsar ese cambio. Si el dato no consta, lo marcas «por confirmar». Un ejemplo: quien enseñó a copiar un libro a mano dejó el mensaje en más casas. Hoy un mensaje llega a mucha gente a la vez.
 
 ## Del signo viejo a la etiqueta
 @@C
-En una pared de roca hay una marca. Quien conoce esa marca sabe algo, aunque no haya una frase con nuestras letras. Un signo es esa marca. Dura mucho en la piedra, pero no dice una cuenta larga ni una ley completa.
+En una pared de roca hay una marca. Quien conoce esa marca sabe algo, aunque no haya una frase con nuestras letras. Un signo es esa marca.
 
 Una caja de hoy trae una etiqueta con la palabra «arroz». La etiqueta es el papel pegado. Dice qué hay. Cambió la forma: de un signo a una palabra. No cambió la necesidad: saber qué guarda el recipiente.
 
-## Lo que se ve y lo que se supone
-Una tablilla con una cuenta de grano es evidencia directa: el objeto está y se puede mirar. Decir que esa gente era feliz es una inferencia: una idea que no está escrita en el objeto.
-
-Si un dato no tiene objeto que lo muestre, se marca «por confirmar». No se rellena con una suposición. El detalle en el que te fijas primero es el signo o la palabra que nombra lo de adentro, no el color del recipiente.
+El orden es este: hace falta guardar el dato, se pone en un código, se fija en un soporte, se conserva y otra persona que conoce el código lo lee. El detalle en el que te fijas primero es el signo o la palabra que nombra lo de adentro, no el color del recipiente.
 @@HOJA
 @@TITULO Actividades
 @@SUB Día 56 · 21 de diciembre de 2026 · La respuesta está en la clase.
 
 ## Actividades
-1. Contesta sí o no: si solo una persona sabe qué planta cura y no lo dice, ¿el dato se acaba cuando esa persona falta?
+1. Contesta sí o no: si nadie pasa el dato de la planta que cura, ¿la siguiente generación tiene que descubrirlo otra vez?
 ____________________________________
 
-2. Contesta sí o no: ¿transmisión es pasar un dato de una mente a otra?
+2. Contesta sí o no: ¿transmisión es pasar información exacta de una mente a otra?
 ____________________________________
 
-3. Elige una y escríbela: emisor o soporte. Es quien pone la idea en un medio.
+3. Elige una y escríbela: emisor o receptor. Es quien convierte la idea en un código.
 ____________________________________
 
-4. Elige una y escríbela: emisor o soporte. Es el material donde viaja el dato.
+4. Elige una y escríbela: soporte o código. Es el medio que guarda o lleva la idea.
 ____________________________________
 
-5. Contesta sí o no: ¿el receptor necesita conocer el código para leer el dato sin inventar?
+5. Contesta sí o no: si nadie conoce el código, ¿el receptor puede leer el registro sin inventar?
 ____________________________________
 
-6. Contesta sí o no: ¿un signo en la piedra puede comunicar sin nuestras letras?
+6. Elige una y escríbela: el soporte o el mensaje. Si se rompe un libro y hay una copia exacta, es lo que se perdió.
 ____________________________________
 
-7. Escribe solo la palabra que trae la etiqueta de hoy. La lista es arroz o piedra.
+7. Elige una y escríbela: evidencia directa o inferencia. Es encontrar una pintura en una pared.
 ____________________________________
 
-8. Elige una y escríbela: signo o etiqueta. Es la forma antigua de avisar.
+8. Contesta sí o no: si una época no deja restos que se conserven, ¿se marca «por confirmar»?
 ____________________________________
 
-9. Elige una y escríbela: signo o etiqueta. Es la forma de hoy.
+9. Contesta con una frase corta: qué diferencia hay entre guardar una historia en la memoria y guardarla en piedra o papel.
 ____________________________________
 
-10. Contesta con una frase corta: qué cambió del signo viejo a la etiqueta.
+10. Elige una y escríbela: la piedra o la memoria USB. Sirve para dejar un mensaje que se lea en 500 años sin electricidad.
 ____________________________________
 
-11. Contesta con una frase corta: qué necesidad permanece.
+11. Contesta con una frase corta: qué ganas y qué pierdes con esa elección.
 ____________________________________
 
-12. Elige una y escríbela: evidencia directa o inferencia. Es la tablilla con la cuenta de grano.
+12. Contesta sí o no: ¿lo que sabemos del pasado puede cambiar si aparece un resto nuevo?
 ____________________________________
 
-13. Contesta sí o no: si un dato no tiene objeto que lo muestre, ¿se marca «por confirmar»?
+13. Contesta con una frase corta: qué cambió del signo viejo a la etiqueta de hoy.
 ____________________________________
 
-14. Elige una y escríbela: el signo o la palabra, o el color del recipiente. Es el detalle en el que te fijas primero.
+14. Contesta con una frase corta: qué necesidad permanece.
 ____________________________________
 
-15. Contesta con una frase corta: qué comunica el signo viejo y qué comunica la etiqueta.
+15. Elige una y escríbela: el signo o la palabra, o el color del recipiente. Es el detalle en el que te fijas primero.
 ____________________________________
