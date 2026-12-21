@@ -25,7 +25,10 @@ var comparisonAreas = map[string]struct{}{
 	"mat": {},
 	"cie": {},
 	"ide": {},
+	"eng": {},
 }
+
+const comparisonEnglishHomeschool = "Meta propia. La clase pide producir en inglés; no se califica la traducción memorizada."
 
 type comparisonMeta struct {
 	Grade string `json:"grade"`
@@ -48,6 +51,8 @@ type comparisonRow struct {
 	US        comparisonCell `json:"us"`
 	UK        comparisonCell `json:"uk"`
 	AU        comparisonCell `json:"au"`
+	CL        comparisonCell `json:"cl"`
+	ES        comparisonCell `json:"es"`
 }
 
 type comparisonCell struct {
@@ -240,23 +245,7 @@ func comparisonVenezuelaStars(cells ...comparisonCell) int {
 	return 4
 }
 
-func comparisonPlaces(row comparisonRow) []comparisonPlace {
-	foreign := []comparisonCell{row.US, row.UK, row.AU}
-	vz := comparisonVenezuelaStars(foreign...)
-	ours, added := comparisonHomeschool(row.Learning, foreign)
-	oursStars := vz
-	if ours == "" {
-		oursStars = 0
-	} else if added {
-		oursStars = 5
-	}
-	places := []comparisonPlace{
-		{Title: "Venezuela", Text: row.Learning, Stars: vz},
-		{Title: "Estados Unidos", Text: row.US.Text, Code: row.US.Code, Href: row.US.Href, Fit: row.US.Fit, FitLabel: comparisonFitLabel(row.US.Fit), Stars: comparisonForeignStars(row.US)},
-		{Title: "Inglaterra", Text: row.UK.Text, Code: row.UK.Code, Href: row.UK.Href, Fit: row.UK.Fit, FitLabel: comparisonFitLabel(row.UK.Fit), Stars: comparisonForeignStars(row.UK)},
-		{Title: "Australia", Text: row.AU.Text, Code: row.AU.Code, Href: row.AU.Href, Fit: row.AU.Fit, FitLabel: comparisonFitLabel(row.AU.Fit), Stars: comparisonForeignStars(row.AU)},
-		{Title: "Homeschool Venezuela", Text: ours, Stars: oursStars},
-	}
+func comparisonMarkPlaces(places []comparisonPlace) []comparisonPlace {
 	best := 0
 	for _, place := range places {
 		if place.Stars > best {
@@ -267,6 +256,43 @@ func comparisonPlaces(row comparisonRow) []comparisonPlace {
 		places[i].Best = best > 0 && places[i].Stars == best
 	}
 	return places
+}
+
+func comparisonEnglishPlaces(row comparisonRow, ours string) []comparisonPlace {
+	chile := row.CL
+	if chile.Text == "" {
+		chile.Text = row.Learning
+	}
+	if ours == "" {
+		ours = comparisonEnglishHomeschool
+	}
+	return comparisonMarkPlaces([]comparisonPlace{
+		{Title: "Chile", Text: chile.Text, Code: chile.Code, Href: chile.Href, Fit: chile.Fit, FitLabel: comparisonFitLabel(chile.Fit), Stars: comparisonForeignStars(chile)},
+		{Title: "España", Text: row.ES.Text, Code: row.ES.Code, Href: row.ES.Href, Fit: row.ES.Fit, FitLabel: comparisonFitLabel(row.ES.Fit), Stars: comparisonForeignStars(row.ES)},
+		{Title: "Homeschool Venezuela", Text: ours, Stars: 3},
+	})
+}
+
+func comparisonPlaces(areaID string, row comparisonRow) []comparisonPlace {
+	if areaID == "eng" {
+		return comparisonEnglishPlaces(row, comparisonEnglishHomeschool)
+	}
+	foreign := []comparisonCell{row.US, row.UK, row.AU}
+	vz := comparisonVenezuelaStars(foreign...)
+	ours, added := comparisonHomeschool(row.Learning, foreign)
+	oursStars := vz
+	if ours == "" {
+		oursStars = 0
+	} else if added {
+		oursStars = 5
+	}
+	return comparisonMarkPlaces([]comparisonPlace{
+		{Title: "Venezuela", Text: row.Learning, Stars: vz},
+		{Title: "Estados Unidos", Text: row.US.Text, Code: row.US.Code, Href: row.US.Href, Fit: row.US.Fit, FitLabel: comparisonFitLabel(row.US.Fit), Stars: comparisonForeignStars(row.US)},
+		{Title: "Inglaterra", Text: row.UK.Text, Code: row.UK.Code, Href: row.UK.Href, Fit: row.UK.Fit, FitLabel: comparisonFitLabel(row.UK.Fit), Stars: comparisonForeignStars(row.UK)},
+		{Title: "Australia", Text: row.AU.Text, Code: row.AU.Code, Href: row.AU.Href, Fit: row.AU.Fit, FitLabel: comparisonFitLabel(row.AU.Fit), Stars: comparisonForeignStars(row.AU)},
+		{Title: "Homeschool Venezuela", Text: ours, Stars: oursStars},
+	})
 }
 
 var comparisonSlugStop = map[string]struct{}{
@@ -419,7 +445,7 @@ func comparisonGroups(area comparisonArea, level string) []comparisonGroup {
 			Code:     comparisonTakeCode(group.Code+"_"+sub, used),
 			Tone:     tones[flat%len(tones)],
 			Learning: row.Learning,
-			Places:   comparisonPlaces(row),
+			Places:   comparisonPlaces(area.ID, row),
 		}
 		if lesson, ok := lessonFor(area.ID, row.Learning, lessons); ok {
 			copy := lesson
@@ -521,7 +547,46 @@ func comparisonRowTexts(row comparisonRow) []string {
 		comparisonNorm(row.US.Text),
 		comparisonNorm(row.UK.Text),
 		comparisonNorm(row.AU.Text),
+		comparisonNorm(row.CL.Text),
+		comparisonNorm(row.ES.Text),
 	}
+}
+
+func comparisonEnglishScore(row comparisonRow, query string) int {
+	want := comparisonFold(query)
+	if want == "" {
+		return 0
+	}
+	hay := comparisonFold(strings.Join([]string{row.UnitTitle, row.Learning, row.CL.Text, row.ES.Text, row.CL.Code, row.ES.Code}, " "))
+	score := 0
+	for _, word := range strings.Fields(want) {
+		if len([]rune(word)) < 4 {
+			continue
+		}
+		if strings.Contains(hay, word) {
+			score++
+		}
+	}
+	return score
+}
+
+func comparisonBestEnglishRow(rows []comparisonRow, query string) (comparisonRow, bool) {
+	best := -1
+	score := 0
+	for i, row := range rows {
+		n := comparisonEnglishScore(row, query)
+		if n > score {
+			score = n
+			best = i
+		}
+	}
+	if best < 0 || score == 0 {
+		if len(rows) == 0 {
+			return comparisonRow{}, false
+		}
+		return rows[0], true
+	}
+	return rows[best], true
 }
 
 func matchComparisonRow(rows []comparisonRow, learning string) (int, bool) {
@@ -634,6 +699,10 @@ func comparisonCountry(bit string) string {
 		return "Inglaterra"
 	case strings.Contains(folded, "australia"):
 		return "Australia"
+	case strings.Contains(folded, "chile"):
+		return "Chile"
+	case strings.Contains(folded, "espana") || strings.Contains(folded, "españa"):
+		return "España"
 	default:
 		return ""
 	}
@@ -729,6 +798,10 @@ func comparisonCodeHref(code string) string {
 		return "https://v9.australiancurriculum.edu.au/"
 	case strings.HasPrefix(code, "En/") || strings.HasPrefix(code, "Ma/") || strings.HasPrefix(code, "Sc/") || strings.HasPrefix(code, "Ge/") || strings.HasPrefix(code, "Hi/"):
 		return "https://www.gov.uk/government/publications/national-curriculum-in-england-primary-curriculum"
+	case strings.HasPrefix(code, "EN03"):
+		return "https://www.curriculumnacional.cl/614/w3-propertyvalue-52064.html"
+	case strings.HasPrefix(code, "LE2"):
+		return "https://educagob.educacionfpydeportes.gob.es/curriculo/curriculo-lomloe/menu-curriculos-basicos/ed-primaria/areas/lengua-extranjera/criterios-evaluacion-segundo-ciclo.html"
 	default:
 		return "https://www.thecorestandards.org/"
 	}
@@ -750,7 +823,7 @@ func comparisonFindCell(doc comparisonFile, areaID, code string) (comparisonCell
 	foundFallback := false
 	for _, area := range doc.Areas {
 		for _, row := range area.Rows {
-			for _, cell := range []comparisonCell{row.US, row.UK, row.AU} {
+			for _, cell := range []comparisonCell{row.US, row.UK, row.AU, row.CL, row.ES} {
 				if !comparisonCodeMatch(cell.Code, keys) {
 					continue
 				}
@@ -926,21 +999,36 @@ func (a *App) writeComparisonClass(w http.ResponseWriter, r *http.Request, doc c
 		if text == "" {
 			text = block.Tema
 		}
-		places := comparisonProgramPlaces(doc, section, text, block.References)
-		if text != "" {
-			stars := 4
-			if len(places) == 0 {
-				stars = 5
+		if section == "eng" {
+			query := strings.TrimSpace(strings.Join([]string{block.Topic, block.Tema, text}, " "))
+			if area, found := comparisonAreaByID(doc, "eng"); found {
+				if row, ok := comparisonBestEnglishRow(area.Rows, query); ok {
+					if text != "" {
+						resp.Learning = text
+					} else {
+						resp.Learning = row.Learning
+					}
+					resp.Places = comparisonEnglishPlaces(row, text)
+				}
 			}
-			places = append(places, comparisonPlace{
-				Title: "Homeschool Venezuela",
-				Text:  text,
-				Stars: stars,
-			})
-			resp.Learning = text
 		}
-		comparisonMarkBest(places)
-		resp.Places = places
+		if len(resp.Places) == 0 {
+			places := comparisonProgramPlaces(doc, section, text, block.References)
+			if text != "" {
+				stars := 4
+				if len(places) == 0 {
+					stars = 5
+				}
+				places = append(places, comparisonPlace{
+					Title: "Homeschool Venezuela",
+					Text:  text,
+					Stars: stars,
+				})
+				resp.Learning = text
+			}
+			comparisonMarkBest(places)
+			resp.Places = places
+		}
 	}
 	a.mustLogf(r, "curriculum.comparison.class", "day", planDay, "section", section, "places", len(resp.Places))
 	writeJSON(w, http.StatusOK, resp)

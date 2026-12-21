@@ -1,8 +1,8 @@
-import { initComparisonLoad } from "/js/lib/eoschool-comparison-load.js?v=12";
-import { loadComparisonArea } from "/js/lib/eoschool-grade3-compare.js?v=6";
+import { initComparisonLoad, ensureEnglishCompare } from "/js/lib/eoschool-comparison-load.js?v=13";
+import { loadComparisonArea } from "/js/lib/eoschool-grade3-compare.js?v=7";
 
 const LEVELS = [{ id: "3", title: "3.er grado", icon: "school" }];
-const ICONS = { len: "menu_book", mat: "calculate", cie: "science", ide: "public" };
+const ICONS = { len: "menu_book", mat: "calculate", cie: "science", ide: "public", eng: "translate" };
 const LEVEL_KEY = "hsv-compare-level";
 const SUBJECT_KEY = "hsv-compare-subject";
 
@@ -218,6 +218,7 @@ function rail(name) {
 
 export function initCompareRail() {
   if (document.body.dataset.page !== "comparaciondeprogramas") return;
+  ensureEnglishCompare();
   const tree = document.querySelector(".eoschool-curriculum__standards .standards-tree");
   const compare = tree?.closest(".standards-compare");
   const list = tree ? subjects(tree) : [];

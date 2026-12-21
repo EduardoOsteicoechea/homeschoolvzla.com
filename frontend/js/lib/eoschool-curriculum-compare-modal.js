@@ -1,6 +1,6 @@
-import { loadComparisonClass } from "/js/lib/eoschool-grade3-compare.js?v=6";
+import { loadComparisonClass } from "/js/lib/eoschool-grade3-compare.js?v=7";
 
-const COMPARE_AREAS = new Set(["len", "ide", "mat", "cie"]);
+const COMPARE_AREAS = new Set(["len", "ide", "mat", "cie", "eng"]);
 
 function subjectsOf(card) {
   return [...card.querySelectorAll("[data-curriculum-section]")].flatMap((section) => {

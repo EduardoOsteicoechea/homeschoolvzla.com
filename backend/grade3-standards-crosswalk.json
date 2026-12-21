@@ -59,6 +59,18 @@
         "title": "Australian Curriculum, Version 9.0",
         "href": "https://v9.australiancurriculum.edu.au/",
         "note": "© ACARA. Inglés, matemática, ciencias y HASS citan Year 3. Educación física, tecnologías y música citan la banda Years 3 y 4 cuando el libro no parte el año."
+      },
+      {
+        "id": "mineduc-cl",
+        "title": "MINEDUC Chile, propuesta curricular de Inglés, 3.º básico",
+        "href": "https://www.curriculumnacional.cl/614/w3-propertyvalue-52064.html",
+        "note": "Objetivos de aprendizaje EN03 OA 01 a OA 14 y actitudes. Programa de LatAm elegido para contrastar Inglés."
+      },
+      {
+        "id": "lomloe-es",
+        "title": "LOMLOE, Lengua Extranjera, Educación Primaria, segundo ciclo",
+        "href": "https://educagob.educacionfpydeportes.gob.es/curriculo/curriculo-lomloe/menu-curriculos-basicos/ed-primaria/areas/lengua-extranjera/criterios-evaluacion-segundo-ciclo.html",
+        "note": "Real Decreto 157/2022. Criterios de evaluación de 3.º y 4.º de Primaria."
       }
     ]
   },
@@ -3387,6 +3399,301 @@
             "text": "Year 3 lee mapas. Las señales de tránsito para conductores y peatones no quedan nombradas.",
             "fit": "parcial",
             "href": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/hass-f-6/year-3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "eng",
+      "title": "Inglés",
+      "icon": "translate",
+      "rows": [
+        {
+          "unitTitle": "Comprensión oral",
+          "learning": "Comprender textos leídos por un adulto o en formato audiovisual, breves y simples, como: rimas y chants; canciones; cuentos; diálogos.",
+          "cl": {
+            "code": "EN03 OA 01",
+            "text": "3.º básico comprende rimas, canciones, cuentos y diálogos breves, leídos o en audiovisual.",
+            "fit": "directo",
+            "href": "https://www.curriculumnacional.cl/614/w3-propertyvalue-52064.html"
+          },
+          "es": {
+            "code": "LE2.1.1",
+            "text": "Segundo ciclo reconoce el sentido global y palabras ya indicadas en textos orales, escritos y multimodales breves, sobre temas cercanos y de ficción.",
+            "fit": "directo",
+            "href": "https://educagob.educacionfpydeportes.gob.es/curriculo/curriculo-lomloe/menu-curriculos-basicos/ed-primaria/areas/lengua-extranjera/criterios-evaluacion-segundo-ciclo.html"
+          }
+        },
+        {
+          "unitTitle": "Comprensión oral",
+          "learning": "Comprender textos orales relacionados con temas conocidos o de otras asignaturas -la escuela, animales salvajes, partes de la casa y muebles, figuras geométricas, ocupaciones, lugares en la ciudad, comida, celebraciones (Easter)-, y que contengan las siguientes funciones: seguir y dar instrucciones; presentarse y presentar a otros; expresar habilidad, sentimientos, posesión y cantidades hasta el veinte; describir animales y objetos en un lugar; describir acciones que suceden al momento de hablar.",
+          "cl": {
+            "code": "EN03 OA 02",
+            "text": "3.º básico comprende textos orales de temas conocidos, con instrucciones, presentación, cantidades hasta veinte y descripción de objetos y acciones.",
+            "fit": "directo",
+            "href": "https://www.curriculumnacional.cl/614/w3-propertyvalue-52064.html"
+          },
+          "es": {
+            "code": "LE2.1.1",
+            "text": "Segundo ciclo capta información predecible de textos orales claros sobre temas frecuentes y próximos a la experiencia del alumnado.",
+            "fit": "directo",
+            "href": "https://educagob.educacionfpydeportes.gob.es/curriculo/curriculo-lomloe/menu-curriculos-basicos/ed-primaria/areas/lengua-extranjera/criterios-evaluacion-segundo-ciclo.html"
+          }
+        },
+        {
+          "unitTitle": "Comprensión oral",
+          "learning": "Demostrar comprensión de textos orales: identificando personajes, objetos y animales -la escuela, animales salvajes, partes de la casa y muebles, figuras geométricas, ocupaciones, lugares en la ciudad, comida, celebraciones (Easter)-; siguiendo instrucciones simples; identificando palabras, expresiones de uso muy frecuente y vocabulario aprendido. Identificando sonidos propios del inglés que pueden interferir en la comprensión, como /s/-/z/, /w/-/th/.",
+          "cl": {
+            "code": "EN03 OA 03",
+            "text": "3.º básico identifica personajes, objetos, instrucciones y vocabulario, y nota sonidos del inglés que pueden trabar la comprensión.",
+            "fit": "directo",
+            "href": "https://www.curriculumnacional.cl/614/w3-propertyvalue-52064.html"
+          },
+          "es": {
+            "code": "LE2.1.2",
+            "text": "Segundo ciclo aplica, de forma guiada, estrategias para captar el sentido global y la información explícita de textos breves.",
+            "fit": "parcial",
+            "href": "https://educagob.educacionfpydeportes.gob.es/curriculo/curriculo-lomloe/menu-curriculos-basicos/ed-primaria/areas/lengua-extranjera/criterios-evaluacion-segundo-ciclo.html"
+          }
+        },
+        {
+          "unitTitle": "Comprensión oral",
+          "learning": "Escuchar textos orales y aplicar estrategias para apoyar la comprensión; por ejemplo: hacer predicciones; hacer conexiones con conocimientos previos; relacionar el texto con imágenes; focalizar la atención en palabras clave.",
+          "cl": {
+            "code": "EN03 OA 04",
+            "text": "3.º básico escucha y usa predicción, conocimientos previos, imágenes y palabras clave.",
+            "fit": "directo",
+            "href": "https://www.curriculumnacional.cl/614/w3-propertyvalue-52064.html"
+          },
+          "es": {
+            "code": "LE2.1.2",
+            "text": "Segundo ciclo selecciona y aplica, de forma guiada, estrategias para procesar textos orales breves sobre temas familiares.",
+            "fit": "directo",
+            "href": "https://educagob.educacionfpydeportes.gob.es/curriculo/curriculo-lomloe/menu-curriculos-basicos/ed-primaria/areas/lengua-extranjera/criterios-evaluacion-segundo-ciclo.html"
+          }
+        },
+        {
+          "unitTitle": "Comprensión oral",
+          "learning": "Reaccionar a lo escuchado, estableciendo relaciones con experiencias personales y/o expresando preferencias, sentimientos u opiniones, por medio de: dibujos y representaciones (figuras); mímicas y acciones; dramatizaciones; palabras o frases escritas.",
+          "cl": {
+            "code": "EN03 OA 05",
+            "text": "3.º básico reacciona a lo escuchado con dibujo, mímica, dramatización o una frase.",
+            "fit": "directo",
+            "href": "https://www.curriculumnacional.cl/614/w3-propertyvalue-52064.html"
+          },
+          "es": {
+            "code": "LE2.1.1",
+            "text": "Segundo ciclo interpreta textos orales breves y responde a necesidades comunicativas cotidianas, con apoyo si hace falta.",
+            "fit": "parcial",
+            "href": "https://educagob.educacionfpydeportes.gob.es/curriculo/curriculo-lomloe/menu-curriculos-basicos/ed-primaria/areas/lengua-extranjera/criterios-evaluacion-segundo-ciclo.html"
+          }
+        },
+        {
+          "unitTitle": "Comprensión de lectura",
+          "learning": "Leer y demostrar comprensión de textos como cuentos, rimas, chants, tarjetas de saludo, instrucciones y textos informativos, identificando: ideas generales del texto; personajes y acciones; vocabulario aprendido, palabras conocidas y expresiones de uso muy frecuente (I want...; Here!).",
+          "cl": {
+            "code": "EN03 OA 06",
+            "text": "3.º básico lee cuentos, rimas, tarjetas, instrucciones y textos informativos, y saca la idea general, personajes y vocabulario.",
+            "fit": "directo",
+            "href": "https://www.curriculumnacional.cl/614/w3-propertyvalue-52064.html"
+          },
+          "es": {
+            "code": "LE2.1.1",
+            "text": "Segundo ciclo reconoce el sentido global y frases indicadas en textos escritos breves, literarios y no literarios.",
+            "fit": "directo",
+            "href": "https://educagob.educacionfpydeportes.gob.es/curriculo/curriculo-lomloe/menu-curriculos-basicos/ed-primaria/areas/lengua-extranjera/criterios-evaluacion-segundo-ciclo.html"
+          }
+        },
+        {
+          "unitTitle": "Comprensión de lectura",
+          "learning": "Leer y demostrar comprensión de textos relacionados con temas conocidos o de otras asignaturas -la escuela, animales salvajes, partes de la casa y muebles, figuras geométricas, ocupaciones, lugares en la ciudad, comida, celebraciones (Easter)-, y con las siguientes funciones: seguir y dar instrucciones; presentarse y presentar a otros; expresar habilidad, sentimientos, posesión y cantidades hasta el veinte; describir animales y objetos en un lugar; describir acciones que suceden al momento de hablar; solicitar y dar información sobre ocupaciones, comida y ubicación de personas y objetos.",
+          "cl": {
+            "code": "EN03 OA 07",
+            "text": "3.º básico lee textos de temas conocidos y de otras asignaturas, con las mismas funciones de la comprensión oral y la ubicación de personas y objetos.",
+            "fit": "directo",
+            "href": "https://www.curriculumnacional.cl/614/w3-propertyvalue-52064.html"
+          },
+          "es": {
+            "code": "LE2.1.1",
+            "text": "Segundo ciclo comprende textos escritos breves sobre temas cotidianos, con información específica y predecible.",
+            "fit": "directo",
+            "href": "https://educagob.educacionfpydeportes.gob.es/curriculo/curriculo-lomloe/menu-curriculos-basicos/ed-primaria/areas/lengua-extranjera/criterios-evaluacion-segundo-ciclo.html"
+          }
+        },
+        {
+          "unitTitle": "Comprensión de lectura",
+          "learning": "Leer y aplicar estrategias para apoyar la comprensión; por ejemplo: hacer predicciones; establecer relaciones con conocimientos previos; relacionar el texto con las imágenes que lo acompañan; releer o leer a otros en voz alta, dibujar o recontar con ayuda.",
+          "cl": {
+            "code": "EN03 OA 08",
+            "text": "3.º básico lee con predicción, conocimientos previos, imágenes, relectura, dibujo o recuento con ayuda.",
+            "fit": "directo",
+            "href": "https://www.curriculumnacional.cl/614/w3-propertyvalue-52064.html"
+          },
+          "es": {
+            "code": "LE2.1.2",
+            "text": "Segundo ciclo aplica, de forma guiada, estrategias de lectura para captar el sentido global y la información explícita.",
+            "fit": "directo",
+            "href": "https://educagob.educacionfpydeportes.gob.es/curriculo/curriculo-lomloe/menu-curriculos-basicos/ed-primaria/areas/lengua-extranjera/criterios-evaluacion-segundo-ciclo.html"
+          }
+        },
+        {
+          "unitTitle": "Comprensión de lectura",
+          "learning": "Reaccionar a lo leído, estableciendo relaciones con experiencias personales y/o expresando preferencias, sentimientos u opiniones por medio de: ilustraciones y representaciones (figuras); dramatizaciones; palabras o frases escritas.",
+          "cl": {
+            "code": "EN03 OA 09",
+            "text": "3.º básico reacciona a lo leído con ilustración, dramatización o una frase.",
+            "fit": "directo",
+            "href": "https://www.curriculumnacional.cl/614/w3-propertyvalue-52064.html"
+          },
+          "es": {
+            "code": "LE2.2.2",
+            "text": "Segundo ciclo redacta textos muy breves a partir de modelos, sobre asuntos cotidianos y de relevancia personal.",
+            "fit": "parcial",
+            "href": "https://educagob.educacionfpydeportes.gob.es/curriculo/curriculo-lomloe/menu-curriculos-basicos/ed-primaria/areas/lengua-extranjera/criterios-evaluacion-segundo-ciclo.html"
+          }
+        },
+        {
+          "unitTitle": "Expresión oral",
+          "learning": "Reproducir chants, rimas y diálogos muy breves y simples para familiarizarse con los sonidos propios del inglés: identificar los sonidos /w/, /th/ en particular y /s/-/z/ en particular.",
+          "cl": {
+            "code": "EN03 OA 10",
+            "text": "3.º básico reproduce chants, rimas y diálogos breves y atiende a sonidos propios del inglés.",
+            "fit": "directo",
+            "href": "https://www.curriculumnacional.cl/614/w3-propertyvalue-52064.html"
+          },
+          "es": {
+            "code": "LE2.2.1",
+            "text": "Segundo ciclo expresa oralmente frases cortas, de forma guiada, con atención al ritmo, la acentuación y la entonación.",
+            "fit": "directo",
+            "href": "https://educagob.educacionfpydeportes.gob.es/curriculo/curriculo-lomloe/menu-curriculos-basicos/ed-primaria/areas/lengua-extranjera/criterios-evaluacion-segundo-ciclo.html"
+          }
+        },
+        {
+          "unitTitle": "Expresión oral",
+          "learning": "Participar en diálogos, interacciones de la clase y exposiciones muy breves y simples, acerca de temas conocidos o de otras asignaturas: usando apoyo del docente y de objetos, gestos e imágenes impresas o en formato digital; usando vocabulario aprendido y expresiones de uso muy frecuente (Por ejemplo: How do you say?? I'm?).",
+          "cl": {
+            "code": "EN03 OA 11",
+            "text": "3.º básico participa en diálogos y exposiciones muy breves, con apoyo, vocabulario aprendido y expresiones frecuentes.",
+            "fit": "directo",
+            "href": "https://www.curriculumnacional.cl/614/w3-propertyvalue-52064.html"
+          },
+          "es": {
+            "code": "LE2.3.1",
+            "text": "Segundo ciclo participa en intercambios breves sobre temas cotidianos, con repetición, ritmo pausado o lenguaje no verbal, y con cortesía.",
+            "fit": "directo",
+            "href": "https://educagob.educacionfpydeportes.gob.es/curriculo/curriculo-lomloe/menu-curriculos-basicos/ed-primaria/areas/lengua-extranjera/criterios-evaluacion-segundo-ciclo.html"
+          }
+        },
+        {
+          "unitTitle": "Expresión oral",
+          "learning": "Expresarse oralmente con el apoyo del docente para: compartir información personal; expresar habilidad y cantidades hasta el veinte; identificar y describir animales, comida, ocupaciones y lugares (en la escuela); expresar prohibición; solicitar y dar información sobre comida y ubicación de objetos; describir acciones que ocurren al momento de hablar.",
+          "cl": {
+            "code": "EN03 OA 12",
+            "text": "3.º básico habla con apoyo para presentarse, contar hasta veinte, describir y pedir información de comida y lugar.",
+            "fit": "directo",
+            "href": "https://www.curriculumnacional.cl/614/w3-propertyvalue-52064.html"
+          },
+          "es": {
+            "code": "LE2.3.2",
+            "text": "Segundo ciclo usa, de forma guiada, estrategias para saludar, presentarse, expresar mensajes breves y formular y contestar preguntas sencillas.",
+            "fit": "directo",
+            "href": "https://educagob.educacionfpydeportes.gob.es/curriculo/curriculo-lomloe/menu-curriculos-basicos/ed-primaria/areas/lengua-extranjera/criterios-evaluacion-segundo-ciclo.html"
+          }
+        },
+        {
+          "unitTitle": "Expresión escrita",
+          "learning": "Escribir (por ejemplo: copiar o completar) palabras y oraciones simples de acuerdo a un modelo, acerca de temas conocidos o de otras asignaturas.",
+          "cl": {
+            "code": "EN03 OA 13",
+            "text": "3.º básico copia o completa palabras y oraciones simples a partir de un modelo.",
+            "fit": "directo",
+            "href": "https://www.curriculumnacional.cl/614/w3-propertyvalue-52064.html"
+          },
+          "es": {
+            "code": "LE2.2.2",
+            "text": "Segundo ciclo redacta textos muy breves y sencillos, a partir de modelos, con estructuras y léxico elemental.",
+            "fit": "directo",
+            "href": "https://educagob.educacionfpydeportes.gob.es/curriculo/curriculo-lomloe/menu-curriculos-basicos/ed-primaria/areas/lengua-extranjera/criterios-evaluacion-segundo-ciclo.html"
+          }
+        },
+        {
+          "unitTitle": "Expresión escrita",
+          "learning": "Escribir, sobre la base de imágenes, para: identificar animales, acciones, objetos y partes de la casa, ocupaciones, lugares, comida; expresar sentimientos; expresar cantidades en números hasta el veinte; describir ubicación de objetos y acciones que ocurren al momento de hablar.",
+          "cl": {
+            "code": "EN03 OA 14",
+            "text": "3.º básico escribe a partir de imágenes para nombrar, contar hasta veinte y decir dónde está algo o qué ocurre.",
+            "fit": "directo",
+            "href": "https://www.curriculumnacional.cl/614/w3-propertyvalue-52064.html"
+          },
+          "es": {
+            "code": "LE2.2.2",
+            "text": "Segundo ciclo produce textos escritos muy breves sobre asuntos cotidianos, adecuados a la situación propuesta.",
+            "fit": "directo",
+            "href": "https://educagob.educacionfpydeportes.gob.es/curriculo/curriculo-lomloe/menu-curriculos-basicos/ed-primaria/areas/lengua-extranjera/criterios-evaluacion-segundo-ciclo.html"
+          }
+        },
+        {
+          "unitTitle": "Actitudes",
+          "learning": "Demostrar curiosidad, interés y respeto ante otras realidades y culturas, reconociendo sus aportes y valorando la diversidad de modos de vida.",
+          "cl": {
+            "code": "EN03 OAA C",
+            "text": "3.º básico muestra curiosidad y respeto ante otras culturas y modos de vida.",
+            "fit": "directo",
+            "href": "https://www.curriculumnacional.cl/614/w3-propertyvalue-52064.html"
+          },
+          "es": {
+            "code": "LE2.6.2",
+            "text": "Segundo ciclo reconoce y aprecia la diversidad lingüística, cultural y artística de países donde se habla la lengua extranjera.",
+            "fit": "directo",
+            "href": "https://educagob.educacionfpydeportes.gob.es/curriculo/curriculo-lomloe/menu-curriculos-basicos/ed-primaria/areas/lengua-extranjera/criterios-evaluacion-segundo-ciclo.html"
+          }
+        },
+        {
+          "unitTitle": "Actitudes",
+          "learning": "Manifestar un estilo de trabajo cooperativo entre compañeros para alcanzar los propósitos de la asignatura.",
+          "cl": {
+            "code": "EN03 OAA D",
+            "text": "3.º básico trabaja con otros para alcanzar el propósito de la clase de inglés.",
+            "fit": "directo",
+            "href": "https://www.curriculumnacional.cl/614/w3-propertyvalue-52064.html"
+          },
+          "es": {
+            "code": "LE2.3.1",
+            "text": "Segundo ciclo participa en intercambios preparados, con empatía y respeto por la cortesía lingüística.",
+            "fit": "parcial",
+            "href": "https://educagob.educacionfpydeportes.gob.es/curriculo/curriculo-lomloe/menu-curriculos-basicos/ed-primaria/areas/lengua-extranjera/criterios-evaluacion-segundo-ciclo.html"
+          }
+        },
+        {
+          "unitTitle": "Mediación y repertorio",
+          "learning": "Explicar con palabras propias, de forma guiada, un mensaje breve en inglés para que otra persona lo comprenda.",
+          "cl": {
+            "code": "EN03 OA 11",
+            "text": "3.º básico pide cómo se dice algo y participa en un intercambio breve. El programa de Chile no nombra la mediación como eje aparte.",
+            "fit": "parcial",
+            "href": "https://www.curriculumnacional.cl/614/w3-propertyvalue-52064.html"
+          },
+          "es": {
+            "code": "LE2.4.1",
+            "text": "Segundo ciclo interpreta y explica textos y mensajes breves, de forma guiada, para facilitar la comprensión.",
+            "fit": "directo",
+            "href": "https://educagob.educacionfpydeportes.gob.es/curriculo/curriculo-lomloe/menu-curriculos-basicos/ed-primaria/areas/lengua-extranjera/criterios-evaluacion-segundo-ciclo.html"
+          }
+        },
+        {
+          "unitTitle": "Mediación y repertorio",
+          "learning": "Comparar, de forma guiada, cómo se dice lo mismo en español y en inglés.",
+          "cl": {
+            "code": "EN03 OA 04",
+            "text": "3.º básico usa conocimientos previos para comprender. El programa de Chile no pide comparar las dos lenguas como objetivo propio.",
+            "fit": "parcial",
+            "href": "https://www.curriculumnacional.cl/614/w3-propertyvalue-52064.html"
+          },
+          "es": {
+            "code": "LE2.5.1",
+            "text": "Segundo ciclo compara y contrasta semejanzas y diferencias entre lenguas, reflexionando de forma guiada sobre su funcionamiento.",
+            "fit": "directo",
+            "href": "https://educagob.educacionfpydeportes.gob.es/curriculo/curriculo-lomloe/menu-curriculos-basicos/ed-primaria/areas/lengua-extranjera/criterios-evaluacion-segundo-ciclo.html"
           }
         }
       ]

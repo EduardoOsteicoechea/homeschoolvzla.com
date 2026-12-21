@@ -25,8 +25,8 @@ import {
   deleteCurriculumActivityPhoto,
   uploadCurriculumActivityPhoto,
 } from "/js/lib/eoschool-curriculum-api.js";
-import { loadComparisonClass } from "/js/lib/eoschool-grade3-compare.js?v=6";
-import { paintComparisonRow } from "/js/lib/eoschool-comparison-load.js?v=12";
+import { loadComparisonClass } from "/js/lib/eoschool-grade3-compare.js?v=7";
+import { paintComparisonRow } from "/js/lib/eoschool-comparison-load.js?v=13";
 import {
   absorbLegacyInk,
   ackOutbox,

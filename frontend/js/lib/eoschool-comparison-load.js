@@ -1,19 +1,180 @@
 import { showErrorModal } from "./error-modal.js";
 import { apiSend } from "./api.js";
 import { clasesPath } from "./routes.js";
-import { loadComparisonArea } from "./eoschool-grade3-compare.js?v=6";
+import { loadComparisonArea } from "./eoschool-grade3-compare.js?v=7";
 
-const AREAS = new Set(["len", "mat", "cie", "ide"]);
+const AREAS = new Set(["len", "mat", "cie", "ide", "eng"]);
 const SVG_NS = "http://www.w3.org/2000/svg";
+const ENGLISH_SOURCES = [
+  {
+    href: "https://www.curriculumnacional.cl/614/w3-propertyvalue-52064.html",
+    title: "MINEDUC Chile, propuesta curricular de Inglés, 3.º básico",
+    note: "Objetivos de aprendizaje EN03 OA 01 a OA 14 y actitudes. Programa de LatAm elegido para contrastar Inglés.",
+  },
+  {
+    href: "https://educagob.educacionfpydeportes.gob.es/curriculo/curriculo-lomloe/menu-curriculos-basicos/ed-primaria/areas/lengua-extranjera/criterios-evaluacion-segundo-ciclo.html",
+    title: "LOMLOE, Lengua Extranjera, Educación Primaria, segundo ciclo",
+    note: "Real Decreto 157/2022. Criterios de evaluación de 3.º y 4.º de Primaria.",
+  },
+];
+
+function compareView(compare) {
+  return compare.querySelector('input[name="gaps-pick"]') ? "gaps" : "standards";
+}
 
 function activeArea(compare) {
-  const checked = compare.querySelector('input[name="standards-pick"]:checked');
+  const view = compareView(compare);
+  const checked = compare.querySelector(`input[name="${view}-pick"]:checked`);
   const id = checked?.id || "";
   let area = "";
-  if (id.startsWith("standards-area-")) area = id.slice("standards-area-".length);
-  else if (id.startsWith("standards-topic-")) area = id.slice("standards-topic-".length).split("-")[0];
-  else if (id.startsWith("standards-row-")) area = id.slice("standards-row-".length).split("-")[0];
+  if (id.startsWith(`${view}-area-`)) area = id.slice(`${view}-area-`.length);
+  else if (id.startsWith(`${view}-topic-`)) area = id.slice(`${view}-topic-`.length).split("-")[0];
+  else if (id.startsWith(`${view}-row-`)) area = id.slice(`${view}-row-`.length).split("-")[0];
   return AREAS.has(area) ? area : "";
+}
+
+function englishCss(view, topicId, rowIds) {
+  const area = `${view}-area-eng`;
+  const rules = [
+    `#${area}:checked ~ .standards-body .standards-panel[data-area="eng"]{display:flex}`,
+    `#${area}:checked ~ .standards-tree label[for="${area}"]{color:var(--color-bg);background:var(--color-text);border-color:var(--color-text)}`,
+  ];
+  if (topicId) {
+    rules.push(
+      `#${topicId}:checked ~ .standards-body .standards-panel[data-area="eng"]{display:flex}`,
+      `#${topicId}:checked ~ .standards-body .standards-unit:not([data-topic="${topicId.slice(`${view}-topic-`.length)}"]){display:none}`,
+      `#${topicId}:checked ~ .standards-tree label[for="${topicId}"]{color:var(--color-bg);background:var(--color-text);border-color:var(--color-text)}`,
+    );
+  }
+  for (const rowId of rowIds || []) {
+    const topic = rowId.replace(`${view}-row-`, "").split("-").slice(0, 2).join("-");
+    rules.push(
+      `#${rowId}:checked ~ .standards-body .standards-panel[data-area="eng"]{display:flex}`,
+      `#${rowId}:checked ~ .standards-body .standards-unit:not([data-topic="${topic}"]){display:none}`,
+      `#${rowId}:checked ~ .standards-body .standards-row:not([data-row="${rowId.slice(`${view}-row-`.length)}"]){display:none}`,
+      `#${rowId}:checked ~ .standards-tree label[for="${rowId}"]{color:var(--color-bg);background:var(--color-text);border-color:var(--color-text)}`,
+    );
+  }
+  return rules.join("");
+}
+
+function addPick(compare, view, id) {
+  if (document.getElementById(id)) return document.getElementById(id);
+  const radio = document.createElement("input");
+  radio.className = "standards-pick";
+  radio.type = "radio";
+  radio.name = `${view}-pick`;
+  radio.id = id;
+  const tree = compare.querySelector(".standards-tree");
+  if (tree) compare.insertBefore(radio, tree);
+  else compare.append(radio);
+  return radio;
+}
+
+function twist() {
+  const mark = document.createElement("span");
+  mark.className = "material-symbols-outlined standards-tree__twist";
+  mark.setAttribute("aria-hidden", "true");
+  mark.textContent = "chevron_right";
+  return mark;
+}
+
+function treeLabel(htmlFor, text, leaf) {
+  const label = document.createElement("label");
+  label.className = leaf ? "standards-tree__label standards-tree__leaf" : "standards-tree__label";
+  label.htmlFor = htmlFor;
+  label.textContent = text;
+  return label;
+}
+
+function englishBranch() {
+  const branch = document.createElement("details");
+  branch.className = "standards-tree__branch";
+  const summary = document.createElement("summary");
+  summary.className = "standards-tree__summary";
+  summary.append(twist(), treeLabel("standards-area-eng", "Inglés"));
+  branch.append(summary);
+  return branch;
+}
+
+function fillEnglishTree(compare, view, data) {
+  const tree = compare.querySelector(".standards-tree");
+  const branch = [...(tree?.querySelectorAll(":scope > .standards-tree__branch") || [])]
+    .find((item) => item.querySelector(":scope > .standards-tree__summary label")?.htmlFor === `${view}-area-eng`);
+  if (!branch || branch.dataset.englishReady === "1") return;
+  const style = compare.querySelector("style");
+  for (const group of data.groups || []) {
+    const topicId = `${view}-topic-${group.id}`;
+    addPick(compare, view, topicId);
+    const topic = document.createElement("details");
+    topic.className = "standards-tree__branch";
+    const summary = document.createElement("summary");
+    summary.className = "standards-tree__summary";
+    summary.append(twist(), treeLabel(topicId, group.title || ""));
+    topic.append(summary);
+    const leaves = document.createElement("div");
+    leaves.className = "standards-tree__leaves";
+    const rowIds = [];
+    for (const row of group.rows || []) {
+      const rowId = `${view}-row-${row.id}`;
+      addPick(compare, view, rowId);
+      rowIds.push(rowId);
+      leaves.append(treeLabel(rowId, row.learning || "", true));
+    }
+    topic.append(leaves);
+    branch.append(topic);
+    if (style) style.append(englishCss(view, topicId, rowIds));
+  }
+  branch.dataset.englishReady = "1";
+}
+
+function ensureEnglishSources(compare) {
+  const list = compare.querySelector(".standards-sources ul");
+  if (!list || list.querySelector("[data-eng-source]")) return;
+  for (const source of ENGLISH_SOURCES) {
+    const item = document.createElement("li");
+    item.dataset.engSource = "";
+    const link = document.createElement("a");
+    link.href = source.href;
+    link.rel = "noopener noreferrer";
+    link.textContent = source.title;
+    const note = document.createElement("span");
+    note.textContent = source.note;
+    item.append(link, note);
+    list.append(item);
+  }
+}
+
+export function ensureEnglishCompare() {
+  for (const compare of document.querySelectorAll(".standards-compare")) {
+    const view = compareView(compare);
+    if (!compare.querySelector(`#${view}-area-eng`)) {
+      addPick(compare, view, `${view}-area-eng`);
+      const style = compare.querySelector("style");
+      if (style) style.append(englishCss(view));
+      const tree = compare.querySelector(".standards-tree");
+      if (tree && !tree.querySelector(`label[for="${view}-area-eng"]`)) {
+        const branch = englishBranch();
+        branch.querySelector("label").htmlFor = `${view}-area-eng`;
+        tree.append(branch);
+      }
+      const main = compare.querySelector(".standards-main");
+      if (main && !main.querySelector('.standards-panel[data-area="eng"]')) {
+        const panel = document.createElement("section");
+        panel.className = "standards-panel";
+        panel.dataset.area = "eng";
+        panel.setAttribute("aria-label", "Inglés");
+        main.append(panel);
+      }
+      ensureEnglishSources(compare);
+    }
+    if (compare.dataset.englishTree !== "1") {
+      compare.dataset.englishTree = "1";
+      void loadComparisonArea("eng").then((data) => fillEnglishTree(compare, view, data)).catch(() => {
+        delete compare.dataset.englishTree;
+      });
+    }
+  }
 }
 
 function placeCard(place) {
@@ -498,7 +659,7 @@ async function openSheet(lesson) {
   showSheetPage();
 }
 
-const SEARCH_AREAS = ["len", "mat", "cie", "ide"];
+const SEARCH_AREAS = ["len", "mat", "cie", "ide", "eng"];
 let searchTicket = 0;
 
 function foldQuery(value) {
@@ -600,13 +761,7 @@ function ensureSearch(root) {
   body.prepend(bar);
 }
 
-function ensureActive() {
-  const view = document.querySelector("#curriculum-view-standards");
-  if (view && !view.checked) return;
-  const compare = document.querySelector(".eoschool-curriculum__standards .standards-compare");
-  if (!compare) return;
-  const area = activeArea(compare);
-  if (!area) return;
+function hydratePanel(compare, area) {
   const panel = compare.querySelector(`.standards-panel[data-area="${area}"]`);
   if (!panel || panel.dataset.comparisonLoaded === "1" || panel.dataset.comparisonLoading === "1") return;
   for (const other of compare.querySelectorAll(".standards-panel.is-open")) {
@@ -624,6 +779,23 @@ function ensureActive() {
     panel.replaceChildren();
     showErrorModal({ message: error instanceof Error ? error.message : "No se pudo cargar la comparación.", requestId: error?.requestId });
   });
+}
+
+function ensureActive() {
+  ensureEnglishCompare();
+  const standardsView = document.querySelector("#curriculum-view-standards");
+  const gapsView = document.querySelector("#curriculum-view-gaps");
+  if (!standardsView || standardsView.checked) {
+    const compare = document.querySelector(".eoschool-curriculum__standards .standards-compare");
+    if (compare) {
+      const area = activeArea(compare);
+      if (area) hydratePanel(compare, area);
+    }
+  }
+  if (gapsView?.checked) {
+    const compare = document.querySelector(".eoschool-curriculum__gaps .standards-compare");
+    if (compare && activeArea(compare) === "eng") hydratePanel(compare, "eng");
+  }
 }
 
 function equalizeBoards(root) {
@@ -645,17 +817,22 @@ function equalizeBoards(root) {
 }
 
 export function initComparisonLoad() {
+  ensureEnglishCompare();
   const root = document.querySelector(".eoschool-curriculum__standards");
-  if (!root) return;
-  if (root.dataset.comparisonBound !== "true") {
-    root.dataset.comparisonBound = "true";
+  const gaps = document.querySelector(".eoschool-curriculum__gaps");
+  if (!root && !gaps) return;
+  const host = root || gaps;
+  if (host.dataset.comparisonBound !== "true") {
+    host.dataset.comparisonBound = "true";
     document.addEventListener("change", () => ensureActive());
-    root.addEventListener("click", () => queueMicrotask(() => ensureActive()));
+    host.addEventListener("click", () => queueMicrotask(() => ensureActive()));
+    gaps?.addEventListener("click", () => queueMicrotask(() => ensureActive()));
     if (typeof ResizeObserver === "function") {
-      const observer = new ResizeObserver(() => equalizeBoards(root));
-      observer.observe(root);
+      const observer = new ResizeObserver(() => equalizeBoards(host));
+      observer.observe(host);
+      if (gaps && gaps !== host) observer.observe(gaps);
     }
   }
-  ensureSearch(root);
+  if (root) ensureSearch(root);
   ensureActive();
 }

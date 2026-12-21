@@ -4,8 +4,8 @@ import { apiSend } from "/js/lib/api.js";
 import { createChatTray } from "/js/lib/chat-tray.js";
 import { isPlatformAdmin, refreshAuthSession } from "/js/lib/auth.js";
 import { apiFail, requireService } from "/js/lib/productGate.js";
-import { loadComparisonClass } from "/js/lib/eoschool-grade3-compare.js?v=6";
-import { paintComparisonRow } from "/js/lib/eoschool-comparison-load.js?v=12";
+import { loadComparisonClass } from "/js/lib/eoschool-grade3-compare.js?v=7";
+import { paintComparisonRow } from "/js/lib/eoschool-comparison-load.js?v=13";
 import {
   blankSheetSVG,
   cropItem,

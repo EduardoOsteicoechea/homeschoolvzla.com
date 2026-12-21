@@ -154,6 +154,24 @@ function homeschoolDecision(learning, cells) {
   return `${base}. Además, ${tail}.`;
 }
 
+const ENGLISH_HOMESCHOOL = "Meta propia. La clase pide producir en inglés; no se califica la traducción memorizada.";
+
+function markPlaces(places) {
+  const best = Math.max(...places.map((place) => place.stars));
+  for (const place of places) place.best = best > 0 && place.stars === best;
+  return places;
+}
+
+function englishPlaces(row) {
+  const chile = row.cl || {};
+  const spain = row.es || {};
+  return markPlaces([
+    { title: "Chile", text: chile.text || row.learning || "", code: chile.code || "", href: chile.href || "", fit: chile.fit || "", fitLabel: FIT_LABEL[chile.fit] || "", stars: foreignStars(chile) },
+    { title: "España", text: spain.text || "", code: spain.code || "", href: spain.href || "", fit: spain.fit || "", fitLabel: FIT_LABEL[spain.fit] || "", stars: foreignStars(spain) },
+    { title: "Homeschool Venezuela", text: ENGLISH_HOMESCHOOL, stars: 3 },
+  ]);
+}
+
 function shapeArea(area, grade) {
   const tones = ["a", "b", "c", "d"];
   const level = levelSlug(grade);
@@ -172,19 +190,22 @@ function shapeArea(area, grade) {
       });
     }
     const group = groups[groups.length - 1];
-    const foreign = [row.us || {}, row.uk || {}, row.au || {}];
     const learning = row.learning || "";
-    const vz = venezuelaStars(foreign);
-    const ours = homeschoolDecision(learning, foreign);
-    const places = [
-      { title: "Venezuela", text: learning, stars: vz },
-      { title: "Estados Unidos", text: row.us?.text || "", code: row.us?.code || "", href: row.us?.href || "", fit: row.us?.fit || "", fitLabel: FIT_LABEL[row.us?.fit] || "", stars: foreignStars(row.us) },
-      { title: "Inglaterra", text: row.uk?.text || "", code: row.uk?.code || "", href: row.uk?.href || "", fit: row.uk?.fit || "", fitLabel: FIT_LABEL[row.uk?.fit] || "", stars: foreignStars(row.uk) },
-      { title: "Australia", text: row.au?.text || "", code: row.au?.code || "", href: row.au?.href || "", fit: row.au?.fit || "", fitLabel: FIT_LABEL[row.au?.fit] || "", stars: foreignStars(row.au) },
-      { title: "Homeschool Venezuela", text: ours, stars: ours && ours !== learning ? 5 : ours ? vz : 0 },
-    ];
-    const best = Math.max(...places.map((place) => place.stars));
-    for (const place of places) place.best = best > 0 && place.stars === best;
+    let places;
+    if (area.id === "eng") {
+      places = englishPlaces(row);
+    } else {
+      const foreign = [row.us || {}, row.uk || {}, row.au || {}];
+      const vz = venezuelaStars(foreign);
+      const ours = homeschoolDecision(learning, foreign);
+      places = markPlaces([
+        { title: "Venezuela", text: learning, stars: vz },
+        { title: "Estados Unidos", text: row.us?.text || "", code: row.us?.code || "", href: row.us?.href || "", fit: row.us?.fit || "", fitLabel: FIT_LABEL[row.us?.fit] || "", stars: foreignStars(row.us) },
+        { title: "Inglaterra", text: row.uk?.text || "", code: row.uk?.code || "", href: row.uk?.href || "", fit: row.uk?.fit || "", fitLabel: FIT_LABEL[row.uk?.fit] || "", stars: foreignStars(row.uk) },
+        { title: "Australia", text: row.au?.text || "", code: row.au?.code || "", href: row.au?.href || "", fit: row.au?.fit || "", fitLabel: FIT_LABEL[row.au?.fit] || "", stars: foreignStars(row.au) },
+        { title: "Homeschool Venezuela", text: ours, stars: ours && ours !== learning ? 5 : ours ? vz : 0 },
+      ]);
+    }
     const sub = subWords(learning, temaWords(group.title));
     group.rows.push({
       id: `${group.id}-${group.rows.length}`,
