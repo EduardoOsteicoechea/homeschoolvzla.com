@@ -8498,8 +8498,8 @@ body[data-page="v2-creador"] .v2-stage[data-tool="pan"] {
 body[data-page="v2-creador"] .v2-item[data-kind="respuesta"],
 body[data-page="v2-creador"] .v2-item[data-kind="mat-respuesta"],
 body[data-page="v2-creador"] .v2-item[data-kind="dictado-respuesta"] {
-  border-color: var(--color-accent);
-  background: color-mix(in srgb, var(--color-surface) 70%, transparent);
+  border-color: #1d4ed8;
+  background: color-mix(in srgb, #93c5fd 42%, var(--color-surface));
 }
 body[data-page="v2-creador"] .v2-item--on { overflow: visible; }
 body[data-page="v2-creador"] .v2-item[data-kind="unidad"],

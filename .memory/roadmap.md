@@ -91,6 +91,7 @@
 | web | En el creador v2, el botón activo queda marcado, la mano panea sin arrastrar ítems, y los rectángulos de fragmentos se ven hasta que se ocultan. | El acento no se distinguía del texto, la mano seguía moviendo cajas y no había cómo apagar los recuadros. |
 | web | El creador v2 pliega datos, fragmentos y edición con un botón en el centro del borde derecho de cada barra. | Esas barras ocupaban el ancho y no se podían recoger para ver la hoja. |
 | web | La generación v2 ajusta cada caja a los módulos de línea y estima las líneas de respuesta por la cantidad de palabras. | El recuadro de respuesta no seguía la retícula y no tenía en cuenta cuánto hay que escribir. |
+| web | En el creador v2, el recuadro de respuesta se pinta de azul. | El acento era el mismo negro del texto y la caja de respuesta no se distinguía de la pregunta. |
 
 ## Siguiente, en orden
 
