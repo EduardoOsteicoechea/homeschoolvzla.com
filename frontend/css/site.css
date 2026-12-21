@@ -5890,7 +5890,9 @@ body.homework-zoom-rail-on:has(.site-menu:not([hidden])) .homework-progress-rail
 }
 
 .homework-progress-rail__dots {
+  display: flex;
   flex: 1 1 auto;
+  flex-direction: column;
   min-height: 0;
   width: 100%;
   overflow-x: hidden;

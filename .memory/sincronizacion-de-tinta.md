@@ -95,6 +95,8 @@ Matemática v2 pinta las unidades de la planilla, incluida la cuadrícula, y dej
 
 La clase inmersiva de v2 lee el texto fuente de cada unidad, con `**negrita**` y listas, y no solo el SVG plano. El dictador lee ese mismo texto sin las marcas.
 
+En la barra de progreso de v2, los cuadritos van en un bloque que crece hasta las flechas de abajo y se desplaza, igual que las otras barras laterales.
+
 ## Prueba a mano (no hay tests automáticos)
 
 1. Abre la misma hoja en la web y en el escritorio. El indicador debe ponerse verde en los dos.

@@ -1191,22 +1191,34 @@ function paintProgress() {
   });
 }
 
+function revealProgressDot(dots) {
+  const current = dots?.querySelector("[aria-current='true']");
+  if (!current || !dots) return;
+  window.requestAnimationFrame(() => {
+    const top = current.getBoundingClientRect().top - dots.getBoundingClientRect().top + dots.scrollTop;
+    dots.scrollTop = Math.max(0, top - (dots.clientHeight - current.offsetHeight) / 2);
+  });
+}
+
 function fillProgress(rail, units, at, onPick, onPrev, onNext, speak) {
   if (!rail) return;
   rail.replaceChildren();
-  const dots = el("div", { class: "homework-progress-rail__dots homework-task__zoom-dots" });
+  const dots = el("div", { class: "homework-progress-rail__dots" });
+  const list = el("div", { class: "homework-task__zoom-dots" });
   units.forEach((unit, index) => {
     const button = el("button", { type: "button", class: "homework-task__zoom-dot", title: String(index + 1) }, String(index + 1));
     if (index === at) button.setAttribute("aria-current", "true");
     button.addEventListener("click", () => onPick(index));
-    dots.append(button);
+    list.append(button);
   });
+  dots.append(list);
   const nav = el("div", { class: "homework-progress-rail__nav" });
   if (speak) nav.append(speak);
   const prev = railButton("Anterior", onPrev, { icon: "expand_less" });
   const next = railButton("Siguiente", onNext, { icon: "expand_more" });
   nav.append(prev, next);
   rail.append(dots, nav);
+  revealProgressDot(dots);
 }
 
 function classSpeakButton() {
