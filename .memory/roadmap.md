@@ -76,6 +76,7 @@
 | web | Clases v2, creador, marketplace, planes y x-ray quedan detrás del administrador. La hoja es blanca, con cabecera de una fila, y cada pregunta y cada respuesta es un ítem. v1 sigue igual. | Hace falta un modelo nuevo sin pisar la foto, la nota ni las pantallas que ya usa el niño. |
 | web | `/app/v2/clases` usa las mismas barras y botones que `/app/clases`. El dictado numera párrafos. Un tray de fragmentos agrupa las copias de cada aparato, con Setear y comparación. | El formulario de v2 no era la clase, y hacía falta ver la cola de cada tableta o escritorio. |
 | web | El tablero de clases v2 ocupa el panel, con estudiante, nivel, semanas desde el día 56, días y materias. Comparar usa el mismo cuerpo y la misma carga que v1. | El tablero quedaba en una grilla estrecha, los diálogos no se ocultaban y Comparar salía vacío. |
+| web | En clases v2, Par y Actividad abren desde la hoja de clase. La clase inmersiva lee el párrafo en grande, con Dictador. Deshacer borra el trazo de la caja acercada y la hoja muestra esa misma tinta. | En la hoja 1 esos modos quedaban apagados, Deshacer no tocaba la caja abierta y el trazo no volvía a la hoja. |
 
 ## Siguiente, en orden
 

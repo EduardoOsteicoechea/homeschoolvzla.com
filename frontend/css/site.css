@@ -8458,6 +8458,10 @@ body.homework-plan-sheet.homework-dictate-rail-on:not(.homework-pair-rail-on):ha
   gap: var(--rail-gap);
 }
 
+.v2-ask-card .homework-task__read-text {
+  flex: 0 0 auto;
+}
+
 .v2-ask-card .v2-sheet--mini {
   flex: 1;
   min-height: 12rem;

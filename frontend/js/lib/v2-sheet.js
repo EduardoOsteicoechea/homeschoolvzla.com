@@ -196,7 +196,34 @@ export function svgFromInk(svg, item) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${item.w} ${item.h}">${svg.innerHTML}</svg>`;
 }
 
+export function svgPlain(svg) {
+  const raw = String(svg || "");
+  if (!raw) return "";
+  const doc = new DOMParser().parseFromString(raw, "image/svg+xml");
+  return [...doc.querySelectorAll("text")]
+    .map((node) => node.textContent || "")
+    .join(" ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 export async function cropItem(sheetEl, item) {
+  const box = sheetEl?.querySelector?.(`[data-item="${CSS.escape(item.id)}"]`);
+  const ink = box?.querySelector(".v2-item__ink");
+  return cropInk(ink, item);
+}
+
+export async function cropSVG(svgText, item) {
+  const host = document.createElement("div");
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("class", "v2-item__ink");
+  svg.setAttribute("viewBox", `0 0 ${item.w} ${item.h}`);
+  svg.innerHTML = innerSVG(svgText);
+  host.append(svg);
+  return cropInk(svg, item);
+}
+
+async function cropInk(ink, item) {
   const canvas = document.createElement("canvas");
   const scale = 4;
   canvas.width = Math.max(1, Math.round(item.w * scale));
@@ -204,8 +231,6 @@ export async function cropItem(sheetEl, item) {
   const ctx = canvas.getContext("2d");
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-  const box = sheetEl.querySelector(`[data-item="${CSS.escape(item.id)}"]`);
-  const ink = box?.querySelector(".v2-item__ink");
   if (ink) {
     const xml = new XMLSerializer().serializeToString(ink);
     const url = URL.createObjectURL(new Blob([xml], { type: "image/svg+xml" }));

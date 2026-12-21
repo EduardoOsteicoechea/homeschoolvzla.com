@@ -89,6 +89,8 @@ Cada documento abierto recibe un `deviceId` en `localStorage`. `PUT …/homework
 
 Comparar en v2 lee la misma ruta que v1: `GET /api/eoschool/curriculum/comparison?planDay=&section=`. El tablero de `/app/v2/clases` abre estudiante, nivel, semanas desde el día 56, días y materias, y no pisa esa comparación.
 
+En la actividad y en el par, Deshacer quita el último trazo de esa caja, también en la hoja acercada. Después de cada trazo la hoja completa se vuelve a pintar con la misma tinta. Desde la hoja de clase, Par y Actividad abren las preguntas de la hoja de actividad.
+
 ## Prueba a mano (no hay tests automáticos)
 
 1. Abre la misma hoja en la web y en el escritorio. El indicador debe ponerse verde en los dos.

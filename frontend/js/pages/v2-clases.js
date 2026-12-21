@@ -9,13 +9,14 @@ import { paintComparisonRow } from "/js/lib/eoschool-comparison-load.js?v=12";
 import {
   blankSheetSVG,
   cropItem,
+  cropSVG,
   itemIsAnswer,
-  itemIsRead,
   PAGE_H,
   PAGE_W,
   placeItem,
   splitParagraphs,
   svgFromInk,
+  svgPlain,
 } from "/js/lib/v2-sheet.js";
 import {
   dropV2Queue,
@@ -108,6 +109,8 @@ let syncButton;
 let clock;
 let presenceTimer;
 let flushTimer;
+let clockTimer;
+let clockStart = 0;
 
 await requireService("homescool", { requireSubscription: true });
 await refreshAuthSession();
@@ -198,6 +201,7 @@ function build() {
   loader.append(el("span", { class: "homework-task__spinner", "aria-hidden": "true" }), el("span", {}, "Cargando"));
   stage.append(loader);
   clock = el("p", { class: "homework-task__time", hidden: "" });
+  clockTimer = window.setInterval(paintClock, 1000);
   const work = el("div", { class: "homework-task__work" });
   work.append(stage);
   root.append(work, clock);
@@ -455,6 +459,7 @@ function openBoard() {
   if (state.planDay >= FROM_DAY) void showWeek(Math.ceil(state.planDay / 5));
   else if (state.studentKey) openLevels();
   else void openStudents();
+  paintClock();
   paintRail();
 }
 
@@ -681,6 +686,7 @@ async function openClass() {
     modalBody.append(el("p", { class: "homework-task__empty" }, res.data.message || "Este niño no tiene clase v2 asignada."));
     return;
   }
+  clockStart = Date.now();
   await restoreWorks();
   await checkConflicts();
   await paint();
@@ -768,13 +774,29 @@ function classSheetIndex() {
   return found?.index || sheets[0]?.index || 1;
 }
 
+function unitText(item) {
+  const own = String(item?.text || "").trim();
+  if (own) return own;
+  return svgPlain(item?.svg);
+}
+
 function classUnits() {
   const sheet = classSheetIndex();
   return (state.data?.class?.items || []).filter((item) => item.sheet === sheet && (item.kind === "unidad" || item.kind === "dictado"));
 }
 
+function answerSheetIndex() {
+  if (pageItems().some((item) => itemIsAnswer(item.kind) && item.kind !== "foto")) return state.sheet;
+  const sheets = state.data?.class?.sheets || [];
+  const activity = sheets.find((row) => row.kind === "actividad" || row.kind === "activity");
+  if (activity) return activity.index;
+  const found = (state.data?.class?.items || []).find((item) => itemIsAnswer(item.kind) && item.kind !== "foto");
+  return found?.sheet || state.sheet;
+}
+
 function askUnits() {
-  return pageItems().filter((item) => itemIsAnswer(item.kind) && item.kind !== "foto");
+  const sheet = answerSheetIndex();
+  return (state.data?.class?.items || []).filter((item) => item.sheet === sheet && itemIsAnswer(item.kind) && item.kind !== "foto");
 }
 
 function dictateUnits() {
@@ -819,6 +841,7 @@ async function paint() {
   }
   fitSheet();
   paintModes();
+  paintClock();
 }
 
 function fitSheet() {
@@ -838,6 +861,7 @@ async function onInkDone(item, svg) {
   const raw = svgFromInk(svg, item);
   state.undo.push({ id: item.id, svg: raw });
   await saveItem(item, raw, false);
+  await paint();
   paintRail();
   paintZoomRail();
 }
@@ -909,33 +933,53 @@ async function savePhoto(item, file) {
   else await openClass();
 }
 
-async function reviewItem(item) {
-  if (state.data?.access?.revision === false) return;
+async function itemInkSVG(item) {
+  const local = await readV2Item(v2ItemKey(state.studentKey, state.planDay, state.section, item.sheet, item.id));
+  if (local?.svg) return local.svg;
+  const work = (state.data?.works || []).find((row) => row.sheet === item.sheet && row.itemId === item.id);
+  return work?.svg || "";
+}
+
+async function reviewItem(item, quiet) {
+  if (state.data?.access?.revision === false) return null;
+  if (item.sheet !== state.sheet) {
+    state.sheet = item.sheet;
+    rememberURL();
+    await paint();
+  }
   const promptItem = (state.data.class.items || []).find((row) => row.id === item.pairId) || item;
-  const blob = await cropItem(sheetEl, item);
+  const stored = await itemInkSVG(item);
+  const blob = stored ? await cropSVG(stored, item) : await cropItem(sheetEl, item);
   const body = new FormData();
   body.set("studentKey", state.studentKey);
   body.set("planDay", String(state.planDay));
   body.set("section", state.section);
   body.set("sheet", String(item.sheet));
   body.set("item", item.id);
-  body.set("prompt", promptItem.text || promptItem.id);
+  body.set("prompt", unitText(promptItem) || promptItem.id);
   body.set("image", blob, "item.png");
   showLoader(true);
   const res = await apiSend("/eoschool/curriculum/homework-v2/review-item", { method: "POST", body, timeoutMs: 120000 });
   showLoader(false);
   if (res.status !== 200) {
     apiFail(res.data?.message || "No se revisó el ítem.");
-    return;
+    return null;
   }
-  state.reviewView = true;
-  await openClass();
-  showScore(res.data);
+  if (!quiet) {
+    state.reviewView = true;
+    await openClass();
+    showScore(res.data);
+  }
+  return res.data;
 }
 
 async function reviewAll() {
   const items = askUnits();
-  for (const item of items) await reviewItem(item);
+  let last = null;
+  for (const item of items) last = await reviewItem(item, true) || last;
+  state.reviewView = true;
+  await openClass();
+  if (last) showScore(last);
 }
 
 function showScore(data) {
@@ -963,6 +1007,14 @@ function setMode(mode) {
     state.askAt = 0;
   }
   if (mode === "dictate") state.dictateAt = 0;
+  const needAnswers = mode === "activity" || mode === "pair" || mode === "dictate";
+  const sheet = needAnswers ? answerSheetIndex() : state.sheet;
+  if (needAnswers && sheet !== state.sheet) {
+    state.sheet = sheet;
+    rememberURL();
+    void paint().then(() => paintRail());
+    return;
+  }
   paintModes();
   paintRail();
 }
@@ -996,19 +1048,19 @@ function paintRead() {
   const units = classUnits();
   const item = units[state.classAt] || units[0];
   readPane.replaceChildren();
-  const card = el("div", { class: "homework-task__read-card" });
-  if (item?.svg) {
+  const body = el("div", { class: "homework-task__read-body" });
+  const block = el("div", { class: "homework-task__read-block" });
+  const text = unitText(item);
+  if (text) block.append(el("p", { class: "homework-task__read-text" }, text));
+  else if (item?.svg) {
     const wrap = el("div", { class: "v2-item__svg" });
     wrap.innerHTML = item.svg;
-    card.append(wrap);
+    block.append(wrap);
   } else {
-    card.append(el("p", {}, item?.text || "Esta hoja no tiene clase para leer."));
+    block.append(el("p", { class: "homework-task__read-text" }, "Esta hoja no tiene clase para leer."));
   }
-  if (state.data?.access?.audio) {
-    const speak = railButton("Leer", () => void playSpeak(item?.text || ""), { icon: "volume_up" });
-    card.append(speak);
-  }
-  readPane.append(card);
+  body.append(block);
+  readPane.append(body);
 }
 
 function paintAsk() {
@@ -1021,12 +1073,14 @@ function paintAsk() {
   }
   const prompt = (state.data.class.items || []).find((row) => row.id === item.pairId);
   const card = el("div", { class: "v2-ask-card" });
-  if (prompt?.text) card.append(el("p", {}, prompt.text));
+  const promptText = unitText(prompt);
+  if (promptText) card.append(el("p", { class: "homework-task__read-text" }, promptText));
   const box = el("div", { class: "v2-sheet v2-sheet--mini v2-sheet--answer" });
   const clone = { ...item, x: 0, y: 0 };
   void readV2Item(v2ItemKey(state.studentKey, state.planDay, state.section, item.sheet, item.id)).then((local) => {
+    const work = (state.data.works || []).find((row) => row.sheet === item.sheet && row.itemId === item.id);
     placeItem(box, clone, {
-      svg: local?.svg,
+      svg: local?.svg || work?.svg,
       pageW: item.w,
       pageH: item.h,
       ink: state.data.access?.guardar !== false,
@@ -1055,7 +1109,7 @@ function paintProgress() {
     if (classOn) state.classAt = Math.min(classUnits().length - 1, state.classAt + 1);
     else state.askAt = Math.min(askUnits().length - 1, state.askAt + 1);
     paintModes();
-  });
+  }, classOn ? classSpeakButton() : null);
   fillProgress(pairRail, state.mode === "pair" ? askUnits() : [], state.askAt, (index) => {
     state.askAt = index;
     paintModes();
@@ -1068,7 +1122,7 @@ function paintProgress() {
   });
 }
 
-function fillProgress(rail, units, at, onPick, onPrev, onNext) {
+function fillProgress(rail, units, at, onPick, onPrev, onNext, speak) {
   if (!rail) return;
   rail.replaceChildren();
   const dots = el("div", { class: "homework-progress-rail__dots homework-task__zoom-dots" });
@@ -1079,10 +1133,23 @@ function fillProgress(rail, units, at, onPick, onPrev, onNext) {
     dots.append(button);
   });
   const nav = el("div", { class: "homework-progress-rail__nav" });
+  if (speak) nav.append(speak);
   const prev = railButton("Anterior", onPrev, { icon: "expand_less" });
   const next = railButton("Siguiente", onNext, { icon: "expand_more" });
   nav.append(prev, next);
   rail.append(dots, nav);
+}
+
+function classSpeakButton() {
+  if (state.data?.access?.audio === false) return null;
+  const button = railButton("Dictador", () => {
+    const unit = classUnits()[state.classAt];
+    void playSpeak(unitText(unit));
+  }, { icon: "volume_up" });
+  const voice = el("span", { class: "homework-progress-rail__voice", "aria-hidden": "true" });
+  voice.append(el("span"), el("span"), el("span"));
+  button.append(voice);
+  return button;
 }
 
 function paintDictateRail() {
@@ -1132,7 +1199,7 @@ function paintZoomRail() {
       const item = askUnits()[state.askAt];
       if (item) void reviewItem(item);
     }, { icon: "fact_check", disabled: state.data?.access?.revision === false }));
-    if (state.mode === "pair" && state.data?.access?.chat) {
+    if ((state.mode === "pair" || state.mode === "activity") && state.data?.access?.chat) {
       tools.append(railButton("Chat", toggleChat, { icon: "forum", pressed: Boolean(state.chat?.isOpen?.()) }));
     }
   }
@@ -1143,11 +1210,15 @@ function undoLast() {
   const last = state.undo.pop();
   if (!last) return;
   const item = (state.data.class.items || []).find((row) => row.id === last.id);
-  const box = sheetEl.querySelector(`[data-item="${CSS.escape(last.id)}"] .v2-item__ink`);
-  if (box) {
+  const boxes = [...document.querySelectorAll(`[data-item="${CSS.escape(last.id)}"] .v2-item__ink`)];
+  let svg = "";
+  boxes.forEach((box) => {
     const paths = box.querySelectorAll("path");
     paths[paths.length - 1]?.remove();
-    if (item) void saveItem(item, svgFromInk(box, item), false);
+    if (item && !svg) svg = svgFromInk(box, item);
+  });
+  if (item) {
+    void saveItem(item, svg, false).then(() => paint());
   }
   paintRail();
   paintZoomRail();
@@ -1255,7 +1326,8 @@ function paintDrawRail() {
   );
   const sheets = el("div", { class: "homework-ink-rail__sheets", role: "group", "aria-label": "Hojas" });
   for (const page of state.data?.class?.sheets || []) {
-    sheets.append(railButton(`Hoja ${page.index}`, () => {
+    const kind = page.kind === "clase" || page.kind === "actividad" || page.kind === "evidencia" ? page.kind : "hoja";
+    sheets.append(railButton(`Hoja ${page.index}, ${kind}`, () => {
       state.sheet = page.index;
       state.mode = "sheet";
       rememberURL();
@@ -1264,6 +1336,23 @@ function paintDrawRail() {
     }, { mark: `h${page.index}`, pressed: state.sheet === page.index }));
   }
   inkRail.replaceChildren(modes, tools, sheets);
+}
+
+function paintClock() {
+  if (!clock) return;
+  if (!state.data?.class || document.body.classList.contains("homework-plan-sheet")) {
+    clock.hidden = true;
+    return;
+  }
+  const seconds = Math.max(0, Math.floor((Date.now() - (clockStart || Date.now())) / 1000));
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  const s = seconds % 60;
+  const parts = [];
+  if (h) parts.push(`${h} h`);
+  parts.push(`${m} min`, `${s} s`);
+  clock.hidden = false;
+  clock.textContent = `Tiempo efectivo ${parts.join(" ")}`;
 }
 
 function paintSync() {
