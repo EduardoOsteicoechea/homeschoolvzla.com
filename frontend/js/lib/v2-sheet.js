@@ -101,9 +101,11 @@ export function placeItem(host, item, opts) {
     const p = document.createElement("p");
     p.className = "v2-item__text";
     p.textContent = item.text;
+    p.style.overflow = "hidden";
     if (item.promptH > 0 && item.h > 0) {
       p.style.height = `${(item.promptH / item.h) * 100}%`;
-      p.style.overflow = "hidden";
+    } else {
+      p.style.height = "100%";
     }
     box.appendChild(p);
   }

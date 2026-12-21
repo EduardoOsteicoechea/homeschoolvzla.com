@@ -99,6 +99,7 @@
 | web | El creador v2 deja elegir el tipo de hoja, Filas o Reticular, y muestra el título de la actividad en la primera línea. | El tipo no estaba en la barra de datos, y la pregunta 1 empezaba debajo de un título que no se veía. |
 | web | El creador v2 sube un JSON `homework-v2-class` y genera la clase colocada. En hojas de filas el alto va en filas y el ancho en %; en la cuadrícula el ancho va en filas. | Un agente puede entregar la clase hecha, con el placing, y la app la lee entera. |
 | web | `GET /api/v1/docs` trae el esquema y la instrucción precisa del JSON de clase. El creador baja ese JSON y copia la documentación para pegarla en un chat. | El agente lee el contrato vivo, y el adulto saca la clase o el texto sin armarlo a mano. |
+| web | El panel principal del creador v2 queda sin padding. El texto de título, párrafo y pregunta conserva el tamaño de la fila, hace wrap y se oculta al pasar el alto del recuadro. | Al acercar la hoja el padding recortaba el zoom, y el texto se salía de la caja. |
 
 ## Siguiente, en orden
 

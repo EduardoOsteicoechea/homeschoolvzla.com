@@ -8441,6 +8441,20 @@ body.homework-plan-sheet.homework-dictate-rail-on:not(.homework-pair-rail-on):ha
 }
 
 .v2-app { display: flex; flex-direction: column; gap: var(--rail-gap); }
+body[data-page="v2-creador"] .v2-app {
+  position: relative;
+  height: 100%;
+  min-height: 0;
+  gap: 0;
+}
+body[data-page="v2-creador"] .status {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  right: 0;
+  margin: 0;
+  padding: var(--rail-gap);
+}
 .v2-toolbar { display: flex; flex-wrap: nowrap; gap: var(--rail-gap); overflow-x: auto; align-items: end; }
 .v2-toolbar label { display: flex; flex-direction: column; gap: var(--rail-gap); font-size: var(--font-size-sm); }
 .v2-toolbar input, .v2-toolbar select, .v2-toolbar button { height: var(--control-height); }
@@ -8516,6 +8530,12 @@ body[data-page="v2-creador"] .v2-item__text {
   padding: 0;
   font-size: inherit;
   line-height: inherit;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
 }
 .v2-item[data-kind="mat"] { pointer-events: none; }
 .v2-item[data-kind="unidad"] { pointer-events: none; }
@@ -8572,6 +8592,11 @@ body[data-page="v2-creador"] .v2-item__text {
   position: relative;
   overflow: hidden;
   min-height: 36rem;
+}
+body[data-page="v2-creador"] .v2-stage {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
 }
 .v2-stage .v2-sheet--edit {
   transform-origin: 0 0;
@@ -8706,6 +8731,9 @@ body[data-page="v2-creador"]:has(.v2-layers:not([hidden])) .v2-frag-data {
 }
 body[data-page="v2-creador"] main {
   margin-left: calc(((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width)) * 2 + var(--modal-width));
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
 }
 body[data-page="v2-creador"]:has(.v2-layers:not([hidden])) main {
   margin-left: calc(((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width)) * 2 + var(--modal-width) + var(--modal-width));
