@@ -3,7 +3,7 @@ if (!(await shellReady)) await new Promise(() => {});
 import { apiSend } from "/js/lib/api.js";
 import { isPlatformAdmin, refreshAuthSession } from "/js/lib/auth.js";
 import { apiFail, requireService } from "/js/lib/productGate.js";
-import { blankSheetSVG, itemIsAnswer, itemIsRead, nestPairs, PAGE_H, PAGE_W, paintOrder, placeItem } from "/js/lib/v2-sheet.js";
+import { blankSheetSVG, itemIsAnswer, itemIsRead, moduleHeight, nestPairs, PAGE_H, PAGE_W, paintOrder, placeItem, snapModuleBox, snapModuleY } from "/js/lib/v2-sheet.js";
 
 const CONTENT_Y = 14;
 const MARGIN = 6;
@@ -332,26 +332,29 @@ function addItem(kind) {
   state.pendingMeta = [];
   const id = nextId();
   if (kind === "pregunta" || kind === "dictado" || kind === "multiplicacion" || kind === "division" || kind === "redondeo") {
-    const promptH = kind === "dictado" ? 24 : 16;
-    const answerH = kind === "dictado" ? 80 : 22;
+    const promptH = kind === "dictado" ? moduleHeight(6) : moduleHeight(4);
+    const answerH = kind === "dictado" ? moduleHeight(20) : moduleHeight(2);
     const w = kind === "dictado" ? 200 : 90;
-    const box = centerBox(w, promptH + answerH);
+    const box = centerBox(w, promptH + 1 + answerH);
+    box.y = snapModuleY(box.y);
     const prompt = {
       id, kind: kind === "pregunta" ? "pregunta" : kind, sheet: state.sheet,
-      ...box, promptH, text: kind, read: true, pairId: `${id}-r`,
+      ...box, h: promptH + 1 + answerH, promptH, text: kind, read: true, pairId: `${id}-r`,
       questionType: "", objective: state.objective, hint: "", meta,
     };
     const answerKind = kind === "dictado" ? "dictado-respuesta" : "respuesta";
     state.items.push(prompt, {
       id: prompt.pairId, kind: answerKind, sheet: state.sheet,
-      x: box.x, y: box.y + promptH, w, h: answerH, pairId: prompt.id,
+      x: box.x, y: box.y + promptH + 1, w, h: answerH, pairId: prompt.id,
     });
     state.selected = prompt.id;
   } else {
     const w = kind === "foto" || kind === "tabla" ? 120 : 90;
     const h = kind === "blanco" || kind === "foto" || kind === "tabla" ? 28 : 16;
+    const box = centerBox(w, h);
+    snapModuleBox(box);
     state.items.push({
-      id, kind, sheet: state.sheet, ...centerBox(w, h),
+      id, kind, sheet: state.sheet, ...box,
       text: kind === "blanco" ? "" : kind,
       read: kind !== "foto",
       meta,
@@ -586,6 +589,7 @@ function parentOf(item) {
 function clampItem(item) {
   item.w = Math.max(8, item.w);
   item.h = Math.max(6, item.h);
+  snapModuleBox(item);
   item.x = Math.min(Math.max(MARGIN, item.x), PAGE_W - MARGIN - item.w);
   item.y = Math.min(Math.max(CONTENT_Y, item.y), PAGE_H - MARGIN - item.h);
 }

@@ -308,4 +308,21 @@ export function splitParagraphs(text) {
     .filter(Boolean);
 }
 
-export { PAGE_W, PAGE_H, MARGIN, CONTENT_Y };
+export function snapModuleY(y) {
+  const step = ROW + GAP;
+  const n = Math.round((y - MARGIN) / step);
+  return MARGIN + Math.max(0, n) * step;
+}
+
+export function moduleHeight(rows) {
+  const n = Math.max(1, rows);
+  return n * ROW + (n - 1) * GAP;
+}
+
+export function snapModuleBox(item) {
+  item.y = snapModuleY(item.y);
+  const rows = Math.max(1, Math.round((item.h + GAP) / (ROW + GAP)));
+  item.h = moduleHeight(rows);
+}
+
+export { PAGE_W, PAGE_H, MARGIN, CONTENT_Y, ROW, GAP };

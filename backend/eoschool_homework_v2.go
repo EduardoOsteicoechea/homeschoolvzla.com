@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"math"
 	"net/http"
 	"regexp"
 	"sort"
@@ -334,6 +335,8 @@ func generateHomeworkV2(planDay int, section string) (homeworkV2SheetDoc, error)
 				if len(page.Regions) == 0 && item.Y < homeworkV2ContentY {
 					continue
 				}
+				item.Y = homeworkV2SnapY(item.Y)
+				item.H = homeworkV2ModuleH(item.H)
 				out.Items = append(out.Items, item)
 			}
 		}
@@ -354,15 +357,17 @@ func generateHomeworkV2(planDay int, section string) (homeworkV2SheetDoc, error)
 				qid = nextID("q")
 			}
 			aid := qid + "-r"
-			itemH := region.H
-			if itemH < promptH {
-				itemH = promptH
+			promptText := homeworkV2RegionPrompt(region, prompts)
+			if region.Exercise == "" {
+				promptH = homeworkV2BlockH(homeworkV2PromptRows(promptText, region.W))
+			} else {
+				promptH = homeworkV2ModuleH(promptH)
 			}
 			prompt := homeworkV2Item{
 				ID: qid, Kind: "pregunta", Sheet: sheet,
-				X: region.X, Y: region.Y, W: region.W, H: itemH,
+				X: region.X, Y: homeworkV2SnapY(region.Y), W: region.W, H: promptH,
 				PromptH: promptH, PairID: aid, Read: true, Section: section, PlanDay: planDay,
-				Text: homeworkV2RegionPrompt(region, prompts),
+				Text: promptText,
 			}
 			if meta, ok := pdf.ReviewAnswerMetaFor(planDay, section, prompt.Text); ok {
 				prompt.QuestionType = meta.Kind
@@ -375,10 +380,23 @@ func generateHomeworkV2(planDay int, section string) (homeworkV2SheetDoc, error)
 			if inkW < 4 || inkH < 3 {
 				inkX, inkY, inkW, inkH = region.X, region.Y+promptH, region.W, region.H-promptH
 			}
+			if region.Exercise == "" {
+				inkX, inkW = region.X, region.W
+				inkH = homeworkV2BlockH(homeworkV2AnswerRows(prompt.QuestionType, prompt.Hint, prompt.Text, region.W))
+				inkY = prompt.Y + prompt.H + homeworkV2Gap
+			} else {
+				inkY = homeworkV2SnapY(inkY)
+				inkH = homeworkV2ModuleH(inkH)
+			}
 			answer := homeworkV2Item{
 				ID: aid, Kind: "respuesta", Sheet: sheet,
 				X: inkX, Y: inkY, W: inkW, H: inkH,
 				PairID: qid, Section: section, PlanDay: planDay,
+			}
+			if region.Exercise == "" {
+				prompt.H = prompt.PromptH + homeworkV2Gap + answer.H
+			} else if prompt.H < answer.Y+answer.H-prompt.Y {
+				prompt.H = answer.Y + answer.H - prompt.Y
 			}
 			if region.Exercise != "" {
 				answer.Kind = "mat-respuesta"
@@ -395,10 +413,159 @@ func generateHomeworkV2(planDay int, section string) (homeworkV2SheetDoc, error)
 			}
 		}
 	}
+	homeworkV2ReflowPairs(&out)
 	photoSheet := len(out.Sheets) + 1
 	out.Sheets = append(out.Sheets, homeworkV2Page{Index: photoSheet, Kind: pdf.HomeworkKindEvidence, Header: homeworkV2Header(planDay, section, photoSheet)})
 	out.Items = append(out.Items, homeworkV2PhotoItems(photoSheet, section, planDay)...)
 	return out, nil
+}
+
+func homeworkV2SnapY(y float64) float64 {
+	step := homeworkV2Row + homeworkV2Gap
+	n := math.Round((y - homeworkV2Margin) / step)
+	if n < 0 {
+		n = 0
+	}
+	return homeworkV2Margin + n*step
+}
+
+func homeworkV2Rows(h float64) int {
+	n := int(math.Round((h + homeworkV2Gap) / (homeworkV2Row + homeworkV2Gap)))
+	if n < 1 {
+		return 1
+	}
+	return n
+}
+
+func homeworkV2BlockH(rows int) float64 {
+	if rows < 1 {
+		rows = 1
+	}
+	return float64(rows)*homeworkV2Row + float64(rows-1)*homeworkV2Gap
+}
+
+func homeworkV2ModuleH(h float64) float64 {
+	return homeworkV2BlockH(homeworkV2Rows(h))
+}
+
+func homeworkV2WordCount(text string) int {
+	return len(strings.Fields(text))
+}
+
+func homeworkV2WordsPerLine(width, mmPerWord float64) int {
+	n := int(width / mmPerWord)
+	if n < 1 {
+		return 1
+	}
+	return n
+}
+
+func homeworkV2PromptRows(text string, width float64) int {
+	words := homeworkV2WordCount(text)
+	per := homeworkV2WordsPerLine(width, 8)
+	rows := 1
+	if words > 0 {
+		rows = (words + per - 1) / per
+	}
+	return rows + 1
+}
+
+func homeworkV2AnswerRows(kind, expected, prompt string, width float64) int {
+	text := strings.TrimSpace(expected)
+	if text == "" {
+		text = strings.TrimSpace(prompt)
+	}
+	words := homeworkV2WordCount(text)
+	per := homeworkV2WordsPerLine(width, 12)
+	rows := 1
+	if words > 0 {
+		rows = (words + per - 1) / per
+	}
+	switch kind {
+	case "si-no", "palabra", "eleccion":
+		if rows < 1 {
+			rows = 1
+		}
+	case "frase-corta", "recomendacion", "evidencia":
+		if rows < 2 {
+			rows = 2
+		}
+	default:
+		if rows < 2 {
+			rows = 2
+		}
+	}
+	if rows > 8 {
+		rows = 8
+	}
+	return rows
+}
+
+func homeworkV2ReflowPairs(doc *homeworkV2SheetDoc) {
+	bySheet := map[int][]int{}
+	for i, item := range doc.Items {
+		if item.Kind != "pregunta" && item.Kind != "mat" {
+			continue
+		}
+		bySheet[item.Sheet] = append(bySheet[item.Sheet], i)
+	}
+	for _, indexes := range bySheet {
+		sort.Slice(indexes, func(i, j int) bool {
+			a, b := doc.Items[indexes[i]], doc.Items[indexes[j]]
+			if a.X == b.X {
+				return a.Y < b.Y
+			}
+			return a.X < b.X
+		})
+		colY := map[int]float64{}
+		for _, idx := range indexes {
+			prompt := &doc.Items[idx]
+			col := int(math.Round(prompt.X))
+			if _, ok := colY[col]; !ok {
+				colY[col] = homeworkV2SnapY(prompt.Y)
+				if colY[col] < homeworkV2ContentY {
+					colY[col] = homeworkV2ContentY
+				}
+			}
+			oldY := prompt.Y
+			prompt.Y = colY[col]
+			answerIdx := -1
+			for j := range doc.Items {
+				if doc.Items[j].ID == prompt.PairID {
+					answerIdx = j
+					break
+				}
+			}
+			if answerIdx >= 0 {
+				answer := &doc.Items[answerIdx]
+				if prompt.Kind != "mat" {
+					answer.X = prompt.X
+					answer.W = prompt.W
+					answer.Y = prompt.Y + prompt.PromptH + homeworkV2Gap
+					prompt.H = prompt.PromptH + homeworkV2Gap + answer.H
+				} else {
+					answer.Y += prompt.Y - oldY
+					if answer.Y < prompt.Y {
+						answer.Y = prompt.Y
+					}
+				}
+			}
+			bottom := homeworkV2PageH - homeworkV2Margin
+			if prompt.Y+prompt.H > bottom && prompt.Kind != "mat" && answerIdx >= 0 {
+				answer := &doc.Items[answerIdx]
+				room := bottom - answer.Y
+				if room < homeworkV2Row {
+					room = homeworkV2Row
+				}
+				answer.H = homeworkV2ModuleH(room)
+				if answer.Y+answer.H > bottom {
+					answer.H = homeworkV2Row
+				}
+				prompt.H = prompt.PromptH + homeworkV2Gap + answer.H
+			}
+			colY[col] = prompt.Y + prompt.H + homeworkV2Gap
+		}
+	}
 }
 
 func homeworkV2Title(text string, planDay int, section string) string {
