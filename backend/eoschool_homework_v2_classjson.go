@@ -4,11 +4,13 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"math"
 	"net/http"
 	"strings"
 	"unicode"
 
 	"github.com/EduardoOsteicoechea/homeschoolvzla.com/backend/pkg/pdf"
+	"go.mongodb.org/mongo-driver/bson"
 )
 
 const homeworkV2ClassJSONFormat = "homework-v2-class"
@@ -55,36 +57,139 @@ func homeworkV2ClassJSONSchema() map[string]any {
 	return map[string]any{
 		"format":  homeworkV2ClassJSONFormat,
 		"version": homeworkV2ClassJSONVersion,
-		"does":    "Un agente entrega la clase hecha. El creador la sube y el servidor coloca cada caja.",
+		"does":    "Un agente entrega la clase hecha, con texto y placing. El servidor coloca cada caja. El creador sube o baja este mismo JSON.",
+		"llm":     homeworkV2ClassJSONLLM(),
 		"page": map[string]any{
-			"rowSheet":  "Hoja de filas: row 1 es la primera línea de contenido. width es el porcentaje del ancho de la columna, de 1 a 100. col 1 a 4 es la columna; si falta, es la 1. col 0 usa el ancho útil de la hoja. rows, promptRows y answerRows son filas de 3 mm con hueco de 1 mm.",
-			"gridSheet": "Hoja reticular: row 1 y col 1 son la primera celda de contenido. width, rows, promptRows y answerRows son celdas de 3 mm.",
+			"widthMm": 279.4, "heightMm": 215.9, "marginMm": 6, "contentYMm": 14,
+			"rowMm": 3, "gapMm": 1, "rowStepMm": 4, "gridCellMm": 3, "columns": 4,
+			"rowSheet":  "lattice rows. row 1 es la primera línea de contenido, y=14 mm. Cada fila siguiente suma 4 mm. rows, promptRows y answerRows cuentan filas de 3 mm con hueco de 1 mm: alto = rows*3 + (rows-1)*1. col 1 a 4 es la columna. Si col falta, es 1. col 0 usa el ancho útil de la hoja, de margen a margen. width es el porcentaje de ese ancho, de 1 a 100. 100 llena la columna.",
+			"gridSheet": "lattice grid. row 1 y col 1 son la primera celda de contenido. Cada celda mide 3 mm, sin hueco. width, rows, promptRows y answerRows son cantidades de celdas. El origen horizontal es el margen izquierdo.",
+		},
+		"classFields": map[string]any{
+			"format":    "obligatorio. Exactamente homework-v2-class.",
+			"version":   "obligatorio. Entero 1.",
+			"title":     "título de la clase.",
+			"level":     "3er grado.",
+			"section":   "bib, len, ide, cie, mat, eng o ia.",
+			"planDay":   "día lectivo, de 56 a 200.",
+			"objective": "objetivo de la ficha. Si un ítem no trae objective, usa este.",
+			"sheets":    "lista de hojas, en orden. Cada hoja tiene index, kind, lattice e items.",
+		},
+		"sheetFields": map[string]any{
+			"index":   "número de hoja, desde 1.",
+			"kind":    "clase, actividad, evidencia o dictado.",
+			"lattice": "rows o grid. Si falta, Matemática usa grid y las demás materias usan rows.",
+			"items":   "fragmentos de esa hoja, con placing.",
+		},
+		"itemFields": map[string]any{
+			"id":           "minúsculas, números, punto, guion o raya baja. Máximo 61 caracteres, porque la respuesta añade -r.",
+			"kind":         "titulo, parrafo, unidad, pregunta, dictado, foto, blanco, tabla, multiplicacion, division, redondeo o mat.",
+			"col":          "en rows: 0 a 4. en grid: celda desde 1.",
+			"row":          "fila o celda de inicio, desde 1.",
+			"width":        "en rows: porcentaje. en grid: celdas.",
+			"rows":         "alto en filas. Úsalo en titulo, parrafo, unidad, foto y blanco.",
+			"promptRows":   "alto del enunciado, en filas. Úsalo en pregunta, dictado y ejercicios de Matemática.",
+			"answerRows":   "alto del recuadro de respuesta, en filas.",
+			"text":         "texto visible del fragmento o de la pregunta.",
+			"questionType": "identificacion, si-no, frase-corta, evidencia o recomendacion.",
+			"objective":    "objetivo de esa pregunta.",
+			"hint":         "pista de la respuesta esperada, sin dictar de más.",
+			"exercise":     "tabla, multiplicacion, division o redondeo.",
+			"a":            "primer número del ejercicio.",
+			"b":            "segundo número del ejercicio.",
+			"meta":         "lista de {key, value} con campos extra.",
 		},
 		"sheetKinds": []string{"clase", "actividad", "evidencia", "dictado"},
-		"itemKinds":  []string{"titulo", "parrafo", "pregunta", "dictado", "foto", "blanco", "tabla", "multiplicacion", "division", "redondeo", "mat"},
-		"pairs":      "pregunta, dictado, mat, tabla, multiplicacion, division y redondeo crean solas su recuadro de respuesta. No hace falta mandar respuesta, dictado-respuesta ni mat-respuesta.",
-		"example": map[string]any{
-			"format": homeworkV2ClassJSONFormat, "version": 1,
-			"title": "Dos recomendaciones", "level": "3er grado", "section": "len", "planDay": 56,
-			"objective": "Recomienda obras literarias.",
-			"sheets": []map[string]any{
-				{
-					"index": 1, "kind": "clase", "lattice": "rows",
-					"items": []map[string]any{
-						{"id": "t1", "kind": "titulo", "col": 1, "row": 1, "width": 100, "rows": 1, "text": "Dos recomendaciones"},
-						{"id": "p1", "kind": "parrafo", "col": 1, "row": 2, "width": 100, "rows": 4, "text": "Un cuento tiene título y autor."},
-					},
+		"itemKinds":  []string{"titulo", "parrafo", "unidad", "pregunta", "dictado", "foto", "blanco", "tabla", "multiplicacion", "division", "redondeo", "mat"},
+		"pairs":      "pregunta, dictado, mat, tabla, multiplicacion, division y redondeo crean solas su recuadro de respuesta. No mandes respuesta, dictado-respuesta ni mat-respuesta.",
+		"rules": []string{
+			"Devuelve solo el JSON. Sin markdown, sin comentarios y sin texto alrededor.",
+			"format es homework-v2-class y version es 1.",
+			"No uses milímetros, x, y, w ni h. El placing va en col, row, width y rows.",
+			"En lattice rows, width es porcentaje. En lattice grid, width es cantidad de celdas.",
+			"La primera línea de contenido es row 1. Si la actividad tiene título, ese título ocupa row 1 y la pregunta 1 empieza en row 2 de esa columna.",
+			"Cada pregunta lleva promptRows y answerRows. El servidor crea el recuadro de respuesta debajo, con el hueco de la hoja.",
+			"No inventes otra materia, otro día ni el tema de otra semana.",
+			"Si omites la hoja evidencia, el servidor añade las seis fotos.",
+		},
+		"endpoints": map[string]any{
+			"docs":     "GET /api/v1/docs",
+			"upload":   "POST /api/v1/homework-v2/from-json",
+			"download": "POST /api/v1/homework-v2/class-json",
+			"creator":  "POST /api/eoschool/curriculum/homework-v2/from-json y POST /api/eoschool/curriculum/homework-v2/class-json",
+		},
+		"example": homeworkV2ClassJSONExample(),
+	}
+}
+
+func homeworkV2ClassJSONExample() map[string]any {
+	return map[string]any{
+		"format": homeworkV2ClassJSONFormat, "version": 1,
+		"title": "Dos recomendaciones", "level": "3er grado", "section": "len", "planDay": 56,
+		"objective": "Recomienda obras literarias.",
+		"sheets": []map[string]any{
+			{
+				"index": 1, "kind": "clase", "lattice": "rows",
+				"items": []map[string]any{
+					{"id": "t1", "kind": "titulo", "col": 1, "row": 1, "width": 100, "rows": 1, "text": "Dos recomendaciones"},
+					{"id": "p1", "kind": "parrafo", "col": 1, "row": 2, "width": 100, "rows": 4, "text": "Un cuento tiene título y autor."},
 				},
-				{
-					"index": 2, "kind": "actividad", "lattice": "rows",
-					"items": []map[string]any{
-						{"id": "h2", "kind": "titulo", "col": 1, "row": 1, "width": 100, "rows": 1, "text": "Escribe"},
-						{"id": "q1", "kind": "pregunta", "col": 1, "row": 2, "width": 100, "promptRows": 3, "answerRows": 2, "text": "¿Qué cuento recomiendas?", "questionType": "recomendacion", "hint": "título y autor"},
-					},
+			},
+			{
+				"index": 2, "kind": "actividad", "lattice": "rows",
+				"items": []map[string]any{
+					{"id": "h2", "kind": "titulo", "col": 1, "row": 1, "width": 100, "rows": 1, "text": "Escribe"},
+					{"id": "q1", "kind": "pregunta", "col": 1, "row": 2, "width": 100, "promptRows": 3, "answerRows": 2, "text": "¿Qué cuento recomiendas?", "questionType": "recomendacion", "hint": "título y autor"},
 				},
 			},
 		},
 	}
+}
+
+func homeworkV2ClassJSONLLM() string {
+	example, _ := json.MarshalIndent(homeworkV2ClassJSONExample(), "", "  ")
+	return strings.TrimSpace(`
+Eres el autor de una clase v2 de Homeschool Venezuela. Devuelve solo un JSON válido, sin markdown y sin texto alrededor.
+
+Lee primero GET https://homeschoolvzla.com/api/v1/docs y usa payloadSchema.homeworkV2.classJson. Este texto es esa misma instrucción.
+
+El JSON tiene format homework-v2-class y version 1. Campos de la clase: title, level, section, planDay, objective, sheets.
+section es bib, len, ide, cie, mat, eng o ia. planDay va de 56 a 200. level es 3er grado.
+
+Cada hoja tiene index, kind, lattice e items.
+kind de hoja: clase, actividad, evidencia o dictado.
+lattice: rows o grid. Matemática usa grid. Las demás materias usan rows, salvo que pidas lo contrario.
+
+Cada ítem lleva id, kind, col, row, width y el alto.
+kind de ítem: titulo, parrafo, unidad, pregunta, dictado, foto, blanco, tabla, multiplicacion, division, redondeo o mat.
+id en minúsculas, números, punto, guion o raya baja. Máximo 61 caracteres.
+
+Hoja rows:
+- row 1 es la primera línea de contenido.
+- col 1 a 4 es la columna. Si falta, es 1. col 0 usa el ancho útil de toda la hoja.
+- width es el porcentaje de esa columna, de 1 a 100. 100 llena la columna.
+- rows, promptRows y answerRows son filas. Una fila mide 3 mm y el hueco mide 1 mm.
+
+Hoja grid:
+- row 1 y col 1 son la primera celda de contenido.
+- width, rows, promptRows y answerRows son celdas de 3 mm.
+
+titulo, parrafo, unidad, foto y blanco usan rows.
+pregunta, dictado, mat, tabla, multiplicacion, division y redondeo usan promptRows y answerRows.
+No mandes el recuadro de respuesta. El servidor lo crea.
+No uses x, y, w, h ni milímetros.
+
+Si la hoja de actividad tiene título, ese título ocupa row 1 de su columna y la pregunta 1 empieza en row 2.
+questionType es identificacion, si-no, frase-corta, evidencia o recomendacion.
+hint es la pista de la respuesta. objective es el objetivo de la ficha.
+En Matemática, exercise es tabla, multiplicacion, division o redondeo, con a y b.
+
+Si omites la hoja evidencia, el servidor añade seis fotos.
+Para generar la clase: POST /api/v1/homework-v2/from-json con este JSON.
+Para bajar una clase ya colocada: POST /api/v1/homework-v2/class-json con la hoja guardada.
+
+Ejemplo:
+`) + "\n" + string(example)
 }
 
 func parseHomeworkV2ClassJSON(raw []byte) (homeworkV2SheetDoc, string, error) {
@@ -156,7 +261,10 @@ func homeworkV2ClassJSONItems(src homeworkV2ClassItemJSON, sheet int, lattice, s
 	if kind == "respuesta" || kind == "dictado-respuesta" || kind == "mat-respuesta" {
 		return nil, nil
 	}
-	if !homeworkV2KindOK(kind) || kind == "unidad" || kind == "imagen" {
+	if kind == "imagen" {
+		kind = "foto"
+	}
+	if !homeworkV2KindOK(kind) {
 		return nil, fmt.Errorf("kind")
 	}
 	id := homeworkV2ClassJSONID(src.ID, nextID)
@@ -390,4 +498,220 @@ func homeworkV2ClassJSONError(err error) string {
 	default:
 		return "No se pudo leer la clase del JSON."
 	}
+}
+
+func homeworkV2SheetToClassJSON(doc homeworkV2SheetDoc, objective string) homeworkV2ClassJSON {
+	out := homeworkV2ClassJSON{
+		Format: homeworkV2ClassJSONFormat, Version: homeworkV2ClassJSONVersion,
+		Title: doc.Title, Level: doc.Level, Section: doc.Section, PlanDay: doc.PlanDay, Objective: strings.TrimSpace(objective),
+	}
+	if out.Level == "" {
+		out.Level = "3er grado"
+	}
+	answers := map[string]homeworkV2Item{}
+	for _, item := range doc.Items {
+		if item.Kind == "respuesta" || item.Kind == "dictado-respuesta" || item.Kind == "mat-respuesta" {
+			answers[item.ID] = item
+		}
+	}
+	for _, page := range doc.Sheets {
+		lattice := homeworkV2Lattice(doc.Section, page.Lattice)
+		sheet := homeworkV2ClassSheetJSON{Index: page.Index, Kind: page.Kind, Lattice: lattice}
+		for _, item := range doc.Items {
+			if item.Sheet != page.Index {
+				continue
+			}
+			if item.Kind == "respuesta" || item.Kind == "dictado-respuesta" || item.Kind == "mat-respuesta" {
+				continue
+			}
+			row := homeworkV2ItemToClassJSON(item, answers[item.PairID], lattice)
+			if out.Objective == "" && strings.TrimSpace(item.Objective) != "" {
+				out.Objective = strings.TrimSpace(item.Objective)
+			}
+			sheet.Items = append(sheet.Items, row)
+		}
+		out.Sheets = append(out.Sheets, sheet)
+	}
+	return out
+}
+
+func homeworkV2ItemToClassJSON(item, answer homeworkV2Item, lattice string) homeworkV2ClassItemJSON {
+	col, row, width := homeworkV2ClassJSONPlace(item, lattice)
+	out := homeworkV2ClassItemJSON{
+		ID: item.ID, Kind: item.Kind, Col: &col, Row: row, Width: width,
+		Text: item.Text, QuestionType: item.QuestionType, Objective: item.Objective, Hint: item.Hint, Meta: item.Meta,
+	}
+	if item.Kind == "imagen" {
+		out.Kind = "foto"
+	}
+	pair := homeworkV2ClassJSONPaired(item.Kind)
+	if lattice == "grid" {
+		if pair {
+			promptH := item.PromptH
+			if promptH < homeworkV2Row {
+				promptH = item.H
+				if answer.H >= homeworkV2Row {
+					promptH = item.H - answer.H
+				}
+			}
+			out.PromptRows = homeworkV2ClassJSONGridRows(promptH)
+			if answer.H >= homeworkV2Row {
+				out.AnswerRows = homeworkV2ClassJSONGridRows(answer.H)
+			} else {
+				out.AnswerRows = 2
+			}
+		} else {
+			out.Rows = homeworkV2ClassJSONGridRows(item.H)
+		}
+		return out
+	}
+	if pair {
+		promptH := item.PromptH
+		if promptH < homeworkV2Row {
+			promptH = item.H
+			if answer.H >= homeworkV2Row {
+				promptH = answer.Y - item.Y - homeworkV2Gap
+			}
+		}
+		out.PromptRows = homeworkV2Rows(promptH)
+		if answer.H >= homeworkV2Row {
+			out.AnswerRows = homeworkV2Rows(answer.H)
+		} else {
+			out.AnswerRows = 2
+		}
+		return out
+	}
+	out.Rows = homeworkV2Rows(item.H)
+	return out
+}
+
+func homeworkV2ClassJSONGridRows(h float64) int {
+	n := int(math.Round(h / homeworkV2Row))
+	if n < 1 {
+		return 1
+	}
+	return n
+}
+
+func homeworkV2ClassJSONPlace(item homeworkV2Item, lattice string) (col, row int, width float64) {
+	if lattice == "grid" {
+		col = int(math.Round((item.X-homeworkV2Margin)/homeworkV2Row)) + 1
+		if col < 1 {
+			col = 1
+		}
+		origin := homeworkV2SnapGrid(homeworkV2ContentY)
+		row = int(math.Round((item.Y-origin)/homeworkV2Row)) + 1
+		if row < 1 {
+			row = 1
+		}
+		width = float64(homeworkV2ClassJSONGridRows(item.W))
+		return col, row, width
+	}
+	row = int(math.Round((item.Y-homeworkV2ContentY)/(homeworkV2Row+homeworkV2Gap))) + 1
+	if row < 1 {
+		row = 1
+	}
+	contentW := homeworkV2PageW - 2*homeworkV2Margin
+	if item.X <= homeworkV2Margin+1 && item.W >= contentW-2 {
+		width = math.Round(item.W / contentW * 100)
+		if width < 1 {
+			width = 1
+		}
+		if width > 100 {
+			width = 100
+		}
+		return 0, row, width
+	}
+	cols := pdf.Day49Lattice().Columns
+	cx := item.X + item.W/2
+	col = 1
+	colW := contentW
+	for i, pair := range cols {
+		if cx >= pair[0]-0.6 && cx <= pair[1]+0.6 {
+			col = i + 1
+			colW = pair[1] - pair[0]
+			break
+		}
+	}
+	width = math.Round(item.W / colW * 100)
+	if width < 1 {
+		width = 1
+	}
+	if width > 100 {
+		width = 100
+	}
+	return col, row, width
+}
+
+func (a *App) postHomeworkV2ClassJSONHandler(w http.ResponseWriter, r *http.Request) {
+	if !a.requireUnsafe(w, r) {
+		return
+	}
+	user := a.requireV2Admin(w, r)
+	if user == nil {
+		return
+	}
+	if !canCreateHomeworkV2(user) {
+		a.writeSafeError(w, r, http.StatusForbidden, "forbidden")
+		return
+	}
+	a.writeHomeworkV2ClassJSONFromBody(w, r)
+}
+
+func (a *App) postHomeworkV2APIClassJSONHandler(w http.ResponseWriter, r *http.Request) {
+	if a.homeworkV2APIUser(w, r) == nil {
+		return
+	}
+	a.writeHomeworkV2ClassJSONFromBody(w, r)
+}
+
+func (a *App) writeHomeworkV2ClassJSONFromBody(w http.ResponseWriter, r *http.Request) {
+	var body homeworkV2SheetDoc
+	if err := decodeHomeworkV2JSON(r, &body, homeworkV2SheetMax); err != nil {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	writeJSON(w, http.StatusOK, homeworkV2SheetToClassJSON(body, homeworkV2ClassJSONObjective(body)))
+}
+
+func (a *App) getHomeworkV2ClassJSONHandler(w http.ResponseWriter, r *http.Request) {
+	user := a.requireV2Admin(w, r)
+	if user == nil {
+		return
+	}
+	if !canCreateHomeworkV2(user) {
+		a.writeSafeError(w, r, http.StatusForbidden, "forbidden")
+		return
+	}
+	a.writeHomeworkV2ClassJSONFromID(w, r)
+}
+
+func (a *App) getHomeworkV2APIClassJSONHandler(w http.ResponseWriter, r *http.Request) {
+	if a.homeworkV2APIUser(w, r) == nil {
+		return
+	}
+	a.writeHomeworkV2ClassJSONFromID(w, r)
+}
+
+func (a *App) writeHomeworkV2ClassJSONFromID(w http.ResponseWriter, r *http.Request) {
+	id := strings.TrimSpace(r.URL.Query().Get("id"))
+	if id == "" {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	var sheet homeworkV2SheetDoc
+	if err := a.homeworkV2Sheets().FindOne(r.Context(), bson.M{"_id": id}).Decode(&sheet); err != nil {
+		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
+		return
+	}
+	writeJSON(w, http.StatusOK, homeworkV2SheetToClassJSON(sheet, homeworkV2ClassJSONObjective(sheet)))
+}
+
+func homeworkV2ClassJSONObjective(doc homeworkV2SheetDoc) string {
+	for _, item := range doc.Items {
+		if text := strings.TrimSpace(item.Objective); text != "" {
+			return text
+		}
+	}
+	return ""
 }

@@ -192,6 +192,8 @@ function bind() {
     paint();
   });
   tools.querySelector("[data-upload-json]").addEventListener("click", () => tools.querySelector("[data-class-json]").click());
+  tools.querySelector("[data-download-json]").addEventListener("click", () => void downloadClassJSON());
+  tools.querySelector("[data-copy-llm]").addEventListener("click", () => void copyClassLLMDocs());
   tools.querySelector("[data-class-json]").addEventListener("change", (event) => {
     const file = event.target.files?.[0];
     event.target.value = "";
@@ -306,6 +308,8 @@ function paintRail() {
     railButton("Actividad inmersiva", () => setMode("activity"), "quiz", state.mode === "activity"),
     railButton("Hoja", () => setMode("sheet"), "description", state.mode === "sheet"),
     railButton("Subir JSON", () => tools.querySelector("[data-class-json]").click(), "upload_file"),
+    railButton("Bajar JSON", () => void downloadClassJSON(), "download"),
+    railButton("Copiar doc para LLM", () => void copyClassLLMDocs(), "content_copy"),
     railButton("Guardar borrador", () => void save(false), "save"),
     railButton("Publicar", () => void save(true), "publish"),
   );
@@ -475,6 +479,56 @@ async function uploadClassJSON(file) {
     tools.querySelector("[name=objective]").value = state.objective;
   }
   banner.textContent = "Clase generada desde el JSON.";
+}
+
+async function downloadClassJSON() {
+  const docs = await fetch("/api/v1/docs");
+  if (!docs.ok) {
+    apiFail("No se pudo leer la documentación viva.");
+    return;
+  }
+  const level = LEVELS.find(([id]) => id === state.level)?.[1] || "3er grado";
+  const res = await apiSend("/eoschool/curriculum/homework-v2/class-json", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      id: state.id, title: state.title, level, section: state.section,
+      planDay: state.planDay, published: false, sheets: state.sheets, items: nestPairs(state.items),
+    }),
+  });
+  if (res.status !== 200 || !res.data?.format) {
+    apiFail(res.data?.message || "No se pudo bajar el JSON de la clase.");
+    return;
+  }
+  if (state.objective && !res.data.objective) res.data.objective = state.objective;
+  const blob = new Blob([`${JSON.stringify(res.data, null, 2)}\n`], { type: "application/json" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = `d${state.planDay}-${state.section}-clase.json`;
+  link.click();
+  URL.revokeObjectURL(link.href);
+  banner.textContent = "JSON de la clase bajado.";
+}
+
+async function copyClassLLMDocs() {
+  const docs = await fetch("/api/v1/docs");
+  if (!docs.ok) {
+    apiFail("No se pudo leer la documentación viva.");
+    return;
+  }
+  const catalog = await docs.json();
+  const text = catalog?.payloadSchema?.homeworkV2?.llm || catalog?.payloadSchema?.homeworkV2?.classJson?.llm || "";
+  if (!text) {
+    apiFail("La documentación viva no trae el texto para el LLM.");
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch (e) {
+    apiFail("No se pudo copiar la documentación.");
+    return;
+  }
+  banner.textContent = "Documentación para LLM copiada.";
 }
 
 function loadSheet(sheet) {
