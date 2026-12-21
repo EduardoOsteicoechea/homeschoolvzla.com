@@ -87,6 +87,8 @@ La clase v2 no usa la sala ni el SVG de la hoja. Cada ítem de respuesta guarda 
 
 Cada documento abierto recibe un `deviceId` en `localStorage`. `PUT …/homework-v2/presence` anota el aparato. `PUT …/homework-v2/fragment` guarda la copia de ese aparato y si el fragmento sigue en cola. `GET …/homework-v2/fragments` lista las copias agrupadas por `fragmentId`. `POST …/homework-v2/fragment/set` adopta una copia como la del niño. Esas colecciones son `eoschool_homework_v2_devices` y `eoschool_homework_v2_device_frags`. El tray de la barra izquierda las muestra y no escribe en v1.
 
+Comparar en v2 lee la misma ruta que v1: `GET /api/eoschool/curriculum/comparison?planDay=&section=`. El tablero de `/app/v2/clases` abre estudiante, nivel, semanas desde el día 56, días y materias, y no pisa esa comparación.
+
 ## Prueba a mano (no hay tests automáticos)
 
 1. Abre la misma hoja en la web y en el escritorio. El indicador debe ponerse verde en los dos.

@@ -7484,6 +7484,10 @@ html[data-theme="dark"] .homework-task__verdict[data-mark="mid"] {
   align-items: start;
 }
 
+body[data-page="v2-clases"] .homework-task__dialog--board .item-list {
+  overflow-x: auto;
+}
+
 .homework-task__subject-row {
   display: flex;
   flex-direction: column;

@@ -37,6 +37,18 @@ const SUBJECTS = [
   ["eng", "Inglés"],
   ["ia", "IA"],
 ];
+const LEVELS = [
+  ["1er-grado", "1er grado"],
+  ["2do-grado", "2do grado"],
+  ["3er-grado", "3er grado"],
+  ["4to-grado", "4to grado"],
+  ["5to-grado", "5to grado"],
+  ["6to-grado", "6to grado"],
+];
+const CURRICULUM_LEVEL = "3er-grado";
+const FROM_DAY = 56;
+const WEEK_COUNT = 40;
+const FIRST_WEEK = Math.ceil(FROM_DAY / 5);
 
 const root = document.querySelector("[data-homework-task]");
 const gate = root?.querySelector("[data-gate]");
@@ -50,6 +62,12 @@ const state = {
   planDay: 0,
   section: "",
   sheet: 1,
+  nivel: CURRICULUM_LEVEL,
+  modalStep: "students",
+  modalWeek: 0,
+  planCrumb: "",
+  dayPlans: new Map(),
+  daySections: new Map(),
   data: null,
   mode: "sheet",
   classAt: 0,
@@ -82,7 +100,9 @@ let zoomPane;
 let modal;
 let modalTitle;
 let modalBody;
+let modalBack;
 let compareModal;
+let compareTicket = 0;
 let fragTray;
 let syncButton;
 let clock;
@@ -106,9 +126,9 @@ function el(tag, attrs = {}, text) {
   for (const [key, value] of Object.entries(attrs)) {
     if (value == null || value === false) continue;
     if (key === "class") node.className = value;
-    else if (key.startsWith("data-") || key.startsWith("aria-") || key === "role" || key === "type" || key === "title" || key === "id" || key === "hidden") {
-      if (key === "hidden") node.hidden = Boolean(value);
-      else node.setAttribute(key, value === true ? "" : String(value));
+    else if (key === "hidden") node.hidden = true;
+    else if (key.startsWith("data-") || key.startsWith("aria-") || key === "role" || key === "type" || key === "title" || key === "id") {
+      node.setAttribute(key, value === true ? "" : String(value));
     } else node[key] = value;
   }
   if (text != null) node.append(document.createTextNode(text));
@@ -190,15 +210,22 @@ function build() {
   readPane = el("div", { class: "homework-task__zoom homework-task__read", hidden: "", role: "region", "aria-label": "Clase inmersiva" });
   zoomPane = el("div", { class: "homework-task__zoom", hidden: "", role: "region", "aria-label": "Actividad inmersiva" });
   document.body.append(readPane, zoomPane);
-  modal = dialogShell("v2-week-title", "Clases");
-  compareModal = dialogShell("v2-compare-title", "Comparar");
-  compareModal.querySelector(".homework-task__dialog")?.classList.add("homework-task__dialog--compare");
+  modal = buildBoardModal();
+  compareModal = buildCompareModal();
   fragTray = el("aside", { class: "v2-frag-tray", hidden: "", "aria-label": "Fragmentos" });
   root.append(fragTray);
   window.addEventListener("resize", fitSheet);
   window.addEventListener("online", () => { void flushQueue(); paintSync(); });
   window.addEventListener("offline", paintSync);
   document.addEventListener("fullscreenchange", paintRail);
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    if (compareModal && !compareModal.hidden) {
+      closeCompare();
+      return;
+    }
+    if (modal && !modal.hidden) closeBoard();
+  });
   stage.addEventListener("pointerdown", onPanStart);
   presenceTimer = window.setInterval(() => { void reportPresence(); }, 8000);
   flushTimer = window.setInterval(() => { void flushQueue(); }, 4000);
@@ -225,6 +252,174 @@ function dialogShell(id, heading) {
   return host;
 }
 
+function buildBoardModal() {
+  const host = el("div", { class: "homework-task__modal", hidden: "" });
+  const dialog = el("div", {
+    class: "homework-task__dialog homework-task__dialog--board",
+    role: "dialog",
+    "aria-modal": "true",
+    "aria-labelledby": "v2-week-title",
+  });
+  const head = el("div", { class: "homework-task__dialog-head" });
+  modalBack = el("button", { type: "button", title: "Semanas", "aria-label": "Volver a las semanas", hidden: "" });
+  modalBack.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "arrow_back"));
+  modalBack.addEventListener("click", boardBack);
+  modalTitle = el("nav", { class: "homework-task__dialog-title homework-task__crumbs", id: "v2-week-title", "aria-label": "Ruta" });
+  const close = el("button", { type: "button", title: "Cerrar", "aria-label": "Cerrar" });
+  close.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "close"));
+  close.addEventListener("click", closeBoard);
+  head.append(modalBack, modalTitle, close);
+  modalBody = el("div", { class: "homework-task__weeks" });
+  dialog.append(head, modalBody);
+  host.append(dialog);
+  host.addEventListener("click", (event) => {
+    if (event.target === host) closeBoard();
+  });
+  document.body.append(host);
+  host._title = modalTitle;
+  host._body = modalBody;
+  return host;
+}
+
+function buildCompareModal() {
+  const host = el("div", { class: "homework-task__modal", hidden: "" });
+  const dialog = el("div", {
+    class: "homework-task__dialog homework-task__dialog--compare",
+    role: "dialog",
+    "aria-modal": "true",
+    "aria-labelledby": "v2-compare-title",
+  });
+  const head = el("div", { class: "homework-task__dialog-head" });
+  const title = el("p", {
+    class: "homework-task__dialog-title",
+    id: "v2-compare-title",
+    "data-compare-title": "",
+  }, "Comparar");
+  const close = el("button", { type: "button", title: "Cerrar", "aria-label": "Cerrar" });
+  close.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "close"));
+  close.addEventListener("click", closeCompare);
+  head.append(title, close);
+  const body = el("div", { class: "homework-task__compare", "data-compare-row": "" });
+  dialog.append(head, body);
+  host.append(dialog);
+  host.addEventListener("click", (event) => {
+    if (event.target === host) closeCompare();
+  });
+  document.body.append(host);
+  host._title = title;
+  host._body = body;
+  return host;
+}
+
+function closeBoard() {
+  if (!modal) return;
+  if (!state.data?.class) {
+    openBoard();
+    return;
+  }
+  modal.hidden = true;
+  document.body.classList.remove("homework-plan-sheet");
+  if (inkRail) inkRail.hidden = false;
+  paintRail();
+}
+
+function closeCompare() {
+  if (!compareModal) return;
+  compareModal.hidden = true;
+  paintRail();
+}
+
+function studentLabel() {
+  const row = state.students.find((item) => item.studentKey === state.studentKey);
+  return row?.displayName || state.studentKey || "Estudiante";
+}
+
+function levelTitle() {
+  return LEVELS.find(([slug]) => slug === state.nivel)?.[1] || "3er grado";
+}
+
+function crumbItems() {
+  const student = { label: studentLabel(), go: () => { void openStudents(); } };
+  const level = { label: levelTitle(), go: openLevels };
+  const weeks = { label: "Semanas", go: openWeeks };
+  const week = { label: `S${state.modalWeek}`, go: () => { void showWeek(state.modalWeek); } };
+  if (state.modalStep === "students") return [{ label: "Estudiante", current: true }];
+  if (state.modalStep === "levels") return [student, { label: "Nivel", current: true }];
+  if (state.modalStep === "weeks") return [student, level, { label: "Semanas", current: true }];
+  if (state.modalStep === "days") return [student, level, weeks, { label: `S${state.modalWeek}`, current: true }];
+  if (state.modalStep === "plan") return [student, level, weeks, week, { label: state.planCrumb || "Plan", current: true }];
+  return [{ label: "Clases", current: true }];
+}
+
+function paintCrumbs() {
+  if (!modalTitle) return;
+  modalTitle.replaceChildren();
+  crumbItems().forEach((item, index) => {
+    if (index > 0) modalTitle.append(el("span", { class: "homework-task__crumb-sep", "aria-hidden": "true" }, "/"));
+    if (item.go && !item.current) {
+      const button = el("button", { type: "button" }, item.label);
+      button.addEventListener("click", item.go);
+      modalTitle.append(button);
+      return;
+    }
+    modalTitle.append(el("span", item.current ? { "aria-current": "page" } : {}, item.label));
+  });
+}
+
+function setBack(label, hidden) {
+  if (!modalBack) return;
+  modalBack.hidden = hidden;
+  if (!hidden) {
+    modalBack.title = label;
+    modalBack.setAttribute("aria-label", label);
+  }
+  paintCrumbs();
+}
+
+function boardBack() {
+  if (state.modalStep === "plan") void showWeek(state.modalWeek);
+  else if (state.modalStep === "days") openWeeks();
+  else if (state.modalStep === "weeks") openLevels();
+  else void openStudents();
+}
+
+function dayDate(day) {
+  const plan = day < 1 ? 1 : day;
+  const date = plan >= 38 ? new Date(Date.UTC(2026, 10, 25)) : new Date(Date.UTC(2026, 8, 21));
+  let left = plan >= 38 ? plan - 38 : plan - 1;
+  while (left > 0) {
+    date.setUTCDate(date.getUTCDate() + 1);
+    const weekday = date.getUTCDay();
+    if (weekday !== 0 && weekday !== 6) left -= 1;
+  }
+  return date.toISOString().slice(0, 10);
+}
+
+async function loadDayPlan(day) {
+  if (state.dayPlans.has(day)) return state.dayPlans.get(day);
+  try {
+    const res = await fetch(`/eoschool/requirements/curriculum/day-sheets/d${day}.mppe-day.json`);
+    if (!res.ok) return null;
+    const doc = await res.json();
+    if (Array.isArray(doc?.sections)) {
+      const plan = { ...doc, sections: doc.sections.filter((item) => item?.id) };
+      state.dayPlans.set(day, plan);
+      return plan;
+    }
+  } catch {
+    /* El tablero sigue con las materias del catálogo. */
+  }
+  return null;
+}
+
+async function loadDaySections(day) {
+  if (state.daySections.has(day)) return state.daySections.get(day);
+  const res = await apiSend(`/eoschool/curriculum/homework-v2?planDay=${day}`);
+  const sections = Array.isArray(res.data?.sections) ? res.data.sections : [];
+  state.daySections.set(day, sections);
+  return sections;
+}
+
 async function boot() {
   const students = await apiSend("/eoschool/curriculum/students");
   const days = await apiSend("/eoschool/curriculum/homework-v2");
@@ -235,7 +430,7 @@ async function boot() {
   state.planDay = Number(q.get("planDay") || 0);
   state.section = q.get("section") || "";
   state.sheet = Number(q.get("sheet") || 1) || 1;
-  if (state.planDay >= 56 && state.section && state.studentKey) await openClass();
+  if (state.planDay >= FROM_DAY && state.section && state.studentKey) await openClass();
   else openBoard();
   paintRail();
 }
@@ -252,89 +447,243 @@ function rememberURL() {
 function openBoard() {
   document.body.classList.add("homework-plan-sheet");
   if (inkRail) inkRail.hidden = true;
+  if (readPane) readPane.hidden = true;
+  if (zoomPane) zoomPane.hidden = true;
+  if (compareModal) compareModal.hidden = true;
+  document.body.classList.remove("homework-progress-rail-on", "homework-zoom-rail-on", "homework-pair-rail-on", "homework-dictate-rail-on");
   modal.hidden = false;
-  modal._title.textContent = "Clases";
-  const body = modal._body;
-  body.replaceChildren();
-  const students = el("div", { class: "homework-task__weeks" });
-  for (const row of state.students) {
-    const button = el("button", { type: "button" }, row.displayName || row.studentKey);
-    button.setAttribute("aria-pressed", String(row.studentKey === state.studentKey));
-    button.addEventListener("click", () => {
-      state.studentKey = row.studentKey;
-      openBoard();
-    });
-    students.append(button);
-  }
-  body.append(el("p", {}, "Niño"), students);
-  const weeks = el("div", { class: "homework-task__weeks" });
-  const grouped = new Map();
-  for (const day of state.days) {
-    const week = Math.ceil(day / 5);
-    if (!grouped.has(week)) grouped.set(week, []);
-    grouped.get(week).push(day);
-  }
-  for (const [week, days] of grouped) {
-    const wrap = el("div");
-    wrap.append(el("p", {}, `Semana ${week}`));
-    const row = el("div", { class: "homework-task__weeks" });
-    for (const day of days) {
-      const button = el("button", { type: "button" }, `Día ${day}`);
-      button.setAttribute("aria-pressed", String(day === state.planDay));
-      button.addEventListener("click", () => {
-        state.planDay = day;
-        void openDaySubjects();
-      });
-      row.append(button);
-    }
-    wrap.append(row);
-    weeks.append(wrap);
-  }
-  body.append(weeks);
+  if (state.planDay >= FROM_DAY) void showWeek(Math.ceil(state.planDay / 5));
+  else if (state.studentKey) openLevels();
+  else void openStudents();
   paintRail();
 }
 
-async function openDaySubjects() {
-  const res = await apiSend(`/eoschool/curriculum/homework-v2?planDay=${state.planDay}`);
-  const body = modal._body;
-  body.replaceChildren(el("p", {}, `Día ${state.planDay}`));
-  const row = el("div", { class: "homework-task__weeks" });
-  for (const section of res.data?.sections || []) {
-    const label = SUBJECTS.find((item) => item[0] === section.id)?.[1] || section.id;
-    const button = el("button", { type: "button" }, label);
-    button.addEventListener("click", () => {
-      state.section = section.id;
-      state.sheet = 1;
-      modal.hidden = true;
-      document.body.classList.remove("homework-plan-sheet");
-      if (inkRail) inkRail.hidden = false;
-      void openClass();
-    });
-    row.append(button);
+async function openStudents() {
+  state.modalStep = "students";
+  state.modalWeek = 0;
+  modal.hidden = false;
+  setBack("", true);
+  modalBody.className = "homework-task__levels";
+  modalBody.replaceChildren(el("p", { class: "homework-task__empty" }, "Cargando"));
+  paintRail();
+  if (!state.students.length) {
+    const res = await apiSend("/eoschool/curriculum/students");
+    if (state.modalStep !== "students") return;
+    state.students = res.data?.students || [];
   }
-  body.append(row);
+  if (!state.students.length) {
+    modalBody.replaceChildren(el("p", { class: "homework-task__empty" }, "Sin estudiantes"));
+    return;
+  }
+  modalBody.replaceChildren(
+    ...state.students.map((student) => {
+      const button = el("button", {
+        type: "button",
+        "aria-pressed": String(student.studentKey === state.studentKey),
+      }, student.displayName || student.studentKey);
+      button.addEventListener("click", () => {
+        state.studentKey = student.studentKey;
+        rememberURL();
+        openLevels();
+      });
+      return button;
+    }),
+  );
+}
+
+function openLevels() {
+  state.modalStep = "levels";
+  state.modalWeek = 0;
+  modal.hidden = false;
+  setBack("Estudiante", false);
+  modalBody.className = "homework-task__levels";
+  modalBody.replaceChildren(
+    ...LEVELS.map(([slug, label]) => {
+      const button = el("button", { type: "button", "aria-pressed": String(slug === state.nivel) }, label);
+      button.addEventListener("click", () => {
+        state.nivel = slug;
+        openWeeks();
+      });
+      return button;
+    }),
+  );
+  paintRail();
+}
+
+function openWeeks() {
+  state.modalStep = "weeks";
+  state.modalWeek = 0;
+  modal.hidden = false;
+  setBack("Nivel", false);
+  modalBody.className = "homework-task__weeks";
+  const current = state.planDay >= FROM_DAY ? Math.ceil(state.planDay / 5) : FIRST_WEEK;
+  const buttons = [];
+  for (let week = FIRST_WEEK; week <= WEEK_COUNT; week += 1) {
+    const button = el("button", { type: "button", "aria-pressed": String(week === current) }, `s${week}`);
+    button.addEventListener("click", () => { void showWeek(week); });
+    buttons.push(button);
+  }
+  modalBody.replaceChildren(...buttons);
+  paintRail();
+}
+
+async function showWeek(week) {
+  state.modalStep = "days";
+  state.planCrumb = "";
+  state.modalWeek = week;
+  modal.hidden = false;
+  setBack("Semanas", false);
+  modalBody.className = "homework-task__days";
+  if (state.nivel !== CURRICULUM_LEVEL) {
+    modalBody.replaceChildren(el("p", { class: "homework-task__empty" }, "Este nivel todavía no tiene materias."));
+    paintRail();
+    return;
+  }
+  const first = (week - 1) * 5 + 1;
+  const days = [0, 1, 2, 3, 4].map((index) => first + index);
+  modalBody.replaceChildren(el("p", { class: "homework-task__empty" }, "Cargando…"));
+  await Promise.all(days.map(async (day) => {
+    if (day < FROM_DAY) return;
+    await Promise.all([loadDayPlan(day), loadDaySections(day)]);
+  }));
+  if (state.modalWeek !== week) return;
+  paintWeek(days);
+  paintRail();
+}
+
+function paintWeek(days) {
+  if (state.modalStep !== "days") return;
+  const cards = days.map((day) => dayCard(day));
+  const row = el("div", { class: "homework-task__days" });
+  row.style.gridTemplateColumns = "repeat(5, minmax(14rem, 1fr))";
+  row.append(...cards);
+  modalBody.className = "item-list";
+  modalBody.replaceChildren(row);
+}
+
+function showDayPlan(day, doc) {
+  state.modalStep = "plan";
+  state.planCrumb = doc.title || `Día ${day}`;
+  setBack("Volver a la semana", false);
+  modalBody.className = "item-list";
+  modalBody.replaceChildren();
+  if (doc.weekProject) modalBody.append(el("strong", {}, `Proyecto de la semana: ${doc.weekProject}`));
+  if (doc.phase) modalBody.append(el("span", {}, `Fase: ${doc.phase}`));
+  for (const item of doc.sections) {
+    const card = el("article", { class: "product-dash__card" });
+    const time = item.minutesEstimate ? ` · ${item.minutesEstimate} min` : "";
+    card.append(el("h3", { class: "product-dash__card-title" }, `${item.label || item.id}${time}`));
+    for (const [label, text] of [
+      ["Tema", item.topicShort], ["Objetivo", item.objective],
+      ["Aprendizaje", item.learning], ["Al terminar", item.canDo],
+    ]) {
+      if (text) card.append(el("span", {}, `${label}: ${text}`));
+    }
+    for (const [label, entries] of [["Actividades", item.activities], ["Referencias", item.references]]) {
+      if (!entries?.length) continue;
+      card.append(el("strong", {}, label));
+      entries.forEach((text, index) => card.append(el("span", {}, `${index + 1}. ${text}`)));
+    }
+    modalBody.append(card);
+  }
+  const back = el("button", { class: "btn", type: "button" }, "Volver a la semana");
+  back.addEventListener("click", () => { void showWeek(state.modalWeek); });
+  modalBody.append(back);
+  modalBack.focus();
+  modalBody.parentElement.scrollTo(0, 0);
+  paintRail();
+}
+
+function dayCard(day) {
+  const card = el("article", {
+    class: "product-dash__card eoschool-curriculum__day-card",
+    "data-plan-day": String(day),
+  });
+  const body = el("div", { class: "eoschool-curriculum__day-body" });
+  const head = el("div", { class: "homework-task__day-head" });
+  const bubble = el("button", {
+    type: "button",
+    class: "homework-task__day-num",
+    title: `Día ${day}`,
+    "aria-label": `Día ${day}`,
+  }, String(day));
+  head.append(el("p", { class: "homework-task__day-date" }, dayDate(day)), bubble);
+  body.append(head);
+  if (day < FROM_DAY) {
+    body.append(el("p", { class: "homework-task__empty" }, "Las clases v2 empiezan el día 56."));
+    bubble.disabled = true;
+    card.append(body);
+    return card;
+  }
+  const doc = state.dayPlans.get(day);
+  const topics = new Map((doc?.sections || []).map((item) => [item.id, item]));
+  if (!doc) body.append(el("p", { class: "hint" }, "No se pudo cargar el plan."));
+  if (doc?.dayKind === "holiday") body.append(el("strong", {}, doc.title));
+  if (doc?.phase) body.append(el("strong", { class: "product-dash__card-title" }, `Fase: ${doc.phase}`));
+  if (topics.size) {
+    const plan = el("button", { type: "button", class: "btn", "aria-label": `Ver plan del día ${day}` }, "Ver plan");
+    plan.addEventListener("click", () => showDayPlan(day, doc));
+    body.append(plan);
+  }
+  const known = new Map((state.daySections.get(day) || []).map((item) => [item.id, item]));
+  const rows = SUBJECTS.filter(([id]) => known.has(id));
+  if (!rows.length) body.append(el("p", { class: "homework-task__empty" }, "Sin hoja"));
+  for (const [id, label] of rows) {
+    const row = el("button", {
+      type: "button",
+      class: "eoschool-curriculum__subject",
+      "data-curriculum-section": id,
+    }, label);
+    row.addEventListener("click", () => openSheet(day, id));
+    const group = el("div", { class: "homework-task__subject-row" });
+    group.append(row);
+    const topic = topics.get(id)?.topicShort;
+    if (topic) group.append(el("p", { class: "hint" }, topic));
+    body.append(group);
+  }
+  const openable = rows[0];
+  bubble.addEventListener("click", () => {
+    if (openable) openSheet(day, openable[0]);
+  });
+  bubble.disabled = !openable;
+  card.append(body);
+  return card;
+}
+
+function openSheet(day, sectionId) {
+  state.planDay = day;
+  state.section = sectionId;
+  state.sheet = 1;
+  state.mode = "sheet";
+  modal.hidden = true;
+  document.body.classList.remove("homework-plan-sheet");
+  if (inkRail) inkRail.hidden = false;
+  void openClass();
 }
 
 async function openClass() {
   showLoader(true);
   rememberURL();
+  document.body.classList.remove("homework-plan-sheet");
+  if (modal) modal.hidden = true;
   const q = new URLSearchParams({ studentKey: state.studentKey, planDay: String(state.planDay), section: state.section });
   const res = await apiSend(`/eoschool/curriculum/homework-v2?${q}`);
   if (res.status !== 200) {
     apiFail(res.data?.message || "No se pudo abrir la clase.");
     showLoader(false);
+    openBoard();
     return;
   }
   state.data = res.data;
   if (!res.data.class) {
     showLoader(false);
     openBoard();
-    modal._body.append(el("p", {}, res.data.message || "Este niño no tiene clase v2 asignada."));
+    modalBody.append(el("p", { class: "homework-task__empty" }, res.data.message || "Este niño no tiene clase v2 asignada."));
     return;
   }
   await restoreWorks();
   await checkConflicts();
-  paint();
+  await paint();
   showLoader(false);
   void reportPresence();
   void reportAllFragments();
@@ -611,6 +960,12 @@ function setMode(mode) {
 }
 
 function paintModes() {
+  if (document.body.classList.contains("homework-plan-sheet") || !state.data?.class) {
+    if (readPane) readPane.hidden = true;
+    if (zoomPane) zoomPane.hidden = true;
+    document.body.classList.remove("homework-progress-rail-on", "homework-zoom-rail-on", "homework-pair-rail-on", "homework-dictate-rail-on");
+    return;
+  }
   const classOn = state.mode === "class" || state.mode === "pair";
   const askOn = state.mode === "activity" || state.mode === "pair" || state.mode === "dictate";
   const dictateOn = state.mode === "dictate" || (askOn && isDictatePage());
@@ -986,26 +1341,60 @@ async function openClassCriteria() {
   host._body.replaceChildren(list);
 }
 
+function compareNote(text) {
+  compareModal._body.replaceChildren(el("p", { class: "eoschool-curriculum-modal__copy" }, text));
+}
+
+function setCompareLoading(on) {
+  const dialog = compareModal?.querySelector(".homework-task__dialog--compare");
+  if (!dialog) return;
+  if (on) dialog.dataset.loading = "true";
+  else delete dialog.dataset.loading;
+}
+
+function showCompareLoader() {
+  const loaderBox = el("div", {
+    class: "homework-task__loading homework-task__loading--inline",
+    role: "status",
+    "aria-live": "polite",
+  });
+  loaderBox.append(
+    el("span", { class: "homework-task__spinner", "aria-hidden": "true" }),
+    el("span", {}, "Cargando"),
+  );
+  compareModal._body.replaceChildren(loaderBox);
+}
+
 async function openCompare() {
+  if (!compareModal) return;
+  const ticket = ++compareTicket;
+  const day = state.planDay;
+  const id = state.section;
+  const label = SUBJECTS.find((row) => row[0] === id)?.[1] || id;
+  compareModal._title.textContent = day > 0 && id ? `Día ${day} · ${label}` : "Comparar";
+  setCompareLoading(true);
+  showCompareLoader();
   compareModal.hidden = false;
-  compareModal._title.textContent = state.planDay ? `Día ${state.planDay}` : "Comparar";
-  compareModal._body.replaceChildren(el("p", {}, "Cargando…"));
   paintRail();
-  if (!state.planDay || !state.section) {
-    compareModal._body.replaceChildren(el("p", {}, "Abre una clase primero."));
+  if (!day || !id) {
+    setCompareLoading(false);
+    compareNote("Abre una clase primero.");
     return;
   }
   try {
-    const row = await loadComparisonClass(state.planDay, state.section);
+    const row = await loadComparisonClass(day, id);
+    if (ticket !== compareTicket) return;
     const places = Array.isArray(row?.places) ? row.places : [];
     if (!row || !places.length) {
-      compareModal._body.replaceChildren(el("p", {}, "Sin comparación para esta clase."));
+      compareNote("Sin comparación para esta clase.");
       return;
     }
-    compareModal._body.replaceChildren();
     paintComparisonRow(compareModal._body, row);
   } catch {
-    compareModal._body.replaceChildren(el("p", {}, "No se pudo cargar la comparación."));
+    if (ticket !== compareTicket) return;
+    compareNote("No se pudo cargar la comparación.");
+  } finally {
+    if (ticket === compareTicket) setCompareLoading(false);
   }
 }
 
