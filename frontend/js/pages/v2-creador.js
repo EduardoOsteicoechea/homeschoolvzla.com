@@ -3,7 +3,7 @@ if (!(await shellReady)) await new Promise(() => {});
 import { apiSend } from "/js/lib/api.js";
 import { isPlatformAdmin, refreshAuthSession } from "/js/lib/auth.js";
 import { apiFail, requireService } from "/js/lib/productGate.js";
-import { blankSheetSVG, itemIsAnswer, itemIsRead, moduleHeight, nestPairs, PAGE_H, PAGE_W, paintOrder, placeItem, snapModuleBox, snapModuleY } from "/js/lib/v2-sheet.js";
+import { blankSheetSVG, itemIsAnswer, itemIsRead, moduleHeight, nestPairs, PAGE_H, PAGE_W, paintOrder, placeItem, sheetLattice, snapModuleBox, snapSheetItems } from "/js/lib/v2-sheet.js";
 
 const CONTENT_Y = 14;
 const MARGIN = 6;
@@ -195,6 +195,7 @@ function bind() {
   });
   collapseRail.addEventListener("click", () => toggleCollapse(editRail, collapseRail, "Plegar edición", "Mostrar edición"));
   collapseData.addEventListener("click", () => toggleCollapse(dataTray, collapseData, "Plegar datos del fragmento", "Mostrar datos del fragmento"));
+  window.addEventListener("resize", () => fitSheetFont());
   const menu = document.querySelector(".site-menu");
   if (menu) new MutationObserver(() => layoutBars()).observe(menu, { attributes: true, attributeFilter: ["hidden"] });
 }
@@ -360,7 +361,7 @@ function addItem(kind) {
     const answerH = kind === "dictado" ? moduleHeight(20) : moduleHeight(2);
     const w = kind === "dictado" ? 200 : 90;
     const box = centerBox(w, promptH + 1 + answerH);
-    box.y = snapModuleY(box.y);
+    snapModuleBox(box, sheetLattice(state.section));
     const prompt = {
       id, kind: kind === "pregunta" ? "pregunta" : kind, sheet: state.sheet,
       ...box, h: promptH + 1 + answerH, promptH, text: kind, read: true, pairId: `${id}-r`,
@@ -376,7 +377,7 @@ function addItem(kind) {
     const w = kind === "foto" || kind === "tabla" ? 120 : 90;
     const h = kind === "blanco" || kind === "foto" || kind === "tabla" ? 28 : 16;
     const box = centerBox(w, h);
-    snapModuleBox(box);
+    snapModuleBox(box, sheetLattice(state.section));
     state.items.push({
       id, kind, sheet: state.sheet, ...box,
       text: kind === "blanco" ? "" : kind,
@@ -432,6 +433,7 @@ function loadSheet(sheet) {
   state.week = weekOf(state.planDay);
   state.sheets = sheet.sheets || state.sheets;
   state.items = nestPairs(sheet.items || []);
+  snapSheetItems(state.items, sheetLattice(state.section));
   state.sheet = state.sheets[0]?.index || 1;
   state.selected = "";
   state.mode = "sheet";
@@ -547,8 +549,10 @@ function paint() {
     return;
   }
   const page = state.sheets.find((row) => row.index === state.sheet) || state.sheets[0];
+  for (const item of pageItems()) snapModuleBox(item, lattice());
   sheetEl.replaceChildren();
-  sheetEl.appendChild(blankSheetSVG(page?.header || "", true));
+  fitSheetFont();
+  sheetEl.appendChild(blankSheetSVG(page?.header || "", lattice()));
   const selected = selectedItem();
   const pair = selected ? (parentOf(selected) || pairOf(selected)) : null;
   for (const item of paintOrder(pageItems())) {
@@ -613,12 +617,28 @@ function parentOf(item) {
   return pairOf(item);
 }
 
+function lattice() {
+  return sheetLattice(state.section);
+}
+
+function fitSheetFont() {
+  const width = sheetEl.clientWidth;
+  if (!(width > 0)) return;
+  const root = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  const mm = width / PAGE_W;
+  const row = 3;
+  const step = lattice() === "grid" ? 3 : 4;
+  sheetEl.style.fontSize = `${(row * mm) / root}rem`;
+  sheetEl.style.lineHeight = `${(step * mm) / root}rem`;
+}
+
 function clampItem(item) {
   item.w = Math.max(8, item.w);
   item.h = Math.max(6, item.h);
-  snapModuleBox(item);
+  snapModuleBox(item, lattice());
   item.x = Math.min(Math.max(MARGIN, item.x), PAGE_W - MARGIN - item.w);
   item.y = Math.min(Math.max(CONTENT_Y, item.y), PAGE_H - MARGIN - item.h);
+  snapModuleBox(item, lattice());
 }
 
 function containAnswer(parent, answer) {
@@ -661,12 +681,16 @@ function onItemDown(event, item) {
     const now = sheetPoint(ev);
     current.x = ox + (now.x - start.x);
     current.y = oy + (now.y - start.y);
-    if (parentOf(current)) containAnswer(parentOf(current), current);
-    else {
+    if (parentOf(current)) {
+      containAnswer(parentOf(current), current);
+      snapModuleBox(current, lattice());
+      containAnswer(parentOf(current), current);
+    } else {
       clampItem(current);
       if (answer && itemIsAnswer(answer.kind)) {
         answer.x = ax + (current.x - ox);
         answer.y = ay + (current.y - oy);
+        snapModuleBox(answer, lattice());
         containAnswer(current, answer);
       }
     }
@@ -706,11 +730,17 @@ function onResizeDown(event, item, handle) {
       item.h = box.h - dy;
     }
     const parent = parentOf(item);
-    if (parent) containAnswer(parent, item);
-    else {
+    if (parent) {
+      containAnswer(parent, item);
+      snapModuleBox(item, lattice());
+      containAnswer(parent, item);
+    } else {
       clampItem(item);
       const answer = pairOf(item);
-      if (answer && itemIsAnswer(answer.kind)) containAnswer(item, answer);
+      if (answer && itemIsAnswer(answer.kind)) {
+        snapModuleBox(answer, lattice());
+        containAnswer(item, answer);
+      }
     }
     paint();
   };

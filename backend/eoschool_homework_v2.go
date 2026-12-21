@@ -335,8 +335,7 @@ func generateHomeworkV2(planDay int, section string) (homeworkV2SheetDoc, error)
 				if len(page.Regions) == 0 && item.Y < homeworkV2ContentY {
 					continue
 				}
-				item.Y = homeworkV2SnapY(item.Y)
-				item.H = homeworkV2ModuleH(item.H)
+				homeworkV2SnapItem(&item, section == "mat")
 				out.Items = append(out.Items, item)
 			}
 		}
@@ -363,9 +362,17 @@ func generateHomeworkV2(planDay int, section string) (homeworkV2SheetDoc, error)
 			} else {
 				promptH = homeworkV2ModuleH(promptH)
 			}
+			promptY := homeworkV2SnapY(region.Y)
+			promptX, promptW := region.X, region.W
+			if region.Exercise != "" {
+				promptX = homeworkV2SnapGrid(region.X)
+				promptY = homeworkV2SnapGrid(region.Y)
+				promptW = homeworkV2SnapGridSize(region.W)
+				promptH = homeworkV2SnapGridSize(promptH)
+			}
 			prompt := homeworkV2Item{
 				ID: qid, Kind: "pregunta", Sheet: sheet,
-				X: region.X, Y: homeworkV2SnapY(region.Y), W: region.W, H: promptH,
+				X: promptX, Y: promptY, W: promptW, H: promptH,
 				PromptH: promptH, PairID: aid, Read: true, Section: section, PlanDay: planDay,
 				Text: promptText,
 			}
@@ -385,8 +392,10 @@ func generateHomeworkV2(planDay int, section string) (homeworkV2SheetDoc, error)
 				inkH = homeworkV2BlockH(homeworkV2AnswerRows(prompt.QuestionType, prompt.Hint, prompt.Text, region.W))
 				inkY = prompt.Y + prompt.H + homeworkV2Gap
 			} else {
-				inkY = homeworkV2SnapY(inkY)
-				inkH = homeworkV2ModuleH(inkH)
+				inkX = homeworkV2SnapGrid(inkX)
+				inkY = homeworkV2SnapGrid(inkY)
+				inkW = homeworkV2SnapGridSize(inkW)
+				inkH = homeworkV2SnapGridSize(inkH)
 			}
 			answer := homeworkV2Item{
 				ID: aid, Kind: "respuesta", Sheet: sheet,
@@ -427,6 +436,34 @@ func homeworkV2SnapY(y float64) float64 {
 		n = 0
 	}
 	return homeworkV2Margin + n*step
+}
+
+func homeworkV2SnapGrid(n float64) float64 {
+	i := math.Round((n - homeworkV2Margin) / homeworkV2Row)
+	if i < 0 {
+		i = 0
+	}
+	return homeworkV2Margin + i*homeworkV2Row
+}
+
+func homeworkV2SnapGridSize(n float64) float64 {
+	size := math.Round(n/homeworkV2Row) * homeworkV2Row
+	if size < homeworkV2Row {
+		return homeworkV2Row
+	}
+	return size
+}
+
+func homeworkV2SnapItem(item *homeworkV2Item, grid bool) {
+	if grid {
+		item.X = homeworkV2SnapGrid(item.X)
+		item.Y = homeworkV2SnapGrid(item.Y)
+		item.W = homeworkV2SnapGridSize(item.W)
+		item.H = homeworkV2SnapGridSize(item.H)
+		return
+	}
+	item.Y = homeworkV2SnapY(item.Y)
+	item.H = homeworkV2ModuleH(item.H)
 }
 
 func homeworkV2Rows(h float64) int {
@@ -522,9 +559,16 @@ func homeworkV2ReflowPairs(doc *homeworkV2SheetDoc) {
 			prompt := &doc.Items[idx]
 			col := int(math.Round(prompt.X))
 			if _, ok := colY[col]; !ok {
-				colY[col] = homeworkV2SnapY(prompt.Y)
-				if colY[col] < homeworkV2ContentY {
-					colY[col] = homeworkV2ContentY
+				if prompt.Kind == "mat" {
+					colY[col] = homeworkV2SnapGrid(prompt.Y)
+					if colY[col] < homeworkV2SnapGrid(homeworkV2ContentY) {
+						colY[col] = homeworkV2SnapGrid(homeworkV2ContentY)
+					}
+				} else {
+					colY[col] = homeworkV2SnapY(prompt.Y)
+					if colY[col] < homeworkV2ContentY {
+						colY[col] = homeworkV2ContentY
+					}
 				}
 			}
 			oldY := prompt.Y
@@ -563,7 +607,11 @@ func homeworkV2ReflowPairs(doc *homeworkV2SheetDoc) {
 				}
 				prompt.H = prompt.PromptH + homeworkV2Gap + answer.H
 			}
-			colY[col] = prompt.Y + prompt.H + homeworkV2Gap
+			if prompt.Kind == "mat" {
+				colY[col] = homeworkV2SnapGrid(prompt.Y + prompt.H)
+			} else {
+				colY[col] = prompt.Y + prompt.H + homeworkV2Gap
+			}
 		}
 	}
 }

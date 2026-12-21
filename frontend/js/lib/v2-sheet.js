@@ -3,6 +3,7 @@ const PAGE_H = 215.9;
 const MARGIN = 6;
 const ROW = 3;
 const GAP = 1;
+const CELL = 3;
 const CONTENT_Y = 14;
 
 export function mm(n) {
@@ -26,6 +27,27 @@ export function drawLattice(svg) {
   }
 }
 
+export function drawGrid(svg) {
+  const ns = "http://www.w3.org/2000/svg";
+  for (let y = MARGIN; y + CELL <= PAGE_H - MARGIN + 0.001; y += CELL) {
+    for (let x = MARGIN; x + CELL <= PAGE_W - MARGIN + 0.001; x += CELL) {
+      const cell = document.createElementNS(ns, "rect");
+      cell.setAttribute("x", String(x));
+      cell.setAttribute("y", String(y));
+      cell.setAttribute("width", String(CELL));
+      cell.setAttribute("height", String(CELL));
+      cell.setAttribute("fill", "none");
+      cell.setAttribute("stroke", "#e4e4e7");
+      cell.setAttribute("stroke-width", "0.13");
+      svg.appendChild(cell);
+    }
+  }
+}
+
+export function sheetLattice(section) {
+  return section === "mat" ? "grid" : "rows";
+}
+
 export function blankSheetSVG(header, showLattice) {
   const ns = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(ns, "svg");
@@ -36,7 +58,8 @@ export function blankSheetSVG(header, showLattice) {
   bg.setAttribute("height", String(PAGE_H));
   bg.setAttribute("fill", "#ffffff");
   svg.appendChild(bg);
-  if (showLattice) drawLattice(svg);
+  if (showLattice === "grid") drawGrid(svg);
+  else if (showLattice) drawLattice(svg);
   const text = document.createElementNS(ns, "text");
   text.setAttribute("x", String(MARGIN));
   text.setAttribute("y", "8.4");
@@ -319,10 +342,44 @@ export function moduleHeight(rows) {
   return n * ROW + (n - 1) * GAP;
 }
 
-export function snapModuleBox(item) {
+export function snapGrid(n) {
+  const i = Math.round((n - MARGIN) / CELL);
+  return MARGIN + Math.max(0, i) * CELL;
+}
+
+export function snapGridSize(n) {
+  return Math.max(CELL, Math.round(n / CELL) * CELL);
+}
+
+export function snapModuleBox(item, lattice) {
+  if (lattice === "grid") {
+    item.x = snapGrid(item.x);
+    item.y = snapGrid(item.y);
+    item.w = snapGridSize(item.w);
+    item.h = snapGridSize(item.h);
+    return;
+  }
   item.y = snapModuleY(item.y);
   const rows = Math.max(1, Math.round((item.h + GAP) / (ROW + GAP)));
   item.h = moduleHeight(rows);
 }
 
-export { PAGE_W, PAGE_H, MARGIN, CONTENT_Y, ROW, GAP };
+export function snapSheetItems(items, lattice) {
+  for (const item of items || []) snapModuleBox(item, lattice);
+  for (const item of items || []) {
+    if (!itemIsAnswer(item.kind) || item.kind === "foto" || !item.pairId) continue;
+    const parent = items.find((row) => row.id === item.pairId);
+    if (!parent) continue;
+    if (lattice !== "grid") {
+      if (parent.promptH > 0) parent.promptH = moduleHeight(Math.max(1, Math.round((parent.promptH + GAP) / (ROW + GAP))));
+      item.x = parent.x;
+      item.w = parent.w;
+      item.y = parent.y + (parent.promptH || 0) + GAP;
+      parent.h = (parent.promptH || 0) + GAP + item.h;
+    }
+    item.x = Math.min(Math.max(parent.x, item.x), parent.x + parent.w - item.w);
+    item.y = Math.min(Math.max(parent.y, item.y), parent.y + parent.h - item.h);
+  }
+}
+
+export { PAGE_W, PAGE_H, MARGIN, CONTENT_Y, ROW, GAP, CELL };

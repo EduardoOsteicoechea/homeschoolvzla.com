@@ -95,6 +95,7 @@
 | web | Al plegar una barra del creador v2 queda una franja de 30 px con el nombre en vertical, y los datos del rectángulo también se pliegan. | Al recoger la barra desaparecía y no se sabía qué se había plegado; el panel del fragmento no tenía plegador. |
 | web | En el creador v2, al elegir la pregunta el recuadro de respuesta queda punteado, y al elegir la respuesta queda punteada la pregunta que la contiene. | No se veía el par inseparable mientras se editaba una de las dos cajas. |
 | web | El nombre de la barra plegada del creador v2 queda arriba. | El texto vertical estaba en el centro y costaba leer de qué barra se trataba. |
+| web | En el creador v2, la fuente sigue la retícula de la hoja. Las hojas de filas encajan las cajas en vertical; las reticulares de Matemática encajan en horizontal y en vertical. | El texto y los recuadros no caían sobre las bandas del fondo. |
 
 ## Siguiente, en orden
 
