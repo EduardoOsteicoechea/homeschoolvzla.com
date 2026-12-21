@@ -8423,6 +8423,8 @@ body.homework-plan-sheet.homework-dictate-rail-on:not(.homework-pair-rail-on):ha
 .v2-item--blank { background: var(--color-surface); }
 .v2-item--on { outline: var(--border-width) solid var(--color-accent); }
 .v2-item__text { margin: 0; padding: var(--rail-gap); font-size: var(--font-size-xs); }
+.v2-item[data-kind="mat"] { pointer-events: none; }
+.v2-item[data-kind="unidad"] { pointer-events: none; }
 .v2-item__svg, .v2-item__svg svg, .v2-item__ink, .v2-item__photo { width: 100%; height: 100%; display: block; }
 .v2-item__ink { position: absolute; inset: 0; touch-action: none; }
 .v2-item__score { position: absolute; right: 0; top: 0; font-size: var(--font-size-xs); background: var(--color-surface); }

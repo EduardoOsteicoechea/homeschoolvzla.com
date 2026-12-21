@@ -771,7 +771,7 @@ function pageItems() {
 function classSheetIndex() {
   const sheets = state.data?.class?.sheets || [];
   const found = sheets.find((row) => row.kind === "clase" || row.kind === "class");
-  return found?.index || sheets[0]?.index || 1;
+  return found ? found.index : 0;
 }
 
 function unitText(item) {
@@ -782,6 +782,7 @@ function unitText(item) {
 
 function classUnits() {
   const sheet = classSheetIndex();
+  if (!sheet) return [];
   return (state.data?.class?.items || []).filter((item) => item.sheet === sheet && (item.kind === "unidad" || item.kind === "dictado"));
 }
 
@@ -1224,9 +1225,62 @@ function undoLast() {
   paintZoomRail();
 }
 
+function askChatContext() {
+  const item = askUnits()[state.askAt] || askUnits()[0];
+  if (!item) return null;
+  return {
+    studentKey: state.studentKey,
+    planDay: state.planDay,
+    section: state.section,
+    page: item.sheet,
+    region: item.pairId || item.id,
+  };
+}
+
+async function captureAskShot() {
+  const item = askUnits()[state.askAt] || askUnits()[0];
+  if (!item) return null;
+  const prompt = (state.data?.class?.items || []).find((row) => row.id === item.pairId);
+  const promptText = unitText(prompt);
+  const ink = zoomPane?.querySelector(".v2-ask-card .v2-item__ink");
+  const canvas = document.createElement("canvas");
+  const scale = 4;
+  const textH = promptText ? 56 : 0;
+  canvas.width = Math.max(1, Math.round(Math.max(item.w, 40) * scale));
+  canvas.height = Math.max(1, Math.round(item.h * scale) + textH);
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  if (promptText) {
+    ctx.fillStyle = "#0b0b0c";
+    ctx.font = "20px Raleway, sans-serif";
+    ctx.fillText(promptText.slice(0, 80), 8, 32);
+  }
+  if (ink) {
+    const xml = new XMLSerializer().serializeToString(ink);
+    const url = URL.createObjectURL(new Blob([xml], { type: "image/svg+xml" }));
+    try {
+      const img = await new Promise((resolve, reject) => {
+        const node = new Image();
+        node.onload = () => resolve(node);
+        node.onerror = reject;
+        node.src = url;
+      });
+      ctx.drawImage(img, 0, textH, canvas.width, canvas.height - textH);
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+  return await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+}
+
 function toggleChat() {
   if (!state.chat) {
-    state.chat = createChatTray(() => state.chat.close(), { immerse: true });
+    state.chat = createChatTray(() => state.chat.close(), {
+      immerse: true,
+      capture: captureAskShot,
+      context: askChatContext,
+    });
     document.body.append(state.chat.tray);
   }
   if (state.chat.isOpen()) state.chat.close();

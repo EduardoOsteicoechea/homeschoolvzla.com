@@ -73,7 +73,7 @@ export function placeItem(host, item, opts) {
     wrap.className = "v2-item__svg";
     wrap.innerHTML = item.svg;
     box.appendChild(wrap);
-  } else if (item.text) {
+  } else if (item.text && item.kind !== "mat") {
     const p = document.createElement("p");
     p.className = "v2-item__text";
     p.textContent = item.text;

@@ -308,7 +308,7 @@ func generateHomeworkV2(planDay int, section string) (homeworkV2SheetDoc, error)
 			out.Items = append(out.Items, homeworkV2DictationItems(sheet, body, nextID)...)
 			continue
 		}
-		if len(page.Regions) == 0 {
+		if len(page.Regions) == 0 || section == "mat" {
 			for _, unit := range page.Units {
 				item := homeworkV2Item{
 					ID: unit.ID, Kind: "unidad", Sheet: sheet,
@@ -318,7 +318,10 @@ func generateHomeworkV2(planDay int, section string) (homeworkV2SheetDoc, error)
 				if item.ID == "" || !homeworkV2ItemID.MatchString(item.ID) {
 					item.ID = nextID("u")
 				}
-				if item.Y < homeworkV2ContentY {
+				if item.W < 4 || item.H < 3 {
+					continue
+				}
+				if len(page.Regions) == 0 && item.Y < homeworkV2ContentY {
 					continue
 				}
 				out.Items = append(out.Items, item)
@@ -326,11 +329,15 @@ func generateHomeworkV2(planDay int, section string) (homeworkV2SheetDoc, error)
 		}
 		for _, region := range page.Regions {
 			promptH := region.PromptH
-			if promptH < 3 {
-				promptH = region.H * 0.35
-			}
-			if promptH > region.H-3 {
-				promptH = region.H * 0.4
+			if region.Exercise != "" {
+				promptH = region.H
+			} else {
+				if promptH < 3 {
+					promptH = region.H * 0.35
+				}
+				if promptH > region.H-3 {
+					promptH = region.H * 0.4
+				}
 			}
 			qid := region.ID
 			if qid == "" || !homeworkV2ItemID.MatchString(qid) {
@@ -358,10 +365,14 @@ func generateHomeworkV2(planDay int, section string) (homeworkV2SheetDoc, error)
 			if region.Exercise != "" {
 				answer.Kind = "mat-respuesta"
 			}
-			if prompt.Y >= homeworkV2ContentY {
+			floor := homeworkV2ContentY
+			if region.Exercise != "" {
+				floor = 12
+			}
+			if prompt.Y >= floor {
 				out.Items = append(out.Items, prompt)
 			}
-			if answer.Y >= homeworkV2ContentY && answer.H >= 3 {
+			if answer.Y >= floor && answer.H >= 3 {
 				out.Items = append(out.Items, answer)
 			}
 		}
