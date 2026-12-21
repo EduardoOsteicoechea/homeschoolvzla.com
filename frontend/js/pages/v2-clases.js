@@ -1021,12 +1021,13 @@ function paintAsk() {
   const prompt = (state.data.class.items || []).find((row) => row.id === item.pairId);
   const card = el("div", { class: "v2-ask-card" });
   if (prompt?.text) card.append(el("p", {}, prompt.text));
-  const box = el("div", { class: "v2-sheet v2-sheet--mini" });
-  const clone = { ...item, x: 6, y: 14, w: Math.min(item.w, PAGE_W - 12), h: Math.min(item.h, PAGE_H - 20) };
-  box.appendChild(blankSheetSVG("", false));
+  const box = el("div", { class: "v2-sheet v2-sheet--mini v2-sheet--answer" });
+  const clone = { ...item, x: 0, y: 0 };
   void readV2Item(v2ItemKey(state.studentKey, state.planDay, state.section, item.sheet, item.id)).then((local) => {
     placeItem(box, clone, {
       svg: local?.svg,
+      pageW: item.w,
+      pageH: item.h,
       ink: state.data.access?.guardar !== false,
       tool: () => state.tool,
       color: () => state.color,

@@ -60,10 +60,12 @@ export function placeItem(host, item, opts) {
   box.className = "v2-item";
   box.dataset.item = item.id;
   box.dataset.kind = item.kind;
-  box.style.left = `${(item.x / PAGE_W) * 100}%`;
-  box.style.top = `${(item.y / PAGE_H) * 100}%`;
-  box.style.width = `${(item.w / PAGE_W) * 100}%`;
-  box.style.height = `${(item.h / PAGE_H) * 100}%`;
+  const pageW = opts?.pageW || PAGE_W;
+  const pageH = opts?.pageH || PAGE_H;
+  box.style.left = `${(item.x / pageW) * 100}%`;
+  box.style.top = `${(item.y / pageH) * 100}%`;
+  box.style.width = `${(item.w / pageW) * 100}%`;
+  box.style.height = `${(item.h / pageH) * 100}%`;
   if (item.kind === "blanco") box.classList.add("v2-item--blank");
   if (opts?.selected === item.id) box.classList.add("v2-item--on");
   if (item.svg) {

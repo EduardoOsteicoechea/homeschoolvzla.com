@@ -8464,6 +8464,11 @@ body.homework-plan-sheet.homework-dictate-rail-on:not(.homework-pair-rail-on):ha
   aspect-ratio: auto;
 }
 
+.v2-sheet--answer {
+  width: 100%;
+  border: var(--border-width) solid var(--color-border);
+}
+
 .v2-frag-tray {
   position: fixed;
   z-index: 25;
