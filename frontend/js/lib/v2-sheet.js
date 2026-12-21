@@ -330,9 +330,9 @@ function boxInside(inner, outer) {
 
 export function nestPairs(items) {
   for (const item of items || []) {
-    if (!itemIsAnswer(item.kind) || item.kind === "foto" || !item.pairId) continue;
+    if (!itemIsAnswer(item.kind) || item.kind === "foto" || item.kind === "mat-respuesta" || !item.pairId) continue;
     const parent = items.find((row) => row.id === item.pairId);
-    if (!parent) continue;
+    if (!parent || parent.kind === "mat") continue;
     if (!boxInside(item, parent)) {
       const x = Math.min(parent.x, item.x);
       const y = Math.min(parent.y, item.y);
