@@ -8458,9 +8458,15 @@ body.homework-plan-sheet.homework-dictate-rail-on:not(.homework-pair-rail-on):ha
   gap: var(--rail-gap);
 }
 
+.v2-ask-card .v2-sheet--mini {
+  flex: 1;
+  min-height: 12rem;
+  aspect-ratio: auto;
+}
+
 .v2-frag-tray {
-  position: absolute;
-  z-index: 4;
+  position: fixed;
+  z-index: 25;
   top: 0;
   right: 0;
   bottom: 0;

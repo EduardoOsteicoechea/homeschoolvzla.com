@@ -213,7 +213,7 @@ function build() {
   modal = buildBoardModal();
   compareModal = buildCompareModal();
   fragTray = el("aside", { class: "v2-frag-tray", hidden: "", "aria-label": "Fragmentos" });
-  root.append(fragTray);
+  document.body.append(fragTray);
   window.addEventListener("resize", fitSheet);
   window.addEventListener("online", () => { void flushQueue(); paintSync(); });
   window.addEventListener("offline", paintSync);
@@ -762,8 +762,15 @@ function pageItems() {
   return (state.data?.class?.items || []).filter((item) => item.sheet === (page?.index || 1));
 }
 
+function classSheetIndex() {
+  const sheets = state.data?.class?.sheets || [];
+  const found = sheets.find((row) => row.kind === "clase" || row.kind === "class");
+  return found?.index || sheets[0]?.index || 1;
+}
+
 function classUnits() {
-  return pageItems().filter((item) => itemIsRead(item.kind) || item.read);
+  const sheet = classSheetIndex();
+  return (state.data?.class?.items || []).filter((item) => item.sheet === sheet && (item.kind === "unidad" || item.kind === "dictado"));
 }
 
 function askUnits() {
