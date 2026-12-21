@@ -134,9 +134,11 @@ export function placeItem(host, item, opts) {
     box.appendChild(svg);
     if (opts?.draw) bindInk(svg, item, opts);
   }
-  if (opts?.score != null) {
+  if (opts?.score != null && opts.score !== "") {
     const mark = document.createElement("span");
     mark.className = "v2-item__score";
+    const n = Number(opts.score);
+    mark.dataset.mark = n > 70 ? "ok" : n >= 50 ? "mid" : "bad";
     mark.textContent = String(opts.score);
     box.appendChild(mark);
   }
@@ -170,6 +172,7 @@ export function bindInk(svg, item, opts) {
     if (mode === "pan") return;
     event.preventDefault();
     drawing = true;
+    svg.dataset.drawing = "1";
     svg.setPointerCapture(event.pointerId);
     points = [local(event)];
     if (mode === "erase") {
@@ -201,7 +204,9 @@ export function bindInk(svg, item, opts) {
   const end = () => {
     if (!drawing) return;
     drawing = false;
+    svg.dataset.drawing = "";
     path = null;
+    if (!svg.isConnected) return;
     if (opts.draw) opts.draw(svg, item);
   };
   svg.addEventListener("pointerup", end);

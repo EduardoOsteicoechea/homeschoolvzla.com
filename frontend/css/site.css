@@ -8541,7 +8541,28 @@ body[data-page="v2-creador"] .v2-item__text {
 .v2-item[data-kind="unidad"] { pointer-events: none; }
 .v2-item__svg, .v2-item__svg svg, .v2-item__ink, .v2-item__photo { width: 100%; height: 100%; display: block; }
 .v2-item__ink { position: absolute; inset: 0; touch-action: none; }
-.v2-item__score { position: absolute; right: 0; top: 0; font-size: var(--font-size-xs); background: var(--color-surface); }
+.v2-item__score {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  right: 0;
+  min-width: 2rem;
+  padding: 0.15rem 0.35rem;
+  background: #22c55e;
+  color: #14281a;
+  font-size: var(--font-size-xs);
+  line-height: 1.1;
+  text-align: center;
+  pointer-events: none;
+}
+.v2-item__score[data-mark="mid"] {
+  background: #eab308;
+  color: #14281a;
+}
+.v2-item__score[data-mark="bad"] {
+  background: var(--color-err);
+  color: var(--color-bg);
+}
 .v2-item--frag { outline: calc(var(--border-width) * 2) dashed var(--color-text); outline-offset: calc(var(--border-width) * -2); }
 .v2-item--frag-ok { background: color-mix(in srgb, #86efac 45%, transparent); }
 .v2-item--frag-warn { background: color-mix(in srgb, #fde047 50%, transparent); }

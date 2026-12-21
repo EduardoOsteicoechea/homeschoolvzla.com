@@ -101,6 +101,7 @@
 | web | `GET /api/v1/docs` trae el esquema y la instrucción precisa del JSON de clase. El creador baja ese JSON y copia la documentación para pegarla en un chat. | El agente lee el contrato vivo, y el adulto saca la clase o el texto sin armarlo a mano. |
 | web | El panel principal del creador v2 queda sin padding. El texto de título, párrafo y pregunta conserva el tamaño de la fila, hace wrap y se oculta al pasar el alto del recuadro. | Al acercar la hoja el padding recortaba el zoom, y el texto se salía de la caja. |
 | web | La actividad inmersiva de clases v2 pinta el par pregunta y respuesta con las mismas cajas y proporciones del editor. | El enunciado se reacomodaba fuera del recuadro y el fragmento no coincidía con la hoja. |
+| web | La revisión individual y la global de clases v2 abren el informe con la nota, y el recuadro de puntuación queda en la esquina de la respuesta. El trazo ya no se corta al terminar. | El aviso caía en la cuadrícula de semanas, la nota no se veía en la caja, y al guardar se volvía a pintar la hoja encima del trazo siguiente. |
 
 ## Siguiente, en orden
 

@@ -15,6 +15,7 @@ import {
   PAGE_W,
   nestPairs,
   paintOrder,
+  innerSVG,
   placeItem,
   sheetLattice,
   splitParagraphs,
@@ -921,10 +922,18 @@ function fitSheet() {
 async function onInkDone(item, svg) {
   const raw = svgFromInk(svg, item);
   state.undo.push({ id: item.id, svg: raw });
-  await saveItem(item, raw, false);
-  await paint();
   paintRail();
   paintZoomRail();
+  await saveItem(item, raw, false);
+  syncInk(item, raw);
+}
+
+function syncInk(item, raw) {
+  const inner = innerSVG(raw);
+  for (const node of document.querySelectorAll(`[data-item="${CSS.escape(item.id)}"] .v2-item__ink`)) {
+    if (node.dataset.drawing === "1") continue;
+    if (node.innerHTML !== inner) node.innerHTML = inner;
+  }
 }
 
 async function saveItem(item, svg, force) {
@@ -1038,28 +1047,97 @@ async function reviewItem(item, quiet) {
   if (!quiet) {
     state.reviewView = true;
     await openClass();
-    showScore(res.data);
+    showScore([{ item, data: res.data }], res.data?.average);
   }
   return res.data;
 }
 
 async function reviewAll() {
   const items = askUnits();
-  let last = null;
-  for (const item of items) last = await reviewItem(item, true) || last;
+  const rows = [];
+  let average = null;
+  for (const item of items) {
+    const data = await reviewItem(item, true);
+    if (data) {
+      rows.push({ item, data });
+      if (data.average != null) average = data.average;
+    }
+  }
   state.reviewView = true;
   await openClass();
-  if (last) showScore(last);
+  showScore(rows, average);
 }
 
-function showScore(data) {
-  const host = dialogShell("v2-score-title", "Revisión");
+function scoreBand(score) {
+  const n = Number(score);
+  if (!Number.isFinite(n)) return "";
+  if (n > 70) return "ok";
+  if (n >= 50) return "mid";
+  return "bad";
+}
+
+function scoreMark(score) {
+  const band = scoreBand(score);
+  if (band === "ok") return { icon: "check_circle", tone: "bien", label: "Bien" };
+  if (band === "mid") return { icon: "warning", tone: "atropellado", label: "Atropellado" };
+  if (band === "bad") return { icon: "error", tone: "raspado", label: "Raspado" };
+  return null;
+}
+
+function reviewHost() {
+  if (state.reviewHost) return state.reviewHost;
+  const host = el("div", { class: "homework-task__modal homework-task__modal--report", hidden: "" });
+  const dialog = el("div", {
+    class: "homework-task__dialog homework-task__dialog--report",
+    role: "dialog",
+    "aria-modal": "true",
+    "aria-labelledby": "v2-score-title",
+  });
+  const head = el("div", { class: "homework-task__dialog-head" });
+  const title = el("p", { class: "homework-task__dialog-title", id: "v2-score-title" }, "Revisión");
+  const close = el("button", { type: "button", title: "Cerrar", "aria-label": "Cerrar" });
+  close.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "close"));
+  close.addEventListener("click", () => {
+    host.hidden = true;
+    paintRail();
+  });
+  head.append(title, close);
+  const body = el("div", { class: "homework-task__report" });
+  dialog.append(head, body);
+  host.append(dialog);
+  document.body.append(host);
+  host._body = body;
+  state.reviewHost = host;
+  return host;
+}
+
+function showScore(rows, average) {
+  const host = reviewHost();
   host.hidden = false;
-  const avg = state.data?.score?.average;
-  host._body.replaceChildren(
-    el("p", { class: "homework-task__report-score" }, avg == null ? "Sin promedio" : String(avg)),
-    el("p", {}, data?.item?.narration || data?.narration || "Revisión guardada."),
+  const report = el("section", { class: "homework-task__report-kid" });
+  const score = el("p", { class: "homework-task__report-score" });
+  const shown = rows.length === 1 ? rows[0]?.data?.score : average;
+  const mark = scoreMark(shown);
+  if (mark) {
+    score.append(el("span", {
+      class: `material-symbols-outlined homework-task__report-mark homework-task__report-mark--${mark.tone}`,
+      "aria-label": mark.label,
+    }, mark.icon));
+  }
+  score.append(
+    el("span", {}, shown == null ? "Sin nota" : `Te quedó en ${shown}`),
+    el("span", { class: "homework-task__report-of" }, " de 100"),
   );
+  report.append(score, el("p", {}, "100 quiere decir que está todo lo que la pregunta pide."));
+  for (const row of rows) {
+    const prompt = (state.data?.class?.items || []).find((item) => item.id === row.item.pairId);
+    const ask = unitText(prompt) || row.item.id;
+    report.append(el("p", {}, ask));
+    if (row.data?.score != null) report.append(el("p", {}, `Esta respuesta quedó en ${row.data.score} de 100.`));
+    if (row.data?.answer) report.append(el("p", {}, `Se leyó: «${row.data.answer}».`));
+    report.append(el("p", {}, row.data?.narration || "Revisión guardada."));
+  }
+  host._body.replaceChildren(report);
 }
 
 function setTool(tool) {
@@ -1165,6 +1243,7 @@ function paintAsk() {
     }
     placeItem(box, { ...item, x: item.x - frame.x, y: item.y - frame.y }, {
       svg: local?.svg || work?.svg,
+      score: work?.score ?? local?.score,
       pageW: frame.w,
       pageH: frame.h,
       ink: state.data.access?.guardar !== false,
