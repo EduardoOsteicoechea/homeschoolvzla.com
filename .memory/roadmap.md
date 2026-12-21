@@ -80,6 +80,7 @@
 | web | Matemática v2 muestra la misma planilla de v1, con la cuadrícula y las primeras filas. El chat inmersivo manda la foto de la pregunta abierta. | La hoja de cuentas salía sin cuadrícula, las filas de 3 mm se encogían y el chat no tenía la pregunta. |
 | web | En Ver plan de clases v2 las materias van de a tres por columna. | Las siete tarjetas ocupaban el ancho entero, una debajo de otra. |
 | web | Fragment View en la primera barra de clases v2 marca las cajas de respuesta: verde pastel si no están en cola, amarillo pastel si siguen en cola o no se guardaron. | Hacía falta ver de un vistazo qué fragmentos de la hoja ya llegaron al servidor. |
+| web | En clases v2, Abrir en creador lleva a `/app/v2/creador?planDay=&section=` y genera esa clase si hay permiso. Lenguaje del día 56 enseña a recomendar con título, autor, evidencia y ajuste, con metadata de revisión. | Desde la hoja no se podía abrir el generador de esa misma clase, y la revisión no tenía la respuesta esperada ni el tipo. |
 
 ## Siguiente, en orden
 

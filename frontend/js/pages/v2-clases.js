@@ -1322,6 +1322,9 @@ function paintRail() {
       disabled: !classOpen,
     }),
   ];
+  if (classOpen && isPlatformAdmin()) {
+    nodes.push(railButton("Abrir en creador", openCreator, { icon: "edit_note" }));
+  }
   if (!document.body.classList.contains("homework-plan-sheet")) {
     nodes.push(railButton("Imprimir", () => window.print(), { icon: "print" }));
     if (state.planDay && state.section) {
@@ -1680,6 +1683,12 @@ async function toggleTray() {
   fragTray.hidden = !state.trayOpen;
   if (state.trayOpen) await paintTray();
   paintRail();
+}
+
+function openCreator() {
+  if (!isPlatformAdmin() || !state.planDay || !state.section) return;
+  const q = new URLSearchParams({ planDay: String(state.planDay), section: state.section });
+  location.href = `/app/v2/creador?${q}`;
 }
 
 function toggleFragmentView() {

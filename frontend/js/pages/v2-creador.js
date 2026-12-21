@@ -34,6 +34,19 @@ if (!isPlatformAdmin()) {
   sheetEl.hidden = false;
   bind();
   paint();
+  openFromURL();
+}
+
+function openFromURL() {
+  const q = new URLSearchParams(location.search);
+  const day = Number(q.get("planDay"));
+  const section = String(q.get("section") || "").trim();
+  if (!(day >= 56 && day <= 200) || !section) return;
+  state.planDay = day;
+  state.section = section;
+  tools.querySelector("[name=planDay]").value = String(day);
+  tools.querySelector("[name=section]").value = section;
+  void generate();
 }
 
 function bind() {

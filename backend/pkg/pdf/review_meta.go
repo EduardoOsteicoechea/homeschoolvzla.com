@@ -1,0 +1,60 @@
+package pdf
+
+import (
+	"embed"
+	"encoding/json"
+	"fmt"
+	"strings"
+)
+
+//go:embed classsrc/d56/*.review.json
+var reviewMetaFiles embed.FS
+
+// ReviewAnswerMeta is the expected answer and the answer type for one question.
+type ReviewAnswerMeta struct {
+	N        int    `json:"n"`
+	Prompt   string `json:"prompt"`
+	Expected string `json:"expected"`
+	Kind     string `json:"kind"`
+}
+
+type reviewMetaDoc struct {
+	PlanDay   int                `json:"planDay"`
+	Section   string             `json:"section"`
+	Questions []ReviewAnswerMeta `json:"questions"`
+}
+
+// ReviewAnswerMetas returns the AI review notes for a day and subject, if the class published them.
+func ReviewAnswerMetas(planDay int, section string) []ReviewAnswerMeta {
+	section = strings.TrimSpace(section)
+	name := map[string]string{
+		"bib": "biblia", "len": "lenguaje", "ide": "identidad", "cie": "ciencias",
+		"mat": "matematica", "eng": "ingles", "ia": "ia",
+	}[section]
+	if name == "" || planDay < 51 || planDay > 60 {
+		return nil
+	}
+	raw, err := reviewMetaFiles.ReadFile(fmt.Sprintf("classsrc/d%d/%s.review.json", planDay, name))
+	if err != nil {
+		return nil
+	}
+	var doc reviewMetaDoc
+	if json.Unmarshal(raw, &doc) != nil {
+		return nil
+	}
+	return doc.Questions
+}
+
+// ReviewAnswerMetaFor finds the note whose prompt is inside the question text.
+func ReviewAnswerMetaFor(planDay int, section, question string) (ReviewAnswerMeta, bool) {
+	question = strings.TrimSpace(question)
+	for _, row := range ReviewAnswerMetas(planDay, section) {
+		if row.Prompt != "" && strings.Contains(question, row.Prompt) {
+			return row, true
+		}
+		if row.N > 0 && strings.HasPrefix(question, fmt.Sprintf("%d.", row.N)) {
+			return row, true
+		}
+	}
+	return ReviewAnswerMeta{}, false
+}

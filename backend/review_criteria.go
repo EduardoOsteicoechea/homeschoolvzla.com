@@ -10,6 +10,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
+	"github.com/EduardoOsteicoechea/homeschoolvzla.com/backend/pkg/pdf"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
@@ -80,6 +81,8 @@ type reviewPack struct {
 	mine        []string
 	classLines  []string
 	theme       string
+	planDay     int
+	section     string
 	dayHits     int
 	dayMisses   int
 	classHits   int
@@ -482,7 +485,7 @@ func countGraded(items []EoschoolActivityItem) (hits, misses int) {
 }
 
 func (a *App) attachReviewPack(ctx context.Context, ownerID, studentKey string, planDay int, section string) context.Context {
-	pack := reviewPack{theme: classTheme(planDay, section)}
+	pack := reviewPack{theme: classTheme(planDay, section), planDay: planDay, section: section}
 	criteria := a.loadReviewCriteria(ctx, reviewCriteriaGrade)
 	pack.global = criteria.Global
 	pack.mine = criteria.Sections[section]
@@ -563,6 +566,13 @@ func (a *App) reviewJudgeUser(ctx context.Context, age int, sheet, question, ans
 	}
 	b.WriteString("\n\nPregunta de este recuadro:\n")
 	b.WriteString(strings.TrimSpace(question))
+	if meta, ok := pdf.ReviewAnswerMetaFor(pack.planDay, pack.section, question); ok {
+		b.WriteString("\nRespuesta esperada:\n")
+		b.WriteString(strings.TrimSpace(meta.Expected))
+		b.WriteString("\nTipo de respuesta:\n")
+		b.WriteString(strings.TrimSpace(meta.Kind))
+		b.WriteString("\nLa respuesta esperada no se le dicta al niño. Sirve para juzgar si lo escrito cumple.")
+	}
 	b.WriteString("\nLa nota es solo de esta pregunta. Las otras preguntas son contexto. Si esta habla de un color o de un rollo, el dato está en la pregunta que pide pintar, no en otro párrafo de la clase.\n\nRespuesta del niño:\n")
 	if strings.TrimSpace(answer) == "" {
 		b.WriteString("No se leyó una respuesta.")
