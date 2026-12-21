@@ -8773,14 +8773,14 @@ body[data-page="v2-creador"] .v2-frag-data[data-collapsed="true"] {
   align-items: center;
   width: calc(var(--icon-size) * 1.25);
   overflow: hidden;
-  padding: 0;
+  padding: var(--space-padding) 0 0;
 }
 body[data-page="v2-creador"] [data-collapsed="true"] > :not(.v2-bar-label) { display: none; }
 body[data-page="v2-creador"] [data-collapsed="true"] > .v2-bar-label {
   display: flex;
-  flex: 1 1 auto;
+  flex: 0 0 auto;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   writing-mode: vertical-rl;
   transform: rotate(180deg);
   font-size: var(--font-size-sm);
