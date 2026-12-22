@@ -131,6 +131,8 @@
 | web | La revisión de una pregunta v2 usa la metadata de la clase, y «doce» vale 12. El resultado deja 2 rem adentro, y Cancelar queda abajo a la derecha, rojo y de más de 8 rem. | «Doce» seguía en 0 porque la revisión no cargaba la respuesta esperada, y el cierre no estaba donde se pidió. |
 | web | Al revisar una sola pregunta, el puntaje global de la clase suma todas y pone 0 a las que todavía no tienen nota, y divide entre la cantidad. | El promedio miraba solo las preguntas ya revisadas, y una sola nota alta dejaba la clase entera en esa nota. |
 | web | La vista de clases muestra ese puntaje global en la fila de cada materia. | El recálculo quedaba en la revisión y el tablero de la semana no decía la nota de la clase. |
+| web | En clases v2 el lápiz sale del borrador, y color y grosor abren la rueda y el deslizador. El resultado de una pregunta sale al revisarla; al volver a entrar queda la pregunta con su puntaje. | El lápiz se quedaba en goma, esos cuadros no estaban listos y el informe se reabría solo. |
+| web | Al volver a revisar una pregunta, clases v2 actualiza el color, el puntaje y el promedio de la materia. Guardar la tinta ya no pisa la nota nueva. | Un guardado atrasado devolvía la nota anterior, y el modo inmersivo seguía con el color y el promedio viejos. |
 
 ## Siguiente, en orden
 

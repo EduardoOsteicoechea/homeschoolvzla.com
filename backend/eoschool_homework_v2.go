@@ -1226,18 +1226,28 @@ func (a *App) putHomeworkV2ItemHandler(w http.ResponseWriter, r *http.Request) {
 	if rev < 1 {
 		rev = 1
 	}
-	doc := homeworkV2WorkDoc{
-		ID: id, OwnerID: ownerID, StudentKey: studentKey, PlanDay: body.PlanDay, Section: body.Section,
-		Sheet: body.Sheet, ItemID: body.ItemID, Kind: body.Kind, PairID: body.PairID,
-		X: body.X, Y: body.Y, W: body.W, H: body.H, SVG: body.SVG, PhotoKey: prev.PhotoKey,
-		Rev: rev, Score: prev.Score, Correct: prev.Correct, Narration: prev.Narration, ReviewedAt: prev.ReviewedAt, UpdatedAt: now,
+	set := bson.M{
+		"owner_id": ownerID, "student_key": studentKey, "plan_day": body.PlanDay, "section": body.Section,
+		"sheet": body.Sheet, "item_id": body.ItemID, "kind": body.Kind, "pair_id": body.PairID,
+		"x": body.X, "y": body.Y, "w": body.W, "h": body.H, "svg": body.SVG, "rev": rev, "updated_at": now,
 	}
-	_, err = a.homeworkV2Items().ReplaceOne(r.Context(), bson.M{"_id": id}, doc, options.Replace().SetUpsert(true))
+	if prev.PhotoKey != "" {
+		set["photo_key"] = prev.PhotoKey
+	}
+	_, err = a.homeworkV2Items().UpdateOne(r.Context(), bson.M{"_id": id}, bson.M{
+		"$set":         set,
+		"$setOnInsert": bson.M{"_id": id},
+	}, options.Update().SetUpsert(true))
 	if err != nil {
 		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"item": doc})
+	var saved homeworkV2WorkDoc
+	if err = a.homeworkV2Items().FindOne(r.Context(), bson.M{"_id": id}).Decode(&saved); err != nil {
+		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"item": saved})
 }
 
 func (a *App) postHomeworkV2ReviewItemHandler(w http.ResponseWriter, r *http.Request) {
@@ -2379,16 +2389,22 @@ func (a *App) postHomeworkV2FragmentSetHandler(w http.ResponseWriter, r *http.Re
 	if rev < 1 {
 		rev = 1
 	}
-	doc := homeworkV2WorkDoc{
-		ID: id, OwnerID: ownerID, StudentKey: studentKey, PlanDay: body.PlanDay, Section: body.Section,
-		Sheet: frag.Sheet, ItemID: frag.FragmentID, Kind: prev.Kind, PairID: prev.PairID,
-		X: prev.X, Y: prev.Y, W: prev.W, H: prev.H, SVG: frag.SVG, PhotoKey: prev.PhotoKey,
-		Rev: rev, Score: prev.Score, Correct: prev.Correct, Narration: prev.Narration, ReviewedAt: prev.ReviewedAt, UpdatedAt: time.Now().UTC(),
-	}
-	_, err = a.homeworkV2Items().ReplaceOne(r.Context(), bson.M{"_id": id}, doc, options.Replace().SetUpsert(true))
+	now := time.Now().UTC()
+	_, err = a.homeworkV2Items().UpdateOne(r.Context(), bson.M{"_id": id}, bson.M{
+		"$set": bson.M{
+			"owner_id": ownerID, "student_key": studentKey, "plan_day": body.PlanDay, "section": body.Section,
+			"sheet": frag.Sheet, "item_id": frag.FragmentID, "svg": frag.SVG, "rev": rev, "updated_at": now,
+		},
+		"$setOnInsert": bson.M{"_id": id},
+	}, options.Update().SetUpsert(true))
 	if err != nil {
 		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"item": doc})
+	var saved homeworkV2WorkDoc
+	if err = a.homeworkV2Items().FindOne(r.Context(), bson.M{"_id": id}).Decode(&saved); err != nil {
+		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"item": saved})
 }

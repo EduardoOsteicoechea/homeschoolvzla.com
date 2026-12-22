@@ -101,6 +101,8 @@ En la actividad inmersiva de v2, el recuadro de la pregunta y el de la respuesta
 
 En la hoja completa de clases v2 el lápiz no escribe. La hoja muestra la tinta de cada fragmento. La tinta entra solo en la actividad inmersiva, en el par y en el dictado. En esa hoja, un toque en la pregunta abre la actividad inmersiva en esa pregunta, el cuadrito de puntaje abre la explicación, y un toque en un recuadro de la clase abre la clase inmersiva en ese recuadro.
 
+El lápiz de v2 vuelve a dibujar al tocarlo, también si estaba en borrador. El color abre la rueda, la paleta y la intensidad. El grosor abre el deslizador de 0,05 a 1 mm. Guardar la tinta no pisa la nota. Al volver a revisar una pregunta, el cuadrito, el puntaje y el promedio de la materia se actualizan. El modal de resultado sale al terminar esa revisión; al entrar otra vez a la pregunta queda solo el recuadro con su puntaje.
+
 ## Prueba a mano (no hay tests automáticos)
 
 1. Abre la misma hoja en la web y en el escritorio. El indicador debe ponerse verde en los dos.
