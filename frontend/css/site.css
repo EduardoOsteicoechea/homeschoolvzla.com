@@ -9049,6 +9049,12 @@ body[data-page="v2-clases"] [data-collapsed="true"] > .v2-bar-label {
   font-size: var(--font-size-sm);
   white-space: nowrap;
 }
+body[data-page="v2-clases"] .v2-collapse {
+  z-index: calc(var(--z-modal) + 2);
+}
+body[data-page="v2-clases"]:has(#error-modal:not([hidden])) .v2-collapse {
+  display: none;
+}
 .v2-modal { position: fixed; inset: 0; background: var(--color-bg); z-index: var(--z-modal); padding: var(--space-padding); }
 .v2-modal[hidden] { display: none; }
 .v2-modal__dialog { background: var(--color-surface); padding: var(--space-padding); }

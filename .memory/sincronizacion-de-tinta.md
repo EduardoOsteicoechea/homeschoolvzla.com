@@ -95,7 +95,7 @@ Matemática v2 pinta las unidades de la planilla, incluida la cuadrícula, y dej
 
 La clase inmersiva de v2 lee el texto fuente de cada unidad, con `**negrita**` y listas, y no solo el SVG plano. El dictador lee ese mismo texto sin las marcas.
 
-En la barra de progreso de v2, los cuadritos van en un bloque que crece hasta las flechas de abajo y se desplaza, igual que las otras barras laterales. Cada barra de clases v2 se pliega con el botón del borde, igual que en el creador: queda una franja de `calc(var(--icon-size) * 1.25)` y el nombre se lee en vertical, hacia arriba y arriba, solo mientras está plegada.
+En la barra de progreso de v2, los cuadritos van en un bloque que crece hasta las flechas de abajo y se desplaza, igual que las otras barras laterales. Cada barra de clases v2 se pliega con el botón del borde, igual que en el creador: queda una franja de `calc(var(--icon-size) * 1.25)` y el nombre se lee en vertical, hacia arriba y arriba, solo mientras está plegada. Ese botón queda por encima del tablero y de los diálogos de la clase, para que se vea el círculo entero.
 
 En la actividad inmersiva de v2, el recuadro de la pregunta y el de la respuesta guardan el mismo ancho, alto y sitio relativo que en el editor. La tinta sigue en coordenadas locales de la caja de respuesta, la misma que Fragment View marca en la hoja.
 
