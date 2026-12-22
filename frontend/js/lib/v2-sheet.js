@@ -179,6 +179,12 @@ export function placeItem(host, item, opts) {
     });
     box.appendChild(mark);
   }
+  if (typeof opts?.onPick === "function") {
+    box.addEventListener("click", (event) => {
+      if (event.target instanceof Element && event.target.closest(".v2-item__score, input, button, a")) return;
+      opts.onPick(item);
+    });
+  }
   host.appendChild(box);
   return box;
 }

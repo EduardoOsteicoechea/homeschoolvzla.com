@@ -22,7 +22,7 @@ import {
   splitParagraphs,
   svgFromInk,
   svgPlain,
-} from "/js/lib/v2-sheet.js?v=2";
+} from "/js/lib/v2-sheet.js?v=3";
 import {
   dropV2Queue,
   listV2Queue,
@@ -161,12 +161,18 @@ function railButton(title, onClick, opts = {}) {
   return button;
 }
 
+function canInk() {
+  return state.mode === "activity" || state.mode === "pair" || state.mode === "dictate";
+}
+
 function pencilControl() {
   const wrap = el("span", { class: "site-rail__pencil-wrap" });
+  const write = canInk();
   const pencil = railButton("Lápiz", () => setTool("draw"), {
     icon: "draw",
     className: "site-rail__pencil",
-    pressed: state.tool === "draw",
+    pressed: write && state.tool === "draw",
+    disabled: !write,
   });
   const toErase = state.tool !== "erase";
   const nub = railButton(toErase ? "Borrador" : "Lápiz", (event) => {
@@ -176,6 +182,7 @@ function pencilControl() {
     icon: toErase ? "ink_eraser" : "draw",
     className: "site-rail__pencil-nub",
     ink: toErase ? "erase" : "",
+    disabled: !write,
   });
   wrap.append(pencil, nub);
   return wrap;
@@ -1266,12 +1273,9 @@ async function paint() {
       photoUrl: item.kind === "foto"
         ? `/api/eoschool/curriculum/homework-v2/photo?studentKey=${encodeURIComponent(state.studentKey)}&planDay=${state.planDay}&section=${state.section}&sheet=${item.sheet}&item=${item.id}`
         : "",
-      ink: state.data.access?.guardar !== false,
-      tool: () => state.tool,
-      color: () => state.color,
-      stroke: () => state.stroke,
-      draw: state.data.access?.guardar === false ? null : (svg, row) => void onInkDone(row, svg),
+      ink: false,
       onScore: (row) => openSavedScore(row),
+      onPick: (row) => openSheetItem(row),
       onPhoto: state.data.access?.guardar === false ? null : (row, file) => void savePhoto(row, file),
     });
   }
@@ -1760,8 +1764,38 @@ function showScore(rows, average) {
 }
 
 function setTool(tool) {
+  if (tool === "erase" && !canInk()) return;
   state.tool = tool;
   if (stage) stage.dataset.tool = tool;
+  paintRail();
+}
+
+function openSheetItem(item) {
+  if (!item || state.mode !== "sheet") return;
+  const classIndex = classUnits().findIndex((row) => row.id === item.id);
+  if (classIndex >= 0 && (item.kind === "unidad" || item.kind === "dictado")) {
+    state.classAt = classIndex;
+    state.mode = "class";
+    paintModes();
+    paintRail();
+    return;
+  }
+  const answers = askUnits();
+  const index = answers.findIndex((row) => row.id === item.id || row.pairId === item.id || row.id === item.pairId);
+  if (index < 0) return;
+  state.askAt = index;
+  state.mode = isDictatePage() ? "dictate" : "activity";
+  if (state.mode === "dictate") state.dictateAt = 0;
+  if (state.tool !== "erase") state.tool = "draw";
+  const sheet = answerSheetIndex();
+  if (sheet !== state.sheet) {
+    state.sheet = sheet;
+    resetView();
+    rememberURL();
+    void paint().then(() => paintRail());
+    return;
+  }
+  paintModes();
   paintRail();
 }
 
@@ -1774,6 +1808,7 @@ function setMode(mode) {
     state.askAt = 0;
   }
   if (mode === "dictate") state.dictateAt = 0;
+  if (canInk() && state.tool !== "erase" && state.tool !== "pan") state.tool = "draw";
   const needAnswers = mode === "activity" || mode === "pair" || mode === "dictate";
   const sheet = needAnswers ? answerSheetIndex() : state.sheet;
   if (needAnswers && sheet !== state.sheet) {
@@ -1872,7 +1907,7 @@ function paintAsk() {
       score: work?.score ?? local?.score,
       pageW: frame.w,
       pageH: frame.h,
-      ink: state.data.access?.guardar !== false,
+      ink: canInk() && state.data.access?.guardar !== false,
       tool: () => state.tool,
       color: () => state.color,
       stroke: () => state.stroke,
@@ -2046,7 +2081,7 @@ function paintZoomRail() {
   tools.append(
     pencilControl(),
     colorButton(),
-    railButton("Goma", () => setTool("erase"), { icon: "ink_eraser", ink: "erase", pressed: state.tool === "erase" }),
+    railButton("Goma", () => setTool("erase"), { icon: "ink_eraser", ink: "erase", pressed: state.tool === "erase", disabled: !canInk() }),
     brushButton(),
     strokeButton(),
     railButton("Deshacer", undoLast, { icon: "undo", disabled: state.undo.length === 0 }),
@@ -2237,10 +2272,10 @@ function paintDrawRail() {
   );
   const tools = el("div", { class: "homework-ink-rail__tools" });
   tools.append(
-    railButton("Mover", () => setTool("pan"), { icon: "pan_tool", pressed: state.tool === "pan" }),
+    railButton("Mover", () => setTool(state.tool === "pan" ? "draw" : "pan"), { icon: "pan_tool", pressed: state.tool === "pan" }),
     pencilControl(),
     colorButton(),
-    railButton("Goma", () => setTool("erase"), { icon: "ink_eraser", ink: "erase", pressed: state.tool === "erase" }),
+    railButton("Goma", () => setTool("erase"), { icon: "ink_eraser", ink: "erase", pressed: canInk() && state.tool === "erase", disabled: !canInk() }),
     brushButton(),
     strokeButton(),
   );

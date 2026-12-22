@@ -8585,6 +8585,19 @@ body[data-page="v2-creador"] .v2-item__text {
 }
 .v2-item[data-kind="mat"] { pointer-events: none; }
 .v2-item[data-kind="unidad"] { pointer-events: none; }
+body[data-page="v2-clases"] .homework-task__sheet .v2-item[data-kind="unidad"],
+body[data-page="v2-clases"] .homework-task__sheet .v2-item[data-kind="pregunta"],
+body[data-page="v2-clases"] .homework-task__sheet .v2-item[data-kind="respuesta"],
+body[data-page="v2-clases"] .homework-task__sheet .v2-item[data-kind="mat"],
+body[data-page="v2-clases"] .homework-task__sheet .v2-item[data-kind="mat-respuesta"],
+body[data-page="v2-clases"] .homework-task__sheet .v2-item[data-kind="dictado"],
+body[data-page="v2-clases"] .homework-task__sheet .v2-item[data-kind="dictado-respuesta"] {
+  pointer-events: auto;
+  cursor: pointer;
+}
+body[data-page="v2-clases"] .homework-task__stage[data-tool="pan"] .homework-task__sheet .v2-item {
+  pointer-events: none;
+}
 .v2-item__svg, .v2-item__svg svg, .v2-item__ink, .v2-item__photo { width: 100%; height: 100%; display: block; }
 .v2-item__ink { position: absolute; inset: 0; touch-action: none; }
 .v2-item__score {

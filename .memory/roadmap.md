@@ -122,6 +122,7 @@
 | web | En clases v2, revisar abre el modal de proceso en el panel principal, de borde a borde y sin relleno alrededor. | En la actividad inmersiva el aviso de carga quedaba detrás de la pregunta, y no se veía que la revisión seguía. |
 | web | El modal de revisión de clases v2 muestra «Saliste aprobado», «golpeado» o «raspado» y la caricatura, igual que el informe anterior. | Después de revisar, v2 solo decía la nota en texto y no salía el veredicto con la imagen. |
 | web | En clases v2, el cuadrito de puntaje de la pregunta y el cuadrito de color de la barra abren la explicación de esa nota. | El número se veía en la caja y en la barra, pero el toque no abría por qué quedó bien o mal. |
+| web | En la hoja completa de clases v2 el lápiz no escribe. Un toque en la pregunta abre la actividad inmersiva en esa pregunta, el cuadrito de puntaje abre la explicación, y un recuadro de la clase abre la clase inmersiva. | En la hoja se podía dibujar fuera de la actividad, y el toque no llevaba a la pregunta ni al párrafo. |
 
 ## Siguiente, en orden
 
