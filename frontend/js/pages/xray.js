@@ -1,7 +1,7 @@
 import { shellReady } from "/js/app.js";
 if (!(await shellReady)) await new Promise(() => {});
 import { apiSend } from "/js/lib/api.js";
-import { isPlatformAdmin, refreshAuthSession } from "/js/lib/auth.js";
+import { refreshAuthSession } from "/js/lib/auth.js";
 import { apiFail, requireService } from "/js/lib/productGate.js";
 
 const root = document.querySelector("[data-xray]");
@@ -12,25 +12,21 @@ const out = root.querySelector("[data-out]");
 
 await requireService("homescool", { requireSubscription: true });
 await refreshAuthSession();
-if (!isPlatformAdmin()) {
-  banner.hidden = true;
-  gate.hidden = false;
-} else {
-  const students = await apiSend("/eoschool/curriculum/students");
-  for (const row of students.data.students || []) {
-    const option = document.createElement("option");
-    option.value = row.studentKey;
-    option.textContent = row.displayName || row.studentKey;
-    pick.studentKey.appendChild(option);
-  }
-  pick.hidden = false;
-  banner.textContent = "Estadística, progreso y puntos fuertes o débiles de las clases v2.";
-  pick.addEventListener("submit", (event) => {
-    event.preventDefault();
-    void load(pick.studentKey.value);
-  });
-  if (pick.studentKey.value) await load(pick.studentKey.value);
+if (gate) gate.remove();
+const students = await apiSend("/eoschool/curriculum/students");
+for (const row of students.data.students || []) {
+  const option = document.createElement("option");
+  option.value = row.studentKey;
+  option.textContent = row.displayName || row.studentKey;
+  pick.studentKey.appendChild(option);
 }
+pick.hidden = false;
+banner.textContent = "Estadística, progreso y puntos fuertes o débiles de las clases v2.";
+pick.addEventListener("submit", (event) => {
+  event.preventDefault();
+  void load(pick.studentKey.value);
+});
+if (pick.studentKey.value) await load(pick.studentKey.value);
 
 async function load(studentKey) {
   const res = await apiSend(`/eoschool/curriculum/homework-v2/xray?studentKey=${encodeURIComponent(studentKey)}`);

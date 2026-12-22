@@ -439,7 +439,7 @@ func (a *App) postHomeworkV2FromJSONHandler(w http.ResponseWriter, r *http.Reque
 	if !a.requireUnsafe(w, r) {
 		return
 	}
-	user := a.requireV2Admin(w, r)
+	user := a.requireV2User(w, r)
 	if user == nil {
 		return
 	}
@@ -647,7 +647,7 @@ func (a *App) postHomeworkV2ClassJSONHandler(w http.ResponseWriter, r *http.Requ
 	if !a.requireUnsafe(w, r) {
 		return
 	}
-	user := a.requireV2Admin(w, r)
+	user := a.requireV2User(w, r)
 	if user == nil {
 		return
 	}
@@ -675,7 +675,7 @@ func (a *App) writeHomeworkV2ClassJSONFromBody(w http.ResponseWriter, r *http.Re
 }
 
 func (a *App) getHomeworkV2ClassJSONHandler(w http.ResponseWriter, r *http.Request) {
-	user := a.requireV2Admin(w, r)
+	user := a.requireV2User(w, r)
 	if user == nil {
 		return
 	}
@@ -683,17 +683,18 @@ func (a *App) getHomeworkV2ClassJSONHandler(w http.ResponseWriter, r *http.Reque
 		a.writeSafeError(w, r, http.StatusForbidden, "forbidden")
 		return
 	}
-	a.writeHomeworkV2ClassJSONFromID(w, r)
+	a.writeHomeworkV2ClassJSONFromID(w, r, user)
 }
 
 func (a *App) getHomeworkV2APIClassJSONHandler(w http.ResponseWriter, r *http.Request) {
-	if a.homeworkV2APIUser(w, r) == nil {
+	user := a.homeworkV2APIUser(w, r)
+	if user == nil {
 		return
 	}
-	a.writeHomeworkV2ClassJSONFromID(w, r)
+	a.writeHomeworkV2ClassJSONFromID(w, r, user)
 }
 
-func (a *App) writeHomeworkV2ClassJSONFromID(w http.ResponseWriter, r *http.Request) {
+func (a *App) writeHomeworkV2ClassJSONFromID(w http.ResponseWriter, r *http.Request, user *User) {
 	id := strings.TrimSpace(r.URL.Query().Get("id"))
 	if id == "" {
 		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
@@ -701,6 +702,10 @@ func (a *App) writeHomeworkV2ClassJSONFromID(w http.ResponseWriter, r *http.Requ
 	}
 	var sheet homeworkV2SheetDoc
 	if err := a.homeworkV2Sheets().FindOne(r.Context(), bson.M{"_id": id}).Decode(&sheet); err != nil {
+		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
+		return
+	}
+	if user == nil || (sheet.AuthorID != user.ID && user.Role != roleAdmin && !sheet.Published) {
 		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
 		return
 	}

@@ -104,6 +104,7 @@
 | web | La revisión individual y la global de clases v2 abren el informe con la nota, y el recuadro de puntuación queda en la esquina de la respuesta. El trazo ya no se corta al terminar. | El aviso caía en la cuadrícula de semanas, la nota no se veía en la caja, y al guardar se volvía a pintar la hoja encima del trazo siguiente. |
 | web | La comparación de programas incluye Inglés: Chile 3.º básico, España LOMLOE segundo ciclo y la meta local de Homeschool Venezuela. Las clases de Inglés no cambian. | El programa de Inglés no tenía con qué contrastarse, y la clase del día 56 no seguía un sílabo de lengua. |
 | web | La hoja v2 de matemática pinta cada ejercicio y su respuesta en el módulo de la cuadrícula. Las hojas de filas llenan de izquierda a derecha y el título queda encima de lo que abre. | La planilla salía en blanco y las preguntas se repartían por las cuatro columnas, lejos de su título. |
+| web | Cualquier cuenta con sesión entra a clases v2, al creador, al marketplace y a x-ray, igual que el administrador. Planes sigue en el administrador. | Esas pantallas y el API pedían rol admin, y el resto de las cuentas no podía usar la app v2. |
 
 ## Siguiente, en orden
 

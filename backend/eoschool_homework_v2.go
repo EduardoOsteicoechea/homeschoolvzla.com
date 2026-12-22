@@ -43,7 +43,6 @@ const (
 	homeworkV2ContentY    = 14.0
 	homeworkV2InkMax      = 2_000_000
 	homeworkV2SheetMax    = 8 << 20
-	homeworkV2AuthorUser  = "eduardooost"
 	homeworkV2PlatformMin = 1
 	homeworkV2AuthorGain  = 1
 )
@@ -188,18 +187,17 @@ func (a *App) ensureHomeworkV2Indexes(ctx context.Context) {
 	})
 }
 
-func (a *App) requireV2Admin(w http.ResponseWriter, r *http.Request) *User {
-	return a.requireAdminRead(w, r)
+func (a *App) requireV2User(w http.ResponseWriter, r *http.Request) *User {
+	user := a.sessionUser(r)
+	if user == nil {
+		a.writeSafeError(w, r, http.StatusUnauthorized, "unauthorized")
+		return nil
+	}
+	return user
 }
 
 func canCreateHomeworkV2(user *User) bool {
-	if user == nil {
-		return false
-	}
-	if user.Role == roleAdmin {
-		return true
-	}
-	return strings.EqualFold(user.Username, homeworkV2AuthorUser)
+	return user != nil
 }
 
 func homeworkV2AssignID(owner, student string, day int, section string) string {
@@ -861,7 +859,7 @@ func decodeHomeworkV2JSON(r *http.Request, dst any, limit int64) error {
 }
 
 func (a *App) getHomeworkV2Handler(w http.ResponseWriter, r *http.Request) {
-	user := a.requireV2Admin(w, r)
+	user := a.requireV2User(w, r)
 	if user == nil {
 		return
 	}
@@ -1003,7 +1001,7 @@ func homeworkV2Average(works []homeworkV2WorkDoc) map[string]any {
 }
 
 func (a *App) getHomeworkV2ItemHandler(w http.ResponseWriter, r *http.Request) {
-	user := a.requireV2Admin(w, r)
+	user := a.requireV2User(w, r)
 	if user == nil {
 		return
 	}
@@ -1037,7 +1035,7 @@ func (a *App) putHomeworkV2ItemHandler(w http.ResponseWriter, r *http.Request) {
 	if !a.requireUnsafe(w, r) {
 		return
 	}
-	user := a.requireV2Admin(w, r)
+	user := a.requireV2User(w, r)
 	if user == nil {
 		return
 	}
@@ -1109,7 +1107,7 @@ func (a *App) postHomeworkV2ReviewItemHandler(w http.ResponseWriter, r *http.Req
 	if !a.requireUnsafe(w, r) {
 		return
 	}
-	user := a.requireV2Admin(w, r)
+	user := a.requireV2User(w, r)
 	if user == nil {
 		return
 	}
@@ -1188,7 +1186,7 @@ func (a *App) postHomeworkV2PhotoHandler(w http.ResponseWriter, r *http.Request)
 	if !a.requireUnsafe(w, r) {
 		return
 	}
-	user := a.requireV2Admin(w, r)
+	user := a.requireV2User(w, r)
 	if user == nil {
 		return
 	}
@@ -1257,7 +1255,7 @@ func (a *App) postHomeworkV2PhotoHandler(w http.ResponseWriter, r *http.Request)
 }
 
 func (a *App) getHomeworkV2PhotoHandler(w http.ResponseWriter, r *http.Request) {
-	user := a.requireV2Admin(w, r)
+	user := a.requireV2User(w, r)
 	if user == nil {
 		return
 	}
@@ -1287,7 +1285,7 @@ func (a *App) getHomeworkV2PhotoHandler(w http.ResponseWriter, r *http.Request) 
 }
 
 func (a *App) getHomeworkV2SheetHandler(w http.ResponseWriter, r *http.Request) {
-	user := a.requireV2Admin(w, r)
+	user := a.requireV2User(w, r)
 	if user == nil {
 		return
 	}
@@ -1311,6 +1309,10 @@ func (a *App) getHomeworkV2SheetHandler(w http.ResponseWriter, r *http.Request) 
 		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
 		return
 	}
+	if sheet.AuthorID != user.ID && user.Role != roleAdmin && !sheet.Published {
+		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
+		return
+	}
 	writeJSON(w, http.StatusOK, map[string]any{"sheet": sheet})
 }
 
@@ -1318,7 +1320,7 @@ func (a *App) putHomeworkV2SheetHandler(w http.ResponseWriter, r *http.Request) 
 	if !a.requireUnsafe(w, r) {
 		return
 	}
-	user := a.requireV2Admin(w, r)
+	user := a.requireV2User(w, r)
 	if user == nil {
 		return
 	}
@@ -1343,7 +1345,7 @@ func (a *App) postHomeworkV2GenerateHandler(w http.ResponseWriter, r *http.Reque
 	if !a.requireUnsafe(w, r) {
 		return
 	}
-	user := a.requireV2Admin(w, r)
+	user := a.requireV2User(w, r)
 	if user == nil {
 		return
 	}
@@ -1434,7 +1436,7 @@ func (a *App) saveHomeworkV2Sheet(ctx context.Context, user *User, body homework
 }
 
 func (a *App) getHomeworkV2MarketplaceHandler(w http.ResponseWriter, r *http.Request) {
-	user := a.requireV2Admin(w, r)
+	user := a.requireV2User(w, r)
 	if user == nil {
 		return
 	}
@@ -1486,7 +1488,7 @@ func (a *App) putHomeworkV2AssignHandler(w http.ResponseWriter, r *http.Request)
 	if !a.requireUnsafe(w, r) {
 		return
 	}
-	user := a.requireV2Admin(w, r)
+	user := a.requireV2User(w, r)
 	if user == nil {
 		return
 	}
@@ -1566,7 +1568,7 @@ func (a *App) postMarketplaceDoc(w http.ResponseWriter, r *http.Request, col *mo
 	if !a.requireUnsafe(w, r) {
 		return
 	}
-	user := a.requireV2Admin(w, r)
+	user := a.requireV2User(w, r)
 	if user == nil {
 		return
 	}
@@ -1595,7 +1597,7 @@ func (a *App) postMarketplaceDoc(w http.ResponseWriter, r *http.Request, col *mo
 }
 
 func (a *App) getHomeworkV2XrayHandler(w http.ResponseWriter, r *http.Request) {
-	user := a.requireV2Admin(w, r)
+	user := a.requireV2User(w, r)
 	if user == nil {
 		return
 	}
@@ -1925,7 +1927,7 @@ func (a *App) postHomeworkV2PublishHandler(w http.ResponseWriter, r *http.Reques
 	if !a.requireUnsafe(w, r) {
 		return
 	}
-	user := a.requireV2Admin(w, r)
+	user := a.requireV2User(w, r)
 	if user == nil {
 		return
 	}
@@ -1936,7 +1938,11 @@ func (a *App) postHomeworkV2PublishHandler(w http.ResponseWriter, r *http.Reques
 		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
 		return
 	}
-	res, err := a.homeworkV2Sheets().UpdateOne(r.Context(), bson.M{"_id": body.ID}, bson.M{"$set": bson.M{"published": true, "updated_at": time.Now().UTC()}})
+	filter := bson.M{"_id": body.ID}
+	if user.Role != roleAdmin {
+		filter["author_id"] = user.ID
+	}
+	res, err := a.homeworkV2Sheets().UpdateOne(r.Context(), filter, bson.M{"$set": bson.M{"published": true, "updated_at": time.Now().UTC()}})
 	if err != nil || res.MatchedCount == 0 {
 		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
 		return
@@ -1982,7 +1988,7 @@ func (a *App) putHomeworkV2PresenceHandler(w http.ResponseWriter, r *http.Reques
 	if !a.requireUnsafe(w, r) {
 		return
 	}
-	user := a.requireV2Admin(w, r)
+	user := a.requireV2User(w, r)
 	if user == nil {
 		return
 	}
@@ -2033,7 +2039,7 @@ func (a *App) putHomeworkV2FragmentHandler(w http.ResponseWriter, r *http.Reques
 	if !a.requireUnsafe(w, r) {
 		return
 	}
-	user := a.requireV2Admin(w, r)
+	user := a.requireV2User(w, r)
 	if user == nil {
 		return
 	}
@@ -2089,7 +2095,7 @@ func (a *App) putHomeworkV2FragmentHandler(w http.ResponseWriter, r *http.Reques
 }
 
 func (a *App) getHomeworkV2FragmentsHandler(w http.ResponseWriter, r *http.Request) {
-	user := a.requireV2Admin(w, r)
+	user := a.requireV2User(w, r)
 	if user == nil {
 		return
 	}
@@ -2159,7 +2165,7 @@ func (a *App) postHomeworkV2FragmentSetHandler(w http.ResponseWriter, r *http.Re
 	if !a.requireUnsafe(w, r) {
 		return
 	}
-	user := a.requireV2Admin(w, r)
+	user := a.requireV2User(w, r)
 	if user == nil {
 		return
 	}

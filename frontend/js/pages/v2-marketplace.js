@@ -1,7 +1,7 @@
 import { shellReady } from "/js/app.js";
 if (!(await shellReady)) await new Promise(() => {});
 import { apiSend } from "/js/lib/api.js";
-import { isPlatformAdmin, refreshAuthSession } from "/js/lib/auth.js";
+import { refreshAuthSession } from "/js/lib/auth.js";
 import { apiFail, requireService } from "/js/lib/productGate.js";
 import { blankSheetSVG, placeItem } from "/js/lib/v2-sheet.js";
 
@@ -13,39 +13,35 @@ let chosen = "";
 
 await requireService("homescool", { requireSubscription: true });
 await refreshAuthSession();
-if (!isPlatformAdmin()) {
-  banner.hidden = true;
-  gate.hidden = false;
-} else {
-  root.querySelector("[data-tools]").hidden = false;
-  root.querySelector("[data-tutor]").hidden = false;
-  root.querySelector("[data-offer]").hidden = false;
-  root.querySelector("[data-message]").hidden = false;
-  root.querySelector("[data-request]").hidden = false;
-  root.querySelectorAll("[data-sort]").forEach((button) => {
-    button.addEventListener("click", () => {
-      sort = button.dataset.sort;
-      void load();
-    });
+if (gate) gate.remove();
+root.querySelector("[data-tools]").hidden = false;
+root.querySelector("[data-tutor]").hidden = false;
+root.querySelector("[data-offer]").hidden = false;
+root.querySelector("[data-message]").hidden = false;
+root.querySelector("[data-request]").hidden = false;
+root.querySelectorAll("[data-sort]").forEach((button) => {
+  button.addEventListener("click", () => {
+    sort = button.dataset.sort;
+    void load();
   });
-  bindForm("[data-tutor]", "/eoschool/curriculum/homework-v2/tutor");
-  bindForm("[data-offer]", "/eoschool/curriculum/homework-v2/offer");
-  bindForm("[data-message]", "/eoschool/curriculum/homework-v2/message");
-  bindForm("[data-request]", "/eoschool/curriculum/homework-v2/request");
-  const students = await apiSend("/eoschool/curriculum/students");
-  const select = root.querySelector("[data-assign-form] [name=studentKey]");
-  for (const row of students.data.students || []) {
-    const option = document.createElement("option");
-    option.value = row.studentKey;
-    option.textContent = row.displayName || row.studentKey;
-    select.appendChild(option);
-  }
-  root.querySelector("[data-assign-form]").addEventListener("submit", (event) => {
-    event.preventDefault();
-    void assign();
-  });
-  await load();
+});
+bindForm("[data-tutor]", "/eoschool/curriculum/homework-v2/tutor");
+bindForm("[data-offer]", "/eoschool/curriculum/homework-v2/offer");
+bindForm("[data-message]", "/eoschool/curriculum/homework-v2/message");
+bindForm("[data-request]", "/eoschool/curriculum/homework-v2/request");
+const students = await apiSend("/eoschool/curriculum/students");
+const select = root.querySelector("[data-assign-form] [name=studentKey]");
+for (const row of students.data.students || []) {
+  const option = document.createElement("option");
+  option.value = row.studentKey;
+  option.textContent = row.displayName || row.studentKey;
+  select.appendChild(option);
 }
+root.querySelector("[data-assign-form]").addEventListener("submit", (event) => {
+  event.preventDefault();
+  void assign();
+});
+await load();
 
 function bindForm(sel, path) {
   root.querySelector(sel).addEventListener("submit", async (event) => {

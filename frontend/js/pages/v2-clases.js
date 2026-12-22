@@ -2,7 +2,7 @@ import { shellReady } from "/js/app.js";
 if (!(await shellReady)) await new Promise(() => {});
 import { apiSend } from "/js/lib/api.js";
 import { createChatTray } from "/js/lib/chat-tray.js";
-import { isPlatformAdmin, refreshAuthSession } from "/js/lib/auth.js";
+import { refreshAuthSession } from "/js/lib/auth.js";
 import { apiFail, requireService } from "/js/lib/productGate.js";
 import { loadComparisonClass } from "/js/lib/eoschool-grade3-compare.js?v=7";
 import { paintComparisonRow } from "/js/lib/eoschool-comparison-load.js?v=13";
@@ -120,15 +120,9 @@ let clockStart = 0;
 
 await requireService("homescool", { requireSubscription: true });
 await refreshAuthSession();
-if (!isPlatformAdmin()) {
-  const status = root?.querySelector(".homework-task__status");
-  if (status) status.hidden = true;
-  if (gate instanceof HTMLElement) gate.hidden = false;
-} else {
-  if (gate) gate.remove();
-  build();
-  await boot();
-}
+if (gate) gate.remove();
+build();
+await boot();
 
 function el(tag, attrs = {}, text) {
   const node = document.createElement(tag);
@@ -1527,7 +1521,7 @@ function paintRail() {
       disabled: !classOpen,
     }),
   ];
-  if (classOpen && isPlatformAdmin()) {
+  if (classOpen) {
     nodes.push(railButton("Abrir en creador", openCreator, { icon: "edit_note" }));
   }
   if (!document.body.classList.contains("homework-plan-sheet")) {
@@ -1893,7 +1887,7 @@ async function toggleTray() {
 }
 
 function openCreator() {
-  if (!isPlatformAdmin() || !state.planDay || !state.section) return;
+  if (!state.planDay || !state.section) return;
   const q = new URLSearchParams({ planDay: String(state.planDay), section: state.section });
   location.href = `/app/v2/creador?${q}`;
 }

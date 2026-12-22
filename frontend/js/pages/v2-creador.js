@@ -1,7 +1,7 @@
 import { shellReady } from "/js/app.js";
 if (!(await shellReady)) await new Promise(() => {});
 import { apiSend } from "/js/lib/api.js";
-import { isPlatformAdmin, refreshAuthSession } from "/js/lib/auth.js";
+import { refreshAuthSession } from "/js/lib/auth.js";
 import { apiFail, requireService } from "/js/lib/productGate.js";
 import { blankSheetSVG, itemIsAnswer, itemIsRead, moduleHeight, nestPairs, PAGE_H, PAGE_W, paintOrder, placeItem, sheetLattice, snapModuleBox, snapSheetItems } from "/js/lib/v2-sheet.js";
 
@@ -85,26 +85,22 @@ const state = {
 
 await requireService("homescool", { requireSubscription: true });
 await refreshAuthSession();
-if (!isPlatformAdmin()) {
-  banner.hidden = true;
-  gate.hidden = false;
-} else {
-  banner.textContent = "Elige la clase, añade fragmentos y colócalos en la hoja.";
-  tools.hidden = false;
-  stage.hidden = false;
-  tray.hidden = false;
-  editRail.hidden = false;
-  collapseTools.hidden = false;
-  collapseLayers.hidden = false;
-  collapseRail.hidden = false;
-  collapseData.hidden = true;
-  fillTools();
-  bind();
-  paintRail();
-  paint();
-  layoutBars();
-  openFromURL();
-}
+if (gate) gate.remove();
+banner.textContent = "Elige la clase, añade fragmentos y colócalos en la hoja.";
+tools.hidden = false;
+stage.hidden = false;
+tray.hidden = false;
+editRail.hidden = false;
+collapseTools.hidden = false;
+collapseLayers.hidden = false;
+collapseRail.hidden = false;
+collapseData.hidden = true;
+fillTools();
+bind();
+paintRail();
+paint();
+layoutBars();
+openFromURL();
 
 function weekOf(day) {
   return Math.ceil(day / 5);
