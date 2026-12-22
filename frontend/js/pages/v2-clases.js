@@ -236,6 +236,187 @@ function brushButton() {
   return railButton("Pincel", openBrushModal, { icon: "brush", pressed: state.brush !== "round" });
 }
 
+const RAIL_W = "calc((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width))";
+const MODAL_W = "var(--modal-width)";
+const COLLAPSED_W = "calc(var(--icon-size) * 1.25)";
+const DICTATE_W = "calc(((var(--font-size-lg) + var(--rail-gap)) * 2) + var(--font-size-lg) + (var(--rail-gap) * 4) + var(--border-width))";
+const railCollapsers = new Map();
+
+function joinLeft(parts) {
+  if (!parts.length) return "0";
+  return parts.length === 1 ? parts[0] : `calc(${parts.join(" + ")})`;
+}
+
+function barCollapsed(panel) {
+  return panel?.dataset.collapsed === "true";
+}
+
+function barWidth(panel, openW) {
+  return barCollapsed(panel) ? COLLAPSED_W : openW;
+}
+
+function railVisible(panel) {
+  if (!panel || panel.hidden) return false;
+  return getComputedStyle(panel).display !== "none";
+}
+
+function keepBarLabel(panel, text) {
+  if (!panel) return null;
+  let label = panel.querySelector(":scope > .v2-bar-label");
+  if (!label) {
+    label = el("span", { class: "v2-bar-label" }, text);
+    panel.prepend(label);
+  }
+  return label;
+}
+
+function collapseButton(panel, closeLabel, openLabel) {
+  const button = el("button", {
+    type: "button",
+    class: "v2-collapse",
+    hidden: "",
+    "aria-label": closeLabel,
+    "aria-expanded": "true",
+  });
+  button.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "chevron_left"));
+  button.addEventListener("click", () => {
+    const collapsed = !barCollapsed(panel);
+    panel.dataset.collapsed = collapsed ? "true" : "false";
+    button.setAttribute("aria-expanded", String(!collapsed));
+    button.setAttribute("aria-label", collapsed ? openLabel : closeLabel);
+    button.querySelector(".material-symbols-outlined").textContent = collapsed ? "chevron_right" : "chevron_left";
+    layoutBars();
+    fitSheet();
+    fitAskAnswer();
+  });
+  document.body.append(button);
+  railCollapsers.set(panel, button);
+  return button;
+}
+
+function placeCollapser(panel, left) {
+  const button = railCollapsers.get(panel);
+  if (!button) return;
+  const on = railVisible(panel);
+  button.hidden = !on;
+  if (on) button.style.left = left;
+}
+
+function layoutBars() {
+  const siteRail = document.querySelector("[data-site-rail]");
+  const menu = document.querySelector(".site-menu");
+  const main = document.querySelector("main");
+  const task = document.querySelector("[data-homework-task]");
+  if (!siteRail) return;
+  const parts = [];
+  siteRail.style.left = "0";
+  siteRail.style.width = barCollapsed(siteRail) ? COLLAPSED_W : "";
+  parts.push(barWidth(siteRail, RAIL_W));
+  placeCollapser(siteRail, joinLeft(parts));
+  if (menu && !menu.hidden) {
+    menu.style.left = joinLeft(parts);
+    parts.push(MODAL_W);
+  }
+  const stack = [
+    [inkRail, RAIL_W],
+    [zoomRail, RAIL_W],
+    [progressRail, RAIL_W],
+  ];
+  const pairOn = railVisible(pairRail);
+  const dictateOn = railVisible(dictateRail);
+  if (dictateOn && !pairOn) stack.push([dictateRail, DICTATE_W]);
+  for (const [panel, openW] of stack) {
+    if (!railVisible(panel)) {
+      placeCollapser(panel, "0");
+      continue;
+    }
+    panel.style.left = joinLeft(parts);
+    panel.style.width = barCollapsed(panel) ? COLLAPSED_W : "";
+    parts.push(barWidth(panel, openW));
+    placeCollapser(panel, joinLeft(parts));
+  }
+  const stackLeft = joinLeft(parts);
+  if (main) main.style.marginLeft = stackLeft;
+  if (task) task.style.left = stackLeft;
+  const chat = document.querySelector(".chat-tray--immerse:not([hidden])");
+  if (chat) chat.style.left = stackLeft;
+  const contentParts = chat ? parts.concat(MODAL_W) : parts.slice();
+  const contentLeft = joinLeft(contentParts);
+  const panes = [readPane, zoomPane].filter(Boolean);
+  if (pairOn) {
+    const pairW = barWidth(pairRail, RAIL_W);
+    const dictateW = dictateOn ? barWidth(dictateRail, DICTATE_W) : "0";
+    const used = contentParts.concat(pairW);
+    if (dictateOn) used.push(dictateW);
+    const half = `calc((100% - (${used.join(" + ")})) / 2)`;
+    if (readPane) {
+      readPane.style.left = contentLeft;
+      readPane.style.right = "auto";
+      readPane.style.width = half;
+    }
+    pairRail.style.left = joinLeft(contentParts.concat(half));
+    pairRail.style.width = barCollapsed(pairRail) ? COLLAPSED_W : "";
+    placeCollapser(pairRail, joinLeft(contentParts.concat(half, pairW)));
+    if (dictateOn) {
+      dictateRail.style.left = joinLeft(contentParts.concat(half, pairW));
+      dictateRail.style.width = barCollapsed(dictateRail) ? COLLAPSED_W : "";
+      placeCollapser(dictateRail, joinLeft(contentParts.concat(half, pairW, dictateW)));
+    } else {
+      placeCollapser(dictateRail, "0");
+    }
+    if (zoomPane) {
+      zoomPane.style.left = joinLeft(contentParts.concat(half, pairW, dictateOn ? dictateW : "0"));
+      zoomPane.style.right = "auto";
+      zoomPane.style.width = dictateOn ? `calc(${half} - ${dictateW})` : half;
+    }
+    document.querySelectorAll(".homework-task__modal, .homework-review-progress").forEach((node) => {
+      node.style.left = joinLeft(contentParts.concat(half, pairW, dictateOn ? dictateW : "0"));
+    });
+  } else {
+    placeCollapser(pairRail, "0");
+    if (!dictateOn) placeCollapser(dictateRail, "0");
+    panes.forEach((pane) => {
+      pane.style.left = contentLeft;
+      pane.style.right = "0";
+      pane.style.width = "";
+    });
+    document.querySelectorAll(".homework-task__modal, .homework-review-progress").forEach((node) => {
+      node.style.left = contentLeft;
+    });
+  }
+}
+
+function mountClassCollapsers() {
+  const siteRail = document.querySelector("[data-site-rail]");
+  if (siteRail) {
+    keepBarLabel(siteRail, "Menú");
+    collapseButton(siteRail, "Plegar menú", "Mostrar menú");
+  }
+  if (inkRail) {
+    keepBarLabel(inkRail, "Clase");
+    collapseButton(inkRail, "Plegar clase", "Mostrar clase");
+  }
+  if (zoomRail) {
+    keepBarLabel(zoomRail, "Actividad");
+    collapseButton(zoomRail, "Plegar actividad", "Mostrar actividad");
+  }
+  if (progressRail) {
+    keepBarLabel(progressRail, "Progreso");
+    collapseButton(progressRail, "Plegar progreso", "Mostrar progreso");
+  }
+  if (pairRail) {
+    keepBarLabel(pairRail, "Preguntas");
+    collapseButton(pairRail, "Plegar preguntas", "Mostrar preguntas");
+  }
+  if (dictateRail) {
+    keepBarLabel(dictateRail, "Dictado");
+    collapseButton(dictateRail, "Plegar dictado", "Mostrar dictado");
+  }
+  const menu = document.querySelector(".site-menu");
+  if (menu) new MutationObserver(() => layoutBars()).observe(menu, { attributes: true, attributeFilter: ["hidden"] });
+  layoutBars();
+}
+
 function build() {
   root.replaceChildren();
   stage = el("div", { class: "homework-task__stage" });
@@ -258,6 +439,7 @@ function build() {
   pairRail = el("aside", { class: "homework-progress-rail homework-pair-rail", "aria-label": "Preguntas" });
   dictateRail = el("aside", { class: "homework-dictate-rail", "aria-label": "Dictado" });
   document.body.append(inkRail, zoomRail, progressRail, pairRail, dictateRail);
+  mountClassCollapsers();
   readPane = el("div", { class: "homework-task__zoom homework-task__read", hidden: "", role: "region", "aria-label": "Clase inmersiva" });
   zoomPane = el("div", { class: "homework-task__zoom", hidden: "", role: "region", "aria-label": "Actividad inmersiva" });
   document.body.append(readPane, zoomPane);
@@ -269,6 +451,7 @@ function build() {
   fragTray = el("aside", { class: "v2-frag-tray", hidden: "", "aria-label": "Fragmentos" });
   document.body.append(fragTray);
   window.addEventListener("resize", () => {
+    layoutBars();
     fitSheet();
     fitAskAnswer();
   });
@@ -1403,7 +1586,7 @@ function overSheetStage(event) {
   const box = stage.getBoundingClientRect();
   if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) return false;
   if (!(event.target instanceof Element)) return true;
-  return !event.target.closest(".homework-task__modal, .error-modal, .site-menu, .site-rail, .homework-ink-rail, .homework-zoom-rail, .homework-progress-rail, .homework-dictate-rail, .v2-frag-tray, .chat-tray, .agent-sidebar");
+  return !event.target.closest(".homework-task__modal, .error-modal, .site-menu, .site-rail, .homework-ink-rail, .homework-zoom-rail, .homework-progress-rail, .homework-dictate-rail, .v2-frag-tray, .chat-tray, .agent-sidebar, .v2-collapse");
 }
 
 function zoomSheetAt(clientX, clientY, factor) {
@@ -2049,6 +2232,7 @@ function paintModes() {
     if (readPane) readPane.hidden = true;
     if (zoomPane) zoomPane.hidden = true;
     document.body.classList.remove("homework-progress-rail-on", "homework-zoom-rail-on", "homework-pair-rail-on", "homework-dictate-rail-on");
+    layoutBars();
     return;
   }
   const classOn = state.mode === "class" || state.mode === "pair";
@@ -2058,6 +2242,7 @@ function paintModes() {
   document.body.classList.toggle("homework-zoom-rail-on", askOn);
   document.body.classList.toggle("homework-pair-rail-on", state.mode === "pair");
   document.body.classList.toggle("homework-dictate-rail-on", dictateOn && state.data?.access?.dictado !== false);
+  layoutBars();
   readPane.hidden = !classOn;
   zoomPane.hidden = !askOn;
   readPane.classList.toggle("homework-task--pair", state.mode === "pair");
@@ -2238,7 +2423,8 @@ function revealProgressDot(dots) {
 
 function fillProgress(rail, units, at, onPick, onPrev, onNext, speak) {
   if (!rail) return;
-  rail.replaceChildren();
+  const label = keepBarLabel(rail, rail === pairRail ? "Preguntas" : "Progreso");
+  rail.replaceChildren(label);
   const dots = el("div", { class: "homework-progress-rail__dots" });
   const list = el("div", { class: "homework-task__zoom-dots" });
   units.forEach((unit, index) => {
@@ -2277,7 +2463,7 @@ function classSpeakButton() {
 
 function paintDictateRail() {
   if (!dictateRail) return;
-  dictateRail.replaceChildren();
+  dictateRail.replaceChildren(keepBarLabel(dictateRail, "Dictado"));
   const units = dictateUnits();
   const list = el("div", { class: "homework-dictate-rail__list" });
   const canVoice = state.data?.access?.dictado !== false && state.data?.access?.audio !== false;
@@ -2299,6 +2485,7 @@ function paintDictateRail() {
     list.append(row);
   });
   dictateRail.append(list);
+  layoutBars();
 }
 
 function paintZoomRail() {
@@ -2326,7 +2513,8 @@ function paintZoomRail() {
       tools.append(railButton("Chat", toggleChat, { icon: "forum", pressed: Boolean(state.chat?.isOpen?.()) }));
     }
   }
-  zoomRail.replaceChildren(tools);
+  zoomRail.replaceChildren(keepBarLabel(zoomRail, "Actividad"), tools);
+  layoutBars();
 }
 
 function undoLast() {
@@ -2399,10 +2587,12 @@ function toggleChat() {
       context: askChatContext,
     });
     document.body.append(state.chat.tray);
+    new MutationObserver(() => layoutBars()).observe(state.chat.tray, { attributes: true, attributeFilter: ["hidden"] });
   }
   if (state.chat.isOpen()) state.chat.close();
   else state.chat.open();
   paintZoomRail();
+  layoutBars();
 }
 
 function paintRail() {
@@ -2442,6 +2632,7 @@ function paintRail() {
     }
   }
   rail.replaceChildren(...nodes);
+  layoutBars();
 }
 
 function paintSheetRail() {
@@ -2478,8 +2669,9 @@ function paintDrawRail() {
   if (!inkRail) return;
   if (stage) stage.dataset.tool = state.tool;
   if (document.body.classList.contains("homework-plan-sheet")) {
-    inkRail.replaceChildren();
+    inkRail.replaceChildren(keepBarLabel(inkRail, "Clase"));
     inkRail.hidden = true;
+    layoutBars();
     return;
   }
   inkRail.hidden = false;
@@ -2517,7 +2709,8 @@ function paintDrawRail() {
       paintRail();
     }, { mark: `h${page.index}`, pressed: state.sheet === page.index }));
   }
-  inkRail.replaceChildren(modes, tools, sheets);
+  inkRail.replaceChildren(keepBarLabel(inkRail, "Clase"), modes, tools, sheets);
+  layoutBars();
 }
 
 function paintClock() {
