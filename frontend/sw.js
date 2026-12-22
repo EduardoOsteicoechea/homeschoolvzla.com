@@ -1,9 +1,9 @@
-const CACHE = "hs-shell-v162";
+const CACHE = "hs-shell-v163";
 const SHELL = [
   "/css/site.css",
   "/js/app.js",
   "/js/lib/chat-tray.js",
-  "/js/pages/actividades-editor.js",
+  // "/js/pages/actividades-editor.js",
   "/js/lib/api.js",
   "/js/lib/auth.js",
   "/js/lib/dev-log.js",
@@ -20,8 +20,8 @@ const SHELL = [
   "/js/lib/eoschool-curriculum-treats.js",
   "/js/lib/eoschool-curriculum-api.js",
   "/js/lib/jokes-riddles-1000.json.js",
-  "/app/clases/index.html",
-  "/app/actividades/editor/index.html",
+  // "/app/clases/index.html",
+  // "/app/actividades/editor/index.html",
   "/app/v2/clases/index.html",
   "/app/v2/creador/index.html",
   "/app/v2/marketplace/index.html",
@@ -48,8 +48,8 @@ function shellPath(url) {
   if (path.startsWith("/api/")) return false;
   if (sheetIndex(url)) return true;
   if (path.startsWith("/js/") || path.startsWith("/css/")) return true;
-  if (path === "/app/clases" || path.startsWith("/app/clases/")) return true;
-  if (path.startsWith("/app/actividades/editor")) return true;
+  // if (path === "/app/clases" || path.startsWith("/app/clases/")) return true;
+  // if (path.startsWith("/app/actividades/editor")) return true;
   if (path.startsWith("/app/v2/")) return true;
   return false;
 }
@@ -81,8 +81,8 @@ async function fromCache(request, url) {
   if (request.mode !== "navigate") return null;
   const index = sheetIndex(url);
   if (index) return caches.match(index);
-  if (url.pathname.startsWith("/app/clases")) return caches.match("/app/clases/index.html");
-  if (url.pathname.startsWith("/app/actividades/editor")) return caches.match("/app/actividades/editor/index.html");
+  // if (url.pathname.startsWith("/app/clases")) return caches.match("/app/clases/index.html");
+  // if (url.pathname.startsWith("/app/actividades/editor")) return caches.match("/app/actividades/editor/index.html");
   if (url.pathname.startsWith("/app/v2/clases")) return caches.match("/app/v2/clases/index.html");
   if (url.pathname.startsWith("/app/v2/creador")) return caches.match("/app/v2/creador/index.html");
   if (url.pathname.startsWith("/app/v2/marketplace")) return caches.match("/app/v2/marketplace/index.html");

@@ -5,8 +5,8 @@ const STUDENT_ROUTES = [
   { prefix: ["salidas"], tail: [] },
   { prefix: ["portafolio"], tail: ["1"] },
   { prefix: ["trabajosemestral"], tail: ["1"] },
-  { prefix: ["clases"], tail: [] },
-  { prefix: ["actividades", "editor"], tail: [] },
+  // { prefix: ["clases"], tail: [] },
+  // { prefix: ["actividades", "editor"], tail: [] },
 ];
 
 function appParts() {
@@ -43,7 +43,12 @@ export function routeTail() {
 }
 
 export function clasesPath(studentKey, tail = []) {
-  return [APP, "clases", studentKey, ...tail].map((part, i) => (i === 0 ? part : encodeURIComponent(part))).join("/");
+  const q = new URLSearchParams();
+  if (studentKey) q.set("studentKey", studentKey);
+  if (tail[2]) q.set("planDay", String(tail[2]));
+  if (tail[3]) q.set("section", String(tail[3]));
+  const qs = q.toString();
+  return qs ? `/app/v2/clases?${qs}` : "/app/v2/clases";
 }
 
 export function studentPath(studentKey, tail) {

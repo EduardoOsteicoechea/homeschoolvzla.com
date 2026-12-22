@@ -204,6 +204,9 @@ func cleanLastClass(raw string) (string, bool) {
 	if path == "" || len(path) > 180 || strings.Contains(path, "..") || strings.ContainsAny(path, "?#\\ ") {
 		return "", false
 	}
+	if path == "/app/v2/clases" {
+		return path, true
+	}
 	const prefix = "/app/clases/"
 	if !strings.HasPrefix(path, prefix) {
 		return "", false
@@ -241,7 +244,7 @@ func (a *App) putLastClass(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, r, http.StatusBadRequest, "invalid_request", "Revisa la clase e intenta de nuevo.")
 		return
 	}
-	if user.Role == roleStudent {
+	if user.Role == roleStudent && strings.HasPrefix(path, "/app/clases/") {
 		parts := strings.Split(strings.TrimPrefix(path, "/app/clases/"), "/")
 		if normalizeEoschoolCurriculumStudentKey(parts[0]) != normalizeEoschoolCurriculumStudentKey(user.StudentKey) {
 			a.writeSafeError(w, r, http.StatusForbidden, "forbidden")

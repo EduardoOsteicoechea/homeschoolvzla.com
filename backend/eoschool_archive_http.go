@@ -306,8 +306,11 @@ func (a *App) postCurriculumArchiveHandler(w http.ResponseWriter, r *http.Reques
 		return
 	}
 	if !found {
-		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
-		return
+		if body.PlanDay < homeworkV2FromDay {
+			a.writeSafeError(w, r, http.StatusNotFound, "not_found")
+			return
+		}
+		doc = EoschoolCurriculumProgressDoc{Grade: eoschoolCurriculumDefaultGrade}
 	}
 	if a.s3media == nil {
 		a.mustLogf(r, "curriculum.archive.s3", "day", body.PlanDay)
@@ -419,8 +422,11 @@ func (a *App) getCurriculumArchiveHandler(w http.ResponseWriter, r *http.Request
 		return
 	}
 	if !found {
-		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
-		return
+		if planDay < homeworkV2FromDay {
+			a.writeSafeError(w, r, http.StatusNotFound, "not_found")
+			return
+		}
+		doc = EoschoolCurriculumProgressDoc{Grade: eoschoolCurriculumDefaultGrade}
 	}
 	year := pdf.HomeworkCalendar(planDay).Year()
 	stamp := strings.TrimSpace(r.URL.Query().Get("at"))

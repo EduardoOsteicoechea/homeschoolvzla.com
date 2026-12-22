@@ -105,6 +105,7 @@
 | web | La comparación de programas incluye Inglés: Chile 3.º básico, España LOMLOE segundo ciclo y la meta local de Homeschool Venezuela. Las clases de Inglés no cambian. | El programa de Inglés no tenía con qué contrastarse, y la clase del día 56 no seguía un sílabo de lengua. |
 | web | La hoja v2 de matemática pinta cada ejercicio y su respuesta en el módulo de la cuadrícula. Las hojas de filas llenan de izquierda a derecha y el título queda encima de lo que abre. | La planilla salía en blanco y las preguntas se repartían por las cuatro columnas, lejos de su título. |
 | web | Cualquier cuenta con sesión entra a clases v2, al creador, al marketplace y a x-ray, igual que el administrador. Planes sigue en el administrador. | Esas pantallas y el API pedían rol admin, y el resto de las cuentas no podía usar la app v2. |
+| web | Cada día de clases v2 tiene la nube y la carpeta del archivo. La copia guarda la hoja v2 con la tinta, las fotos y los puntajes en `app/archive/`. El menú abre Clases en `/app/v2/clases`. Las rutas de la app v1 quedan comentadas y redirigen ahí. | El tablero v2 no podía respaldar el día, y el menú todavía llevaba a la app anterior. |
 
 ## Siguiente, en orden
 

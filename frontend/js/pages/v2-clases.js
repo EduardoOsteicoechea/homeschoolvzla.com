@@ -1,11 +1,12 @@
 import { shellReady } from "/js/app.js";
 if (!(await shellReady)) await new Promise(() => {});
-import { apiSend } from "/js/lib/api.js";
+import { apiBinary, apiSend } from "/js/lib/api.js";
+import { showErrorModal } from "/js/lib/error-modal.js";
 import { createChatTray } from "/js/lib/chat-tray.js";
 import { refreshAuthSession } from "/js/lib/auth.js";
 import { apiFail, requireService } from "/js/lib/productGate.js";
 import { loadComparisonClass } from "/js/lib/eoschool-grade3-compare.js?v=7";
-import { paintComparisonRow } from "/js/lib/eoschool-comparison-load.js?v=13";
+import { paintComparisonRow } from "/js/lib/eoschool-comparison-load.js?v=14";
 import {
   blankSheetSVG,
   cropItem,
@@ -600,6 +601,251 @@ function showDayPlan(day, doc) {
   paintRail();
 }
 
+function archiveStampLabel(stamp) {
+  const match = /^(\d{4})(\d{2})(\d{2})t(\d{2})(\d{2})(\d{2})z$/.exec(stamp);
+  if (!match) return stamp;
+  const date = new Date(Date.UTC(+match[1], +match[2] - 1, +match[3], +match[4], +match[5], +match[6]));
+  return date.toLocaleString("es", { dateStyle: "medium", timeStyle: "short" });
+}
+
+function downloadBlob(blob, name) {
+  const url = URL.createObjectURL(blob);
+  const link = el("a", { href: url, download: name });
+  document.body.append(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
+function wait(ms) {
+  return new Promise((resolve) => { window.setTimeout(resolve, ms); });
+}
+
+async function pullArchive(day, stamp, kind) {
+  const params = new URLSearchParams({ studentKey: state.studentKey, planDay: String(day), at: stamp, kind });
+  const result = await apiBinary(`/eoschool/curriculum/archive?${params}`);
+  if (!result.blob) {
+    showErrorModal({
+      message: result.data?.message || "No se pudo bajar el archivo.",
+      requestId: result.requestId,
+    });
+    return;
+  }
+  downloadBlob(result.blob, result.filename || `dia-${day}.${kind}`);
+}
+
+async function fillDayArchive(day, box) {
+  box.replaceChildren(el("p", { class: "hint" }, "Cargando…"));
+  const params = new URLSearchParams({ studentKey: state.studentKey, planDay: String(day) });
+  const { status, data, requestId } = await apiSend(`/eoschool/curriculum/archive?${params}`, { cache: "no-store" });
+  if (status < 200 || status >= 300) {
+    box.replaceChildren(el("p", { class: "hint" }, "No se pudo cargar el archivo."));
+    showErrorModal({ message: data?.message || "No se pudo cargar el archivo.", requestId });
+    return;
+  }
+  const copies = Array.isArray(data.copies) ? data.copies : [];
+  if (!copies.length) {
+    box.replaceChildren(el("p", { class: "hint" }, "Todavía no hay copias de este día."));
+    return;
+  }
+  box.replaceChildren();
+  for (const copy of copies) {
+    const stamp = String(copy?.at || "");
+    if (!stamp) continue;
+    const row = el("div", { class: "homework-task__archive-row" });
+    const pdf = el("button", { type: "button", class: "btn" }, archiveStampLabel(stamp));
+    pdf.addEventListener("click", () => { void pullArchive(day, stamp, "pdf"); });
+    const zip = el("button", {
+      type: "button",
+      class: "homework-task__day-download",
+      title: "Bajar las piezas",
+      "aria-label": `Bajar las piezas del ${archiveStampLabel(stamp)}`,
+    });
+    zip.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "folder_zip"));
+    zip.addEventListener("click", () => { void pullArchive(day, stamp, "zip"); });
+    row.append(pdf, zip);
+    box.append(row);
+  }
+}
+
+async function toggleDayArchive(day, box) {
+  if (!box.hidden) {
+    box.hidden = true;
+    return;
+  }
+  box.hidden = false;
+  await fillDayArchive(day, box);
+}
+
+let archiveWatch = null;
+
+function openArchiveProgress(title) {
+  closeArchiveProgress();
+  const host = el("div", {
+    class: "homework-review-progress",
+    role: "dialog",
+    "aria-modal": "true",
+    "aria-labelledby": "homework-archive-progress-title",
+  });
+  const box = el("div", { class: "homework-task__dialog" });
+  const step = el("p", { class: "homework-review-progress__step" }, "Preparando el día");
+  const waitLine = el("p", { class: "homework-review-progress__wait" }, "En este paso desde hace 0 s");
+  const track = el("div", { class: "homework-review-progress__track" });
+  const fill = el("div", { class: "homework-review-progress__fill" });
+  track.append(fill);
+  const count = el("p", { class: "homework-review-progress__count" }, "");
+  const cancel = el("button", { type: "button", class: "button" }, "Cancelar");
+  box.append(
+    el("p", { class: "homework-task__dialog-title", id: "homework-archive-progress-title" }, title),
+    step,
+    waitLine,
+    track,
+    count,
+    cancel,
+  );
+  host.append(box);
+  document.body.append(host);
+  archiveWatch = { host, step, waitLine, fill, count, cancelled: false, failed: false, stepText: "Preparando el día", stepAt: Date.now(), id: "" };
+  cancel.addEventListener("click", () => {
+    if (archiveWatch?.failed) {
+      closeArchiveProgress();
+      return;
+    }
+    void cancelArchiveWatch();
+  });
+  archiveWatch.timer = window.setInterval(paintArchiveWait, 1000);
+}
+
+function paintArchiveProgress(done, total, step) {
+  const watch = archiveWatch;
+  if (!watch || watch.cancelled || watch.failed) return;
+  const text = String(step || "").trim() || "Preparando el día";
+  if (text !== watch.stepText) {
+    watch.stepText = text;
+    watch.step.textContent = text;
+  }
+  const ratio = total > 0 ? Math.max(0, Math.min(1, done / total)) : 0;
+  watch.fill.style.transform = `scaleX(${ratio})`;
+  watch.count.textContent = total > 0 ? `${done} de ${total}` : "";
+  paintArchiveWait();
+}
+
+function paintArchiveWait() {
+  const watch = archiveWatch;
+  if (!watch) return;
+  const seconds = Math.max(0, Math.round((Date.now() - watch.stepAt) / 1000));
+  watch.waitLine.textContent = `En este paso desde hace ${seconds} s`;
+}
+
+function closeArchiveProgress() {
+  const watch = archiveWatch;
+  if (!watch) return;
+  window.clearInterval(watch.timer);
+  watch.host.remove();
+  archiveWatch = null;
+}
+
+function failArchiveProgress(message) {
+  const watch = archiveWatch;
+  if (!watch) return;
+  watch.failed = true;
+  watch.step.textContent = message;
+  const button = watch.host.querySelector("button");
+  if (button) button.textContent = "Cerrar";
+}
+
+async function cancelArchiveWatch() {
+  const watch = archiveWatch;
+  if (!watch || watch.cancelled) return;
+  watch.cancelled = true;
+  const id = watch.id;
+  closeArchiveProgress();
+  if (!id) return;
+  await apiSend("/eoschool/curriculum/archive/cancel", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id }),
+  }, { timeoutMs: 15000 });
+}
+
+async function watchArchive(id) {
+  const deadline = Date.now() + (4 * 60 * 1000);
+  while (Date.now() < deadline) {
+    if (!archiveWatch || archiveWatch.cancelled) return { cancelled: true };
+    await wait(400);
+    if (!archiveWatch || archiveWatch.cancelled) return { cancelled: true };
+    const st = await apiSend(
+      `/eoschool/curriculum/archive?id=${encodeURIComponent(id)}`,
+      { method: "GET" },
+      { timeoutMs: 20000 },
+    );
+    if (!archiveWatch || archiveWatch.cancelled) return { cancelled: true };
+    if (st.status === 0 || st.status === 502 || st.status === 503 || st.status === 504) continue;
+    if (st.status < 200 || st.status >= 300) {
+      return { error: st.data?.message || "No se pudo guardar el archivo.", requestId: st.requestId };
+    }
+    paintArchiveProgress(Number(st.data.done) || 0, Number(st.data.total) || 0, st.data.step);
+    if (st.data.status === "cancelled") return { cancelled: true };
+    if (st.data.status === "error") {
+      return { error: st.data.message || "No se pudo guardar el archivo.", requestId: st.requestId };
+    }
+    if (st.data.status === "done") return { stamp: st.data.stamp };
+  }
+  return { error: "El archivo está tardando. Inténtalo otra vez." };
+}
+
+async function saveDayArchive(day, button) {
+  if (!state.studentKey) return;
+  if (!window.confirm(`¿Guardar una copia del día ${day} con las respuestas y los puntajes? Queda en el archivo y se baja el PDF.`)) return;
+  button.disabled = true;
+  const previous = button.title;
+  button.title = "Guardando…";
+  openArchiveProgress(`Archivo del día ${day}`);
+  try {
+    const start = await apiSend("/eoschool/curriculum/archive", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ studentKey: state.studentKey, planDay: day }),
+    }, { timeoutMs: 20000 });
+    if (!archiveWatch || archiveWatch.cancelled) {
+      if (start.data?.id) {
+        await apiSend("/eoschool/curriculum/archive/cancel", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: start.data.id }),
+        }, { timeoutMs: 15000 });
+      }
+      return;
+    }
+    if (start.status < 200 || start.status >= 300 || !start.data?.id) {
+      failArchiveProgress(start.data?.message || "No se pudo guardar el archivo.");
+      return;
+    }
+    archiveWatch.id = start.data.id;
+    const watched = await watchArchive(start.data.id);
+    if (!archiveWatch || watched.cancelled || archiveWatch.cancelled) return;
+    if (watched.error) {
+      failArchiveProgress(watched.error);
+      return;
+    }
+    paintArchiveProgress(1, 1, "Bajando el PDF");
+    const params = new URLSearchParams({ studentKey: state.studentKey, planDay: String(day), at: watched.stamp, kind: "pdf" });
+    const result = await apiBinary(`/eoschool/curriculum/archive?${params}`, {}, { timeoutMs: 60000 });
+    if (!archiveWatch || archiveWatch.cancelled) return;
+    if (!result.blob) {
+      failArchiveProgress("La copia quedó guardada. No se pudo bajar el PDF.");
+      return;
+    }
+    downloadBlob(result.blob, result.filename || `dia-${day}.pdf`);
+    closeArchiveProgress();
+    const box = button.closest("article")?.querySelector(".homework-task__archive");
+    if (box && !box.hidden) await fillDayArchive(day, box);
+  } finally {
+    button.disabled = false;
+    button.title = previous;
+  }
+}
+
 function dayCard(day) {
   const card = el("article", {
     class: "product-dash__card eoschool-curriculum__day-card",
@@ -613,8 +859,28 @@ function dayCard(day) {
     title: `Día ${day}`,
     "aria-label": `Día ${day}`,
   }, String(day));
-  head.append(el("p", { class: "homework-task__day-date" }, dayDate(day)), bubble);
+  const downloadDay = el("button", {
+    type: "button",
+    class: "homework-task__day-download",
+    title: "Archivar el día",
+    "aria-label": `Archivar el día ${day}`,
+  });
+  downloadDay.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "cloud_download"));
+  downloadDay.addEventListener("click", () => { void saveDayArchive(day, downloadDay); });
+  const viewArchive = el("button", {
+    type: "button",
+    class: "homework-task__day-download",
+    title: "Ver el archivo",
+    "aria-label": `Ver el archivo del día ${day}`,
+  });
+  viewArchive.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "folder_open"));
+  const archiveList = el("div", { class: "homework-task__archive", hidden: "" });
+  viewArchive.addEventListener("click", () => { void toggleDayArchive(day, archiveList); });
+  head.append(el("p", { class: "homework-task__day-date" }, dayDate(day)));
+  if (day >= FROM_DAY) head.append(downloadDay, viewArchive);
+  head.append(bubble);
   body.append(head);
+  if (day >= FROM_DAY) body.append(archiveList);
   if (day < FROM_DAY) {
     body.append(el("p", { class: "homework-task__empty" }, "Las clases v2 empiezan el día 56."));
     bubble.disabled = true;

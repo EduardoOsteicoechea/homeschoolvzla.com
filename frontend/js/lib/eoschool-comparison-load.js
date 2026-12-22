@@ -1,6 +1,6 @@
 import { showErrorModal } from "./error-modal.js";
 import { apiSend } from "./api.js";
-import { clasesPath } from "./routes.js";
+import { clasesPath } from "./routes.js?v=2";
 import { loadComparisonArea } from "./eoschool-grade3-compare.js?v=7";
 
 const AREAS = new Set(["len", "mat", "cie", "ide", "eng"]);
@@ -329,7 +329,7 @@ function classButton(lesson) {
   const link = document.createElement("a");
   link.className = "standards-card__preview";
   link.textContent = "Clase";
-  link.href = "/app/clases";
+  link.href = "/app/v2/clases";
   void classStudentKey().then((student) => {
     if (student) link.href = clasesPath(student, tail);
   });

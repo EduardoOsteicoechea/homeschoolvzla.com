@@ -1,4 +1,4 @@
-import { initComparisonLoad, ensureEnglishCompare } from "/js/lib/eoschool-comparison-load.js?v=13";
+import { initComparisonLoad, ensureEnglishCompare } from "/js/lib/eoschool-comparison-load.js?v=14";
 import { loadComparisonArea } from "/js/lib/eoschool-grade3-compare.js?v=7";
 
 const LEVELS = [{ id: "3", title: "3.er grado", icon: "school" }];

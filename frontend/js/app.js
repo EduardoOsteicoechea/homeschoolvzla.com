@@ -4,7 +4,7 @@ import { authFailedOffline, currentSession, refreshAuthSession } from "./lib/aut
 import { absorbLegacyInk, hasHomework } from "./lib/homework-store.js";
 import { startErrorModal } from "./lib/error-modal.js";
 import { createChatTray } from "./lib/chat-tray.js";
-import { clasesPath, isStudentRoute, routeStudentKey, studentPath } from "./lib/routes.js";
+import { isStudentRoute, routeStudentKey, studentPath } from "./lib/routes.js";
 
 const LANDING = "/";
 const LOGIN = "/entrar";
@@ -21,13 +21,27 @@ async function redirectToStudent() {
 }
 
 function studentFromLastClass(path) {
-  if (typeof path !== "string" || !path.startsWith("/app/clases/")) return "";
-  const student = path.slice("/app/clases/".length).split("/").filter(Boolean)[0] || "";
+  if (typeof path !== "string") return "";
+  let student = "";
+  if (path.startsWith("/app/clases/")) {
+    student = path.slice("/app/clases/".length).split("/").filter(Boolean)[0] || "";
+  } else if (path.startsWith("/app/v2/clases")) {
+    try {
+      student = new URL(path, location.origin).searchParams.get("studentKey") || "";
+    } catch {
+      student = "";
+    }
+  }
   try {
     return decodeURIComponent(student);
   } catch {
     return student;
   }
+}
+
+function v2ClasesHome(path) {
+  const student = studentFromLastClass(path);
+  return student ? `/app/v2/clases?studentKey=${encodeURIComponent(student)}` : "/app/v2/clases";
 }
 
 const FONT_KEY = "hs-font-px";
@@ -202,7 +216,7 @@ function mountSiteChrome() {
   outIcon.setAttribute("aria-hidden", "true");
   outIcon.textContent = "logout";
   logout.append(outIcon, document.createTextNode("Salir"));
-  const clases = menuLink("/app/clases", "school", "Clases", "auth");
+  const clases = menuLink("/app/v2/clases", "school", "Clases", "auth");
   clases.classList.add("button");
   list.append(
     clases,
@@ -218,9 +232,8 @@ function mountSiteChrome() {
     menuLink("/app/tutores", "supervisor_account", "Tutores", "coordinator"),
     menuLink("/app/gestionartutores", "person_add", "Usuarios", "admin"),
     menuLink("/app/preparacion", "edit_note", "Preparación", "admin"),
-    menuLink("/app/v2/clases", "school", "clases-v2", "auth"),
-    menuLink("/app/v2/creador", "edit_note", "creador-v2", "auth"),
-    menuLink("/app/v2/marketplace", "storefront", "marketplace-v1", "auth"),
+    menuLink("/app/v2/creador", "edit_note", "Creador", "auth"),
+    menuLink("/app/v2/marketplace", "storefront", "Marketplace", "auth"),
     menuLink("/app/planes", "payments", "Planes", "admin"),
     menuLink("/app/xray", "biotech", "X-ray", "auth"),
     menuLink("/app/clavesapi", "key", "Claves de API", "admin"),
@@ -392,7 +405,7 @@ function bindLogin() {
     if (res.status === 200) {
       consumeAntibot(button);
       const next = res.data?.lastClass;
-      location.assign(typeof next === "string" && next.startsWith("/app/clases/") ? next : "/app/clases");
+      location.assign(v2ClasesHome(next));
       return;
     }
     loginNote(form, "Revisa el usuario y la contraseña.");
@@ -469,21 +482,14 @@ export async function bootShell() {
       return false;
     }
   }
+  if (authed && (location.pathname === "/app/clases" || location.pathname.startsWith("/app/clases/") || location.pathname === "/app/actividades" || location.pathname.startsWith("/app/actividades/"))) {
+    location.replace(v2ClasesHome(currentSession()?.lastClass));
+    return false;
+  }
   if (authed && isStudentRoute() && !routeStudentKey()) {
-    const parts = location.pathname.split("/").filter(Boolean);
-    const clasesHome = parts.length === 2 && parts[0] === "app" && parts[1] === "clases";
-    if (clasesHome) {
-      const student = studentFromLastClass(currentSession()?.lastClass);
-      if (student) {
-        location.replace(clasesPath(student));
-        return false;
-      }
-      await redirectToStudent();
-      return false;
-    }
     const saved = currentSession()?.lastClass;
-    if (typeof saved === "string" && saved.startsWith("/app/clases/") && saved !== location.pathname) {
-      location.replace(saved);
+    if (typeof saved === "string" && (saved.startsWith("/app/clases/") || saved.startsWith("/app/v2/clases")) && saved !== location.pathname) {
+      location.replace(v2ClasesHome(saved));
       return false;
     }
     await redirectToStudent();

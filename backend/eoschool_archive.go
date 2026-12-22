@@ -83,6 +83,9 @@ type archiveManifestItem struct {
 }
 
 func (a *App) buildDayArchive(ctx context.Context, ownerID, studentKey string, planDay int, doc EoschoolCurriculumProgressDoc, beat func(done, total int, step string)) (dayArchive, error) {
+	if planDay >= homeworkV2FromDay {
+		return a.buildDayArchiveV2(ctx, ownerID, studentKey, planDay, doc, beat)
+	}
 	ids := pdf.HomeworkSectionIDs(planDay)
 	if len(ids) == 0 {
 		return dayArchive{}, errArchiveEmpty

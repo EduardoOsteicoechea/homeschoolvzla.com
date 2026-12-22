@@ -3,7 +3,7 @@ import { apiSend } from "/js/lib/api.js";
 import { showErrorModal } from "/js/lib/error-modal.js";
 
 if (!(await shellReady)) await new Promise(() => {});
-location.replace("/app/clases");
+location.replace("/app/v2/clases");
 await new Promise(() => {});
 
 const SUBJECTS = {
