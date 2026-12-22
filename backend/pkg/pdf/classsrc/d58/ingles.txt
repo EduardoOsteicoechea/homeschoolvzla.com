@@ -1,40 +1,84 @@
-@@TITULO Inglés — Sin el modelo a la vista
+@@TITULO Inglés — El nombre, el número y el lugar
 @@SUB Día 58 · 23 de diciembre de 2026
 
-Lo que aprendes hoy: a rehacer la frase de la caja si faltó, o a corregir una palabra si ya la escribiste.
-Esto es importante porque: el repaso del taller de cajas y filtros no pide otro tiempo verbal. It sigue siendo una cosa. These sigue siendo varias, cerca. Una imagen ya hecha queda para el día 70.
+Lo que aprendes hoy: a recuperar el nombre, la cantidad y el lugar, o a corregir on e in si ya lo escribiste.
+Esto es importante porque: la fase es repaso o recuperación, en el taller de cajas y filtros. No se adelanta preguntar ni narrar. Una frase ya hecha se aparta para el día 70.
 
-## Si faltó la frase
+## Si faltó el día 57
 @@C
-It has six faces. It es una caja. Faces son las caras. Si la pared cambió, la frase de ayer era otra: una pared yellow, amarilla.
+This is a box. There are twelve filters. The lid is on the box. Box es caja. Twelve es doce. Lid es tapa. On es encima.
 
-Hoy no inventas el pasado ni el futuro. Recuperas una de esas dos ideas, la que no llegaste a escribir.
+Esos tres datos son el ejemplo esencial: el nombre, la cantidad y el lugar. No hace falta un objeto nuevo.
+
+## Si faltó el día 56
+@@C
+It has six faces. These are the edges. It nombra una sola cosa. These nombra varias, cerca. Faces son las caras. Edges son las aristas.
+
+Ese día sigue publicado. Hoy lo recuperas solo si faltó. No lo conviertes en el tema de la semana que viene.
 
 ## Si ya está hecho
-Tapas el modelo. Lees tu oración. Si una palabra no coincide con el dibujo, la corriges y lees otra vez, en inglés, sin traducirla en medio.
+@@C
+The filter is in the box. In es dentro. Si el filtro está dentro y escribiste on, esa palabra no coincide.
 
-Corregir una palabra no es copiar de nuevo la oración del día 56.
+On pone la tapa encima. In pone el filtro dentro. Lees tu frase. Cambias solo la palabra que no cabe. There is sirve para una. There are sirve para varias.
 
 ## Lo que no haces
-No agregas because ni una preposición nueva para completar un ciclo. Eliges la imagen de la caja azul o la de la pared amarilla, ya hecha, para el día 70.
+No preguntas How many, cuántos. No narras lo que pasó ayer. No pasas al tema siguiente.
+
+Eliges una frase que ya escribiste, la del día 56 o la del 57, para mostrarla el día 70.
 @@HOJA
 @@TITULO Actividades
 @@SUB Día 58 · 23 de diciembre de 2026 · La respuesta está en la clase.
 
 ## Actividades
-1. Contesta sí o no, en español: en la imagen, ¿these sirve para una sola pared?
-@@FIG 55
+1. Contesta sí o no, en español: ¿box significa caja?
 ____________________________________
 
-2. Elige una y escríbela, en inglés: it o these. Es la palabra de una sola caja. No escribas la oración.
+2. Elige una y escríbela, en español: tapa o filtro. Es lo que significa lid.
 ____________________________________
 
-3. Elige una y escríbela, en español: caras o aristas. Es lo que significa edges.
+3. Elige una y escríbela, en inglés: on o in. Sirve para el filtro, que está dentro. No escribas una oración.
+____________________________________
+
+4. Elige una y escríbela, en inglés: on o in. Sirve para la tapa, que está encima. No escribas una oración.
+____________________________________
+
+5. Contesta sí o no, en español: ¿twelve significa doce?
+____________________________________
+
+6. Escribe solo una palabra, en inglés. Es el número doce. No copies una oración.
+____________________________________
+
+7. Elige una y escríbela, en inglés: there is o there are. Sirve para one box. No escribas una oración.
+____________________________________
+
+8. Elige una y escríbela, en inglés: there is o there are. Sirve para twelve filters. No escribas una oración.
+____________________________________
+
+9. Contesta sí o no, en español: ¿in significa dentro?
+____________________________________
+
+10. Elige una y escríbela, en español: encima o dentro. Es lo que significa on.
+____________________________________
+
+11. Contesta sí o no, en español: ¿it nombra una sola cosa?
+____________________________________
+
+12. Elige una y escríbela, en inglés: it o these. Sirve para una sola caja. No escribas una oración.
+____________________________________
+
+13. Completa en inglés: This is a ___. Escribe solo la palabra que nombra el filtro. No copies otra frase.
+____________________________________
+
+14. Completa en inglés: The filter is ___ the box. Escribe solo la palabra que pone el filtro dentro. No escribas on.
+____________________________________
+
+15. Escribe en inglés una sola oración. Debe incluir lid y on. Debe llevar mayúscula y punto. No debe poner la tapa dentro.
 ____________________________________
 
 ## Escribe
-Si faltaste, escribe en inglés una oración. Debe incluir it y faces, con mayúscula y punto. No copies una oración que ya esté escrita en esta hoja.
+Si faltaste, escribe en inglés una oración. Debe incluir el nombre de un objeto, o twelve, o in. Debe llevar mayúscula y punto. No copies una oración que ya esté escrita en esta hoja.
 ____________________________________
 
-Si estás al día, escribe en inglés la palabra que corregiste y, en español, una frase corta de por qué no coincidía. Elige una imagen ya hecha para el día 70. No repitas las otras tareas.
+Si estás al día, escribe en inglés la palabra que corregiste, on o in, y en español una frase corta de por qué no coincidía. Elige una frase ya hecha para el día 70. No repitas las otras tareas.
 ____________________________________

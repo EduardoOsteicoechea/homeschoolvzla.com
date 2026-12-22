@@ -760,6 +760,14 @@ func homeworkV2ReflowPairs(doc *homeworkV2SheetDoc) {
 	}
 }
 
+func staleEnglishV2Sheet(planDay int, section string, sheet homeworkV2SheetDoc) bool {
+	if section != "eng" || (planDay != 57 && planDay != 58) {
+		return false
+	}
+	title := strings.TrimSpace(sheet.Title)
+	return title == "Inglés — Una pared distinta" || title == "Inglés — Sin el modelo a la vista"
+}
+
 func homeworkV2Title(text string, planDay int, section string) string {
 	for _, line := range strings.Split(text, "\n") {
 		line = strings.TrimSpace(line)
@@ -910,6 +918,18 @@ func (a *App) getHomeworkV2Handler(w http.ResponseWriter, r *http.Request) {
 	} else if err = a.homeworkV2Sheets().FindOne(r.Context(), bson.M{"_id": assign.SheetID}).Decode(&sheet); err != nil {
 		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
 		return
+	} else if staleEnglishV2Sheet(planDay, section, sheet) {
+		generated, genErr := generateHomeworkV2(planDay, section)
+		if genErr != nil {
+			a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+			return
+		}
+		generated.ID = sheet.ID
+		generated.AuthorID = sheet.AuthorID
+		generated.Author = sheet.Author
+		generated.Published = sheet.Published
+		generated.Uses = sheet.Uses
+		sheet = generated
 	}
 	works, _ := a.listHomeworkV2Work(r.Context(), ownerID, studentKey, planDay, section)
 	writeJSON(w, http.StatusOK, map[string]any{

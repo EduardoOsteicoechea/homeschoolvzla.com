@@ -1468,10 +1468,30 @@ func RenderSheetUnits(planDay int, section, src string) ([]HomeworkPage, error) 
 	var layout *SheetLayout
 	if !(planDay == 52 && section == "ia") {
 		if saved, ok := ActiveSheetLayout(planDay, section); ok {
-			layout = &saved
+			if !staleEnglishBoxes(planDay, section, saved) {
+				layout = &saved
+			}
 		}
 	}
 	return renderSheetUnits(planDay, section, src, layout)
+}
+
+// staleEnglishBoxes drops a three-question layout with a figure. Days 57 and 58
+// now carry fifteen questions and no drawing.
+func staleEnglishBoxes(planDay int, section string, layout SheetLayout) bool {
+	if section != "eng" || (planDay != 57 && planDay != 58) {
+		return false
+	}
+	preguntas := 0
+	for _, rect := range layout.Rects {
+		if rect.Type == "imagen" {
+			return true
+		}
+		if rect.Type == "pregunta" {
+			preguntas++
+		}
+	}
+	return preguntas < 15
 }
 
 func renderSheetUnits(planDay int, section, src string, layout *SheetLayout) ([]HomeworkPage, error) {
@@ -1723,7 +1743,7 @@ func renderSheetUnits(planDay int, section, src string, layout *SheetLayout) ([]
 				flow.paintSideFigure(0)
 			}
 		case "eng":
-			if planDay != 55 {
+			if planDay != 55 && planDay != 57 && planDay != 58 {
 				flow.paintBottomFigure(0)
 			}
 		case "bib":

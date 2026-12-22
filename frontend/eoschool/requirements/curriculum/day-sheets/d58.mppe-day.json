@@ -117,19 +117,19 @@
     {
       "id": "eng",
       "label": "Inglés",
-      "objective": "Recuperar: Singular y plural: it y these",
-      "learning": "Modelo: It has six faces. These are the edges.",
-      "canDo": "Escribo y leo una versión propia que coincide con la imagen.",
+      "objective": "Recuperar: nombrar, contar y ubicar.",
+      "learning": "Si faltó, recupera el nombre, la cantidad y el lugar. Si está al día, corrige on e in, o there is y there are.",
+      "canDo": "Escribo en inglés una frase propia con el nombre, la cantidad o el lugar.",
       "mode": "repaso",
       "activityKind": "review",
       "minutesEstimate": 4,
-      "topicShort": "Singular y plural: it y these",
+      "topicShort": "Nombrar, contar y ubicar",
       "activities": [
-        "Si faltaste, recupera solo lo esencial del día pendiente. Si estás al día, tapa el modelo. Corrige una palabra y lee tu frase sin traducirla.",
-        "Elige una imagen ya trabajada para el día 70. No repitas las demás tareas."
+        "Si faltaste, recupera el nombre, la cantidad y el lugar del día 57. Si faltó el día 56, recupera it y these. Si estás al día, corrige on e in.",
+        "Elige una frase ya trabajada para el día 70. No repitas las demás tareas."
       ],
       "references": [
-        "Inglés adicional · meta propia. Se evalúa la producción en inglés, no la traducción memorizada."
+        "Chile EN03 OA 13 y OA 14 · España LE2.2.2. Se evalúa la producción en inglés, no la traducción memorizada."
       ]
     },
     {

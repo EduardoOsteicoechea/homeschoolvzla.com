@@ -113,19 +113,19 @@
     {
       "id": "eng",
       "label": "Inglés",
-      "objective": "Practicar: Singular y plural: it y these",
-      "learning": "Modelo: It has six faces. These are the edges.",
-      "canDo": "Escribo y leo una versión propia que coincide con la imagen.",
+      "objective": "Aplicar: nombrar, contar hasta veinte y decir dónde está un objeto del taller.",
+      "learning": "Escribe a partir de un modelo: el nombre, la cantidad hasta veinte y el lugar.",
+      "canDo": "Escribo en inglés una frase propia con el nombre, la cantidad o el lugar.",
       "mode": "directo",
       "activityKind": "default",
       "minutesEstimate": 12,
-      "topicShort": "Singular y plural: it y these",
+      "topicShort": "Nombrar, contar y ubicar",
       "activities": [
-        "Cambia un detalle del dibujo y adapta la frase sin copiarla.",
-        "Une cada frase con el detalle que describe."
+        "Completa una oración del modelo con el nombre, el número o el lugar.",
+        "Escribe una frase distinta sobre otro objeto del taller. Esa frase se guarda para el día 70."
       ],
       "references": [
-        "Inglés adicional · meta propia. Se evalúa la producción en inglés, no la traducción memorizada."
+        "Chile EN03 OA 13 y OA 14 · España LE2.2.2. Se evalúa la producción en inglés, no la traducción memorizada."
       ]
     },
     {
