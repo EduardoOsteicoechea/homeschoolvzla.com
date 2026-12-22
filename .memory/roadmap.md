@@ -138,6 +138,7 @@
 | web | Las barras de clases v2 se pliegan con el mismo botón del creador. Plegada, queda una franja con el nombre en vertical, arriba, y ese texto solo se ve entonces. | Las barras ocupaban el ancho y no se podían recoger para ver la hoja. |
 | web | Clases v2 vuelve a abrir el tablero y la hoja después de añadir los plegadores. | El arranque llamaba a `build()` antes de crear las constantes de esas barras, y la página quedaba en blanco. |
 | web | El botón de plegar de clases v2 queda encima del tablero y de la hoja, entero sobre el borde de la barra. | El tablero tapaba la mitad del botón y solo se veía un semicírculo. |
+| web | En clases v2, la actividad inmersiva y el par inmersivo dejan 1 rem de relleno en el panel principal. | La pregunta y la clase llegaban al borde del panel. |
 
 ## Siguiente, en orden
 

@@ -97,7 +97,7 @@ La clase inmersiva de v2 lee el texto fuente de cada unidad, con `**negrita**` y
 
 En la barra de progreso de v2, los cuadritos van en un bloque que crece hasta las flechas de abajo y se desplaza, igual que las otras barras laterales. Cada barra de clases v2 se pliega con el botón del borde, igual que en el creador: queda una franja de `calc(var(--icon-size) * 1.25)` y el nombre se lee en vertical, hacia arriba y arriba, solo mientras está plegada. Ese botón queda por encima del tablero y de los diálogos de la clase, para que se vea el círculo entero.
 
-En la actividad inmersiva de v2, el recuadro de la pregunta y el de la respuesta guardan el mismo ancho, alto y sitio relativo que en el editor. La tinta sigue en coordenadas locales de la caja de respuesta, la misma que Fragment View marca en la hoja.
+En la actividad inmersiva de v2, el recuadro de la pregunta y el de la respuesta guardan el mismo ancho, alto y sitio relativo que en el editor. La tinta sigue en coordenadas locales de la caja de respuesta, la misma que Fragment View marca en la hoja. El panel de la actividad inmersiva y los dos paneles del par inmersivo dejan `var(--space-padding)` de relleno.
 
 En la hoja completa de clases v2 el lápiz no escribe. La hoja muestra la tinta de cada fragmento. La tinta entra solo en la actividad inmersiva, en el par y en el dictado. En esa hoja, un toque en la pregunta abre la actividad inmersiva en esa pregunta, el cuadrito de puntaje abre la explicación, y un toque en un recuadro de la clase abre la clase inmersiva en ese recuadro.
 

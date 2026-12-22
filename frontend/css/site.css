@@ -5790,6 +5790,12 @@ html[data-theme="dark"] .homework-task__bg:not([data-photo]) {
   left: calc((((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width)) * 2) + ((100% - (((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width)) * 2)) / 2));
 }
 
+body[data-page="v2-clases"].homework-zoom-rail-on:not(.homework-dictate-rail-on) .homework-task__zoom:not(.homework-task__read),
+body[data-page="v2-clases"].homework-pair-rail-on .homework-task__read.homework-task--pair,
+body[data-page="v2-clases"].homework-pair-rail-on .homework-task__zoom.homework-task--pair:not(.homework-task__read) {
+  padding: var(--space-padding);
+}
+
 body:has(.homework-task__zoom:not([hidden])) .homework-task__fit {
   visibility: hidden;
 }
