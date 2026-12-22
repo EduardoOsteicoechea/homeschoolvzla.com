@@ -115,6 +115,7 @@
 | web | Lenguaje del día 57 compara las dos reseñas con un criterio: coincidencia, prueba contra la consigna y ajuste o «por confirmar». Quince preguntas. | La clase anterior era corta y no daba el método para comparar las respuestas en grupo. |
 | web | Ciencias e Identidad del día 57 usan el mismo método largo: criterio, fallo de la idea vaga, pasos y «por confirmar». Ciencias elige el filtro de la grava. Identidad compara el registro del escriba con el del vendedor. | Las dos clases anteriores eran cortas y no daban el orden para explicar la prueba o la comparación. |
 | web | En la clase inmersiva, las flechas izquierda y derecha del teclado pasan a la diapositiva anterior o a la siguiente, si hay otra. | Había que pulsar las flechas de la barra, y el teclado no movía el párrafo. |
+| web | En los modos inmersivos de clases v2, el cuadrito de una pregunta ya revisada toma el color de su puntaje. Los que todavía no tienen nota se quedan como estaban. | Al volver a abrir la actividad, el par o el dictado, no se veía cuáles preguntas ya tenían nota. |
 
 ## Siguiente, en orden
 

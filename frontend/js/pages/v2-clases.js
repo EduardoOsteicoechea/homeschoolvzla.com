@@ -1364,6 +1364,22 @@ function scoreBand(score) {
   return "bad";
 }
 
+function itemScore(item) {
+  if (!item?.id) return null;
+  const work = (state.data?.works || []).find((row) => row.sheet === item.sheet && row.itemId === item.id);
+  if (work && work.score != null && Number.isFinite(Number(work.score))) return Number(work.score);
+  return null;
+}
+
+function unitScore(unit) {
+  const item = unit?.item?.id ? unit.item : unit;
+  const direct = itemScore(item);
+  if (direct != null) return direct;
+  if (!item?.pairId) return null;
+  const pair = (state.data?.class?.items || []).find((row) => row.id === item.pairId);
+  return itemScore(pair);
+}
+
 function scoreMark(score) {
   const band = scoreBand(score);
   if (band === "ok") return { icon: "check_circle", tone: "bien", label: "Bien" };
@@ -1648,6 +1664,9 @@ function fillProgress(rail, units, at, onPick, onPrev, onNext, speak) {
   units.forEach((unit, index) => {
     const button = el("button", { type: "button", class: "homework-task__zoom-dot", title: String(index + 1) }, String(index + 1));
     if (index === at) button.setAttribute("aria-current", "true");
+    const score = unitScore(unit);
+    const band = score == null ? "" : scoreBand(score);
+    if (band) button.dataset.mark = band;
     button.addEventListener("click", () => onPick(index));
     list.append(button);
   });
