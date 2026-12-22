@@ -1468,7 +1468,7 @@ func RenderSheetUnits(planDay int, section, src string) ([]HomeworkPage, error) 
 	var layout *SheetLayout
 	if !(planDay == 52 && section == "ia") {
 		if saved, ok := ActiveSheetLayout(planDay, section); ok {
-			if !staleEnglishBoxes(planDay, section, saved) {
+			if !staleQuestionBoxes(planDay, section, saved) {
 				layout = &saved
 			}
 		}
@@ -1476,10 +1476,14 @@ func RenderSheetUnits(planDay int, section, src string) ([]HomeworkPage, error) 
 	return renderSheetUnits(planDay, section, src, layout)
 }
 
-// staleEnglishBoxes drops a three-question layout with a figure. Days 57 and 58
-// now carry fifteen questions and no drawing.
-func staleEnglishBoxes(planDay int, section string, layout SheetLayout) bool {
-	if section != "eng" || (planDay != 57 && planDay != 58) {
+// staleQuestionBoxes drops a three-question layout with a figure. Day 57
+// Lenguaje, Identidad, Ciencias e Inglés, and day 58 Inglés, now carry
+// fifteen questions and no drawing.
+func staleQuestionBoxes(planDay int, section string, layout SheetLayout) bool {
+	switch {
+	case planDay == 57 && (section == "eng" || section == "len" || section == "ide" || section == "cie"):
+	case planDay == 58 && section == "eng":
+	default:
 		return false
 	}
 	preguntas := 0

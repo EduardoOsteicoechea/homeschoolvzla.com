@@ -1,37 +1,89 @@
-@@TITULO Ciencias — Grava y agua
+@@TITULO Ciencias — Filtros a escala
 @@SUB Día 57 · 22 de diciembre de 2026
 
-Lo que aprendes hoy: a elegir un filtro para separar grava del agua y a dibujar qué queda.
-Esto es importante porque: la fase es la aplicación guiada del taller de cajas y filtros. Ayer comparaste huecos. Hoy eliges uno para otro caso. El dibujo se guarda para el día 70.
+Lo que aprendes hoy: a identificar métodos sencillos para separar una mezcla y a decir cómo funcionan, eligiendo uno para sacar la grava del agua.
+Esto es importante porque: la fase es la aplicación guiada del taller de cajas y filtros. Ayer comparaste huecos. Hoy eliges un método para otro caso. Lo que expliques se guarda para el día 70.
 
 ## El caso de hoy
 @@C
 En un vaso hay agua y grava. Quieres el agua sin piedras. Eliges el filtro de hueco chico: el agua pasa y la grava se queda encima.
 
-Separar es dejar cada parte en su lugar. No hace falta hervir ni hablar de lo que no se ve.
+Separar es volver a repartir las partes de una mezcla usando una diferencia que sí existe. Aquí la diferencia es el tamaño: la piedra es más grande que el hueco. Filtrar es pasar la mezcla por un filtro. Lo que se queda arriba se llama retenido. Lo que atraviesa se llama filtrado.
 
-## Qué dibujas
-Dibujas el filtro, la grava arriba y el agua abajo. Rotulas las dos partes. Rotular es escribir el nombre al lado.
+Si eliges el hueco grande, la grava también puede colarse. Por eso ese filtro no sirve para este caso. El tamaño del material decide si pasa o se queda.
 
-Si eliges el hueco grande, la grava también puede colarse. Por eso no sirve para este caso.
+## Tres métodos sencillos
+@@C
+El tamizado separa sólidos de distinto tamaño con una malla o un colador. Sirve para piedras y arena seca. No separa un líquido ni la sal ya disuelta.
 
-## Se lo explicas a otra persona
-Un paso basta: «Elegí el hueco chico porque la piedra no pasa». La otra persona debe ver en tu dibujo la grava y el agua, cada una con su nombre.
+El filtrado separa un sólido que no se disolvió de un líquido. Sirve para tierra o grava en agua. El agua con sal atraviesa el filtro: la sal se disolvió y pasa con el agua.
+
+La evaporación hace que el líquido pase a gas. Así puedes recuperar lo que estaba disuelto, como la sal en el agua. Toma tiempo. Si no recoges el vapor, el agua se va y queda la sal.
+
+## Qué anotas y qué no inventas
+Anotas cuatro datos: qué se juntó, qué método usaste, qué diferencia hizo el trabajo y qué quedó en cada lado. Si no viste el resultado, lo marcas «por confirmar». No escribas «quedó limpio» sin comprobarlo.
+
+Cada método gana algo y pierde otra cosa. El tamiz es rápido con granos secos y no saca la sal del agua. El filtro atrapa la grava y deja pasar lo disuelto. La evaporación recupera la sal y pide tiempo.
+
+Filtrar agua con tierra no la vuelve segura para beber. Pueden quedar cosas que no se ven y que el filtro simple no frena. Eso también se marca con cuidado: no lo afirmas si no lo comprobaste.
+
+## El dibujo y el paso
+@@C
+Dibujas el filtro, la grava arriba y el agua abajo. Rotulas las dos partes. Rotular es escribir el nombre al lado. El detalle en el que te fijas primero es el tamaño del hueco, no el color del papel.
+
+Un paso basta para explicárselo a otra persona: elegiste el hueco chico porque la piedra no pasa. Esa persona tiene que ver en tu dibujo la grava y el agua, cada una con su nombre.
+
+El orden es este: miras qué hay mezclado, ves si las partes se ven o están disueltas, eliges tamiz, filtro o evaporación, separas, revisas los dos lados y anotas lo que falte. Esa explicación se guarda para el día 70.
 @@HOJA
 @@TITULO Actividades
 @@SUB Día 57 · 22 de diciembre de 2026 · La respuesta está en la clase.
 
 ## Actividades
-1. Contesta sí o no: en la imagen, ¿la grava queda arriba del filtro?
-@@FIG 55
+1. Contesta sí o no: en el vaso de hoy, ¿hay agua y grava?
 ____________________________________
 
 2. Elige una y escríbela: hueco grande o hueco chico. Es el que separa la grava del agua.
 ____________________________________
 
-3. Escribe solo una: grava o agua. Es lo que pasa al otro lado.
+3. Escribe solo una: grava o agua. Es lo que pasa al otro lado del filtro de hueco chico.
+____________________________________
+
+4. Escribe solo una: grava o agua. Es lo que se queda encima de ese filtro.
+____________________________________
+
+5. Contesta sí o no: ¿separar es volver a repartir las partes de una mezcla?
+____________________________________
+
+6. Elige una y escríbela: tamizado o filtrado. Sirve para piedras y arena seca de distinto tamaño.
+____________________________________
+
+7. Elige una y escríbela: tamizado o filtrado. Sirve para sacar la grava del agua.
+____________________________________
+
+8. Contesta sí o no: ¿un filtro de papel saca la sal ya disuelta del agua?
+____________________________________
+
+9. Contesta sí o no: si eliges el hueco grande, ¿la grava puede colarse?
+____________________________________
+
+10. Elige una y escríbela: evaporación o tamizado. Sirve para recuperar la sal cuando el agua se va en gas.
+____________________________________
+
+11. Contesta sí o no: si no viste el resultado, ¿lo marcas «por confirmar»?
+____________________________________
+
+12. Contesta sí o no: después de filtrar agua con tierra, ¿puedes asegurar que ya es segura para beber?
+____________________________________
+
+13. Contesta con una frase corta: qué diferencia usas para separar la grava del agua.
+____________________________________
+
+14. Contesta con una frase corta: qué queda arriba y qué queda abajo cuando filtras la grava.
+____________________________________
+
+15. Contesta con una frase corta: por qué el hueco grande no sirve para este caso.
 ____________________________________
 
 ## Escribe
-Contesta con una frase corta, en español. Di qué filtro elegiste y qué queda a cada lado. Esta frase se guarda para el día 70. No hables de moléculas.
+Contesta con una frase corta, en español. Di qué filtro elegiste y qué queda a cada lado. Esta frase se guarda para el día 70.
 ____________________________________

@@ -1,39 +1,88 @@
-@@TITULO Lenguaje — La reseña que da una razón
+@@TITULO Lenguaje — Dos recomendaciones
 @@SUB Día 57 · 22 de diciembre de 2026
 
-Lo que aprendes hoy: a comparar dos reseñas y a marcar la que da una razón.
+Lo que aprendes hoy: a participar en la comparación de respuestas con el grupo y con quien enseña, y a marcar la reseña que da una razón.
 Esto es importante porque: en la aplicación guiada del taller de cajas y filtros, recomendar no es decir «me gusta». Hace falta título, autor y motivo. La reseña marcada se guarda para el día 70.
 
 ## Dos papeles sobre el mismo cuento
 @@C
-Los dos hablan de «La caja vacía», de Ana Ríos. El papel A dice: «Me gusta». El papel B dice: «Lo elijo porque la caja se abre al final».
+Los dos papeles hablan de «La caja vacía», de Ana Ríos. El papel A dice: «Me gusta». El papel B dice: «Lo elijo porque la caja se abre al final».
 
-Una reseña es un texto corto que recomienda. Una razón dice por qué. «Me gusta» no dice en qué te fijaste.
+Una reseña es un texto corto que recomienda una obra. Una razón dice por qué la eliges. «Me gusta» habla de tu ánimo. No dice en qué te fijaste. El papel B sí trae un motivo: nombra lo que pasa en el cuento.
 
-## Qué marcas
-Marcas el papel que trae el motivo. El motivo es la razón de la elección. El otro papel nombra la obra, pero no explica.
+Otro caso: un papel dice «Azul de cartón es bonito». El otro dice: «Lo elijo porque el poema juega con la palabra azul». El segundo se puede comprobar. El primero no dice qué miraste.
 
-No hace falta copiar el cuento. Hace falta ver cuál respuesta se puede comprobar.
+## Comparar dos respuestas
+Comparar respuestas es poner lado a lado lo que dijiste tú y lo que dijo otra persona. Miras en qué coinciden, en qué cambian y qué parte del texto sostiene cada una.
 
-## Se lo dices a otra persona
-Explicas un paso: primero el título, después el autor, después la razón. La otra persona debe poder repetir esos tres datos.
+Primero escuchas la otra respuesta sin cortarla. Después preguntas de dónde salió esa idea. Al final decides si las dos coinciden, si se diferencian, o si falta preguntarle a quien enseña.
 
-Si solo repite «me gusta», la reseña no alcanzó.
+Si las dos personas solo dicen «yo tengo razón», nadie ve qué parte de la pregunta se leyó mal. Hablar más fuerte o escribir más largo no da la razón. La razón la da la prueba.
+
+## Incompleta, inventada y el respeto
+Una respuesta incompleta le falta una parte, pero no contradice el texto. Una respuesta inventada mete un dato que el papel no dice. Si no sabes si la otra respuesta vale, la marcas «por confirmar».
+
+Un desacuerdo señala que falta un dato o una prueba. Una falta de respeto es burlarse o cortar a quien habla. Puedes no estar de acuerdo y seguir escuchando.
+
+Si falta el título o el autor, no lo completes inventando. Lo marcas «por confirmar». Inventar el dato rompe el rastro: ya no se sabe de dónde salió.
+
+## El orden para marcar
+@@C
+Lees tu respuesta y la del otro papel. Marcas qué coincide y qué cambia. Pides el motivo de cada una. Compruebas contra la consigna. Lo dudoso queda «por confirmar».
+
+La reseña que marcas trae título, autor y razón. El título es el nombre de la obra. El autor es quien la escribió. El motivo es la razón de la elección. Si solo queda «me gusta», la reseña no alcanzó.
+
+Se lo explicas a otra persona en ese orden. Esa persona tiene que poder repetir los tres datos. La reseña marcada, con su razón, se guarda para el día 70.
 @@HOJA
 @@TITULO Actividades
 @@SUB Día 57 · 22 de diciembre de 2026 · La respuesta está en la clase.
 
 ## Actividades
-1. Contesta sí o no: en la imagen, ¿el papel A da una razón?
-@@FIG 55
+1. Contesta sí o no: ¿el papel A, que solo dice «me gusta», da una razón?
 ____________________________________
 
-2. Elige una y escríbela: papel A o papel B. No se dice aquí cuál trae el motivo.
+2. Elige una y escríbela: papel A o papel B. Es el que trae el motivo.
 ____________________________________
 
-3. Escribe solo una: título, autor o motivo. Es el dato que falta cuando alguien dice solo «me gusta».
+3. Escribe solo uno: título, autor o motivo. Es el dato que falta cuando alguien dice solo «me gusta».
+____________________________________
+
+4. Contesta sí o no: ¿una reseña es un texto corto que recomienda una obra?
+____________________________________
+
+5. Elige una y escríbela: «me gusta» o «lo elijo porque la caja se abre al final». Es la frase que se puede comprobar.
+____________________________________
+
+6. Contesta sí o no: ¿hablar más fuerte da la razón cuando dos respuestas no coinciden?
+____________________________________
+
+7. Elige una y escríbela: incompleta o inventada. Es la respuesta a la que le falta una parte, pero no contradice el texto.
+____________________________________
+
+8. Elige una y escríbela: incompleta o inventada. Es la respuesta que mete un dato que el papel no dice.
+____________________________________
+
+9. Contesta sí o no: si falta el título, ¿lo marcas «por confirmar» en vez de inventarlo?
+____________________________________
+
+10. Elige una y escríbela: desacuerdo o falta de respeto. Es señalar que falta una prueba, sin burlarse.
+____________________________________
+
+11. Contesta sí o no: ¿primero escuchas la otra respuesta y después preguntas de dónde salió?
+____________________________________
+
+12. Escribe solo uno: título, autor o motivo. Es el nombre de la obra.
+____________________________________
+
+13. Escribe solo uno: título, autor o motivo. Es quien escribió el cuento.
+____________________________________
+
+14. Contesta con una frase corta: qué miras cuando comparas dos respuestas.
+____________________________________
+
+15. Escribe solo una: la caja se abre al final, o el color del papel. Es la pista del papel que da una razón.
 ____________________________________
 
 ## Escribe
-Contesta con una frase corta, en español. Da título, autor y motivo de una obra distinta de «La caja vacía». Puede ser «Azul de cartón» u otra que conozcas. Esta frase se guarda para el día 70.
+Contesta con una frase corta, en español. Da título, autor y motivo de una obra distinta de «La caja vacía». Puede ser «Azul de cartón» u otra que conozcas. Explica un paso a otra persona. Esta frase se guarda para el día 70.
 ____________________________________

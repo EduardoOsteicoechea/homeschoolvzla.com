@@ -1,38 +1,91 @@
-@@TITULO Identidad — El escriba y el vendedor
+@@TITULO Identidad — Del papiro a la caja
 @@SUB Día 57 · 22 de diciembre de 2026
 
-Lo que aprendes hoy: a comparar cómo un escriba de otro tiempo y un vendedor de hoy anotan cantidades.
+Lo que aprendes hoy: a comparar cómo vivía la gente en otro tiempo y en otro lugar, mirando cómo un escriba y un vendedor de hoy anotan cantidades.
 Esto es importante porque: en la aplicación guiada del taller de cajas y filtros, la cantidad dice cuánto hay. El registro que expliques se guarda para el día 70.
 
-## La tablilla
+## La tablilla y el papiro
 @@C
-Un escriba es la persona que escribía para otros. En una tablilla anota «grano: diez marcas». Cada marca vale una medida. No usa nuestros números.
+Un escriba es la persona que escribía para otros. En una tablilla, o en un papiro, anota «grano: diez marcas». El papiro es una hoja hecha con una planta. Cada marca vale una medida. No usa nuestros números.
 
-Anotar es dejar el dato guardado. Una cantidad es el cuánto.
+Anotar es dejar el dato guardado. Una cantidad es el cuánto. Si dices solo «antes», no fijas la época ni el lugar. Época es el momento. Lugar es el sitio concreto. Sin esos dos datos, la comparación se mezcla.
+
+Otro caso: en un puerto de otro tiempo, alguien anota sacos con rayas en una tabla. El lugar es el puerto. La época no es hoy. Si no hay una pista de ese registro, lo marcas «por confirmar».
 
 ## El cuaderno de hoy
 @@C
-Un vendedor de cajas escribe «arroz: 10». El 10 es la misma idea: cuántas unidades hay. La unidad es cada caja o cada medida.
+Un vendedor de cajas escribe «arroz: 10». El 10 es la misma idea: cuántas unidades hay. La unidad es cada caja o cada medida. El cuaderno es el soporte de hoy, el objeto donde queda el dato.
 
-Cambió el signo. No cambió la necesidad de no perder la cuenta.
+Cambió el signo: de marcas o rayas a un número. No cambió la necesidad de no perder la cuenta antes de abrir la caja. Comparar es poner lado a lado el registro de otro tiempo y el de hoy, sin adivinar lo que la pista no dice.
 
-## Qué le explicas a otra persona
-Le muestras los dos registros y dices qué cambió: las marcas y el número. Después dices qué permanece: saber cuánto hay antes de abrir la caja.
+Si el número del cuaderno no coincide con las cajas, el registro falla. Igual fallaba una marca de más en la tablilla. El error de cuenta no depende del material.
 
-Si el número no coincide con las cajas, el registro falla. Igual fallaba una marca de más en la tablilla.
+Otro caso de hoy: en la caja del taller alguien anota «filtros: 8». El 8 dice cuántos hay. Si no anota, al abrir la caja hay que contar otra vez. La necesidad de no perder la cuenta sigue, aunque el soporte sea un cuaderno y no un papiro.
+
+## Cambio y continuidad
+Un cambio es lo que se transformó. Una continuidad es lo que sigue parecido. Aquí cambió la forma de anotar. Sigue la necesidad de saber cuánto hay.
+
+No digas «antes todo era igual» ni «antes todo era peor». Esas frases meten en el mismo saco a personas de siglos y lugares distintos. Hoy tampoco todos anotan igual: cambian el papel, la herramienta y el sitio.
+
+Para una comparación justa anotas cuatro datos: época y lugar, el aspecto, la pista y qué cambió o qué siguió. El aspecto de hoy es el registro de cantidades. La pista es la tablilla, el papiro o el cuaderno. Si falta la pista, marcas «por confirmar».
+
+## Lo que le explicas a otra persona
+@@C
+Le muestras los dos registros. Primero dices la época y el lugar del escriba, si la pista los trae. Después dices el aspecto: cómo se anota la cantidad. Luego dices un cambio y una continuidad.
+
+Si la pista no dice el año o el pueblo, no lo inventas. Lo marcas «por confirmar». Una fecha sola no dice cómo se anotaba. La comparación sí: miras el signo viejo y el número de hoy.
+
+Marcas una pista del registro viejo: la tablilla, el papiro o las marcas. Esa pista no es el color ni el precio. Sin ella, la comparación queda «por confirmar».
+
+El orden es este: fijas época y lugar, eliges el mismo aspecto, anotas un cambio y una continuidad, revisas la pista y marcas la duda. Esa explicación se guarda para el día 70.
 @@HOJA
 @@TITULO Actividades
 @@SUB Día 57 · 22 de diciembre de 2026 · La respuesta está en la clase.
 
 ## Actividades
-1. Contesta sí o no: en la imagen, ¿la tablilla y el cuaderno anotan una cantidad?
-@@FIG 55
+1. Contesta sí o no: ¿la tablilla y el cuaderno anotan una cantidad?
 ____________________________________
 
 2. Elige una y escríbela: marcas o número. Es la forma del escriba.
 ____________________________________
 
-3. Contesta con una frase corta: ¿qué necesidad permanece en los dos registros?
+3. Elige una y escríbela: marcas o número. Es la forma del vendedor de hoy.
+____________________________________
+
+4. Contesta sí o no: ¿un escriba es la persona que escribía para otros?
+____________________________________
+
+5. Contesta sí o no: si dices solo «antes», ¿ya fijaste la época y el lugar?
+____________________________________
+
+6. Elige una y escríbela: época o lugar. Es el momento en el tiempo.
+____________________________________
+
+7. Elige una y escríbela: época o lugar. Es el sitio concreto, como un puerto.
+____________________________________
+
+8. Contesta sí o no: ¿el papiro es una hoja hecha con una planta?
+____________________________________
+
+9. Elige una y escríbela: cambio o continuidad. Es pasar de marcas a un número.
+____________________________________
+
+10. Elige una y escríbela: cambio o continuidad. Es seguir necesitando saber cuánto hay.
+____________________________________
+
+11. Contesta sí o no: si la pista no dice el año, ¿lo marcas «por confirmar»?
+____________________________________
+
+12. Contesta sí o no: ¿«antes todo era igual» mezcla épocas y lugares sin comprobarlos?
+____________________________________
+
+13. Contesta con una frase corta: qué necesidad permanece en los dos registros.
+____________________________________
+
+14. Contesta con una frase corta: qué cambió del registro del escriba al cuaderno de hoy.
+____________________________________
+
+15. Escribe solo uno: tablilla, color o precio. Es una pista del registro viejo.
 ____________________________________
 
 ## Escribe
