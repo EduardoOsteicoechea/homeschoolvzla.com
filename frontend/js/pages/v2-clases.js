@@ -1646,7 +1646,8 @@ async function reviewAll() {
     if (reviewStopped()) return;
     if (data) {
       rows.push({ item: items[i], data });
-      if (data.average != null) average = data.average;
+      const nextAverage = scoreNumber(data.average);
+      if (nextAverage != null) average = nextAverage;
     }
   }
   closeReviewProgress();
@@ -1752,13 +1753,29 @@ function openSavedScore(item) {
   showScore([{ item, data }], work.score);
 }
 
+function scoreNumber(value) {
+  if (value && typeof value === "object" && value.average != null) value = value.average;
+  const n = Number(value);
+  return Number.isFinite(n) ? n : null;
+}
+
+function rowsAverage(rows) {
+  const scores = [];
+  for (const row of rows || []) {
+    const n = scoreNumber(row?.data?.score);
+    if (n != null) scores.push(n);
+  }
+  if (!scores.length) return null;
+  return Math.round(scores.reduce((sum, n) => sum + n, 0) / scores.length);
+}
+
 function showScore(rows, average) {
   const host = reviewHost();
   host.hidden = false;
-  const shown = rows.length === 1 ? rows[0]?.data?.score : average;
-  const mean = Number(shown);
-  const band = scoreBand(shown);
-  const verdict = scoreVerdict(shown);
+  const shown = rows.length === 1 ? scoreNumber(rows[0]?.data?.score) : (scoreNumber(average) ?? rowsAverage(rows));
+  const mean = shown == null ? NaN : shown;
+  const band = scoreBand(mean);
+  const verdict = scoreVerdict(mean);
   host._title.textContent = Number.isFinite(mean) ? `Revisión · ${Math.round(mean)}` : "Revisión";
   const side = el("aside", { class: "homework-task__grade-side" });
   if (verdict) {
