@@ -1477,11 +1477,11 @@ func RenderSheetUnits(planDay int, section, src string) ([]HomeworkPage, error) 
 }
 
 // staleQuestionBoxes drops a three-question layout with a figure. Day 57
-// Lenguaje, Identidad, Ciencias e Inglés, and day 58 Inglés, now carry
+// Biblia, Lenguaje, Identidad, Ciencias e Inglés, and day 58 Inglés, now carry
 // fifteen questions and no drawing.
 func staleQuestionBoxes(planDay int, section string, layout SheetLayout) bool {
 	switch {
-	case planDay == 57 && (section == "eng" || section == "len" || section == "ide" || section == "cie"):
+	case planDay == 57 && (section == "eng" || section == "len" || section == "ide" || section == "cie" || section == "bib"):
 	case planDay == 58 && section == "eng":
 	default:
 		return false
