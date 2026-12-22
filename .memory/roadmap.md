@@ -112,6 +112,7 @@
 | web | Inglés del día 57, aplicación guiada, escribe desde un modelo el nombre, la cantidad hasta veinte y el lugar de otro objeto del taller. La frase propia se guarda para el día 70. | La ficha pide aplicar el modelo, y un dato que no está se marca «por confirmar». |
 | web | Lenguaje, Identidad y Ciencias del día 57 llenan la clase y llevan quince preguntas, sin figura. Lenguaje compara dos reseñas y marca la que da una razón. Identidad compara el registro del escriba con el del vendedor. Ciencias elige el filtro para la grava y nombra tamiz, filtro y evaporación. | Las tres hojas tenían tres preguntas y un dibujo, y no alcanzaban para la aplicación guiada. |
 | web | Biblia del día 57 abre como la del día 56: solo la hoja de actividad, con quince preguntas en tres bloques, y la hoja de evidencias. Las citas son Números 6 y 7, Salmos 97 a 99 y Juan 6. | La hoja anterior traía una clase corta y tres preguntas, y no seguía las citas del día. |
+| web | Lenguaje del día 57 compara las dos reseñas con un criterio: coincidencia, prueba contra la consigna y ajuste o «por confirmar». Quince preguntas. | La clase anterior era corta y no daba el método para comparar las respuestas en grupo. |
 
 ## Siguiente, en orden
 

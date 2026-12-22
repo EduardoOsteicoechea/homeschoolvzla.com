@@ -1,83 +1,119 @@
 @@TITULO Lenguaje — Dos recomendaciones
 @@SUB Día 57 · 22 de diciembre de 2026
 
-Lo que aprendes hoy: a participar en la comparación de respuestas con el grupo y con quien enseña, y a marcar la reseña que da una razón.
-Esto es importante porque: en la aplicación guiada del taller de cajas y filtros, recomendar no es decir «me gusta». Hace falta título, autor y motivo. La reseña marcada se guarda para el día 70.
+Lo que aprendes hoy: a participar en la comparación de respuestas de una prueba o una tarea, junto al grupo y a quien enseña, para ver en qué coinciden, en qué cambian y cuál se sostiene mejor en lo que se pidió.
+Esto es importante porque: en la aplicación guiada del taller de cajas y filtros, dos reseñas del mismo cuento no se comparan votando. Hace falta título, autor y motivo. La reseña marcada se guarda para el día 70.
 
-## Dos papeles sobre el mismo cuento
+Hola. Hoy vas a trabajar en un problema que parece sencillo, pero en realidad es un ejercicio de **lógica, escucha y precisión**: comparar dos respuestas distintas sin pelear ni adivinar quién tiene razón.
+
+Si lees esto despacio, en voz alta o en silencio, deteniéndote a pensar en cada ejemplo, al terminar tendrás un método que puedes usar cada vez que corrijas una evaluación en grupo o con quien enseña.
+
+## Qué es una comparación con criterio
 @@C
-Los dos papeles hablan de «La caja vacía», de Ana Ríos. El papel A dice: «Me gusta». El papel B dice: «Lo elijo porque la caja se abre al final».
+Los dos papeles hablan de «La caja vacía», de Ana Ríos. El papel A dice: «Me gusta». El papel B dice: «Lo elijo porque la caja se abre al final». Comparar esas dos respuestas no es votar cuál suena más bonita. Es usar una **estructura lógica**: un orden fijo de pasos donde cada parte depende de la anterior para que el resultado se pueda comprobar.
 
-Una reseña es un texto corto que recomienda una obra. Una razón dice por qué la eliges. «Me gusta» habla de tu ánimo. No dice en qué te fijaste. El papel B sí trae un motivo: nombra lo que pasa en el cuento.
+* Si falta la **pregunta original** (lo que realmente se pidió), no puedes saber cuál respuesta contesta mejor.
+* Si comparas **sin pedir la prueba** (de dónde sacó la idea cada persona), la charla se convierte en una pelea de opiniones.
+* Si aplicas un **criterio claro** (si la respuesta cumple lo pedido y no contradice el texto), la decisión deja de ser un azar.
 
-Otro caso: un papel dice «Azul de cartón es bonito». El otro dice: «Lo elijo porque el poema juega con la palabra azul». El segundo se puede comprobar. El primero no dice qué miraste.
+Una reseña es un texto corto que recomienda una obra. El criterio de hoy pide título, autor y motivo. «Me gusta» habla del ánimo. No dice en qué te fijaste.
 
-## Comparar dos respuestas
-Comparar respuestas es poner lado a lado lo que dijiste tú y lo que dijo otra persona. Miras en qué coinciden, en qué cambian y qué parte del texto sostiene cada una.
-
-Primero escuchas la otra respuesta sin cortarla. Después preguntas de dónde salió esa idea. Al final decides si las dos coinciden, si se diferencian, o si falta preguntarle a quien enseña.
-
-Si las dos personas solo dicen «yo tengo razón», nadie ve qué parte de la pregunta se leyó mal. Hablar más fuerte o escribir más largo no da la razón. La razón la da la prueba.
-
-## Incompleta, inventada y el respeto
-Una respuesta incompleta le falta una parte, pero no contradice el texto. Una respuesta inventada mete un dato que el papel no dice. Si no sabes si la otra respuesta vale, la marcas «por confirmar».
-
-Un desacuerdo señala que falta un dato o una prueba. Una falta de respeto es burlarse o cortar a quien habla. Puedes no estar de acuerdo y seguir escuchando.
-
-Si falta el título o el autor, no lo completes inventando. Lo marcas «por confirmar». Inventar el dato rompe el rastro: ya no se sabe de dónde salió.
-
-## El orden para marcar
+## El fallo de comparar respuestas a ciegas
 @@C
-Lees tu respuesta y la del otro papel. Marcas qué coincide y qué cambia. Pides el motivo de cada una. Compruebas contra la consigna. Lo dudoso queda «por confirmar».
+Piensa en este intercambio: «Yo marqué el papel A y tú el B. Mi respuesta está bien porque yo sí leí». ¿Qué ocurre si intentas corregir así?
 
-La reseña que marcas trae título, autor y razón. El título es el nombre de la obra. El autor es quien la escribió. El motivo es la razón de la elección. Si solo queda «me gusta», la reseña no alcanzó.
+1. **No hay referencia:** no se relee la consigna para ver qué exigía exactamente.
+2. **No hay evidencia:** decir «yo leí» habla de tu esfuerzo, no de si la reseña trae una razón.
+3. **No hay distinción:** no sabes si la otra respuesta está mal o si solo está incompleta.
+4. **No hay cierre útil:** aunque alguien diga «tienes razón», nadie entendió por qué.
 
-Se lo explicas a otra persona en ese orden. Esa persona tiene que poder repetir los tres datos. La reseña marcada, con su razón, se guarda para el día 70.
+En otras palabras: comparar respuestas sin criterio es como intentar decidir si dos llaves abren una puerta sin mirar la cerradura.
+
+## Los tres pasos obligatorios
+@@C
+Para que un intercambio sirva, sigues tres pasos en orden. Volvamos a los dos papeles.
+
+* **Paso A — Acuerdo y diferencia:** primero nombras qué tienen en común y en qué cambian. Los dos papeles hablan de «La caja vacía». Solo el papel B explica **por qué** lo elige.
+* **Paso B — Prueba contra la pregunta:** luego revisas qué pedía la consigna. Pedía una razón, no solo el gusto. El papel A dice algo que puede ser cierto, pero no responde el motivo.
+* **Paso C — Ajuste o consulta:** decides si tu respuesta se queda, si se completa con lo que faltaba, o si hay una duda que debe revisar quien enseña.
+
+**Regla de control de integridad:** si dos respuestas parecen válidas y no sabes si la segunda cumple el criterio, no inventes una regla. Marca ese punto como **«por confirmar»**. Inventar reglas rompe el rastro: ya no se sabe de dónde salió la corrección.
+
+## Desacuerdo, respeto y tipos de error
+@@C
+No todo lo que pasa en el grupo tiene el mismo peso.
+
+* **Desacuerdo:** dices «a tu respuesta le falta el motivo que pide la consigna».
+* **Falta de respeto:** te burlas, interrumpes o atacas a quien habló. Un intercambio mira la idea cuando falta prueba, no a la persona.
+* **Respuesta incompleta:** el papel A dice «me gusta». Puede ser cierto, pero omite la razón.
+* **Respuesta inventada:** alguien escribe «lo elijo porque el cuento habla de un dragón». Mete un dato que el texto no dice.
+
+Cuando escuchas al otro antes de hablar, ves si solo le faltaba un pedazo o si había un error de fondo. Otro caso: un papel dice «Azul de cartón es bonito» y el otro dice «lo elijo porque el poema juega con la palabra azul». El segundo se puede comprobar.
+
+## El orden al hablar y la práctica
+@@C
+Cuando comparas en voz alta, el orden cambia cómo te entienden:
+
+1. **Primero:** lees o nombras la pregunta exacta.
+2. **Segundo:** dices qué respondiste tú y qué respondió el compañero, empezando por lo que sí coincide.
+3. **Tercero:** señalas la diferencia y la comparas contra la pregunta.
+4. **Cuarto:** si queda una duda, la dejas «por confirmar».
+
+A veces dos reglas chocan: ceder el turno para escuchar toma más tiempo al principio, y te ahorra discutir sobre algo que no era. Aceptar que una respuesta corta está más completa que una larga cuesta, y te ayuda a corregir de verdad.
+
+Antes de las preguntas, llena estas cuatro líneas con los dos papeles de «La caja vacía»:
+
+1. **Pregunta revisada:** qué pedía exactamente.
+2. **Coincidencia y diferencia:** en qué se parecen y en qué cambian.
+3. **Cuál responde mejor y por qué:** incompleta, inventada o completa según la consigna.
+4. **Duda para quien enseña (o «ninguna»).**
+
+Léelo en voz alta una vez. Esa comparación, con título, autor y motivo, se guarda para el día 70.
 @@HOJA
 @@TITULO Actividades
 @@SUB Día 57 · 22 de diciembre de 2026 · La respuesta está en la clase.
 
 ## Actividades
-1. Contesta sí o no: ¿el papel A, que solo dice «me gusta», da una razón?
+1. Contesta sí o no: ¿comparar dos respuestas es votar cuál suena más bonita?
 ____________________________________
 
 2. Elige una y escríbela: papel A o papel B. Es el que trae el motivo.
 ____________________________________
 
-3. Escribe solo uno: título, autor o motivo. Es el dato que falta cuando alguien dice solo «me gusta».
+3. Contesta sí o no: ¿el papel A, que solo dice «me gusta», da una razón?
 ____________________________________
 
-4. Contesta sí o no: ¿una reseña es un texto corto que recomienda una obra?
+4. Elige una y escríbela: incompleta o inventada. Es el papel A, porque puede ser cierto y le falta el motivo.
 ____________________________________
 
-5. Elige una y escríbela: «me gusta» o «lo elijo porque la caja se abre al final». Es la frase que se puede comprobar.
+5. Elige una y escríbela: incompleta o inventada. Es decir que el cuento habla de un dragón, si el texto no lo dice.
 ____________________________________
 
-6. Contesta sí o no: ¿hablar más fuerte da la razón cuando dos respuestas no coinciden?
+6. Contesta sí o no: si nadie relee la consigna, ¿el grupo puede saber qué se pidió?
 ____________________________________
 
-7. Elige una y escríbela: incompleta o inventada. Es la respuesta a la que le falta una parte, pero no contradice el texto.
+7. Contesta sí o no: ¿«mi respuesta está bien porque yo sí leí» prueba que la reseña trae una razón?
 ____________________________________
 
-8. Elige una y escríbela: incompleta o inventada. Es la respuesta que mete un dato que el papel no dice.
+8. Elige una y escríbela: desacuerdo o falta de respeto. Es decir que falta el motivo, sin burlarse.
 ____________________________________
 
-9. Contesta sí o no: si falta el título, ¿lo marcas «por confirmar» en vez de inventarlo?
+9. Contesta sí o no: si no sabes si la otra reseña cumple el criterio, ¿la marcas «por confirmar»?
 ____________________________________
 
-10. Elige una y escríbela: desacuerdo o falta de respeto. Es señalar que falta una prueba, sin burlarse.
+10. Escribe solo uno: título, autor o motivo. Es el nombre de la obra.
 ____________________________________
 
-11. Contesta sí o no: ¿primero escuchas la otra respuesta y después preguntas de dónde salió?
+11. Escribe solo uno: título, autor o motivo. Es quien escribió el cuento.
 ____________________________________
 
-12. Escribe solo uno: título, autor o motivo. Es el nombre de la obra.
+12. Contesta sí o no: ¿primero nombras la pregunta y después comparas las dos respuestas?
 ____________________________________
 
-13. Escribe solo uno: título, autor o motivo. Es quien escribió el cuento.
+13. Elige una y escríbela: la corta que da la razón, o el párrafo largo que solo dice «me gusta». Es la que está mejor respaldada.
 ____________________________________
 
-14. Contesta con una frase corta: qué miras cuando comparas dos respuestas.
+14. Contesta sí o no: si la mayoría vota una reseña sin razón, ¿esa reseña ya cumple el criterio?
 ____________________________________
 
 15. Escribe solo una: la caja se abre al final, o el color del papel. Es la pista del papel que da una razón.
