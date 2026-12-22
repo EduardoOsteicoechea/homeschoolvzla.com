@@ -124,6 +124,7 @@
 | web | En clases v2, el cuadrito de puntaje de la pregunta y el cuadrito de color de la barra abren la explicación de esa nota. | El número se veía en la caja y en la barra, pero el toque no abría por qué quedó bien o mal. |
 | web | En la hoja completa de clases v2 el lápiz no escribe. Un toque en la pregunta abre la actividad inmersiva en esa pregunta, el cuadrito de puntaje abre la explicación, y un recuadro de la clase abre la clase inmersiva. | En la hoja se podía dibujar fuera de la actividad, y el toque no llevaba a la pregunta ni al párrafo. |
 | web | En clases v2, con la mano, la rueda del ratón acerca y aleja la hoja bajo el cursor, también mientras se arrastra. | Con la mano se podía mover la hoja, y la rueda no cambiaba el tamaño en ese modo. |
+| web | En la hoja completa de clases v2 se ve otra vez la tinta de cada fragmento. El lápiz sigue sin escribir ahí. | Al apagar el lápiz en la hoja, las respuestas escritas dejaron de verse. |
 
 ## Siguiente, en orden
 

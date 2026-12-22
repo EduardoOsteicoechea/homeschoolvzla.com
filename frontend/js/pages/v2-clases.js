@@ -1273,7 +1273,7 @@ async function paint() {
       photoUrl: item.kind === "foto"
         ? `/api/eoschool/curriculum/homework-v2/photo?studentKey=${encodeURIComponent(state.studentKey)}&planDay=${state.planDay}&section=${state.section}&sheet=${item.sheet}&item=${item.id}`
         : "",
-      ink: false,
+      ink: true,
       onScore: (row) => openSavedScore(row),
       onPick: (row) => openSheetItem(row),
       onPhoto: state.data.access?.guardar === false ? null : (row, file) => void savePhoto(row, file),

@@ -99,7 +99,7 @@ En la barra de progreso de v2, los cuadritos van en un bloque que crece hasta la
 
 En la actividad inmersiva de v2, el recuadro de la pregunta y el de la respuesta guardan el mismo ancho, alto y sitio relativo que en el editor. La tinta sigue en coordenadas locales de la caja de respuesta, la misma que Fragment View marca en la hoja.
 
-En la hoja completa de clases v2 el lápiz no escribe. La tinta entra solo en la actividad inmersiva, en el par y en el dictado. En esa hoja, un toque en la pregunta abre la actividad inmersiva en esa pregunta, el cuadrito de puntaje abre la explicación, y un toque en un recuadro de la clase abre la clase inmersiva en ese recuadro.
+En la hoja completa de clases v2 el lápiz no escribe. La hoja muestra la tinta de cada fragmento. La tinta entra solo en la actividad inmersiva, en el par y en el dictado. En esa hoja, un toque en la pregunta abre la actividad inmersiva en esa pregunta, el cuadrito de puntaje abre la explicación, y un toque en un recuadro de la clase abre la clase inmersiva en ese recuadro.
 
 ## Prueba a mano (no hay tests automáticos)
 
