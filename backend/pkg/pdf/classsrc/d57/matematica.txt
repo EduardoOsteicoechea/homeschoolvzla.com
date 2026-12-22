@@ -1,10 +1,10 @@
 @@TITULO Matemática — La planilla
 @@SUB Día 57 · 22 de diciembre de 2026
 
-Lo que aprendes hoy: a resolver la planilla con multiplicaciones de miles más altos.
-Esto es importante porque: en la aplicación guiada del taller de cajas y filtros, la cuenta cambia de condición. Entran cifras de 4000, de 5000 y de 6000.
+Lo que aprendes hoy: a resolver cuatro multiplicaciones de cuatro cifras y cuatro divisiones.
+Esto es importante porque: en la aplicación guiada del taller de cajas y filtros, la cuenta cambia de condición. El número de abajo empieza en 4000. La división es entre dos cifras, hasta 32.
 
 ## La cuadrícula
 La clase es esta hoja. Cuadrícula quiere decir cuadros iguales, pegados. La primera fila, justo bajo el nombre, queda en blanco.
 
-A la izquierda van las tablas y el redondeo. En la segunda columna hay multiplicaciones. En la tercera, divisiones. Donde se escribe, el fondo es verde claro. En la cuarta hay tres fotos, un poco más claras, y cinco filas para una propiedad.
+A la izquierda van las tablas y el redondeo. Después hay cuatro multiplicaciones de cuatro cifras por cuatro cifras. Luego hay cuatro divisiones de cuatro cifras entre dos cifras. Donde se escribe, el fondo es verde claro. En la cuarta hay tres fotos, un poco más claras, y cinco filas para una propiedad.

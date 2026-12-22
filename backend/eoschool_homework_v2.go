@@ -768,6 +768,39 @@ func staleEnglishV2Sheet(planDay int, section string, sheet homeworkV2SheetDoc) 
 	return title == "Inglés — Una pared distinta" || title == "Inglés — Sin el modelo a la vista"
 }
 
+func staleDay57MathV2Sheet(planDay int, section string, sheet homeworkV2SheetDoc) bool {
+	if planDay != 57 || section != "mat" {
+		return false
+	}
+	mults, divs := 0, 0
+	for _, item := range sheet.Items {
+		if item.Kind != "mat" {
+			continue
+		}
+		parts := strings.Fields(item.Text)
+		if len(parts) != 3 {
+			continue
+		}
+		b, err := strconv.Atoi(parts[2])
+		if err != nil {
+			continue
+		}
+		switch parts[0] {
+		case "multiplicacion":
+			mults++
+			if b < 4000 {
+				return true
+			}
+		case "division":
+			divs++
+			if b < 10 || b > 32 {
+				return true
+			}
+		}
+	}
+	return mults != 4 || divs != 4
+}
+
 func homeworkV2Title(text string, planDay int, section string) string {
 	for _, line := range strings.Split(text, "\n") {
 		line = strings.TrimSpace(line)
@@ -918,7 +951,7 @@ func (a *App) getHomeworkV2Handler(w http.ResponseWriter, r *http.Request) {
 	} else if err = a.homeworkV2Sheets().FindOne(r.Context(), bson.M{"_id": assign.SheetID}).Decode(&sheet); err != nil {
 		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
 		return
-	} else if staleEnglishV2Sheet(planDay, section, sheet) {
+	} else if staleEnglishV2Sheet(planDay, section, sheet) || staleDay57MathV2Sheet(planDay, section, sheet) {
 		generated, genErr := generateHomeworkV2(planDay, section)
 		if genErr != nil {
 			a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")

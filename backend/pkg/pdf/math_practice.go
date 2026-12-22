@@ -276,8 +276,8 @@ func (f *unitFlow) squareMultiplications() (byThree, byFour [][2]int) {
 		return [][2]int{{4126, 121}, {5234, 112}, {6108, 203}, {1840, 122}, {2510, 213}, {3405, 111}, {4620, 122}, {5312, 203}, {6084, 311}},
 			[][2]int{{4281, 1213}, {5102, 1124}, {6423, 2031}, {2510, 1212}, {1602, 3121}, {3405, 1123}, {5734, 1211}, {6204, 1022}}
 	case 57:
-		return [][2]int{{4308, 213}, {5416, 122}, {6230, 112}, {2104, 203}, {1624, 121}, {3512, 111}, {4802, 212}, {5608, 203}, {6415, 122}},
-			[][2]int{{4512, 1123}, {5306, 1212}, {6124, 2031}, {2341, 1213}, {3102, 1124}, {1846, 1211}, {5813, 1022}, {6402, 2113}}
+		return nil,
+			[][2]int{{4512, 4123}, {5306, 4212}, {6124, 4301}, {5813, 4502}}
 	case 58:
 		return [][2]int{{4612, 121}, {5520, 203}, {6304, 112}, {1420, 311}, {2735, 122}, {3012, 213}, {4908, 111}, {5146, 212}, {6702, 121}},
 			[][2]int{{4128, 1213}, {5034, 1124}, {6215, 2031}, {1846, 1212}, {2508, 3121}, {3204, 1123}, {5624, 1211}, {6082, 1022}}
@@ -290,7 +290,9 @@ func (f *unitFlow) squareMultiplications() (byThree, byFour [][2]int) {
 func (f *unitFlow) mathSquareSheet() ([]SheetUnit, []HomeworkRegion) {
 	var body strings.Builder
 	paintFigureGrounds(&body)
-	paintAnswerGreen(&body)
+	byThree, byFour := f.squareMultiplications()
+	byOne, byTwo := f.squareDivisions()
+	paintAnswerGreen(&body, len(byThree), len(byFour), len(byOne), len(byTwo))
 	paintSquareLattice(&body)
 	paintFigureGrid(&body)
 	var regions []HomeworkRegion
@@ -301,18 +303,15 @@ func (f *unitFlow) mathSquareSheet() ([]SheetUnit, []HomeworkRegion) {
 		regions = append(regions, f.squareRegion(0, row, 9, 1, 6, row, 3, 1, "tabla", fact[0], fact[1]))
 	}
 	regions = append(regions, f.paintRounding(&body)...)
-	byThree, byFour := f.squareMultiplications()
 	for i, item := range byThree {
 		regions = append(regions, f.paintProduct(&body, 23, mathGridRow+i*7, 7, item[0], item[1], 3))
 	}
 	for i, item := range byFour {
 		regions = append(regions, f.paintProduct(&body, 31, mathGridRow+i*8, 12, item[0], item[1], 4))
 	}
-	byOne := [][2]int{{3612, 6}, {4509, 3}, {5082, 6}, {4824, 6}, {3609, 3}, {5076, 6}, {4812, 6}, {5418, 6}}
 	for i, item := range byOne {
 		regions = append(regions, f.paintDivision(&body, 47, mathGridRow+i*8, 9, item[0], item[1]))
 	}
-	byTwo := [][2]int{{3612, 12}, {4500, 25}, {4848, 12}, {3600, 16}, {5076, 12}, {4816, 16}, {5424, 16}, {7350, 25}}
 	for i, item := range byTwo {
 		regions = append(regions, f.paintDivision(&body, 57, mathGridRow+i*8, 9, item[0], item[1]))
 	}
@@ -358,20 +357,29 @@ func paintFigureGrid(b *strings.Builder) {
 	}
 }
 
-func paintAnswerGreen(b *strings.Builder) {
+func (f *unitFlow) squareDivisions() (byOne, byTwo [][2]int) {
+	if f.day == 57 {
+		return nil, [][2]int{{4512, 12}, {5304, 24}, {6120, 30}, {5824, 32}}
+	}
+	return [][2]int{{3612, 6}, {4509, 3}, {5082, 6}, {4824, 6}, {3609, 3}, {5076, 6}, {4812, 6}, {5418, 6}},
+		[][2]int{{3612, 12}, {4500, 25}, {4848, 12}, {3600, 16}, {5076, 12}, {4816, 16}, {5424, 16}, {7350, 25}}
+}
+
+func paintAnswerGreen(b *strings.Builder, byThree, byFour, byOne, byTwo int) {
 	for i := 0; i < 33; i++ {
 		fillCells(b, 6, mathGridRow+i*2, 3, 1)
 	}
-	for i := 0; i < 9; i++ {
+	for i := 0; i < byThree; i++ {
 		fillCells(b, 23, mathGridRow+i*7+2, 7, 4)
 	}
-	for i := 0; i < 8; i++ {
+	for i := 0; i < byFour; i++ {
 		fillCells(b, 31, mathGridRow+i*8+2, 12, 5)
 	}
-	for i := 0; i < 8; i++ {
-		row := mathGridRow + i*8
-		fillDivisionGreen(b, 47, row, 9)
-		fillDivisionGreen(b, 57, row, 9)
+	for i := 0; i < byOne; i++ {
+		fillDivisionGreen(b, 47, mathGridRow+i*8, 9)
+	}
+	for i := 0; i < byTwo; i++ {
+		fillDivisionGreen(b, 57, mathGridRow+i*8, 9)
 	}
 	for _, item := range roundingSlots() {
 		fillCells(b, 13, item.answer, 6, 1)
