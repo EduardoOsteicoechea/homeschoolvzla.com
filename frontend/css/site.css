@@ -5137,7 +5137,8 @@ body.homework-plan-sheet .site-rail [data-ereport-bug] {
 }
 
 body.homework-plan-sheet .homework-task,
-body.homework-plan-sheet .homework-task__modal {
+body.homework-plan-sheet .homework-task__modal,
+body.homework-plan-sheet .homework-review-progress {
   left: calc((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width));
 }
 
@@ -5148,7 +5149,8 @@ body.homework-plan-sheet[data-page="actividades-editor"] main {
 }
 
 body.homework-plan-sheet:has(.site-menu:not([hidden])) .homework-task,
-body.homework-plan-sheet:has(.site-menu:not([hidden])) .homework-task__modal {
+body.homework-plan-sheet:has(.site-menu:not([hidden])) .homework-task__modal,
+body.homework-plan-sheet:has(.site-menu:not([hidden])) .homework-review-progress {
   left: calc((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width) + var(--modal-width));
 }
 
@@ -7343,12 +7345,15 @@ html[data-theme="dark"] .homework-task__verdict[data-mark="mid"] {
 
 .homework-review-progress {
   position: fixed;
-  inset: 0;
   z-index: calc(var(--z-modal) + 1);
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: calc(((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width)) * 2);
   display: flex;
   align-items: stretch;
   justify-content: stretch;
-  padding: 2rem;
+  padding: 0;
   background: color-mix(in srgb, var(--color-bg) 35%, transparent);
 }
 
@@ -7357,6 +7362,8 @@ html[data-theme="dark"] .homework-task__verdict[data-mark="mid"] {
   width: auto;
   max-width: none;
   max-height: none;
+  border: 0;
+  border-radius: 0;
 }
 
 .homework-review-progress__step,
@@ -7872,7 +7879,8 @@ body:has(.site-menu:not([hidden]))[data-page="actividades-editor"] main {
 }
 
 body:has(.site-menu:not([hidden])) .homework-task,
-body:has(.site-menu:not([hidden])) .homework-task__modal {
+body:has(.site-menu:not([hidden])) .homework-task__modal,
+body:has(.site-menu:not([hidden])) .homework-review-progress {
   left: calc((((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width)) * 2) + var(--modal-width));
 }
 
@@ -7932,7 +7940,8 @@ body:has(.site-menu:not([hidden])):has(.chat-tray--immerse:not([hidden])) .homew
 
 body.homework-zoom-rail-on:not(:has(.site-menu:not([hidden]))):not(:has(.chat-tray--immerse:not([hidden]))) .homework-task,
 body.homework-zoom-rail-on:not(:has(.site-menu:not([hidden]))):not(:has(.chat-tray--immerse:not([hidden]))) .homework-task__zoom,
-body.homework-zoom-rail-on:not(:has(.site-menu:not([hidden]))):not(:has(.chat-tray--immerse:not([hidden]))) .homework-task__modal {
+body.homework-zoom-rail-on:not(:has(.site-menu:not([hidden]))):not(:has(.chat-tray--immerse:not([hidden]))) .homework-task__modal,
+body.homework-zoom-rail-on:not(:has(.site-menu:not([hidden]))):not(:has(.chat-tray--immerse:not([hidden]))) .homework-review-progress {
   left: calc(((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width)) * 4);
 }
 
@@ -7953,7 +7962,8 @@ body.homework-zoom-rail-on:not(:has(.site-menu:not([hidden]))):not(:has(.chat-tr
 
 body.homework-zoom-rail-on:has(.site-menu:not([hidden])):not(:has(.chat-tray--immerse:not([hidden]))) .homework-task,
 body.homework-zoom-rail-on:has(.site-menu:not([hidden])):not(:has(.chat-tray--immerse:not([hidden]))) .homework-task__zoom,
-body.homework-zoom-rail-on:has(.site-menu:not([hidden])):not(:has(.chat-tray--immerse:not([hidden]))) .homework-task__modal {
+body.homework-zoom-rail-on:has(.site-menu:not([hidden])):not(:has(.chat-tray--immerse:not([hidden]))) .homework-task__modal,
+body.homework-zoom-rail-on:has(.site-menu:not([hidden])):not(:has(.chat-tray--immerse:not([hidden]))) .homework-review-progress {
   left: calc((((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width)) * 4) + var(--modal-width));
 }
 
@@ -7974,7 +7984,8 @@ body.homework-zoom-rail-on:has(.site-menu:not([hidden])):not(:has(.chat-tray--im
 
 body.homework-progress-rail-on:not(.homework-zoom-rail-on):not(:has(.site-menu:not([hidden]))) .homework-task,
 body.homework-progress-rail-on:not(.homework-zoom-rail-on):not(:has(.site-menu:not([hidden]))) .homework-task__zoom,
-body.homework-progress-rail-on:not(.homework-zoom-rail-on):not(:has(.site-menu:not([hidden]))) .homework-task__modal {
+body.homework-progress-rail-on:not(.homework-zoom-rail-on):not(:has(.site-menu:not([hidden]))) .homework-task__modal,
+body.homework-progress-rail-on:not(.homework-zoom-rail-on):not(:has(.site-menu:not([hidden]))) .homework-review-progress {
   left: calc(((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width)) * 3);
 }
 
@@ -7986,7 +7997,8 @@ body.homework-progress-rail-on:not(.homework-zoom-rail-on):not(:has(.site-menu:n
 
 body.homework-progress-rail-on:not(.homework-zoom-rail-on):has(.site-menu:not([hidden])) .homework-task,
 body.homework-progress-rail-on:not(.homework-zoom-rail-on):has(.site-menu:not([hidden])) .homework-task__zoom,
-body.homework-progress-rail-on:not(.homework-zoom-rail-on):has(.site-menu:not([hidden])) .homework-task__modal {
+body.homework-progress-rail-on:not(.homework-zoom-rail-on):has(.site-menu:not([hidden])) .homework-task__modal,
+body.homework-progress-rail-on:not(.homework-zoom-rail-on):has(.site-menu:not([hidden])) .homework-review-progress {
   left: calc((((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width)) * 3) + var(--modal-width));
 }
 
@@ -8007,6 +8019,19 @@ body.homework-pair-rail-on:not(:has(.site-menu:not([hidden]))):not(:has(.chat-tr
 
 body.homework-pair-rail-on:not(:has(.site-menu:not([hidden]))):not(:has(.chat-tray--immerse:not([hidden]))) .homework-pair-rail {
   left: calc((((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width)) * 4) + ((100% - (((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width)) * 5)) / 2));
+}
+
+body.homework-pair-rail-on:not(:has(.site-menu:not([hidden]))):not(:has(.chat-tray--immerse:not([hidden]))) .homework-review-progress {
+  left: calc(((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width)) * 5);
+}
+
+body.homework-pair-rail-on:has(.site-menu:not([hidden])):not(:has(.chat-tray--immerse:not([hidden]))) .homework-review-progress,
+body.homework-pair-rail-on:not(:has(.site-menu:not([hidden]))):has(.chat-tray--immerse:not([hidden])) .homework-review-progress {
+  left: calc((((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width)) * 5) + var(--modal-width));
+}
+
+body.homework-pair-rail-on:has(.site-menu:not([hidden])):has(.chat-tray--immerse:not([hidden])) .homework-review-progress {
+  left: calc((((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width)) * 5) + (var(--modal-width) * 2));
 }
 
 body.homework-pair-rail-on:has(.site-menu:not([hidden])):not(:has(.chat-tray--immerse:not([hidden]))) .homework-task__read.homework-task--pair,
@@ -8041,7 +8066,8 @@ body.homework-pair-rail-on:has(.site-menu:not([hidden])):has(.chat-tray--immerse
 
 body.homework-dictate-rail-on:not(.homework-pair-rail-on):not(:has(.site-menu:not([hidden]))) .homework-task,
 body.homework-dictate-rail-on:not(.homework-pair-rail-on):not(:has(.site-menu:not([hidden]))) .homework-task__zoom,
-body.homework-dictate-rail-on:not(.homework-pair-rail-on):not(:has(.site-menu:not([hidden]))) .homework-task__modal {
+body.homework-dictate-rail-on:not(.homework-pair-rail-on):not(:has(.site-menu:not([hidden]))) .homework-task__modal,
+body.homework-dictate-rail-on:not(.homework-pair-rail-on):not(:has(.site-menu:not([hidden]))) .homework-review-progress {
   left: calc((((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width)) * 4) + (((var(--font-size-lg) + var(--rail-gap)) * 2) + var(--font-size-lg) + (var(--rail-gap) * 4) + var(--border-width)));
 }
 
@@ -8053,7 +8079,8 @@ body.homework-dictate-rail-on:not(.homework-pair-rail-on):not(:has(.site-menu:no
 
 body.homework-dictate-rail-on:not(.homework-pair-rail-on):has(.site-menu:not([hidden])) .homework-task,
 body.homework-dictate-rail-on:not(.homework-pair-rail-on):has(.site-menu:not([hidden])) .homework-task__zoom,
-body.homework-dictate-rail-on:not(.homework-pair-rail-on):has(.site-menu:not([hidden])) .homework-task__modal {
+body.homework-dictate-rail-on:not(.homework-pair-rail-on):has(.site-menu:not([hidden])) .homework-task__modal,
+body.homework-dictate-rail-on:not(.homework-pair-rail-on):has(.site-menu:not([hidden])) .homework-review-progress {
   left: calc((((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width)) * 4) + var(--modal-width) + (((var(--font-size-lg) + var(--rail-gap)) * 2) + var(--font-size-lg) + (var(--rail-gap) * 4) + var(--border-width)));
 }
 
@@ -8413,10 +8440,13 @@ body.homework-plan-sheet.homework-dictate-rail-on .homework-dictate-rail {
 
 body.homework-plan-sheet.homework-zoom-rail-on:not(:has(.site-menu:not([hidden]))):not(:has(.chat-tray--immerse:not([hidden]))) .homework-task,
 body.homework-plan-sheet.homework-zoom-rail-on:not(:has(.site-menu:not([hidden]))):not(:has(.chat-tray--immerse:not([hidden]))) .homework-task__modal,
+body.homework-plan-sheet.homework-zoom-rail-on:not(:has(.site-menu:not([hidden]))):not(:has(.chat-tray--immerse:not([hidden]))) .homework-review-progress,
 body.homework-plan-sheet.homework-progress-rail-on:not(.homework-zoom-rail-on):not(:has(.site-menu:not([hidden]))) .homework-task,
 body.homework-plan-sheet.homework-progress-rail-on:not(.homework-zoom-rail-on):not(:has(.site-menu:not([hidden]))) .homework-task__modal,
+body.homework-plan-sheet.homework-progress-rail-on:not(.homework-zoom-rail-on):not(:has(.site-menu:not([hidden]))) .homework-review-progress,
 body.homework-plan-sheet.homework-dictate-rail-on:not(.homework-pair-rail-on):not(:has(.site-menu:not([hidden]))) .homework-task,
-body.homework-plan-sheet.homework-dictate-rail-on:not(.homework-pair-rail-on):not(:has(.site-menu:not([hidden]))) .homework-task__modal {
+body.homework-plan-sheet.homework-dictate-rail-on:not(.homework-pair-rail-on):not(:has(.site-menu:not([hidden]))) .homework-task__modal,
+body.homework-plan-sheet.homework-dictate-rail-on:not(.homework-pair-rail-on):not(:has(.site-menu:not([hidden]))) .homework-review-progress {
   left: calc((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width));
 }
 
@@ -8434,10 +8464,13 @@ body.homework-plan-sheet.homework-dictate-rail-on:not(.homework-pair-rail-on):no
 
 body.homework-plan-sheet.homework-zoom-rail-on:has(.site-menu:not([hidden])):not(:has(.chat-tray--immerse:not([hidden]))) .homework-task,
 body.homework-plan-sheet.homework-zoom-rail-on:has(.site-menu:not([hidden])):not(:has(.chat-tray--immerse:not([hidden]))) .homework-task__modal,
+body.homework-plan-sheet.homework-zoom-rail-on:has(.site-menu:not([hidden])):not(:has(.chat-tray--immerse:not([hidden]))) .homework-review-progress,
 body.homework-plan-sheet.homework-progress-rail-on:not(.homework-zoom-rail-on):has(.site-menu:not([hidden])) .homework-task,
 body.homework-plan-sheet.homework-progress-rail-on:not(.homework-zoom-rail-on):has(.site-menu:not([hidden])) .homework-task__modal,
+body.homework-plan-sheet.homework-progress-rail-on:not(.homework-zoom-rail-on):has(.site-menu:not([hidden])) .homework-review-progress,
 body.homework-plan-sheet.homework-dictate-rail-on:not(.homework-pair-rail-on):has(.site-menu:not([hidden])) .homework-task,
-body.homework-plan-sheet.homework-dictate-rail-on:not(.homework-pair-rail-on):has(.site-menu:not([hidden])) .homework-task__modal {
+body.homework-plan-sheet.homework-dictate-rail-on:not(.homework-pair-rail-on):has(.site-menu:not([hidden])) .homework-task__modal,
+body.homework-plan-sheet.homework-dictate-rail-on:not(.homework-pair-rail-on):has(.site-menu:not([hidden])) .homework-review-progress {
   left: calc((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width) + var(--modal-width));
 }
 

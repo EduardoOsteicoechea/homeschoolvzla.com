@@ -120,6 +120,7 @@ let modalBack;
 let compareModal;
 let compareTicket = 0;
 let reviewWatch = null;
+let reviewCancelled = false;
 let fragTray;
 let syncButton;
 let clock;
@@ -1068,6 +1069,76 @@ function showLoader(on) {
   if (loader) loader.hidden = !on;
 }
 
+function openReviewProgress(title) {
+  closeReviewProgress();
+  reviewCancelled = false;
+  const host = el("div", {
+    class: "homework-review-progress",
+    role: "dialog",
+    "aria-modal": "true",
+    "aria-labelledby": "v2-review-progress-title",
+  });
+  const box = el("div", { class: "homework-task__dialog" });
+  const step = el("p", { class: "homework-review-progress__step" }, "Preparando la revisión");
+  const waitLine = el("p", { class: "homework-review-progress__wait" }, "En este paso desde hace 0 s");
+  const track = el("div", { class: "homework-review-progress__track" });
+  const fill = el("div", { class: "homework-review-progress__fill" });
+  track.append(fill);
+  const count = el("p", { class: "homework-review-progress__count" }, "");
+  const cancel = el("button", { type: "button", class: "button" }, "Cancelar");
+  box.append(
+    el("p", { class: "homework-task__dialog-title", id: "v2-review-progress-title" }, title),
+    step,
+    waitLine,
+    track,
+    count,
+    cancel,
+  );
+  host.append(box);
+  document.body.append(host);
+  reviewWatch = { host, step, waitLine, fill, count, cancelled: false, stepText: "", stepAt: Date.now() };
+  cancel.addEventListener("click", () => {
+    reviewCancelled = true;
+    if (reviewWatch) reviewWatch.cancelled = true;
+    closeReviewProgress();
+  });
+  reviewWatch.timer = window.setInterval(paintReviewWait, 1000);
+}
+
+function paintReviewProgress(done, total, step) {
+  const watch = reviewWatch;
+  if (!watch || watch.cancelled) return;
+  const text = String(step || "").trim() || "Preparando la revisión";
+  if (text !== watch.stepText) {
+    watch.stepText = text;
+    watch.stepAt = Date.now();
+    watch.step.textContent = text;
+  }
+  const ratio = total > 0 ? Math.max(0, Math.min(1, done / total)) : 0;
+  watch.fill.style.transform = `scaleX(${ratio})`;
+  watch.count.textContent = total > 0 ? `${done} de ${total}` : "";
+  paintReviewWait();
+}
+
+function paintReviewWait() {
+  const watch = reviewWatch;
+  if (!watch) return;
+  const seconds = Math.max(0, Math.round((Date.now() - watch.stepAt) / 1000));
+  watch.waitLine.textContent = `En este paso desde hace ${seconds} s`;
+}
+
+function closeReviewProgress() {
+  const watch = reviewWatch;
+  if (!watch) return;
+  window.clearInterval(watch.timer);
+  watch.host.remove();
+  reviewWatch = null;
+}
+
+function reviewStopped() {
+  return reviewCancelled;
+}
+
 function currentPage() {
   const sheets = state.data?.class?.sheets || [];
   return sheets.find((row) => row.index === state.sheet) || sheets[0];
@@ -1457,15 +1528,21 @@ async function itemInkSVG(item) {
 
 async function reviewItem(item, quiet) {
   if (state.data?.access?.revision === false) return null;
+  if (!quiet) {
+    openReviewProgress("Revisando la pregunta");
+    paintReviewProgress(0, 1, "Preparando la pregunta");
+  }
   if (item.sheet !== state.sheet) {
     state.sheet = item.sheet;
     resetView();
     rememberURL();
     await paint();
   }
+  if (reviewStopped()) return null;
   const promptItem = (state.data.class.items || []).find((row) => row.id === item.pairId) || item;
   const stored = await itemInkSVG(item);
   const blob = stored ? await cropSVG(stored, item) : await cropItem(sheetEl, item);
+  if (reviewStopped()) return null;
   const body = new FormData();
   body.set("studentKey", state.studentKey);
   body.set("planDay", String(state.planDay));
@@ -1474,9 +1551,10 @@ async function reviewItem(item, quiet) {
   body.set("item", item.id);
   body.set("prompt", unitText(promptItem) || promptItem.id);
   body.set("image", blob, "item.png");
-  showLoader(true);
+  if (!quiet) paintReviewProgress(0, 1, "Leyendo la respuesta");
   const res = await apiSend("/eoschool/curriculum/homework-v2/review-item", { method: "POST", body, timeoutMs: 120000 });
-  showLoader(false);
+  if (reviewStopped()) return null;
+  if (!quiet) closeReviewProgress();
   if (res.status !== 200) {
     apiFail(res.data?.message || "No se revisó el ítem.");
     return null;
@@ -1493,13 +1571,19 @@ async function reviewAll() {
   const items = askUnits();
   const rows = [];
   let average = null;
-  for (const item of items) {
-    const data = await reviewItem(item, true);
+  openReviewProgress("Revisando la clase");
+  paintReviewProgress(0, items.length, "Preparando la revisión");
+  for (let i = 0; i < items.length; i += 1) {
+    if (reviewStopped()) return;
+    paintReviewProgress(i, items.length, `Revisando la pregunta ${i + 1}`);
+    const data = await reviewItem(items[i], true);
+    if (reviewStopped()) return;
     if (data) {
-      rows.push({ item, data });
+      rows.push({ item: items[i], data });
       if (data.average != null) average = data.average;
     }
   }
+  closeReviewProgress();
   state.reviewView = true;
   await openClass();
   showScore(rows, average);
