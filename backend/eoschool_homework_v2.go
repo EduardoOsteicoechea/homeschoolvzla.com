@@ -144,8 +144,8 @@ type homeworkV2WorkDoc struct {
 	SVG        string    `json:"svg,omitempty" bson:"svg,omitempty"`
 	PhotoKey   string    `json:"photoKey,omitempty" bson:"photo_key,omitempty"`
 	Rev        int       `json:"rev" bson:"rev"`
-	Score      *int      `json:"score,omitempty" bson:"score,omitempty"`
-	Correct    *bool     `json:"correct,omitempty" bson:"correct,omitempty"`
+	Score      *int      `json:"score" bson:"score,omitempty"`
+	Correct    *bool     `json:"correct" bson:"correct,omitempty"`
 	Narration  string    `json:"narration,omitempty" bson:"narration,omitempty"`
 	Answer     string    `json:"answer,omitempty" bson:"answer,omitempty"`
 	ReviewedAt time.Time `json:"reviewedAt,omitempty" bson:"reviewed_at,omitempty"`

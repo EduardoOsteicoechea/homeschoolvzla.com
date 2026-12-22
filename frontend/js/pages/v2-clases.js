@@ -1692,6 +1692,7 @@ async function reviewItem(item, quiet) {
     await openClass();
     await applyItemReview(item, res.data);
     await paint();
+    paintProgress();
     showScore([{ item, data: res.data }], classScoreValue(res.data?.average));
   } else {
     await applyItemReview(item, res.data);
@@ -1736,7 +1737,7 @@ function scoreBand(score) {
 function itemScore(item) {
   if (!item?.id) return null;
   const work = (state.data?.works || []).find((row) => row.sheet === item.sheet && row.itemId === item.id);
-  if (work && work.score != null && Number.isFinite(Number(work.score))) return Number(work.score);
+  if (work && work.score != null && work.score !== "" && Number.isFinite(Number(work.score))) return Number(work.score);
   return null;
 }
 

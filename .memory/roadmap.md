@@ -133,6 +133,7 @@
 | web | La vista de clases muestra ese puntaje global en la fila de cada materia. | El recálculo quedaba en la revisión y el tablero de la semana no decía la nota de la clase. |
 | web | En clases v2 el lápiz sale del borrador, y color y grosor abren la rueda y el deslizador. El resultado de una pregunta sale al revisarla; al volver a entrar queda la pregunta con su puntaje. | El lápiz se quedaba en goma, esos cuadros no estaban listos y el informe se reabría solo. |
 | web | Al volver a revisar una pregunta, clases v2 actualiza el color, el puntaje y el promedio de la materia. Guardar la tinta ya no pisa la nota nueva. | Un guardado atrasado devolvía la nota anterior, y el modo inmersivo seguía con el color y el promedio viejos. |
+| web | Una nota 0 de clases v2 llega en el JSON y pinta de rojo el cuadrito de esa pregunta. | El servidor omitía el 0, y el cuadrito de la pregunta abierta se quedaba en blanco. |
 
 ## Siguiente, en orden
 
