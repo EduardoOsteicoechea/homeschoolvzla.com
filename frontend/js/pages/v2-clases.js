@@ -139,103 +139,6 @@ let inkH = 0;
 let inkS = 0;
 let inkV = 0.05;
 
-await requireService("homescool", { requireSubscription: true });
-await refreshAuthSession();
-if (gate) gate.remove();
-build();
-await boot();
-
-function el(tag, attrs = {}, text) {
-  const node = document.createElement(tag);
-  for (const [key, value] of Object.entries(attrs)) {
-    if (value == null || value === false) continue;
-    if (key === "class") node.className = value;
-    else if (key === "hidden") node.hidden = true;
-    else if (key.startsWith("data-") || key.startsWith("aria-") || key === "role" || key === "type" || key === "title" || key === "id") {
-      node.setAttribute(key, value === true ? "" : String(value));
-    } else node[key] = value;
-  }
-  if (text != null) node.append(document.createTextNode(text));
-  return node;
-}
-
-function railButton(title, onClick, opts = {}) {
-  const button = el("button", { type: "button", title, "aria-label": opts.label || title });
-  if (opts.icon) button.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, opts.icon));
-  else button.append(document.createTextNode(opts.mark || ""));
-  if (opts.pressed !== undefined) button.setAttribute("aria-pressed", String(opts.pressed));
-  if (opts.ink) button.dataset.ink = opts.ink;
-  if (opts.className) button.classList.add(opts.className);
-  button.disabled = Boolean(opts.disabled);
-  button.addEventListener("click", onClick);
-  return button;
-}
-
-function canInk() {
-  return state.mode === "activity" || state.mode === "pair" || state.mode === "dictate";
-}
-
-function pencilControl() {
-  const wrap = el("span", { class: "site-rail__pencil-wrap" });
-  const write = canInk();
-  const pencil = railButton("Lápiz", (event) => {
-    event.preventDefault();
-    event.stopPropagation();
-    setTool("draw");
-  }, {
-    icon: "draw",
-    className: "site-rail__pencil",
-    pressed: write && state.tool === "draw",
-    disabled: !write,
-  });
-  pencil.addEventListener("pointerdown", (event) => {
-    event.stopPropagation();
-    if (!write) return;
-    setTool("draw");
-  });
-  const toErase = state.tool !== "erase";
-  let nubArmed = false;
-  const nub = railButton(toErase ? "Borrador" : "Lápiz", (event) => {
-    event.preventDefault();
-    event.stopPropagation();
-    if (nubArmed) {
-      nubArmed = false;
-      return;
-    }
-    setTool(state.tool === "erase" ? "draw" : "erase");
-  }, {
-    icon: toErase ? "ink_eraser" : "draw",
-    className: "site-rail__pencil-nub",
-    ink: toErase ? "erase" : "",
-    pressed: write && state.tool === "erase",
-    disabled: !write,
-  });
-  nub.addEventListener("pointerdown", (event) => {
-    event.stopPropagation();
-    if (!write) return;
-    nubArmed = true;
-    setTool(state.tool === "erase" ? "draw" : "erase");
-  });
-  wrap.append(pencil, nub);
-  return wrap;
-}
-
-function colorButton() {
-  const button = railButton("Color del lápiz", openColorModal, {});
-  const swatch = el("span", { class: "homework-task__swatch" });
-  swatch.style.background = state.color;
-  button.replaceChildren(swatch);
-  return button;
-}
-
-function strokeButton() {
-  return railButton(`Grosor ${state.stroke} mm`, openStrokeModal, { icon: "line_weight" });
-}
-
-function brushButton() {
-  return railButton("Pincel", openBrushModal, { icon: "brush", pressed: state.brush !== "round" });
-}
-
 const RAIL_W = "calc((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width))";
 const MODAL_W = "var(--modal-width)";
 const COLLAPSED_W = "calc(var(--icon-size) * 1.25)";
@@ -415,6 +318,103 @@ function mountClassCollapsers() {
   const menu = document.querySelector(".site-menu");
   if (menu) new MutationObserver(() => layoutBars()).observe(menu, { attributes: true, attributeFilter: ["hidden"] });
   layoutBars();
+}
+
+await requireService("homescool", { requireSubscription: true });
+await refreshAuthSession();
+if (gate) gate.remove();
+build();
+await boot();
+
+function el(tag, attrs = {}, text) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(attrs)) {
+    if (value == null || value === false) continue;
+    if (key === "class") node.className = value;
+    else if (key === "hidden") node.hidden = true;
+    else if (key.startsWith("data-") || key.startsWith("aria-") || key === "role" || key === "type" || key === "title" || key === "id") {
+      node.setAttribute(key, value === true ? "" : String(value));
+    } else node[key] = value;
+  }
+  if (text != null) node.append(document.createTextNode(text));
+  return node;
+}
+
+function railButton(title, onClick, opts = {}) {
+  const button = el("button", { type: "button", title, "aria-label": opts.label || title });
+  if (opts.icon) button.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, opts.icon));
+  else button.append(document.createTextNode(opts.mark || ""));
+  if (opts.pressed !== undefined) button.setAttribute("aria-pressed", String(opts.pressed));
+  if (opts.ink) button.dataset.ink = opts.ink;
+  if (opts.className) button.classList.add(opts.className);
+  button.disabled = Boolean(opts.disabled);
+  button.addEventListener("click", onClick);
+  return button;
+}
+
+function canInk() {
+  return state.mode === "activity" || state.mode === "pair" || state.mode === "dictate";
+}
+
+function pencilControl() {
+  const wrap = el("span", { class: "site-rail__pencil-wrap" });
+  const write = canInk();
+  const pencil = railButton("Lápiz", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    setTool("draw");
+  }, {
+    icon: "draw",
+    className: "site-rail__pencil",
+    pressed: write && state.tool === "draw",
+    disabled: !write,
+  });
+  pencil.addEventListener("pointerdown", (event) => {
+    event.stopPropagation();
+    if (!write) return;
+    setTool("draw");
+  });
+  const toErase = state.tool !== "erase";
+  let nubArmed = false;
+  const nub = railButton(toErase ? "Borrador" : "Lápiz", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    if (nubArmed) {
+      nubArmed = false;
+      return;
+    }
+    setTool(state.tool === "erase" ? "draw" : "erase");
+  }, {
+    icon: toErase ? "ink_eraser" : "draw",
+    className: "site-rail__pencil-nub",
+    ink: toErase ? "erase" : "",
+    pressed: write && state.tool === "erase",
+    disabled: !write,
+  });
+  nub.addEventListener("pointerdown", (event) => {
+    event.stopPropagation();
+    if (!write) return;
+    nubArmed = true;
+    setTool(state.tool === "erase" ? "draw" : "erase");
+  });
+  wrap.append(pencil, nub);
+  return wrap;
+}
+
+function colorButton() {
+  const button = railButton("Color del lápiz", openColorModal, {});
+  const swatch = el("span", { class: "homework-task__swatch" });
+  swatch.style.background = state.color;
+  button.replaceChildren(swatch);
+  return button;
+}
+
+function strokeButton() {
+  return railButton(`Grosor ${state.stroke} mm`, openStrokeModal, { icon: "line_weight" });
+}
+
+function brushButton() {
+  return railButton("Pincel", openBrushModal, { icon: "brush", pressed: state.brush !== "round" });
 }
 
 function build() {

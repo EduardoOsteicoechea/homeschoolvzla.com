@@ -136,6 +136,7 @@
 | web | Una nota 0 de clases v2 llega en el JSON y pinta de rojo el cuadrito de esa pregunta. | El servidor omitía el 0, y el cuadrito de la pregunta abierta se quedaba en blanco. |
 | web | El resultado de una pregunta v2 muestra arriba la imagen, después el puntaje de esa pregunta y abajo el de la clase. Lo escrito y el error van en cajas, y Cancelar queda solo mientras revisa. | Al revisar una pregunta, el informe decía el promedio de la clase, y Cancelar seguía después de haber revisado. |
 | web | Las barras de clases v2 se pliegan con el mismo botón del creador. Plegada, queda una franja con el nombre en vertical, arriba, y ese texto solo se ve entonces. | Las barras ocupaban el ancho y no se podían recoger para ver la hoja. |
+| web | Clases v2 vuelve a abrir el tablero y la hoja después de añadir los plegadores. | El arranque llamaba a `build()` antes de crear las constantes de esas barras, y la página quedaba en blanco. |
 
 ## Siguiente, en orden
 
