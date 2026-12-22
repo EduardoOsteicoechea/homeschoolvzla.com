@@ -120,6 +120,8 @@
 | web | Matemática del día 57 deja cuatro multiplicaciones de cuatro cifras por cuatro cifras, con el número de abajo desde 4000, y cuatro divisiones de cuatro cifras entre dos cifras, con divisor hasta 32. | La planilla de hoy traía más cuentas, multiplicadores entre 1000 y 3000 y divisiones de una cifra. |
 | web | En clases v2 la mano mueve la hoja, y la rueda o dos dedos la acercan. El acercamiento se queda al pintar de nuevo, y la tinta sigue visible con la mano. | Al elegir la mano, el siguiente pintado volvía a centrar la hoja, no había zoom, y las cajas de respuesta se quedaban sin el dibujo. |
 | web | En clases v2, revisar abre el modal de proceso en el panel principal, de borde a borde y sin relleno alrededor. | En la actividad inmersiva el aviso de carga quedaba detrás de la pregunta, y no se veía que la revisión seguía. |
+| web | El modal de revisión de clases v2 muestra «Saliste aprobado», «golpeado» o «raspado» y la caricatura, igual que el informe anterior. | Después de revisar, v2 solo decía la nota en texto y no salía el veredicto con la imagen. |
+| web | En clases v2, el cuadrito de puntaje de la pregunta y el cuadrito de color de la barra abren la explicación de esa nota. | El número se veía en la caja y en la barra, pero el toque no abría por qué quedó bien o mal. |
 
 ## Siguiente, en orden
 

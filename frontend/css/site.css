@@ -6749,7 +6749,7 @@ html[data-theme="dark"] .homework-task__zoom-bg:not([data-photo]) {
 }
 
 body > .homework-task__modal {
-  z-index: calc(var(--z-modal) - 1);
+  z-index: var(--z-modal);
 }
 
 .homework-task__modal--report {
@@ -8594,12 +8594,14 @@ body[data-page="v2-creador"] .v2-item__text {
   right: 0;
   min-width: 2rem;
   padding: 0.15rem 0.35rem;
+  border: 0;
   background: #22c55e;
   color: #14281a;
   font-size: var(--font-size-xs);
   line-height: 1.1;
   text-align: center;
-  pointer-events: none;
+  cursor: pointer;
+  pointer-events: auto;
 }
 .v2-item__score[data-mark="mid"] {
   background: #eab308;

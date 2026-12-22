@@ -163,11 +163,20 @@ export function placeItem(host, item, opts) {
     if (opts?.draw) bindInk(svg, item, opts);
   }
   if (opts?.score != null && opts.score !== "") {
-    const mark = document.createElement("span");
+    const mark = document.createElement("button");
+    mark.type = "button";
     mark.className = "v2-item__score";
     const n = Number(opts.score);
     mark.dataset.mark = n > 70 ? "ok" : n >= 50 ? "mid" : "bad";
     mark.textContent = String(opts.score);
+    mark.title = "Ver por qué quedó esta nota";
+    mark.setAttribute("aria-label", `Puntaje ${opts.score}. Ver la explicación`);
+    mark.addEventListener("pointerdown", (event) => event.stopPropagation());
+    mark.addEventListener("click", (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      if (opts.onScore) opts.onScore(item);
+    });
     box.appendChild(mark);
   }
   host.appendChild(box);

@@ -1271,6 +1271,7 @@ async function paint() {
       color: () => state.color,
       stroke: () => state.stroke,
       draw: state.data.access?.guardar === false ? null : (svg, row) => void onInkDone(row, svg),
+      onScore: (row) => openSavedScore(row),
       onPhoto: state.data.access?.guardar === false ? null : (row, file) => void savePhoto(row, file),
     });
   }
@@ -1621,11 +1622,26 @@ function scoreMark(score) {
   return null;
 }
 
+function scoreVerdict(score) {
+  const band = scoreBand(score);
+  if (band === "ok") return "aprobado";
+  if (band === "mid") return "golpeado";
+  if (band === "bad") return "raspado";
+  return "";
+}
+
+function verdictCartoon(band) {
+  if (band === "ok") return { src: "/img/verdict-aprobado.jpg", alt: "Caricatura contenta" };
+  if (band === "mid") return { src: "/img/verdict-golpeado.jpg", alt: "Caricatura golpeada" };
+  if (band === "bad") return { src: "/img/verdict-raspado.jpg", alt: "Caricatura embromada" };
+  return null;
+}
+
 function reviewHost() {
   if (state.reviewHost) return state.reviewHost;
-  const host = el("div", { class: "homework-task__modal homework-task__modal--report", hidden: "" });
+  const host = el("div", { class: "homework-task__modal homework-task__modal--grade", hidden: "" });
   const dialog = el("div", {
-    class: "homework-task__dialog homework-task__dialog--report",
+    class: "homework-task__dialog homework-task__dialog--grade",
     role: "dialog",
     "aria-modal": "true",
     "aria-labelledby": "v2-score-title",
@@ -1639,42 +1655,110 @@ function reviewHost() {
     paintRail();
   });
   head.append(title, close);
-  const body = el("div", { class: "homework-task__report" });
+  const body = el("div", { class: "homework-task__grade-split" });
   dialog.append(head, body);
   host.append(dialog);
   document.body.append(host);
+  host._title = title;
   host._body = body;
   state.reviewHost = host;
   return host;
 }
 
+function workForItem(item) {
+  return (state.data?.works || []).find((row) => row.sheet === item.sheet && row.itemId === item.id) || null;
+}
+
+function openUnitScore(unit) {
+  const item = unit?.item?.id ? unit.item : unit;
+  if (item) openSavedScore(item);
+}
+
+function openSavedScore(item) {
+  const work = workForItem(item);
+  if (!work || work.score == null) return;
+  showScore([{
+    item,
+    data: {
+      score: work.score,
+      correct: work.correct,
+      narration: work.narration,
+      answer: work.answer,
+      average: work.score,
+    },
+  }], work.score);
+}
+
 function showScore(rows, average) {
   const host = reviewHost();
   host.hidden = false;
-  const report = el("section", { class: "homework-task__report-kid" });
-  const score = el("p", { class: "homework-task__report-score" });
   const shown = rows.length === 1 ? rows[0]?.data?.score : average;
-  const mark = scoreMark(shown);
-  if (mark) {
-    score.append(el("span", {
-      class: `material-symbols-outlined homework-task__report-mark homework-task__report-mark--${mark.tone}`,
-      "aria-label": mark.label,
-    }, mark.icon));
+  const mean = Number(shown);
+  const band = scoreBand(shown);
+  const verdict = scoreVerdict(shown);
+  host._title.textContent = Number.isFinite(mean) ? `Revisión · ${Math.round(mean)}` : "Revisión";
+  const side = el("aside", { class: "homework-task__grade-side" });
+  if (verdict) {
+    side.append(el("p", { class: "homework-task__verdict", "data-mark": band }, `Saliste ${verdict}.`));
   }
-  score.append(
-    el("span", {}, shown == null ? "Sin nota" : `Te quedó en ${shown}`),
-    el("span", { class: "homework-task__report-of" }, " de 100"),
-  );
-  report.append(score, el("p", {}, "100 quiere decir que está todo lo que la pregunta pide."));
+  const cartoon = verdictCartoon(band);
+  if (cartoon) {
+    side.append(el("img", { class: "homework-task__verdict-art", src: cartoon.src, alt: cartoon.alt }));
+  }
+  const body = el("div", { class: "homework-task__transcript" });
+  const lines = [];
   for (const row of rows) {
+    const block = el("article", { class: "homework-task__transcript-item" });
     const prompt = (state.data?.class?.items || []).find((item) => item.id === row.item.pairId);
     const ask = unitText(prompt) || row.item.id;
-    report.append(el("p", {}, ask));
-    if (row.data?.score != null) report.append(el("p", {}, `Esta respuesta quedó en ${row.data.score} de 100.`));
-    if (row.data?.answer) report.append(el("p", {}, `Se leyó: «${row.data.answer}».`));
-    report.append(el("p", {}, row.data?.narration || "Revisión guardada."));
+    const head = el("p", { class: "homework-task__transcript-ask" });
+    if (row.data?.correct === true || row.data?.correct === false) {
+      head.append(el("span", {
+        class: "material-symbols-outlined homework-task__mark",
+        "data-mark": row.data.correct ? "ok" : "bad",
+        "aria-label": row.data.correct ? "Bien" : "Mal",
+      }, row.data.correct ? "check" : "close"));
+    }
+    head.append(el("strong", {}, ask));
+    block.append(head);
+    if (row.data?.score != null) {
+      const line = `Esta respuesta quedó en ${row.data.score} de 100.`;
+      block.append(el("p", {}, line));
+      lines.push(line);
+    }
+    lines.push(ask);
+    if (row.data && Object.prototype.hasOwnProperty.call(row.data, "answer")) {
+      const wrote = String(row.data.answer || "").trim();
+      const wroteLine = wrote ? `Tú escribiste «${wrote}».` : "No se leyó lo que escribiste.";
+      block.append(el("p", {}, wroteLine));
+      lines.push(wroteLine);
+    }
+    const note = String(row.data?.narration || "").trim() || "Revisión guardada.";
+    block.append(el("p", {}, note));
+    lines.push(note);
+    body.append(block);
   }
-  host._body.replaceChildren(report);
+  const copy = el("button", { type: "button", class: "button", title: "Copiar" }, "Copiar");
+  copy.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(lines.join("\n") || "No hay texto de esta revisión.");
+      copy.textContent = "Copiado";
+    } catch {
+      copy.textContent = "No se pudo copiar";
+    }
+  });
+  const pass = band !== "mid" && band !== "bad";
+  const again = el("button", { type: "button", class: "button", title: pass ? "Continuar" : "Repetir" }, pass ? "Continuar" : "Repetir");
+  again.addEventListener("click", () => {
+    host.hidden = true;
+    if (!pass) setTool("draw");
+    paintRail();
+  });
+  const actions = el("div", { class: "homework-task__grade-actions" });
+  actions.append(copy, again);
+  const main = el("div", { class: "homework-task__grade-main" });
+  main.append(body, actions);
+  host._body.replaceChildren(side, main);
 }
 
 function setTool(tool) {
@@ -1795,6 +1879,7 @@ function paintAsk() {
       color: () => state.color,
       stroke: () => state.stroke,
       draw: (svg) => void onInkDone(item, svg),
+      onScore: (row) => openSavedScore(row),
     });
     fitAskAnswer();
     void paintFragmentView();
@@ -1852,10 +1937,11 @@ function stepClassSlide(delta) {
 function paintProgress() {
   const classOn = state.mode === "class" || state.mode === "pair";
   const askOn = state.mode === "activity" || state.mode === "pair";
-  fillProgress(progressRail, classOn ? classUnits() : askOn ? askUnits() : [], classOn ? state.classAt : state.askAt, (index) => {
+  fillProgress(progressRail, classOn ? classUnits() : askOn ? askUnits() : [], classOn ? state.classAt : state.askAt, (index, unit) => {
     if (classOn) state.classAt = index;
     else state.askAt = index;
     paintModes();
+    if (!classOn) openUnitScore(unit);
   }, () => {
     if (classOn) stepClassSlide(-1);
     else {
@@ -1869,9 +1955,10 @@ function paintProgress() {
       paintModes();
     }
   }, classOn ? classSpeakButton() : null);
-  fillProgress(pairRail, state.mode === "pair" ? askUnits() : [], state.askAt, (index) => {
+  fillProgress(pairRail, state.mode === "pair" ? askUnits() : [], state.askAt, (index, unit) => {
     state.askAt = index;
     paintModes();
+    openUnitScore(unit);
   }, () => {
     state.askAt = Math.max(0, state.askAt - 1);
     paintModes();
@@ -1900,8 +1987,11 @@ function fillProgress(rail, units, at, onPick, onPrev, onNext, speak) {
     if (index === at) button.setAttribute("aria-current", "true");
     const score = unitScore(unit);
     const band = score == null ? "" : scoreBand(score);
-    if (band) button.dataset.mark = band;
-    button.addEventListener("click", () => onPick(index));
+    if (band) {
+      button.dataset.mark = band;
+      button.title = `Pregunta ${index + 1}. Ver por qué quedó ${score}`;
+    }
+    button.addEventListener("click", () => onPick(index, unit));
     list.append(button);
   });
   dots.append(list);

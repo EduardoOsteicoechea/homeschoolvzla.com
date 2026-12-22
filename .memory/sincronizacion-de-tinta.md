@@ -83,7 +83,7 @@ El número abajo a la derecha es la cantidad de cambios pendientes. Al tocarlo s
 
 ## Tinta de v2
 
-La clase v2 no usa la sala ni el SVG de la hoja. Cada ítem de respuesta guarda su propio SVG, en coordenadas locales de esa caja, con `PUT /api/eoschool/curriculum/homework-v2/item`. La copia local vive en IndexedDB `hs-homework-v2`. Un guardado no toca `eoschool_homework_ink` ni la tinta de otro ítem. La nota de ese ítem queda en el mismo documento. El promedio de la materia se queda en v2 y no escribe `activity_scores`.
+La clase v2 no usa la sala ni el SVG de la hoja. Cada ítem de respuesta guarda su propio SVG, en coordenadas locales de esa caja, con `PUT /api/eoschool/curriculum/homework-v2/item`. La copia local vive en IndexedDB `hs-homework-v2`. Un guardado no toca `eoschool_homework_ink` ni la tinta de otro ítem. La nota, la explicación y lo que se leyó de ese ítem quedan en el mismo documento. El promedio de la materia se queda en v2 y no escribe `activity_scores`.
 
 Cada documento abierto recibe un `deviceId` en `localStorage`. `PUT …/homework-v2/presence` anota el aparato. `PUT …/homework-v2/fragment` guarda la copia de ese aparato y si el fragmento sigue en cola. `GET …/homework-v2/fragments` lista las copias agrupadas por `fragmentId`. `POST …/homework-v2/fragment/set` adopta una copia como la del niño. Esas colecciones son `eoschool_homework_v2_devices` y `eoschool_homework_v2_device_frags`. El tray de la barra izquierda las muestra y no escribe en v1. Fragment View, en esa misma barra, puntea las cajas de respuesta: verde pastel si no están en la cola local, amarillo pastel si siguen en cola o el último guardado falló.
 

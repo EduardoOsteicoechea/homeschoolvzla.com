@@ -147,6 +147,7 @@ type homeworkV2WorkDoc struct {
 	Score      *int      `json:"score,omitempty" bson:"score,omitempty"`
 	Correct    *bool     `json:"correct,omitempty" bson:"correct,omitempty"`
 	Narration  string    `json:"narration,omitempty" bson:"narration,omitempty"`
+	Answer     string    `json:"answer,omitempty" bson:"answer,omitempty"`
 	ReviewedAt time.Time `json:"reviewedAt,omitempty" bson:"reviewed_at,omitempty"`
 	UpdatedAt  time.Time `json:"updatedAt" bson:"updated_at"`
 }
@@ -1220,7 +1221,7 @@ func (a *App) postHomeworkV2ReviewItemHandler(w http.ResponseWriter, r *http.Req
 	correct := item.Correct
 	_, err = a.homeworkV2Items().UpdateOne(r.Context(), bson.M{"_id": id}, bson.M{
 		"$set": bson.M{
-			"score": score, "correct": correct, "narration": item.Narration, "reviewed_at": now, "updated_at": now,
+			"score": score, "correct": correct, "narration": item.Narration, "answer": item.Answer, "reviewed_at": now, "updated_at": now,
 			"owner_id": ownerID, "student_key": studentKey, "plan_day": planDay, "section": section, "sheet": sheet, "item_id": itemID,
 		},
 		"$setOnInsert": bson.M{"rev": 1},
