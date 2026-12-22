@@ -223,6 +223,19 @@ function build() {
   window.addEventListener("offline", paintSync);
   document.addEventListener("fullscreenchange", paintRail);
   document.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+      const tag = document.activeElement?.tagName;
+      const typing = tag === "INPUT" || tag === "TEXTAREA" || document.activeElement?.isContentEditable;
+      if (typing) return;
+      if (compareModal && !compareModal.hidden) return;
+      if (modal && !modal.hidden) return;
+      const errorModal = document.getElementById("error-modal");
+      if (errorModal && !errorModal.hidden) return;
+      if (state.mode !== "class") return;
+      event.preventDefault();
+      stepClassSlide(event.key === "ArrowLeft" ? -1 : 1);
+      return;
+    }
     if (event.key !== "Escape") return;
     if (compareModal && !compareModal.hidden) {
       closeCompare();
@@ -1577,6 +1590,15 @@ function fitAskFont(stage, frameW) {
   stage.style.lineHeight = `${(step * mm) / root}rem`;
 }
 
+function stepClassSlide(delta) {
+  const last = classUnits().length - 1;
+  if (last < 0) return;
+  const next = Math.min(last, Math.max(0, state.classAt + delta));
+  if (next === state.classAt) return;
+  state.classAt = next;
+  paintModes();
+}
+
 function paintProgress() {
   const classOn = state.mode === "class" || state.mode === "pair";
   const askOn = state.mode === "activity" || state.mode === "pair";
@@ -1585,13 +1607,17 @@ function paintProgress() {
     else state.askAt = index;
     paintModes();
   }, () => {
-    if (classOn) state.classAt = Math.max(0, state.classAt - 1);
-    else state.askAt = Math.max(0, state.askAt - 1);
-    paintModes();
+    if (classOn) stepClassSlide(-1);
+    else {
+      state.askAt = Math.max(0, state.askAt - 1);
+      paintModes();
+    }
   }, () => {
-    if (classOn) state.classAt = Math.min(classUnits().length - 1, state.classAt + 1);
-    else state.askAt = Math.min(askUnits().length - 1, state.askAt + 1);
-    paintModes();
+    if (classOn) stepClassSlide(1);
+    else {
+      state.askAt = Math.min(askUnits().length - 1, state.askAt + 1);
+      paintModes();
+    }
   }, classOn ? classSpeakButton() : null);
   fillProgress(pairRail, state.mode === "pair" ? askUnits() : [], state.askAt, (index) => {
     state.askAt = index;

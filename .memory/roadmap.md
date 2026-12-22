@@ -114,6 +114,7 @@
 | web | Biblia del día 57 abre como la del día 56: solo la hoja de actividad, con quince preguntas en tres bloques, y la hoja de evidencias. Las citas son Números 6 y 7, Salmos 97 a 99 y Juan 6. | La hoja anterior traía una clase corta y tres preguntas, y no seguía las citas del día. |
 | web | Lenguaje del día 57 compara las dos reseñas con un criterio: coincidencia, prueba contra la consigna y ajuste o «por confirmar». Quince preguntas. | La clase anterior era corta y no daba el método para comparar las respuestas en grupo. |
 | web | Ciencias e Identidad del día 57 usan el mismo método largo: criterio, fallo de la idea vaga, pasos y «por confirmar». Ciencias elige el filtro de la grava. Identidad compara el registro del escriba con el del vendedor. | Las dos clases anteriores eran cortas y no daban el orden para explicar la prueba o la comparación. |
+| web | En la clase inmersiva, las flechas izquierda y derecha del teclado pasan a la diapositiva anterior o a la siguiente, si hay otra. | Había que pulsar las flechas de la barra, y el teclado no movía el párrafo. |
 
 ## Siguiente, en orden
 
