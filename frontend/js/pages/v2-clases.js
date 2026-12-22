@@ -1677,16 +1677,14 @@ function openUnitScore(unit) {
 function openSavedScore(item) {
   const work = workForItem(item);
   if (!work || work.score == null) return;
-  showScore([{
-    item,
-    data: {
-      score: work.score,
-      correct: work.correct,
-      narration: work.narration,
-      answer: work.answer,
-      average: work.score,
-    },
-  }], work.score);
+  const data = {
+    score: work.score,
+    correct: work.correct,
+    narration: work.narration,
+    average: work.score,
+  };
+  if (Object.prototype.hasOwnProperty.call(work, "answer")) data.answer = work.answer;
+  showScore([{ item, data }], work.score);
 }
 
 function showScore(rows, average) {
