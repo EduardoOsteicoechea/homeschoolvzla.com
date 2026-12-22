@@ -109,6 +109,7 @@
 | web | En clases v2 un día cuya fecha ya pasó se pinta en gris, igual que en el tablero anterior. | El día 56, del 21 de diciembre, seguía viéndose activo el 22. |
 | web | Queda escrito que el respaldo hasta el día 56 está en v1 y desde el 57 en v2, y que los cambios se hacen en v2. | Sin esa regla se podía volver a tocar la app v1 o armar el archivo del día con la fuente equivocada. |
 | web | Inglés de los días 57 y 58 sigue Chile 3.º básico y España LOMLOE segundo ciclo: nombrar, contar hasta veinte y decir el lugar. Quince preguntas, sin figura. | La hoja anterior pedía it y these con un dibujo de la caja, y no seguía los programas de la comparación. |
+| web | Inglés del día 57, aplicación guiada, escribe desde un modelo el nombre, la cantidad hasta veinte y el lugar de otro objeto del taller. La frase propia se guarda para el día 70. | La ficha pide aplicar el modelo, y un dato que no está se marca «por confirmar». |
 
 ## Siguiente, en orden
 

@@ -1,82 +1,105 @@
 @@TITULO Inglés — Nombrar, contar y ubicar
 @@SUB Día 57 · 22 de diciembre de 2026
 
-Lo que aprendes hoy: a escribir en inglés el nombre de un objeto del taller, cuántos hay hasta veinte y dónde está.
-Esto es importante porque: en la aplicación guiada del taller de cajas y filtros, otra persona tiene que saber qué hay, cuántos y en qué lugar. Esa frase se guarda para el día 70.
+Lo que aprendes hoy: a escribir, a partir de un modelo, el nombre de un objeto del taller, la cantidad hasta veinte y el lugar.
+Esto es importante porque: en la aplicación guiada del taller de cajas y filtros, otra persona tiene que saber qué hay, cuántos y dónde está. La frase propia se guarda para el día 70.
 
-## La caja y la tapa
+## El modelo y el nombre
 @@C
-This is a box. This is significa esto es. Box es caja. A box es una caja.
+This is a filter. This is significa esto es. Filter es filtro. A filter es un filtro.
 
-The lid is on the box. Lid es tapa. On significa encima. Esa frase dice que la tapa está encima de la caja. Nombrar es decir qué es. Ubicar es decir dónde está.
+El modelo es la oración guía. Completar es poner el dato que falta, no inventar otro tema. This is a box nombra la caja. Hoy el caso es otro: el filtro, el vaso o la mesa. Copiar el modelo letra por letra no es escribir tu frase.
 
-## El filtro, dentro
+This is a cup. Cup es vaso. This is a table. Table es mesa. Nombrar es decir qué es. Cada objeto lleva su palabra. Si no sabes el nombre en inglés, lo marcas «por confirmar» y no pones otra palabra al azar.
+
+This is a lid. Lid es tapa. El día anterior miraste una caja con it y these. Hoy no cuentas caras. Hoy escribes el nombre, la cantidad o el lugar, a partir del modelo.
+
+This is a box. Box es caja. Ya la viste ayer. Hoy la vuelves a nombrar con el modelo, y después nombras otro objeto. La caja no es el único caso de esta hoja.
+
+## Contar hasta veinte
 @@C
-The filter is in the box. Filter es filtro. In significa dentro.
+There are eight filters. There are significa hay, cuando son varias. Eight es ocho. Filters son los filtros.
 
-On no es in. On pone la tapa encima. In pone el filtro dentro. Si cambias esas dos palabras, el lugar deja de coincidir.
+There is one cup. There is sirve para una. One es uno. Primero cuentas. Después escribes el número en inglés. El número de esta clase llega hasta twenty, veinte. Si no contaste, la cantidad queda «por confirmar». No pongas un número que no viste.
 
-## Cuántos hay
+There are fifteen boxes. Fifteen es quince. Boxes son las cajas. Twelve es doce. Twenty es veinte. There are sirve de two, dos, hasta twenty. There is sirve solo para one.
+
+Cuentas en voz baja: one, two, three, four, five, six, seven, eight. Three es tres. Four es cuatro. Five es cinco. Six es seis. Seven es siete. Después sigues: nine, ten, eleven. Nine es nueve. Ten es diez. Eleven es once. No saltas un número.
+
+Siguen thirteen, fourteen, fifteen, sixteen. Thirteen es trece. Fourteen es catorce. Sixteen es dieciséis. Luego seventeen, eighteen, nineteen, twenty. Seventeen es diecisiete. Eighteen es dieciocho. Nineteen es diecinueve. Twenty cierra la cuenta de hoy.
+
+## Dónde está
 @@C
-There are twelve filters. There are significa hay, cuando son varias. Twelve es doce. Filters son los filtros.
+The cup is on the table. On significa encima. Esa frase dice que el vaso está encima de la mesa.
 
-There is one box. There is sirve para una. One es uno. El número de esta clase llega hasta twenty, veinte. Primero cuentas. Después escribes el número en inglés.
+The filter is in the box. In significa dentro. On no es in. On pone el vaso encima de la mesa. In pone el filtro dentro de la caja. Si cambias esas dos palabras, el lugar deja de coincidir.
 
-## El modelo y tu frase
-@@C
-This is a lid. El modelo nombra un objeto. Completar es poner la palabra que falta, sin inventar otro tema.
+The lid is on the box. Lid es tapa. La tapa va encima. El filtro va dentro. Si el modelo no dice el color o el lugar, lo marcas «por confirmar». No agregas un detalle falso.
 
-Después escribes otra frase, de otro objeto del mismo taller: la mesa, table. Parecida no es idéntica. Una oración en inglés empieza con mayúscula y cierra con punto. No copies el modelo letra por letra.
+The cup is on the table. El vaso no está in the table. Está on the table. Si escribes in, el lugar cambia y la frase deja de coincidir con lo que ves.
+
+The lid is on the box. The filter is in the box. Las dos frases hablan de la misma caja. Cambia la palabra del lugar. On y in no se cambian entre sí.
+
+## Seguir el modelo
+Lees el modelo y miras el objeto del taller. Después escribes una frase parecida, con tu dato: el nombre, la cantidad o el lugar. Parecida no es idéntica. Idéntica sería copiarla igual.
+
+Una oración en inglés empieza con mayúscula y cierra con punto. Seguir el modelo es usar la misma forma con otro objeto. Copiar a ciegas es repetir las mismas palabras. Completa primero: This is a ___. Después escribe otra frase, de otro objeto. Esa frase distinta se guarda para el día 70.
+
+El orden es este: lees el modelo, nombras el objeto, cuentas si hace falta, dices el lugar y revisas mayúscula y punto. Si un dato no está, queda «por confirmar».
+
+Un caso distinto: ves trece tapas. Thirteen es trece. Escribes There are thirteen lids. No copias There are eight filters. Cambió el número y cambió el objeto. La forma del modelo se queda.
+
+Otro caso: This is a table. Después dices The cup is on the table. Primero nombras. Después ubicas. Las dos frases pueden ir juntas, cada una con mayúscula y punto. Esa evidencia se guarda para el día 70.
 @@HOJA
 @@TITULO Actividades
 @@SUB Día 57 · 22 de diciembre de 2026 · La respuesta está en la clase.
 
 ## Actividades
-1. Contesta sí o no, en español: ¿lid significa tapa?
+1. Contesta sí o no, en español: ¿filter significa filtro?
 ____________________________________
 
-2. Elige una y escríbela, en español: caja o tapa. Es lo que significa box.
+2. Elige una y escríbela, en español: filtro o vaso. Es lo que significa cup.
 ____________________________________
 
-3. Elige una y escríbela, en inglés: on o in. Sirve para la tapa, que está encima de la caja. No escribas una oración.
+3. Elige una y escríbela, en español: mesa o caja. Es lo que significa table.
 ____________________________________
 
-4. Elige una y escríbela, en inglés: on o in. Sirve para el filtro, que está dentro de la caja. No escribas una oración.
+4. Contesta sí o no, en español: ¿eight significa ocho?
 ____________________________________
 
-5. Contesta sí o no, en español: ¿filter significa filtro?
+5. Escribe solo una palabra, en inglés. Es el número ocho. No copies la oración del modelo.
 ____________________________________
 
-6. Elige una y escríbela, en español: encima o dentro. Es lo que significa in.
+6. Elige una y escríbela, en inglés: there is o there are. Sirve para eight filters. No escribas una oración.
 ____________________________________
 
-7. Contesta sí o no, en español: ¿twelve significa doce?
+7. Elige una y escríbela, en inglés: there is o there are. Sirve para one cup. No escribas una oración.
 ____________________________________
 
-8. Escribe solo una palabra, en inglés. Es el número doce. No copies la oración del modelo.
+8. Contesta sí o no, en español: ¿twenty significa veinte?
 ____________________________________
 
-9. Elige una y escríbela, en inglés: there is o there are. Sirve para twelve filters. No escribas una oración.
+9. Elige una y escríbela, en inglés: on o in. Sirve para el vaso, que está encima de la mesa. No escribas una oración.
 ____________________________________
 
-10. Elige una y escríbela, en inglés: there is o there are. Sirve para one box. No escribas una oración.
+10. Elige una y escríbela, en inglés: on o in. Sirve para el filtro, que está dentro de la caja. No escribas una oración.
 ____________________________________
 
-11. Contesta sí o no, en español: ¿twenty significa veinte?
+11. Completa en inglés: This is a ___. Escribe solo la palabra que nombra el filtro. No copies otra frase.
 ____________________________________
 
-12. Completa en inglés: This is a ___. Escribe solo la palabra que nombra la caja. No copies otra frase.
+12. Completa en inglés: There are ___ filters. Escribe solo el número eight. No escribas otra oración.
 ____________________________________
 
-13. Completa en inglés: The lid is ___ the box. Escribe solo la palabra que pone la tapa encima. No escribas in.
+13. Completa en inglés: The cup is ___ the table. Escribe solo la palabra que pone el vaso encima. No escribas in.
 ____________________________________
 
-14. Escribe en inglés una sola oración que nombre la mesa. Table es mesa. Debe incluir this is. Debe llevar mayúscula y punto. No debe copiar «This is a box».
+14. Escribe en inglés una sola oración que nombre el vaso. Debe incluir this is y cup. Debe llevar mayúscula y punto. No debe copiar «This is a filter».
 ____________________________________
 
 15. Escribe en inglés una sola oración que diga dónde está el filtro. Debe incluir filter e in. Debe llevar mayúscula y punto. No debe poner el filtro encima.
 ____________________________________
 
 ## Escribe
-Escribe en inglés una sola oración sobre un objeto del taller. Debe incluir el nombre, o la cantidad, o el lugar. Debe llevar mayúscula y punto. No debe copiar el modelo letra por letra. Esta oración se guarda para el día 70.
+Escribe en inglés una sola oración sobre otro objeto del taller. Debe incluir el nombre, o la cantidad hasta twenty, o el lugar. Debe llevar mayúscula y punto. No debe copiar el modelo letra por letra. Esta oración se guarda para el día 70.
 ____________________________________
