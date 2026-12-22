@@ -881,6 +881,21 @@ func (a *App) gradeKnown(ctx context.Context, target pdf.ReviewTarget, crop []by
 
 func (a *App) gradeText(ctx context.Context, target pdf.ReviewTarget, sheet string, age int, answer string) reviewItem {
 	item := reviewItem{Prompt: target.Prompt, Answer: answer}
+	pack := reviewPackFrom(ctx)
+	if meta, ok := pdf.ReviewAnswerMetaFor(pack.planDay, pack.section, target.Prompt); ok && meta.Kind == "number" {
+		got := reviewNumber(answer)
+		want := reviewNumber(meta.Expected)
+		if got != "" && want != "" {
+			item.Correct = got == want
+			if item.Correct {
+				item.Score = 100
+			} else {
+				item.Narration = "El número no es el que pide la pregunta."
+			}
+			reviewNote(ctx, "nota", fmt.Sprintf("%d %s", item.Score, item.Narration))
+			return item
+		}
+	}
 	user := a.reviewJudgeUser(ctx, age, sheet, target.Prompt, answer, false)
 	for try := 0; try < 2; try++ {
 		raw, err := askReview(ctx, "nota", reviewJudgeSystem, user, nil, 720)
@@ -1270,6 +1285,29 @@ func reviewMatches(kind, got, expected string) bool {
 	g := foldReview(got)
 	e := foldReview(expected)
 	return e != "" && g == e
+}
+
+func reviewNumber(s string) string {
+	if n := lastNumber(s); n != "" {
+		return n
+	}
+	folded := foldReview(s)
+	words := []struct {
+		word string
+		n    string
+	}{
+		{"doce", "12"}, {"once", "11"}, {"diez", "10"}, {"nueve", "9"}, {"ocho", "8"},
+		{"siete", "7"}, {"seis", "6"}, {"cinco", "5"}, {"cuatro", "4"}, {"tres", "3"},
+		{"dos", "2"}, {"uno", "1"}, {"una", "1"}, {"cero", "0"},
+		{"trece", "13"}, {"catorce", "14"}, {"quince", "15"}, {"dieciseis", "16"},
+		{"diecisiete", "17"}, {"dieciocho", "18"}, {"diecinueve", "19"}, {"veinte", "20"},
+	}
+	for _, row := range words {
+		if strings.Contains(folded, row.word) {
+			return row.n
+		}
+	}
+	return ""
 }
 
 func lastNumber(s string) string {

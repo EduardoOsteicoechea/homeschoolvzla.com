@@ -125,6 +125,7 @@
 | web | En la hoja completa de clases v2 el lápiz no escribe. Un toque en la pregunta abre la actividad inmersiva en esa pregunta, el cuadrito de puntaje abre la explicación, y un recuadro de la clase abre la clase inmersiva. | En la hoja se podía dibujar fuera de la actividad, y el toque no llevaba a la pregunta ni al párrafo. |
 | web | En clases v2, con la mano, la rueda del ratón acerca y aleja la hoja bajo el cursor, también mientras se arrastra. | Con la mano se podía mover la hoja, y la rueda no cambiaba el tamaño en ese modo. |
 | web | En la hoja completa de clases v2 se ve otra vez la tinta de cada fragmento. El lápiz sigue sin escribir ahí. | Al apagar el lápiz en la hoja, las respuestas escritas dejaron de verse. |
+| web | Si la pregunta pide un número, la revisión acepta el número en palabras. El resultado de una pregunta y el veredicto ocupan el panel principal sin relleno alrededor. | «Doce canastos llenos» quedó en 0, y el informe dejaba un margen de 2 rem. |
 
 ## Siguiente, en orden
 

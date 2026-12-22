@@ -1,0 +1,111 @@
+{
+  "planDay": 57,
+  "section": "bib",
+  "questions": [
+    {
+      "n": 1,
+      "prompt": "Lee Números 6. Contesta sí o no: ¿la bendición pide que el Señor te bendiga y te guarde?",
+      "expected": "Sí.",
+      "kind": "si-no",
+      "example": "Sí."
+    },
+    {
+      "n": 2,
+      "prompt": "Contesta sí o no: ¿esa bendición pide que el Señor te dé paz?",
+      "expected": "Sí.",
+      "kind": "si-no",
+      "example": "Sí."
+    },
+    {
+      "n": 3,
+      "prompt": "Contesta sí o no: ¿Números 6 habla del nazareo, apartado para el Señor?",
+      "expected": "Sí.",
+      "kind": "si-no",
+      "example": "Sí."
+    },
+    {
+      "n": 4,
+      "prompt": "Lee Números 7. Contesta sí o no: ¿los jefes de las tribus llevan ofrendas a la tienda?",
+      "expected": "Sí.",
+      "kind": "si-no",
+      "example": "Sí."
+    },
+    {
+      "n": 5,
+      "prompt": "Contesta con una frase corta: ¿qué pide la bendición de Números 6?",
+      "expected": "Que el Señor bendiga, guarde y dé paz.",
+      "kind": "frase-corta",
+      "example": "Pide que el Señor te bendiga, te guarde y te dé paz."
+    },
+    {
+      "n": 6,
+      "prompt": "Lee el Salmo 97. Contesta sí o no: ¿dice que el Señor reina?",
+      "expected": "Sí.",
+      "kind": "si-no",
+      "example": "Sí."
+    },
+    {
+      "n": 7,
+      "prompt": "Contesta sí o no: ¿el Salmo 97 invita a alegrarse porque él reina?",
+      "expected": "Sí.",
+      "kind": "si-no",
+      "example": "Sí."
+    },
+    {
+      "n": 8,
+      "prompt": "Lee el Salmo 98. Contesta sí o no: ¿pide un canto nuevo?",
+      "expected": "Sí.",
+      "kind": "si-no",
+      "example": "Sí."
+    },
+    {
+      "n": 9,
+      "prompt": "Contesta sí o no: ¿el Salmo 98 dice que él hizo maravillas?",
+      "expected": "Sí.",
+      "kind": "si-no",
+      "example": "Sí."
+    },
+    {
+      "n": 10,
+      "prompt": "Lee el Salmo 99. Contesta sí o no: ¿dice que el Señor es santo?",
+      "expected": "Sí.",
+      "kind": "si-no",
+      "example": "Sí."
+    },
+    {
+      "n": 11,
+      "prompt": "Lee Juan 6. Contesta sí o no: ¿un niño trae cinco panes y dos peces?",
+      "expected": "Sí.",
+      "kind": "si-no",
+      "example": "Sí."
+    },
+    {
+      "n": 12,
+      "prompt": "Contesta sí o no: ¿la comida alcanza y todavía sobra?",
+      "expected": "Sí.",
+      "kind": "si-no",
+      "example": "Sí."
+    },
+    {
+      "n": 13,
+      "prompt": "Contesta sí o no: ¿Jesús camina sobre el mar?",
+      "expected": "Sí.",
+      "kind": "si-no",
+      "example": "Sí."
+    },
+    {
+      "n": 14,
+      "prompt": "Elige una y escríbela: el pan de vida, o una tienda. Es lo que Jesús dice que él es.",
+      "expected": "El pan de vida.",
+      "kind": "eleccion",
+      "example": "El pan de vida."
+    },
+    {
+      "n": 15,
+      "prompt": "Escribe solo el número de canastos que sobran al final de Juan 6:1-13.",
+      "expected": "12",
+      "kind": "number",
+      "example": "12. También vale doce, o doce canastos."
+    }
+  ]
+}

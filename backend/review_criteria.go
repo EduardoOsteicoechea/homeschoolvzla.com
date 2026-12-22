@@ -584,7 +584,7 @@ func (a *App) reviewJudgeUser(ctx context.Context, age int, sheet, question, ans
 		b.WriteString(reviewClip(strings.TrimSpace(answer), 500))
 	}
 	fmt.Fprintf(&b, "\n\nEstadística. No es un criterio. No sube ni baja la nota.\nMismo día, materias ya revisadas: %d aciertos y %d desaciertos.\nEsta clase, intentos ya revisados: %d aciertos y %d desaciertos.\n\n", pack.dayHits, pack.dayMisses, pack.classHits, pack.classMisses)
-	b.WriteString("Nota:\nCuenta los criterios, los globales, los de esta materia y los de esta clase.\nCada criterio vale lo mismo.\nscore es el porcentaje de criterios que la respuesta cumple, de 0 a 100.\nSi un criterio pide un hecho y la respuesta solo lo insinúa, ese criterio no se cumple.\n")
+	b.WriteString("Nota:\nCuenta los criterios, los globales, los de esta materia y los de esta clase.\nCada criterio vale lo mismo.\nscore es el porcentaje de criterios que la respuesta cumple, de 0 a 100.\nSi un criterio pide un hecho y la respuesta solo lo insinúa, ese criterio no se cumple.\nSi la pregunta pide un número, el número escrito en palabras cuenta igual que en cifras: doce es 12. Si la respuesta trae ese número, palabras de más que nombran lo contado no lo anulan. «Solo el número» pide la cantidad, no que esté escrita en cifras.\n")
 	if drawing {
 		b.WriteString("Mira solo el dibujo para visto.\n")
 	}

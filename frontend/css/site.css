@@ -6758,7 +6758,7 @@ body > .homework-task__modal {
   bottom: 0;
   align-items: stretch;
   justify-content: stretch;
-  padding: 2rem;
+  padding: 0;
 }
 
 .homework-task__dialog.homework-task__dialog--report {
@@ -6767,6 +6767,9 @@ body > .homework-task__modal {
   width: auto;
   max-width: none;
   max-height: none;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
 }
 
 .homework-task__dialog--report .homework-task__steps {
@@ -7219,7 +7222,7 @@ body[data-page="agentes"] main {
   bottom: 0;
   align-items: stretch;
   justify-content: stretch;
-  padding: 2rem;
+  padding: 0;
 }
 
 .homework-task__dialog--grade {
@@ -7229,6 +7232,9 @@ body[data-page="agentes"] main {
   max-height: none;
   min-height: 0;
   overflow: hidden;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
 }
 
 .homework-task__dialog--grade .homework-task__transcript {
