@@ -83,6 +83,12 @@ const state = {
   color: "#0b0b0c",
   stroke: 0.35,
   brush: "round",
+  userZoom: 1,
+  panX: 0,
+  panY: 0,
+  fingers: new Map(),
+  pinch: null,
+  panFrom: null,
   undo: [],
   inkLive: new Map(),
   inkSaveTail: new Map(),
@@ -113,6 +119,7 @@ let modalBody;
 let modalBack;
 let compareModal;
 let compareTicket = 0;
+let reviewWatch = null;
 let fragTray;
 let syncButton;
 let clock;
@@ -192,6 +199,7 @@ function brushButton() {
 function build() {
   root.replaceChildren();
   stage = el("div", { class: "homework-task__stage" });
+  stage.dataset.tool = state.tool;
   fit = el("div", { class: "homework-task__fit" });
   sheetEl = el("div", { class: "homework-task__sheet v2-sheet" });
   fit.append(sheetEl);
@@ -245,7 +253,7 @@ function build() {
     }
     if (modal && !modal.hidden) closeBoard();
   });
-  stage.addEventListener("pointerdown", onPanStart);
+  bindSheetGestures();
   presenceTimer = window.setInterval(() => { void reportPresence(); }, 8000);
   flushTimer = window.setInterval(() => { void flushQueue(); }, 4000);
 }
@@ -956,6 +964,7 @@ function openSheet(day, sectionId) {
   state.section = sectionId;
   state.sheet = 1;
   state.mode = "sheet";
+  resetView();
   modal.hidden = true;
   document.body.classList.remove("homework-plan-sheet");
   if (inkRail) inkRail.hidden = false;
@@ -1186,7 +1195,7 @@ async function paint() {
       photoUrl: item.kind === "foto"
         ? `/api/eoschool/curriculum/homework-v2/photo?studentKey=${encodeURIComponent(state.studentKey)}&planDay=${state.planDay}&section=${state.section}&sheet=${item.sheet}&item=${item.id}`
         : "",
-      ink: state.data.access?.guardar !== false && state.tool !== "pan",
+      ink: state.data.access?.guardar !== false,
       tool: () => state.tool,
       color: () => state.color,
       stroke: () => state.stroke,
@@ -1200,17 +1209,95 @@ async function paint() {
   await paintFragmentView();
 }
 
+function clampZoom(value) {
+  return Math.min(4, Math.max(0.4, value));
+}
+
+function fingerDistance() {
+  const pts = [...state.fingers.values()];
+  if (pts.length < 2) return 0;
+  return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+}
+
+function resetView() {
+  state.userZoom = 1;
+  state.panX = 0;
+  state.panY = 0;
+  state.fingers.clear();
+  state.pinch = null;
+  state.panFrom = null;
+}
+
 function fitSheet() {
   if (!stage || !fit) return;
   const box = stage.getBoundingClientRect();
-  const scale = Math.min(box.width / (66 * 16), box.height / (51 * 16)) || 1;
-  fit.style.transform = `scale(${scale})`;
-  fit.dataset.scaled = "";
   const rootSize = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-  const w = 66 * rootSize * scale;
-  const h = 51 * rootSize * scale;
-  fit.style.left = `${Math.max(0, (box.width - w) / 2)}px`;
-  fit.style.top = `${Math.max(0, (box.height - h) / 2)}px`;
+  const naturalW = 66 * rootSize;
+  const naturalH = 51 * rootSize;
+  if (!box.width || !box.height || !naturalW || !naturalH) return;
+  const zoom = Math.min(box.width / naturalW, box.height / naturalH) * state.userZoom;
+  const x = (box.width - naturalW * zoom) / 2 + state.panX;
+  const y = (box.height - naturalH * zoom) / 2 + state.panY;
+  fit.style.left = "0px";
+  fit.style.top = "0px";
+  fit.style.transformOrigin = "0 0";
+  fit.style.transform = `translate(${x}px, ${y}px) scale(${zoom})`;
+  fit.dataset.scaled = "";
+}
+
+function bindSheetGestures() {
+  const remember = (event) => {
+    state.fingers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+  };
+  const photoControl = (event) => event.target instanceof Element && Boolean(event.target.closest("input, button, a"));
+  stage.addEventListener("pointerdown", (event) => {
+    if (photoControl(event)) return;
+    remember(event);
+    if (state.fingers.size >= 2) {
+      state.pinch = { dist: fingerDistance(), zoom: state.userZoom };
+      state.panFrom = null;
+      if (stage) stage.dataset.panning = "";
+      return;
+    }
+    if (state.tool === "pan") {
+      state.panFrom = { x: event.clientX, y: event.clientY };
+      stage.dataset.panning = "true";
+      stage.setPointerCapture(event.pointerId);
+      event.preventDefault();
+    }
+  }, true);
+  stage.addEventListener("pointermove", (event) => {
+    if (!state.fingers.has(event.pointerId)) return;
+    remember(event);
+    if (state.fingers.size >= 2 && state.pinch?.dist) {
+      state.userZoom = clampZoom(state.pinch.zoom * (fingerDistance() / state.pinch.dist));
+      fitSheet();
+      return;
+    }
+    if (state.tool === "pan" && state.panFrom) {
+      state.panX += event.clientX - state.panFrom.x;
+      state.panY += event.clientY - state.panFrom.y;
+      state.panFrom = { x: event.clientX, y: event.clientY };
+      fitSheet();
+      event.preventDefault();
+    }
+  }, true);
+  const release = (event) => {
+    if (photoControl(event)) return;
+    state.fingers.delete(event.pointerId);
+    if (state.fingers.size < 2) state.pinch = null;
+    if (!state.fingers.size) {
+      state.panFrom = null;
+      if (stage) stage.dataset.panning = "";
+    }
+  };
+  stage.addEventListener("pointerup", release, true);
+  stage.addEventListener("pointercancel", release, true);
+  stage.addEventListener("wheel", (event) => {
+    event.preventDefault();
+    state.userZoom = clampZoom(state.userZoom * (event.deltaY > 0 ? 0.9 : 1.1));
+    fitSheet();
+  }, { passive: false });
 }
 
 function itemInkKey(item) {
@@ -1372,6 +1459,7 @@ async function reviewItem(item, quiet) {
   if (state.data?.access?.revision === false) return null;
   if (item.sheet !== state.sheet) {
     state.sheet = item.sheet;
+    resetView();
     rememberURL();
     await paint();
   }
@@ -1507,8 +1595,8 @@ function showScore(rows, average) {
 
 function setTool(tool) {
   state.tool = tool;
+  if (stage) stage.dataset.tool = tool;
   paintRail();
-  void paint();
 }
 
 function setMode(mode) {
@@ -1524,6 +1612,7 @@ function setMode(mode) {
   const sheet = needAnswers ? answerSheetIndex() : state.sheet;
   if (needAnswers && sheet !== state.sheet) {
     state.sheet = sheet;
+    resetView();
     rememberURL();
     void paint().then(() => paintRail());
     return;
@@ -1954,6 +2043,7 @@ function paintSheetRail() {
 
 function paintDrawRail() {
   if (!inkRail) return;
+  if (stage) stage.dataset.tool = state.tool;
   if (document.body.classList.contains("homework-plan-sheet")) {
     inkRail.replaceChildren();
     inkRail.hidden = true;
@@ -1988,6 +2078,7 @@ function paintDrawRail() {
     sheets.append(railButton(`Hoja ${page.index}, ${kind}`, () => {
       state.sheet = page.index;
       state.mode = "sheet";
+      resetView();
       rememberURL();
       void paint();
       paintRail();
@@ -2198,27 +2289,6 @@ async function playSpeak(text) {
   }
   const audio = new Audio(`data:${res.data.mime || "audio/mpeg"};base64,${res.data.audio}`);
   void audio.play();
-}
-
-let pan = null;
-function onPanStart(event) {
-  if (state.tool !== "pan") return;
-  pan = { x: event.clientX, y: event.clientY, left: Number.parseFloat(fit.style.left) || 0, top: Number.parseFloat(fit.style.top) || 0 };
-  stage.setPointerCapture(event.pointerId);
-  stage.addEventListener("pointermove", onPanMove);
-  stage.addEventListener("pointerup", onPanEnd);
-}
-
-function onPanMove(event) {
-  if (!pan) return;
-  fit.style.left = `${pan.left + event.clientX - pan.x}px`;
-  fit.style.top = `${pan.top + event.clientY - pan.y}px`;
-}
-
-function onPanEnd() {
-  pan = null;
-  stage.removeEventListener("pointermove", onPanMove);
-  stage.removeEventListener("pointerup", onPanEnd);
 }
 
 async function reportPresence() {

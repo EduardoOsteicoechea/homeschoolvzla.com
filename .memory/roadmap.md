@@ -118,6 +118,7 @@
 | web | En clases v2, al escribir o borrar se conserva la última tinta. Un guardado anterior ya no vuelve a pintar la caja con el dibujo de antes. | El niño terminaba un trazo o un borrado y, al llegar el guardado previo, esa acción desaparecía. |
 | web | En los modos inmersivos de clases v2, el cuadrito de una pregunta ya revisada toma el color de su puntaje. Los que todavía no tienen nota se quedan como estaban. | Al volver a abrir la actividad, el par o el dictado, no se veía cuáles preguntas ya tenían nota. |
 | web | Matemática del día 57 deja cuatro multiplicaciones de cuatro cifras por cuatro cifras, con el número de abajo desde 4000, y cuatro divisiones de cuatro cifras entre dos cifras, con divisor hasta 32. | La planilla de hoy traía más cuentas, multiplicadores entre 1000 y 3000 y divisiones de una cifra. |
+| web | En clases v2 la mano mueve la hoja, y la rueda o dos dedos la acercan. El acercamiento se queda al pintar de nuevo, y la tinta sigue visible con la mano. | Al elegir la mano, el siguiente pintado volvía a centrar la hoja, no había zoom, y las cajas de respuesta se quedaban sin el dibujo. |
 
 ## Siguiente, en orden
 

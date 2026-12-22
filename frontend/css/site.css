@@ -5397,6 +5397,19 @@ body:has(.site-menu:not([hidden])) .homework-zoom-rail {
   min-width: 0;
   min-height: 0;
   overflow: hidden;
+  touch-action: none;
+}
+
+body[data-page="v2-clases"] .homework-task__stage[data-tool="pan"] {
+  cursor: grab;
+}
+
+body[data-page="v2-clases"] .homework-task__stage[data-panning="true"] {
+  cursor: grabbing;
+}
+
+body[data-page="v2-clases"] .homework-task__stage[data-tool="pan"] .v2-item {
+  pointer-events: none;
 }
 
 .homework-task__update {
