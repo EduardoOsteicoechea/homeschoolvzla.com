@@ -89,7 +89,7 @@ Cada documento abierto recibe un `deviceId` en `localStorage`. `PUT …/homework
 
 Comparar en v2 lee la misma ruta que v1: `GET /api/eoschool/curriculum/comparison?planDay=&section=`. El tablero de `/app/v2/clases` abre estudiante, nivel, semanas desde el día 56, días y materias, y no pisa esa comparación.
 
-En la actividad y en el par, Deshacer quita el último trazo de esa caja, también en la hoja acercada. Al terminar un trazo se guarda y se copia la misma tinta a la otra vista, sin volver a armar la caja mientras se dibuja. Desde la hoja de clase, Par y Actividad abren las preguntas de la hoja de actividad.
+En la actividad y en el par, Deshacer vuelve a la tinta de antes de esa acción, también si fue un borrado, y también en la hoja acercada. Al terminar un trazo se guarda y se copia la misma tinta a la otra vista, sin volver a armar la caja mientras se dibuja. Un guardado que llega tarde no pisa un trazo o un borrado más nuevo. Desde la hoja de clase, Par y Actividad abren las preguntas de la hoja de actividad.
 
 Matemática v2 pinta las unidades de la planilla, incluida la cuadrícula, y deja la tinta en las cajas verdes. El chat inmersivo recorta la pregunta abierta y manda ese recorte con el mensaje.
 

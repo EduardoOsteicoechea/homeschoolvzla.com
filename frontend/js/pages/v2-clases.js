@@ -84,6 +84,8 @@ const state = {
   stroke: 0.35,
   brush: "round",
   undo: [],
+  inkLive: new Map(),
+  inkSaveTail: new Map(),
   pending: 0,
   saving: false,
   reviewView: false,
@@ -974,6 +976,8 @@ async function openClass() {
     return;
   }
   state.data = res.data;
+  state.inkLive = new Map();
+  state.inkSaveTail = new Map();
   if (state.data.class?.items) nestPairs(state.data.class.items);
   if (!res.data.class) {
     showLoader(false);
@@ -1027,11 +1031,13 @@ function openConflict(item, local, work) {
     const keepServer = el("button", { type: "button" }, "Quedarme con el servidor");
     keepLocal.addEventListener("click", async () => {
       host.remove();
+      await rememberInk(item, local.svg);
       await saveItem(item, local.svg, true);
       resolve();
     });
     keepServer.addEventListener("click", async () => {
       const key = v2ItemKey(state.studentKey, state.planDay, state.section, item.sheet, item.id);
+      state.inkLive.set(key, work.svg);
       await writeV2Item(key, { svg: work.svg, rev: work.rev || 0 });
       host.remove();
       resolve();
@@ -1175,7 +1181,7 @@ async function paint() {
     const local = await readV2Item(key);
     const work = works.get(`${item.sheet}|${item.id}`);
     placeItem(sheetEl, item, {
-      svg: local?.svg || work?.svg,
+      svg: liveInk(item, local, work),
       score: work?.score ?? local?.score,
       photoUrl: item.kind === "foto"
         ? `/api/eoschool/curriculum/homework-v2/photo?studentKey=${encodeURIComponent(state.studentKey)}&planDay=${state.planDay}&section=${state.section}&sheet=${item.sheet}&item=${item.id}`
@@ -1207,13 +1213,40 @@ function fitSheet() {
   fit.style.top = `${Math.max(0, (box.height - h) / 2)}px`;
 }
 
+function itemInkKey(item) {
+  return v2ItemKey(state.studentKey, state.planDay, state.section, item.sheet, item.id);
+}
+
+function liveInk(item, local, work) {
+  const key = itemInkKey(item);
+  if (state.inkLive.has(key)) return state.inkLive.get(key);
+  return local?.svg || work?.svg || "";
+}
+
+function emptyInk(item) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${item.w} ${item.h}"></svg>`;
+}
+
+async function rememberInk(item, svg) {
+  const key = itemInkKey(item);
+  state.inkLive.set(key, svg);
+  const prev = await readV2Item(key);
+  await writeV2Item(key, { svg, rev: prev?.rev || 0, score: prev?.score });
+}
+
 async function onInkDone(item, svg) {
   const raw = svgFromInk(svg, item);
-  state.undo.push({ id: item.id, svg: raw });
+  const key = itemInkKey(item);
+  const hadLive = state.inkLive.has(key);
+  const beforeLive = state.inkLive.get(key);
+  state.inkLive.set(key, raw);
+  const local = hadLive ? null : await readV2Item(key);
+  state.undo.push({ id: item.id, svg: hadLive ? (beforeLive || "") : (local?.svg || "") });
+  await rememberInk(item, raw);
   paintRail();
   paintZoomRail();
   await saveItem(item, raw, false);
-  syncInk(item, raw);
+  if (!state.inkLive.has(key) || state.inkLive.get(key) === raw) syncInk(item, raw);
 }
 
 function syncInk(item, raw) {
@@ -1224,32 +1257,58 @@ function syncInk(item, raw) {
   }
 }
 
-async function saveItem(item, svg, force) {
+function saveItem(item, svg, force) {
+  const key = itemInkKey(item);
+  const prevTail = state.inkSaveTail.get(key) || Promise.resolve();
+  const next = prevTail.then(() => saveItemNow(item, svg, force), () => saveItemNow(item, svg, force));
+  state.inkSaveTail.set(key, next);
+  return next;
+}
+
+async function putInk(item, svg, rev) {
+  return apiSend("/eoschool/curriculum/homework-v2/item", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      studentKey: state.studentKey, planDay: state.planDay, section: state.section,
+      sheet: item.sheet, itemId: item.id, kind: item.kind, pairId: item.pairId || "",
+      x: item.x, y: item.y, w: item.w, h: item.h, svg, rev,
+    }),
+  });
+}
+
+async function saveItemNow(item, svg, force) {
   if (state.data?.access?.guardar === false) return;
-  const key = v2ItemKey(state.studentKey, state.planDay, state.section, item.sheet, item.id);
+  const key = itemInkKey(item);
+  let latest = state.inkLive.get(key) || svg;
   const prev = await readV2Item(key);
+  latest = state.inkLive.get(key) || latest;
   const rev = (prev?.rev || 0) + 1;
-  await writeV2Item(key, { svg, rev, score: prev?.score });
+  await writeV2Item(key, { svg: latest, rev, score: prev?.score });
+  latest = state.inkLive.get(key) || latest;
   const body = {
     studentKey: state.studentKey, planDay: state.planDay, section: state.section,
     sheet: item.sheet, itemId: item.id, kind: item.kind, pairId: item.pairId || "",
-    x: item.x, y: item.y, w: item.w, h: item.h, svg, rev: force ? 0 : (prev?.rev || 0),
+    x: item.x, y: item.y, w: item.w, h: item.h, svg: latest, rev: force ? 0 : (prev?.rev || 0),
   };
   state.saving = true;
   paintSync();
-  const res = await apiSend("/eoschool/curriculum/homework-v2/item", {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
+  let res = await putInk(item, latest, body.rev);
+  if (res.status === 409) {
+    const retrySvg = state.inkLive.get(key) || latest;
+    res = await putInk(item, retrySvg, res.data?.item?.rev || 0);
+    body.svg = retrySvg;
+  }
   state.saving = false;
+  const kept = state.inkLive.get(key) || body.svg;
   if (res.status === 200) {
     await dropV2Queue(key);
-    if (res.data?.item?.rev) await writeV2Item(key, { svg, rev: res.data.item.rev, score: prev?.score });
+    await writeV2Item(key, { svg: kept, rev: res.data?.item?.rev || rev, score: prev?.score });
   } else {
-    await putV2Queue(key, { ...body, key, fragmentId: item.id, queued: true });
+    await putV2Queue(key, { ...body, svg: kept, key, fragmentId: item.id, queued: true });
+    await writeV2Item(key, { svg: kept, rev: prev?.rev || 0, score: prev?.score });
   }
-  await reportFragment(item, svg, res.status !== 200);
+  await reportFragment(item, kept, res.status !== 200);
   await refreshPending();
   paintSync();
   if (state.fragmentView) await paintFragmentView();
@@ -1269,7 +1328,7 @@ async function flushQueue() {
       body: JSON.stringify({
         studentKey: row.studentKey, planDay: row.planDay, section: row.section,
         sheet: row.sheet, itemId: row.itemId, kind: row.kind, pairId: row.pairId || "",
-        x: row.x, y: row.y, w: row.w, h: row.h, svg: row.svg, rev: 0,
+        x: row.x, y: row.y, w: row.w, h: row.h, svg: (row.key && state.inkLive.get(row.key)) || row.svg, rev: 0,
       }),
     });
     if (res.status === 200) await dropV2Queue(row.key);
@@ -1301,7 +1360,9 @@ async function savePhoto(item, file) {
 }
 
 async function itemInkSVG(item) {
-  const local = await readV2Item(v2ItemKey(state.studentKey, state.planDay, state.section, item.sheet, item.id));
+  const key = itemInkKey(item);
+  if (state.inkLive.has(key)) return state.inkLive.get(key) || "";
+  const local = await readV2Item(key);
   if (local?.svg) return local.svg;
   const work = (state.data?.works || []).find((row) => row.sheet === item.sheet && row.itemId === item.id);
   return work?.svg || "";
@@ -1552,7 +1613,7 @@ function paintAsk() {
       });
     }
     placeItem(box, { ...item, x: item.x - frame.x, y: item.y - frame.y }, {
-      svg: local?.svg || work?.svg,
+      svg: liveInk(item, local, work),
       score: work?.score ?? local?.score,
       pageW: frame.w,
       pageH: frame.h,
@@ -1750,16 +1811,11 @@ function undoLast() {
   const last = state.undo.pop();
   if (!last) return;
   const item = (state.data.class.items || []).find((row) => row.id === last.id);
-  const boxes = [...document.querySelectorAll(`[data-item="${CSS.escape(last.id)}"] .v2-item__ink`)];
-  let svg = "";
-  boxes.forEach((box) => {
-    const paths = box.querySelectorAll("path");
-    paths[paths.length - 1]?.remove();
-    if (item && !svg) svg = svgFromInk(box, item);
-  });
-  if (item) {
-    void saveItem(item, svg, false).then(() => paint());
-  }
+  if (!item) return;
+  const svg = last.svg || emptyInk(item);
+  state.inkLive.set(itemInkKey(item), svg);
+  syncInk(item, svg);
+  void rememberInk(item, svg).then(() => saveItem(item, svg, false));
   paintRail();
   paintZoomRail();
 }
