@@ -1814,7 +1814,7 @@ function openSavedScore(item) {
     average: work.score,
   };
   if (Object.prototype.hasOwnProperty.call(work, "answer")) data.answer = work.answer;
-  showScore([{ item, data }], work.score);
+  showScore([{ item, data }], classAverageFromWorks());
 }
 
 function classScoreValue(value) {
@@ -1883,22 +1883,37 @@ function rowsAverage(rows) {
   return Math.round(scores.reduce((sum, n) => sum + n, 0) / scores.length);
 }
 
+function gradeScoreBox(label, score, extraClass) {
+  const box = el("div", { class: extraClass ? `homework-task__grade-score ${extraClass}` : "homework-task__grade-score" });
+  const n = scoreNumber(score);
+  const band = n == null ? "" : scoreBand(n);
+  if (band) box.dataset.mark = band;
+  box.append(el("p", { class: "homework-task__grade-score-label" }, label));
+  box.append(el("p", { class: "homework-task__grade-score-value" }, n == null ? "—" : String(Math.round(n))));
+  return box;
+}
+
 function showScore(rows, average) {
   const host = reviewHost();
   host.hidden = false;
-  const shown = classScoreValue(average) ?? (rows.length === 1 ? scoreNumber(rows[0]?.data?.score) : (classAverageFromWorks() ?? rowsAverage(rows)));
-  const mean = shown == null ? NaN : shown;
+  const one = rows.length === 1;
+  const questionScore = one ? scoreNumber(rows[0]?.data?.score) : null;
+  const classScore = classScoreValue(average) ?? classAverageFromWorks() ?? rowsAverage(rows);
+  const face = one ? questionScore : classScore;
+  const mean = face == null ? NaN : face;
   const band = scoreBand(mean);
   const verdict = scoreVerdict(mean);
-  host._title.textContent = Number.isFinite(mean) ? `Revisión · ${Math.round(mean)}` : "Revisión";
-  const side = el("aside", { class: "homework-task__grade-side" });
-  if (verdict) {
-    side.append(el("p", { class: "homework-task__verdict", "data-mark": band }, `Saliste ${verdict}.`));
-  }
+  host._title.textContent = one ? "Revisión de la pregunta" : "Revisión de la clase";
+  const side = el("aside", { class: one ? "homework-task__grade-side" : "homework-task__grade-side homework-task__grade-side--class" });
   const cartoon = verdictCartoon(band);
   if (cartoon) {
     side.append(el("img", { class: "homework-task__verdict-art", src: cartoon.src, alt: cartoon.alt }));
   }
+  if (verdict) {
+    side.append(el("p", { class: "homework-task__verdict", "data-mark": band }, `Saliste ${verdict}.`));
+  }
+  if (one) side.append(gradeScoreBox("Puntaje de la pregunta", questionScore));
+  side.append(gradeScoreBox("Puntaje de la clase", classScore, "homework-task__grade-score--class"));
   const body = el("div", { class: "homework-task__transcript" });
   const lines = [];
   for (const row of rows) {
@@ -1915,21 +1930,33 @@ function showScore(rows, average) {
     }
     head.append(el("strong", {}, ask));
     block.append(head);
-    if (row.data?.score != null) {
+    lines.push(ask);
+    if (!one && row.data?.score != null) {
       const line = `Esta respuesta quedó en ${row.data.score} de 100.`;
       block.append(el("p", {}, line));
       lines.push(line);
     }
-    lines.push(ask);
-    if (row.data && Object.prototype.hasOwnProperty.call(row.data, "answer")) {
-      const wrote = String(row.data.answer || "").trim();
-      const wroteLine = wrote ? `Tú escribiste «${wrote}».` : "No se leyó lo que escribiste.";
-      block.append(el("p", {}, wroteLine));
-      lines.push(wroteLine);
+    const wrote = row.data && Object.prototype.hasOwnProperty.call(row.data, "answer")
+      ? String(row.data.answer || "").trim()
+      : "";
+    const wroteBox = el("div", { class: "homework-task__grade-wrote" });
+    wroteBox.append(el("p", { class: "homework-task__grade-wrote-label" }, "Tú escribiste"));
+    const wroteText = wrote || "No se leyó lo que escribiste.";
+    wroteBox.append(el("p", { class: "homework-task__grade-wrote-text" }, wroteText));
+    block.append(wroteBox);
+    lines.push(`Tú escribiste: ${wroteText}`);
+    const failed = row.data?.correct === false || (scoreNumber(row.data?.score) != null && scoreNumber(row.data?.score) < 100);
+    const note = String(row.data?.narration || "").trim();
+    if (failed && note) {
+      const errBox = el("div", { class: "homework-task__grade-error" });
+      errBox.append(el("p", { class: "homework-task__grade-error-label" }, "Error"));
+      errBox.append(el("p", { class: "homework-task__grade-error-text" }, note));
+      block.append(errBox);
+      lines.push(`Error: ${note}`);
+    } else if (note) {
+      block.append(el("p", {}, note));
+      lines.push(note);
     }
-    const note = String(row.data?.narration || "").trim() || "Revisión guardada.";
-    block.append(el("p", {}, note));
-    lines.push(note);
     body.append(block);
   }
   const copy = el("button", { type: "button", class: "button", title: "Copiar" }, "Copiar");
@@ -1948,17 +1975,8 @@ function showScore(rows, average) {
     if (!pass) setTool("draw");
     paintRail();
   });
-  const cancel = el("button", {
-    type: "button",
-    class: "button homework-task__grade-cancel",
-    title: "Cancelar",
-  }, "Cancelar");
-  cancel.addEventListener("click", () => {
-    host.hidden = true;
-    paintRail();
-  });
   const actions = el("div", { class: "homework-task__grade-actions" });
-  actions.append(copy, again, cancel);
+  actions.append(copy, again);
   const main = el("div", { class: "homework-task__grade-main" });
   main.append(body, actions);
   host._body.replaceChildren(side, main);
