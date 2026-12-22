@@ -1,0 +1,20 @@
+---
+description: El respaldo hasta el día 56 está en v1; desde el 57, y todo cambio, van en v2.
+alwaysApply: true
+---
+
+# Respaldo y cambios: v1 hasta el día 56, v2 desde el 57
+
+La data de respaldo de un día (archivo, tinta, fotos, notas y copias en `app/archive/`) se lee según el día:
+
+- Hasta el día 56 inclusive: está en la app v1.
+- Desde el día 57 en adelante: está en la app v2.
+
+Los cambios de clases, hojas, archivo, menú y rutas se hacen en v2 (`/app/v2/clases`, `frontend/js/pages/v2-clases.js`, `backend/eoschool_homework_v2*.go`, `backend/eoschool_archive_v2.go`). La v1 queda oculta: no se reabre, no se programa y no se le agregan botones.
+
+```text
+❌ BAD: armar el archivo del día 57 con la tinta y el progreso de v1
+✅ GOOD: el día 56 se respalda con v1; el día 57 se respalda con v2
+❌ BAD: corregir el tablero o el archivo en actividades-editor.js o /app/clases
+✅ GOOD: el mismo arreglo queda en clases v2
+```

@@ -21,6 +21,7 @@ Lee esta carpeta antes de tocar código. Está escrita para que un modelo sin co
 ## Reglas que más se rompen
 
 - Todo cambio de la app va solo en la web (`.cursor/rules/web-and-android.mdc`). El escritorio y Android ya no están en el repositorio.
+- El respaldo hasta el día 56 está en v1; desde el 57, y todo cambio de clases, van en v2 (`.cursor/rules/respaldo-v1-v2.mdc`).
 - No hay tests en este repo. No agregues `*_test.go`, `*.test.js`, proyectos de test de .NET ni pasos de test (`.cursor/rules/no-tests.mdc`).
 - No hay Android SDK en esta máquina. El escritorio y Android ya no están en el repositorio.
 - Nunca reemplaces una hoja con tinta por un SVG vacío.

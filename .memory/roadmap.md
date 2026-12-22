@@ -107,6 +107,7 @@
 | web | Cualquier cuenta con sesión entra a clases v2, al creador, al marketplace y a x-ray, igual que el administrador. Planes sigue en el administrador. | Esas pantallas y el API pedían rol admin, y el resto de las cuentas no podía usar la app v2. |
 | web | Cada día de clases v2 tiene la nube y la carpeta del archivo. La copia guarda la hoja v2 con la tinta, las fotos y los puntajes en `app/archive/`. El menú abre Clases en `/app/v2/clases`. Las rutas de la app v1 quedan comentadas y redirigen ahí. | El tablero v2 no podía respaldar el día, y el menú todavía llevaba a la app anterior. |
 | web | En clases v2 un día cuya fecha ya pasó se pinta en gris, igual que en el tablero anterior. | El día 56, del 21 de diciembre, seguía viéndose activo el 22. |
+| web | Queda escrito que el respaldo hasta el día 56 está en v1 y desde el 57 en v2, y que los cambios se hacen en v2. | Sin esa regla se podía volver a tocar la app v1 o armar el archivo del día con la fuente equivocada. |
 
 ## Siguiente, en orden
 
