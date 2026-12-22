@@ -549,10 +549,70 @@ func homeworkV2AnswerRows(kind, expected, prompt string, width float64) int {
 			rows = 2
 		}
 	}
+	if rows < 4 {
+		rows = 4
+	}
 	if rows > 8 {
 		rows = 8
 	}
 	return rows
+}
+
+func staleShortAnswerV2Sheet(planDay int, section string, sheet homeworkV2SheetDoc) bool {
+	if section == "mat" || planDay < homeworkV2FromDay {
+		return false
+	}
+	short := false
+	minH := homeworkV2BlockH(4)
+	for _, item := range sheet.Items {
+		if item.Kind == "respuesta" && item.H+0.05 < minH {
+			short = true
+			break
+		}
+	}
+	if !short {
+		return false
+	}
+	generated, err := generateHomeworkV2(planDay, section)
+	if err != nil {
+		return false
+	}
+	want := map[string]float64{}
+	for _, item := range generated.Items {
+		if item.Kind == "respuesta" {
+			want[item.ID] = item.H
+		}
+	}
+	for _, item := range sheet.Items {
+		if item.Kind != "respuesta" {
+			continue
+		}
+		if h, ok := want[item.ID]; ok && item.H+0.05 < h {
+			return true
+		}
+	}
+	return false
+}
+
+func (a *App) currentHomeworkV2Sheet(ctx context.Context, planDay int, section string, sheet homeworkV2SheetDoc) homeworkV2SheetDoc {
+	if !staleEnglishV2Sheet(planDay, section, sheet) && !staleDay57MathV2Sheet(planDay, section, sheet) && !staleShortAnswerV2Sheet(planDay, section, sheet) {
+		return sheet
+	}
+	generated, err := generateHomeworkV2(planDay, section)
+	if err != nil {
+		return sheet
+	}
+	generated.ID = sheet.ID
+	generated.AuthorID = sheet.AuthorID
+	generated.Author = sheet.Author
+	generated.Published = sheet.Published
+	generated.Uses = sheet.Uses
+	generated.Rev = sheet.Rev + 1
+	generated.UpdatedAt = time.Now().UTC()
+	if a != nil && a.db != nil && sheet.ID != "" {
+		_, _ = a.homeworkV2Sheets().ReplaceOne(ctx, bson.M{"_id": sheet.ID}, generated)
+	}
+	return generated
 }
 
 func homeworkV2FlowRows(doc *homeworkV2SheetDoc) {
@@ -952,18 +1012,8 @@ func (a *App) getHomeworkV2Handler(w http.ResponseWriter, r *http.Request) {
 	} else if err = a.homeworkV2Sheets().FindOne(r.Context(), bson.M{"_id": assign.SheetID}).Decode(&sheet); err != nil {
 		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
 		return
-	} else if staleEnglishV2Sheet(planDay, section, sheet) || staleDay57MathV2Sheet(planDay, section, sheet) {
-		generated, genErr := generateHomeworkV2(planDay, section)
-		if genErr != nil {
-			a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
-			return
-		}
-		generated.ID = sheet.ID
-		generated.AuthorID = sheet.AuthorID
-		generated.Author = sheet.Author
-		generated.Published = sheet.Published
-		generated.Uses = sheet.Uses
-		sheet = generated
+	} else {
+		sheet = a.currentHomeworkV2Sheet(r.Context(), planDay, section, sheet)
 	}
 	works, _ := a.listHomeworkV2Work(r.Context(), ownerID, studentKey, planDay, section)
 	writeJSON(w, http.StatusOK, map[string]any{

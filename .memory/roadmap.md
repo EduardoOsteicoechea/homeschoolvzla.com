@@ -126,6 +126,7 @@
 | web | En clases v2, con la mano, la rueda del ratón acerca y aleja la hoja bajo el cursor, también mientras se arrastra. | Con la mano se podía mover la hoja, y la rueda no cambiaba el tamaño en ese modo. |
 | web | En la hoja completa de clases v2 se ve otra vez la tinta de cada fragmento. El lápiz sigue sin escribir ahí. | Al apagar el lápiz en la hoja, las respuestas escritas dejaron de verse. |
 | web | Si la pregunta pide un número, la revisión acepta el número en palabras. El resultado de una pregunta y el veredicto ocupan el panel principal sin relleno alrededor. | «Doce canastos llenos» quedó en 0, y el informe dejaba un margen de 2 rem. |
+| web | La caja de respuesta de una pregunta escrita mide al menos cuatro filas. Si una hoja guardada quedó con la raya de una sola fila, al abrirla se vuelve a armar con ese alto. | En Biblia del día 57 la raya bajó a 3 mm, la tinta quedó fuera de la caja y la revisión leyó solo un trazo. |
 
 ## Siguiente, en orden
 

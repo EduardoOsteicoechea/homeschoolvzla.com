@@ -45,19 +45,7 @@ func (a *App) homeworkV2ClassForArchive(ctx context.Context, ownerID, studentKey
 	if err != nil {
 		return sheet, err
 	}
-	if staleEnglishV2Sheet(planDay, section, sheet) || staleDay57MathV2Sheet(planDay, section, sheet) {
-		generated, genErr := generateHomeworkV2(planDay, section)
-		if genErr != nil {
-			return sheet, genErr
-		}
-		generated.ID = sheet.ID
-		generated.AuthorID = sheet.AuthorID
-		generated.Author = sheet.Author
-		generated.Published = sheet.Published
-		generated.Uses = sheet.Uses
-		return generated, nil
-	}
-	return sheet, nil
+	return a.currentHomeworkV2Sheet(ctx, planDay, section, sheet), nil
 }
 
 func (a *App) buildDayArchiveV2(ctx context.Context, ownerID, studentKey string, planDay int, doc EoschoolCurriculumProgressDoc, beat func(done, total int, step string)) (dayArchive, error) {
