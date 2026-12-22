@@ -1304,12 +1304,18 @@ function resetView() {
   state.panFrom = null;
 }
 
+function sheetNaturalSize() {
+  const rootSize = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  return {
+    naturalW: sheetEl?.offsetWidth || (66 * rootSize),
+    naturalH: sheetEl?.offsetHeight || (51 * rootSize),
+  };
+}
+
 function fitSheet() {
   if (!stage || !fit) return;
   const box = stage.getBoundingClientRect();
-  const rootSize = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-  const naturalW = 66 * rootSize;
-  const naturalH = 51 * rootSize;
+  const { naturalW, naturalH } = sheetNaturalSize();
   if (!box.width || !box.height || !naturalW || !naturalH) return;
   const zoom = Math.min(box.width / naturalW, box.height / naturalH) * state.userZoom;
   const x = (box.width - naturalW * zoom) / 2 + state.panX;
@@ -1319,6 +1325,65 @@ function fitSheet() {
   fit.style.transformOrigin = "0 0";
   fit.style.transform = `translate(${x}px, ${y}px) scale(${zoom})`;
   fit.dataset.scaled = "";
+}
+
+function wheelDelta(event) {
+  if (event.deltaY) return event.deltaY;
+  if (event.deltaX) return event.deltaX;
+  if (event.wheelDelta) return -event.wheelDelta;
+  return 0;
+}
+
+function sheetWheelOpen() {
+  if (!stage || !fit || document.body.classList.contains("homework-plan-sheet")) return false;
+  if (readPane && !readPane.hidden) return false;
+  if (zoomPane && !zoomPane.hidden) return false;
+  if (modal && !modal.hidden) return false;
+  if (compareModal && !compareModal.hidden) return false;
+  const errorModal = document.getElementById("error-modal");
+  if (errorModal && !errorModal.hidden) return false;
+  return true;
+}
+
+function overSheetStage(event) {
+  if (!stage) return false;
+  const box = stage.getBoundingClientRect();
+  if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) return false;
+  if (!(event.target instanceof Element)) return true;
+  return !event.target.closest(".homework-task__modal, .error-modal, .site-menu, .site-rail, .homework-ink-rail, .homework-zoom-rail, .homework-progress-rail, .homework-dictate-rail, .v2-frag-tray, .chat-tray, .agent-sidebar");
+}
+
+function zoomSheetAt(clientX, clientY, factor) {
+  if (!stage || !fit) return;
+  const box = stage.getBoundingClientRect();
+  const { naturalW, naturalH } = sheetNaturalSize();
+  if (!box.width || !box.height || !naturalW || !naturalH) return;
+  const fitZoom = Math.min(box.width / naturalW, box.height / naturalH);
+  const oldZoom = fitZoom * state.userZoom;
+  const nextUser = clampZoom(state.userZoom * factor);
+  if (!oldZoom || nextUser === state.userZoom) {
+    fitSheet();
+    return;
+  }
+  const newZoom = fitZoom * nextUser;
+  const oldX = (box.width - naturalW * oldZoom) / 2 + state.panX;
+  const oldY = (box.height - naturalH * oldZoom) / 2 + state.panY;
+  const px = clientX - box.left;
+  const py = clientY - box.top;
+  const sheetX = (px - oldX) / oldZoom;
+  const sheetY = (py - oldY) / oldZoom;
+  state.userZoom = nextUser;
+  state.panX = px - sheetX * newZoom - (box.width - naturalW * newZoom) / 2;
+  state.panY = py - sheetY * newZoom - (box.height - naturalH * newZoom) / 2;
+  fitSheet();
+}
+
+function onSheetWheel(event) {
+  if (!sheetWheelOpen() || !overSheetStage(event)) return;
+  const delta = wheelDelta(event);
+  if (!delta) return;
+  event.preventDefault();
+  zoomSheetAt(event.clientX, event.clientY, delta > 0 ? 0.9 : 1.1);
 }
 
 function bindSheetGestures() {
@@ -1369,11 +1434,7 @@ function bindSheetGestures() {
   };
   stage.addEventListener("pointerup", release, true);
   stage.addEventListener("pointercancel", release, true);
-  stage.addEventListener("wheel", (event) => {
-    event.preventDefault();
-    state.userZoom = clampZoom(state.userZoom * (event.deltaY > 0 ? 0.9 : 1.1));
-    fitSheet();
-  }, { passive: false });
+  window.addEventListener("wheel", onSheetWheel, { passive: false, capture: true });
 }
 
 function itemInkKey(item) {
