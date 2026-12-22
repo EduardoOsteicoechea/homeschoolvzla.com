@@ -1,0 +1,18 @@
+---
+description: El puntaje global de una clase v2 cuenta todas las preguntas, también las que todavía no se revisaron.
+alwaysApply: true
+---
+
+# Puntaje global de la clase v2
+
+Al revisar una sola pregunta, o al abrir la clase, el puntaje global se recalcula con todas las preguntas de esa materia.
+
+- Cada pregunta revisada suma su nota, de 0 a 100.
+- Cada pregunta que todavía no tiene nota suma 0.
+- El puntaje global es esa suma dividida entre la cantidad de preguntas.
+- Las fotos de evidencia no entran en esa cuenta.
+
+```text
+❌ BAD: promediar solo las preguntas ya revisadas, y dejar la clase en 100 porque una sola salió bien
+✅ GOOD: una pregunta en 100 y las otras catorce sin nota dejan la clase en 6
+```

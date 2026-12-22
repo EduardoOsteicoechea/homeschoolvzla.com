@@ -1030,7 +1030,7 @@ func (a *App) getHomeworkV2Handler(w http.ResponseWriter, r *http.Request) {
 		},
 		"class":  sheet,
 		"works":  works,
-		"score":  homeworkV2Average(works),
+		"score":  homeworkV2ClassScore(sheet, works),
 		"access": a.homeworkV2Access(r, user),
 	})
 }
@@ -1089,19 +1089,29 @@ func (a *App) listHomeworkV2Work(ctx context.Context, owner, student string, day
 	return rows, nil
 }
 
-func homeworkV2Average(works []homeworkV2WorkDoc) map[string]any {
-	sum, n := 0, 0
+func homeworkV2ClassScore(sheet homeworkV2SheetDoc, works []homeworkV2WorkDoc) map[string]any {
+	byKey := map[string]int{}
 	for _, work := range works {
 		if work.Score == nil {
 			continue
 		}
-		sum += *work.Score
-		n++
+		byKey[strconv.Itoa(work.Sheet)+"/"+work.ItemID] = *work.Score
 	}
-	if n == 0 {
+	sum, total, reviewed := 0, 0, 0
+	for _, item := range sheet.Items {
+		if !itemIsAnswerKind(item.Kind) {
+			continue
+		}
+		total++
+		if score, ok := byKey[strconv.Itoa(item.Sheet)+"/"+item.ID]; ok {
+			sum += score
+			reviewed++
+		}
+	}
+	if total == 0 {
 		return map[string]any{"count": 0}
 	}
-	return map[string]any{"count": n, "average": sum / n}
+	return map[string]any{"count": total, "reviewed": reviewed, "average": sum / total}
 }
 
 func (a *App) getHomeworkV2ItemHandler(w http.ResponseWriter, r *http.Request) {
@@ -1251,8 +1261,36 @@ func (a *App) postHomeworkV2ReviewItemHandler(w http.ResponseWriter, r *http.Req
 			}
 		}
 	}
+	if strings.TrimSpace(target.Prompt) == "" {
+		target.Prompt = prompt
+	}
+	if meta, ok := pdf.ReviewAnswerMetaFor(planDay, section, target.Prompt); ok {
+		if target.Kind == "" {
+			target.Kind = meta.Kind
+		}
+		if target.Expected == "" {
+			target.Expected = meta.Expected
+		}
+		if target.Miss == "" && meta.Kind == "number" {
+			target.Miss = "El número no es el que pide la pregunta."
+		}
+	} else if meta, ok := pdf.ReviewAnswerMetaFor(planDay, section, prompt); ok {
+		if target.Kind == "" {
+			target.Kind = meta.Kind
+		}
+		if target.Expected == "" {
+			target.Expected = meta.Expected
+		}
+		if target.Miss == "" && meta.Kind == "number" {
+			target.Miss = "El número no es el que pide la pregunta."
+		}
+		if strings.TrimSpace(target.Prompt) == "" || target.Prompt == "Respuesta" {
+			target.Prompt = prompt
+		}
+	}
 	ctx, cancel := context.WithTimeout(r.Context(), 4*time.Minute)
 	defer cancel()
+	ctx = a.attachReviewPack(ctx, ownerID, studentKey, planDay, section)
 	_, _, age := a.reviewContext(ctx, ownerID, studentKey, planDay, section)
 	sheetText, _ := pdf.ReviewSheetText(planDay, section)
 	item, _ := a.gradeTarget(ctx, target, crop, sheetText, age, false, nil)
@@ -1281,8 +1319,13 @@ func (a *App) postHomeworkV2ReviewItemHandler(w http.ResponseWriter, r *http.Req
 		return
 	}
 	works, _ := a.listHomeworkV2Work(r.Context(), ownerID, studentKey, planDay, section)
+	classSheet, sheetErr := a.homeworkV2ClassForArchive(r.Context(), ownerID, studentKey, planDay, section)
+	average := map[string]any{"count": 0}
+	if sheetErr == nil {
+		average = homeworkV2ClassScore(classSheet, works)
+	}
 	writeJSON(w, http.StatusOK, map[string]any{
-		"score": score, "correct": correct, "narration": item.Narration, "answer": item.Answer, "average": homeworkV2Average(works),
+		"score": score, "correct": correct, "narration": item.Narration, "answer": item.Answer, "average": average,
 	})
 }
 

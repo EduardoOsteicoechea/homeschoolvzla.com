@@ -1278,8 +1278,8 @@ func priorKept(prior []pdf.ClassRetryAnswer, prompt string) (reviewItem, bool) {
 
 func reviewMatches(kind, got, expected string) bool {
 	if kind == "number" {
-		g := lastNumber(got)
-		e := lastNumber(expected)
+		g := reviewNumber(got)
+		e := reviewNumber(expected)
 		return g != "" && g == e
 	}
 	g := foldReview(got)

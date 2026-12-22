@@ -110,7 +110,7 @@ func (a *App) buildDayArchiveV2(ctx context.Context, ownerID, studentKey string,
 		for _, work := range works {
 			workByItem[strconv.Itoa(work.Sheet)+"/"+work.ItemID] = work
 		}
-		avg := homeworkV2Average(works)
+		avg := homeworkV2ClassScore(class, works)
 		hasScore := false
 		score := 0
 		if n, ok := avg["count"].(int); ok && n > 0 {

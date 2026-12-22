@@ -1628,7 +1628,8 @@ async function reviewItem(item, quiet) {
   if (!quiet) {
     state.reviewView = true;
     await openClass();
-    showScore([{ item, data: res.data }], res.data?.average);
+    if (state.data) state.data.score = res.data?.average;
+    showScore([{ item, data: res.data }], classScoreValue(res.data?.average));
   }
   return res.data;
 }
@@ -1653,7 +1654,9 @@ async function reviewAll() {
   closeReviewProgress();
   state.reviewView = true;
   await openClass();
-  showScore(rows, average);
+  const globalScore = classScoreValue(state.data?.score) ?? classScoreValue(average) ?? classAverageFromWorks();
+  if (state.data && globalScore != null) state.data.score = { average: globalScore, count: askUnits().length };
+  showScore(rows, globalScore);
 }
 
 function scoreBand(score) {
@@ -1714,13 +1717,7 @@ function reviewHost() {
   });
   const head = el("div", { class: "homework-task__dialog-head" });
   const title = el("p", { class: "homework-task__dialog-title", id: "v2-score-title" }, "Revisión");
-  const close = el("button", { type: "button", title: "Cerrar", "aria-label": "Cerrar" });
-  close.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "close"));
-  close.addEventListener("click", () => {
-    host.hidden = true;
-    paintRail();
-  });
-  head.append(title, close);
+  head.append(title);
   const body = el("div", { class: "homework-task__grade-split" });
   dialog.append(head, body);
   host.append(dialog);
@@ -1753,6 +1750,21 @@ function openSavedScore(item) {
   showScore([{ item, data }], work.score);
 }
 
+function classScoreValue(value) {
+  return scoreNumber(value);
+}
+
+function classAverageFromWorks() {
+  const units = askUnits();
+  if (!units.length) return null;
+  let sum = 0;
+  for (const unit of units) {
+    const n = itemScore(unit);
+    sum += n == null ? 0 : n;
+  }
+  return Math.trunc(sum / units.length);
+}
+
 function scoreNumber(value) {
   if (value && typeof value === "object" && value.average != null) value = value.average;
   const n = Number(value);
@@ -1772,7 +1784,7 @@ function rowsAverage(rows) {
 function showScore(rows, average) {
   const host = reviewHost();
   host.hidden = false;
-  const shown = rows.length === 1 ? scoreNumber(rows[0]?.data?.score) : (scoreNumber(average) ?? rowsAverage(rows));
+  const shown = classScoreValue(average) ?? (rows.length === 1 ? scoreNumber(rows[0]?.data?.score) : (classAverageFromWorks() ?? rowsAverage(rows)));
   const mean = shown == null ? NaN : shown;
   const band = scoreBand(mean);
   const verdict = scoreVerdict(mean);
@@ -1834,8 +1846,17 @@ function showScore(rows, average) {
     if (!pass) setTool("draw");
     paintRail();
   });
+  const cancel = el("button", {
+    type: "button",
+    class: "button homework-task__grade-cancel",
+    title: "Cancelar",
+  }, "Cancelar");
+  cancel.addEventListener("click", () => {
+    host.hidden = true;
+    paintRail();
+  });
   const actions = el("div", { class: "homework-task__grade-actions" });
-  actions.append(copy, again);
+  actions.append(copy, again, cancel);
   const main = el("div", { class: "homework-task__grade-main" });
   main.append(body, actions);
   host._body.replaceChildren(side, main);

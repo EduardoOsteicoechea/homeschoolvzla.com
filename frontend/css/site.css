@@ -6767,7 +6767,7 @@ body > .homework-task__modal {
   width: auto;
   max-width: none;
   max-height: none;
-  padding: 0;
+  padding: 2rem;
   border: 0;
   border-radius: 0;
 }
@@ -7232,7 +7232,7 @@ body[data-page="agentes"] main {
   max-height: none;
   min-height: 0;
   overflow: hidden;
-  padding: 0;
+  padding: 2rem;
   border: 0;
   border-radius: 0;
 }
@@ -7283,6 +7283,13 @@ body[data-page="agentes"] main {
   min-height: var(--control-height);
   padding: var(--control-padding-block) var(--control-padding-inline);
   font-size: calc(var(--font-size-sm) * 2);
+}
+
+.homework-task__grade-actions .homework-task__grade-cancel {
+  min-width: 9rem;
+  border: 0;
+  background: var(--color-err);
+  color: var(--color-bg);
 }
 
 .homework-task__verdict {

@@ -128,6 +128,8 @@
 | web | Si la pregunta pide un número, la revisión acepta el número en palabras. El resultado de una pregunta y el veredicto ocupan el panel principal sin relleno alrededor. | «Doce canastos llenos» quedó en 0, y el informe dejaba un margen de 2 rem. |
 | web | La caja de respuesta de una pregunta escrita mide al menos cuatro filas. Si una hoja guardada quedó con la raya de una sola fila, al abrirla se vuelve a armar con ese alto. | En Biblia del día 57 la raya bajó a 3 mm, la tinta quedó fuera de la caja y la revisión leyó solo un trazo. |
 | web | El informe global de clases v2 lee el promedio de la clase y muestra a la izquierda «Saliste…» con la caricatura completa. | El promedio llegaba como un objeto, el veredicto no salía y el lado del niño quedaba vacío. |
+| web | La revisión de una pregunta v2 usa la metadata de la clase, y «doce» vale 12. El resultado deja 2 rem adentro, y Cancelar queda abajo a la derecha, rojo y de más de 8 rem. | «Doce» seguía en 0 porque la revisión no cargaba la respuesta esperada, y el cierre no estaba donde se pidió. |
+| web | Al revisar una sola pregunta, el puntaje global de la clase suma todas y pone 0 a las que todavía no tienen nota, y divide entre la cantidad. | El promedio miraba solo las preguntas ya revisadas, y una sola nota alta dejaba la clase entera en esa nota. |
 
 ## Siguiente, en orden
 
