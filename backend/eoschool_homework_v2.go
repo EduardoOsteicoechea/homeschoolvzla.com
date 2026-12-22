@@ -979,7 +979,30 @@ func (a *App) getHomeworkV2Handler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if section == "" {
-		writeJSON(w, http.StatusOK, map[string]any{"planDay": planDay, "sections": homeworkV2SectionList(planDay)})
+		sections := homeworkV2SectionList(planDay)
+		if studentKey != "" {
+			_, ownerID, ok := a.requireEoschoolCurriculumOwner(w, r, studentKey)
+			if !ok {
+				return
+			}
+			for i, row := range sections {
+				id, _ := row["id"].(string)
+				sheet, err := a.homeworkV2ClassForArchive(r.Context(), ownerID, studentKey, planDay, id)
+				if err != nil {
+					continue
+				}
+				works, err := a.listHomeworkV2Work(r.Context(), ownerID, studentKey, planDay, id)
+				if err != nil {
+					continue
+				}
+				score := homeworkV2ClassScore(sheet, works)
+				reviewed, _ := score["reviewed"].(int)
+				if reviewed > 0 {
+					sections[i]["score"] = score
+				}
+			}
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"planDay": planDay, "sections": sections})
 		return
 	}
 	if !eoschoolCurriculumSectionIDs[section] {

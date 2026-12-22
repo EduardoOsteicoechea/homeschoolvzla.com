@@ -130,6 +130,7 @@
 | web | El informe global de clases v2 lee el promedio de la clase y muestra a la izquierda «Saliste…» con la caricatura completa. | El promedio llegaba como un objeto, el veredicto no salía y el lado del niño quedaba vacío. |
 | web | La revisión de una pregunta v2 usa la metadata de la clase, y «doce» vale 12. El resultado deja 2 rem adentro, y Cancelar queda abajo a la derecha, rojo y de más de 8 rem. | «Doce» seguía en 0 porque la revisión no cargaba la respuesta esperada, y el cierre no estaba donde se pidió. |
 | web | Al revisar una sola pregunta, el puntaje global de la clase suma todas y pone 0 a las que todavía no tienen nota, y divide entre la cantidad. | El promedio miraba solo las preguntas ya revisadas, y una sola nota alta dejaba la clase entera en esa nota. |
+| web | La vista de clases muestra ese puntaje global en la fila de cada materia. | El recálculo quedaba en la revisión y el tablero de la semana no decía la nota de la clase. |
 
 ## Siguiente, en orden
 

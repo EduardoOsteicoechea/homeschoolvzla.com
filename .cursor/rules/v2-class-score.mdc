@@ -11,6 +11,7 @@ Al revisar una sola pregunta, o al abrir la clase, el puntaje global se recalcul
 - Cada pregunta que todavía no tiene nota suma 0.
 - El puntaje global es esa suma dividida entre la cantidad de preguntas.
 - Las fotos de evidencia no entran en esa cuenta.
+- Ese puntaje se muestra en la vista de clases, en la fila de cada materia. Si todavía no hay ninguna pregunta revisada, la fila no lleva número.
 
 ```text
 ❌ BAD: promediar solo las preguntas ya revisadas, y dejar la clase en 100 porque una sola salió bien

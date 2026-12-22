@@ -461,8 +461,9 @@ async function loadDayPlan(day) {
 }
 
 async function loadDaySections(day) {
-  if (state.daySections.has(day)) return state.daySections.get(day);
-  const res = await apiSend(`/eoschool/curriculum/homework-v2?planDay=${day}`);
+  const q = new URLSearchParams({ planDay: String(day) });
+  if (state.studentKey) q.set("studentKey", state.studentKey);
+  const res = await apiSend(`/eoschool/curriculum/homework-v2?${q}`);
   const sections = Array.isArray(res.data?.sections) ? res.data.sections : [];
   state.daySections.set(day, sections);
   return sections;
@@ -951,6 +952,15 @@ function dayCard(day) {
       class: "eoschool-curriculum__subject",
       "data-curriculum-section": id,
     }, label);
+    const score = scoreNumber(known.get(id)?.score);
+    if (score != null) {
+      const shown = Math.trunc(score);
+      row.append(el("span", {
+        class: "eoschool-curriculum__subject-score",
+        "data-mark": scoreBand(shown),
+        title: `Puntaje de ${label}: ${shown}`,
+      }, String(shown)));
+    }
     row.addEventListener("click", () => openSheet(day, id));
     const group = el("div", { class: "homework-task__subject-row" });
     group.append(row);

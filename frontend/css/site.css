@@ -7561,6 +7561,7 @@ body[data-page="v2-clases"] .v2-day-plan {
 
 .homework-task__days .eoschool-curriculum__subject,
 .homework-task__days .eoschool-curriculum__subject[data-curriculum-section="bib"] {
+  display: flex;
   height: auto;
   min-height: var(--control-height);
   max-height: none;
@@ -7570,6 +7571,24 @@ body[data-page="v2-clases"] .v2-day-plan {
   font: inherit;
   text-align: start;
   cursor: pointer;
+}
+
+.homework-task__days .eoschool-curriculum__subject-score[data-mark="ok"] {
+  background: #22c55e;
+  color: #14281a;
+  border-color: transparent;
+}
+
+.homework-task__days .eoschool-curriculum__subject-score[data-mark="mid"] {
+  background: #eab308;
+  color: #14281a;
+  border-color: transparent;
+}
+
+.homework-task__days .eoschool-curriculum__subject-score[data-mark="bad"] {
+  background: var(--color-err);
+  color: var(--color-bg);
+  border-color: transparent;
 }
 
 .homework-task__days .eoschool-curriculum__subject:hover,
