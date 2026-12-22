@@ -1,43 +1,64 @@
 @@TITULO Identidad — Del papiro a la caja
 @@SUB Día 57 · 22 de diciembre de 2026
 
-Lo que aprendes hoy: a comparar cómo vivía la gente en otro tiempo y en otro lugar, mirando cómo un escriba y un vendedor de hoy anotan cantidades.
-Esto es importante porque: en la aplicación guiada del taller de cajas y filtros, la cantidad dice cuánto hay. El registro que expliques se guarda para el día 70.
+Lo que aprendes hoy: a comparar cómo vivía la gente en otro tiempo y en otro lugar frente a hoy, separando lo que cambió, lo que siguió y lo que aún no se puede comprobar.
+Esto es importante porque: en la aplicación guiada del taller de cajas y filtros, un escriba y un vendedor de hoy anotan cantidades. El registro que expliques se guarda para el día 70.
 
-## La tablilla y el papiro
+Hola. Hoy vas a trabajar en un problema que parece fácil hasta que intentas hacerlo bien: comparar el pasado con el presente sin meterlo todo en la misma bolsa.
+
+Lee esto despacio, en voz alta o en silencio. Al terminar tendrás un orden claro para comparar épocas sin inventar lo que la pista no dice.
+
+## Qué es comparar épocas con lógica
 @@C
-Un escriba es la persona que escribía para otros. En una tablilla, o en un papiro, anota «grano: diez marcas». El papiro es una hoja hecha con una planta. Cada marca vale una medida. No usa nuestros números.
+Un escriba es la persona que escribía para otros. En una tablilla, o en un papiro, anota «grano: diez marcas». El papiro es una hoja hecha con una planta. Un vendedor de cajas de hoy escribe «arroz: 10». **Comparar épocas** es poner lado a lado dos situaciones concretas, con tiempo y lugar, para ver qué cambió y qué siguió igual.
 
-Anotar es dejar el dato guardado. Una cantidad es el cuánto. Si dices solo «antes», no fijas la época ni el lugar. Época es el momento. Lugar es el sitio concreto. Sin esos dos datos, la comparación se mezcla.
+* Si no fijas **el tiempo y el lugar**, mezclas siglos y sitios como si fueran uno solo.
+* Si no eliges **un aspecto concreto**, aquí el registro de cantidades, la comparación se vuelve un revoltijo.
+* Si usas **pistas verificables** (la tablilla, el papiro, el cuaderno), tu explicación deja de depender de la imaginación.
 
-Otro caso: en un puerto de otro tiempo, alguien anota sacos con rayas en una tabla. El lugar es el puerto. La época no es hoy. Si no hay una pista de ese registro, lo marcas «por confirmar».
+Anotar es dejar el dato guardado. Una cantidad es el cuánto. Si dices solo «antes», no fijas la época ni el lugar.
 
-## El cuaderno de hoy
+## El fallo de comparar con etiquetas vagas
 @@C
-Un vendedor de cajas escribe «arroz: 10». El 10 es la misma idea: cuántas unidades hay. La unidad es cada caja o cada medida. El cuaderno es el soporte de hoy, el objeto donde queda el dato.
+Piensa en esta frase: «Antes todos anotaban igual, y hoy todos anotan igual». ¿Qué se rompe ahí?
 
-Cambió el signo: de marcas o rayas a un número. No cambió la necesidad de no perder la cuenta antes de abrir la caja. Comparar es poner lado a lado el registro de otro tiempo y el de hoy, sin adivinar lo que la pista no dice.
+1. **Se borra el lugar:** no anotaba igual quien estaba en un puerto que quien estaba en el campo, ni hoy anotan igual todos los vendedores.
+2. **Se borra el tiempo:** cambian el soporte, las marcas y los números.
+3. **Se pierde la prueba:** no sabes qué parte salió de un dato real y cuál salió de una frase hecha.
+
+Otro caso: en un puerto de otro tiempo, alguien anota sacos con rayas en una tabla. El lugar es el puerto. La época no es hoy. Si no hay pista de ese registro, lo marcas «por confirmar».
+
+## Cambio, continuidad y la regla de integridad
+@@C
+Cuando compares el registro del escriba con el cuaderno de hoy, separa estas ideas.
+
+* **Cambio:** lo que se transformó. Aquí cambió el signo: de marcas o rayas a un número.
+* **Continuidad:** lo que siguió parecido. Sigue la necesidad de no perder la cuenta antes de abrir la caja.
+* **Época y lugar:** la época es el momento. El lugar es el sitio concreto.
+* **Hecho con pista y suposición:** ver las marcas en la tablilla es un hecho. Imaginar cómo se sentía el escriba es una suposición.
+
+**Regla de control de integridad:** si no tienes una pista real de cómo se anotaba en ese lugar y momento, márcalo como **«por confirmar»**. Rellenar el hueco con una suposición rompe el rastro del estudio.
 
 Si el número del cuaderno no coincide con las cajas, el registro falla. Igual fallaba una marca de más en la tablilla. El error de cuenta no depende del material.
 
-Otro caso de hoy: en la caja del taller alguien anota «filtros: 8». El 8 dice cuántos hay. Si no anota, al abrir la caja hay que contar otra vez. La necesidad de no perder la cuenta sigue, aunque el soporte sea un cuaderno y no un papiro.
-
-## Cambio y continuidad
-Un cambio es lo que se transformó. Una continuidad es lo que sigue parecido. Aquí cambió la forma de anotar. Sigue la necesidad de saber cuánto hay.
-
-No digas «antes todo era igual» ni «antes todo era peor». Esas frases meten en el mismo saco a personas de siglos y lugares distintos. Hoy tampoco todos anotan igual: cambian el papel, la herramienta y el sitio.
-
-Para una comparación justa anotas cuatro datos: época y lugar, el aspecto, la pista y qué cambió o qué siguió. El aspecto de hoy es el registro de cantidades. La pista es la tablilla, el papiro o el cuaderno. Si falta la pista, marcas «por confirmar».
-
-## Lo que le explicas a otra persona
+## El orden al comparar y la práctica
 @@C
-Le muestras los dos registros. Primero dices la época y el lugar del escriba, si la pista los trae. Después dices el aspecto: cómo se anota la cantidad. Luego dices un cambio y una continuidad.
+Cuando expliques la comparación, sigue este orden:
 
-Si la pista no dice el año o el pueblo, no lo inventas. Lo marcas «por confirmar». Una fecha sola no dice cómo se anotaba. La comparación sí: miras el signo viejo y el número de hoy.
+1. **Primero:** nombra la época y el lugar del escriba, si la pista los trae, y el aspecto: cómo se anota la cantidad.
+2. **Segundo:** di qué cambió frente a hoy, con el signo viejo y el número de hoy.
+3. **Tercero:** di qué siguió parecido y qué dato queda «por confirmar».
 
-Marcas una pista del registro viejo: la tablilla, el papiro o las marcas. Esa pista no es el color ni el precio. Sin ella, la comparación queda «por confirmar».
+Cada cambio trae un cambio a cambio. Anotar a mano en un papiro deja el dato cerca y pide tiempo para copiar. El cuaderno de hoy es rápido de leer y se pierde si nadie lo guarda. En la caja del taller, «filtros: 8» dice cuántos hay. Si no anotas, al abrir hay que contar otra vez.
 
-El orden es este: fijas época y lugar, eliges el mismo aspecto, anotas un cambio y una continuidad, revisas la pista y marcas la duda. Esa explicación se guarda para el día 70.
+Marcas una pista del registro viejo: la tablilla, el papiro o las marcas. Esa pista no es el color ni el precio. Antes de las preguntas, llena estas cuatro líneas:
+
+1. **Época y lugar del pasado (o «por confirmar»):**
+2. **Aspecto comparado y cambio frente a hoy:**
+3. **Continuidad, algo que siguió parecido:**
+4. **Pista que lo apoya o duda pendiente:**
+
+Léelo en voz alta una vez. Esa explicación se guarda para el día 70.
 @@HOJA
 @@TITULO Actividades
 @@SUB Día 57 · 22 de diciembre de 2026 · La respuesta está en la clase.
@@ -76,7 +97,7 @@ ____________________________________
 11. Contesta sí o no: si la pista no dice el año, ¿lo marcas «por confirmar»?
 ____________________________________
 
-12. Contesta sí o no: ¿«antes todo era igual» mezcla épocas y lugares sin comprobarlos?
+12. Contesta sí o no: ¿«antes todos anotaban igual» mezcla épocas y lugares sin comprobarlos?
 ____________________________________
 
 13. Contesta con una frase corta: qué necesidad permanece en los dos registros.

@@ -1,39 +1,44 @@
 @@TITULO Ciencias — Filtros a escala
 @@SUB Día 57 · 22 de diciembre de 2026
 
-Lo que aprendes hoy: a identificar métodos sencillos para separar una mezcla y a decir cómo funcionan, eligiendo uno para sacar la grava del agua.
-Esto es importante porque: la fase es la aplicación guiada del taller de cajas y filtros. Ayer comparaste huecos. Hoy eliges un método para otro caso. Lo que expliques se guarda para el día 70.
+Lo que aprendes hoy: a elegir y explicar métodos sencillos para separar las partes de una mezcla, de modo que otra persona entienda qué se separa, por qué funciona y qué límite tiene cada prueba.
+Esto es importante porque: en la aplicación guiada del taller de cajas y filtros, hoy eliges un filtro para sacar la grava del agua. Lo que expliques se guarda para el día 70.
 
-## El caso de hoy
+## Qué es separar una mezcla con criterio
 @@C
-En un vaso hay agua y grava. Quieres el agua sin piedras. Eliges el filtro de hueco chico: el agua pasa y la grava se queda encima.
+En un vaso hay agua y grava. Quieres el agua sin piedras. Eliges el filtro de hueco chico: el agua pasa y la grava se queda encima. **Separar una mezcla** es volver a repartir sus partes usando una diferencia real, como el tamaño de los granos o si algo se disolvió.
 
-Separar es volver a repartir las partes de una mezcla usando una diferencia que sí existe. Aquí la diferencia es el tamaño: la piedra es más grande que el hueco. Filtrar es pasar la mezcla por un filtro. Lo que se queda arriba se llama retenido. Lo que atraviesa se llama filtrado.
+* Si no miras **qué hay mezclado**, eliges mal la herramienta.
+* Si no revisas **qué quedó arriba y qué quedó abajo**, no sabes si el método funcionó.
+* Si aplicas una **regla de prueba** (si la piedra es más grande que el hueco, se queda), tu decisión deja de ser un azar.
 
-Si eliges el hueco grande, la grava también puede colarse. Por eso ese filtro no sirve para este caso. El tamaño del material decide si pasa o se queda.
+Ayer comparaste dos huecos. Hoy eliges uno para este vaso. El tamaño del material decide si pasa o se queda.
 
-## Tres métodos sencillos
+## El fallo de elegir el método a ciegas
 @@C
-El tamizado separa sólidos de distinto tamaño con una malla o un colador. Sirve para piedras y arena seca. No separa un líquido ni la sal ya disuelta.
+Piensa en este intento: «Pasé agua con sal por un colador, así que ya separé la sal». La sal disuelta es tan fina que pasa junto con el agua. Creer que se separó solo porque el agua se ve clara es una suposición, no una prueba.
 
-El filtrado separa un sólido que no se disolvió de un líquido. Sirve para tierra o grava en agua. El agua con sal atraviesa el filtro: la sal se disolvió y pasa con el agua.
+1. **No hay ajuste:** el colador no frena lo disuelto.
+2. **No hay evidencia:** el agua clara no prueba que ya no tenga sal.
+3. **No hay registro:** si no anotas qué quedó, repites el error.
 
-La evaporación hace que el líquido pase a gas. Así puedes recuperar lo que estaba disuelto, como la sal en el agua. Toma tiempo. Si no recoges el vapor, el agua se va y queda la sal.
+Usar cualquier herramienta sin revisar la mezcla es como intentar sacar agua con un tenedor.
 
-## Qué anotas y qué no inventas
-Anotas cuatro datos: qué se juntó, qué método usaste, qué diferencia hizo el trabajo y qué quedó en cada lado. Si no viste el resultado, lo marcas «por confirmar». No escribas «quedó limpio» sin comprobarlo.
-
-Cada método gana algo y pierde otra cosa. El tamiz es rápido con granos secos y no saca la sal del agua. El filtro atrapa la grava y deja pasar lo disuelto. La evaporación recupera la sal y pide tiempo.
-
-Filtrar agua con tierra no la vuelve segura para beber. Pueden quedar cosas que no se ven y que el filtro simple no frena. Eso también se marca con cuidado: no lo afirmas si no lo comprobaste.
-
-## El dibujo y el paso
+## Los tres métodos y cómo funcionan
 @@C
-Dibujas el filtro, la grava arriba y el agua abajo. Rotulas las dos partes. Rotular es escribir el nombre al lado. El detalle en el que te fijas primero es el tamaño del hueco, no el color del papel.
+Hoy el vaso pide un filtro. Igual distingues tres maneras sencillas.
 
-Un paso basta para explicárselo a otra persona: elegiste el hueco chico porque la piedra no pasa. Esa persona tiene que ver en tu dibujo la grava y el agua, cada una con su nombre.
+* **Tamizado:** una malla separa sólidos de distinto tamaño. No saca la sal del agua.
+* **Filtrado:** un filtro separa un sólido no disuelto de un líquido. Lo de arriba es el retenido. Lo que atraviesa es el filtrado.
+* **Evaporación:** el líquido pasa a gas y deja lo disuelto, como la sal. Toma tiempo.
 
-El orden es este: miras qué hay mezclado, ves si las partes se ven o están disueltas, eliges tamiz, filtro o evaporación, separas, revisas los dos lados y anotas lo que falte. Esa explicación se guarda para el día 70.
+Si no viste el resultado, no escribas que «quedó limpio». Márcalo **«por confirmar»**. Un filtro puede frenar la grava que se ve. No deja el agua lista para beber: pueden quedar cosas que no se ven.
+
+## El orden, el dibujo y la práctica
+@@C
+Cuando expliques la prueba: di qué había al inicio, nombra el método y la diferencia que usó, y cuenta qué quedó en cada lado. Si eliges el hueco grande, la grava puede colarse. Por eso ese filtro no sirve aquí.
+
+Cada método gana algo y pierde otra cosa: el filtro saca la grava y deja pasar lo disuelto. Dibujas el filtro, la grava arriba y el agua abajo, y rotulas las dos partes. Rotular es escribir el nombre al lado. Esa explicación se guarda para el día 70.
 @@HOJA
 @@TITULO Actividades
 @@SUB Día 57 · 22 de diciembre de 2026 · La respuesta está en la clase.
@@ -63,7 +68,7 @@ ____________________________________
 8. Contesta sí o no: ¿un filtro de papel saca la sal ya disuelta del agua?
 ____________________________________
 
-9. Contesta sí o no: si eliges el hueco grande, ¿la grava puede colarse?
+9. Contesta sí o no: ¿«ya filtré el agua con sal, así que ya no tiene sal» es una conclusión correcta?
 ____________________________________
 
 10. Elige una y escríbela: evaporación o tamizado. Sirve para recuperar la sal cuando el agua se va en gas.
@@ -85,5 +90,5 @@ ____________________________________
 ____________________________________
 
 ## Escribe
-Contesta con una frase corta, en español. Di qué filtro elegiste y qué queda a cada lado. Esta frase se guarda para el día 70.
+Contesta con una frase corta, en español. Di qué filtro elegiste y qué queda a cada lado. Explica un paso a otra persona. Esta frase se guarda para el día 70.
 ____________________________________
