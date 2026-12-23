@@ -553,7 +553,7 @@ function dialogShell(id, heading) {
     paintRail();
   });
   head.append(title, close);
-  const body = el("div", { class: "homework-task__weeks" });
+  const body = el("div", { class: "homework-task__dialog-body" });
   dialog.append(head, body);
   host.append(dialog);
   document.body.append(host);
@@ -1393,12 +1393,35 @@ async function checkConflicts() {
 
 function openConflict(item, local, work) {
   return new Promise((resolve) => {
-    const host = dialogShell("v2-conflict-title", "Dos copias");
-    host.hidden = false;
+    const host = el("div", { class: "homework-task__modal homework-task__modal--conflict" });
+    const dialog = el("div", {
+      class: "homework-task__dialog homework-task__dialog--conflict",
+      role: "dialog",
+      "aria-modal": "true",
+      "aria-labelledby": "v2-conflict-title",
+    });
+    const head = el("div", { class: "homework-task__dialog-head" });
+    const title = el("p", { class: "homework-task__dialog-title", id: "v2-conflict-title" }, "Dos copias");
+    const close = el("button", { type: "button", title: "Cerrar", "aria-label": "Cerrar" });
+    close.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "close"));
+    head.append(title, close);
+    const body = el("div", { class: "v2-conflict" });
+    const note = el("p", { class: "v2-conflict__note" }, `El fragmento ${item.id} no coincide.`);
     const row = el("div", { class: "v2-frag-compare" });
     row.append(previewBox("Este aparato", local.svg), previewBox("Servidor", work.svg));
+    const actions = el("div", { class: "v2-conflict__actions" });
     const keepLocal = el("button", { type: "button" }, "Quedarme con este aparato");
     const keepServer = el("button", { type: "button" }, "Quedarme con el servidor");
+    actions.append(keepLocal, keepServer);
+    body.append(note, row, actions);
+    dialog.append(head, body);
+    host.append(dialog);
+    document.body.append(host);
+    const finish = () => {
+      host.remove();
+      resolve();
+    };
+    close.addEventListener("click", finish);
     keepLocal.addEventListener("click", async () => {
       host.remove();
       await rememberInk(item, local.svg);
@@ -1412,14 +1435,13 @@ function openConflict(item, local, work) {
       host.remove();
       resolve();
     });
-    host._body.replaceChildren(el("p", {}, `El fragmento ${item.id} no coincide.`), row, keepLocal, keepServer);
   });
 }
 
 function previewBox(title, svg) {
   const box = el("div", { class: "v2-frag-preview" });
   box.append(el("p", {}, title));
-  const ink = el("div", { class: "v2-item__svg" });
+  const ink = el("div", { class: "v2-frag-preview__ink" });
   ink.innerHTML = svg || "";
   box.append(ink);
   return box;
