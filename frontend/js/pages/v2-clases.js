@@ -698,13 +698,48 @@ async function loadDayPlan(day) {
   return null;
 }
 
-async function loadDaySections(day) {
+async function loadDaySections(day, force = false) {
+  if (!force && state.daySections.has(day)) return state.daySections.get(day);
   const q = new URLSearchParams({ planDay: String(day) });
   if (state.studentKey) q.set("studentKey", state.studentKey);
   const res = await apiSend(`/eoschool/curriculum/homework-v2?${q}`);
+  if (res.status !== 200 && state.daySections.has(day)) return state.daySections.get(day);
   const sections = Array.isArray(res.data?.sections) ? res.data.sections : [];
   state.daySections.set(day, sections);
   return sections;
+}
+
+function weekDays(week) {
+  const first = (week - 1) * 5 + 1;
+  return [0, 1, 2, 3, 4].map((index) => first + index);
+}
+
+function weekReady(days) {
+  return days.every((day) => day < FROM_DAY || (state.dayPlans.has(day) && state.daySections.has(day)));
+}
+
+function weekScoreStamp(days) {
+  return days.map((day) => JSON.stringify(state.daySections.get(day) || null)).join("|");
+}
+
+async function refreshWeekScores(week, days) {
+  const before = weekScoreStamp(days);
+  await Promise.all(days.map(async (day) => {
+    if (day < FROM_DAY) return;
+    await loadDaySections(day, true);
+  }));
+  if (state.modalWeek !== week || state.modalStep !== "days") return;
+  if (weekScoreStamp(days) !== before) paintWeek(days);
+}
+
+function prefetchWeek(week) {
+  if (!week || !levelHasSubjects()) return;
+  const days = weekDays(week);
+  if (weekReady(days)) return;
+  void Promise.all(days.map(async (day) => {
+    if (day < FROM_DAY) return;
+    await Promise.all([loadDayPlan(day), loadDaySections(day)]);
+  }));
 }
 
 async function boot() {
@@ -718,8 +753,10 @@ async function boot() {
   state.planDay = Number(q.get("planDay") || 0);
   state.section = q.get("section") || "";
   state.sheet = Number(q.get("sheet") || 1) || 1;
-  if (state.planDay >= FROM_DAY && state.section && state.studentKey) await openClass();
-  else openBoard();
+  if (state.planDay >= FROM_DAY && state.section && state.studentKey) {
+    await openClass();
+    prefetchWeek(Math.ceil(state.planDay / 5));
+  } else openBoard();
   paintRail();
 }
 
@@ -771,6 +808,7 @@ async function openStudents() {
         "aria-pressed": String(student.studentKey === state.studentKey),
       }, student.displayName || student.studentKey);
       button.addEventListener("click", () => {
+        if (state.studentKey !== student.studentKey) state.daySections.clear();
         state.studentKey = student.studentKey;
         state.nivel = student.grade === "DT1" ? DT1_LEVEL : CURRICULUM_LEVEL;
         rememberURL();
@@ -829,8 +867,13 @@ async function showWeek(week) {
     paintRail();
     return;
   }
-  const first = (week - 1) * 5 + 1;
-  const days = [0, 1, 2, 3, 4].map((index) => first + index);
+  const days = weekDays(week);
+  if (weekReady(days)) {
+    paintWeek(days);
+    paintRail();
+    void refreshWeekScores(week, days);
+    return;
+  }
   modalBody.replaceChildren(el("p", { class: "homework-task__empty" }, "Cargando…"));
   await Promise.all(days.map(async (day) => {
     if (day < FROM_DAY) return;
@@ -1259,6 +1302,7 @@ async function openClass() {
   showLoader(false);
   void reportPresence();
   void reportAllFragments();
+  prefetchWeek(Math.ceil(state.planDay / 5));
   paintRail();
 }
 

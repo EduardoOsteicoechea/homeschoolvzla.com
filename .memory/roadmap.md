@@ -140,6 +140,7 @@
 | web | El botón de plegar de clases v2 queda encima del tablero y de la hoja, entero sobre el borde de la barra. | El tablero tapaba la mitad del botón y solo se veía un semicírculo. |
 | web | En clases v2, la actividad inmersiva y el par inmersivo dejan 1 rem de relleno en el panel principal. | La pregunta y la clase llegaban al borde del panel. |
 | web | El administrador puede ser estudiante de sí mismo, con perfil y nivel DT1. DT1 lleva la Biblia de 3er grado, escrita aparte, e IMI Framework desde el día 59, con el iframe de Morta en la hoja y en la clase inmersiva. | Hacía falta un curso propio para el adulto, sin mezclar las hojas de Elías. |
+| web | Al volver de una materia, la vista de la semana se pinta con lo que ya estaba en memoria. | Cerrar la clase borraba el tablero, mostraba «Cargando…» y volvía a pedir los cinco días. |
 
 ## Siguiente, en orden
 
