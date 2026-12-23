@@ -3,17 +3,35 @@ const STORE = "items";
 const QUEUE = "queue";
 const DEVICE_KEY = "hs-v2-device";
 
+let opening = null;
+
 function openDB() {
-  return new Promise((resolve, reject) => {
+  if (opening) return opening;
+  opening = new Promise((resolve, reject) => {
     const req = indexedDB.open(DB, 2);
     req.onupgradeneeded = () => {
       const db = req.result;
       if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE);
       if (!db.objectStoreNames.contains(QUEUE)) db.createObjectStore(QUEUE);
     };
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
+    req.onsuccess = () => {
+      const db = req.result;
+      db.onversionchange = () => {
+        db.close();
+        opening = null;
+      };
+      resolve(db);
+    };
+    req.onerror = () => {
+      opening = null;
+      reject(req.error);
+    };
+    req.onblocked = () => {
+      opening = null;
+      reject(req.error || new Error("indexedDB blocked"));
+    };
   });
+  return opening;
 }
 
 export function v2ItemKey(studentKey, planDay, section, sheet, itemId) {

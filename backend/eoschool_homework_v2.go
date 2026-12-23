@@ -1408,6 +1408,9 @@ func (a *App) postHomeworkV2ReviewItemHandler(w http.ResponseWriter, r *http.Req
 	if prompt == "" {
 		prompt = "Revisa esta respuesta."
 	}
+	trace := newReviewTrace("pregunta-v2", planDay, section, sheet, itemID, prompt)
+	defer keepReviewTrace(trace)
+	a.mustLogf(r, "homework.v2.review.start", "day", planDay, "section", section, "item", itemID, "bytes", len(crop))
 	target := pdf.ReviewTarget{Page: sheet, ID: itemID, Prompt: prompt}
 	if targets, found := pdf.HomeworkPracticeTargets(planDay, section); found {
 		for _, hit := range targets {
@@ -1446,13 +1449,19 @@ func (a *App) postHomeworkV2ReviewItemHandler(w http.ResponseWriter, r *http.Req
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 4*time.Minute)
 	defer cancel()
+	ctx = withReviewTrace(ctx, trace)
+	reviewNote(ctx, "pregunta", itemID)
+	reviewNote(ctx, "recorte", reviewImageNote(crop))
 	ctx = a.attachReviewPack(ctx, ownerID, studentKey, planDay, section)
 	if all, found := pdf.HomeworkPracticeTargets(planDay, section); found {
 		ctx = withReviewQuestions(ctx, reviewTargetPrompts(all))
 	}
 	_, _, age := a.reviewContext(ctx, ownerID, studentKey, planDay, section)
+	reviewNote(ctx, "edad", strconv.Itoa(age))
 	sheetText, _ := pdf.ReviewSheetText(planDay, section)
+	started := time.Now()
 	item, _ := a.gradeTarget(ctx, target, crop, sheetText, age, false, nil)
+	reviewNote(ctx, "tiempo", fmt.Sprintf("%d ms", time.Since(started).Milliseconds()))
 	score := item.Score
 	if score == 0 && item.Correct {
 		score = 100
@@ -1474,6 +1483,8 @@ func (a *App) postHomeworkV2ReviewItemHandler(w http.ResponseWriter, r *http.Req
 		"$setOnInsert": bson.M{"rev": 1},
 	}, options.Update().SetUpsert(true))
 	if err != nil {
+		reviewNote(ctx, "guardar", "error")
+		a.mustLogf(r, "homework.v2.review.save_err", "day", planDay, "section", section, "item", itemID)
 		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
 		return
 	}
@@ -1483,6 +1494,8 @@ func (a *App) postHomeworkV2ReviewItemHandler(w http.ResponseWriter, r *http.Req
 	if sheetErr == nil {
 		average = homeworkV2ClassScore(classSheet, works)
 	}
+	reviewNote(ctx, "nota", fmt.Sprintf("%d", score))
+	a.mustLogf(r, "homework.v2.review.done", "day", planDay, "section", section, "item", itemID, "score", score, "ms", time.Since(started).Milliseconds())
 	writeJSON(w, http.StatusOK, map[string]any{
 		"score": score, "correct": correct, "narration": item.Narration, "answer": item.Answer, "average": average,
 	})

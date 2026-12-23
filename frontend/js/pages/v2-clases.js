@@ -32,7 +32,7 @@ import {
   v2DeviceLabel,
   v2ItemKey,
   writeV2Item,
-} from "/js/lib/v2-store.js";
+} from "/js/lib/v2-store.js?v=2";
 
 const SUBJECTS = [
   ["bib", "Biblia"],
@@ -145,6 +145,8 @@ let compareModal;
 let compareTicket = 0;
 let reviewWatch = null;
 let reviewCancelled = false;
+let reviewing = false;
+let reviewSeq = 0;
 let fragTray;
 let syncButton;
 let clock;
@@ -1316,13 +1318,16 @@ function openSheet(day, sectionId) {
   void openClass();
 }
 
-async function openClass() {
+async function openClass(opts = {}) {
+  const afterReview = Boolean(opts.afterReview);
+  reviewLog("openClass.start", { afterReview, day: state.planDay, section: state.section, sheet: state.sheet });
   showLoader(true);
   rememberURL();
   document.body.classList.remove("homework-plan-sheet");
   if (modal) modal.hidden = true;
   const q = new URLSearchParams({ studentKey: state.studentKey, planDay: String(state.planDay), section: state.section });
   const res = await apiSend(`/eoschool/curriculum/homework-v2?${q}`);
+  reviewLog("openClass.fetch", { afterReview, status: res.status, requestId: res.requestId, works: Array.isArray(res.data?.works) ? res.data.works.length : 0 });
   if (res.status !== 200) {
     apiFail(res.data?.message || "No se pudo abrir la clase.");
     showLoader(false);
@@ -1334,8 +1339,10 @@ async function openClass() {
     state.dash = true;
     state.color = "#c62828";
   }
-  state.inkLive = new Map();
-  state.inkSaveTail = new Map();
+  if (!afterReview) {
+    state.inkLive = new Map();
+    state.inkSaveTail = new Map();
+  }
   if (state.data.class?.items) nestPairs(state.data.class.items);
   if (!res.data.class) {
     showLoader(false);
@@ -1344,14 +1351,18 @@ async function openClass() {
     return;
   }
   clockStart = Date.now();
+  reviewLog("openClass.restore", { afterReview });
   await restoreWorks();
-  await checkConflicts();
+  if (afterReview) reviewLog("openClass.skipConflicts", { afterReview });
+  else await checkConflicts();
+  reviewLog("openClass.paint", { afterReview });
   await paint();
   showLoader(false);
   void reportPresence();
   void reportAllFragments();
   prefetchWeek(Math.ceil(state.planDay / 5));
   paintRail();
+  reviewLog("openClass.done", { afterReview, revision: state.data?.access?.revision, score: state.data?.score });
 }
 
 async function restoreWorks() {
@@ -1418,7 +1429,29 @@ function showLoader(on) {
   if (loader) loader.hidden = !on;
 }
 
+function reviewLog(step, detail = {}) {
+  console.log("[v2-review]", step, {
+    reviewing,
+    cancelled: reviewCancelled,
+    watch: Boolean(reviewWatch),
+    day: state.planDay,
+    section: state.section,
+    sheet: state.sheet,
+    mode: state.mode,
+    ...detail,
+  });
+}
+
+function reviewWait(promise, ms, label) {
+  let timer = 0;
+  const timeout = new Promise((_, reject) => {
+    timer = window.setTimeout(() => reject(new Error(`${label} tardó demasiado`)), ms);
+  });
+  return Promise.race([promise, timeout]).finally(() => window.clearTimeout(timer));
+}
+
 function openReviewProgress(title) {
+  reviewLog("progress.open", { title, hadWatch: Boolean(reviewWatch) });
   closeReviewProgress();
   reviewCancelled = false;
   const host = el("div", {
@@ -1447,6 +1480,7 @@ function openReviewProgress(title) {
   document.body.append(host);
   reviewWatch = { host, step, waitLine, fill, count, cancelled: false, stepText: "", stepAt: Date.now() };
   cancel.addEventListener("click", () => {
+    reviewLog("progress.cancel", { title });
     reviewCancelled = true;
     if (reviewWatch) reviewWatch.cancelled = true;
     closeReviewProgress();
@@ -1479,6 +1513,7 @@ function paintReviewWait() {
 function closeReviewProgress() {
   const watch = reviewWatch;
   if (!watch) return;
+  reviewLog("progress.close", { step: watch.stepText });
   window.clearInterval(watch.timer);
   watch.host.remove();
   reviewWatch = null;
@@ -1935,89 +1970,212 @@ async function savePhoto(item, file) {
 
 async function itemInkSVG(item) {
   const key = itemInkKey(item);
-  if (state.inkLive.has(key)) return state.inkLive.get(key) || "";
-  const local = await readV2Item(key);
-  if (local?.svg) return local.svg;
+  if (state.inkLive.has(key)) {
+    const live = state.inkLive.get(key) || "";
+    reviewLog("ink.live", { item: item.id, chars: live.length });
+    return live;
+  }
+  const local = await reviewWait(readV2Item(key), 8000, "La copia local");
+  if (local?.svg) {
+    reviewLog("ink.local", { item: item.id, chars: local.svg.length, rev: local.rev || 0 });
+    return local.svg;
+  }
   const work = (state.data?.works || []).find((row) => row.sheet === item.sheet && row.itemId === item.id);
-  return work?.svg || "";
+  const svg = work?.svg || "";
+  reviewLog("ink.work", { item: item.id, chars: svg.length, rev: work?.rev || 0 });
+  return svg;
 }
 
 async function waitItemSave(item) {
-  const tail = state.inkSaveTail.get(itemInkKey(item));
-  if (tail) await tail.catch(() => {});
+  const key = itemInkKey(item);
+  const tail = state.inkSaveTail.get(key);
+  reviewLog("save.wait", { item: item.id, pending: Boolean(tail) });
+  if (!tail) return;
+  const started = Date.now();
+  await reviewWait(tail.catch(() => {}), 10000, "El guardado");
+  reviewLog("save.wait.done", { item: item.id, ms: Date.now() - started });
 }
 
 async function reviewItem(item, quiet) {
-  if (state.data?.access?.revision === false) return null;
-  if (!quiet) {
-    openReviewProgress("Revisando la pregunta");
-    paintReviewProgress(0, 1, "Preparando la pregunta");
+  const seq = quiet ? reviewSeq : ++reviewSeq;
+  reviewLog("item.start", {
+    seq,
+    quiet,
+    item: item?.id,
+    itemSheet: item?.sheet,
+    revision: state.data?.access?.revision,
+    scoreHostHidden: state.reviewHost ? state.reviewHost.hidden : null,
+  });
+  if (!item?.id) {
+    reviewLog("item.skip.missing", { seq });
+    return null;
   }
-  await waitItemSave(item);
-  if (item.sheet !== state.sheet) {
-    state.sheet = item.sheet;
-    resetView();
-    rememberURL();
-    await paint();
-  }
-  if (reviewStopped()) return null;
-  const promptItem = (state.data.class.items || []).find((row) => row.id === item.pairId) || item;
-  const stored = await itemInkSVG(item);
-  const blob = stored ? await cropSVG(stored, item) : await cropItem(sheetEl, item);
-  if (reviewStopped()) return null;
-  const body = new FormData();
-  body.set("studentKey", state.studentKey);
-  body.set("planDay", String(state.planDay));
-  body.set("section", state.section);
-  body.set("sheet", String(item.sheet));
-  body.set("item", item.id);
-  body.set("prompt", unitText(promptItem) || promptItem.id);
-  body.set("image", blob, "item.png");
-  if (!quiet) paintReviewProgress(0, 1, "Leyendo la respuesta");
-  const res = await apiSend("/eoschool/curriculum/homework-v2/review-item", { method: "POST", body, timeoutMs: 120000 });
-  if (reviewStopped()) return null;
-  if (!quiet) closeReviewProgress();
-  if (res.status !== 200) {
-    apiFail(res.data?.message || "No se revisó el ítem.");
+  if (state.data?.access?.revision === false) {
+    reviewLog("item.skip.revision", { seq });
     return null;
   }
   if (!quiet) {
-    state.reviewView = true;
-    await openClass();
-    await applyItemReview(item, res.data);
-    await paint();
-    paintProgress();
-    showScore([{ item, data: res.data }], classScoreValue(res.data?.average));
-  } else {
-    await applyItemReview(item, res.data);
+    if (reviewing) {
+      reviewLog("item.skip.busy", { seq });
+      return null;
+    }
+    reviewing = true;
+    hideScore();
+    paintRail();
+    openReviewProgress("Revisando la pregunta");
+    paintReviewProgress(0, 1, "Preparando la pregunta");
   }
-  return res.data;
+  try {
+    await waitItemSave(item);
+    if (item.sheet !== state.sheet) {
+      reviewLog("item.sheet", { seq, from: state.sheet, to: item.sheet });
+      state.sheet = item.sheet;
+      resetView();
+      rememberURL();
+      await paint();
+    }
+    if (reviewStopped()) {
+      reviewLog("item.stopped", { seq, at: "antes-del-recorte" });
+      return null;
+    }
+    const promptItem = (state.data.class.items || []).find((row) => row.id === item.pairId) || item;
+    const stored = await itemInkSVG(item);
+    reviewLog("item.crop.start", { seq, item: item.id, stored: Boolean(stored), w: item.w, h: item.h });
+    const blob = stored ? await reviewWait(cropSVG(stored, item), 15000, "El recorte") : await reviewWait(cropItem(sheetEl, item), 15000, "El recorte");
+    reviewLog("item.crop.done", { seq, item: item.id, bytes: blob?.size || 0, type: blob?.type || "" });
+    if (!blob) {
+      reviewLog("item.crop.empty", { seq, item: item.id });
+      if (!quiet) apiFail("No se pudo recortar la pregunta.");
+      return null;
+    }
+    if (reviewStopped()) {
+      reviewLog("item.stopped", { seq, at: "despues-del-recorte" });
+      return null;
+    }
+    const body = new FormData();
+    body.set("studentKey", state.studentKey);
+    body.set("planDay", String(state.planDay));
+    body.set("section", state.section);
+    body.set("sheet", String(item.sheet));
+    body.set("item", item.id);
+    body.set("prompt", unitText(promptItem) || promptItem.id);
+    body.set("image", blob, "item.png");
+    if (!quiet) paintReviewProgress(0, 1, "Leyendo la respuesta");
+    reviewLog("item.post.start", { seq, item: item.id, bytes: blob.size });
+    const posted = Date.now();
+    const res = await apiSend("/eoschool/curriculum/homework-v2/review-item", { method: "POST", body, timeoutMs: 120000 });
+    reviewLog("item.post.done", {
+      seq,
+      item: item.id,
+      status: res.status,
+      requestId: res.requestId,
+      error: res.data?.error || "",
+      ms: Date.now() - posted,
+      score: res.data?.score,
+    });
+    if (reviewStopped()) {
+      reviewLog("item.stopped", { seq, at: "despues-del-envio" });
+      return null;
+    }
+    if (!quiet) closeReviewProgress();
+    if (res.status !== 200) {
+      apiFail(res.data?.message || "No se revisó el ítem.");
+      return null;
+    }
+    if (!quiet) {
+      state.reviewView = true;
+      await openClass({ afterReview: true });
+      await applyItemReview(item, res.data);
+      await paint();
+      paintProgress();
+      showScore([{ item, data: res.data }], classScoreValue(res.data?.average));
+      reviewLog("item.score", { seq, item: item.id, score: res.data?.score });
+    } else {
+      await applyItemReview(item, res.data);
+    }
+    reviewLog("item.done", { seq, item: item.id, quiet });
+    return res.data;
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    reviewLog("item.error", { seq, item: item?.id, quiet, err: message });
+    if (!quiet) apiFail(message || "No se revisó el ítem.");
+    return null;
+  } finally {
+    if (!quiet) {
+      closeReviewProgress();
+      reviewing = false;
+      paintRail();
+      reviewLog("item.finally", { seq, item: item?.id });
+    }
+  }
 }
 
 async function reviewAll() {
+  const seq = ++reviewSeq;
   const items = askUnits();
+  reviewLog("all.start", {
+    seq,
+    count: items.length,
+    reviewing,
+    revision: state.data?.access?.revision,
+    scoreHostHidden: state.reviewHost ? state.reviewHost.hidden : null,
+    ids: items.map((row) => row.id),
+  });
+  if (reviewing) {
+    reviewLog("all.skip.busy", { seq });
+    return;
+  }
+  if (state.data?.access?.revision === false) {
+    reviewLog("all.skip.revision", { seq });
+    return;
+  }
+  reviewing = true;
+  hideScore();
+  paintRail();
   const rows = [];
   let average = null;
   openReviewProgress("Revisando la clase");
   paintReviewProgress(0, items.length, "Preparando la revisión");
-  for (let i = 0; i < items.length; i += 1) {
-    if (reviewStopped()) return;
-    paintReviewProgress(i, items.length, `Revisando la pregunta ${i + 1}`);
-    const data = await reviewItem(items[i], true);
-    if (reviewStopped()) return;
-    if (data) {
-      rows.push({ item: items[i], data });
-      const nextAverage = scoreNumber(data.average);
-      if (nextAverage != null) average = nextAverage;
+  try {
+    for (let i = 0; i < items.length; i += 1) {
+      if (reviewStopped()) {
+        reviewLog("all.stopped", { seq, at: i });
+        return;
+      }
+      paintReviewProgress(i, items.length, `Revisando la pregunta ${i + 1}`);
+      reviewLog("all.item", { seq, i: i + 1, total: items.length, item: items[i].id });
+      const data = await reviewItem(items[i], true);
+      if (reviewStopped()) {
+        reviewLog("all.stopped", { seq, at: i, after: true });
+        return;
+      }
+      if (data) {
+        rows.push({ item: items[i], data });
+        const nextAverage = scoreNumber(data.average);
+        if (nextAverage != null) average = nextAverage;
+      } else {
+        reviewLog("all.item.empty", { seq, i: i + 1, item: items[i].id });
+      }
     }
+    closeReviewProgress();
+    state.reviewView = true;
+    reviewLog("all.reload", { seq, rows: rows.length, average });
+    await openClass({ afterReview: true });
+    const globalScore = classScoreValue(state.data?.score) ?? classScoreValue(average) ?? classAverageFromWorks();
+    if (state.data && globalScore != null) state.data.score = { average: globalScore, count: askUnits().length };
+    rememberSectionScore(state.data?.score ?? globalScore);
+    showScore(rows, globalScore);
+    reviewLog("all.done", { seq, rows: rows.length, globalScore });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    reviewLog("all.error", { seq, err: message });
+    apiFail(message || "No se pudo revisar la clase.");
+  } finally {
+    closeReviewProgress();
+    reviewing = false;
+    paintRail();
+    reviewLog("all.finally", { seq, cancelled: reviewCancelled });
   }
-  closeReviewProgress();
-  state.reviewView = true;
-  await openClass();
-  const globalScore = classScoreValue(state.data?.score) ?? classScoreValue(average) ?? classAverageFromWorks();
-  if (state.data && globalScore != null) state.data.score = { average: globalScore, count: askUnits().length };
-  rememberSectionScore(state.data?.score ?? globalScore);
-  showScore(rows, globalScore);
 }
 
 function scoreBand(score) {
@@ -2600,7 +2758,7 @@ function paintDictateRail() {
     }
     if (state.data?.access?.dictado !== false && state.data?.access?.revision !== false) {
       const answer = pageItems().find((item) => item.kind === "dictado-respuesta");
-      const check = railButton("Revisar este párrafo", () => { if (answer) void reviewItem(answer); }, { icon: "fact_check" });
+      const check = railButton("Revisar este párrafo", () => { reviewLog("click.dictate.line", { item: answer?.id }); if (answer) void reviewItem(answer); }, { icon: "fact_check" });
       row.append(check);
     }
     list.append(row);
@@ -2624,13 +2782,15 @@ function paintZoomRail() {
   if (isDictatePage() && state.data?.access?.dictado !== false) {
     tools.append(railButton("Revisar el dictado", () => {
       const answer = pageItems().find((item) => item.kind === "dictado-respuesta");
+      reviewLog("click.dictate.all", { item: answer?.id });
       if (answer) void reviewItem(answer);
     }, { icon: "fact_check" }));
   } else {
     tools.append(railButton("Revisar", () => {
       const item = askUnits()[state.askAt];
+      reviewLog("click.item", { item: item?.id, askAt: state.askAt });
       if (item) void reviewItem(item);
-    }, { icon: "fact_check", disabled: state.data?.access?.revision === false }));
+    }, { icon: "fact_check", disabled: state.data?.access?.revision === false || reviewing }));
     if ((state.mode === "pair" || state.mode === "activity") && state.data?.access?.chat) {
       tools.append(railButton("Chat", toggleChat, { icon: "forum", pressed: Boolean(state.chat?.isOpen?.()) }));
     }
@@ -2781,8 +2941,8 @@ function paintSheetRail() {
       "aria-label": "revisar",
     });
     button.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "fact_check"));
-    button.disabled = state.data.access?.revision === false;
-    button.addEventListener("click", () => { void reviewAll(); });
+    button.disabled = state.data.access?.revision === false || reviewing;
+    button.addEventListener("click", () => { reviewLog("click.all", { disabled: button.disabled }); void reviewAll(); });
     dock.append(button);
   }
   paintRailBalance(dock);
