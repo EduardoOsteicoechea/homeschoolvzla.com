@@ -1,12 +1,12 @@
 ---
-description: Biblia de 3er grado y de DT1 se escribe dos veces, sin enlace, hasta que esta regla cambie.
+description: Hasta indicar lo contrario, Biblia es igual para 3er grado y para DT1.
 alwaysApply: true
 ---
 
 # Biblia de DT1
 
-DT1 (Design technologist 1) cursa la misma Biblia que 3er grado. Las dos clases no están enlazadas: más adelante pueden diferir.
+Hasta que se indique lo contrario, la materia Biblia es igual para 3er grado y para DT1 (Design technologist 1).
 
-Hasta que esta regla cambie, cada vez que se crea, regenera o corrige la Biblia de un día, el mismo texto se escribe dos veces: una para 3er grado y otra para DT1.
+Las dos clases no viven en un solo archivo enlazado: el mismo texto se publica dos veces, una para 3er grado y otra para DT1. Cada vez que se crea, regenera o corrige la Biblia de un día, las dos quedan con ese mismo texto. Un cambio para el niño de 3er grado se escribe también para DT1.
 
 La segunda materia de DT1 es IMI Framework, desde el día 59 hasta el 200.
