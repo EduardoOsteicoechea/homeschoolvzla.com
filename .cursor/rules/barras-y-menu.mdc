@@ -1,0 +1,144 @@
+---
+description: Qué hay en cada barra y en el menú global. Un botón nuevo exige editar esta regla antes del código.
+alwaysApply: true
+---
+
+# Barras y menú global
+
+Esta regla manda el contenido de las barras y del menú. El código de `frontend/` la sigue.
+
+## Antes de añadir, quitar o mover un botón
+
+Si el cambio toca un botón, un saldo o un enlace de estas barras o del menú global:
+
+1. Edita **esta regla** primero, en la vista y en la barra que correspondan.
+2. Después cambia el código para que coincida con la regla ya escrita.
+3. No dejes el botón solo en el código, ni la regla con un botón que la pantalla no muestra.
+
+```text
+❌ BAD: poner el lápiz en la barra 2 y después anotar la regla
+✅ GOOD: escribir en esta regla que el lápiz va en la barra 3, y entonces mover el botón
+```
+
+## Menú global
+
+Lo arma `frontend/js/app.js`. Encabezado, en este orden: reducir texto, inicio, aumentar texto, tema, cerrar.
+
+Lista, en este orden, y cada uno solo si el rol lo permite:
+
+1. Clases (`/app/v2/clases`)
+2. Entrar (solo visita)
+3. Chat
+4. Salidas
+5. Proyectos
+6. Portafolios
+7. Progresos
+8. Programa
+9. Perfil (tutor, coordinator)
+10. Estudiantes (tutor, coordinator)
+11. Tutores (coordinator)
+12. Usuarios (admin)
+13. Preparación (admin)
+14. Creador (`/app/v2/creador`)
+15. Marketplace
+16. Planes (admin)
+17. X-ray
+18. Claves de API (admin)
+19. Agentes de IA (admin)
+20. Salir (con sesión)
+
+## Barra 1 — menú del sitio
+
+Siempre: el botón de abrir el menú.
+
+### Vista de semana o tablero (`/app/v2/clases` sin clase abierta)
+
+Pantalla completa. El resto de la barra 1 queda vacío. No hay imprimir, ni herramientas de clase, ni Clases, ni Comparación.
+
+### Clase abierta (`/app/v2/clases`)
+
+De arriba abajo, en la zona que se desplaza:
+
+1. Pantalla completa
+2. Fragmentos
+3. Fragment View
+4. Abrir en creador
+5. Imprimir
+6. Criterios generales
+7. Sincronización
+8. Subir
+9. Tarea del niño, solo mientras se mira una revisión
+
+Abajo, fijos:
+
+1. Criterios de esta clase
+2. Clases
+3. Comparación
+4. Revisar (botón verde)
+5. Saldo de DeepSeek y de Eleven Labs, solo para el administrador. Dos líneas: `DpSk` con el total, `Elvn` con lo que queda.
+
+### Creador (`/app/v2/creador`)
+
+Solo el botón del menú. Los datos, los fragmentos y la edición van en las barras del creador.
+
+### Portafolio
+
+Semestre, niño, imprimir.
+
+## Barras de clases v2
+
+La barra 1 queda fija. La barra 2 queda fija mientras hay clase abierta. Las demás se abren según el modo.
+
+### Barra 2 — Clase
+
+Modos, en este orden: clase inmersiva, par inmersivo, actividad inmersiva, hoja.
+
+Después: Mover, para desplazar la hoja.
+
+Después: un botón por hoja (`h1`, `h2`, …).
+
+La barra 2 no lleva lápiz, color, goma, pincel, grosor, línea discontinua ni deshacer.
+
+### Barra 3 — Actividad
+
+Se abre en la actividad inmersiva, en el par inmersivo y en el dictado.
+
+En este orden:
+
+1. Lápiz, con el botoncito que pasa a goma
+2. Color
+3. Goma
+4. Pincel
+5. Grosor
+6. Línea discontinua
+7. Deshacer
+8. Revisar, o Revisar el dictado en esa hoja
+9. Chat, en el par y en la actividad, si la clase lo permite
+
+El diálogo de pincel es una lista de cuatro: Grafito, Aspersor, Pincel y Pluma. Cada uno lleva icono y nombre. El elegido queda marcado. El trazo usa ese pincel.
+
+### Barra de progreso
+
+Se abre en la clase inmersiva, en la actividad, en el par y en el dictado. Cuadritos con el número, en columna. Abajo: dictador si esa barra lee la clase, flecha anterior, flecha siguiente.
+
+### Barra de preguntas
+
+Solo en el par, entre la clase y la pregunta. Los mismos cuadritos y las mismas flechas, para las preguntas.
+
+### Barra de dictado
+
+En el dictado. Cada oración: número, bocina y revisar esa línea.
+
+## Barras del creador v2
+
+Después de la barra 1, en este orden:
+
+1. **Datos.** Año, semana, día, materia, hoja, tipo de hoja, título, objetivo, subir JSON, bajar JSON, copiar doc para LLM.
+2. **Fragmentos.** La lista de fragmentos de la hoja.
+3. **Edición.** Añadir, Fragmentos, Mover, rectángulos, clase inmersiva, par inmersivo, actividad inmersiva, hoja, subir JSON, bajar JSON, copiar doc para LLM, guardar borrador, publicar.
+4. **Datos del fragmento.** Solo con un fragmento elegido.
+
+```text
+❌ BAD: dejar el pincel y el grosor en la barra 2 de la clase
+✅ GOOD: la barra 2 cambia de modo y de hoja; el dibujo vive en la barra 3
+```

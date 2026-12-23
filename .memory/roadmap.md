@@ -143,6 +143,7 @@
 | web | Al volver de una materia, la vista de la semana se pinta con lo que ya estaba en memoria. | Cerrar la clase borraba el tablero, mostraba «Cargando…» y volvía a pedir los cinco días. |
 | web | Lenguaje e Identidad del día 58 enseñan a recomendar con título y autor, y las formas de transmitir una historia. Cada pregunta puede llevar tipo, respuesta esperada y ejemplo en la metadata de revisión. | El repaso seguía con tres preguntas y una figura, y la revisión no tenía esas aclaraciones. Los campos son opcionales para no bloquear una clase sin ese archivo. |
 | web | Matemática del día 58 pone la farola de Gaudí en dos columnas, con atribución, para marcar círculos y esferas y describir cinco formas redondas. Las otras dos columnas llevan tablas, redondeos, multiplicaciones desde 6000 y divisiones de cinco cifras entre 11 y 33. | La planilla anterior repetía las fotos del día 54 y no pedía reconocer esas formas en perspectiva. |
+| web | En clases v2 el dibujo pasa a la barra 3. La barra 1 del administrador muestra el saldo de DeepSeek y de Eleven Labs. El diálogo de pincel lista Grafito, Aspersor, Pincel y Pluma. | El lápiz ocupaba la barra de modos, el saldo no se veía y el pincel no tenía una lista usable. |
 
 ## Siguiente, en orden
 

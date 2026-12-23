@@ -206,14 +206,40 @@ export function innerSVG(raw) {
   return text.slice(start + 1, end);
 }
 
+function unitHash(n) {
+  const x = Math.sin(n * 12.9898) * 43758.5453;
+  return x - Math.floor(x);
+}
+
+function sprayAt(svg, pt, width, color, seed) {
+  const radius = Math.max(1.2, width * 8);
+  const ns = "http://www.w3.org/2000/svg";
+  for (let k = 0; k < 7; k += 1) {
+    const n = seed + k * 3;
+    const ang = unitHash(n + 1) * Math.PI * 2;
+    const dist = radius * Math.sqrt(unitHash(n + 2));
+    const dot = radius * (0.045 + 0.05 * unitHash(n + 3));
+    const circle = document.createElementNS(ns, "circle");
+    circle.setAttribute("cx", String(pt[0] + Math.cos(ang) * dist));
+    circle.setAttribute("cy", String(pt[1] + Math.sin(ang) * dist));
+    circle.setAttribute("r", String(Math.max(0.05, dot)));
+    circle.setAttribute("fill", color);
+    circle.setAttribute("fill-opacity", "0.42");
+    circle.setAttribute("data-brush", "aspersor");
+    svg.appendChild(circle);
+  }
+}
+
 export function bindInk(svg, item, opts) {
   let drawing = false;
   let path = null;
   let points = [];
+  let spraySeed = 1;
   const tool = () => (typeof opts.tool === "function" ? opts.tool() : opts.tool || "draw");
   const color = () => (typeof opts.color === "function" ? opts.color() : opts.color || "#0b0b0c");
   const width = () => (typeof opts.stroke === "function" ? opts.stroke() : opts.stroke || 0.35);
   const dash = () => (typeof opts.dash === "function" ? opts.dash() : Boolean(opts.dash));
+  const brush = () => (typeof opts.brush === "function" ? opts.brush() : opts.brush || "grafito");
   const local = (event) => {
     const rect = svg.getBoundingClientRect();
     const x = ((event.clientX - rect.left) / rect.width) * item.w;
@@ -232,11 +258,23 @@ export function bindInk(svg, item, opts) {
       eraseAt(svg, points[0], width() * 3);
       return;
     }
+    const kind = brush();
+    if (kind === "aspersor") {
+      spraySeed += 17;
+      sprayAt(svg, points[0], width(), color(), spraySeed);
+      path = null;
+      return;
+    }
     path = document.createElementNS("http://www.w3.org/2000/svg", "path");
     path.setAttribute("fill", "none");
     path.setAttribute("stroke", color());
-    path.setAttribute("stroke-width", String(width()));
-    path.setAttribute("stroke-linecap", "round");
+    path.setAttribute("data-brush", kind);
+    const thick = kind === "pincel" ? width() * 1.8 : width();
+    path.setAttribute("stroke-width", String(thick));
+    path.setAttribute("stroke-linecap", kind === "pluma" ? "square" : "round");
+    path.setAttribute("stroke-linejoin", kind === "pluma" ? "miter" : "round");
+    if (kind === "pincel") path.setAttribute("stroke-opacity", "0.82");
+    if (kind === "grafito") path.setAttribute("stroke-opacity", "0.9");
     if (dash()) path.setAttribute("stroke-dasharray", "1.2 0.8");
     path.setAttribute("d", `M ${points[0][0]} ${points[0][1]}`);
     svg.appendChild(path);
@@ -251,6 +289,11 @@ export function bindInk(svg, item, opts) {
     points.push(pt);
     if (tool() === "erase") {
       eraseAt(svg, pt, width() * 3);
+      return;
+    }
+    if (brush() === "aspersor") {
+      spraySeed += 17;
+      sprayAt(svg, pt, width(), color(), spraySeed);
       return;
     }
     if (path) path.setAttribute("d", `${path.getAttribute("d")} L ${pt[0]} ${pt[1]}`);
@@ -268,7 +311,13 @@ export function bindInk(svg, item, opts) {
 }
 
 function eraseAt(svg, pt, radius) {
-  for (const node of [...svg.querySelectorAll("path")]) {
+  for (const node of [...svg.querySelectorAll("path, circle")]) {
+    if (node.tagName === "circle") {
+      const dx = Number(node.getAttribute("cx")) - pt[0];
+      const dy = Number(node.getAttribute("cy")) - pt[1];
+      if (dx * dx + dy * dy <= radius * radius) node.remove();
+      continue;
+    }
     const d = node.getAttribute("d") || "";
     const nums = d.match(/-?\d*\.?\d+/g) || [];
     for (let i = 0; i + 1 < nums.length; i += 2) {

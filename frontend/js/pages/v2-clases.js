@@ -3,7 +3,7 @@ if (!(await shellReady)) await new Promise(() => {});
 import { apiBinary, apiSend } from "/js/lib/api.js";
 import { showErrorModal } from "/js/lib/error-modal.js";
 import { createChatTray } from "/js/lib/chat-tray.js";
-import { refreshAuthSession } from "/js/lib/auth.js";
+import { isPlatformAdmin, refreshAuthSession } from "/js/lib/auth.js";
 import { apiFail, requireService } from "/js/lib/productGate.js";
 import { loadComparisonClass } from "/js/lib/eoschool-grade3-compare.js?v=7";
 import { paintComparisonRow } from "/js/lib/eoschool-comparison-load.js?v=14";
@@ -22,7 +22,7 @@ import {
   splitParagraphs,
   svgFromInk,
   svgPlain,
-} from "/js/lib/v2-sheet.js?v=5";
+} from "/js/lib/v2-sheet.js?v=6";
 import {
   dropV2Queue,
   listV2Queue,
@@ -61,6 +61,23 @@ const FIRST_WEEK = Math.ceil(FROM_DAY / 5);
 const STROKE_MIN = 0.05;
 const STROKE_MAX = 1;
 const INK_COLORS = paletteColors();
+const BRUSH_KEY = "hs-brush";
+const BRUSHES = [
+  ["grafito", "Grafito", "edit"],
+  ["aspersor", "Aspersor", "blur_on"],
+  ["pincel", "Pincel", "brush"],
+  ["pluma", "Pluma", "ink_pen"],
+];
+
+function storedBrush() {
+  try {
+    const saved = localStorage.getItem(BRUSH_KEY);
+    if (BRUSHES.some((row) => row[0] === saved)) return saved;
+  } catch {
+    /* ignore */
+  }
+  return "grafito";
+}
 
 const root = document.querySelector("[data-homework-task]");
 const gate = root?.querySelector("[data-gate]");
@@ -89,7 +106,7 @@ const state = {
   color: "#0b0b0c",
   stroke: 0.35,
   dash: false,
-  brush: "round",
+  brush: storedBrush(),
   userZoom: 1,
   panX: 0,
   panY: 0,
@@ -137,6 +154,10 @@ let clockTimer;
 let clockStart = 0;
 let colorModal;
 let strokeModal;
+let brushModal;
+let deepSeekBalanceText = "";
+let elevenBalanceText = "";
+let deepSeekBalanceAt = 0;
 let colorWheel;
 let colorValue;
 let inkH = 0;
@@ -421,11 +442,21 @@ function dashButton() {
   return railButton("Línea discontinua", () => {
     state.dash = !state.dash;
     paintRail();
+    paintZoomRail();
   }, { icon: "line_style", pressed: state.dash, disabled: !canInk() });
 }
 
+function brushMeta(id) {
+  return BRUSHES.find((row) => row[0] === id) || BRUSHES[0];
+}
+
 function brushButton() {
-  return railButton("Pincel", openBrushModal, { icon: "brush", pressed: state.brush !== "round" });
+  const [, label, icon] = brushMeta(state.brush);
+  return railButton(label, openBrushModal, {
+    icon,
+    pressed: brushModal ? !brushModal.hidden : false,
+    disabled: !canInk(),
+  });
 }
 
 function build() {
@@ -458,6 +489,7 @@ function build() {
   compareModal = buildCompareModal();
   buildColorModal();
   buildStrokeModal();
+  buildBrushModal();
   syncInkHsv();
   fragTray = el("aside", { class: "v2-frag-tray", hidden: "", "aria-label": "Fragmentos" });
   document.body.append(fragTray);
@@ -490,6 +522,10 @@ function build() {
     }
     if (strokeModal && !strokeModal.hidden) {
       closeStrokeModal();
+      return;
+    }
+    if (brushModal && !brushModal.hidden) {
+      closeBrushModal();
       return;
     }
     if (compareModal && !compareModal.hidden) {
@@ -2402,6 +2438,7 @@ function paintAsk() {
       color: () => state.color,
       stroke: () => state.stroke,
       dash: () => state.dash,
+      brush: () => state.brush,
       draw: (svg) => void onInkDone(item, svg),
       onScore: (row) => openSavedScore(row),
     });
@@ -2748,6 +2785,7 @@ function paintSheetRail() {
     button.addEventListener("click", () => { void reviewAll(); });
     dock.append(button);
   }
+  paintRailBalance(dock);
 }
 
 function paintDrawRail() {
@@ -2776,12 +2814,6 @@ function paintDrawRail() {
   const tools = el("div", { class: "homework-ink-rail__tools" });
   tools.append(
     railButton("Mover", () => setTool(state.tool === "pan" ? "draw" : "pan"), { icon: "pan_tool", pressed: state.tool === "pan" }),
-    pencilControl(),
-    colorButton(),
-    railButton("Goma", () => setTool("erase"), { icon: "ink_eraser", ink: "erase", pressed: canInk() && state.tool === "erase", disabled: !canInk() }),
-    brushButton(),
-    strokeButton(),
-    dashButton(),
   );
   const sheets = el("div", { class: "homework-ink-rail__sheets", role: "group", "aria-label": "Hojas" });
   for (const page of state.data?.class?.sheets || []) {
@@ -3150,6 +3182,7 @@ function buildStrokeModal() {
 function openColorModal() {
   if (!colorModal) return;
   if (strokeModal) strokeModal.hidden = true;
+  if (brushModal) brushModal.hidden = true;
   syncInkHsv();
   paintColorUi();
   colorModal.hidden = false;
@@ -3163,6 +3196,7 @@ function closeColorModal() {
 function openStrokeModal() {
   if (!strokeModal) return;
   if (colorModal) colorModal.hidden = true;
+  if (brushModal) brushModal.hidden = true;
   paintStrokeWidths(strokeModal.querySelector("[data-stroke-widths]"));
   strokeModal.hidden = false;
   strokeModal.querySelector("input")?.focus();
@@ -3173,20 +3207,119 @@ function closeStrokeModal() {
   strokeModal.hidden = true;
 }
 
-function openBrushModal() {
-  const host = dialogShell("v2-brush-title", "Pincel");
-  host.hidden = false;
-  const row = el("div", { class: "homework-task__weeks" });
-  for (const brush of ["round", "square"]) {
-    const button = el("button", { type: "button" }, brush === "round" ? "Redondo" : "Cuadrado");
-    button.addEventListener("click", () => {
-      state.brush = brush;
-      host.hidden = true;
-      paintRail();
-    });
-    row.append(button);
+function countLabel(value) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return "—";
+  return new Intl.NumberFormat("es-VE").format(n);
+}
+
+function paintProviderBalances() {
+  const node = document.querySelector("[data-site-rail-balance]");
+  if (!node || node.hidden) return;
+  const deep = node.querySelector("[data-balance-deep]");
+  const eleven = node.querySelector("[data-balance-eleven]");
+  if (deep) deep.textContent = deepSeekBalanceText || "DpSk\n…";
+  if (eleven) eleven.textContent = elevenBalanceText || "Elvn\n…";
+}
+
+function ensureDeepSeekBalance(force) {
+  if (!isPlatformAdmin()) return;
+  const now = Date.now();
+  if (!force && deepSeekBalanceText && elevenBalanceText && now - deepSeekBalanceAt < 45000) return;
+  deepSeekBalanceAt = now;
+  void apiSend("/eoschool/curriculum/homework/deepseek-balance").then((res) => {
+    const ok = res.status >= 200 && res.status < 300;
+    const total = String(res.data?.total || "").trim();
+    deepSeekBalanceText = ok && total ? `DpSk\n${total}` : "DpSk\n—";
+    const left = Number(res.data?.elevenRemaining);
+    elevenBalanceText = `Elvn\n${ok && Number.isFinite(left) ? countLabel(Math.max(0, left)) : "0"}`;
+    paintProviderBalances();
+  });
+}
+
+function paintRailBalance(dock) {
+  if (!dock) return;
+  let node = dock.querySelector("[data-site-rail-balance]");
+  if (!isPlatformAdmin() || document.body.classList.contains("homework-plan-sheet") || !state.data?.class) {
+    if (node) node.remove();
+    return;
   }
-  host._body.replaceChildren(row);
+  if (!node) {
+    node = el("div", {
+      class: "site-rail__balance",
+      title: "Saldo de DeepSeek y de Eleven Labs",
+    });
+    node.dataset.siteRailBalance = "";
+    node.append(
+      el("p", { "data-balance-deep": "" }, "DpSk\n…"),
+      el("p", { "data-balance-eleven": "" }, "Elvn\n…"),
+    );
+  }
+  dock.append(node);
+  paintProviderBalances();
+  ensureDeepSeekBalance(false);
+}
+
+function buildBrushModal() {
+  brushModal = el("div", { class: "homework-task__modal", hidden: "" });
+  const dialog = el("div", {
+    class: "homework-task__dialog",
+    role: "dialog",
+    "aria-modal": "true",
+    "aria-labelledby": "v2-brush-title",
+  });
+  const head = el("div", { class: "homework-task__dialog-head" });
+  const title = el("p", { class: "homework-task__dialog-title", id: "v2-brush-title" }, "Pincel");
+  const close = el("button", { type: "button", title: "Cerrar", "aria-label": "Cerrar" });
+  close.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "close"));
+  close.addEventListener("click", closeBrushModal);
+  head.append(title, close);
+  const list = el("div", { class: "homework-task__brushes" });
+  for (const [id, label, icon] of BRUSHES) {
+    const button = el("button", { type: "button", "data-brush": id, "aria-label": label });
+    button.append(
+      el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, icon),
+      el("span", {}, label),
+    );
+    button.addEventListener("click", () => pickBrush(id));
+    list.append(button);
+  }
+  dialog.append(head, list);
+  brushModal.append(dialog);
+  brushModal.addEventListener("click", (event) => {
+    if (event.target === brushModal) closeBrushModal();
+  });
+  document.body.append(brushModal);
+}
+
+function openBrushModal() {
+  if (!brushModal || !canInk()) return;
+  if (colorModal) colorModal.hidden = true;
+  if (strokeModal) strokeModal.hidden = true;
+  brushModal.querySelectorAll("[data-brush]").forEach((node) => {
+    node.setAttribute("aria-pressed", String(node.getAttribute("data-brush") === state.brush));
+  });
+  brushModal.hidden = false;
+  paintZoomRail();
+  brushModal.querySelector(`[data-brush="${state.brush}"]`)?.focus();
+}
+
+function closeBrushModal() {
+  if (!brushModal) return;
+  brushModal.hidden = true;
+  paintZoomRail();
+}
+
+function pickBrush(id) {
+  state.brush = BRUSHES.some((row) => row[0] === id) ? id : "grafito";
+  state.tool = "draw";
+  try {
+    localStorage.setItem(BRUSH_KEY, state.brush);
+  } catch {
+    /* ignore */
+  }
+  closeBrushModal();
+  paintRail();
 }
 
 async function openGeneralCriteria() {
