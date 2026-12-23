@@ -566,16 +566,9 @@ func (a *App) reviewJudgeUser(ctx context.Context, age int, sheet, question, ans
 	}
 	b.WriteString("\n\nPregunta de este recuadro:\n")
 	b.WriteString(strings.TrimSpace(question))
-	if meta, ok := pdf.ReviewAnswerMetaFor(pack.planDay, pack.section, question); ok {
-		b.WriteString("\nRespuesta esperada:\n")
-		b.WriteString(strings.TrimSpace(meta.Expected))
-		b.WriteString("\nTipo de respuesta:\n")
-		b.WriteString(strings.TrimSpace(meta.Kind))
-		if example := strings.TrimSpace(meta.Example); example != "" {
-			b.WriteString("\nEjemplo aceptable:\n")
-			b.WriteString(example)
-		}
-		b.WriteString("\nLa respuesta esperada no se le dicta al niño. Sirve para juzgar si lo escrito cumple.")
+	if block := reviewAnswerMetaBlock(pack.planDay, pack.section, question); block != "" {
+		b.WriteString("\n\n")
+		b.WriteString(block)
 	}
 	b.WriteString("\nLa nota es solo de esta pregunta. Las otras preguntas son contexto. Si esta habla de un color o de un rollo, el dato está en la pregunta que pide pintar, no en otro párrafo de la clase.\n\nRespuesta del niño:\n")
 	if strings.TrimSpace(answer) == "" {
@@ -607,6 +600,67 @@ func withReviewQuestions(ctx context.Context, questions []string) context.Contex
 func reviewQuestionsFrom(ctx context.Context) []string {
 	list, _ := ctx.Value(reviewQuestionsKey{}).([]string)
 	return list
+}
+
+func reviewAnswerMetaLines(meta pdf.ReviewAnswerMeta) []string {
+	var lines []string
+	if expected := strings.TrimSpace(meta.Expected); expected != "" {
+		lines = append(lines, "Respuesta esperada: "+expected)
+	}
+	if kind := strings.TrimSpace(meta.Kind); kind != "" {
+		lines = append(lines, "Tipo de respuesta: "+kind)
+	}
+	if example := strings.TrimSpace(meta.Example); example != "" {
+		lines = append(lines, "Ejemplo aceptable: "+example)
+	}
+	return lines
+}
+
+func reviewAnswerMetaBlock(planDay int, section, question string) string {
+	metas := pdf.ReviewAnswerMetas(planDay, section)
+	if len(metas) == 0 {
+		return ""
+	}
+	var b strings.Builder
+	current, hasCurrent := pdf.ReviewAnswerMetaFor(planDay, section, question)
+	if hasCurrent {
+		b.WriteString("Aclaraciones de esta pregunta. Son opcionales. Si un campo falta, no entra.\n")
+		for _, line := range reviewAnswerMetaLines(current) {
+			b.WriteString(line)
+			b.WriteByte('\n')
+		}
+		b.WriteString("La respuesta esperada no se le dicta al niño. Sirve para juzgar si lo escrito cumple.\n")
+	}
+	wroteAny := false
+	var all strings.Builder
+	for _, meta := range metas {
+		if !pdf.ReviewAnswerMetaReady(meta) {
+			continue
+		}
+		wroteAny = true
+		if meta.N > 0 {
+			fmt.Fprintf(&all, "%d. ", meta.N)
+		}
+		if prompt := strings.TrimSpace(meta.Prompt); prompt != "" {
+			all.WriteString(prompt)
+			all.WriteByte('\n')
+		} else {
+			all.WriteByte('\n')
+		}
+		for _, line := range reviewAnswerMetaLines(meta) {
+			all.WriteString(line)
+			all.WriteByte('\n')
+		}
+	}
+	if wroteAny {
+		if b.Len() > 0 {
+			b.WriteByte('\n')
+		}
+		b.WriteString("Aclaraciones de las preguntas de esta clase. Son contexto de la revisión particular y de la revisión general. Un campo vacío no entra.\n")
+		b.WriteString(strings.TrimSpace(all.String()))
+		b.WriteByte('\n')
+	}
+	return strings.TrimSpace(b.String())
 }
 
 func reviewQuestionsBlock(current string, questions []string) string {

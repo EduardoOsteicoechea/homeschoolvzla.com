@@ -1,0 +1,26 @@
+---
+description: Metadata opcional de tipo de pregunta y respuesta para la revisión por IA.
+globs: backend/pkg/pdf/classsrc/**/*.review.json,backend/pkg/pdf/review_meta.go,backend/review_criteria.go,backend/homework_review.go,backend/eoschool_homework_v2.go
+alwaysApply: true
+---
+
+# Metadata de revisión de cada pregunta
+
+Cuando una clase publica aclaraciones de tipo de pregunta y de respuesta, esas aclaraciones viven junto a la hoja, en `backend/pkg/pdf/classsrc/d{día}/{materia}.review.json`.
+
+Cada pregunta puede traer estos campos. Todos son opcionales. Si falta el archivo, si falta una pregunta o si un campo viene vacío, la clase se publica igual y la revisión sigue con el texto de la hoja.
+
+- `n`: número de la pregunta.
+- `prompt`: un trozo del enunciado, para encontrarla.
+- `expected`: la respuesta esperada. No se imprime en la hoja y no se le dicta al niño.
+- `kind`: el tipo de pregunta o de respuesta, por ejemplo identificacion, distincion, causa-efecto, auditoria, sintesis, evaluacion-condicional, justificacion-estructural, honestidad-epistemica, si-no, eleccion, palabra o frase-corta.
+- `example`: un ejemplo aceptable, dicho como lo diría un niño.
+
+La revisión particular de una pregunta y la revisión general de la clase incluyen en el prompt de IA los campos que sí estén publicados. Si un campo falta, esa línea no entra. La ausencia de metadata no bloquea la revisión, no pone la nota en 0 y no impide generar la clase.
+
+Al generar la clase v2, `questionType` toma `kind` y `hint` toma `expected`, solo cuando esos campos existen.
+
+```text
+❌ BAD: exigir expected y kind para poder revisar, y dejar la pregunta sin nota si el JSON no está
+✅ GOOD: si hay metadata, entra al prompt; si no hay, se revisa igual con la clase y lo escrito
+```

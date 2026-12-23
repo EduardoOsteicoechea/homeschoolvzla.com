@@ -141,6 +141,7 @@
 | web | En clases v2, la actividad inmersiva y el par inmersivo dejan 1 rem de relleno en el panel principal. | La pregunta y la clase llegaban al borde del panel. |
 | web | El administrador puede ser estudiante de sí mismo, con perfil y nivel DT1. DT1 lleva la Biblia de 3er grado, escrita aparte, e IMI Framework desde el día 59, con el iframe de Morta en la hoja y en la clase inmersiva. | Hacía falta un curso propio para el adulto, sin mezclar las hojas de Elías. |
 | web | Al volver de una materia, la vista de la semana se pinta con lo que ya estaba en memoria. | Cerrar la clase borraba el tablero, mostraba «Cargando…» y volvía a pedir los cinco días. |
+| web | Lenguaje e Identidad del día 58 enseñan a recomendar con título y autor, y las formas de transmitir una historia. Cada pregunta puede llevar tipo, respuesta esperada y ejemplo en la metadata de revisión. | El repaso seguía con tres preguntas y una figura, y la revisión no tenía esas aclaraciones. Los campos son opcionales para no bloquear una clase sin ese archivo. |
 
 ## Siguiente, en orden
 

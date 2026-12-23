@@ -396,8 +396,15 @@ func generateHomeworkV2(planDay int, section string) (homeworkV2SheetDoc, error)
 				Text: promptText,
 			}
 			if meta, ok := pdf.ReviewAnswerMetaFor(planDay, section, prompt.Text); ok {
-				prompt.QuestionType = meta.Kind
-				prompt.Hint = meta.Expected
+				if kind := strings.TrimSpace(meta.Kind); kind != "" {
+					prompt.QuestionType = kind
+				}
+				if expected := strings.TrimSpace(meta.Expected); expected != "" {
+					prompt.Hint = expected
+				}
+				if example := strings.TrimSpace(meta.Example); example != "" {
+					prompt.Meta = append(prompt.Meta, homeworkV2Meta{Key: "example", Value: example})
+				}
 			}
 			if region.Exercise != "" {
 				prompt.Kind = "mat"
@@ -599,7 +606,7 @@ func staleShortAnswerV2Sheet(planDay int, section string, sheet homeworkV2SheetD
 }
 
 func (a *App) currentHomeworkV2Sheet(ctx context.Context, planDay int, section string, sheet homeworkV2SheetDoc) homeworkV2SheetDoc {
-	if !staleEnglishV2Sheet(planDay, section, sheet) && !staleDay57MathV2Sheet(planDay, section, sheet) && !staleShortAnswerV2Sheet(planDay, section, sheet) && !staleIMISheet(planDay, section, sheet) && !staleDT1BibleSheet(planDay, section, sheet) {
+	if !staleEnglishV2Sheet(planDay, section, sheet) && !staleDay57MathV2Sheet(planDay, section, sheet) && !staleDay58ReviewV2Sheet(planDay, section, sheet) && !staleShortAnswerV2Sheet(planDay, section, sheet) && !staleIMISheet(planDay, section, sheet) && !staleDT1BibleSheet(planDay, section, sheet) {
 		return sheet
 	}
 	generated, err := generateHomeworkV2Level(planDay, section, sheet.Level)
@@ -878,6 +885,23 @@ func staleEnglishV2Sheet(planDay int, section string, sheet homeworkV2SheetDoc) 
 	}
 	title := strings.TrimSpace(sheet.Title)
 	return title == "Inglés — Una pared distinta" || title == "Inglés — Sin el modelo a la vista"
+}
+
+func staleDay58ReviewV2Sheet(planDay int, section string, sheet homeworkV2SheetDoc) bool {
+	if planDay != 58 || (section != "len" && section != "ide") {
+		return false
+	}
+	title := strings.TrimSpace(sheet.Title)
+	if title == "Lenguaje — La recomendación, otra vez" || title == "Identidad — El aviso y la cantidad" {
+		return true
+	}
+	questions := 0
+	for _, item := range sheet.Items {
+		if item.Kind == "pregunta" {
+			questions++
+		}
+	}
+	return questions > 0 && questions < 15
 }
 
 func staleDay57MathV2Sheet(planDay int, section string, sheet homeworkV2SheetDoc) bool {
@@ -1382,6 +1406,9 @@ func (a *App) postHomeworkV2ReviewItemHandler(w http.ResponseWriter, r *http.Req
 	ctx, cancel := context.WithTimeout(r.Context(), 4*time.Minute)
 	defer cancel()
 	ctx = a.attachReviewPack(ctx, ownerID, studentKey, planDay, section)
+	if all, found := pdf.HomeworkPracticeTargets(planDay, section); found {
+		ctx = withReviewQuestions(ctx, reviewTargetPrompts(all))
+	}
 	_, _, age := a.reviewContext(ctx, ownerID, studentKey, planDay, section)
 	sheetText, _ := pdf.ReviewSheetText(planDay, section)
 	item, _ := a.gradeTarget(ctx, target, crop, sheetText, age, false, nil)

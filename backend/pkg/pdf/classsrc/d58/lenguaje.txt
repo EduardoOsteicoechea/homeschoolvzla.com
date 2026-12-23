@@ -1,40 +1,110 @@
-@@TITULO Lenguaje — La recomendación, otra vez
+@@TITULO Lenguaje — Recomendar obras literarias
 @@SUB Día 58 · 23 de diciembre de 2026
 
-Lo que aprendes hoy: a recuperar el título, el autor y el motivo, o a corregir una frase si ya lo hiciste.
-Esto es importante porque: la fase es repaso o recuperación, en el taller de cajas y filtros. No se adelanta otra semana. Una imagen ya hecha se aparta para el día 70.
+Lo que aprendes hoy: a recomendar obras literarias informando el título y el autor o la autora de un repertorio de cuentos y poemas que conoces.
+Esto es importante porque: en el taller de cajas y filtros, fase de repaso o recuperación, una recomendación sin título ni autor no se puede buscar ni comprobar.
 
-## Si faltó el cuento
+Cuando recomiendas una lectura a otra persona, tu objetivo es darle un mapa claro para que decida si ese texto encaja con lo que busca. No se trata de convencerla a ciegas ni de resumir toda la trama hasta arruinarla.
+
+Imagina que estás en tu casa o en una conversación con tu familia y quieres recomendar un libro de la Biblia. Puede ser el libro de los Salmos, asociado en la tradición a David y a otros autores, o un relato como Rut o Jonás. Si recomiendas una obra sin decir su título exacto, su género o qué parte aporta evidencia de lo que dices, la otra persona no sabe qué buscar ni por qué confiar en tu consejo.
+
+Lee esta guía en orden, despacio. Usa la Biblia como tu banco de pruebas real.
+
+## Qué es una recomendación con estructura
 @@C
-«La caja vacía», de Ana Ríos, se elige porque la caja se abre al final. Título, autor y motivo son los tres datos. Sin uno, la recomendación no se entiende.
+Recomendar una obra literaria con rigor es construir una **estructura lógica**: un orden fijo de piezas donde cada afirmación depende de la anterior y puede comprobarse.
 
-Ese es el ejemplo esencial del día 56. No hace falta una obra nueva.
+En esa estructura, el **título** identifica el texto. El **autor** o la tradición autoral ubica quién lo escribió o compiló. El **género** indica cómo funciona la lectura: narrativa, poesía, carta o proverbio. El **motivo** de recomendación conecta un rasgo real del texto con el lector.
 
-## Si ya está hecho
-Lees tu frase sin mirar la tarjeta. Si dice solo «me gusta», la corriges: le pones el motivo. Corregir es cambiar lo que no se sostiene.
+Si conoces varios géneros y relatos bíblicos, tienes una ventaja concreta. Puedes comparar un poema de lamento o alabanza con una historia breve y explicar qué experiencia ofrece cada uno sin mezclarlos.
 
-Una dificultad de esta semana es olvidar al autor. El autor es quien escribió. Lo agregas y lees de nuevo.
+## El fallo de la recomendación vaga
+@@C
+El fallo aparece cuando alguien dice: «Lee la Biblia porque es buenísima y tiene historias increíbles». Esa frase suena entusiasta, pero falla en la práctica por cuatro razones verificables.
 
-## Lo que no haces
-No escribes un tercer texto. No pasas al tema de la semana que viene. Eliges una imagen que ya trabajaste, la del día 56 o la del 57, para mostrarla el día 70.
+* Falta identificación: no sabes si se refiere a un Salmo, a una parábola o a un relato histórico.
+* Falta autoría o atribución: no distingue entre un texto atribuido a David, a Salomón o a un autor cuyo nombre no se especifica en el pasaje.
+* Falta evidencia textual: no señala un rasgo concreto, como el tono, el conflicto o una imagen poética, que respalde la recomendación.
+* Falta ajuste al lector: no aclara si conviene para alguien que busca poesía breve o una narración con inicio, nudo y desenlace.
+
+## Los tres componentes obligatorios
+@@C
+Para que una recomendación sea sólida, exige tres componentes sobre el ejemplo inicial.
+
+Primero, el dato verificable del repertorio: título exacto y autor o atribución conocida. Por ejemplo, Salmos con atribución tradicional a David, o un relato como Rut.
+
+Segundo, el criterio de género y función: explicar si es poesía lírica o relato narrativo y qué espera encontrar quien lo lee.
+
+Tercero, la regla de integridad: si un dato no está confirmado o es discutido en el texto, márcalo como «por confirmar» o como atribución tradicional. Nunca inventes un nombre ni un capítulo.
+
+## Pares que no se mezclan
+@@C
+Conviene separar pares que suelen confundirse antes de hablar. Confundir **gusto personal** con **criterio de recomendación** lleva a imponer preferencias sin datos. Confundir **resumen completo** con **recomendación informada** arruina la lectura. Confundir **autoría segura** con **atribución tradicional** debilita tu credibilidad.
+
+Al explicar en voz alta, el orden lógico es: título y género, dato de autoría o atribución con su límite, evidencia breve del texto y para quién sirve.
+
+Ese orden tiene un compromiso: ganas claridad, precisión y confianza del lector, pero pierdes la improvisación rápida y el gancho vago de «confía en mí».
+
+## Práctica breve
+Antes de las preguntas, copia y llena estas cuatro líneas con una obra o un pasaje bíblico que conozcas.
+
+1. Escribe el título y su género literario en una línea.
+2. Anota su autor o atribución conocida, o escribe «por confirmar» si no estás seguro.
+3. Redacta una razón concreta basada en un rasgo del texto, no en «es genial».
+4. Indica en media frase para qué tipo de lector encajaría mejor esa recomendación.
 @@HOJA
 @@TITULO Actividades
 @@SUB Día 58 · 23 de diciembre de 2026 · La respuesta está en la clase.
 
 ## Actividades
-1. Contesta sí o no: en la imagen, ¿alcanza decir «me gusta» como motivo?
-@@FIG 55
+1. Contesta con una frase corta: ¿qué dos datos mínimos debes informar al recomendar una obra literaria?
 ____________________________________
 
-2. Elige una y escríbela: título, autor o motivo. Es el dato que falta si no dices quién escribió.
+2. Contesta con una frase corta: ¿en qué se diferencia recomendar un texto de hacer su resumen completo?
 ____________________________________
 
-3. Elige una y escríbela: día 56 o día 57. Es una imagen ya hecha, no una nueva.
+3. Contesta con una frase corta: si recomiendas un poema bíblico sin mencionar su género ni su título, ¿qué suele ocurrir en quien te escucha?
+____________________________________
+
+4. Contesta con una frase corta: escuchas «Te recomiendo un texto de la Biblia de un autor famoso que habla de un viaje, muy bueno». ¿Qué lagunas detectas?
+____________________________________
+
+5. Contesta con una frase corta: transforma la recomendación de un relato como Rut o Jonás en una frase breve que informe título, género y un motivo, sin contar el final.
+____________________________________
+
+6. Contesta con una frase corta: un compañero quiere leer algo corto en 5 minutos y otro quiere una historia con tensión. ¿Qué eliges para cada uno y qué dejas de dar?
+____________________________________
+
+7. Contesta con una frase corta: ¿por qué en Estados Unidos y Australia recomendar título y autor no aparece como requisito aislado, mientras que en Venezuela sí?
+____________________________________
+
+8. Contesta con una frase corta: si no recuerdas con seguridad el autor de un pasaje, ¿qué debes responder y por qué?
+____________________________________
+
+9. Contesta sí o no: ¿alcanza decir «Lee la Biblia porque es buenísima»?
+____________________________________
+
+10. Elige una y escríbela: gusto personal o criterio de recomendación. Es imponer lo que a ti te gusta, sin datos del texto.
+____________________________________
+
+11. Escribe solo el género de los Salmos. La lista es poesía o relato.
+____________________________________
+
+12. Contesta sí o no: si no estás seguro del autor, ¿puedes inventar un nombre?
+____________________________________
+
+13. Contesta con una frase corta: nombra los tres componentes de una recomendación sólida.
+____________________________________
+
+14. Contesta con una frase corta: al explicar en voz alta, ¿qué va primero, el título y el género, o el gancho vago?
+____________________________________
+
+15. Contesta con una frase corta: recomienda un Salmo con título, género, un rasgo del texto y para quién sirve. Si no recuerdas un dato, escribe por confirmar.
 ____________________________________
 
 ## Escribe
-Si faltaste, escribe una frase corta en español con el título, el autor y el motivo de «La caja vacía».
+Si faltaste, escribe una frase corta en español con el título, el autor y el motivo de una obra que conozcas. Si no estás seguro de un dato, escribe por confirmar.
 ____________________________________
 
-Si estás al día, escribe una frase corta en español: corrige la tuya y di qué le faltaba. No repitas las otras tareas.
+Si estás al día, lee tu borrador sin la ayuda del modelo y corrige una frase. Escribe esa frase corregida en español. Elige una imagen ya trabajada para el día 70. No repitas las demás tareas.
 ____________________________________

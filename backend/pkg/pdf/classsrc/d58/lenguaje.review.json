@@ -1,0 +1,111 @@
+{
+  "planDay": 58,
+  "section": "len",
+  "questions": [
+    {
+      "n": 1,
+      "prompt": "¿qué dos datos mínimos debes informar al recomendar una obra literaria?",
+      "expected": "El título de la obra y el nombre del autor o autora, o su atribución o estado de verificación si no consta.",
+      "kind": "identificacion",
+      "example": "Decir qué libro o poema es, por ejemplo Salmos, y quién lo escribió o a quién se atribuye, como David."
+    },
+    {
+      "n": 2,
+      "prompt": "¿en qué se diferencia recomendar un texto de hacer su resumen completo?",
+      "expected": "Recomendar selecciona título, autor, género y rasgos clave para orientar una elección. Resumir condensa toda la secuencia de hechos o ideas del texto.",
+      "kind": "distincion",
+      "example": "Recomendar es dar pistas para que decidas si te interesa leerlo. Resumir es contar ya toda la historia de principio a fin."
+    },
+    {
+      "n": 3,
+      "prompt": "si recomiendas un poema bíblico sin mencionar su género ni su título",
+      "expected": "El oyente no puede ubicar el texto ni anticipar el ritmo o la forma de lectura, por lo que la recomendación pierde utilidad práctica.",
+      "kind": "causa-efecto",
+      "example": "Si no dices el título ni que es un poema, la otra persona no sabe qué buscar o puede esperar un cuento largo."
+    },
+    {
+      "n": 4,
+      "prompt": "Te recomiendo un texto de la Biblia de un autor famoso que habla de un viaje, muy bueno",
+      "expected": "Ausencia de título específico, falta de identificación verificable del autor, indefinición del género exacto y ausencia de evidencia concreta.",
+      "kind": "auditoria",
+      "example": "Falta el título exacto, quién lo escribió de verdad y qué parte del texto muestra que vale la pena."
+    },
+    {
+      "n": 5,
+      "prompt": "transforma la recomendación de un relato como Rut o Jonás",
+      "expected": "Una oración compacta que incluya título, clasificación narrativa y un motivo comprobable de lectura sin contar el final.",
+      "kind": "sintesis",
+      "example": "Te recomiendo el libro de Rut, un relato breve con conflicto familiar y lealtad, si te gustan las historias bien cerradas."
+    },
+    {
+      "n": 6,
+      "prompt": "un compañero quiere leer algo corto en 5 minutos y otro quiere una historia con tensión",
+      "expected": "Asignar un texto breve o poético, por ejemplo un Salmo, al lector con poco tiempo y un relato con arco narrativo al segundo, aceptando que cada elección sacrifica el formato del otro.",
+      "kind": "evaluacion-condicional",
+      "example": "Le daría un salmo corto al que tiene prisa y un relato al que quiere trama. Pierdo darle a ambos el mismo formato."
+    },
+    {
+      "n": 7,
+      "prompt": "¿por qué en Estados Unidos y Australia recomendar título y autor no aparece como requisito aislado",
+      "expected": "Porque esos marcos agrupan la recomendación dentro de informar detalles pertinentes o exponer brevemente, mientras que el estándar venezolano exige explícitamente título y autor del repertorio conocido.",
+      "kind": "justificacion-estructural",
+      "example": "En otros países lo meten dentro de explicar bien un texto o dar una charla corta, pero aquí te piden decir título y autor por separado."
+    },
+    {
+      "n": 8,
+      "prompt": "si no recuerdas con seguridad el autor de un pasaje",
+      "expected": "Indicar «por confirmar» o el límite de atribución conocido en vez de inventar un nombre, para preservar la trazabilidad y la honestidad.",
+      "kind": "honestidad-epistemica",
+      "example": "Digo que no está confirmado o que no lo sé con seguridad, porque inventar un autor daña la confianza."
+    },
+    {
+      "n": 9,
+      "prompt": "¿alcanza decir «Lee la Biblia porque es buenísima»?",
+      "expected": "No. Falta identificación, autoría, evidencia textual y ajuste al lector.",
+      "kind": "si-no",
+      "example": "No. Esa frase no dice qué texto buscar ni por qué confiar en el consejo."
+    },
+    {
+      "n": 10,
+      "prompt": "gusto personal o criterio de recomendación",
+      "expected": "Gusto personal.",
+      "kind": "eleccion",
+      "example": "Gusto personal."
+    },
+    {
+      "n": 11,
+      "prompt": "Escribe solo el género de los Salmos",
+      "expected": "Poesía.",
+      "kind": "palabra",
+      "example": "Poesía."
+    },
+    {
+      "n": 12,
+      "prompt": "si no estás seguro del autor, ¿puedes inventar un nombre?",
+      "expected": "No.",
+      "kind": "si-no",
+      "example": "No. Si no está confirmado, se marca por confirmar."
+    },
+    {
+      "n": 13,
+      "prompt": "nombra los tres componentes de una recomendación sólida",
+      "expected": "El dato verificable del repertorio, el criterio de género y función, y la regla de integridad.",
+      "kind": "identificacion",
+      "example": "Título y autor, el género de la lectura, y no inventar lo que no está confirmado."
+    },
+    {
+      "n": 14,
+      "prompt": "¿qué va primero, el título y el género, o el gancho vago?",
+      "expected": "El título y el género.",
+      "kind": "frase-corta",
+      "example": "Primero el título y el género, para que quien oye sepa de qué obra se habla."
+    },
+    {
+      "n": 15,
+      "prompt": "recomienda un Salmo con título, género, un rasgo del texto y para quién sirve",
+      "expected": "Una recomendación con título, género poesía, un rasgo comprobable y el lector al que sirve. Un dato inseguro se marca por confirmar.",
+      "kind": "recomendacion",
+      "example": "Te recomiendo un Salmo, que es poesía breve de alabanza o de pedido. Sirve si tienes poco tiempo. El autor, si no lo recuerdo, queda por confirmar."
+    }
+  ]
+}

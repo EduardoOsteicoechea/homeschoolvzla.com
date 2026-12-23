@@ -1,0 +1,111 @@
+{
+  "planDay": 58,
+  "section": "ide",
+  "questions": [
+    {
+      "n": 1,
+      "prompt": "¿qué es un soporte de comunicación en la transmisión de historias?",
+      "expected": "El medio físico o sonoro, como voz, piedra, rollo, libro o archivo digital, que permite conservar y transportar un mensaje en el tiempo.",
+      "kind": "identificacion",
+      "example": "Es el lugar o la forma donde se guarda lo que se cuenta, como la voz, un rollo o un libro."
+    },
+    {
+      "n": 2,
+      "prompt": "¿en qué se diferencian la transmisión oral y la transmisión escrita?",
+      "expected": "La oral depende de la memoria, la voz y el encuentro presencial, con mayor variación. La escrita fija signos en un soporte duradero que facilita revisar y transportar a distancia.",
+      "kind": "distincion",
+      "example": "La oral vive en la memoria y puede cambiar al contarse. La escrita queda marcada y se puede revisar después."
+    },
+    {
+      "n": 3,
+      "prompt": "si un pergamino se daña y no hay copias cercanas",
+      "expected": "Se produce una pérdida de evidencia directa o una laguna que obliga a reconstruir con fuentes indirectas o declarar incertidumbre.",
+      "kind": "causa-efecto",
+      "example": "Se pierde esa prueba directa y ya no puedes asegurar todos los detalles de lo que decía."
+    },
+    {
+      "n": 4,
+      "prompt": "como hoy hay internet, ya sabemos con exactitud todo lo que ocurrió en las culturas antiguas",
+      "expected": "Confunde acceso rápido a información con completitud de fuentes. Los registros antiguos son parciales y requieren contraste.",
+      "kind": "auditoria",
+      "example": "Que tengas internet no significa que existan registros de todo lo que pasó hace miles de años."
+    },
+    {
+      "n": 5,
+      "prompt": "resume en una frase cómo pasa una historia de una comunidad antigua a una lectura actual",
+      "expected": "Una formulación que conecte origen en voz o escritura, mediación o copia y lectura posterior, con límites de conservación.",
+      "kind": "sintesis",
+      "example": "Una historia se guarda en voz o escritura, pasa por copias y traducciones y llega hoy con partes que hay que comprobar."
+    },
+    {
+      "n": 6,
+      "prompt": "conservar un relato solo en audio grabado o solo en texto impreso para dentro de 500 años",
+      "expected": "Una elección justificada por durabilidad del soporte y compatibilidad, reconociendo la pérdida del otro canal: tono y entonación en el texto, o facilidad de búsqueda y lectura silenciosa en el audio.",
+      "kind": "evaluacion-condicional",
+      "example": "Elegiría el texto impreso por si falla la tecnología, aunque pierdo escuchar el tono de voz real."
+    },
+    {
+      "n": 7,
+      "prompt": "¿cómo se relaciona este tema con el marco de Estados Unidos y con Inglaterra",
+      "expected": "Ambos marcos piden comparar el pasado con el presente y examinar cómo cambia lo que sabemos del pasado según las evidencias.",
+      "kind": "justificacion-estructural",
+      "example": "En esos programas también comparas cómo se vivía antes con hoy y ves cómo cambia lo que sabemos del pasado."
+    },
+    {
+      "n": 8,
+      "prompt": "cuando una crónica antigua no menciona la fecha exacta de un hecho",
+      "expected": "Registrar el dato como «por confirmar» o acotar el rango conocido, evitando inventar una fecha precisa.",
+      "kind": "honestidad-epistemica",
+      "example": "Pongo que la fecha no está confirmada en vez de adivinar un año."
+    },
+    {
+      "n": 9,
+      "prompt": "¿un soporte es el medio donde se guarda lo que se cuenta",
+      "expected": "Sí.",
+      "kind": "si-no",
+      "example": "Sí. El soporte es la voz, un rollo o un libro."
+    },
+    {
+      "n": 10,
+      "prompt": "oral o escrita. Es la que vive en la memoria y puede cambiar al contarse",
+      "expected": "Oral.",
+      "kind": "eleccion",
+      "example": "Oral."
+    },
+    {
+      "n": 11,
+      "prompt": "¿cambiar de soporte significa que se perdió toda la historia?",
+      "expected": "No. Cambiar de soporte no equivale a pérdida total.",
+      "kind": "si-no",
+      "example": "No. La historia puede pasar de la voz al rollo o al libro y seguir existiendo."
+    },
+    {
+      "n": 12,
+      "prompt": "¿tener internet prueba que existen registros de todo lo que pasó hace miles de años?",
+      "expected": "No.",
+      "kind": "si-no",
+      "example": "No. Internet da acceso rápido, pero los registros antiguos siguen siendo parciales."
+    },
+    {
+      "n": 13,
+      "prompt": "Escribe solo un soporte antiguo",
+      "expected": "Voz.",
+      "kind": "palabra",
+      "example": "Voz."
+    },
+    {
+      "n": 14,
+      "prompt": "nombra los tres componentes para estudiar la transmisión con rigor",
+      "expected": "El canal o soporte, el mecanismo de continuidad y la regla de integridad.",
+      "kind": "identificacion",
+      "example": "El soporte, cómo se siguió pasando el mensaje, y no inventar lo que no está documentado."
+    },
+    {
+      "n": 15,
+      "prompt": "compara leer una historia hoy con escucharla de memoria",
+      "expected": "Leer hoy permite revisar el texto en un soporte. Escucharla de memoria conserva el ritmo y la voz, pero puede variar al repetirse.",
+      "kind": "distincion",
+      "example": "Al leerla hoy puedo volver atrás y comprobar. Al oírla de memoria oigo el ritmo, pero el relato puede cambiar al contarse."
+    }
+  ]
+}

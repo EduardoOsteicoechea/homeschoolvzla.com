@@ -7,7 +7,7 @@ import (
 	"strings"
 )
 
-//go:embed classsrc/d56/*.review.json classsrc/d57/*.review.json
+//go:embed classsrc/d56/*.review.json classsrc/d57/*.review.json classsrc/d58/*.review.json
 var reviewMetaFiles embed.FS
 
 // ReviewAnswerMeta is the expected answer and the answer type for one question.
@@ -46,10 +46,18 @@ func ReviewAnswerMetas(planDay int, section string) []ReviewAnswerMeta {
 	return doc.Questions
 }
 
+// ReviewAnswerMetaReady reports whether a published note has any review field.
+func ReviewAnswerMetaReady(row ReviewAnswerMeta) bool {
+	return strings.TrimSpace(row.Expected) != "" || strings.TrimSpace(row.Kind) != "" || strings.TrimSpace(row.Example) != ""
+}
+
 // ReviewAnswerMetaFor finds the note whose prompt is inside the question text.
 func ReviewAnswerMetaFor(planDay int, section, question string) (ReviewAnswerMeta, bool) {
 	question = strings.TrimSpace(question)
 	for _, row := range ReviewAnswerMetas(planDay, section) {
+		if !ReviewAnswerMetaReady(row) {
+			continue
+		}
 		if row.Prompt != "" && strings.Contains(question, row.Prompt) {
 			return row, true
 		}

@@ -1,40 +1,108 @@
-@@TITULO Identidad — El aviso y la cantidad
+@@TITULO Identidad — Formas de comunicación
 @@SUB Día 58 · 23 de diciembre de 2026
 
-Lo que aprendes hoy: a recuperar qué cambió del signo a la etiqueta, o a apoyar con una pista lo que ya dijiste.
-Esto es importante porque: el repaso del taller de cajas y filtros no abre otro tiempo ni otro lugar. Una imagen ya hecha queda para el día 70.
+Lo que aprendes hoy: a identificar las distintas formas de comunicación y transmisión de conocimientos, historias y experiencias, desde las primeras culturas humanas hasta la actualidad.
+Esto es importante porque: en el taller de cajas y filtros, fase de repaso o recuperación, un dato del pasado llega por un soporte, y hay que decir qué se conserva y qué queda por confirmar.
 
-## Si faltó el cántaro
+¿Cómo llega una historia de hace miles de años hasta tu mesa hoy sin que se pierda por completo? Piensa en la transmisión de relatos y leyes en el mundo antiguo, incluyendo la tradición bíblica.
+
+Antes de que existieran imprentas o archivos digitales, las comunidades dependían de la memoria oral, los cantos, los escribas, los rollos y luego los códices y libros impresos. Si lees esta clase con atención, entenderás cómo cambia el soporte de la comunicación y qué puedes saber, o no saber, sobre el pasado.
+
+## Qué es transmitir una historia
 @@C
-El cántaro trae una marca de espiga y no una palabra. La caja de hoy trae la etiqueta «arroz». Cambió la forma de avisar. Sigue la necesidad de saber qué hay dentro.
+Identificar las formas de comunicación y transmisión es reconstruir una **cadena lógica**: un soporte material o vocal guarda un mensaje, un mediador lo copia o lo recita y un lector o escucha lo interpreta.
 
-Ese es el ejemplo esencial. Signo es la marca. Etiqueta es el rótulo con palabra.
+Un **soporte** es el medio físico o sonoro donde se guarda lo que se cuenta: la voz, la piedra, un rollo, un libro o un archivo digital. No es lo mismo escuchar un poema recitado en voz alta en una plaza que leerlo siglos después en un libro traducido.
 
-## Si ya está hecho
-Buscas en tu comparación una pista que apoye lo que dijiste. Una pista es un detalle visible: la espiga, la palabra o el número 10 del vendedor.
+Cada salto de soporte modifica qué se conserva con facilidad, por ejemplo el ritmo en la oralidad o el índice en un libro, y qué se vuelve más frágil.
 
-Si dijiste que no cambió nada, la pista no te sostiene. Lo corriges.
+## El fallo de creer que todo se escribió igual
+@@C
+El fallo ocurre cuando alguien afirma: «Antiguamente todo se escribía igual que hoy, solo que más lento». Ese error rompe el análisis por cuatro motivos.
 
-## Lo que no haces
-No estudias otro siglo. No inventas un tercer registro. Eliges la imagen del cántaro o la de la tablilla, la que ya trabajaste, para el día 70.
+* Ignora el papel de la memoria oral y la repetición comunitaria antes de fijar un texto.
+* Confunde copia manual, con variaciones posibles, con reproducción idéntica en serie.
+* Borra la distancia de traducción e idioma entre el origen y el lector actual.
+* Mezcla épocas distintas como si tuvieran las mismas herramientas de verificación.
+
+## Los tres componentes del estudio
+@@C
+Para estudiar este tema con rigor, exige tres componentes sobre el ejemplo inicial.
+
+El primero es el canal o soporte: voz, piedra, papiro o pergamino, imprenta o pantalla. El papiro es una hoja hecha con una planta. El pergamino es una piel preparada para escribir.
+
+El segundo es el mecanismo de continuidad: recitación, copiado, edición o búsqueda digital.
+
+El tercero es la regla de integridad: distinguir entre lo documentado en el soporte disponible y lo que queda «por confirmar», sin rellenar huecos históricos con suposiciones.
+
+## Pares que no se mezclan
+@@C
+Conviene fijar distinciones que evitan tropiezos. **Transmisión**, cómo viaja el mensaje en el tiempo, no es lo mismo que **veracidad**, si el relato es exacto en cada detalle. **Cambio de soporte** no equivale a **pérdida total**. **Fuente primaria o temprana** no es idéntica a **explicación moderna**.
+
+Al explicar en voz alta, sigue este orden: soporte original, cómo se transmitió, qué cambió hoy y qué límite tiene tu certeza.
+
+El compromiso es claro: ganarás precisión histórica y cautela, pero perderás las respuestas rápidas y absolutas.
+
+## Práctica breve
+Antes de las preguntas, copia y llena estas cuatro líneas.
+
+1. Escribe dos soportes de comunicación distintos, uno antiguo y uno actual, y qué conserva cada uno.
+2. Anota un riesgo de la transmisión oral y un riesgo de la copia manual.
+3. Marca con «por confirmar» un dato sobre el origen de una historia que no tengas verificado.
+4. Escribe una comparación breve entre leer una historia hoy y escucharla de memoria.
 @@HOJA
 @@TITULO Actividades
 @@SUB Día 58 · 23 de diciembre de 2026 · La respuesta está en la clase.
 
 ## Actividades
-1. Contesta sí o no: en la imagen, ¿el cántaro y la caja avisan de la misma forma?
-@@FIG 55
+1. Contesta con una frase corta: ¿qué es un soporte de comunicación en la transmisión de historias?
 ____________________________________
 
-2. Elige una y escríbela: signo o etiqueta. Es la forma de hoy.
+2. Contesta con una frase corta: ¿en qué se diferencian la transmisión oral y la transmisión escrita?
 ____________________________________
 
-3. Contesta con una frase corta: ¿qué necesidad permanece?
+3. Contesta con una frase corta: si un pergamino se daña y no hay copias cercanas, ¿qué ocurre con el conocimiento histórico?
+____________________________________
+
+4. Contesta con una frase corta: alguien dice que «como hoy hay internet, ya sabemos con exactitud todo lo que ocurrió en las culturas antiguas». ¿Qué falla hay ahí?
+____________________________________
+
+5. Contesta con una frase corta: resume en una frase cómo pasa una historia de una comunidad antigua a una lectura actual.
+____________________________________
+
+6. Contesta con una frase corta: si tuvieras que elegir entre conservar un relato solo en audio grabado o solo en texto impreso para dentro de 500 años, ¿qué eliges y qué pierdes?
+____________________________________
+
+7. Contesta con una frase corta: ¿cómo se relaciona este tema con el marco de Estados Unidos y con Inglaterra, que piden comparar el pasado con el presente?
+____________________________________
+
+8. Contesta con una frase corta: cuando una crónica antigua no menciona la fecha exacta de un hecho, ¿qué regla debes aplicar?
+____________________________________
+
+9. Contesta sí o no: ¿un soporte es el medio donde se guarda lo que se cuenta, como la voz, un rollo o un libro?
+____________________________________
+
+10. Elige una y escríbela: oral o escrita. Es la que vive en la memoria y puede cambiar al contarse.
+____________________________________
+
+11. Contesta sí o no: ¿cambiar de soporte significa que se perdió toda la historia?
+____________________________________
+
+12. Contesta sí o no: ¿tener internet prueba que existen registros de todo lo que pasó hace miles de años?
+____________________________________
+
+13. Escribe solo un soporte antiguo. La lista es voz, pantalla o internet.
+____________________________________
+
+14. Contesta con una frase corta: nombra los tres componentes para estudiar la transmisión con rigor.
+____________________________________
+
+15. Contesta con una frase corta: compara leer una historia hoy con escucharla de memoria. Di qué se conserva y qué se vuelve más frágil.
 ____________________________________
 
 ## Escribe
-Si faltaste, escribe una frase corta en español: qué cambió del cántaro a la caja y qué sigue igual.
+Si faltaste, escribe una frase corta en español: qué cambió del papiro o del rollo a la caja o al libro de hoy, y qué necesidad permanece.
 ____________________________________
 
-Si estás al día, escribe una frase corta en español: di la pista que apoya tu comparación. Elige una imagen ya hecha para el día 70. No repitas las otras tareas.
+Si estás al día, busca una pista en tu mapa o fuente que apoye lo que dijiste. Escribe esa pista en una frase corta en español. Elige una imagen ya trabajada para el día 70. No repitas las demás tareas.
 ____________________________________
