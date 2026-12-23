@@ -8,7 +8,7 @@ import {
 } from "/js/lib/eoschool-curriculum-api.js";
 import { apiFail, onAstroPageLoad, requireService, setHidden } from "/js/lib/productGate.js";
 
-const GRADES = ["1er grado", "2do grado", "3er grado", "4to grado", "5to grado", "6to grado"];
+const GRADES = ["1er grado", "2do grado", "3er grado", "4to grado", "5to grado", "6to grado", "DT1"];
 onAstroPageLoad("eoschool-students", async () => {
   const root = document.querySelector("[data-students]");
   const banner = root?.querySelector("[data-banner]");
@@ -199,7 +199,7 @@ function renderCard(s) {
       </div>
       <label>Nombre <input name="firstName" required maxlength="80" value="${escapeAttr(s.firstName || "")}" /></label>
       <label>Apellido <input name="lastName" required maxlength="80" value="${escapeAttr(s.lastName || "")}" /></label>
-      <label>Edad <input name="age" type="number" min="3" max="18" required value="${s.age}" /></label>
+      <label>Edad <input name="age" type="number" min="3" max="99" required value="${s.age}" /></label>
       <label>Grado <select name="grade">${GRADES.map((grade) => `<option value="${escapeAttr(grade)}"${grade === s.grade ? " selected" : ""}>${escapeAttr(grade)}</option>`).join("")}</select></label>
       <div class="eoschool-students__edit-actions">
         <button type="submit" class="button">Guardar</button>

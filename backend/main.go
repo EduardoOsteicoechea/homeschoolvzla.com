@@ -114,6 +114,9 @@ func main() {
 	if err = app.adoptMigratedOwner(boot); err != nil {
 		log.Fatal(err)
 	}
+	if err = app.ensureAdminSelfStudent(boot); err != nil {
+		log.Fatal(err)
+	}
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /health", app.health)

@@ -272,7 +272,7 @@ func (a *App) patchEoschoolCurriculumStudentHandler(w http.ResponseWriter, r *ht
 		if age != nil {
 			nextAge = *age
 		}
-		if nextAge < 3 || nextAge > 18 {
+		if nextAge < 3 || nextAge > 99 {
 			nextAge = eoschoolCurriculumDefaultAge
 		}
 		if err := validateEoschoolCurriculumStudentProfile(nextFirst, nextLast, nextGrade, nextAge); err != nil {

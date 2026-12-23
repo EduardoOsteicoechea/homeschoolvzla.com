@@ -22,7 +22,7 @@ import {
   splitParagraphs,
   svgFromInk,
   svgPlain,
-} from "/js/lib/v2-sheet.js?v=3";
+} from "/js/lib/v2-sheet.js?v=4";
 import {
   dropV2Queue,
   listV2Queue,
@@ -42,6 +42,7 @@ const SUBJECTS = [
   ["mat", "Matemática"],
   ["eng", "Inglés"],
   ["ia", "IA"],
+  ["imi", "IMI Framework"],
 ];
 const LEVELS = [
   ["1er-grado", "1er grado"],
@@ -50,8 +51,10 @@ const LEVELS = [
   ["4to-grado", "4to grado"],
   ["5to-grado", "5to grado"],
   ["6to-grado", "6to grado"],
+  ["dt1", "DT1"],
 ];
 const CURRICULUM_LEVEL = "3er-grado";
+const DT1_LEVEL = "dt1";
 const FROM_DAY = 56;
 const WEEK_COUNT = 40;
 const FIRST_WEEK = Math.ceil(FROM_DAY / 5);
@@ -599,6 +602,15 @@ function levelTitle() {
   return LEVELS.find(([slug]) => slug === state.nivel)?.[1] || "3er grado";
 }
 
+function levelHasSubjects() {
+  return state.nivel === CURRICULUM_LEVEL || state.nivel === DT1_LEVEL;
+}
+
+function nivelFromStudent() {
+  const row = state.students.find((item) => item.studentKey === state.studentKey);
+  return row?.grade === "DT1" ? DT1_LEVEL : CURRICULUM_LEVEL;
+}
+
 function crumbItems() {
   const student = { label: studentLabel(), go: () => { void openStudents(); } };
   const level = { label: levelTitle(), go: openLevels };
@@ -702,6 +714,7 @@ async function boot() {
   state.days = days.data?.days || [];
   const q = new URLSearchParams(location.search);
   state.studentKey = q.get("studentKey") || state.students[0]?.studentKey || "";
+  state.nivel = nivelFromStudent();
   state.planDay = Number(q.get("planDay") || 0);
   state.section = q.get("section") || "";
   state.sheet = Number(q.get("sheet") || 1) || 1;
@@ -759,6 +772,7 @@ async function openStudents() {
       }, student.displayName || student.studentKey);
       button.addEventListener("click", () => {
         state.studentKey = student.studentKey;
+        state.nivel = student.grade === "DT1" ? DT1_LEVEL : CURRICULUM_LEVEL;
         rememberURL();
         openLevels();
       });
@@ -810,7 +824,7 @@ async function showWeek(week) {
   modal.hidden = false;
   setBack("Semanas", false);
   modalBody.className = "homework-task__days";
-  if (state.nivel !== CURRICULUM_LEVEL) {
+  if (!levelHasSubjects()) {
     modalBody.replaceChildren(el("p", { class: "homework-task__empty" }, "Este nivel todavía no tiene materias."));
     paintRail();
     return;
@@ -1170,7 +1184,7 @@ function dayCard(day) {
     body.append(plan);
   }
   const known = new Map((state.daySections.get(day) || []).map((item) => [item.id, item]));
-  const rows = SUBJECTS.filter(([id]) => known.has(id));
+  const rows = SUBJECTS.filter(([id]) => known.has(id) && (state.nivel !== DT1_LEVEL || id === "bib" || id === "imi") && (state.nivel !== CURRICULUM_LEVEL || id !== "imi"));
   if (!rows.length) body.append(el("p", { class: "homework-task__empty" }, "Sin hoja"));
   for (const [id, label] of rows) {
     const row = el("button", {
@@ -1459,7 +1473,12 @@ function paintRich(block, raw) {
 function classUnits() {
   const sheet = classSheetIndex();
   if (!sheet) return [];
-  return (state.data?.class?.items || []).filter((item) => item.sheet === sheet && (item.kind === "unidad" || item.kind === "dictado"));
+  const all = state.data?.class?.items || [];
+  if (state.section === "imi") {
+    const frames = all.filter((item) => item.kind === "iframe");
+    if (frames.length) return frames;
+  }
+  return all.filter((item) => item.sheet === sheet && (item.kind === "unidad" || item.kind === "dictado" || item.kind === "titulo" || item.kind === "parrafo" || item.kind === "iframe"));
 }
 
 function answerSheetIndex() {
@@ -2261,7 +2280,15 @@ function paintRead() {
   const body = el("div", { class: "homework-task__read-body" });
   const block = el("div", { class: "homework-task__read-block" });
   const marked = String(item?.text || "").trim();
-  if (marked) paintRich(block, marked);
+  if (item?.kind === "iframe" && item.frame) {
+    block.classList.add("homework-task__read-block--frame");
+    const frame = document.createElement("iframe");
+    frame.className = "homework-task__read-frame";
+    frame.src = item.frame;
+    frame.title = marked || "IMI Framework";
+    frame.referrerPolicy = "no-referrer-when-downgrade";
+    block.append(frame);
+  } else if (marked) paintRich(block, marked);
   else if (unitText(item)) block.append(el("p", { class: "homework-task__read-text" }, unitText(item)));
   else if (item?.svg) {
     const wrap = el("div", { class: "v2-item__svg" });

@@ -104,7 +104,7 @@ export function itemIsAnswer(kind) {
 }
 
 export function itemIsRead(kind) {
-  return kind === "unidad" || kind === "pregunta" || kind === "mat" || kind === "dictado" || kind === "titulo" || kind === "parrafo" || kind === "tabla" || kind === "multiplicacion" || kind === "division" || kind === "redondeo";
+  return kind === "unidad" || kind === "pregunta" || kind === "mat" || kind === "dictado" || kind === "titulo" || kind === "parrafo" || kind === "tabla" || kind === "multiplicacion" || kind === "division" || kind === "redondeo" || kind === "iframe";
 }
 
 export function placeItem(host, item, opts) {
@@ -120,7 +120,14 @@ export function placeItem(host, item, opts) {
   box.style.height = `${(item.h / pageH) * 100}%`;
   if (item.kind === "blanco") box.classList.add("v2-item--blank");
   if (opts?.selected === item.id) box.classList.add("v2-item--on");
-  if (item.svg) {
+  if (item.kind === "iframe" && item.frame) {
+    const frame = document.createElement("iframe");
+    frame.className = "v2-item__frame";
+    frame.src = item.frame;
+    frame.title = item.text || "IMI Framework";
+    frame.referrerPolicy = "no-referrer-when-downgrade";
+    box.appendChild(frame);
+  } else if (item.svg) {
     const wrap = document.createElement("div");
     wrap.className = "v2-item__svg";
     wrap.innerHTML = item.svg;

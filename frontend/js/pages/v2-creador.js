@@ -18,6 +18,7 @@ const LEVELS = [
   ["4to-grado", "4to grado"],
   ["5to-grado", "5to grado"],
   ["6to-grado", "6to grado"],
+  ["dt1", "DT1"],
 ];
 const SUBJECTS = [
   ["bib", "Biblia"],

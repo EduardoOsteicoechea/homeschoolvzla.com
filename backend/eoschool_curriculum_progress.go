@@ -27,7 +27,7 @@ const (
 var eoschoolCurriculumDayID = regexp.MustCompile(`^d[1-9][0-9]*$`)
 
 var eoschoolCurriculumSectionIDs = map[string]bool{
-	"bib": true, "ide": true, "len": true, "mat": true, "cie": true, "eng": true, "ia": true,
+	"bib": true, "ide": true, "len": true, "mat": true, "cie": true, "eng": true, "ia": true, "imi": true,
 }
 
 var eoschoolCurriculumStudentKeyRe = regexp.MustCompile(`^[a-z0-9]+(?:-[a-z0-9]+)*$`)
@@ -260,7 +260,7 @@ func slugifyEoschoolCurriculumStudentKey(first, last string) string {
 func applyEoschoolStudentProfile(doc *EoschoolCurriculumProgressDoc, first, last, grade string) error {
 	hydrateEoschoolCurriculumStudentNames(doc)
 	nextAge := doc.Age
-	if nextAge < 3 || nextAge > 18 {
+	if nextAge < 3 || nextAge > 99 {
 		nextAge = eoschoolCurriculumDefaultAge
 	}
 	first = strings.TrimSpace(first)
@@ -301,7 +301,7 @@ func validateEoschoolCurriculumStudentProfile(first, last, grade string, age int
 	if len(first) > 80 || len(last) > 80 {
 		return fmt.Errorf("name_too_long")
 	}
-	if age < 3 || age > 18 {
+	if age < 3 || age > 99 {
 		return fmt.Errorf("age_invalid")
 	}
 	if !validCurriculumGrade(grade) {
@@ -312,7 +312,7 @@ func validateEoschoolCurriculumStudentProfile(first, last, grade string, age int
 
 func validCurriculumGrade(grade string) bool {
 	switch strings.TrimSpace(grade) {
-	case "1er grado", "2do grado", "3er grado", "4to grado", "5to grado", "6to grado":
+	case "1er grado", "2do grado", "3er grado", "4to grado", "5to grado", "6to grado", "DT1":
 		return true
 	default:
 		return false

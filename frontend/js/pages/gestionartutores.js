@@ -7,7 +7,7 @@ import { apiFail, onAstroPageLoad, requireService, setHidden } from "/js/lib/pro
 
 const ROLE_LABEL = { tutor: "Tutor", student: "Estudiante", coordinator: "Coordinador" };
 const ROLE_ORDER = ["tutor", "coordinator", "student"];
-const GRADES = ["1er grado", "2do grado", "3er grado", "4to grado", "5to grado", "6to grado"];
+const GRADES = ["1er grado", "2do grado", "3er grado", "4to grado", "5to grado", "6to grado", "DT1"];
 const view = { banner: null, list: null, search: null, accounts: [], students: [] };
 
 bindSaveModal();
