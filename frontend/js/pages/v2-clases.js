@@ -22,7 +22,7 @@ import {
   splitParagraphs,
   svgFromInk,
   svgPlain,
-} from "/js/lib/v2-sheet.js?v=4";
+} from "/js/lib/v2-sheet.js?v=5";
 import {
   dropV2Queue,
   listV2Queue,
@@ -88,6 +88,7 @@ const state = {
   tool: "draw",
   color: "#0b0b0c",
   stroke: 0.35,
+  dash: false,
   brush: "round",
   userZoom: 1,
   panX: 0,
@@ -414,6 +415,13 @@ function colorButton() {
 
 function strokeButton() {
   return railButton(`Grosor ${state.stroke} mm`, openStrokeModal, { icon: "line_weight" });
+}
+
+function dashButton() {
+  return railButton("Línea discontinua", () => {
+    state.dash = !state.dash;
+    paintRail();
+  }, { icon: "line_style", pressed: state.dash, disabled: !canInk() });
 }
 
 function brushButton() {
@@ -1286,6 +1294,10 @@ async function openClass() {
     return;
   }
   state.data = res.data;
+  if (state.planDay === 58 && state.section === "mat") {
+    state.dash = true;
+    state.color = "#c62828";
+  }
   state.inkLive = new Map();
   state.inkSaveTail = new Map();
   if (state.data.class?.items) nestPairs(state.data.class.items);
@@ -1560,7 +1572,7 @@ async function paint() {
   sheetEl.replaceChildren();
   sheetEl.classList.add("v2-sheet");
   const lattice = sheetLattice(state.section, page?.lattice);
-  sheetEl.appendChild(blankSheetSVG(page?.header || "", lattice === "grid" ? "grid" : false));
+  sheetEl.appendChild(blankSheetSVG(page?.header || "", lattice === "grid" ? "grid" : false, state.planDay));
   const works = new Map((state.data.works || []).map((row) => [`${row.sheet}|${row.itemId}`, row]));
   for (const item of paintOrder(pageItems())) {
     const key = v2ItemKey(state.studentKey, state.planDay, state.section, item.sheet, item.id);
@@ -2389,6 +2401,7 @@ function paintAsk() {
       tool: () => state.tool,
       color: () => state.color,
       stroke: () => state.stroke,
+      dash: () => state.dash,
       draw: (svg) => void onInkDone(item, svg),
       onScore: (row) => openSavedScore(row),
     });
@@ -2568,6 +2581,7 @@ function paintZoomRail() {
     railButton("Goma", () => setTool("erase"), { icon: "ink_eraser", ink: "erase", pressed: state.tool === "erase", disabled: !canInk() }),
     brushButton(),
     strokeButton(),
+    dashButton(),
     railButton("Deshacer", undoLast, { icon: "undo", disabled: state.undo.length === 0 }),
   );
   if (isDictatePage() && state.data?.access?.dictado !== false) {
@@ -2767,6 +2781,7 @@ function paintDrawRail() {
     railButton("Goma", () => setTool("erase"), { icon: "ink_eraser", ink: "erase", pressed: canInk() && state.tool === "erase", disabled: !canInk() }),
     brushButton(),
     strokeButton(),
+    dashButton(),
   );
   const sheets = el("div", { class: "homework-ink-rail__sheets", role: "group", "aria-label": "Hojas" });
   for (const page of state.data?.class?.sheets || []) {

@@ -3,7 +3,7 @@
 ## Cómo se guarda un trazo
 
 - La tinta de una hoja es un SVG. Cada trazo es un `<path>` con segmentos `M` y `L` (líneas rectas entre puntos).
-- Cada trazo lleva `data-stroke` (id único, por ejemplo `s0a1b2…`), `data-theme` (`light` o `dark`, el tema en que se dibujó) y `data-region` (la pregunta).
+- Cada trazo lleva `data-stroke` (id único, por ejemplo `s0a1b2…`), `data-theme` (`light` o `dark`, el tema en que se dibujó) y `data-region` (la pregunta). Si el lápiz está en línea discontinua, el trazo guarda `stroke-dasharray`.
 - El SVG guarda los puntos. El suavizado (curvas) se aplica **solo al dibujar en pantalla**, nunca al guardar.
 - Unidades: milímetros de la hoja carta.
 

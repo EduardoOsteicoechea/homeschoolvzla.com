@@ -142,6 +142,7 @@
 | web | El administrador puede ser estudiante de sí mismo, con perfil y nivel DT1. DT1 lleva la Biblia de 3er grado, escrita aparte, e IMI Framework desde el día 59, con el iframe de Morta en la hoja y en la clase inmersiva. | Hacía falta un curso propio para el adulto, sin mezclar las hojas de Elías. |
 | web | Al volver de una materia, la vista de la semana se pinta con lo que ya estaba en memoria. | Cerrar la clase borraba el tablero, mostraba «Cargando…» y volvía a pedir los cinco días. |
 | web | Lenguaje e Identidad del día 58 enseñan a recomendar con título y autor, y las formas de transmitir una historia. Cada pregunta puede llevar tipo, respuesta esperada y ejemplo en la metadata de revisión. | El repaso seguía con tres preguntas y una figura, y la revisión no tenía esas aclaraciones. Los campos son opcionales para no bloquear una clase sin ese archivo. |
+| web | Matemática del día 58 pone la farola de Gaudí en dos columnas, con atribución, para marcar círculos y esferas y describir cinco formas redondas. Las otras dos columnas llevan tablas, redondeos, multiplicaciones desde 6000 y divisiones de cinco cifras entre 11 y 33. | La planilla anterior repetía las fotos del día 54 y no pedía reconocer esas formas en perspectiva. |
 
 ## Siguiente, en orden
 

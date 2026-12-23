@@ -163,10 +163,18 @@ func applyExerciseTarget(item *ReviewTarget) bool {
 	case "figura":
 		item.Prompt = "Dibuja las figuras sobre la foto."
 		item.Kind = "name"
+		if item.A == 4 {
+			item.Prompt = "Marca con línea roja discontinua los círculos y las esferas de la foto, en su perspectiva."
+			item.Kind = ""
+		}
 		return true
 	case "propiedad":
 		item.Prompt = "Escribe una propiedad de las figuras."
 		item.Kind = "name"
+		if item.B == 10 {
+			item.Prompt = "Describe 5 formas circulares o esféricas y sus propiedades."
+			item.Kind = ""
+		}
 		return true
 	case "division":
 		if item.A < 1 || item.B == 0 {

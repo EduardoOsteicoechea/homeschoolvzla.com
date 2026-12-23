@@ -17,7 +17,12 @@ func MathPromptBox(region HomeworkRegion) (x, y, w, h float64) {
 	case "division":
 		return region.X, region.Y, region.W, mathCell
 	case "figura":
+		if region.B == 0 {
+			return region.X, region.Y, region.W, region.H
+		}
 		return region.X, region.Y, region.W, snapMm(16 * mathCell)
+	case "propiedad":
+		return region.X, region.Y, region.W, region.H
 	}
 	return region.X, region.Y, region.W, region.PromptH
 }
@@ -34,8 +39,22 @@ func MathAnswerBox(region HomeworkRegion) (x, y, w, h float64) {
 	case "division":
 		return region.X, snapMm(region.Y + mathCell), region.W, snapMm(region.H - mathCell)
 	case "figura":
+		if region.B == 0 {
+			if region.InkW >= 3 && region.InkH >= 3 {
+				return region.InkX, region.InkY, region.InkW, region.InkH
+			}
+			return region.X, region.Y, region.W, region.H
+		}
 		writeH := snapMm(5 * mathCell)
+		if region.B > 0 {
+			writeH = snapMm(float64(region.B) * mathCell)
+		}
 		return region.X, snapMm(region.Y + region.H - writeH), region.W, writeH
+	case "propiedad":
+		if region.InkW >= 3 && region.InkH >= 3 {
+			return region.InkX, region.InkY, region.InkW, region.InkH
+		}
+		return region.X, region.Y, region.W, region.H
 	}
 	return region.InkX, region.InkY, region.InkW, region.InkH
 }
@@ -54,7 +73,9 @@ func MathFragmentSVG(region HomeworkRegion, answer bool) string {
 	if answer && region.Exercise != "figura" {
 		fmt.Fprintf(&body, `<rect x="%.2f" y="%.2f" width="%.2f" height="%.2f" fill="#f0f8f0"/>`, x, y, w, h)
 	}
-	paintFragmentGrid(&body, x, y, w, h, region.Exercise == "figura" && !answer)
+	if !(region.Exercise == "figura" && region.A == 4) {
+		paintFragmentGrid(&body, x, y, w, h, region.Exercise == "figura" && !answer)
+	}
 	if answer {
 		paintFragmentAnswer(&body, region)
 	} else {
@@ -157,6 +178,16 @@ func roundingName(code int) string {
 }
 
 func paintFragmentFigure(b *strings.Builder, region HomeworkRegion) {
+	if region.A == 4 {
+		photoH := snapMm(53 * mathCell)
+		fmt.Fprintf(b, `<image x="%.2f" y="%.2f" width="%.2f" height="%.2f" preserveAspectRatio="xMidYMid meet" href="data:image/jpeg;base64,%s"/>`,
+			region.X, region.Y, region.W, photoH, base64.StdEncoding.EncodeToString(day58Lamp))
+		fmt.Fprintf(b, `<text x="%.2f" y="%.2f" font-size="1.35" font-family="Helvetica, Arial, sans-serif" fill="#111111">Selbymay, trabajo propio, CC BY-SA 3.0, Wikimedia Commons</text>`,
+			region.X+0.4, region.Y+photoH+2.1)
+		fmt.Fprintf(b, `<text x="%.2f" y="%.2f" font-size="1.45" font-family="Helvetica, Arial, sans-serif" fill="#111111">Marca con línea roja discontinua cada círculo y cada esfera, según se ven.</text>`,
+			region.X+0.4, region.Y+photoH+5.1)
+		return
+	}
 	photos := [][]byte{day54Opera, day54Wheel, day54Building}
 	i := region.A - 1
 	if i < 0 || i >= len(photos) {

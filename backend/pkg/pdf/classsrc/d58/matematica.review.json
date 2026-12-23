@@ -1,0 +1,20 @@
+{
+  "planDay": 58,
+  "section": "mat",
+  "questions": [
+    {
+      "n": 1,
+      "prompt": "Marca con línea roja discontinua los círculos y las esferas de la foto",
+      "expected": "Los globos redondos de la farola quedan marcados como esferas, y los aros o bordes redondos como círculos, siguiendo la perspectiva en que se ven.",
+      "kind": "evidencia",
+      "example": "Marqué las bolas grandes de arriba y las más chicas de abajo, y también los aros redondos que las rodean."
+    },
+    {
+      "n": 2,
+      "prompt": "Describe 5 formas circulares o esféricas y sus propiedades",
+      "expected": "Cinco formas de la foto o conocidas, cada una dicha como círculo o esfera, con una propiedad: el círculo es plano y redondo; la esfera es un cuerpo redondo que rueda.",
+      "kind": "frase-corta",
+      "example": "La bola grande es una esfera: es redonda y rueda. El aro de hierro es un círculo: es plano y su borde es redondo."
+    }
+  ]
+}

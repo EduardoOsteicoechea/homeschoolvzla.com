@@ -98,15 +98,15 @@
     {
       "id": "mat",
       "label": "Matemática",
-      "objective": "Recuperar: Caras y esquinas",
+      "objective": "Recuperar: Círculos y esferas",
       "learning": "Identifica las semejanzas y diferencias entre formas y cuerpos geométricos. · Identifica los elementos de los cuerpos geométricos.",
-      "canDo": "Distingo una cara, una arista y un vértice.",
+      "canDo": "Marco círculos y esferas en su perspectiva y describo sus propiedades.",
       "mode": "repaso",
       "activityKind": "review",
       "minutesEstimate": 4,
-      "topicShort": "Caras y esquinas",
+      "topicShort": "Círculos y esferas",
       "activities": [
-        "Si faltaste, recupera solo lo esencial del día pendiente. Si estás al día, cubre la respuesta y comprueba tu razonamiento con otro dibujo.",
+        "Si faltaste, recupera solo lo esencial del día pendiente. Si estás al día, marca en la foto los círculos y las esferas y describe cinco formas redondas.",
         "Elige una imagen ya trabajada para el día 70. No repitas las demás tareas."
       ],
       "references": [

@@ -658,7 +658,7 @@ function paint() {
   for (const item of pageItems()) snapModuleBox(item, lattice());
   sheetEl.replaceChildren();
   fitSheetFont();
-  sheetEl.appendChild(blankSheetSVG(page?.header || "", lattice()));
+  sheetEl.appendChild(blankSheetSVG(page?.header || "", lattice(), state.planDay));
   const selected = selectedItem();
   const pair = selected ? (parentOf(selected) || pairOf(selected)) : null;
   for (const item of paintOrder(pageItems())) {

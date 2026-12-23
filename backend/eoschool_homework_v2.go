@@ -606,7 +606,7 @@ func staleShortAnswerV2Sheet(planDay int, section string, sheet homeworkV2SheetD
 }
 
 func (a *App) currentHomeworkV2Sheet(ctx context.Context, planDay int, section string, sheet homeworkV2SheetDoc) homeworkV2SheetDoc {
-	if !staleEnglishV2Sheet(planDay, section, sheet) && !staleDay57MathV2Sheet(planDay, section, sheet) && !staleDay58ReviewV2Sheet(planDay, section, sheet) && !staleShortAnswerV2Sheet(planDay, section, sheet) && !staleIMISheet(planDay, section, sheet) && !staleDT1BibleSheet(planDay, section, sheet) {
+	if !staleEnglishV2Sheet(planDay, section, sheet) && !staleDay57MathV2Sheet(planDay, section, sheet) && !staleDay58MathV2Sheet(planDay, section, sheet) && !staleDay58ReviewV2Sheet(planDay, section, sheet) && !staleShortAnswerV2Sheet(planDay, section, sheet) && !staleIMISheet(planDay, section, sheet) && !staleDT1BibleSheet(planDay, section, sheet) {
 		return sheet
 	}
 	generated, err := generateHomeworkV2Level(planDay, section, sheet.Level)
@@ -902,6 +902,32 @@ func staleDay58ReviewV2Sheet(planDay int, section string, sheet homeworkV2SheetD
 		}
 	}
 	return questions > 0 && questions < 15
+}
+
+func staleDay58MathV2Sheet(planDay int, section string, sheet homeworkV2SheetDoc) bool {
+	if planDay != 58 || section != "mat" {
+		return false
+	}
+	if strings.TrimSpace(sheet.Title) == "Matemática — La planilla" {
+		return true
+	}
+	lamp := false
+	for _, item := range sheet.Items {
+		if item.Kind == "mat" && strings.Contains(item.SVG, "línea roja discontinua") {
+			lamp = true
+		}
+		if item.Kind != "mat" {
+			continue
+		}
+		parts := strings.Fields(item.Text)
+		if len(parts) == 3 && parts[0] == "multiplicacion" {
+			b, err := strconv.Atoi(parts[2])
+			if err == nil && b < 6000 {
+				return true
+			}
+		}
+	}
+	return !lamp
 }
 
 func staleDay57MathV2Sheet(planDay int, section string, sheet homeworkV2SheetDoc) bool {

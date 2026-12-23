@@ -12,6 +12,24 @@ const (
 	inkCompactTargetBytes  = 180_000
 )
 
+func inkDashOK(dash string) bool {
+	dash = strings.TrimSpace(dash)
+	if dash == "" || len(dash) > 16 {
+		return false
+	}
+	parts := strings.Fields(dash)
+	if len(parts) != 2 {
+		return false
+	}
+	for _, part := range parts {
+		n, err := strconv.ParseFloat(part, 64)
+		if err != nil || n <= 0 || n > 8 {
+			return false
+		}
+	}
+	return true
+}
+
 func simplifyInkPts(pts [][2]float64, eps float64) [][2]float64 {
 	n := len(pts)
 	if n <= 2 || eps <= 0 {
@@ -192,6 +210,7 @@ type parsedPathTag struct {
 	stroke        string
 	strokeWidth   string
 	strokeOpacity string
+	strokeDash    string
 	theme         string
 	strokeID      string
 	region        string
@@ -250,6 +269,8 @@ func scanPathAttrs(s string, from, to int) parsedPathTag {
 			out.strokeWidth = s[valStart:valEnd]
 		case "stroke-opacity":
 			out.strokeOpacity = s[valStart:valEnd]
+		case "stroke-dasharray":
+			out.strokeDash = s[valStart:valEnd]
 		case "data-theme":
 			out.theme = s[valStart:valEnd]
 		case "data-stroke":
@@ -485,6 +506,11 @@ func compactInkSVGWithEps(raw string, eps float64) string {
 		b.WriteString(`" stroke-width="`)
 		b.WriteString(width)
 		b.WriteString(`" stroke-linecap="round" stroke-linejoin="round"`)
+		if inkDashOK(attrs.strokeDash) {
+			b.WriteString(` stroke-dasharray="`)
+			b.WriteString(attrs.strokeDash)
+			b.WriteByte('"')
+		}
 		if attrs.theme == "dark" || attrs.theme == "light" {
 			b.WriteString(` data-theme="`)
 			b.WriteString(attrs.theme)

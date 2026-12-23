@@ -28,17 +28,19 @@ export function drawLattice(svg) {
 }
 
 const MATH_GAPS = new Set([9, 19, 20, 21, 22, 30, 43, 44, 45, 46, 56, 66, 67, 68, 69]);
+const MATH_GAPS_DAY58 = new Set([43, 44, 45, 46, 66, 67, 68, 69]);
 const MATH_COLS = 89;
 const MATH_ROWS = 68;
 const MATH_GRID_ROW = 2;
 
-export function drawGrid(svg) {
+export function drawGrid(svg, day) {
   const ns = "http://www.w3.org/2000/svg";
+  const gaps = Number(day) === 58 ? MATH_GAPS_DAY58 : MATH_GAPS;
   const yTop = MARGIN + MATH_GRID_ROW * CELL;
   const yBot = MARGIN + MATH_ROWS * CELL;
   for (let c = 0; c <= MATH_COLS; c += 1) {
-    const leftGap = c > 0 && MATH_GAPS.has(c - 1);
-    const rightGap = c < MATH_COLS && MATH_GAPS.has(c);
+    const leftGap = c > 0 && gaps.has(c - 1);
+    const rightGap = c < MATH_COLS && gaps.has(c);
     if (leftGap && rightGap) continue;
     const line = document.createElementNS(ns, "line");
     const x = MARGIN + c * CELL;
@@ -54,12 +56,12 @@ export function drawGrid(svg) {
     const y = MARGIN + r * CELL;
     let c = 0;
     while (c < MATH_COLS) {
-      if (MATH_GAPS.has(c)) {
+      if (gaps.has(c)) {
         c += 1;
         continue;
       }
       const start = c;
-      while (c < MATH_COLS && !MATH_GAPS.has(c)) c += 1;
+      while (c < MATH_COLS && !gaps.has(c)) c += 1;
       const line = document.createElementNS(ns, "line");
       line.setAttribute("x1", String(MARGIN + start * CELL));
       line.setAttribute("y1", String(y));
@@ -77,7 +79,7 @@ export function sheetLattice(section, lattice) {
   return section === "mat" ? "grid" : "rows";
 }
 
-export function blankSheetSVG(header, showLattice) {
+export function blankSheetSVG(header, showLattice, day) {
   const ns = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(ns, "svg");
   svg.setAttribute("viewBox", `0 0 ${PAGE_W} ${PAGE_H}`);
@@ -87,7 +89,7 @@ export function blankSheetSVG(header, showLattice) {
   bg.setAttribute("height", String(PAGE_H));
   bg.setAttribute("fill", "#ffffff");
   svg.appendChild(bg);
-  if (showLattice === "grid") drawGrid(svg);
+  if (showLattice === "grid") drawGrid(svg, day);
   else if (showLattice) drawLattice(svg);
   const text = document.createElementNS(ns, "text");
   text.setAttribute("x", String(MARGIN));
@@ -211,6 +213,7 @@ export function bindInk(svg, item, opts) {
   const tool = () => (typeof opts.tool === "function" ? opts.tool() : opts.tool || "draw");
   const color = () => (typeof opts.color === "function" ? opts.color() : opts.color || "#0b0b0c");
   const width = () => (typeof opts.stroke === "function" ? opts.stroke() : opts.stroke || 0.35);
+  const dash = () => (typeof opts.dash === "function" ? opts.dash() : Boolean(opts.dash));
   const local = (event) => {
     const rect = svg.getBoundingClientRect();
     const x = ((event.clientX - rect.left) / rect.width) * item.w;
@@ -234,6 +237,7 @@ export function bindInk(svg, item, opts) {
     path.setAttribute("stroke", color());
     path.setAttribute("stroke-width", String(width()));
     path.setAttribute("stroke-linecap", "round");
+    if (dash()) path.setAttribute("stroke-dasharray", "1.2 0.8");
     path.setAttribute("d", `M ${points[0][0]} ${points[0][1]}`);
     svg.appendChild(path);
   });

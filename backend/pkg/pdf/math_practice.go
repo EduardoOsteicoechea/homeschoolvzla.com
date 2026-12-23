@@ -20,6 +20,9 @@ var day54Wheel []byte
 //go:embed classsrc/d54/fondo-edificio.jpg
 var day54Building []byte
 
+//go:embed classsrc/d58/farola-gaudi.jpg
+var day58Lamp []byte
+
 const (
 	mathTop        = 14.0
 	mathBottom     = 206.0
@@ -288,6 +291,9 @@ func (f *unitFlow) squareMultiplications() (byThree, byFour [][2]int) {
 }
 
 func (f *unitFlow) mathSquareSheet() ([]SheetUnit, []HomeworkRegion) {
+	if f.day == 58 {
+		return f.mathDay58Sheet()
+	}
 	var body strings.Builder
 	paintFigureGrounds(&body)
 	byThree, byFour := f.squareMultiplications()
@@ -397,11 +403,22 @@ func fillCells(b *strings.Builder, col, row, cols, rows int) {
 		x, y, snapMm(float64(cols)*mathCell), snapMm(float64(rows)*mathCell))
 }
 
+func mathGapsFor(day int) []int {
+	if day == 58 {
+		return []int{43, 44, 45, 46, 66, 67, 68, 69}
+	}
+	return mathColumnGaps
+}
+
 func paintSquareLattice(b *strings.Builder) {
+	paintSquareLatticeDay(b, 0)
+}
+
+func paintSquareLatticeDay(b *strings.Builder, day int) {
 	_, yTop := mathAt(0, mathGridRow)
 	_, yBot := mathAt(0, mathSquareRows)
 	gap := map[int]bool{}
-	for _, c := range mathColumnGaps {
+	for _, c := range mathGapsFor(day) {
 		gap[c] = true
 	}
 	for c := 0; c <= mathSquareCols; c++ {
@@ -678,4 +695,61 @@ func mathOval() string {
 	}
 	b.WriteString(`" fill="none" stroke="#000" stroke-width="0.30"/>`)
 	return b.String()
+}
+
+func (f *unitFlow) mathDay58Sheet() ([]SheetUnit, []HomeworkRegion) {
+	var body strings.Builder
+	paintSquareLatticeDay(&body, 58)
+	paintDay58Lamp(&body)
+	var regions []HomeworkRegion
+	facts := f.shuffledFacts()
+	for i, fact := range facts[:16] {
+		row := mathGridRow + i*2
+		fillCells(&body, 53, row, 3, 1)
+		paintTableFact(&body, 47, row, fact[0], fact[1])
+		regions = append(regions, f.squareRegion(47, row, 9, 1, 53, row, 3, 1, "tabla", fact[0], fact[1]))
+	}
+	regions = append(regions, f.paintDay58Rounding(&body)...)
+	mults := [][2]int{{6234, 6108}, {6412, 6205}, {6708, 6314}, {6851, 6420}}
+	for i, item := range mults {
+		row := mathGridRow + i*8
+		fillCells(&body, 70, row+2, 12, 5)
+		regions = append(regions, f.paintProduct(&body, 70, row, 12, item[0], item[1], 4))
+	}
+	divs := [][2]int{{68420, 11}, {73515, 15}, {81216, 24}, {90123, 33}}
+	for i, item := range divs {
+		row := 36 + i*8
+		fillDivisionGreen(&body, 70, row, 12)
+		regions = append(regions, f.paintDivision(&body, 70, row, 12, item[0], item[1]))
+	}
+	squareTextSize(&body, 0, 56, "Marca con línea roja discontinua cada círculo y cada esfera, según se ven.", 1.45)
+	regions = append(regions, f.squareRegion(0, mathGridRow, 43, 55, 0, mathGridRow, 43, 53, "figura", 4, 0))
+	fillCells(&body, 0, 57, 43, 10)
+	regions = append(regions, f.squareRegion(0, 57, 43, 10, 0, 57, 43, 10, "propiedad", 5, 10))
+	return []SheetUnit{f.put("grid", 0, 0, unitPageW, unitPageH, body.String())}, regions
+}
+
+func paintDay58Lamp(b *strings.Builder) {
+	x, y := mathAt(0, mathGridRow)
+	w := snapMm(43 * mathCell)
+	h := snapMm(53 * mathCell)
+	fmt.Fprintf(b, `<image x="%.2f" y="%.2f" width="%.2f" height="%.2f" preserveAspectRatio="xMidYMid meet" href="data:image/jpeg;base64,%s"/>`,
+		x, y, w, h, base64.StdEncoding.EncodeToString(day58Lamp))
+	squareTextSize(b, 0, 55, "Selbymay, trabajo propio, CC BY-SA 3.0, Wikimedia Commons", 1.35)
+}
+
+func (f *unitFlow) paintDay58Rounding(b *strings.Builder) []HomeworkRegion {
+	const number = 348219
+	var regions []HomeworkRegion
+	slots := roundingSlots()
+	row := 36
+	for i := 0; i < 10 && i < len(slots); i++ {
+		item := slots[i]
+		fillCells(b, 60, row+2, 6, 1)
+		squareTextSize(b, 47, row, item.name, 1.55)
+		writeRightAt(b, number, row+1, 65)
+		regions = append(regions, f.squareRegion(47, row, 19, 3, 60, row+2, 6, 1, "redondeo", number, (item.mode+1)*10+(item.place+1)))
+		row += 3
+	}
+	return regions
 }

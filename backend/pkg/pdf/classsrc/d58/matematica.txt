@@ -1,10 +1,14 @@
-@@TITULO Matemática — La planilla
+@@TITULO Matemática — Círculos y esferas
 @@SUB Día 58 · 23 de diciembre de 2026
 
-Lo que aprendes hoy: a revisar la planilla de la semana, con las mismas columnas y miles más altos.
-Esto es importante porque: el repaso del taller de cajas y filtros no pide una caja nueva. La clase es la cuadrícula.
+Lo que aprendes hoy: a reconocer círculos y esferas en una foto, en la perspectiva en que se ven, y a decir sus propiedades.
+Esto es importante porque: en el repaso del taller de cajas y filtros, una forma redonda no se nombra igual si es plana o si es un cuerpo.
 
 ## La cuadrícula
 La clase es esta hoja. Cuadrícula quiere decir cuadros iguales, pegados. La primera fila, justo bajo el nombre, queda en blanco.
 
-A la izquierda van las tablas y el redondeo. En la segunda columna hay multiplicaciones. En la tercera, divisiones. Donde se escribe, el fondo es verde claro. En la cuarta hay tres fotos, un poco más claras, y cinco filas para una propiedad.
+A la izquierda, en dos columnas, está la foto de la farola. Un círculo es una forma plana y redonda. Una esfera es un cuerpo redondo, como una bola. En la foto, una esfera se ve como un círculo, porque la miras de frente o de lado. Marcas cada círculo y cada esfera con una línea roja discontinua. Discontinua quiere decir a trazos, no seguida.
+
+Debajo de la foto hay diez filas. Ahí describes cinco formas circulares o esféricas y sus propiedades. Una propiedad es lo que esa forma tiene: si es plana o un cuerpo, si rueda, si su borde es redondo.
+
+A la derecha, la primera columna es mitad tablas y mitad redondeos. La segunda columna es mitad multiplicaciones de cuatro cifras por cuatro cifras, por encima de 6000, y mitad divisiones de cinco cifras entre dos cifras. Esas dos cifras van de 11 a 33. Donde se escribe, el fondo es verde claro.
