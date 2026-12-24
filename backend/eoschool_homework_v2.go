@@ -386,7 +386,7 @@ func generateHomeworkV2(planDay int, section string) (homeworkV2SheetDoc, error)
 			aid := qid + "-r"
 			promptText := homeworkV2RegionPrompt(region, prompts)
 			if region.Exercise == "" {
-				promptH = homeworkV2BlockH(homeworkV2PromptRows(promptText, region.W))
+				promptH = homeworkV2BlockH(homeworkV2PromptRows(promptText, region.W, planDay))
 			} else {
 				promptH = homeworkV2ModuleH(promptH)
 			}
@@ -539,14 +539,23 @@ func homeworkV2WordsPerLine(width, mmPerWord float64) int {
 	return n
 }
 
-func homeworkV2PromptRows(text string, width float64) int {
-	words := homeworkV2WordCount(text)
-	per := homeworkV2WordsPerLine(width, 8)
-	rows := 1
-	if words > 0 {
-		rows = (words + per - 1) / per
+func homeworkV2PromptRows(text string, width float64, planDay int) int {
+	rows := pdf.UnitTextRows(text, width)
+	if planDay < homeworkV2CreatorFromDay {
+		rows++
 	}
-	return rows + 1
+	if rows < 1 {
+		return 1
+	}
+	return rows
+}
+
+func homeworkV2FitPrompt(item *homeworkV2Item, width float64) {
+	if item == nil || item.Kind != "pregunta" || width < 4 {
+		return
+	}
+	item.W = width
+	item.PromptH = homeworkV2BlockH(homeworkV2PromptRows(item.Text, width, item.PlanDay))
 }
 
 func homeworkV2AnswerRows(kind, expected, prompt string, width float64) int {
@@ -620,7 +629,7 @@ func staleShortAnswerV2Sheet(planDay int, section string, sheet homeworkV2SheetD
 }
 
 func (a *App) currentHomeworkV2Sheet(ctx context.Context, planDay int, section string, sheet homeworkV2SheetDoc) homeworkV2SheetDoc {
-	if !staleEnglishV2Sheet(planDay, section, sheet) && !staleDay57MathV2Sheet(planDay, section, sheet) && !staleDay58MathV2Sheet(planDay, section, sheet) && !staleDay58ReviewV2Sheet(planDay, section, sheet) && !staleDay58BibleV2Sheet(planDay, section, sheet) && !staleDay59BibleV2Sheet(planDay, section, sheet) && !staleFourColumnFillV2Sheet(planDay, section, sheet) && !staleShortAnswerV2Sheet(planDay, section, sheet) && !staleIMISheet(planDay, section, sheet) && !staleDT1BibleSheet(planDay, section, sheet) {
+	if !staleEnglishV2Sheet(planDay, section, sheet) && !staleDay57MathV2Sheet(planDay, section, sheet) && !staleDay58MathV2Sheet(planDay, section, sheet) && !staleDay58ReviewV2Sheet(planDay, section, sheet) && !staleDay58BibleV2Sheet(planDay, section, sheet) && !staleDay59BibleV2Sheet(planDay, section, sheet) && !staleFourColumnFillV2Sheet(planDay, section, sheet) && !staleAnswerNextRowV2Sheet(planDay, section, sheet) && !staleShortAnswerV2Sheet(planDay, section, sheet) && !staleIMISheet(planDay, section, sheet) && !staleDT1BibleSheet(planDay, section, sheet) {
 		return sheet
 	}
 	generated, err := generateHomeworkV2Level(planDay, section, sheet.Level)
@@ -752,32 +761,41 @@ func homeworkV2CreatorPlace(doc *homeworkV2SheetDoc) {
 		used := map[int]bool{page.Index: true}
 		for n, idx := range order {
 			item := &doc.Items[idx]
-			h := homeworkV2FlowH(doc, item)
 			needBlank := item.Kind == "titulo" && !firstInCol && prevKind != "blanco"
-			need := h
-			if needBlank {
-				need += homeworkV2Row + homeworkV2Gap
-			}
-			if homeworkV2Heading(item) && n+1 < len(order) {
-				need += homeworkV2Gap + homeworkV2FlowH(doc, &doc.Items[order[n+1]])
-			}
-			if y > homeworkV2ContentY && y+need > bottom {
-				if col < len(cols)-1 {
-					col++
-				} else {
-					sheetPos++
-					if sheetPos >= len(group) {
-						group = append(group, homeworkV2AppendCreatorSheet(doc, page))
-					}
-					page = group[sheetPos]
-					col = 0
+			for {
+				w := cols[col][1] - cols[col][0]
+				homeworkV2FitPrompt(item, w)
+				h := homeworkV2FlowH(doc, item)
+				need := h
+				if needBlank {
+					need += homeworkV2Row + homeworkV2Gap
 				}
-				y = homeworkV2ContentY
-				firstInCol = true
-				prevKind = ""
-				needBlank = false
-				used[page.Index] = true
+				if homeworkV2Heading(item) && n+1 < len(order) {
+					next := &doc.Items[order[n+1]]
+					homeworkV2FitPrompt(next, w)
+					need += homeworkV2Gap + homeworkV2FlowH(doc, next)
+				}
+				if y > homeworkV2ContentY && y+need > bottom {
+					if col < len(cols)-1 {
+						col++
+					} else {
+						sheetPos++
+						if sheetPos >= len(group) {
+							group = append(group, homeworkV2AppendCreatorSheet(doc, page))
+						}
+						page = group[sheetPos]
+						col = 0
+					}
+					y = homeworkV2ContentY
+					firstInCol = true
+					prevKind = ""
+					needBlank = false
+					used[page.Index] = true
+					continue
+				}
+				break
 			}
+			h := homeworkV2FlowH(doc, item)
 			x := cols[col][0]
 			w := cols[col][1] - cols[col][0]
 			if needBlank {
@@ -1021,16 +1039,23 @@ func homeworkV2FlowRows(doc *homeworkV2SheetDoc) {
 		y := homeworkV2ContentY
 		for n, idx := range order {
 			item := &doc.Items[idx]
+			w := cols[col][1] - cols[col][0]
+			homeworkV2FitPrompt(item, w)
 			h := homeworkV2FlowH(doc, item)
 			need := h
 			if homeworkV2Heading(item) && n+1 < len(order) {
-				need += homeworkV2Gap + homeworkV2FlowH(doc, &doc.Items[order[n+1]])
+				next := &doc.Items[order[n+1]]
+				homeworkV2FitPrompt(next, w)
+				need += homeworkV2Gap + homeworkV2FlowH(doc, next)
 			}
 			if y > homeworkV2ContentY && y+need > bottom && col < len(cols)-1 {
 				col++
 				y = homeworkV2ContentY
+				w = cols[col][1] - cols[col][0]
+				homeworkV2FitPrompt(item, w)
+				h = homeworkV2FlowH(doc, item)
 			}
-			homeworkV2PlaceFlow(doc, item, cols[col][0], cols[col][1]-cols[col][0], y)
+			homeworkV2PlaceFlow(doc, item, cols[col][0], w, y)
 			y += h + homeworkV2Gap
 		}
 	}
@@ -1090,6 +1115,7 @@ func homeworkV2PlaceFlow(doc *homeworkV2SheetDoc, item *homeworkV2Item, x, w, y 
 		return
 	}
 	item.W = w
+	homeworkV2FitPrompt(item, w)
 	promptH := item.PromptH
 	if promptH < homeworkV2Row {
 		promptH = homeworkV2Row
@@ -1262,6 +1288,22 @@ func staleFourColumnFillV2Sheet(planDay int, section string, sheet homeworkV2She
 			continue
 		}
 		if !spans[i].col4 && spans[i+1].hasFlow {
+			return true
+		}
+	}
+	return false
+}
+
+func staleAnswerNextRowV2Sheet(planDay int, section string, sheet homeworkV2SheetDoc) bool {
+	if planDay < homeworkV2CreatorFromDay || section == "mat" {
+		return false
+	}
+	for _, item := range sheet.Items {
+		if item.Kind != "pregunta" || item.W < 4 {
+			continue
+		}
+		want := homeworkV2BlockH(homeworkV2PromptRows(item.Text, item.W, planDay))
+		if item.PromptH > want+0.2 || item.PromptH+0.2 < want {
 			return true
 		}
 	}

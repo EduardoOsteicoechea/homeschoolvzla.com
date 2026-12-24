@@ -109,7 +109,7 @@ func homeworkV2ClassJSONSchema() map[string]any {
 			"En lattice rows, width es porcentaje. En lattice grid, width es cantidad de celdas.",
 			"La primera línea de contenido es row 1. Si la actividad tiene título, ese título ocupa row 1 y la pregunta 1 empieza en row 2 de esa columna.",
 			"Desde el día 59, después de un parrafo va un blanco de una fila. Antes de un titulo va un blanco de una fila, salvo que ese titulo sea el primer ítem de su columna. Un solo blanco entre el párrafo y el título siguiente alcanza.",
-			"Cada pregunta lleva promptRows y answerRows. El servidor crea el recuadro de respuesta debajo, con el hueco de la hoja.",
+			"Cada pregunta lleva promptRows y answerRows. El servidor crea el recuadro de respuesta en la fila inmediata debajo de la pregunta.",
 			"No inventes otra materia, otro día ni el tema de otra semana.",
 			"Si omites la hoja evidencia, el servidor añade las seis fotos.",
 		},
@@ -182,7 +182,7 @@ No mandes el recuadro de respuesta. El servidor lo crea.
 No uses x, y, w, h ni milímetros.
 
 Si la hoja de actividad tiene título, ese título ocupa row 1 de su columna y la pregunta 1 empieza en row 2.
-Desde el día 59, después de un parrafo va un blanco de una fila. Antes de un titulo va un blanco, salvo que el titulo abra la columna. Un blanco entre el párrafo y el título siguiente alcanza.
+Desde el día 59, después de un parrafo va un blanco de una fila. Antes de un titulo va un blanco, salvo que el titulo abra la columna. Un blanco entre el párrafo y el título siguiente alcanza. La caja de respuesta empieza en la fila inmediata después de la pregunta.
 questionType es identificacion, si-no, frase-corta, evidencia o recomendacion.
 hint es la pista de la respuesta. objective es el objetivo de la ficha.
 En Matemática, exercise es tabla, multiplicacion, division o redondeo, con a y b.

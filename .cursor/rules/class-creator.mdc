@@ -31,10 +31,13 @@ El hueco es un fragmento `blanco` de una fila.
 
 - Antes de un título (`titulo`) va una fila en blanco. Si ese título es el primer ítem de su columna, no lleva fila en blanco encima.
 - Después de un párrafo (`parrafo`) va una fila en blanco.
+- La caja de respuesta empieza en la fila inmediata después de la pregunta. Entre la última línea de la pregunta y la caja no queda una fila en blanco. La pregunta ocupa solo las filas de su texto.
 
 ```text
 ❌ BAD: un título pegado al párrafo anterior, en medio de la columna
 ✅ GOOD: párrafo, fila en blanco, título. Si el título abre la columna, empieza sin esa fila
+❌ BAD: una fila vacía entre el texto de la pregunta y la caja de respuesta
+✅ GOOD: la caja de respuesta queda en la fila siguiente a la última línea de la pregunta
 ❌ BAD: la hoja 1 deja vacía la cuarta columna y la hoja 2 sigue con preguntas que cabían ahí
 ✅ GOOD: la pregunta de la hoja 2 vuelve a la cuarta columna de la hoja 1 si cabe; la hoja 2 empieza solo cuando esa columna ya no puede recibirla
 ❌ BAD: rehacer el día 58 en el creador para cumplir esta regla
