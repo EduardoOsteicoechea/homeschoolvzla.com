@@ -1,0 +1,36 @@
+---
+description: Desde el día 59 la clase se crea en el creador, sobre la retícula, con filas en blanco y columnas.
+alwaysApply: true
+---
+
+# Clase desde el creador
+
+Desde el día 59, cada clase se crea en el creador de clases. La ruta es `/app/v2/creador`. El botón **Abrir en creador** de la clase abierta lleva a `/app/v2/creador?planDay=&section=`.
+
+Los días 1 a 58 no se rehacen con esta regla. Esos días siguen `update-class.mdc`, `pedir-clases.mdc`, `class-sheet-format.mdc` y `class-redaccion.mdc`. No se pisan sus hojas, ni su tinta, ni su disposición ya publicada.
+
+La ficha sigue mandando el contenido: `frontend/eoschool/requirements/curriculum/day-sheets/d{día}.mppe-day.json`. Biblia de 3er grado y de DT1 llevan la misma clase. Un feriado sigue en solo Biblia.
+
+## La retícula
+
+La clase se coloca sobre la retícula del creador. Cada caja cae en filas de 3 mm.
+
+- Las materias de texto usan **Filas** (`lattice` `rows`). Hay cuatro columnas, `col` 1 a 4. `col` 0 usa el ancho útil de la hoja.
+- Matemática usa **Reticular** (`lattice` `grid`), la cuadrícula de celdas de 3 mm.
+- El alto va en filas. El ancho, en Filas, va en porcentaje de la columna.
+
+Se puede trabajar en columnas: un fragmento puede ocupar una columna y el siguiente seguir en esa misma columna o en la de al lado. No hace falta llenar la hoja como un solo bloque de ancho completo.
+
+## Filas en blanco
+
+El hueco es un fragmento `blanco` de una fila.
+
+- Antes de un título (`titulo`) va una fila en blanco. Si ese título es el primer ítem de su columna, no lleva fila en blanco encima.
+- Después de un párrafo (`parrafo`) va una fila en blanco.
+
+```text
+❌ BAD: un título pegado al párrafo anterior, en medio de la columna
+✅ GOOD: párrafo, fila en blanco, título. Si el título abre la columna, empieza sin esa fila
+❌ BAD: rehacer el día 58 en el creador para cumplir esta regla
+✅ GOOD: el día 58 se queda como está; desde el día 59 la clase nueva nace en el creador
+```
