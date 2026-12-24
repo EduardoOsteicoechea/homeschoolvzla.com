@@ -7,7 +7,7 @@ import (
 	"strings"
 )
 
-//go:embed classsrc/d56/*.review.json classsrc/d57/*.review.json classsrc/d58/*.review.json
+//go:embed classsrc/d56/*.review.json classsrc/d57/*.review.json classsrc/d58/*.review.json classsrc/d59/*.review.json
 var reviewMetaFiles embed.FS
 
 // ReviewAnswerMeta is the expected answer and the answer type for one question.

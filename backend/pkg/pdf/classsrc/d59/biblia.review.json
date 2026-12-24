@@ -1,0 +1,118 @@
+{
+  "planDay": 59,
+  "section": "bib",
+  "questions": [
+    {
+      "n": 1,
+      "prompt": "si un grupo viaja por el desierto sin GPS ni celulares",
+      "expected": "Las señales compartidas coordinan el movimiento de todo el grupo para evitar choques, pérdidas o que alguien quede atrás en un terreno peligroso.",
+      "kind": "causa-efecto",
+      "example": "Si la mitad camina y la otra mitad duerme, el grupo se parte; por eso todos necesitan la misma señal para avanzar o parar juntos."
+    },
+    {
+      "n": 2,
+      "prompt": "cuando una tarea se vuelve demasiado pesada para una sola persona",
+      "expected": "Repartir el trabajo evita cuellos de botella y mantiene el avance constante sin depender de un solo punto. Para el líder, es un límite real de energía y tiempo, no falta de ganas, por lo que delegar protege su capacidad de decidir.",
+      "kind": "justificacion-estructural",
+      "example": "Si cinco cargan dos cajas, el trabajo avanza. El líder no es flojo: no le alcanza el tiempo ni la fuerza para las diez cajas solo."
+    },
+    {
+      "n": 3,
+      "prompt": "tenemos este problema y necesitamos resolverlo",
+      "expected": "Plantear un problema busca una solución concreta a partir de los hechos, mientras que la queja generalizada borra la ayuda ya recibida y bloquea el avance.",
+      "kind": "distincion",
+      "example": "Decir el problema muestra qué hay que arreglar mañana, mientras que quejarse de todo solo mira lo que falta."
+    },
+    {
+      "n": 4,
+      "prompt": "olvidan lo que las ayudó antes cuando aparece una dificultad nueva",
+      "expected": "El dolor o la incomodidad presente acapara la atención y hace parecer que nunca hubo ayuda, como cuando te enojas por una tarea difícil hoy y olvidas que el mes pasado aprobaste un examen con apoyo.",
+      "kind": "causa-efecto",
+      "example": "Hoy perdí el partido y se me olvida que el mes pasado ganamos varios, porque el malestar de ahora tapa lo anterior."
+    },
+    {
+      "n": 5,
+      "prompt": "hablar mal a espaldas de quien dirige",
+      "expected": "No; hablar a espaldas destruye la confianza del grupo y evita corregir el error real porque la persona encargada ni siquiera sabe qué ajustar.",
+      "kind": "si-no",
+      "example": "No. Si murmuro detrás del árbitro, la jugada no cambia y el grupo deja de confiar."
+    },
+    {
+      "n": 6,
+      "prompt": "revisar los hechos antes de defender tu orgullo",
+      "expected": "Defender el orgullo de inmediato te impide notar tus propios errores o datos que no habías considerado, retrasando la solución.",
+      "kind": "auditoria",
+      "example": "Si armo el rompecabezas sin mirar la pieza que tengo, defiendo mi idea y no veo el error."
+    },
+    {
+      "n": 7,
+      "prompt": "presentar una queja o una tristeza sin fingir que todo está bien",
+      "expected": "Es mostrar con franqueza lo que duele o pesa sin negar la realidad, lo cual es distinto de rebelarse o rechazar la guía.",
+      "kind": "distincion",
+      "example": "Es decir «me duele y no entiendo», que no es lo mismo que decir «no me importa ninguna regla»."
+    },
+    {
+      "n": 8,
+      "prompt": "qué cosas cambian rápido y qué ideas o principios ayudan a mantener el rumbo",
+      "expected": "El estado de ánimo o el clima cambian rápido, y un ancla estable como decir la verdad o cumplir lo prometido ayuda a mantener el rumbo.",
+      "kind": "distincion",
+      "example": "El ánimo cambia en un rato. Decir la verdad es una regla que sigo todo el año."
+    },
+    {
+      "n": 9,
+      "prompt": "no olvidar» los beneficios recibidos",
+      "expected": "«Bendice, alma mía, a Jehová, y no olvides ninguno de sus beneficios»; recordar lo recibido te da perspectiva y calma para enfrentar pruebas futuras sin caer en el pesimismo.",
+      "kind": "sintesis",
+      "example": "El salmo dice «no olvides ninguno de sus beneficios». Recordarlos me ayuda a no pensar que nunca hubo ayuda."
+    },
+    {
+      "n": 10,
+      "prompt": "consecuencia sí, ... no",
+      "expected": "Consecuencia sí, humillación no.",
+      "kind": "frase-corta",
+      "example": "Consecuencia sí, humillación no."
+    },
+    {
+      "n": 11,
+      "prompt": "qué pudo haber pasado por la mente de quienes empezaron a irse uno por uno",
+      "expected": "«Si aplico esta misma regla estricta a mi propia vida, tampoco tengo derecho a lanzar la primera piedra».",
+      "kind": "sintesis",
+      "example": "Pensé: si me miden con mi peor error, yo tampoco puedo tirar la primera piedra."
+    },
+    {
+      "n": 12,
+      "prompt": "comenzando desde los más viejos",
+      "expected": "El texto señala que se retiraron «comenzando desde los más viejos», porque quienes tienen más años acumulan más memoria de sus propios fallos y reconocen antes lo injusto de un juicio rápido.",
+      "kind": "causa-efecto",
+      "example": "Juan 8:9 dice que se fueron «comenzando desde los más viejos». Quien vivió más años recuerda más errores propios."
+    },
+    {
+      "n": 13,
+      "prompt": "se enfoca solo en la falla de otro y olvida la suya",
+      "expected": "Comete una inconsistencia de criterio o doble vara al usar una regla dura para los demás y una regla flexible para sí mismo.",
+      "kind": "auditoria",
+      "example": "Usa una balanza pesada para el otro y una liviana para él. Eso es una doble vara."
+    },
+    {
+      "n": 14,
+      "prompt": "Salmo 102 y el Salmo 103 uno tras otro",
+      "expected": "Cambia el tono del lamento urgente por la alabanza agradecida. Se mantiene la confianza en que Dios escucha y sostiene a su pueblo.",
+      "kind": "distincion",
+      "example": "Cambia el pedido de auxilio por el canto de gracias. Se mantiene que le habla a Dios, que escucha."
+    },
+    {
+      "n": 15,
+      "prompt": "no le alcanza nada» a reconocer motivos para agradecer",
+      "expected": "Primero mira solo lo que falta, luego detiene la queja y revisa lo que sí recibió, y después logra agradecer con mayor proporción.",
+      "kind": "causa-efecto",
+      "example": "Primero miro solo lo que falta, luego dejo de quejarme y reviso lo que sí recibí, y después puedo agradecer."
+    },
+    {
+      "n": 16,
+      "prompt": "resumes en una regla práctica lo que unen Números 10–12",
+      "expected": "Avanza con orden, agradece lo recibido y revisa tus propios errores antes de juzgar a otros, dejando fuera los detalles secundarios de logística o el tono exacto de cada verso.",
+      "kind": "sintesis",
+      "example": "Avanza con orden, agradece y mírate antes de juzgar. Dejo fuera el detalle de cada trompeta."
+    }
+  ]
+}
