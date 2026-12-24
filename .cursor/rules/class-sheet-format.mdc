@@ -32,7 +32,7 @@ La cabecera no se escribe en el texto. El render la pone en un recuadro propio, 
 
 ## La retícula
 
-La hoja de la semana 10, la del día 49, no es un texto de dos columnas anchas. Es una retícula de cuatro columnas sobre filas de 3 mm. La clase y las preguntas bajan por la primera columna, siguen en la segunda, luego en la tercera y en la cuarta. La retícula avanza sola. Los días 51 a 58 usan esa misma retícula. Desde el día 59 la colocación sale del creador, como dice `class-creator.mdc`.
+La hoja de la semana 10, la del día 49, no es un texto de dos columnas anchas. Es una retícula de cuatro columnas sobre filas de 3 mm. La clase y las preguntas bajan por la primera columna, siguen en la segunda, luego en la tercera y en la cuarta. La retícula avanza sola. Los días 51 a 58 usan esa misma retícula. Desde el día 59 la colocación sale del creador, como dice `class-creator.mdc`. La hoja llena las cuatro columnas antes de abrir la siguiente. El reparto no tiene que ser parejo. Si la cuarta columna queda vacía y la hoja siguiente tiene contenido que cabe, ese contenido vuelve.
 
 ## Las actividades
 
