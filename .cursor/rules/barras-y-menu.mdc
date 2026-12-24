@@ -87,7 +87,19 @@ Semestre, niño, imprimir.
 
 ## Barras de clases v2
 
-La barra 1 queda fija. La barra 2 queda fija mientras hay clase abierta. Las demás se abren según el modo.
+En tableta y en escritorio la barra 1 queda fija. La barra 2 queda fija mientras hay clase abierta. Las demás se abren según el modo.
+
+### Teléfono (`max-width: 47.999rem`)
+
+Solo en `/app/v2/clases`. Tableta y escritorio no cambian.
+
+La barra 1 se oculta. Queda solo el botón del menú, arriba a la izquierda, en `position: absolute`, para que la clase ocupe el ancho debajo de ese botón.
+
+Las barras 1, 2, 3 y de progreso, y también las de preguntas y de dictado cuando el modo las abre, no quedan fijas al lado. Al pulsar el botón del menú, esas barras salen como bandejas junto al menú. Si la fila de bandejas no cabe, se desplaza de lado.
+
+Desde esas bandejas se elige una herramienta. Después se pulsa fuera de las barras, o el botón del menú otra vez, y las bandejas se cierran. La herramienta queda elegida y se usa en la pantalla principal.
+
+Los botones de cada barra no cambian de barra. En el teléfono se ven dentro de esas bandejas, no en una columna fija.
 
 ### Barra 2 — Clase
 

@@ -151,6 +151,7 @@
 | web | El recuadro «Tú escribiste» de la revisión muestra el texto completo que leyó la IA. | La copia se cortaba a 180 letras, y una respuesta larga quedaba partida en «simboliz». |
 | web | Pedir una clase nueva la genera con las medidas del creador. Desde el día 59 la hoja usa Filas o Reticular, columnas, títulos, párrafos y una fila en blanco después del párrafo y antes del título, salvo que el título abra la columna. Biblia del día 59 enseña orden, gratitud y mirarse antes de juzgar, con quince preguntas. | La generación copiaba la hoja impresa y juntaba los recuadros con 1 mm, sin las filas en blanco del creador. |
 | web | En la hoja de clases, el texto del título, del párrafo y de la pregunta usa la fila de 3 mm, sin relleno. El título va en negrita. | Un título de una fila quedaba aplastado: el relleno y la letra de pantalla no cabían en 3 mm. |
+| web | En el teléfono, las clases recogen las barras laterales en las bandejas del menú. Queda solo el botón del menú, absoluto, arriba a la izquierda. Tableta y escritorio siguen con las barras fijas. | Las cuatro barras dejaban poco ancho para escribir con el dedo. |
 
 ## Siguiente, en orden
 

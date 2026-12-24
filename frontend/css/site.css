@@ -9328,6 +9328,158 @@ body[data-page="v2-clases"] .v2-ask-card .v2-item__text {
   flex: 1 0 12rem;
 }
 
+@media (max-width: 47.999rem) {
+  body[data-page="v2-clases"] main,
+  body.homework-plan-sheet[data-page="v2-clases"] main,
+  body.homework-zoom-rail-on[data-page="v2-clases"] main,
+  body.homework-dictate-rail-on[data-page="v2-clases"] main,
+  body.homework-plan-sheet:has(.site-menu:not([hidden]))[data-page="v2-clases"] main {
+    margin-left: 0 !important;
+  }
+
+  body[data-page="v2-clases"] .homework-task,
+  body[data-page="v2-clases"] .homework-task__zoom,
+  body[data-page="v2-clases"] .homework-task__modal,
+  body[data-page="v2-clases"] .homework-review-progress,
+  body.homework-plan-sheet .homework-task,
+  body.homework-plan-sheet .homework-task__modal,
+  body.homework-plan-sheet .homework-review-progress {
+    left: 0 !important;
+    right: 0 !important;
+  }
+
+  body[data-page="v2-clases"].homework-pair-rail-on .homework-task__read.homework-task--pair {
+    left: 0 !important;
+    right: auto !important;
+    width: 50% !important;
+  }
+
+  body[data-page="v2-clases"].homework-pair-rail-on .homework-task__zoom.homework-task--pair:not(.homework-task__read) {
+    left: 50% !important;
+    right: auto !important;
+    width: 50% !important;
+  }
+
+  body[data-page="v2-clases"] > [data-site-menu] {
+    position: absolute;
+    z-index: 23;
+    top: var(--rail-gap);
+    left: var(--rail-gap);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: calc(var(--button-size) * 1.5);
+    height: calc(var(--button-size) * 1.5);
+    padding: 0;
+    border: calc(var(--border-width) * 2) solid var(--color-text);
+    border-radius: var(--border-radius);
+    background: var(--color-surface);
+    color: var(--color-text);
+  }
+
+  body[data-page="v2-clases"] > [data-site-menu] .material-symbols-outlined {
+    font-size: calc(var(--icon-size) * 1.5);
+    line-height: 1;
+  }
+
+  body[data-page="v2-clases"]:not(.homework-phone-trays-on) .site-rail:not(:has([data-site-menu])) {
+    display: none;
+  }
+
+  body[data-page="v2-clases"]:not(.homework-phone-trays-on) .site-rail {
+    position: absolute;
+    top: var(--rail-gap);
+    left: var(--rail-gap);
+    width: auto;
+    height: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overflow: visible;
+  }
+
+  body[data-page="v2-clases"]:not(.homework-phone-trays-on) .site-rail [data-site-menu] {
+    width: calc(var(--button-size) * 1.5);
+    height: calc(var(--button-size) * 1.5);
+  }
+
+  body[data-page="v2-clases"]:not(.homework-phone-trays-on) .site-rail .site-rail__scroll > :not([data-site-menu]),
+  body[data-page="v2-clases"]:not(.homework-phone-trays-on) .site-rail .site-rail__dock,
+  body[data-page="v2-clases"]:not(.homework-phone-trays-on) .homework-ink-rail,
+  body[data-page="v2-clases"]:not(.homework-phone-trays-on) .homework-zoom-rail,
+  body[data-page="v2-clases"]:not(.homework-phone-trays-on) .homework-progress-rail,
+  body[data-page="v2-clases"]:not(.homework-phone-trays-on) .homework-dictate-rail,
+  body[data-page="v2-clases"] .v2-collapse {
+    display: none;
+  }
+
+  body[data-page="v2-clases"] .homework-phone-trays {
+    position: fixed;
+    z-index: 19;
+    inset: 0;
+    display: none;
+    flex-direction: row;
+    align-items: stretch;
+    gap: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-top: calc((var(--button-size) * 1.5) + (var(--rail-gap) * 2));
+    background: color-mix(in srgb, var(--color-bg) 35%, transparent);
+    pointer-events: none;
+  }
+
+  body[data-page="v2-clases"] .homework-phone-trays > * {
+    pointer-events: auto;
+  }
+
+  body[data-page="v2-clases"] .homework-phone-trays:not([hidden]) {
+    display: flex;
+  }
+
+  body[data-page="v2-clases"] .homework-phone-trays .site-menu,
+  body[data-page="v2-clases"] .homework-phone-trays .site-rail,
+  body[data-page="v2-clases"] .homework-phone-trays .homework-ink-rail,
+  body[data-page="v2-clases"] .homework-phone-trays .homework-zoom-rail,
+  body[data-page="v2-clases"] .homework-phone-trays .homework-progress-rail,
+  body[data-page="v2-clases"] .homework-phone-trays .homework-dictate-rail {
+    position: relative;
+    top: auto;
+    right: auto !important;
+    bottom: auto;
+    left: auto !important;
+    flex: 0 0 auto;
+    height: 100%;
+    margin: 0;
+  }
+
+  body[data-page="v2-clases"] .homework-phone-trays .site-menu {
+    width: min(var(--modal-width), calc(100% - (((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width)) * 2)));
+  }
+
+  body[data-page="v2-clases"] .homework-phone-trays .site-rail,
+  body[data-page="v2-clases"] .homework-phone-trays .homework-ink-rail,
+  body[data-page="v2-clases"] .homework-phone-trays .homework-zoom-rail,
+  body[data-page="v2-clases"] .homework-phone-trays .homework-progress-rail:not(.homework-pair-rail) {
+    display: flex;
+    width: calc((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width));
+  }
+
+  body.homework-plan-sheet[data-page="v2-clases"] .homework-phone-trays .homework-ink-rail,
+  body[data-page="v2-clases"] .homework-phone-trays .homework-ink-rail[hidden],
+  body[data-page="v2-clases"] .homework-phone-trays .homework-zoom-rail[hidden],
+  body[data-page="v2-clases"] .homework-phone-trays .homework-progress-rail[hidden],
+  body[data-page="v2-clases"] .homework-phone-trays .homework-dictate-rail[hidden] {
+    display: none;
+  }
+
+  body[data-page="v2-clases"]:not(.homework-zoom-rail-on) .homework-phone-trays .homework-zoom-rail,
+  body[data-page="v2-clases"]:not(.homework-progress-rail-on) .homework-phone-trays .homework-progress-rail:not(.homework-pair-rail),
+  body[data-page="v2-clases"]:not(.homework-pair-rail-on) .homework-phone-trays .homework-pair-rail,
+  body[data-page="v2-clases"]:not(.homework-dictate-rail-on) .homework-phone-trays .homework-dictate-rail {
+    display: none;
+  }
+}
+
 @media print {
   .site-rail,
   .site-menu,
@@ -9335,6 +9487,7 @@ body[data-page="v2-clases"] .v2-ask-card .v2-item__text {
   .homework-ink-rail,
   .homework-zoom-rail,
   .homework-progress-rail,
+  .homework-phone-trays,
   .prep__rail,
   .prep__dock,
   .prep__confirm,
