@@ -11,6 +11,8 @@ Los días 1 a 58 no se rehacen con esta regla. Esos días siguen `update-class.m
 
 La ficha sigue mandando el contenido: `frontend/eoschool/requirements/curriculum/day-sheets/d{día}.mppe-day.json`. Biblia de 3er grado y de DT1 llevan la misma clase. Un feriado sigue en solo Biblia.
 
+Desde el día 59, Biblia no lleva explicación. La hoja empieza con la cita bíblica, después una fila en blanco, y después las quince preguntas. La cita sale de las referencias de la ficha.
+
 ## La retícula
 
 La clase se coloca sobre la retícula del creador. Cada caja cae en filas de 3 mm.

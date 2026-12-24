@@ -235,8 +235,10 @@ function placeCollapser(panel, left) {
   if (on) button.style.left = left;
 }
 
+const PHONE_CLASS_MQ = "(max-width: 47.999rem), ((orientation: landscape) and (max-height: 39.999rem) and (hover: none) and (pointer: coarse))";
+
 function phoneClassLayout() {
-  return document.body.dataset.page === "v2-clases" && window.matchMedia("(max-width: 47.999rem)").matches;
+  return document.body.dataset.page === "v2-clases" && window.matchMedia(PHONE_CLASS_MQ).matches;
 }
 
 function phoneTrayNodes() {
@@ -623,6 +625,11 @@ function build() {
   fragTray = el("aside", { class: "v2-frag-tray", hidden: "", "aria-label": "Fragmentos" });
   document.body.append(fragTray);
   window.addEventListener("resize", () => {
+    layoutBars();
+    fitSheet();
+    fitAskAnswer();
+  });
+  window.addEventListener("orientationchange", () => {
     layoutBars();
     fitSheet();
     fitAskAnswer();

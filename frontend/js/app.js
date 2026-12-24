@@ -291,7 +291,7 @@ function mountSiteChrome() {
     if (modal.contains(target) || menuButton.contains(target) || chatTray.tray.contains(target)) return;
     if (
       document.body.dataset.page === "v2-clases"
-      && window.matchMedia("(max-width: 47.999rem)").matches
+      && window.matchMedia("(max-width: 47.999rem), ((orientation: landscape) and (max-height: 39.999rem) and (hover: none) and (pointer: coarse))").matches
       && target.closest(".homework-phone-trays, [data-site-rail]")
     ) return;
     setOpen(false);

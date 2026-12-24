@@ -46,7 +46,7 @@ Al generar una semana, escribe las siete materias de cada día lectivo de esa se
 
 Hasta el día 58, la hoja no queda publicada con solo el `.txt`. En el mismo cambio registra el texto para que `homeworkSources` lo sirva. No registres una figura de líneas para la pregunta: `@@FIG` no se usa.
 
-El mismo texto deja en la interfaz la hoja y los tres modos. No publiques una clase que abra solo en preguntas, salvo la Biblia de un repaso: esa empieza en `@@HOJA`, con quince preguntas en tres bloques, como el día 53.
+El mismo texto deja en la interfaz la hoja y los tres modos. No publiques una clase que abra solo en preguntas, salvo la Biblia de un repaso y la Biblia desde el día 59. La del repaso empieza en `@@HOJA`, con quince preguntas en tres bloques, como el día 53. Desde el día 59 la Biblia no lleva explicación: la cita va arriba, con su espacio en blanco, y después empiezan las preguntas.
 
 - **Hoja.** El texto completo, en las columnas.
 - **Clase inmersiva.** Los párrafos de antes de `@@HOJA`, uno por vez y solo lectura, con flechas y «1 de n». Hacen falta títulos `## ` y párrafos. Si el archivo empieza en `@@HOJA`, este modo queda apagado.
@@ -58,6 +58,8 @@ El mismo texto deja en la interfaz la hoja y los tres modos. No publiques una cl
 ✅ GOOD: un día de enseñanza trae la clase antes de @@HOJA, las preguntas y el par
 ❌ BAD: el día 58 de Biblia, que es repaso, abre con párrafos y esconde las quince preguntas
 ✅ GOOD: la Biblia del repaso empieza en @@HOJA, con quince preguntas en tres bloques
+❌ BAD: el día 59 de Biblia abre con una explicación y las preguntas no empiezan por la cita
+✅ GOOD: desde el día 59, Biblia empieza en @@HOJA; la cita va arriba, con su espacio en blanco, y después las preguntas
 ```
 
 ```text
