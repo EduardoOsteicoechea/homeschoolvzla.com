@@ -1,7 +1,13 @@
 package main
 
-// IMI Framework slices for DT1, days 59-200. Packed by text length.
+// IMI Framework slices for DT1, days 58-200. Packed by text length.
 var imiFrameworkDays = map[int][]imiSlice{
+	58: {
+		{Doc: "0e0db609-09a6-423d-a2c6-5093e8314f14", Title: "IMI Framework Home", Heading: "Message from the nima Chair", URL: "https://app.morta.io/hub/a690e3a3-aa56-4a14-bb59-887f9c743b31/document/0e0db609-09a6-423d-a2c6-5093e8314f14?section=ce354840-8de1-4986-9f06-5e563c1d9b24", Weight: 2453},
+		{Doc: "0e0db609-09a6-423d-a2c6-5093e8314f14", Title: "IMI Framework Home", Heading: "Foreword", URL: "https://app.morta.io/hub/a690e3a3-aa56-4a14-bb59-887f9c743b31/document/0e0db609-09a6-423d-a2c6-5093e8314f14?section=0414e3c2-702d-4793-915a-c23078c95784", Weight: 1330},
+		{Doc: "0e0db609-09a6-423d-a2c6-5093e8314f14", Title: "IMI Framework Home", Heading: "Acknowledgements", URL: "https://app.morta.io/hub/a690e3a3-aa56-4a14-bb59-887f9c743b31/document/0e0db609-09a6-423d-a2c6-5093e8314f14?section=ddcb1379-7661-414f-9c2c-ff53be777708", Weight: 5032},
+		{Doc: "0e0db609-09a6-423d-a2c6-5093e8314f14", Title: "IMI Framework Home", Heading: "About BS EN ISO 19650", URL: "https://app.morta.io/hub/a690e3a3-aa56-4a14-bb59-887f9c743b31/document/0e0db609-09a6-423d-a2c6-5093e8314f14?section=114cdfda-f3c6-4c78-8ebc-553d8648f497", Weight: 1947},
+	},
 	59: {
 		{Doc: "0e0db609-09a6-423d-a2c6-5093e8314f14", Title: "IMI Framework Home", Heading: "Message from the nima Chair", URL: "https://app.morta.io/hub/a690e3a3-aa56-4a14-bb59-887f9c743b31/document/0e0db609-09a6-423d-a2c6-5093e8314f14?section=ce354840-8de1-4986-9f06-5e563c1d9b24", Weight: 2453},
 		{Doc: "0e0db609-09a6-423d-a2c6-5093e8314f14", Title: "IMI Framework Home", Heading: "Foreword", URL: "https://app.morta.io/hub/a690e3a3-aa56-4a14-bb59-887f9c743b31/document/0e0db609-09a6-423d-a2c6-5093e8314f14?section=0414e3c2-702d-4793-915a-c23078c95784", Weight: 1330},

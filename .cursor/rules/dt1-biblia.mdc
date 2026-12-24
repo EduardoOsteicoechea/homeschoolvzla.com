@@ -9,4 +9,6 @@ Hasta que se indique lo contrario, la materia Biblia es igual para 3er grado y p
 
 Las dos clases no viven en un solo archivo enlazado: el mismo texto se publica dos veces, una para 3er grado y otra para DT1. Cada vez que se crea, regenera o corrige la Biblia de un día, las dos quedan con ese mismo texto. Un cambio para el niño de 3er grado se escribe también para DT1.
 
-La segunda materia de DT1 es IMI Framework, desde el día 59 hasta el 200.
+La segunda materia de DT1 es IMI Framework, desde el día 58 hasta el 200. El día 58 repite la lectura del día 59 y la extiende con About BS EN ISO 19650.
+
+El día 58, DT1 tiene también la materia Blender: la documentación oficial del manual, en iframes de docs.blender.org.

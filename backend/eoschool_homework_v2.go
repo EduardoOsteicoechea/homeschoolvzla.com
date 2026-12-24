@@ -292,6 +292,9 @@ func generateHomeworkV2(planDay int, section string) (homeworkV2SheetDoc, error)
 	if section == sectionIMI {
 		return generateIMIClass(planDay)
 	}
+	if section == sectionBlender {
+		return generateBlenderClass(planDay)
+	}
 	if planDay < homeworkV2FromDay || planDay > 200 || !eoschoolCurriculumSectionIDs[section] {
 		return out, fmt.Errorf("day")
 	}
@@ -1138,11 +1141,11 @@ func (a *App) getHomeworkV2Handler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	grade := a.homeworkV2StudentGrade(r.Context(), ownerID, studentKey)
-	if section == sectionIMI && !isDT1Grade(grade) {
+	if (section == sectionIMI || section == sectionBlender) && !isDT1Grade(grade) {
 		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
 		return
 	}
-	if isDT1Grade(grade) && section != "bib" && section != sectionIMI {
+	if isDT1Grade(grade) && !dt1AllowsSection(section) {
 		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
 		return
 	}
@@ -1727,7 +1730,7 @@ func (a *App) saveHomeworkV2Sheet(ctx context.Context, user *User, body homework
 		if item.SVG != "" && !strings.HasPrefix(strings.ToLower(strings.TrimSpace(item.SVG)), "<svg") {
 			item.SVG = ""
 		}
-		if item.Kind == "iframe" && !validIMIFrameURL(item.Frame) {
+		if item.Kind == "iframe" && !validClassFrameURL(item.Frame) {
 			return body, fmt.Errorf("item")
 		}
 	}

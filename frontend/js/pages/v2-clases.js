@@ -43,6 +43,7 @@ const SUBJECTS = [
   ["eng", "Inglés"],
   ["ia", "IA"],
   ["imi", "IMI Framework"],
+  ["bld", "Blender"],
 ];
 const LEVELS = [
   ["1er-grado", "1er grado"],
@@ -1273,7 +1274,7 @@ function dayCard(day) {
     body.append(plan);
   }
   const known = new Map((state.daySections.get(day) || []).map((item) => [item.id, item]));
-  const rows = SUBJECTS.filter(([id]) => known.has(id) && (state.nivel !== DT1_LEVEL || id === "bib" || id === "imi") && (state.nivel !== CURRICULUM_LEVEL || id !== "imi"));
+  const rows = SUBJECTS.filter(([id]) => known.has(id) && (state.nivel !== DT1_LEVEL || id === "bib" || id === "imi" || id === "bld") && (state.nivel !== CURRICULUM_LEVEL || (id !== "imi" && id !== "bld")));
   if (!rows.length) body.append(el("p", { class: "homework-task__empty" }, "Sin hoja"));
   for (const [id, label] of rows) {
     const row = el("button", {
@@ -1623,7 +1624,7 @@ function classUnits() {
   const sheet = classSheetIndex();
   if (!sheet) return [];
   const all = state.data?.class?.items || [];
-  if (state.section === "imi") {
+  if (state.section === "imi" || state.section === "bld") {
     const frames = all.filter((item) => item.kind === "iframe");
     if (frames.length) return frames;
   }
@@ -2557,7 +2558,7 @@ function paintRead() {
     const frame = document.createElement("iframe");
     frame.className = "homework-task__read-frame";
     frame.src = item.frame;
-    frame.title = marked || "IMI Framework";
+    frame.title = marked || "Documento";
     frame.referrerPolicy = "no-referrer-when-downgrade";
     block.append(frame);
   } else if (marked) paintRich(block, marked);

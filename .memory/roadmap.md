@@ -147,6 +147,8 @@
 | web | En clases v2, la segunda revisión con IA vuelve a correr sin recargar. La consola marca cada paso con `[v2-review]`. | Tras la primera revisión, IndexedDB abría conexiones sin cerrarlas y el diálogo de dos copias podía dejar la siguiente revisión quieta. |
 | web | En clases v2 el dibujo pasa a la barra 3. La barra 1 del administrador muestra el saldo de DeepSeek y de Eleven Labs. El diálogo de pincel lista Grafito, Aspersor, Pincel y Pluma. | El lápiz ocupaba la barra de modos, el saldo no se veía y el pincel no tenía una lista usable. |
 | web | El diálogo de dos copias de clases v2 ocupa el panel principal, muestra las dos tintas lado a lado y deja las opciones centradas. | El aviso quedaba en un recuadro chico, el texto se partía en la grilla de semanas y no se veía cuál copia conservar. |
+| web | DT1 abre IMI Framework desde el día 58, con la lectura del 59 y About BS EN ISO 19650. Ese mismo día suma Blender, con el manual oficial en iframes. | El día 58 de DT1 solo tenía Biblia, y IMI empezaba el 59. |
+| web | El recuadro «Tú escribiste» de la revisión muestra el texto completo que leyó la IA. | La copia se cortaba a 180 letras, y una respuesta larga quedaba partida en «simboliz». |
 
 ## Siguiente, en orden
 

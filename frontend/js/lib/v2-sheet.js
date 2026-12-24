@@ -126,7 +126,7 @@ export function placeItem(host, item, opts) {
     const frame = document.createElement("iframe");
     frame.className = "v2-item__frame";
     frame.src = item.frame;
-    frame.title = item.text || "IMI Framework";
+    frame.title = item.text || "Documento";
     frame.referrerPolicy = "no-referrer-when-downgrade";
     box.appendChild(frame);
   } else if (item.svg) {

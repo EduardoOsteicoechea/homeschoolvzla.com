@@ -982,8 +982,8 @@ func askLine(ctx context.Context, action, system, user string, img []byte) (stri
 }
 
 func readInk(ctx context.Context, target pdf.ReviewTarget, crop []byte, reprint bool) (string, string, error) {
-	system := "Mira solo la tinta del niño. Dos líneas como máximo. Sin comillas."
-	user := "La pregunta impresa es: " + target.Prompt + ". No la copies.\nSi hay un dibujo y no una palabra ni un número, la primera línea es DIBUJO y la segunda son tres o cuatro palabras de lo que sí se ve.\nSi hay letras o números, la primera línea es LETRAS y la segunda es solo lo que escribió el niño.\nSi no hay tinta del niño, responde una sola línea: VACIO."
+	system := "Mira solo la tinta del niño. Sin comillas."
+	user := "La pregunta impresa es: " + target.Prompt + ". No la copies.\nSi hay un dibujo y no una palabra ni un número, la primera línea es DIBUJO y la segunda son tres o cuatro palabras de lo que sí se ve.\nSi hay letras o números, la primera línea es LETRAS y después va todo lo que escribió el niño, completo, sin cortar.\nSi no hay tinta del niño, responde una sola línea: VACIO."
 	if reprint {
 		user += " Si la raya ya trae la letra de la hoja, eso no es letra nueva. Copia solo la letra nueva. Si no hay letra nueva, responde VACIO."
 	}
@@ -992,7 +992,7 @@ func readInk(ctx context.Context, target pdf.ReviewTarget, crop []byte, reprint 
 		if ctx.Err() != nil {
 			return "", "", ctx.Err()
 		}
-		raw, err := askReview(ctx, "copia", system, user, crop, 80)
+		raw, err := askReview(ctx, "copia", system, user, crop, 400)
 		if err != nil {
 			last = err
 			continue
@@ -1011,16 +1011,13 @@ func readInk(ctx context.Context, target pdf.ReviewTarget, crop []byte, reprint 
 }
 
 func parseInkRead(raw string) (kind, text string, ok bool) {
-	lines := make([]string, 0, 2)
+	lines := make([]string, 0, 4)
 	for _, line := range strings.Split(raw, "\n") {
 		line = strings.Trim(strings.TrimSpace(line), "\"'` ")
 		if line == "" || strings.HasPrefix(line, "```") {
 			continue
 		}
 		lines = append(lines, line)
-		if len(lines) == 2 {
-			break
-		}
 	}
 	if len(lines) == 0 {
 		return "", "", false
@@ -1028,7 +1025,7 @@ func parseInkRead(raw string) (kind, text string, ok bool) {
 	head := strings.ToUpper(strings.Trim(lines[0], ".: "))
 	rest := ""
 	if len(lines) > 1 {
-		rest = lines[1]
+		rest = strings.Join(lines[1:], " ")
 	} else {
 		trim := strings.TrimSpace(lines[0])
 		upper := strings.ToUpper(trim)
@@ -1048,13 +1045,13 @@ func parseInkRead(raw string) (kind, text string, ok bool) {
 	case "DIBUJO":
 		return "DIBUJO", firstReviewLine(rest), true
 	case "LETRAS":
-		text = firstReviewLine(rest)
+		text = fullReviewText(rest)
 		if text == "" || strings.EqualFold(text, "VACIO") || strings.EqualFold(text, "VACÍO") {
 			return "VACIO", "", true
 		}
 		return "LETRAS", text, true
 	default:
-		text = firstReviewLine(lines[0])
+		text = fullReviewText(strings.Join(lines, " "))
 		if text == "" || strings.EqualFold(text, "VACIO") || strings.EqualFold(text, "VACÍO") {
 			return "VACIO", "", true
 		}
@@ -1427,6 +1424,18 @@ func firstReviewLine(raw string) string {
 	runes := []rune(line)
 	if len(runes) > 180 {
 		line = string(runes[:180])
+	}
+	return strings.TrimSpace(line)
+}
+
+func fullReviewText(raw string) string {
+	line := strings.Join(strings.Fields(strings.TrimSpace(raw)), " ")
+	line = strings.Trim(line, "\"'` ")
+	line = strings.TrimPrefix(line, "Escribió:")
+	line = strings.TrimSpace(line)
+	runes := []rune(line)
+	if len(runes) > 2000 {
+		line = string(runes[:2000])
 	}
 	return strings.TrimSpace(line)
 }

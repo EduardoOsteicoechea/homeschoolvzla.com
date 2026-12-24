@@ -27,7 +27,7 @@ const (
 var eoschoolCurriculumDayID = regexp.MustCompile(`^d[1-9][0-9]*$`)
 
 var eoschoolCurriculumSectionIDs = map[string]bool{
-	"bib": true, "ide": true, "len": true, "mat": true, "cie": true, "eng": true, "ia": true, "imi": true,
+	"bib": true, "ide": true, "len": true, "mat": true, "cie": true, "eng": true, "ia": true, "imi": true, "bld": true,
 }
 
 var eoschoolCurriculumStudentKeyRe = regexp.MustCompile(`^[a-z0-9]+(?:-[a-z0-9]+)*$`)
