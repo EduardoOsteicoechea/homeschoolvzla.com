@@ -178,6 +178,19 @@ func textWidth(s string, bold bool) float64 {
 	return w
 }
 
+// UnitTextRows is how many lattice rows the question text needs at this width.
+func UnitTextRows(text string, width float64) int {
+	inner := width - 2*unitInset
+	if inner < 4 {
+		inner = 4
+	}
+	n := len(wrapText(strings.TrimSpace(text), inner, false))
+	if n < 1 {
+		return 1
+	}
+	return n
+}
+
 func wrapText(s string, width float64, bold bool) []string {
 	words := strings.Fields(s)
 	if len(words) == 0 {

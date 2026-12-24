@@ -140,7 +140,8 @@ export function placeItem(host, item, opts) {
     p.textContent = item.text;
     p.style.overflow = "hidden";
     if (item.promptH > 0 && item.h > 0) {
-      p.style.height = `${(item.promptH / item.h) * 100}%`;
+      const textH = item.kind === "pregunta" ? item.promptH + GAP : item.promptH;
+      p.style.height = `${(textH / item.h) * 100}%`;
     } else {
       p.style.height = "100%";
     }

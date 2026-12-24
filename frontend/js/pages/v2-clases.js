@@ -22,7 +22,7 @@ import {
   splitParagraphs,
   svgFromInk,
   svgPlain,
-} from "/js/lib/v2-sheet.js?v=6";
+} from "/js/lib/v2-sheet.js?v=7";
 import {
   dropV2Queue,
   listV2Queue,
@@ -1878,8 +1878,11 @@ function fitSheetFont() {
   if (!(width > 0)) return;
   const root = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
   const mm = width / PAGE_W;
+  const page = currentPage();
+  const lattice = sheetLattice(state.section, page?.lattice);
+  const step = lattice === "grid" ? 3 : 4;
   sheetEl.style.fontSize = `${(3 * mm) / root}rem`;
-  sheetEl.style.lineHeight = `${(3 * mm) / root}rem`;
+  sheetEl.style.lineHeight = `${(step * mm) / root}rem`;
 }
 
 function fitSheet() {

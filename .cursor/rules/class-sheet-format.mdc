@@ -43,6 +43,7 @@ Van en la hoja siguiente, separadas de la clase con `@@HOJA`. Desde el día 59, 
 - Biblia, Lenguaje, Identidad, Ciencias e Inglés: quince preguntas numeradas, cada una con su raya. Menos de quince no se publica.
 - No hay `@@FIG`. La pregunta no dice «en la imagen».
 - Cada pregunta numerada lleva su raya debajo. `## Escribe` también. No uses `@@TRES` ni `@@|`.
+- Desde el día 59, la caja de respuesta empieza en la fila inmediata después de la pregunta. No queda una fila en blanco entre el texto y la caja.
 - Lo que no está fijado baja por las columnas que la disposición dejó libres.
 
 ```text
