@@ -6,7 +6,7 @@ alwaysApply: false
 
 # Manual para pedir las clases del día
 
-Cada día lectivo se pide así. Se rellenan los huecos con la ficha de ese día. No se cambia el modo de trabajo. Este archivo es el que se corrige cuando el manual mejore. La publicación de la hoja sigue `update-class.mdc`. La voz corta sigue `class-redaccion.mdc`. Las marcas siguen `class-sheet-format.mdc`.
+Cada día lectivo se pide así. Se rellenan los huecos con la ficha de ese día. No se cambia el modo de trabajo. Este archivo es el que se corrige cuando el manual mejore. La publicación de la hoja sigue `update-class.mdc`. La voz corta sigue `class-redaccion.mdc`. Las marcas siguen `class-sheet-format.mdc`. Desde el día 59, la clase se crea en el creador: `class-creator.mdc`. Los días 1 a 58 siguen este manual.
 
 Las siete materias del día se generan. IA sigue su propio bloque, al final de esta regla. Matemática, si el día es planilla, se pide con el bloque de Matemática. No se le pega un texto de las otras.
 
@@ -39,7 +39,8 @@ Las siete materias del día se generan. IA sigue su propio bloque, al final de e
 
 ## Cómo queda cada materia
 
-- El texto vive en `backend/pkg/pdf/classsrc/d{día}/` y es la hoja que el niño abre.
+- Hasta el día 58, el texto vive en `backend/pkg/pdf/classsrc/d{día}/` y es la hoja que el niño abre.
+- Desde el día 59, la clase se crea en el creador (`class-creator.mdc`). La voz y el contenido siguen este manual.
 - La hoja, la clase inmersiva, el modo de preguntas y el par salen del mismo texto.
 - La primera hoja es la clase. No lleva zoom.
 - Las preguntas van después de `@@HOJA`. Ahí sí hay recuadros.
@@ -58,7 +59,7 @@ Las siete materias del día se generan. IA sigue su propio bloque, al final de e
 - Cada `## ` son dos o tres frases. Línea en blanco entre párrafos.
 - De tres a cinco títulos `## `. No se usan Resumen, Conclusión, Puntos principales ni Aprendizaje clave.
 - Se conservan el proyecto, la fase, el objetivo y las dos actividades de la ficha.
-- No se usan `@@EN`, `@@COL` ni `@@TRES`. Desde el día 49 la hoja baja sola por cuatro columnas.
+- No se usan `@@EN`, `@@COL` ni `@@TRES`. Desde el día 49 la hoja baja sola por cuatro columnas. Desde el día 59, las columnas se colocan en el creador (`class-creator.mdc`).
 - No se usa `@@FIG`. No se dibuja una figura de líneas en la hoja ni en la pregunta 1. Esas figuras salen feas y la revisión lee el dibujo en vez de la tinta. La pregunta no dice «en la imagen».
 - La clase cabe en la primera hoja.
 
