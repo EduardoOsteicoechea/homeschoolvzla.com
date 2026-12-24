@@ -106,13 +106,6 @@
       "expected": "Primero mira solo lo que falta, luego detiene la queja y revisa lo que sí recibió, y después logra agradecer con mayor proporción.",
       "kind": "causa-efecto",
       "example": "Primero miro solo lo que falta, luego dejo de quejarme y reviso lo que sí recibí, y después puedo agradecer."
-    },
-    {
-      "n": 16,
-      "prompt": "resumes en una regla práctica lo que unen Números 10–12",
-      "expected": "Avanza con orden, agradece lo recibido y revisa tus propios errores antes de juzgar a otros, dejando fuera los detalles secundarios de logística o el tono exacto de cada verso.",
-      "kind": "sintesis",
-      "example": "Avanza con orden, agradece y mírate antes de juzgar. Dejo fuera el detalle de cada trompeta."
     }
   ]
 }
