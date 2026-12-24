@@ -1665,6 +1665,7 @@ async function paint() {
   const page = currentPage();
   sheetEl.replaceChildren();
   sheetEl.classList.add("v2-sheet");
+  fitSheetFont();
   const lattice = sheetLattice(state.section, page?.lattice);
   sheetEl.appendChild(blankSheetSVG(page?.header || "", lattice === "grid" ? "grid" : false, state.planDay));
   const works = new Map((state.data.works || []).map((row) => [`${row.sheet}|${row.itemId}`, row]));
@@ -1717,8 +1718,19 @@ function sheetNaturalSize() {
   };
 }
 
+function fitSheetFont() {
+  if (!sheetEl) return;
+  const width = sheetEl.clientWidth;
+  if (!(width > 0)) return;
+  const root = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  const mm = width / PAGE_W;
+  sheetEl.style.fontSize = `${(3 * mm) / root}rem`;
+  sheetEl.style.lineHeight = `${(3 * mm) / root}rem`;
+}
+
 function fitSheet() {
   if (!stage || !fit) return;
+  fitSheetFont();
   const box = stage.getBoundingClientRect();
   const { naturalW, naturalH } = sheetNaturalSize();
   if (!box.width || !box.height || !naturalW || !naturalH) return;
