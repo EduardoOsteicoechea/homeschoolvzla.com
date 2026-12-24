@@ -154,6 +154,7 @@
 | web | En el teléfono, las clases recogen las barras laterales en las bandejas del menú. Queda solo el botón del menú, absoluto, arriba a la izquierda. Tableta y escritorio siguen con las barras fijas. | Las cuatro barras dejaban poco ancho para escribir con el dedo. |
 | web | En el teléfono, el menú abierto de clases es una sola columna, del ancho de la primera columna. Las barras van debajo del menú, no en fila. El teléfono girado sigue en ese diseño: se mira el lado corto, no solo el ancho. Desde el día 59, Biblia no lleva explicación: la cita va arriba, con su espacio en blanco, y después las preguntas. El mismo texto queda en DT1. | El menú de dos columnas y las barras tapaban la hoja, un teléfono girado se trataba como tableta, y la Biblia del feriado todavía explicaba antes de preguntar. |
 | web | En el teléfono, solo el menú principal de clases queda en una columna. Se conserva la primera barra lateral, y las barras 2, 3 y 4 siguen a la derecha de esa bandeja. | El menú de una columna había puesto todas las barras debajo, y hacía falta ver cada barra a la derecha del menú. |
+| web | En el teléfono, con las bandejas de clases abiertas, se oculta la fila de arriba del botón del menú. Las barras quedan al tope. El botón del menú es el primero de la barra 1 y Clases queda segundo. Al cerrar, vuelve solo el botón del menú, arriba a la izquierda. | La fila del botón tapaba el tope y las barras no llegaban arriba. |
 
 ## Siguiente, en orden
 

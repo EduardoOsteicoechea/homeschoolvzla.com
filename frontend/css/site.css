@@ -9360,6 +9360,10 @@ body[data-page="v2-clases"] .v2-ask-card .v2-item__text {
     width: 50% !important;
   }
 
+  body.homework-phone-trays-on[data-page="v2-clases"] > [data-site-menu] {
+    display: none;
+  }
+
   body[data-page="v2-clases"] > [data-site-menu] {
     position: absolute;
     z-index: 23;
@@ -9423,7 +9427,7 @@ body[data-page="v2-clases"] .v2-ask-card .v2-item__text {
     gap: 0;
     overflow-x: auto;
     overflow-y: hidden;
-    padding-top: calc((var(--button-size) * 1.5) + (var(--rail-gap) * 2));
+    padding-top: 0;
     background: color-mix(in srgb, var(--color-bg) 35%, transparent);
     pointer-events: none;
   }
