@@ -289,6 +289,11 @@ function mountSiteChrome() {
     const target = event.target;
     if (!(target instanceof Node)) return;
     if (modal.contains(target) || menuButton.contains(target) || chatTray.tray.contains(target)) return;
+    if (
+      document.body.dataset.page === "v2-clases"
+      && window.matchMedia("(max-width: 47.999rem)").matches
+      && target.closest(".homework-phone-trays, [data-site-rail]")
+    ) return;
     setOpen(false);
   });
   modal.addEventListener("click", (event) => {

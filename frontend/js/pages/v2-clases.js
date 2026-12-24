@@ -172,6 +172,8 @@ const MODAL_W = "var(--modal-width)";
 const COLLAPSED_W = "calc(var(--icon-size) * 1.25)";
 const DICTATE_W = "calc(((var(--font-size-lg) + var(--rail-gap)) * 2) + var(--font-size-lg) + (var(--rail-gap) * 4) + var(--border-width))";
 const railCollapsers = new Map();
+const phoneTrayHomes = new Map();
+let phoneTrayRow = null;
 
 function joinLeft(parts) {
   if (!parts.length) return "0";
@@ -233,12 +235,136 @@ function placeCollapser(panel, left) {
   if (on) button.style.left = left;
 }
 
+function phoneClassLayout() {
+  return document.body.dataset.page === "v2-clases" && window.matchMedia("(max-width: 47.999rem)").matches;
+}
+
+function phoneTrayNodes() {
+  return [
+    document.querySelector(".site-menu"),
+    document.querySelector("[data-site-rail]"),
+    inkRail,
+    zoomRail,
+    progressRail,
+    pairRail,
+    dictateRail,
+  ].filter(Boolean);
+}
+
+function rememberPhoneHome(node) {
+  if (phoneTrayHomes.has(node)) return;
+  phoneTrayHomes.set(node, { parent: node.parentNode, next: node.nextSibling });
+}
+
+function restorePhoneHome(node) {
+  const home = phoneTrayHomes.get(node);
+  if (!home || !home.parent) return;
+  if (home.next && home.next.parentNode === home.parent) home.parent.insertBefore(node, home.next);
+  else home.parent.append(node);
+}
+
+function placePhoneMenuButton() {
+  const button = document.querySelector("[data-site-menu]");
+  const scroll = document.querySelector(".site-rail__scroll");
+  if (!button || !scroll) return;
+  rememberPhoneHome(button);
+  if (phoneClassLayout()) {
+    if (button.parentNode !== document.body) document.body.append(button);
+    return;
+  }
+  if (button.parentNode !== scroll) scroll.prepend(button);
+}
+
+function ensurePhoneTrayRow() {
+  if (phoneTrayRow) return phoneTrayRow;
+  phoneTrayRow = el("div", { class: "homework-phone-trays", hidden: "" });
+  document.body.append(phoneTrayRow);
+  return phoneTrayRow;
+}
+
+function undockPhoneTrays() {
+  const nodes = phoneTrayNodes();
+  for (let i = nodes.length - 1; i >= 0; i -= 1) restorePhoneHome(nodes[i]);
+  if (phoneTrayRow) phoneTrayRow.hidden = true;
+  document.body.classList.remove("homework-phone-trays-on");
+}
+
+function dockPhoneTrays() {
+  const row = ensurePhoneTrayRow();
+  for (const node of phoneTrayNodes()) {
+    rememberPhoneHome(node);
+    row.append(node);
+  }
+  row.hidden = false;
+  document.body.classList.add("homework-phone-trays-on");
+}
+
+function layoutPhoneBars() {
+  const siteRail = document.querySelector("[data-site-rail]");
+  const menu = document.querySelector(".site-menu");
+  const main = document.querySelector("main");
+  const task = document.querySelector("[data-homework-task]");
+  if (!siteRail) return;
+  placePhoneMenuButton();
+  const menuOpen = Boolean(menu && !menu.hidden);
+  if (menuOpen) dockPhoneTrays();
+  else undockPhoneTrays();
+  siteRail.style.left = "";
+  siteRail.style.width = "";
+  railCollapsers.forEach((button) => {
+    button.hidden = true;
+  });
+  if (main) main.style.marginLeft = "0";
+  if (task) {
+    task.style.left = "0";
+    task.style.right = "0";
+  }
+  const chat = document.querySelector(".chat-tray--immerse:not([hidden])");
+  if (chat) chat.style.left = "0";
+  const panes = [readPane, zoomPane].filter(Boolean);
+  const pairOn = document.body.classList.contains("homework-pair-rail-on");
+  if (pairOn) {
+    const half = "50%";
+    if (readPane) {
+      readPane.style.left = "0";
+      readPane.style.right = "auto";
+      readPane.style.width = half;
+    }
+    if (zoomPane) {
+      zoomPane.style.left = half;
+      zoomPane.style.right = "auto";
+      zoomPane.style.width = half;
+    }
+  } else {
+    panes.forEach((pane) => {
+      pane.style.left = "0";
+      pane.style.right = "0";
+      pane.style.width = "";
+    });
+  }
+  document.querySelectorAll(".homework-task__modal, .homework-review-progress").forEach((node) => {
+    node.style.left = "0";
+  });
+  for (const panel of [inkRail, zoomRail, progressRail, pairRail, dictateRail]) {
+    if (!panel) continue;
+    panel.style.left = "";
+    panel.style.width = "";
+  }
+  if (menu) menu.style.left = "";
+}
+
 function layoutBars() {
   const siteRail = document.querySelector("[data-site-rail]");
   const menu = document.querySelector(".site-menu");
   const main = document.querySelector("main");
   const task = document.querySelector("[data-homework-task]");
   if (!siteRail) return;
+  if (phoneClassLayout()) {
+    layoutPhoneBars();
+    return;
+  }
+  placePhoneMenuButton();
+  undockPhoneTrays();
   const parts = [];
   siteRail.style.left = "0";
   siteRail.style.width = barCollapsed(siteRail) ? COLLAPSED_W : "";
