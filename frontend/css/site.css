@@ -9416,21 +9416,19 @@ body[data-page="v2-clases"] .v2-ask-card .v2-item__text {
   body[data-page="v2-clases"] .homework-phone-trays {
     position: fixed;
     z-index: 19;
-    top: 0;
-    right: auto;
-    bottom: 0;
-    left: 0;
+    inset: 0;
     display: none;
-    flex-direction: column;
+    flex-direction: row;
     align-items: stretch;
     gap: 0;
-    width: calc(var(--modal-width) / 2);
-    max-width: 100%;
-    overflow-x: hidden;
-    overflow-y: auto;
+    overflow-x: auto;
+    overflow-y: hidden;
     padding-top: calc((var(--button-size) * 1.5) + (var(--rail-gap) * 2));
-    background: var(--color-bg);
-    border-right: var(--border-width) solid var(--color-border);
+    background: color-mix(in srgb, var(--color-bg) 35%, transparent);
+    pointer-events: none;
+  }
+
+  body[data-page="v2-clases"] .homework-phone-trays > * {
     pointer-events: auto;
   }
 
@@ -9454,17 +9452,13 @@ body[data-page="v2-clases"] .v2-ask-card .v2-item__text {
     bottom: auto;
     left: auto !important;
     flex: 0 0 auto;
-    width: 100%;
-    height: auto;
+    height: 100%;
     margin: 0;
   }
 
   body[data-page="v2-clases"] .homework-phone-trays .site-menu {
-    width: 100%;
-  }
-
-  body[data-page="v2-clases"] .homework-phone-trays .site-menu__dialog {
-    height: auto;
+    width: calc(var(--modal-width) / 2);
+    max-width: 100%;
   }
 
   body[data-page="v2-clases"] .homework-phone-trays .site-rail,
@@ -9472,30 +9466,7 @@ body[data-page="v2-clases"] .v2-ask-card .v2-item__text {
   body[data-page="v2-clases"] .homework-phone-trays .homework-zoom-rail,
   body[data-page="v2-clases"] .homework-phone-trays .homework-progress-rail:not(.homework-pair-rail) {
     display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: flex-start;
-    width: 100%;
-    min-width: 0;
-    max-width: 100%;
-    padding: var(--rail-gap);
-    overflow: visible;
-    border-right: 0;
-    border-bottom: var(--border-width) solid var(--color-border);
-  }
-
-  body[data-page="v2-clases"] .homework-phone-trays .homework-progress-rail__dots,
-  body[data-page="v2-clases"] .homework-phone-trays .site-rail__scroll,
-  body[data-page="v2-clases"] .homework-phone-trays .site-rail [data-site-rail-tools],
-  body[data-page="v2-clases"] .homework-phone-trays .homework-ink-rail__modes,
-  body[data-page="v2-clases"] .homework-phone-trays .homework-ink-rail__tools,
-  body[data-page="v2-clases"] .homework-phone-trays .homework-ink-rail__sheets {
-    flex-direction: row;
-    flex-wrap: wrap;
-    min-width: 0;
-    max-width: 100%;
-    overflow: visible;
+    width: calc((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width));
   }
 
   body.homework-plan-sheet[data-page="v2-clases"] .homework-phone-trays .homework-ink-rail,
