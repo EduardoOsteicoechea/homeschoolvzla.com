@@ -620,7 +620,7 @@ func staleShortAnswerV2Sheet(planDay int, section string, sheet homeworkV2SheetD
 }
 
 func (a *App) currentHomeworkV2Sheet(ctx context.Context, planDay int, section string, sheet homeworkV2SheetDoc) homeworkV2SheetDoc {
-	if !staleEnglishV2Sheet(planDay, section, sheet) && !staleDay57MathV2Sheet(planDay, section, sheet) && !staleDay58MathV2Sheet(planDay, section, sheet) && !staleDay58ReviewV2Sheet(planDay, section, sheet) && !staleDay58BibleV2Sheet(planDay, section, sheet) && !staleShortAnswerV2Sheet(planDay, section, sheet) && !staleIMISheet(planDay, section, sheet) && !staleDT1BibleSheet(planDay, section, sheet) {
+	if !staleEnglishV2Sheet(planDay, section, sheet) && !staleDay57MathV2Sheet(planDay, section, sheet) && !staleDay58MathV2Sheet(planDay, section, sheet) && !staleDay58ReviewV2Sheet(planDay, section, sheet) && !staleDay58BibleV2Sheet(planDay, section, sheet) && !staleDay59BibleV2Sheet(planDay, section, sheet) && !staleShortAnswerV2Sheet(planDay, section, sheet) && !staleIMISheet(planDay, section, sheet) && !staleDT1BibleSheet(planDay, section, sheet) {
 		return sheet
 	}
 	generated, err := generateHomeworkV2Level(planDay, section, sheet.Level)
@@ -1032,6 +1032,23 @@ func staleEnglishV2Sheet(planDay int, section string, sheet homeworkV2SheetDoc) 
 	}
 	title := strings.TrimSpace(sheet.Title)
 	return title == "Inglés — Una pared distinta" || title == "Inglés — Sin el modelo a la vista"
+}
+
+func staleDay59BibleV2Sheet(planDay int, section string, sheet homeworkV2SheetDoc) bool {
+	if planDay != 59 || section != "bib" {
+		return false
+	}
+	hasCitation := false
+	for _, item := range sheet.Items {
+		text := item.Text
+		if strings.Contains(text, "Las trompetas del campamento") || strings.Contains(text, "Lo que aprendes hoy") {
+			return true
+		}
+		if strings.Contains(text, "Números 10, 11 y 12") {
+			hasCitation = true
+		}
+	}
+	return !hasCitation
 }
 
 func staleDay58BibleV2Sheet(planDay int, section string, sheet homeworkV2SheetDoc) bool {

@@ -36,7 +36,7 @@ La hoja de la semana 10, la del día 49, no es un texto de dos columnas anchas. 
 
 ## Las actividades
 
-Van en la hoja siguiente, separadas de la clase con `@@HOJA`.
+Van en la hoja siguiente, separadas de la clase con `@@HOJA`. Desde el día 59, Biblia no tiene hoja de explicación: la actividad empieza con la cita bíblica, un espacio en blanco y después las preguntas.
 
 `@@DICTADO` solo entra en Lenguaje, Identidad, Ciencias y Matemática. El bloque va después de `@@HOJA` y sigue hasta la marca siguiente (`@@HOJA`, `@@FIG`, `## ` o una pregunta numerada). El texto no se imprime: cada oración, hasta el punto, es una raya a lo ancho de la hoja. Esas rayas son un recuadro. En la actividad inmersiva, una barra de puntos dicta cada oración y se puede revisar esa oración o el dictado completo. El texto no viaja al navegador.
 

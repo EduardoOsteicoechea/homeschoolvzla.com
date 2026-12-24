@@ -152,6 +152,7 @@
 | web | Pedir una clase nueva la genera con las medidas del creador. Desde el día 59 la hoja usa Filas o Reticular, columnas, títulos, párrafos y una fila en blanco después del párrafo y antes del título, salvo que el título abra la columna. Biblia del día 59 enseña orden, gratitud y mirarse antes de juzgar, con quince preguntas. | La generación copiaba la hoja impresa y juntaba los recuadros con 1 mm, sin las filas en blanco del creador. |
 | web | En la hoja de clases, el texto del título, del párrafo y de la pregunta usa la fila de 3 mm, sin relleno. El título va en negrita. | Un título de una fila quedaba aplastado: el relleno y la letra de pantalla no cabían en 3 mm. |
 | web | En el teléfono, las clases recogen las barras laterales en las bandejas del menú. Queda solo el botón del menú, absoluto, arriba a la izquierda. Tableta y escritorio siguen con las barras fijas. | Las cuatro barras dejaban poco ancho para escribir con el dedo. |
+| web | En el teléfono, el menú abierto de clases es una sola columna, del ancho de la primera columna. Las barras van debajo del menú, no en fila. El teléfono girado sigue en ese diseño: se mira el lado corto, no solo el ancho. Desde el día 59, Biblia no lleva explicación: la cita va arriba, con su espacio en blanco, y después las preguntas. El mismo texto queda en DT1. | El menú de dos columnas y las barras tapaban la hoja, un teléfono girado se trataba como tableta, y la Biblia del feriado todavía explicaba antes de preguntar. |
 
 ## Siguiente, en orden
 

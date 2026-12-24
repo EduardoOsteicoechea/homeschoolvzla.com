@@ -89,17 +89,19 @@ Semestre, niño, imprimir.
 
 En tableta y en escritorio la barra 1 queda fija. La barra 2 queda fija mientras hay clase abierta. Las demás se abren según el modo.
 
-### Teléfono (`max-width: 47.999rem`)
+### Teléfono
 
 Solo en `/app/v2/clases`. Tableta y escritorio no cambian.
 
+El teléfono se reconoce por el lado corto de la pantalla, no solo por el ancho. En vertical el ancho es menor que 48 rem. Girado, el ancho pasa el de una tableta, pero el alto queda bajo: paisaje, alto menor que 40 rem, y el puntero es de dedo. Una tableta real mide 48 rem o más en su lado corto, también girada. Un escritorio suele tener puntero fino. Así el teléfono girado sigue en el diseño de teléfono.
+
 La barra 1 se oculta. Queda solo el botón del menú, arriba a la izquierda, en `position: absolute`, para que la clase ocupe el ancho debajo de ese botón.
 
-Las barras 1, 2, 3 y de progreso, y también las de preguntas y de dictado cuando el modo las abre, no quedan fijas al lado. Al pulsar el botón del menú, esas barras salen como bandejas junto al menú. Si la fila de bandejas no cabe, se desplaza de lado.
+Las barras 1, 2, 3 y de progreso, y también las de preguntas y de dictado cuando el modo las abre, no quedan fijas al lado. Al pulsar el botón del menú, el menú abierto es una sola columna, del ancho de la primera columna. La lista del menú va en esa columna, no en dos. Las barras van en esa misma columna, una debajo de otra. No se abren en fila hacia la derecha y no tapan la hoja.
 
-Desde esas bandejas se elige una herramienta. Después se pulsa fuera de las barras, o el botón del menú otra vez, y las bandejas se cierran. La herramienta queda elegida y se usa en la pantalla principal.
+Desde esa columna se elige una herramienta. Después se pulsa fuera de la columna, o el botón del menú otra vez, y la columna se cierra. La herramienta queda elegida y se usa en la pantalla principal.
 
-Los botones de cada barra no cambian de barra. En el teléfono se ven dentro de esas bandejas, no en una columna fija.
+Los botones de cada barra no cambian de barra. En el teléfono se ven dentro de esa columna, no en una barra fija al lado.
 
 ### Barra 2 — Clase
 
