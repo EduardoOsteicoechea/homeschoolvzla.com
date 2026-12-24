@@ -17,15 +17,15 @@
       "id": "bib",
       "label": "Biblia · Feriado",
       "objective": "Feriado nacional — Nochebuena",
-      "learning": "Lectura bíblica del día (feriado). Gén–Ester: Números 10, 11, 12 · Job–Mal: Salmos 102, 103 · NT: Juan 8, 9",
-      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "learning": "Orden, gratitud y humildad al juzgar. Gén–Ester: Números 10, 11, 12 · Job–Mal: Salmos 102, 103 · NT: Juan 8, 9",
+      "canDo": "Al terminar puedes explicar una señal, una queja, un agradecimiento y por qué te miras antes de juzgar.",
       "mode": "holiday",
       "activityKind": "bible",
-      "minutesEstimate": 10,
-      "topicShort": "el tema del día",
+      "minutesEstimate": 20,
+      "topicShort": "orden, gratitud y juicio",
       "activities": [
-        "Lee en silencio y marca un versículo clave (8–12 versículos si es largo).",
-        "Responde: ¿qué pasó? — 2 frases."
+        "Lee Números 10, 11 y 12, los Salmos 102 y 103, y Juan 8:9. Marca una idea de orden, una de gratitud y una de mirarte antes de juzgar.",
+        "Responde las quince preguntas: causa, comparación, sí o no con razón, cita y síntesis."
       ]
     }
   ]

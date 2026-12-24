@@ -243,6 +243,7 @@ func main() {
 	mux.HandleFunc("POST /api/eoschool/curriculum/homework-v2/fragment/set", app.postHomeworkV2FragmentSetHandler)
 	mux.HandleFunc("GET /api/auth/users/{id}/services", app.getUserServicesHandler)
 	mux.HandleFunc("PUT /api/auth/users/{id}/services", app.putUserServicesHandler)
+	mux.HandleFunc("POST /api/v1/homework-v2/generate", app.postHomeworkV2APIGenerateHandler)
 	mux.HandleFunc("POST /api/v1/homework-v2/sheet", app.postHomeworkV2APISheetHandler)
 	mux.HandleFunc("PUT /api/v1/homework-v2/sheet", app.putHomeworkV2APISheetHandler)
 	mux.HandleFunc("POST /api/v1/homework-v2/publish", app.postHomeworkV2APIPublishHandler)

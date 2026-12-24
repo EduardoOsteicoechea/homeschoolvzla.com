@@ -87,6 +87,7 @@ func (a *App) getHomeworkDocsHandler(w http.ResponseWriter, r *http.Request) {
 			{"method": "GET", "path": "/api/v1/homework/review-log", "query": []string{"id", "limit"}},
 			{"method": "POST", "path": "/api/v1/homework/evidence", "form": []string{"studentKey", "planDay", "section", "image"}},
 			{"method": "PUT", "path": "/api/v1/homework/attempt-drawing"},
+			{"method": "POST", "path": "/api/v1/homework-v2/generate", "does": "Genera la clase del día y la materia con las medidas del creador. Desde el día 59 usa Filas o Reticular, columnas y filas en blanco."},
 			{"method": "POST", "path": "/api/v1/homework-v2/sheet", "does": "Crea la clase vacía del autor. Antes de escribir, lee este catálogo."},
 			{"method": "PUT", "path": "/api/v1/homework-v2/sheet", "does": "Coloca cada ítem en la hoja de esa clase."},
 			{"method": "POST", "path": "/api/v1/homework-v2/publish", "does": "Publica la clase en el marketplace, bajo ese autor."},
@@ -114,7 +115,8 @@ func (a *App) getHomeworkDocsHandler(w http.ResponseWriter, r *http.Request) {
 			"homeworkV2": map[string]any{
 				"order": []string{
 					"Leer GET /api/v1/docs.",
-					"Crear la clase vacía del autor con POST /api/v1/homework-v2/sheet.",
+					"Pedir la clase nueva con POST /api/v1/homework-v2/generate. Desde el día 59 el servidor la coloca con la retícula del creador.",
+					"O crear la clase vacía del autor con POST /api/v1/homework-v2/sheet.",
 					"Colocar cada ítem con PUT /api/v1/homework-v2/sheet.",
 					"O entregar la clase hecha con POST /api/v1/homework-v2/from-json.",
 					"Bajar esa clase en el mismo JSON con GET o POST /api/v1/homework-v2/class-json.",
