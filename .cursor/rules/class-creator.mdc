@@ -5,7 +5,7 @@ alwaysApply: true
 
 # Clase desde el creador
 
-Desde el día 59, cada clase se crea en el creador de clases. La ruta es `/app/v2/creador`. El botón **Abrir en creador** de la clase abierta lleva a `/app/v2/creador?planDay=&section=`.
+Desde el día 59, cada clase se crea en el creador de clases. La ruta es `/app/v2/creador`. El botón **Abrir en creador** de la clase abierta lleva a `/app/v2/creador?planDay=&section=`. Al pedir una clase nueva, `POST /api/eoschool/curriculum/homework-v2/generate` y `POST /api/v1/homework-v2/generate` colocan esa clase con las coordenadas y las medidas de esta regla.
 
 Los días 1 a 58 no se rehacen con esta regla. Esos días siguen `update-class.mdc`, `pedir-clases.mdc`, `class-sheet-format.mdc` y `class-redaccion.mdc`. No se pisan sus hojas, ni su tinta, ni su disposición ya publicada.
 

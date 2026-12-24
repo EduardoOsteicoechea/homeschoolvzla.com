@@ -2468,7 +2468,7 @@ function setTool(tool) {
 function openSheetItem(item) {
   if (!item || state.mode !== "sheet") return;
   const classIndex = classUnits().findIndex((row) => row.id === item.id);
-  if (classIndex >= 0 && (item.kind === "unidad" || item.kind === "dictado")) {
+  if (classIndex >= 0 && (item.kind === "unidad" || item.kind === "dictado" || item.kind === "titulo" || item.kind === "parrafo" || item.kind === "iframe")) {
     state.classAt = classIndex;
     state.mode = "class";
     paintModes();

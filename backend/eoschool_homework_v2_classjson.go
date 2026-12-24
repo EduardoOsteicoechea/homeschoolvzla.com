@@ -108,6 +108,7 @@ func homeworkV2ClassJSONSchema() map[string]any {
 			"No uses milímetros, x, y, w ni h. El placing va en col, row, width y rows.",
 			"En lattice rows, width es porcentaje. En lattice grid, width es cantidad de celdas.",
 			"La primera línea de contenido es row 1. Si la actividad tiene título, ese título ocupa row 1 y la pregunta 1 empieza en row 2 de esa columna.",
+			"Desde el día 59, después de un parrafo va un blanco de una fila. Antes de un titulo va un blanco de una fila, salvo que ese titulo sea el primer ítem de su columna. Un solo blanco entre el párrafo y el título siguiente alcanza.",
 			"Cada pregunta lleva promptRows y answerRows. El servidor crea el recuadro de respuesta debajo, con el hueco de la hoja.",
 			"No inventes otra materia, otro día ni el tema de otra semana.",
 			"Si omites la hoja evidencia, el servidor añade las seis fotos.",
@@ -116,6 +117,7 @@ func homeworkV2ClassJSONSchema() map[string]any {
 			"docs":     "GET /api/v1/docs",
 			"upload":   "POST /api/v1/homework-v2/from-json",
 			"download": "POST /api/v1/homework-v2/class-json",
+			"generate": "POST /api/v1/homework-v2/generate y POST /api/eoschool/curriculum/homework-v2/generate",
 			"creator":  "POST /api/eoschool/curriculum/homework-v2/from-json y POST /api/eoschool/curriculum/homework-v2/class-json",
 		},
 		"example": homeworkV2ClassJSONExample(),
@@ -180,12 +182,14 @@ No mandes el recuadro de respuesta. El servidor lo crea.
 No uses x, y, w, h ni milímetros.
 
 Si la hoja de actividad tiene título, ese título ocupa row 1 de su columna y la pregunta 1 empieza en row 2.
+Desde el día 59, después de un parrafo va un blanco de una fila. Antes de un titulo va un blanco, salvo que el titulo abra la columna. Un blanco entre el párrafo y el título siguiente alcanza.
 questionType es identificacion, si-no, frase-corta, evidencia o recomendacion.
 hint es la pista de la respuesta. objective es el objetivo de la ficha.
 En Matemática, exercise es tabla, multiplicacion, division o redondeo, con a y b.
 
 Si omites la hoja evidencia, el servidor añade seis fotos.
-Para generar la clase: POST /api/v1/homework-v2/from-json con este JSON.
+Para pedir una clase nueva del día: POST /api/v1/homework-v2/generate con planDay y section. Desde el día 59 esa generación usa las medidas del creador.
+Para entregar una clase ya colocada: POST /api/v1/homework-v2/from-json con este JSON.
 Para bajar una clase ya colocada: POST /api/v1/homework-v2/class-json con la hoja guardada.
 
 Ejemplo:

@@ -21,30 +21,31 @@ import (
 )
 
 const (
-	colHomeworkV2Sheets   = "eoschool_homework_v2_sheets"
-	colHomeworkV2Assign   = "eoschool_homework_v2_assign"
-	colHomeworkV2Items    = "eoschool_homework_v2_items"
-	colHomeworkV2Devices  = "eoschool_homework_v2_devices"
-	colHomeworkV2DevFrags = "eoschool_homework_v2_device_frags"
-	colMarketplaceTutors  = "eoschool_marketplace_tutors"
-	colMarketplaceOffers  = "eoschool_marketplace_offers"
-	colMarketplaceNotes   = "eoschool_marketplace_messages"
-	colMarketplaceReqs    = "eoschool_marketplace_requests"
-	colCreditsWallet      = "eoschool_credits_wallet"
-	colCreditsLedger      = "eoschool_credits_ledger"
-	homeworkV2FromDay     = 56
-	homeworkV2PageW       = 279.4
-	homeworkV2PageH       = 215.9
-	homeworkV2Margin      = 6.0
-	homeworkV2Row         = 3.0
-	homeworkV2Gap         = 1.0
-	homeworkV2HeaderY     = 6.0
-	homeworkV2BlankTop    = 10.0
-	homeworkV2ContentY    = 14.0
-	homeworkV2InkMax      = 2_000_000
-	homeworkV2SheetMax    = 8 << 20
-	homeworkV2PlatformMin = 1
-	homeworkV2AuthorGain  = 1
+	colHomeworkV2Sheets      = "eoschool_homework_v2_sheets"
+	colHomeworkV2Assign      = "eoschool_homework_v2_assign"
+	colHomeworkV2Items       = "eoschool_homework_v2_items"
+	colHomeworkV2Devices     = "eoschool_homework_v2_devices"
+	colHomeworkV2DevFrags    = "eoschool_homework_v2_device_frags"
+	colMarketplaceTutors     = "eoschool_marketplace_tutors"
+	colMarketplaceOffers     = "eoschool_marketplace_offers"
+	colMarketplaceNotes      = "eoschool_marketplace_messages"
+	colMarketplaceReqs       = "eoschool_marketplace_requests"
+	colCreditsWallet         = "eoschool_credits_wallet"
+	colCreditsLedger         = "eoschool_credits_ledger"
+	homeworkV2FromDay        = 56
+	homeworkV2CreatorFromDay = 59
+	homeworkV2PageW          = 279.4
+	homeworkV2PageH          = 215.9
+	homeworkV2Margin         = 6.0
+	homeworkV2Row            = 3.0
+	homeworkV2Gap            = 1.0
+	homeworkV2HeaderY        = 6.0
+	homeworkV2BlankTop       = 10.0
+	homeworkV2ContentY       = 14.0
+	homeworkV2InkMax         = 2_000_000
+	homeworkV2SheetMax       = 8 << 20
+	homeworkV2PlatformMin    = 1
+	homeworkV2AuthorGain     = 1
 )
 
 var homeworkV2ItemID = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]{0,63}$`)
@@ -348,6 +349,12 @@ func generateHomeworkV2(planDay int, section string) (homeworkV2SheetDoc, error)
 				X: unit.X, Y: unit.Y, W: unit.W, H: unit.H,
 				Text: unit.Text, SVG: unit.SVG, Read: true, Section: section, PlanDay: planDay,
 			}
+			if planDay >= homeworkV2CreatorFromDay && section != "mat" {
+				item.Kind = homeworkV2CreatorKind(unit.Kind, unit.ID)
+				if item.Kind == "titulo" || item.Kind == "parrafo" {
+					item.SVG = ""
+				}
+			}
 			if item.ID == "" || !homeworkV2ItemID.MatchString(item.ID) {
 				item.ID = nextID("u")
 			}
@@ -453,7 +460,11 @@ func generateHomeworkV2(planDay int, section string) (homeworkV2SheetDoc, error)
 			}
 		}
 	}
-	homeworkV2FlowRows(&out)
+	if planDay >= homeworkV2CreatorFromDay {
+		homeworkV2CreatorPlace(&out)
+	} else {
+		homeworkV2FlowRows(&out)
+	}
 	photoSheet := len(out.Sheets) + 1
 	out.Sheets = append(out.Sheets, homeworkV2Page{Index: photoSheet, Kind: pdf.HomeworkKindEvidence, Header: homeworkV2Header(planDay, section, photoSheet), Lattice: homeworkV2Lattice(section, "")})
 	out.Items = append(out.Items, homeworkV2PhotoItems(photoSheet, section, planDay)...)
@@ -667,6 +678,139 @@ func (a *App) pushDT1BibleCopy(ctx context.Context, planDay int) {
 		want.Rev = 1
 		want.UpdatedAt = time.Now().UTC()
 		_, _ = a.homeworkV2Sheets().InsertOne(ctx, want)
+	}
+}
+
+func homeworkV2CreatorKind(pdfKind, id string) string {
+	switch pdfKind {
+	case "heading":
+		return "titulo"
+	case "paragraph":
+		return "parrafo"
+	case "question":
+		return "pregunta"
+	}
+	if strings.Contains(id, "-heading-") {
+		return "titulo"
+	}
+	return "parrafo"
+}
+
+func homeworkV2NextBlankID(doc *homeworkV2SheetDoc) string {
+	used := map[string]bool{}
+	for _, item := range doc.Items {
+		used[item.ID] = true
+	}
+	for n := 1; n < 10000; n++ {
+		id := "b" + strconv.Itoa(n)
+		if !used[id] {
+			return id
+		}
+	}
+	return "b1"
+}
+
+func homeworkV2InsertBlank(doc *homeworkV2SheetDoc, sheet int, x, w, y float64, section string, planDay int) {
+	doc.Items = append(doc.Items, homeworkV2Item{
+		ID: homeworkV2NextBlankID(doc), Kind: "blanco", Sheet: sheet,
+		X: x, Y: y, W: w, H: homeworkV2Row, Read: false, Section: section, PlanDay: planDay,
+	})
+}
+
+func homeworkV2CreatorPlace(doc *homeworkV2SheetDoc) {
+	if doc == nil || doc.Section == "mat" {
+		return
+	}
+	for i := range doc.Items {
+		item := &doc.Items[i]
+		if item.Kind == "unidad" {
+			item.Kind = homeworkV2CreatorKind("", item.ID)
+		}
+		if item.Kind == "titulo" || item.Kind == "parrafo" {
+			item.SVG = ""
+		}
+	}
+	cols := pdf.Day49Lattice().Columns
+	if len(cols) == 0 {
+		return
+	}
+	bottom := homeworkV2PageH - homeworkV2Margin
+	step := homeworkV2Row + homeworkV2Gap
+	for _, page := range doc.Sheets {
+		if page.Lattice == "grid" || page.Kind == pdf.HomeworkKindEvidence {
+			continue
+		}
+		dictation := false
+		var order []int
+		for i, item := range doc.Items {
+			if item.Sheet != page.Index {
+				continue
+			}
+			if item.Kind == "dictado" || item.Kind == "dictado-respuesta" {
+				dictation = true
+				break
+			}
+			if itemIsAnswerKind(item.Kind) || item.Kind == "blanco" {
+				continue
+			}
+			order = append(order, i)
+		}
+		if dictation || len(order) == 0 {
+			continue
+		}
+		sort.Slice(order, func(i, j int) bool {
+			a, b := doc.Items[order[i]], doc.Items[order[j]]
+			ac, bc := homeworkV2ColIndex(a.X, cols), homeworkV2ColIndex(b.X, cols)
+			if ac != bc {
+				return ac < bc
+			}
+			if a.Y != b.Y {
+				return a.Y < b.Y
+			}
+			return a.X < b.X
+		})
+		col := 0
+		y := homeworkV2ContentY
+		firstInCol := true
+		prevKind := ""
+		for n, idx := range order {
+			item := &doc.Items[idx]
+			h := homeworkV2FlowH(doc, item)
+			needBlank := item.Kind == "titulo" && !firstInCol && prevKind != "blanco"
+			need := h
+			if needBlank {
+				need += homeworkV2Row + homeworkV2Gap
+			}
+			if homeworkV2Heading(item) && n+1 < len(order) {
+				need += homeworkV2Gap + homeworkV2FlowH(doc, &doc.Items[order[n+1]])
+			}
+			if y > homeworkV2ContentY && y+need > bottom && col < len(cols)-1 {
+				col++
+				y = homeworkV2ContentY
+				firstInCol = true
+				prevKind = ""
+				needBlank = false
+			}
+			x := cols[col][0]
+			w := cols[col][1] - cols[col][0]
+			if needBlank {
+				homeworkV2InsertBlank(doc, page.Index, x, w, y, doc.Section, doc.PlanDay)
+				y += step
+				firstInCol = false
+				prevKind = "blanco"
+			}
+			item = &doc.Items[idx]
+			homeworkV2PlaceFlow(doc, item, x, w, y)
+			item.W = w
+			y += h + homeworkV2Gap
+			firstInCol = false
+			prevKind = item.Kind
+			if item.Kind == "parrafo" && y+homeworkV2Row <= bottom {
+				homeworkV2InsertBlank(doc, page.Index, x, w, y, doc.Section, doc.PlanDay)
+				y += step
+				prevKind = "blanco"
+			}
+		}
 	}
 }
 
@@ -1683,24 +1827,34 @@ func (a *App) postHomeworkV2GenerateHandler(w http.ResponseWriter, r *http.Reque
 		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
 		return
 	}
-	generated, err := generateHomeworkV2Level(body.PlanDay, strings.TrimSpace(body.Section), "3er grado")
-	if err != nil {
+	section := strings.TrimSpace(body.Section)
+	if _, err := generateHomeworkV2Level(body.PlanDay, section, "3er grado"); err != nil {
 		writeErr(w, r, http.StatusBadRequest, "invalid_request", "La generación empieza en el día 56.")
 		return
 	}
-	generated.Published = false
-	saved, err := a.saveHomeworkV2Sheet(r.Context(), user, generated)
-	if err == nil && strings.TrimSpace(body.Section) == "bib" {
-		if dt1, dtErr := generateHomeworkV2Level(body.PlanDay, "bib", gradeDT1); dtErr == nil {
-			dt1.Published = false
-			_, _ = a.saveHomeworkV2Sheet(r.Context(), user, dt1)
-		}
-	}
+	saved, err := a.saveGeneratedHomeworkV2(r.Context(), user, body.PlanDay, section, "3er grado")
 	if err != nil {
 		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"sheet": saved})
+}
+
+func (a *App) saveGeneratedHomeworkV2(ctx context.Context, user *User, planDay int, section, grade string) (homeworkV2SheetDoc, error) {
+	var empty homeworkV2SheetDoc
+	generated, err := generateHomeworkV2Level(planDay, section, grade)
+	if err != nil {
+		return empty, err
+	}
+	generated.Published = false
+	saved, err := a.saveHomeworkV2Sheet(ctx, user, generated)
+	if err == nil && section == "bib" && !isDT1Grade(grade) {
+		if dt1, dtErr := generateHomeworkV2Level(planDay, "bib", gradeDT1); dtErr == nil {
+			dt1.Published = false
+			_, _ = a.saveHomeworkV2Sheet(ctx, user, dt1)
+		}
+	}
+	return saved, err
 }
 
 func (a *App) saveHomeworkV2Sheet(ctx context.Context, user *User, body homeworkV2SheetDoc) (homeworkV2SheetDoc, error) {
@@ -2192,6 +2346,37 @@ func (a *App) homeworkV2APIUser(w http.ResponseWriter, r *http.Request) *User {
 		return nil
 	}
 	return user
+}
+
+func (a *App) postHomeworkV2APIGenerateHandler(w http.ResponseWriter, r *http.Request) {
+	user := a.homeworkV2APIUser(w, r)
+	if user == nil {
+		return
+	}
+	var body struct {
+		PlanDay int    `json:"planDay"`
+		Section string `json:"section"`
+		Level   string `json:"level"`
+	}
+	if err := readJSON(r, &body); err != nil {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	grade := strings.TrimSpace(body.Level)
+	if grade == "" {
+		grade = "3er grado"
+	}
+	section := strings.TrimSpace(body.Section)
+	if _, err := generateHomeworkV2Level(body.PlanDay, section, grade); err != nil {
+		writeErr(w, r, http.StatusBadRequest, "invalid_request", "La generación empieza en el día 56.")
+		return
+	}
+	saved, err := a.saveGeneratedHomeworkV2(r.Context(), user, body.PlanDay, section, grade)
+	if err != nil {
+		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"sheet": saved})
 }
 
 func (a *App) postHomeworkV2APISheetHandler(w http.ResponseWriter, r *http.Request) {
