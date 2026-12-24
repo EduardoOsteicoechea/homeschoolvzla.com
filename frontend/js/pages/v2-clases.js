@@ -265,16 +265,37 @@ function restorePhoneHome(node) {
   else home.parent.append(node);
 }
 
+function restorePhoneClassesButton() {
+  const dock = document.querySelector("[data-site-rail-dock]");
+  const classes = document.querySelector(".site-rail__classes");
+  if (!dock || !classes || classes.parentNode === dock) return;
+  const compare = [...dock.children].find((node) => node.getAttribute("aria-label") === "Comparación");
+  if (compare) dock.insertBefore(classes, compare);
+  else dock.append(classes);
+}
+
 function placePhoneMenuButton() {
   const button = document.querySelector("[data-site-menu]");
   const scroll = document.querySelector(".site-rail__scroll");
+  const menu = document.querySelector(".site-menu");
   if (!button || !scroll) return;
   rememberPhoneHome(button);
-  if (phoneClassLayout()) {
+  if (!phoneClassLayout()) {
+    restorePhoneClassesButton();
+    if (button.parentNode !== scroll) scroll.prepend(button);
+    return;
+  }
+  const traysOpen = Boolean(menu && !menu.hidden);
+  if (!traysOpen) {
+    restorePhoneClassesButton();
     if (button.parentNode !== document.body) document.body.append(button);
     return;
   }
-  if (button.parentNode !== scroll) scroll.prepend(button);
+  if (button.parentNode !== scroll || scroll.firstElementChild !== button) scroll.prepend(button);
+  const classes = document.querySelector(".site-rail__classes");
+  if (classes && (classes.parentNode !== scroll || button.nextElementSibling !== classes)) {
+    scroll.insertBefore(classes, button.nextSibling);
+  }
 }
 
 function ensurePhoneTrayRow() {
@@ -307,10 +328,10 @@ function layoutPhoneBars() {
   const main = document.querySelector("main");
   const task = document.querySelector("[data-homework-task]");
   if (!siteRail) return;
-  placePhoneMenuButton();
   const menuOpen = Boolean(menu && !menu.hidden);
   if (menuOpen) dockPhoneTrays();
   else undockPhoneTrays();
+  placePhoneMenuButton();
   siteRail.style.left = "";
   siteRail.style.width = "";
   railCollapsers.forEach((button) => {
