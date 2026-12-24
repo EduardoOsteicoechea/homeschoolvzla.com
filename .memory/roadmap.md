@@ -150,6 +150,7 @@
 | web | DT1 abre IMI Framework desde el día 58, con la lectura del 59 y About BS EN ISO 19650. Ese mismo día suma Blender, con el manual oficial en iframes. | El día 58 de DT1 solo tenía Biblia, y IMI empezaba el 59. |
 | web | El recuadro «Tú escribiste» de la revisión muestra el texto completo que leyó la IA. | La copia se cortaba a 180 letras, y una respuesta larga quedaba partida en «simboliz». |
 | web | Pedir una clase nueva la genera con las medidas del creador. Desde el día 59 la hoja usa Filas o Reticular, columnas, títulos, párrafos y una fila en blanco después del párrafo y antes del título, salvo que el título abra la columna. Biblia del día 59 enseña orden, gratitud y mirarse antes de juzgar, con quince preguntas. | La generación copiaba la hoja impresa y juntaba los recuadros con 1 mm, sin las filas en blanco del creador. |
+| web | En la hoja de clases, el texto del título, del párrafo y de la pregunta usa la fila de 3 mm, sin relleno. El título va en negrita. | Un título de una fila quedaba aplastado: el relleno y la letra de pantalla no cabían en 3 mm. |
 
 ## Siguiente, en orden
 
