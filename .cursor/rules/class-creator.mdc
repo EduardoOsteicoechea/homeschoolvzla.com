@@ -23,6 +23,8 @@ La clase se coloca sobre la retícula del creador. Cada caja cae en filas de 3 m
 
 Se puede trabajar en columnas: un fragmento puede ocupar una columna y el siguiente seguir en esa misma columna o en la de al lado. No hace falta llenar la hoja como un solo bloque de ancho completo.
 
+La hoja llena las cuatro columnas antes de abrir la hoja siguiente. El reparto no tiene que ser parejo: una columna puede quedar más corta que otra. Si la cuarta columna queda vacía y en la hoja siguiente hay contenido que cabe ahí, ese contenido vuelve a la cuarta columna. La hoja siguiente empieza solo cuando la cuarta ya no puede recibir el ítem que sigue.
+
 ## Filas en blanco
 
 El hueco es un fragmento `blanco` de una fila.
@@ -33,6 +35,8 @@ El hueco es un fragmento `blanco` de una fila.
 ```text
 ❌ BAD: un título pegado al párrafo anterior, en medio de la columna
 ✅ GOOD: párrafo, fila en blanco, título. Si el título abre la columna, empieza sin esa fila
+❌ BAD: la hoja 1 deja vacía la cuarta columna y la hoja 2 sigue con preguntas que cabían ahí
+✅ GOOD: la pregunta de la hoja 2 vuelve a la cuarta columna de la hoja 1 si cabe; la hoja 2 empieza solo cuando esa columna ya no puede recibirla
 ❌ BAD: rehacer el día 58 en el creador para cumplir esta regla
 ✅ GOOD: el día 58 se queda como está; desde el día 59 la clase nueva nace en el creador
 ```

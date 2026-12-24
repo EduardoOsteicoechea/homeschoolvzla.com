@@ -620,7 +620,7 @@ func staleShortAnswerV2Sheet(planDay int, section string, sheet homeworkV2SheetD
 }
 
 func (a *App) currentHomeworkV2Sheet(ctx context.Context, planDay int, section string, sheet homeworkV2SheetDoc) homeworkV2SheetDoc {
-	if !staleEnglishV2Sheet(planDay, section, sheet) && !staleDay57MathV2Sheet(planDay, section, sheet) && !staleDay58MathV2Sheet(planDay, section, sheet) && !staleDay58ReviewV2Sheet(planDay, section, sheet) && !staleDay58BibleV2Sheet(planDay, section, sheet) && !staleDay59BibleV2Sheet(planDay, section, sheet) && !staleShortAnswerV2Sheet(planDay, section, sheet) && !staleIMISheet(planDay, section, sheet) && !staleDT1BibleSheet(planDay, section, sheet) {
+	if !staleEnglishV2Sheet(planDay, section, sheet) && !staleDay57MathV2Sheet(planDay, section, sheet) && !staleDay58MathV2Sheet(planDay, section, sheet) && !staleDay58ReviewV2Sheet(planDay, section, sheet) && !staleDay58BibleV2Sheet(planDay, section, sheet) && !staleDay59BibleV2Sheet(planDay, section, sheet) && !staleFourColumnFillV2Sheet(planDay, section, sheet) && !staleShortAnswerV2Sheet(planDay, section, sheet) && !staleIMISheet(planDay, section, sheet) && !staleDT1BibleSheet(planDay, section, sheet) {
 		return sheet
 	}
 	generated, err := generateHomeworkV2Level(planDay, section, sheet.Level)
@@ -736,43 +736,20 @@ func homeworkV2CreatorPlace(doc *homeworkV2SheetDoc) {
 	}
 	bottom := homeworkV2PageH - homeworkV2Margin
 	step := homeworkV2Row + homeworkV2Gap
-	for _, page := range doc.Sheets {
-		if page.Lattice == "grid" || page.Kind == pdf.HomeworkKindEvidence {
+	homeworkV2DropFlowBlanks(doc)
+	groups := homeworkV2CreatorGroups(doc)
+	for _, group := range groups {
+		order := homeworkV2CreatorOrder(doc, group, cols)
+		if len(order) == 0 {
 			continue
 		}
-		dictation := false
-		var order []int
-		for i, item := range doc.Items {
-			if item.Sheet != page.Index {
-				continue
-			}
-			if item.Kind == "dictado" || item.Kind == "dictado-respuesta" {
-				dictation = true
-				break
-			}
-			if itemIsAnswerKind(item.Kind) || item.Kind == "blanco" {
-				continue
-			}
-			order = append(order, i)
-		}
-		if dictation || len(order) == 0 {
-			continue
-		}
-		sort.Slice(order, func(i, j int) bool {
-			a, b := doc.Items[order[i]], doc.Items[order[j]]
-			ac, bc := homeworkV2ColIndex(a.X, cols), homeworkV2ColIndex(b.X, cols)
-			if ac != bc {
-				return ac < bc
-			}
-			if a.Y != b.Y {
-				return a.Y < b.Y
-			}
-			return a.X < b.X
-		})
+		sheetPos := 0
+		page := group[sheetPos]
 		col := 0
 		y := homeworkV2ContentY
 		firstInCol := true
 		prevKind := ""
+		used := map[int]bool{page.Index: true}
 		for n, idx := range order {
 			item := &doc.Items[idx]
 			h := homeworkV2FlowH(doc, item)
@@ -784,12 +761,22 @@ func homeworkV2CreatorPlace(doc *homeworkV2SheetDoc) {
 			if homeworkV2Heading(item) && n+1 < len(order) {
 				need += homeworkV2Gap + homeworkV2FlowH(doc, &doc.Items[order[n+1]])
 			}
-			if y > homeworkV2ContentY && y+need > bottom && col < len(cols)-1 {
-				col++
+			if y > homeworkV2ContentY && y+need > bottom {
+				if col < len(cols)-1 {
+					col++
+				} else {
+					sheetPos++
+					if sheetPos >= len(group) {
+						group = append(group, homeworkV2AppendCreatorSheet(doc, page))
+					}
+					page = group[sheetPos]
+					col = 0
+				}
 				y = homeworkV2ContentY
 				firstInCol = true
 				prevKind = ""
 				needBlank = false
+				used[page.Index] = true
 			}
 			x := cols[col][0]
 			w := cols[col][1] - cols[col][0]
@@ -800,8 +787,10 @@ func homeworkV2CreatorPlace(doc *homeworkV2SheetDoc) {
 				prevKind = "blanco"
 			}
 			item = &doc.Items[idx]
+			item.Sheet = page.Index
 			homeworkV2PlaceFlow(doc, item, x, w, y)
 			item.W = w
+			homeworkV2MovePairSheet(doc, item)
 			y += h + homeworkV2Gap
 			firstInCol = false
 			prevKind = item.Kind
@@ -810,6 +799,178 @@ func homeworkV2CreatorPlace(doc *homeworkV2SheetDoc) {
 				y += step
 				prevKind = "blanco"
 			}
+		}
+		homeworkV2DropUnusedCreatorSheets(doc, group, used)
+	}
+	homeworkV2RenumberSheets(doc)
+}
+
+func homeworkV2DropFlowBlanks(doc *homeworkV2SheetDoc) {
+	kept := make([]homeworkV2Item, 0, len(doc.Items))
+	for _, item := range doc.Items {
+		if item.Kind == "blanco" && !homeworkV2SheetLocked(doc, item.Sheet) {
+			continue
+		}
+		kept = append(kept, item)
+	}
+	doc.Items = kept
+}
+
+func homeworkV2SheetLocked(doc *homeworkV2SheetDoc, sheet int) bool {
+	for _, page := range doc.Sheets {
+		if page.Index != sheet {
+			continue
+		}
+		if page.Lattice == "grid" || page.Kind == pdf.HomeworkKindEvidence {
+			return true
+		}
+		for _, item := range doc.Items {
+			if item.Sheet == sheet && (item.Kind == "dictado" || item.Kind == "dictado-respuesta") {
+				return true
+			}
+		}
+		return false
+	}
+	return false
+}
+
+func homeworkV2CreatorGroups(doc *homeworkV2SheetDoc) [][]homeworkV2Page {
+	pages := append([]homeworkV2Page(nil), doc.Sheets...)
+	sort.Slice(pages, func(i, j int) bool { return pages[i].Index < pages[j].Index })
+	var groups [][]homeworkV2Page
+	var current []homeworkV2Page
+	kind := ""
+	flush := func() {
+		if len(current) > 0 {
+			groups = append(groups, current)
+			current = nil
+			kind = ""
+		}
+	}
+	for _, page := range pages {
+		if homeworkV2SheetLocked(doc, page.Index) {
+			flush()
+			continue
+		}
+		pageKind := page.Kind
+		if pageKind == "" {
+			pageKind = pdf.HomeworkKindClass
+		}
+		if kind != "" && pageKind != kind {
+			flush()
+		}
+		kind = pageKind
+		current = append(current, page)
+	}
+	flush()
+	return groups
+}
+
+func homeworkV2CreatorOrder(doc *homeworkV2SheetDoc, pages []homeworkV2Page, cols [][2]float64) []int {
+	onSheet := map[int]bool{}
+	for _, page := range pages {
+		onSheet[page.Index] = true
+	}
+	var order []int
+	for i, item := range doc.Items {
+		if !onSheet[item.Sheet] {
+			continue
+		}
+		if itemIsAnswerKind(item.Kind) || item.Kind == "blanco" {
+			continue
+		}
+		order = append(order, i)
+	}
+	sort.Slice(order, func(i, j int) bool {
+		a, b := doc.Items[order[i]], doc.Items[order[j]]
+		if a.Sheet != b.Sheet {
+			return a.Sheet < b.Sheet
+		}
+		ac, bc := homeworkV2ColIndex(a.X, cols), homeworkV2ColIndex(b.X, cols)
+		if ac != bc {
+			return ac < bc
+		}
+		if a.Y != b.Y {
+			return a.Y < b.Y
+		}
+		return a.X < b.X
+	})
+	return order
+}
+
+func homeworkV2AppendCreatorSheet(doc *homeworkV2SheetDoc, like homeworkV2Page) homeworkV2Page {
+	index := 1
+	for _, page := range doc.Sheets {
+		if page.Index >= index {
+			index = page.Index + 1
+		}
+	}
+	kind := like.Kind
+	if kind == "" {
+		kind = pdf.HomeworkKindClass
+	}
+	page := homeworkV2Page{
+		Index: index, Kind: kind,
+		Header:  homeworkV2Header(doc.PlanDay, doc.Section, index),
+		Lattice: homeworkV2Lattice(doc.Section, like.Lattice),
+	}
+	doc.Sheets = append(doc.Sheets, page)
+	return page
+}
+
+func homeworkV2MovePairSheet(doc *homeworkV2SheetDoc, item *homeworkV2Item) {
+	if item == nil || item.PairID == "" {
+		return
+	}
+	for i := range doc.Items {
+		if doc.Items[i].ID == item.PairID {
+			doc.Items[i].Sheet = item.Sheet
+			return
+		}
+	}
+}
+
+func homeworkV2DropUnusedCreatorSheets(doc *homeworkV2SheetDoc, group []homeworkV2Page, used map[int]bool) {
+	drop := map[int]bool{}
+	for _, page := range group {
+		if !used[page.Index] {
+			drop[page.Index] = true
+		}
+	}
+	if len(drop) == 0 {
+		return
+	}
+	sheets := make([]homeworkV2Page, 0, len(doc.Sheets))
+	for _, page := range doc.Sheets {
+		if drop[page.Index] {
+			continue
+		}
+		sheets = append(sheets, page)
+	}
+	doc.Sheets = sheets
+	items := make([]homeworkV2Item, 0, len(doc.Items))
+	for _, item := range doc.Items {
+		if drop[item.Sheet] {
+			continue
+		}
+		items = append(items, item)
+	}
+	doc.Items = items
+}
+
+func homeworkV2RenumberSheets(doc *homeworkV2SheetDoc) {
+	pages := append([]homeworkV2Page(nil), doc.Sheets...)
+	sort.Slice(pages, func(i, j int) bool { return pages[i].Index < pages[j].Index })
+	remap := map[int]int{}
+	for i := range pages {
+		remap[pages[i].Index] = i + 1
+		pages[i].Index = i + 1
+		pages[i].Header = homeworkV2Header(doc.PlanDay, doc.Section, i+1)
+	}
+	doc.Sheets = pages
+	for i := range doc.Items {
+		if next, ok := remap[doc.Items[i].Sheet]; ok {
+			doc.Items[i].Sheet = next
 		}
 	}
 }
@@ -1049,6 +1210,62 @@ func staleDay59BibleV2Sheet(planDay int, section string, sheet homeworkV2SheetDo
 		}
 	}
 	return !hasCitation
+}
+
+func staleFourColumnFillV2Sheet(planDay int, section string, sheet homeworkV2SheetDoc) bool {
+	if planDay < homeworkV2CreatorFromDay || section == "mat" {
+		return false
+	}
+	cols := pdf.Day49Lattice().Columns
+	if len(cols) < 4 {
+		return false
+	}
+	type span struct {
+		kind    string
+		hasFlow bool
+		col4    bool
+	}
+	var spans []span
+	for _, page := range sheet.Sheets {
+		if page.Kind == pdf.HomeworkKindEvidence || page.Lattice == "grid" {
+			continue
+		}
+		kind := page.Kind
+		if kind == "" {
+			kind = pdf.HomeworkKindClass
+		}
+		row := span{kind: kind}
+		locked := false
+		for _, item := range sheet.Items {
+			if item.Sheet != page.Index {
+				continue
+			}
+			if item.Kind == "dictado" || item.Kind == "dictado-respuesta" {
+				locked = true
+				break
+			}
+			if itemIsAnswerKind(item.Kind) || item.Kind == "blanco" || item.Kind == "foto" {
+				continue
+			}
+			row.hasFlow = true
+			if homeworkV2ColIndex(item.X, cols) == len(cols)-1 {
+				row.col4 = true
+			}
+		}
+		if locked || !row.hasFlow {
+			continue
+		}
+		spans = append(spans, row)
+	}
+	for i := 0; i < len(spans)-1; i++ {
+		if spans[i].kind != spans[i+1].kind {
+			continue
+		}
+		if !spans[i].col4 && spans[i+1].hasFlow {
+			return true
+		}
+	}
+	return false
 }
 
 func staleDay58BibleV2Sheet(planDay int, section string, sheet homeworkV2SheetDoc) bool {
@@ -1333,7 +1550,11 @@ func (a *App) getHomeworkV2Handler(w http.ResponseWriter, r *http.Request) {
 		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
 		return
 	} else {
+		before := sheet.Rev
 		sheet = a.currentHomeworkV2Sheet(r.Context(), planDay, section, sheet)
+		if sheet.Rev != before {
+			a.remapHomeworkV2WorkSheets(r.Context(), ownerID, studentKey, planDay, section, sheet)
+		}
 	}
 	works, _ := a.listHomeworkV2Work(r.Context(), ownerID, studentKey, planDay, section)
 	writeJSON(w, http.StatusOK, map[string]any{
@@ -1382,6 +1603,36 @@ func (a *App) homeworkV2Access(r *http.Request, user *User) map[string]bool {
 		out[key] = doc.Services[key]
 	}
 	return out
+}
+
+func (a *App) remapHomeworkV2WorkSheets(ctx context.Context, owner, student string, day int, section string, sheet homeworkV2SheetDoc) {
+	if a == nil || a.db == nil {
+		return
+	}
+	works, err := a.listHomeworkV2Work(ctx, owner, student, day, section)
+	if err != nil {
+		return
+	}
+	byID := map[string]int{}
+	for _, item := range sheet.Items {
+		byID[item.ID] = item.Sheet
+	}
+	for _, work := range works {
+		next, ok := byID[work.ItemID]
+		if !ok || next == work.Sheet {
+			continue
+		}
+		oldID := work.ID
+		if oldID == "" {
+			oldID = homeworkV2WorkID(owner, student, day, section, work.Sheet, work.ItemID)
+		}
+		work.ID = homeworkV2WorkID(owner, student, day, section, next, work.ItemID)
+		work.Sheet = next
+		_, _ = a.homeworkV2Items().ReplaceOne(ctx, bson.M{"_id": work.ID}, work, options.Replace().SetUpsert(true))
+		if oldID != work.ID {
+			_, _ = a.homeworkV2Items().DeleteOne(ctx, bson.M{"_id": oldID})
+		}
+	}
 }
 
 func (a *App) listHomeworkV2Work(ctx context.Context, owner, student string, day int, section string) ([]homeworkV2WorkDoc, error) {
