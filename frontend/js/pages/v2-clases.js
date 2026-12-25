@@ -416,6 +416,8 @@ function stageObstructions() {
   return blocks;
 }
 
+const STAGE_FIT_PAD = 12;
+
 function stageFitRect() {
   if (!stage) return null;
   const box = stage.getBoundingClientRect();
@@ -1927,12 +1929,26 @@ function resetView() {
   state.panFrom = null;
 }
 
-function sheetNaturalSize() {
+function sheetNaturalSize(opts) {
   const rootSize = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-  return {
-    naturalW: sheetEl?.offsetWidth || (66 * rootSize),
-    naturalH: sheetEl?.offsetHeight || (51 * rootSize),
-  };
+  let naturalW = sheetEl?.offsetWidth || 66 * rootSize;
+  let naturalH = sheetEl?.offsetHeight || 51 * rootSize;
+  if (opts?.paintExtent && sheetEl) {
+    const page = currentPage();
+    const lattice = sheetLattice(state.section, page?.lattice);
+    if (lattice === "lines") {
+      const box = sheetEl.getBoundingClientRect();
+      for (const el of sheetEl.querySelectorAll(".v2-item__text")) {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        for (const rect of range.getClientRects()) {
+          naturalW = Math.max(naturalW, rect.right - box.left);
+          naturalH = Math.max(naturalH, rect.bottom - box.top);
+        }
+      }
+    }
+  }
+  return { naturalW, naturalH };
 }
 
 function fitSheetFont() {
@@ -1951,12 +1967,16 @@ function fitSheetFont() {
 function fitSheet() {
   if (!stage || !fit) return;
   fitSheetFont();
+  fit.style.transform = "none";
   const fitBox = stageFitRect();
-  const { naturalW, naturalH } = sheetNaturalSize();
+  const { naturalW, naturalH } = sheetNaturalSize({ paintExtent: true });
   if (!fitBox || !fitBox.width || !fitBox.height || !naturalW || !naturalH) return;
-  const zoom = Math.min(fitBox.width / naturalW, fitBox.height / naturalH) * state.userZoom;
-  const x = fitBox.insetX + (fitBox.width - naturalW * zoom) / 2 + state.panX;
-  const y = (fitBox.height - naturalH * zoom) / 2 + state.panY;
+  const pad = STAGE_FIT_PAD;
+  const fitW = Math.max(0, fitBox.width - pad * 2);
+  const fitH = Math.max(0, fitBox.height - pad * 2);
+  const zoom = Math.min(fitW / naturalW, fitH / naturalH) * state.userZoom;
+  const x = fitBox.insetX + pad + (fitW - naturalW * zoom) / 2 + state.panX;
+  const y = pad + (fitH - naturalH * zoom) / 2 + state.panY;
   fit.style.left = "0px";
   fit.style.top = "0px";
   fit.style.transformOrigin = "0 0";
@@ -1994,9 +2014,16 @@ function zoomSheetAt(clientX, clientY, factor) {
   if (!stage || !fit) return;
   const stageBox = stage.getBoundingClientRect();
   const fitBox = stageFitRect();
-  const { naturalW, naturalH } = sheetNaturalSize();
-  if (!stageBox.width || !stageBox.height || !fitBox || !fitBox.width || !fitBox.height || !naturalW || !naturalH) return;
-  const fitZoom = Math.min(fitBox.width / naturalW, fitBox.height / naturalH);
+  const pad = STAGE_FIT_PAD;
+  const fitW = fitBox ? Math.max(0, fitBox.width - pad * 2) : 0;
+  const fitH = fitBox ? Math.max(0, fitBox.height - pad * 2) : 0;
+  fitSheetFont();
+  const savedTransform = fit.style.transform;
+  fit.style.transform = "none";
+  const { naturalW, naturalH } = sheetNaturalSize({ paintExtent: true });
+  fit.style.transform = savedTransform;
+  if (!stageBox.width || !stageBox.height || !fitBox || !fitW || !fitH || !naturalW || !naturalH) return;
+  const fitZoom = Math.min(fitW / naturalW, fitH / naturalH);
   const oldZoom = fitZoom * state.userZoom;
   const nextUser = clampZoom(state.userZoom * factor);
   if (!oldZoom || nextUser === state.userZoom) {
@@ -2004,15 +2031,15 @@ function zoomSheetAt(clientX, clientY, factor) {
     return;
   }
   const newZoom = fitZoom * nextUser;
-  const oldX = fitBox.insetX + (fitBox.width - naturalW * oldZoom) / 2 + state.panX;
-  const oldY = (fitBox.height - naturalH * oldZoom) / 2 + state.panY;
+  const oldX = fitBox.insetX + pad + (fitW - naturalW * oldZoom) / 2 + state.panX;
+  const oldY = pad + (fitH - naturalH * oldZoom) / 2 + state.panY;
   const px = clientX - stageBox.left;
   const py = clientY - stageBox.top;
   const sheetX = (px - oldX) / oldZoom;
   const sheetY = (py - oldY) / oldZoom;
   state.userZoom = nextUser;
-  state.panX = px - sheetX * newZoom - fitBox.insetX - (fitBox.width - naturalW * newZoom) / 2;
-  state.panY = py - sheetY * newZoom - (fitBox.height - naturalH * newZoom) / 2;
+  state.panX = px - sheetX * newZoom - fitBox.insetX - pad - (fitW - naturalW * newZoom) / 2;
+  state.panY = py - sheetY * newZoom - pad - (fitH - naturalH * newZoom) / 2;
   fitSheet();
 }
 
