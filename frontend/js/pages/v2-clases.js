@@ -719,6 +719,10 @@ function build() {
   window.addEventListener("orientationchange", () => {
     layoutBars();
   });
+  window.matchMedia(PHONE_CLASS_MQ).addEventListener("change", () => {
+    if (!state.reviewHost || state.reviewHost.hidden || !state.reviewScore) return;
+    showScore(state.reviewScore.rows, state.reviewScore.average);
+  });
   window.addEventListener("online", () => { void flushQueue(); paintSync(); });
   window.addEventListener("offline", paintSync);
   document.addEventListener("fullscreenchange", paintRail);
@@ -2550,6 +2554,7 @@ function reviewHost() {
   document.body.append(host);
   host._title = title;
   host._body = body;
+  host._dialog = dialog;
   state.reviewHost = host;
   return host;
 }
@@ -2673,7 +2678,9 @@ function showScore(rows, average) {
     side.append(el("p", { class: "homework-task__verdict", "data-mark": band }, `Saliste ${verdict}.`));
   }
   if (one) side.append(gradeScoreBox("Puntaje de la pregunta", questionScore));
-  side.append(gradeScoreBox("Puntaje de la clase", classScore, "homework-task__grade-score--class"));
+  const classBox = gradeScoreBox("Puntaje de la clase", classScore, "homework-task__grade-score--class");
+  const phoneOne = one && phoneClassLayout();
+  if (!phoneOne) side.append(classBox);
   const body = el("div", { class: "homework-task__transcript" });
   const lines = [];
   for (const row of rows) {
@@ -2752,8 +2759,20 @@ function showScore(rows, average) {
   const actions = el("div", { class: "homework-task__grade-actions" });
   actions.append(copy, again);
   const main = el("div", { class: "homework-task__grade-main" });
-  main.append(body, actions);
-  host._body.replaceChildren(side, main);
+  const dialog = host._dialog;
+  const oldFoot = dialog.querySelector(".homework-task__grade-foot");
+  if (oldFoot) oldFoot.remove();
+  if (phoneOne) {
+    main.append(body);
+    host._body.replaceChildren(side, main);
+    const foot = el("div", { class: "homework-task__grade-foot" });
+    foot.append(classBox, actions);
+    dialog.append(foot);
+  } else {
+    main.append(body, actions);
+    host._body.replaceChildren(side, main);
+  }
+  state.reviewScore = { rows, average };
 }
 
 function setTool(tool) {

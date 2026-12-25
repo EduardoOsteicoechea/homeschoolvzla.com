@@ -7527,8 +7527,9 @@ body[data-page="agentes"] main {
 
   .homework-task__dialog--grade .homework-task__grade-split.one {
     display: grid;
-    grid-template-columns: 40% 60%;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
     gap: 0;
+    column-gap: var(--rail-gap);
   }
 
   .homework-task__grade-split.one .homework-task__grade-side,
@@ -7540,8 +7541,12 @@ body[data-page="agentes"] main {
     box-sizing: border-box;
   }
 
+  .homework-task__grade-split.one .homework-task__grade-side {
+    padding-right: 0;
+  }
+
   .homework-task__grade-split.one .homework-task__grade-main {
-    padding: var(--rail-gap);
+    padding: 0 var(--rail-gap) 0 0;
   }
 
   .homework-task__grade-split.one .homework-task__verdict-art {
@@ -7552,11 +7557,11 @@ body[data-page="agentes"] main {
     font-size: var(--font-size-md);
   }
 
-  .homework-task__grade-split.one .homework-task__grade-score-value {
+  .homework-task__dialog--grade:has(.homework-task__grade-split.one) .homework-task__grade-score-value {
     font-size: var(--font-size-lg);
   }
 
-  .homework-task__grade-split.one .homework-task__grade-score-label {
+  .homework-task__dialog--grade:has(.homework-task__grade-split.one) .homework-task__grade-score-label {
     font-size: var(--font-size-xs);
   }
 
@@ -7565,7 +7570,7 @@ body[data-page="agentes"] main {
   .homework-task__grade-split.one .homework-task__grade-ask-text,
   .homework-task__grade-split.one .homework-task__grade-wrote-text,
   .homework-task__grade-split.one .homework-task__grade-error-text {
-    font-size: 1.1rem;
+    font-size: var(--font-size-lg);
   }
 
   .homework-task__grade-split.one .homework-task__grade-main {
@@ -7579,7 +7584,7 @@ body[data-page="agentes"] main {
     flex-direction: column;
     min-height: 0;
     overflow: auto;
-    font-size: 1.1rem;
+    font-size: var(--font-size-lg);
   }
 
   .homework-task__grade-split.one .homework-task__transcript-item {
@@ -7596,32 +7601,59 @@ body[data-page="agentes"] main {
     flex: 1 0 0;
     min-height: min-content;
     overflow: auto;
+    padding: var(--rail-gap);
   }
 
   .homework-task__grade-split.one .homework-task__grade-ask-text,
   .homework-task__grade-split.one .homework-task__grade-wrote-text,
   .homework-task__grade-split.one .homework-task__grade-error-text {
+    padding-left: 0;
     overflow-wrap: break-word;
     word-break: normal;
-    line-height: 1.3;
+    line-height: 1.25;
   }
 
   .homework-task__grade-split.one .homework-task__grade-ask-text {
     font-weight: 400;
   }
 
-  .homework-task__grade-split.one .homework-task__grade-actions {
+  .homework-task__dialog--grade:has(.homework-task__grade-split.one) .homework-task__grade-actions {
     position: relative;
     z-index: 1;
-    margin-inline: calc(var(--rail-gap) * -1);
     background: var(--color-surface);
   }
 
-  .homework-task__grade-split.one .homework-task__grade-actions button {
+  .homework-task__dialog--grade:has(.homework-task__grade-split.one) .homework-task__grade-actions button {
     min-height: calc(var(--control-height) * 1.5);
     padding: calc(var(--control-padding-block) * 1.5) calc(var(--control-padding-inline) * 1.5);
     border-width: calc(var(--border-width) * 1.5);
     font-size: calc(var(--font-size-sm) * 1.5);
+  }
+
+  .homework-task__dialog--grade:has(.homework-task__grade-split.one) .homework-task__grade-foot {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--rail-gap);
+    width: 100%;
+    box-sizing: border-box;
+    padding: var(--rail-gap) var(--space-padding);
+    background: var(--color-surface);
+  }
+
+  .homework-task__dialog--grade:has(.homework-task__grade-split.one) .homework-task__grade-foot .homework-task__grade-score--class {
+    flex: 1 1 auto;
+    align-self: stretch;
+    justify-content: center;
+    gap: 0;
+    margin-top: 0;
+    min-width: 0;
+    padding: var(--rail-gap);
+  }
+
+  .homework-task__dialog--grade:has(.homework-task__grade-split.one) .homework-task__grade-foot .homework-task__grade-actions {
+    flex: 0 0 auto;
   }
 }
 
