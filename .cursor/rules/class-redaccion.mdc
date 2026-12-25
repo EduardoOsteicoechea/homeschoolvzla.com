@@ -32,7 +32,7 @@ No uses Resumen, Conclusión, Puntos principales ni Aprendizaje clave como títu
 - Desde el día 49 la retícula de cuatro columnas avanza sola. No pongas `@@COL`. Desde el día 59, esa colocación se hace en el creador (`class-creator.mdc`).
 - La clase llena la primera hoja y no pasa a otra.
 - Las preguntas, si las hay, empiezan en `@@HOJA`. No las mezcles con la explicación.
-- Desde el día 59, Biblia no lleva explicación. La cita bíblica va al principio de las preguntas, con su espacio en blanco, y después empiezan las preguntas.
+- Desde el día 59, Biblia sigue `biblia.mdc`: sin explicación, la cita primero, una fila en blanco y después las quince preguntas.
 - Inglés enseña a escribir, y cada día pide una escritura distinta. La primera vez que aparece una palabra en inglés, di en español qué significa.
 
 ## Si el tema ya se vio

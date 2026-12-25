@@ -1,0 +1,81 @@
+{
+  "planDay": 65,
+  "section": "bib",
+  "questions": [
+    {
+      "n": 1,
+      "prompt": "Contesta sí o no: en Números 24, ¿Balaam bendice a Israel?",
+      "kind": "si-no"
+    },
+    {
+      "n": 2,
+      "prompt": "Contesta con una frase corta: subraya, con tus palabras, un verbo importante de ",
+      "kind": "frase-corta"
+    },
+    {
+      "n": 3,
+      "prompt": "Contesta sí o no: ¿Números 25 cuenta que el pueblo se aparta y se une a otro cul",
+      "kind": "si-no"
+    },
+    {
+      "n": 4,
+      "prompt": "Elige una y escríbela: bendición o apartarse. Es lo que Números 24 muestra en la",
+      "kind": "eleccion"
+    },
+    {
+      "n": 5,
+      "prompt": "Escribe una pregunta de comprensión sobre Números 24 o 25 y respóndela con el te",
+      "kind": "frase-corta"
+    },
+    {
+      "n": 6,
+      "prompt": "Contesta sí o no: ¿el Salmo 117 es breve y llama a las naciones a alabar?",
+      "kind": "si-no"
+    },
+    {
+      "n": 7,
+      "prompt": "Contesta sí o no: ¿el Salmo 118 dice que la misericordia de Dios es para siempre",
+      "kind": "si-no"
+    },
+    {
+      "n": 8,
+      "prompt": "Escribe solo uno: 117 o 118. Es el más corto de los dos.",
+      "kind": "eleccion"
+    },
+    {
+      "n": 9,
+      "prompt": "Contesta con una frase corta: nombra una idea del Salmo 118.",
+      "kind": "frase-corta"
+    },
+    {
+      "n": 10,
+      "prompt": "Contesta sí o no: ¿estos salmos piden callar la alabanza?",
+      "kind": "si-no"
+    },
+    {
+      "n": 11,
+      "prompt": "Contesta sí o no: en Juan 16, ¿Jesús anuncia que enviará al Consolador?",
+      "kind": "si-no"
+    },
+    {
+      "n": 12,
+      "prompt": "Contesta sí o no: en Juan 17, ¿Jesús ora por sus discípulos?",
+      "kind": "si-no"
+    },
+    {
+      "n": 13,
+      "prompt": "Contesta con una oración: ¿qué pide Jesús en Juan 17 para los que le siguen?",
+      "kind": "frase-corta"
+    },
+    {
+      "n": 14,
+      "prompt": "Elige una y escríbela: el Consolador o un rey de la tierra. Es lo que Jesús prom",
+      "kind": "eleccion"
+    },
+    {
+      "n": 15,
+      "prompt": "Contesta con una frase corta de aplicación: ¿qué puede hacer tu familia hoy con ",
+      "kind": "frase-corta"
+    }
+  ]
+}

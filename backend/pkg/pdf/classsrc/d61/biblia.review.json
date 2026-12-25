@@ -1,0 +1,81 @@
+{
+  "planDay": 61,
+  "section": "bib",
+  "questions": [
+    {
+      "n": 1,
+      "prompt": "Contesta sí o no: en Números 15, ¿hay instrucciones para el pueblo sobre ofrenda",
+      "kind": "si-no"
+    },
+    {
+      "n": 2,
+      "prompt": "Contesta sí o no: ¿Números 16 cuenta que Coré se levanta contra Moisés?",
+      "kind": "si-no"
+    },
+    {
+      "n": 3,
+      "prompt": "Contesta con una frase corta: ¿qué pide el grupo de Coré?",
+      "kind": "frase-corta"
+    },
+    {
+      "n": 4,
+      "prompt": "Contesta sí o no: ¿el relato de Números 16 trata esa rebelión como un servicio a",
+      "kind": "si-no"
+    },
+    {
+      "n": 5,
+      "prompt": "Contesta con una oración: ¿qué diferencia hay entre servir y querer el puesto de",
+      "kind": "frase-corta"
+    },
+    {
+      "n": 6,
+      "prompt": "Contesta sí o no: ¿el Salmo 107 da gracias por la ayuda en el peligro?",
+      "kind": "si-no"
+    },
+    {
+      "n": 7,
+      "prompt": "Contesta sí o no: ¿el Salmo 108 es un canto de confianza?",
+      "kind": "si-no"
+    },
+    {
+      "n": 8,
+      "prompt": "Escribe solo una: gracias o queja. Es lo que abre el Salmo 107 cuando habla de l",
+      "kind": "eleccion"
+    },
+    {
+      "n": 9,
+      "prompt": "Contesta con una frase corta: nombra una ayuda que el Salmo 107 recuerda.",
+      "kind": "frase-corta"
+    },
+    {
+      "n": 10,
+      "prompt": "Contesta sí o no: ¿el Salmo 108 pide olvidar lo que Dios hizo?",
+      "kind": "si-no"
+    },
+    {
+      "n": 11,
+      "prompt": "Contesta sí o no: en Juan 11, ¿Jesús va a Betania por Lázaro?",
+      "kind": "si-no"
+    },
+    {
+      "n": 12,
+      "prompt": "Contesta sí o no: en Juan 13:3-15, ¿Jesús lava los pies de los discípulos?",
+      "kind": "si-no"
+    },
+    {
+      "n": 13,
+      "prompt": "Escribe solo una palabra de Juan 13:3-15 que ayude a explicar el servicio a los ",
+      "kind": "eleccion"
+    },
+    {
+      "n": 14,
+      "prompt": "Contesta con una oración: ¿por qué lavar los pies muestra servicio y no un premi",
+      "kind": "frase-corta"
+    },
+    {
+      "n": 15,
+      "prompt": "Contesta con una frase corta de aplicación: ¿qué servicio concreto puedes hacer ",
+      "kind": "frase-corta"
+    }
+  ]
+}

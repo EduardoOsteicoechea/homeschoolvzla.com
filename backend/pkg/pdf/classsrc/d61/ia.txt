@@ -1,0 +1,39 @@
+@@TITULO Inteligencia artificial — Consignas y piezas
+@@SUB Día 61 · 28 de diciembre de 2026
+
+Lo que aprendes hoy: a dictar qué debe verse y qué debe quedar fuera, y a justificar una corrección con una pieza visible.
+Esto es importante porque: en el taller esencial de la Galería de objetos antiguos, el agente solo registra. Tú decides y compruebas.
+
+## La escala
+Un punto vale 25 centímetros. Cuatro puntos valen 1 metro. Tú no mides. El ladrillo mide 0,8 centímetros de punto, 0,96 de alto y la placa 0,32.
+
+## Qué se arma
+La obra es una vitrina baja de la galería: suelo gris de 4 por 3 puntos, tres paredes de 2 ladrillos, color arena, sin tapa. Dentro va una vasija de 1 por 1, color café. Fuera no va una segunda vasija, ni un cartel, ni una tapa.
+
+Consigna es la frase exacta que dictas. Pieza es cada ladrillo o placa. Si una pieza no está en la consigna, no debe verse.
+
+## Cómo lo pides
+Un paso, por voz. Esperas el «Listo». Una foto rápida es un render preliminar. Si no coincide, pides el ajuste. Si sale blancuzca, dices «Baja la luz».
+
+## Los pasos
+Paso uno. «Deja el suelo gris de 4 por 3 puntos.»
+
+Paso dos. «Pon tres paredes color arena, de 2 ladrillos, sin tapa.»
+
+Paso tres. «Muéstrame una foto rápida de la vitrina.»
+
+Paso cuatro. «Pon una vasija café de 1 por 1 dentro, no fuera.»
+
+Paso cinco. «Muéstrame una foto rápida de la vasija.» Señalas el detalle que puedes comprobar: el café, el sitio dentro o que no hay una segunda vasija.
+
+Paso seis. «Pon el plástico, que no sea blanco puro.»
+
+Paso siete. «Pon la luz cálida de la ventana, y deja bajas la de ambiente y la de contra.»
+
+Paso ocho. «Pon la cámara de adentro y muéstrame una foto rápida.»
+
+Paso nueve. «Pon la cámara de arriba, en diagonal, y muéstrame una foto rápida.»
+
+Paso diez. «Haz las dos fotos finales y el video de cómo se arma la vitrina y se pone la vasija.»
+
+Paso once. Di qué armaste. Sube las fotos y el video en la hoja de evidencias. «Súbelos a mi sitio, el 28 de diciembre de 2026.»

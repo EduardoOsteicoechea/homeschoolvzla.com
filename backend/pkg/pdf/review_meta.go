@@ -7,7 +7,7 @@ import (
 	"strings"
 )
 
-//go:embed classsrc/d56/*.review.json classsrc/d57/*.review.json classsrc/d58/*.review.json classsrc/d59/*.review.json
+//go:embed classsrc/d56/*.review.json classsrc/d57/*.review.json classsrc/d58/*.review.json classsrc/d59/*.review.json classsrc/d6[0-5]/*.review.json
 var reviewMetaFiles embed.FS
 
 // ReviewAnswerMeta is the expected answer and the answer type for one question.
@@ -32,7 +32,7 @@ func ReviewAnswerMetas(planDay int, section string) []ReviewAnswerMeta {
 		"bib": "biblia", "len": "lenguaje", "ide": "identidad", "cie": "ciencias",
 		"mat": "matematica", "eng": "ingles", "ia": "ia",
 	}[section]
-	if name == "" || planDay < 51 || planDay > 60 {
+	if name == "" || planDay < 51 || planDay > 65 {
 		return nil
 	}
 	raw, err := reviewMetaFiles.ReadFile(fmt.Sprintf("classsrc/d%d/%s.review.json", planDay, name))

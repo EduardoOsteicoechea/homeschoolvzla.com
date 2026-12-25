@@ -1457,6 +1457,16 @@ func latticeMeta(planDay int) (level string, week int, date string, ok bool) {
 		return "3er", 12, "2026-12-24", true
 	case 60:
 		return "3er", 12, "2026-12-25", true
+	case 61:
+		return "3er", 13, "2026-12-28", true
+	case 62:
+		return "3er", 13, "2026-12-29", true
+	case 63:
+		return "3er", 13, "2026-12-30", true
+	case 64:
+		return "3er", 13, "2026-12-31", true
+	case 65:
+		return "3er", 13, "2027-01-01", true
 	default:
 		return "", 0, "", false
 	}
@@ -1517,7 +1527,7 @@ func renderSheetUnits(planDay int, section, src string, layout *SheetLayout) ([]
 		return nil, fmt.Errorf("sin retícula para el día %d", planDay)
 	}
 	var held []string
-	if section == "mat" && (planDay == 49 || (planDay >= 51 && planDay <= 58)) {
+	if section == "mat" && (planDay == 49 || (planDay >= 51 && planDay <= 63)) {
 		if cut := strings.Index(src, "\n@@HOJA"); cut >= 0 {
 			held = dictateBodies(src[cut:])
 			src = src[:cut]
@@ -1557,7 +1567,7 @@ func renderSheetUnits(planDay int, section, src string, layout *SheetLayout) ([]
 		answers = nil
 	}
 	items := parseUnitItems(src)
-	spread := planDay >= 51 && planDay <= 60
+	spread := planDay >= 51 && planDay <= 65
 	if strings.Contains(src, "@@MEDIO") {
 		flow.armEven(itemsUntil(items, "half"), 2)
 	} else if spread && planDay <= 58 && planDay != 56 && (section == "ia" || (section == "cie" && planDay != 55)) {
@@ -1748,7 +1758,7 @@ func renderSheetUnits(planDay int, section, src string, layout *SheetLayout) ([]
 			}
 		}
 	}
-	if section == "mat" && (planDay == 49 || (planDay >= 51 && planDay <= 58)) && !hidesSheetText(layout, planDay) {
+	if section == "mat" && (planDay == 49 || (planDay >= 51 && planDay <= 63)) && !hidesSheetText(layout, planDay) {
 		flow.attachMathPractice()
 	}
 	if planDay >= 51 && planDay <= 58 && planDay != 56 {

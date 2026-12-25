@@ -1,0 +1,23 @@
+---
+description: Desde el día 59, Biblia es cita, fila en blanco y quince preguntas, sin explicación.
+alwaysApply: true
+---
+
+# Biblia
+
+Desde el día 59, la materia Biblia no lleva explicación. La hoja empieza con la cita bíblica. Después va una fila en blanco. Después van las quince preguntas numeradas, de la 1 a la 15. La cita sale de las referencias de la ficha de ese día.
+
+Los días 1 a 58 no se reescriben con esta regla. Esos días siguen el texto que ya tienen.
+
+Biblia de 3er grado y de DT1 llevan la misma clase. El detalle está en `dt1-biblia.mdc`. Un feriado sigue en solo Biblia.
+
+La clase se crea en el creador, sobre la retícula, como dice `class-creator.mdc`. El hueco después de la cita es un fragmento `blanco` de una fila. La caja de respuesta empieza en la fila inmediata después de la pregunta.
+
+```text
+❌ BAD: una explicación, «Lo que aprendes hoy», o un dibujo antes de las preguntas
+✅ GOOD: la cita, una fila en blanco, y las quince preguntas
+❌ BAD: tres preguntas, o un símbolo para dibujar, en lugar de las quince
+✅ GOOD: quince preguntas numeradas, cada una con su caja de respuesta en la fila siguiente
+❌ BAD: reescribir la Biblia del día 58 para cumplir esta regla
+✅ GOOD: el día 58 se queda como está; desde el día 59 la Biblia nueva nace así
+```
