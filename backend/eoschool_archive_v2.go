@@ -274,8 +274,11 @@ func homeworkV2ArchiveSheetSVG(class homeworkV2SheetDoc, page homeworkV2Page, se
 	fmt.Fprintf(&b, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %.2f %.2f">`, homeworkV2PageW, homeworkV2PageH)
 	fmt.Fprintf(&b, `<rect width="%.2f" height="%.2f" fill="#ffffff"/>`, homeworkV2PageW, homeworkV2PageH)
 	lattice := homeworkV2Lattice(section, page.Lattice)
+	lines := lattice == homeworkV2LatticeLines && homeworkV2LinesDay(class.PlanDay, section)
 	if lattice == "grid" {
 		homeworkV2ArchiveGrid(&b)
+	} else if lines {
+		homeworkV2ArchiveLines(&b)
 	} else {
 		homeworkV2ArchiveLattice(&b)
 	}
@@ -292,7 +295,7 @@ func homeworkV2ArchiveSheetSVG(class homeworkV2SheetDoc, page homeworkV2Page, se
 		if item.Sheet != index {
 			continue
 		}
-		homeworkV2ArchiveItem(&b, item)
+		homeworkV2ArchiveItem(&b, item, lines)
 		if withInk {
 			work := works[strconv.Itoa(index)+"/"+item.ID]
 			homeworkV2ArchiveInk(&b, item, work)
@@ -326,7 +329,7 @@ func homeworkV2ArchiveInkSVG(class homeworkV2SheetDoc, page homeworkV2Page, work
 	return b.String()
 }
 
-func homeworkV2ArchiveItem(b *strings.Builder, item homeworkV2Item) {
+func homeworkV2ArchiveItem(b *strings.Builder, item homeworkV2Item, lines bool) {
 	if strings.TrimSpace(item.SVG) != "" {
 		fmt.Fprintf(b, `<g transform="translate(%.2f %.2f)">%s</g>`, item.X, item.Y, inkInner(item.SVG))
 		return
@@ -334,7 +337,7 @@ func homeworkV2ArchiveItem(b *strings.Builder, item homeworkV2Item) {
 	if strings.TrimSpace(item.Text) == "" || item.Kind == "mat" {
 		return
 	}
-	homeworkV2ArchiveText(b, item)
+	homeworkV2ArchiveText(b, item, lines)
 }
 
 func homeworkV2ArchiveInk(b *strings.Builder, item homeworkV2Item, work homeworkV2WorkDoc) bool {
@@ -350,10 +353,15 @@ func homeworkV2ArchiveInk(b *strings.Builder, item homeworkV2Item, work homework
 	return true
 }
 
-func homeworkV2ArchiveText(b *strings.Builder, item homeworkV2Item) {
-	const size = 2.6
-	const lineH = 3.3
+func homeworkV2ArchiveText(b *strings.Builder, item homeworkV2Item, lines bool) {
+	size := 2.6
+	lineH := 3.3
 	pad := 0.8
+	if lines {
+		size = 3
+		lineH = homeworkV2Line
+		pad = 0
+	}
 	maxW := item.W - 2*pad
 	if maxW < 4 {
 		maxW = item.W
@@ -363,9 +371,12 @@ func homeworkV2ArchiveText(b *strings.Builder, item homeworkV2Item) {
 	if item.PromptH > 0 && item.PromptH < item.H {
 		maxH = item.PromptH
 	}
-	lines := homeworkV2WrapText(item.Text, maxW, size)
+	wrapped := homeworkV2WrapText(item.Text, maxW, size)
 	y := item.Y + pad + size
-	for _, line := range lines {
+	if lines {
+		y = item.Y + homeworkV2LinePad + size*0.75
+	}
+	for _, line := range wrapped {
 		if y > item.Y+maxH {
 			break
 		}
@@ -404,6 +415,14 @@ func homeworkV2WrapText(text string, maxW, size float64) []string {
 		out = append(out, line)
 	}
 	return out
+}
+
+func homeworkV2ArchiveLines(b *strings.Builder) {
+	y := homeworkV2ContentY + homeworkV2LinePad
+	for y+homeworkV2Row <= homeworkV2PageH-homeworkV2Margin+0.001 {
+		fmt.Fprintf(b, `<rect x="%.2f" y="%.2f" width="%.2f" height="%.2f" fill="none" stroke="#e4e4e7" stroke-width="0.15"/>`, homeworkV2Margin, y, homeworkV2PageW-2*homeworkV2Margin, homeworkV2Row)
+		y += homeworkV2Line
+	}
 }
 
 func homeworkV2ArchiveLattice(b *strings.Builder) {

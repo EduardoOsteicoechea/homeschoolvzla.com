@@ -8831,6 +8831,14 @@ body[data-page="v2-clases"] .homework-task__sheet .v2-item__text {
   white-space: pre-wrap;
   overflow-wrap: break-word;
 }
+body[data-page="v2-creador"] .v2-sheet[data-lattice="lines"] .v2-item,
+body[data-page="v2-creador"] .v2-sheet[data-lattice="lines"] .v2-item__text,
+body[data-page="v2-clases"] .homework-task__sheet[data-lattice="lines"] .v2-item,
+body[data-page="v2-clases"] .homework-task__sheet[data-lattice="lines"] .v2-item__text,
+body[data-page="v2-clases"] .v2-sheet--ask[data-lattice="lines"] .v2-item,
+body[data-page="v2-clases"] .v2-sheet--ask[data-lattice="lines"] .v2-item__text {
+  overflow: visible;
+}
 body[data-page="v2-clases"] .homework-task__sheet .v2-item[data-kind="titulo"] .v2-item__text {
   font-weight: 650;
 }
