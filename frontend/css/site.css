@@ -7544,20 +7544,18 @@ body[data-page="agentes"] main {
     max-height: calc(var(--button-size) * 4);
   }
 
-  .homework-task__grade-split.one .homework-task__verdict {
-    font-size: var(--font-size-md);
-  }
-
-  .homework-task__grade-split.one .homework-task__grade-score-value {
-    font-size: var(--font-size-lg);
-  }
-
-  .homework-task__grade-split.one .homework-task__grade-score-label {
-    font-size: var(--font-size-xs);
-  }
-
-  .homework-task__dialog--grade:has(.homework-task__grade-split.one) .homework-task__dialog-title {
-    font-size: var(--font-size-md);
+  .homework-task__grade-split.one .homework-task__verdict,
+  .homework-task__grade-split.one .homework-task__grade-score-value,
+  .homework-task__grade-split.one .homework-task__grade-score-label,
+  .homework-task__dialog--grade:has(.homework-task__grade-split.one) .homework-task__dialog-title,
+  .homework-task__grade-split.one .homework-task__grade-ask-label,
+  .homework-task__grade-split.one .homework-task__grade-wrote-label,
+  .homework-task__grade-split.one .homework-task__grade-error-label,
+  .homework-task__dialog--grade .homework-task__grade-split.one .homework-task__transcript,
+  .homework-task__grade-split.one .homework-task__grade-ask-text,
+  .homework-task__grade-split.one .homework-task__grade-wrote-text,
+  .homework-task__grade-split.one .homework-task__grade-error-text {
+    font-size: 1.1rem;
   }
 
   .homework-task__grade-split.one .homework-task__grade-main {
@@ -7570,7 +7568,7 @@ body[data-page="agentes"] main {
     flex-direction: column;
     min-height: 0;
     overflow: hidden;
-    font-size: var(--font-size-md);
+    font-size: 1.1rem;
   }
 
   .homework-task__grade-split.one .homework-task__transcript-item {
@@ -7600,8 +7598,15 @@ body[data-page="agentes"] main {
     font-weight: 400;
   }
 
+  .homework-task__grade-split.one .homework-task__grade-actions {
+    margin-inline: calc(var(--space-padding) * -1);
+  }
+
   .homework-task__grade-split.one .homework-task__grade-actions button {
-    font-size: var(--font-size-sm);
+    min-height: calc(var(--control-height) * 1.5);
+    padding: calc(var(--control-padding-block) * 1.5) calc(var(--control-padding-inline) * 1.5);
+    border-width: calc(var(--border-width) * 1.5);
+    font-size: calc(var(--font-size-sm) * 1.5);
   }
 }
 
