@@ -374,10 +374,65 @@ function layoutPhoneBars() {
   if (menu) menu.style.left = "";
 }
 
+let refitClassSheetFrame = 0;
+
+function scheduleRefitClassSheet() {
+  if (refitClassSheetFrame) cancelAnimationFrame(refitClassSheetFrame);
+  refitClassSheetFrame = requestAnimationFrame(() => {
+    refitClassSheetFrame = requestAnimationFrame(() => {
+      refitClassSheetFrame = 0;
+      refitClassSheet();
+    });
+  });
+}
+
 function refitClassSheet() {
   if (document.body.classList.contains("homework-plan-sheet") || !state.data?.class) return;
   fitSheet();
   fitAskAnswer();
+}
+
+function stageObstructions() {
+  const blocks = [];
+  if (phoneClassLayout() && document.body.classList.contains("homework-phone-trays-on")) {
+    const trays = document.querySelector(".homework-phone-trays:not([hidden])");
+    if (trays) {
+      for (const node of trays.children) {
+        const rect = node.getBoundingClientRect();
+        if (rect.width > 0.5 && rect.height > 0.5) blocks.push(rect);
+      }
+    }
+    return blocks;
+  }
+  const siteRail = document.querySelector("[data-site-rail]");
+  if (siteRail && railVisible(siteRail)) blocks.push(siteRail.getBoundingClientRect());
+  for (const panel of [inkRail, zoomRail, progressRail, pairRail, dictateRail]) {
+    if (railVisible(panel)) blocks.push(panel.getBoundingClientRect());
+  }
+  const menu = document.querySelector(".site-menu:not([hidden])");
+  if (menu) blocks.push(menu.getBoundingClientRect());
+  const chat = document.querySelector(".chat-tray--immerse:not([hidden])");
+  if (chat) blocks.push(chat.getBoundingClientRect());
+  return blocks;
+}
+
+function stageFitRect() {
+  if (!stage) return null;
+  const box = stage.getBoundingClientRect();
+  if (!box.width || !box.height) return null;
+  let left = box.left;
+  const right = box.right;
+  for (const block of stageObstructions()) {
+    if (block.bottom <= box.top || block.top >= box.bottom) continue;
+    if (block.right <= box.left + 0.5 || block.left >= right) continue;
+    if (block.right > left) left = Math.max(left, block.right);
+  }
+  const width = Math.max(0, right - left);
+  return {
+    width: width || box.width,
+    height: box.height,
+    insetX: width ? left - box.left : 0,
+  };
 }
 
 function layoutBars() {
@@ -388,7 +443,7 @@ function layoutBars() {
   if (!siteRail) return;
   if (phoneClassLayout()) {
     layoutPhoneBars();
-    refitClassSheet();
+    scheduleRefitClassSheet();
     return;
   }
   placePhoneMenuButton();
@@ -469,7 +524,7 @@ function layoutBars() {
       node.style.left = contentLeft;
     });
   }
-  refitClassSheet();
+  scheduleRefitClassSheet();
 }
 
 function mountClassCollapsers() {
@@ -628,6 +683,9 @@ function build() {
   loader = el("div", { class: "homework-task__loading", role: "status", "aria-live": "polite", hidden: "" });
   loader.append(el("span", { class: "homework-task__spinner", "aria-hidden": "true" }), el("span", {}, "Cargando"));
   stage.append(loader);
+  if (typeof ResizeObserver !== "undefined") {
+    new ResizeObserver(() => scheduleRefitClassSheet()).observe(stage);
+  }
   clock = el("p", { class: "homework-task__time", hidden: "" });
   clockTimer = window.setInterval(paintClock, 1000);
   const work = el("div", { class: "homework-task__work" });
@@ -1481,6 +1539,7 @@ async function openClass(opts = {}) {
   showLoader(true);
   rememberURL();
   document.body.classList.remove("homework-plan-sheet");
+  if (inkRail) inkRail.hidden = false;
   if (modal) modal.hidden = true;
   const q = new URLSearchParams({ studentKey: state.studentKey, planDay: String(state.planDay), section: state.section });
   const res = await apiSend(`/eoschool/curriculum/homework-v2?${q}`);
@@ -1843,8 +1902,8 @@ async function paint() {
       onPhoto: state.data.access?.guardar === false ? null : (row, file) => void savePhoto(row, file),
     });
   }
-  fitSheet();
   paintModes();
+  scheduleRefitClassSheet();
   paintClock();
   await paintFragmentView();
 }
@@ -1892,12 +1951,12 @@ function fitSheetFont() {
 function fitSheet() {
   if (!stage || !fit) return;
   fitSheetFont();
-  const box = stage.getBoundingClientRect();
+  const fitBox = stageFitRect();
   const { naturalW, naturalH } = sheetNaturalSize();
-  if (!box.width || !box.height || !naturalW || !naturalH) return;
-  const zoom = Math.min(box.width / naturalW, box.height / naturalH) * state.userZoom;
-  const x = (box.width - naturalW * zoom) / 2 + state.panX;
-  const y = (box.height - naturalH * zoom) / 2 + state.panY;
+  if (!fitBox || !fitBox.width || !fitBox.height || !naturalW || !naturalH) return;
+  const zoom = Math.min(fitBox.width / naturalW, fitBox.height / naturalH) * state.userZoom;
+  const x = fitBox.insetX + (fitBox.width - naturalW * zoom) / 2 + state.panX;
+  const y = (fitBox.height - naturalH * zoom) / 2 + state.panY;
   fit.style.left = "0px";
   fit.style.top = "0px";
   fit.style.transformOrigin = "0 0";
@@ -1933,10 +1992,11 @@ function overSheetStage(event) {
 
 function zoomSheetAt(clientX, clientY, factor) {
   if (!stage || !fit) return;
-  const box = stage.getBoundingClientRect();
+  const stageBox = stage.getBoundingClientRect();
+  const fitBox = stageFitRect();
   const { naturalW, naturalH } = sheetNaturalSize();
-  if (!box.width || !box.height || !naturalW || !naturalH) return;
-  const fitZoom = Math.min(box.width / naturalW, box.height / naturalH);
+  if (!stageBox.width || !stageBox.height || !fitBox || !fitBox.width || !fitBox.height || !naturalW || !naturalH) return;
+  const fitZoom = Math.min(fitBox.width / naturalW, fitBox.height / naturalH);
   const oldZoom = fitZoom * state.userZoom;
   const nextUser = clampZoom(state.userZoom * factor);
   if (!oldZoom || nextUser === state.userZoom) {
@@ -1944,15 +2004,15 @@ function zoomSheetAt(clientX, clientY, factor) {
     return;
   }
   const newZoom = fitZoom * nextUser;
-  const oldX = (box.width - naturalW * oldZoom) / 2 + state.panX;
-  const oldY = (box.height - naturalH * oldZoom) / 2 + state.panY;
-  const px = clientX - box.left;
-  const py = clientY - box.top;
+  const oldX = fitBox.insetX + (fitBox.width - naturalW * oldZoom) / 2 + state.panX;
+  const oldY = (fitBox.height - naturalH * oldZoom) / 2 + state.panY;
+  const px = clientX - stageBox.left;
+  const py = clientY - stageBox.top;
   const sheetX = (px - oldX) / oldZoom;
   const sheetY = (py - oldY) / oldZoom;
   state.userZoom = nextUser;
-  state.panX = px - sheetX * newZoom - (box.width - naturalW * newZoom) / 2;
-  state.panY = py - sheetY * newZoom - (box.height - naturalH * newZoom) / 2;
+  state.panX = px - sheetX * newZoom - fitBox.insetX - (fitBox.width - naturalW * newZoom) / 2;
+  state.panY = py - sheetY * newZoom - (fitBox.height - naturalH * newZoom) / 2;
   fitSheet();
 }
 
