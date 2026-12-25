@@ -9367,8 +9367,8 @@ body[data-page="v2-clases"] .v2-ask-card .v2-item__text {
   body[data-page="v2-clases"] > [data-site-menu] {
     position: absolute;
     z-index: 23;
-    top: var(--rail-gap);
-    left: var(--rail-gap);
+    top: var(--space-padding);
+    left: var(--space-padding);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -9392,8 +9392,8 @@ body[data-page="v2-clases"] .v2-ask-card .v2-item__text {
 
   body[data-page="v2-clases"]:not(.homework-phone-trays-on) .site-rail {
     position: absolute;
-    top: var(--rail-gap);
-    left: var(--rail-gap);
+    top: var(--space-padding);
+    left: var(--space-padding);
     width: auto;
     height: auto;
     padding: 0;
@@ -9430,6 +9430,11 @@ body[data-page="v2-clases"] .v2-ask-card .v2-item__text {
     padding-top: 0;
     background: color-mix(in srgb, var(--color-bg) 35%, transparent);
     pointer-events: none;
+  }
+
+  body[data-page="v2-clases"] .homework-phone-trays .site-rail [data-site-menu] {
+    margin-top: var(--space-padding);
+    margin-left: var(--space-padding);
   }
 
   body[data-page="v2-clases"] .homework-phone-trays > * {

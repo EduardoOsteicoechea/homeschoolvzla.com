@@ -22,30 +22,33 @@ Si el cambio toca un botón, un saldo o un enlace de estas barras o del menú gl
 
 ## Menú global
 
-Lo arma `frontend/js/app.js`. Encabezado, en este orden: reducir texto, inicio, aumentar texto, tema, cerrar.
+Lo arma `frontend/js/app.js`. Encabezado, en este orden: tema, aumentar texto, reducir texto. El cierre queda a la derecha, como ahora. No hay icono de inicio en ese encabezado.
 
 Lista, en este orden, y cada uno solo si el rol lo permite:
 
-1. Clases (`/app/v2/clases`)
-2. Entrar (solo visita)
-3. Chat
-4. Salidas
-5. Proyectos
-6. Portafolios
-7. Progresos
-8. Programa
-9. Perfil (tutor, coordinator)
-10. Estudiantes (tutor, coordinator)
-11. Tutores (coordinator)
-12. Usuarios (admin)
-13. Preparación (admin)
-14. Creador (`/app/v2/creador`)
-15. Marketplace
-16. Planes (admin)
-17. X-ray
-18. Claves de API (admin)
-19. Agentes de IA (admin)
-20. Salir (con sesión)
+1. Inicio (`/`)
+2. Clases (`/app/v2/clases`)
+3. Entrar (solo visita)
+4. Chat
+5. Salidas
+6. Proyectos
+7. Portafolios
+8. Progresos
+9. Programa
+10. Perfil (tutor, coordinator)
+11. Estudiantes (tutor, coordinator)
+12. Tutores (coordinator)
+13. Usuarios (admin)
+14. Preparación (admin)
+15. Creador (`/app/v2/creador`)
+16. Marketplace
+17. Planes (admin)
+18. X-ray
+19. Claves de API (admin)
+20. Agentes de IA (admin)
+21. Salir (con sesión)
+
+En tableta y en escritorio la lista va en dos columnas: Inicio en la primera y Clases en la segunda. En el teléfono la lista va en una columna: Inicio primero y Clases segundo, debajo de Inicio.
 
 ## Barra 1 — menú del sitio
 
@@ -97,7 +100,7 @@ Solo en `/app/v2/clases`. Tableta y escritorio no cambian.
 
 El teléfono se reconoce por el lado corto de la pantalla, no solo por el ancho. En vertical el ancho es menor que 48 rem. Girado, el ancho pasa el de una tableta, pero el alto queda bajo: paisaje, alto menor que 40 rem, y el puntero es de dedo. Una tableta real mide 48 rem o más en su lado corto, también girada. Un escritorio suele tener puntero fino. Así el teléfono girado sigue en el diseño de teléfono.
 
-Con el menú cerrado, la barra 1 se oculta. Queda solo el botón del menú, arriba a la izquierda, en `position: absolute`, para que la clase ocupe el ancho debajo de ese botón.
+Con el menú cerrado, la barra 1 se oculta. Queda solo el botón del menú, arriba a la izquierda, en `position: absolute`, para que la clase ocupe el ancho debajo de ese botón. Ese botón deja un relleno de un borde, arriba y a la izquierda. La barra de iconos de la izquierda se queda. Tableta y escritorio no cambian ese espacio.
 
 Las barras 1, 2, 3 y de progreso, y también las de preguntas y de dictado cuando el modo las abre, no quedan fijas al lado mientras el menú está cerrado. Al pulsar el botón del menú, el menú abierto es una sola columna, del ancho de la primera columna. La lista del menú va en esa columna, no en dos. Esa columna es solo el menú principal: la bandeja que se abre delante de la primera barra izquierda.
 
