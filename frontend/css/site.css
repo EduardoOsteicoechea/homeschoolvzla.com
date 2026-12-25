@@ -524,6 +524,7 @@ body[data-page="entrar"] .form-stack .antibot {
 
 body[data-page="entrar"] .form-stack button {
   height: var(--control-height);
+  margin-top: calc(2rem - var(--rail-gap));
   margin-bottom: calc(2rem - 0.5rem);
 }
 
