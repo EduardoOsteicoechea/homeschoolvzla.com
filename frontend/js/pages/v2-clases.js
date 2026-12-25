@@ -22,7 +22,7 @@ import {
   splitParagraphs,
   svgFromInk,
   svgPlain,
-} from "/js/lib/v2-sheet.js?v=7";
+} from "/js/lib/v2-sheet.js?v=8";
 import {
   dropV2Queue,
   listV2Queue,
@@ -1821,13 +1821,15 @@ async function paint() {
   sheetEl.classList.add("v2-sheet");
   fitSheetFont();
   const lattice = sheetLattice(state.section, page?.lattice);
-  sheetEl.appendChild(blankSheetSVG(page?.header || "", lattice === "grid" ? "grid" : false, state.planDay));
+  sheetEl.dataset.lattice = lattice;
+  sheetEl.appendChild(blankSheetSVG(page?.header || "", lattice === "grid" ? "grid" : lattice === "lines" ? "lines" : false, state.planDay));
   const works = new Map((state.data.works || []).map((row) => [`${row.sheet}|${row.itemId}`, row]));
   for (const item of paintOrder(pageItems())) {
     const key = v2ItemKey(state.studentKey, state.planDay, state.section, item.sheet, item.id);
     const local = await readV2Item(key);
     const work = works.get(`${item.sheet}|${item.id}`);
     placeItem(sheetEl, item, {
+      lattice,
       svg: liveInk(item, local, work),
       score: work?.score ?? local?.score,
       photoUrl: item.kind === "foto"
@@ -1880,7 +1882,7 @@ function fitSheetFont() {
   const mm = width / PAGE_W;
   const page = currentPage();
   const lattice = sheetLattice(state.section, page?.lattice);
-  const step = lattice === "grid" ? 3 : 4;
+  const step = lattice === "grid" ? 3 : lattice === "lines" ? 6 : 4;
   sheetEl.style.fontSize = `${(3 * mm) / root}rem`;
   sheetEl.style.lineHeight = `${(step * mm) / root}rem`;
 }
@@ -2768,6 +2770,7 @@ function paintAsk() {
   const box = el("div", { class: "v2-sheet v2-sheet--ask" });
   box.dataset.frameW = String(frame.w);
   box.dataset.frameH = String(frame.h);
+  box.dataset.lattice = sheetLattice(state.section, currentPage()?.lattice);
   box.style.aspectRatio = `${frame.w} / ${frame.h}`;
   void readV2Item(v2ItemKey(state.studentKey, state.planDay, state.section, item.sheet, item.id)).then((local) => {
     const work = (state.data.works || []).find((row) => row.sheet === item.sheet && row.itemId === item.id);
@@ -2776,9 +2779,11 @@ function paintAsk() {
         pageW: frame.w,
         pageH: frame.h,
         ink: false,
+        lattice: sheetLattice(state.section, currentPage()?.lattice),
       });
     }
     placeItem(box, { ...item, x: item.x - frame.x, y: item.y - frame.y }, {
+      lattice: sheetLattice(state.section, currentPage()?.lattice),
       svg: liveInk(item, local, work),
       score: work?.score ?? local?.score,
       pageW: frame.w,
@@ -2831,7 +2836,7 @@ function fitAskFont(stage, frameW) {
   const mm = width / frameW;
   const page = currentPage();
   const lattice = sheetLattice(state.section, page?.lattice);
-  const step = lattice === "grid" ? 3 : 4;
+  const step = lattice === "grid" ? 3 : lattice === "lines" ? 6 : 4;
   stage.style.fontSize = `${(3 * mm) / root}rem`;
   stage.style.lineHeight = `${(step * mm) / root}rem`;
 }

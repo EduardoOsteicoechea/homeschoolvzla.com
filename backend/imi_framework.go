@@ -12,16 +12,16 @@ import (
 const (
 	gradeDT1          = "DT1"
 	levelSlugDT1      = "dt1"
-	sectionIMI         = "imi"
-	sectionBlender     = "bld"
-	imiFrameworkFrom   = 58
-	blenderDocsFrom    = 58
-	adminSelfEmail     = "eduardooost@gmail.com"
-	adminSelfStudent   = "eduardooost"
-	imiMortaHost       = "app.morta.io"
-	imiMortaHubPrefix  = "https://app.morta.io/hub/a690e3a3-aa56-4a14-bb59-887f9c743b31/document/"
-	blenderDocsHost    = "docs.blender.org"
-	blenderDocsPrefix  = "https://docs.blender.org/manual/"
+	sectionIMI        = "imi"
+	sectionBlender    = "bld"
+	imiFrameworkFrom  = 58
+	blenderDocsFrom   = 58
+	adminSelfEmail    = "eduardooost@gmail.com"
+	adminSelfStudent  = "eduardooost"
+	imiMortaHost      = "app.morta.io"
+	imiMortaHubPrefix = "https://app.morta.io/hub/a690e3a3-aa56-4a14-bb59-887f9c743b31/document/"
+	blenderDocsHost   = "docs.blender.org"
+	blenderDocsPrefix = "https://docs.blender.org/manual/"
 )
 
 type imiSlice struct {
@@ -279,7 +279,7 @@ func (a *App) homeworkV2StudentGrade(ctx context.Context, ownerID, studentKey st
 }
 
 func staleDT1BibleSheet(planDay int, section string, sheet homeworkV2SheetDoc) bool {
-	if section != "bib" || !isDT1Grade(sheet.Level) {
+	if section != "bib" || !isDT1Grade(sheet.Level) || homeworkV2SheetHasLines(sheet) {
 		return false
 	}
 	want, err := generateHomeworkV2Level(planDay, "bib", gradeDT1)

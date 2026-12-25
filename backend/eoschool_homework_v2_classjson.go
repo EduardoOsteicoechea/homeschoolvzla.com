@@ -62,8 +62,9 @@ func homeworkV2ClassJSONSchema() map[string]any {
 		"page": map[string]any{
 			"widthMm": 279.4, "heightMm": 215.9, "marginMm": 6, "contentYMm": 14,
 			"rowMm": 3, "gapMm": 1, "rowStepMm": 4, "gridCellMm": 3, "columns": 4,
-			"rowSheet":  "lattice rows. row 1 es la primera línea de contenido, y=14 mm. Cada fila siguiente suma 4 mm. rows, promptRows y answerRows cuentan filas de 3 mm con hueco de 1 mm: alto = rows*3 + (rows-1)*1. col 1 a 4 es la columna. Si col falta, es 1. col 0 usa el ancho útil de la hoja, de margen a margen. width es el porcentaje de ese ancho, de 1 a 100. 100 llena la columna.",
-			"gridSheet": "lattice grid. row 1 y col 1 son la primera celda de contenido. Cada celda mide 3 mm, sin hueco. width, rows, promptRows y answerRows son cantidades de celdas. El origen horizontal es el margen izquierdo.",
+			"rowSheet":   "lattice rows. row 1 es la primera línea de contenido, y=14 mm. Cada fila siguiente suma 4 mm. rows, promptRows y answerRows cuentan filas de 3 mm con hueco de 1 mm: alto = rows*3 + (rows-1)*1. col 1 a 4 es la columna. Si col falta, es 1. col 0 usa el ancho útil de la hoja, de margen a margen. width es el porcentaje de ese ancho, de 1 a 100. 100 llena la columna.",
+			"gridSheet":  "lattice grid. row 1 y col 1 son la primera celda de contenido. Cada celda mide 3 mm, sin hueco. width, rows, promptRows y answerRows son cantidades de celdas. El origen horizontal es el margen izquierdo.",
+			"linesSheet": "lattice lines, solo Biblia del día 59. row 1 es la primera línea de contenido, y=14 mm. Cada línea suma 6 mm: 1.5 mm, la letra de 3 mm y 1.5 mm. rows, promptRows y answerRows cuentan esas líneas. Un blanco es una línea de 6 mm. No es la generación por defecto.",
 		},
 		"classFields": map[string]any{
 			"format":    "obligatorio. Exactamente homework-v2-class.",
@@ -78,7 +79,7 @@ func homeworkV2ClassJSONSchema() map[string]any {
 		"sheetFields": map[string]any{
 			"index":   "número de hoja, desde 1.",
 			"kind":    "clase, actividad, evidencia o dictado.",
-			"lattice": "rows o grid. Si falta, Matemática usa grid y las demás materias usan rows.",
+			"lattice": "rows o grid. Si falta, Matemática usa grid y las demás materias usan rows. lines solo vale en la Biblia del día 59.",
 			"items":   "fragmentos de esa hoja, con placing.",
 		},
 		"itemFields": map[string]any{
@@ -160,7 +161,7 @@ section es bib, len, ide, cie, mat, eng o ia. planDay va de 56 a 200. level es 3
 
 Cada hoja tiene index, kind, lattice e items.
 kind de hoja: clase, actividad, evidencia o dictado.
-lattice: rows o grid. Matemática usa grid. Las demás materias usan rows, salvo que pidas lo contrario.
+lattice: rows o grid. Matemática usa grid. Las demás materias usan rows, salvo que pidas lo contrario. lines es solo la Biblia del día 59, con líneas de 6 mm, y no reemplaza la hoja de Filas.
 
 Cada ítem lleva id, kind, col, row, width y el alto.
 kind de ítem: titulo, parrafo, unidad, pregunta, dictado, foto, blanco, tabla, multiplicacion, division, redondeo o mat.
@@ -239,6 +240,9 @@ func parseHomeworkV2ClassJSON(raw []byte) (homeworkV2SheetDoc, string, error) {
 			hasEvidence = true
 		}
 		lattice := homeworkV2Lattice(section, sheet.Lattice)
+		if lattice == homeworkV2LatticeLines && !homeworkV2LinesDay(src.PlanDay, section) {
+			lattice = homeworkV2Lattice(section, "")
+		}
 		out.Sheets = append(out.Sheets, homeworkV2Page{
 			Index: index, Kind: kind, Header: homeworkV2Header(src.PlanDay, section, index), Lattice: lattice,
 		})
@@ -314,7 +318,7 @@ func homeworkV2ClassJSONItems(src homeworkV2ClassItemJSON, sheet int, lattice, s
 		}
 	}
 	gap := homeworkV2Gap
-	if lattice == "grid" {
+	if lattice == "grid" || lattice == homeworkV2LatticeLines {
 		gap = 0
 	}
 	prompt.PromptH = promptH
@@ -397,6 +401,28 @@ func homeworkV2ClassJSONBox(src homeworkV2ClassItemJSON, lattice string, pair bo
 			answerH = float64(answerRows) * homeworkV2Row
 		} else {
 			promptH = float64(rows) * homeworkV2Row
+		}
+		return x, y, w, promptH, answerH, nil
+	}
+	if lattice == homeworkV2LatticeLines {
+		col := 1
+		if src.Col != nil {
+			col = *src.Col
+		}
+		x, colW, boxErr := homeworkV2ClassJSONCol(col)
+		if boxErr != nil {
+			return 0, 0, 0, 0, 0, boxErr
+		}
+		if width > 100 {
+			width = 100
+		}
+		w = colW * width / 100
+		y = homeworkV2ContentY + float64(row-1)*homeworkV2Line
+		if pair {
+			promptH = float64(promptRows) * homeworkV2Line
+			answerH = float64(answerRows) * homeworkV2Line
+		} else {
+			promptH = float64(rows) * homeworkV2Line
 		}
 		return x, y, w, promptH, answerH, nil
 	}
@@ -549,6 +575,26 @@ func homeworkV2ItemToClassJSON(item, answer homeworkV2Item, lattice string) home
 		out.Kind = "foto"
 	}
 	pair := homeworkV2ClassJSONPaired(item.Kind)
+	if lattice == homeworkV2LatticeLines {
+		if pair {
+			promptH := item.PromptH
+			if promptH < homeworkV2Line {
+				promptH = item.H
+				if answer.H >= homeworkV2Line {
+					promptH = item.H - answer.H
+				}
+			}
+			out.PromptRows = homeworkV2ClassJSONLineRows(promptH)
+			if answer.H >= homeworkV2Line {
+				out.AnswerRows = homeworkV2ClassJSONLineRows(answer.H)
+			} else {
+				out.AnswerRows = 2
+			}
+		} else {
+			out.Rows = homeworkV2ClassJSONLineRows(item.H)
+		}
+		return out
+	}
 	if lattice == "grid" {
 		if pair {
 			promptH := item.PromptH
@@ -589,6 +635,14 @@ func homeworkV2ItemToClassJSON(item, answer homeworkV2Item, lattice string) home
 	return out
 }
 
+func homeworkV2ClassJSONLineRows(h float64) int {
+	n := int(math.Round(h / homeworkV2Line))
+	if n < 1 {
+		return 1
+	}
+	return n
+}
+
 func homeworkV2ClassJSONGridRows(h float64) int {
 	n := int(math.Round(h / homeworkV2Row))
 	if n < 1 {
@@ -598,6 +652,39 @@ func homeworkV2ClassJSONGridRows(h float64) int {
 }
 
 func homeworkV2ClassJSONPlace(item homeworkV2Item, lattice string) (col, row int, width float64) {
+	if lattice == homeworkV2LatticeLines {
+		row = int(math.Round((item.Y-homeworkV2ContentY)/homeworkV2Line)) + 1
+		if row < 1 {
+			row = 1
+		}
+		contentW := homeworkV2PageW - 2*homeworkV2Margin
+		if item.X <= homeworkV2Margin+1 && item.W >= contentW-2 {
+			width = math.Round(item.W / contentW * 100)
+			if width < 1 {
+				width = 1
+			}
+			if width > 100 {
+				width = 100
+			}
+			return 0, row, width
+		}
+		cols := pdf.Day49Lattice().Columns
+		col = 1
+		if len(cols) > 0 {
+			col = homeworkV2ColIndex(item.X, cols) + 1
+			colW := cols[col-1][1] - cols[col-1][0]
+			if colW > 0 {
+				width = math.Round(item.W / colW * 100)
+			}
+		}
+		if width < 1 {
+			width = 1
+		}
+		if width > 100 {
+			width = 100
+		}
+		return col, row, width
+	}
 	if lattice == "grid" {
 		col = int(math.Round((item.X-homeworkV2Margin)/homeworkV2Row)) + 1
 		if col < 1 {

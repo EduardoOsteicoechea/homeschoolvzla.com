@@ -5,6 +5,8 @@ const ROW = 3;
 const GAP = 1;
 const CELL = 3;
 const CONTENT_Y = 14;
+const LINE = 6;
+const LINE_PAD = 1.5;
 
 export function mm(n) {
   return `${n}mm`;
@@ -24,6 +26,23 @@ export function drawLattice(svg) {
     line.setAttribute("stroke-width", "0.15");
     svg.appendChild(line);
     y += ROW + GAP;
+  }
+}
+
+export function drawLines(svg) {
+  const ns = "http://www.w3.org/2000/svg";
+  let y = CONTENT_Y + LINE_PAD;
+  while (y + ROW <= PAGE_H - MARGIN + 0.001) {
+    const band = document.createElementNS(ns, "rect");
+    band.setAttribute("x", String(MARGIN));
+    band.setAttribute("y", String(y));
+    band.setAttribute("width", String(PAGE_W - 2 * MARGIN));
+    band.setAttribute("height", String(ROW));
+    band.setAttribute("fill", "none");
+    band.setAttribute("stroke", "#e4e4e7");
+    band.setAttribute("stroke-width", "0.15");
+    svg.appendChild(band);
+    y += LINE;
   }
 }
 
@@ -75,7 +94,7 @@ export function drawGrid(svg, day) {
 }
 
 export function sheetLattice(section, lattice) {
-  if (lattice === "grid" || lattice === "rows") return lattice;
+  if (lattice === "grid" || lattice === "rows" || lattice === "lines") return lattice;
   return section === "mat" ? "grid" : "rows";
 }
 
@@ -90,6 +109,7 @@ export function blankSheetSVG(header, showLattice, day) {
   bg.setAttribute("fill", "#ffffff");
   svg.appendChild(bg);
   if (showLattice === "grid") drawGrid(svg, day);
+  else if (showLattice === "lines") drawLines(svg);
   else if (showLattice) drawLattice(svg);
   const text = document.createElementNS(ns, "text");
   text.setAttribute("x", String(MARGIN));
@@ -138,9 +158,11 @@ export function placeItem(host, item, opts) {
     const p = document.createElement("p");
     p.className = "v2-item__text";
     p.textContent = item.text;
-    p.style.overflow = "hidden";
+    const lines = opts?.lattice === "lines";
+    p.style.overflow = lines ? "visible" : "hidden";
+    if (lines) box.style.overflow = "visible";
     if (item.promptH > 0 && item.h > 0) {
-      const textH = item.kind === "pregunta" ? item.promptH + GAP : item.promptH;
+      const textH = item.kind === "pregunta" ? item.promptH + (lines ? 0 : GAP) : item.promptH;
       p.style.height = `${(textH / item.h) * 100}%`;
     } else {
       p.style.height = "100%";
@@ -443,14 +465,19 @@ export function splitParagraphs(text) {
     .filter(Boolean);
 }
 
-export function snapModuleY(y) {
+export function snapModuleY(y, lattice) {
+  if (lattice === "lines") {
+    const n = Math.round((y - CONTENT_Y) / LINE);
+    return CONTENT_Y + Math.max(0, n) * LINE;
+  }
   const step = ROW + GAP;
   const n = Math.round((y - MARGIN) / step);
   return MARGIN + Math.max(0, n) * step;
 }
 
-export function moduleHeight(rows) {
+export function moduleHeight(rows, lattice) {
   const n = Math.max(1, rows);
+  if (lattice === "lines") return n * LINE;
   return n * ROW + (n - 1) * GAP;
 }
 
@@ -471,6 +498,12 @@ export function snapModuleBox(item, lattice) {
     item.h = snapGridSize(item.h);
     return;
   }
+  if (lattice === "lines") {
+    item.y = snapModuleY(item.y, "lines");
+    const rows = Math.max(1, Math.round(item.h / LINE));
+    item.h = moduleHeight(rows, "lines");
+    return;
+  }
   item.y = snapModuleY(item.y);
   const rows = Math.max(1, Math.round((item.h + GAP) / (ROW + GAP)));
   item.h = moduleHeight(rows);
@@ -483,15 +516,21 @@ export function snapSheetItems(items, lattice) {
     const parent = items.find((row) => row.id === item.pairId);
     if (!parent) continue;
     if (lattice !== "grid") {
-      if (parent.promptH > 0) parent.promptH = moduleHeight(Math.max(1, Math.round((parent.promptH + GAP) / (ROW + GAP))));
+      const gap = lattice === "lines" ? 0 : GAP;
+      if (parent.promptH > 0) {
+        const rows = lattice === "lines"
+          ? Math.max(1, Math.round(parent.promptH / LINE))
+          : Math.max(1, Math.round((parent.promptH + GAP) / (ROW + GAP)));
+        parent.promptH = moduleHeight(rows, lattice);
+      }
       item.x = parent.x;
       item.w = parent.w;
-      item.y = parent.y + (parent.promptH || 0) + GAP;
-      parent.h = (parent.promptH || 0) + GAP + item.h;
+      item.y = parent.y + (parent.promptH || 0) + gap;
+      parent.h = (parent.promptH || 0) + gap + item.h;
       item.x = Math.min(Math.max(parent.x, item.x), parent.x + parent.w - item.w);
       item.y = Math.min(Math.max(parent.y, item.y), parent.y + parent.h - item.h);
     }
   }
 }
 
-export { PAGE_W, PAGE_H, MARGIN, CONTENT_Y, ROW, GAP, CELL };
+export { PAGE_W, PAGE_H, MARGIN, CONTENT_Y, ROW, GAP, CELL, LINE };

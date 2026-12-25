@@ -39,6 +39,9 @@ const (
 	homeworkV2Margin         = 6.0
 	homeworkV2Row            = 3.0
 	homeworkV2Gap            = 1.0
+	homeworkV2Line           = 6.0
+	homeworkV2LinePad        = 1.5
+	homeworkV2LatticeLines   = "lines"
 	homeworkV2HeaderY        = 6.0
 	homeworkV2BlankTop       = 10.0
 	homeworkV2ContentY       = 14.0
@@ -109,13 +112,61 @@ type homeworkV2Page struct {
 }
 
 func homeworkV2Lattice(section, lattice string) string {
-	if lattice == "grid" || lattice == "rows" {
+	if lattice == "grid" || lattice == "rows" || lattice == homeworkV2LatticeLines {
 		return lattice
 	}
 	if section == "mat" {
 		return "grid"
 	}
 	return "rows"
+}
+
+func homeworkV2LinesDay(planDay int, section string) bool {
+	return planDay == 59 && section == "bib"
+}
+
+func homeworkV2DocLines(doc *homeworkV2SheetDoc) bool {
+	if doc == nil {
+		return false
+	}
+	for _, page := range doc.Sheets {
+		if page.Lattice == homeworkV2LatticeLines && page.Kind != pdf.HomeworkKindEvidence {
+			return true
+		}
+	}
+	return false
+}
+
+func homeworkV2SheetHasLines(sheet homeworkV2SheetDoc) bool {
+	return homeworkV2DocLines(&sheet)
+}
+
+func homeworkV2DocRow(doc *homeworkV2SheetDoc) float64 {
+	if homeworkV2DocLines(doc) {
+		return homeworkV2Line
+	}
+	return homeworkV2Row
+}
+
+func homeworkV2DocGap(doc *homeworkV2SheetDoc) float64 {
+	if homeworkV2DocLines(doc) {
+		return 0
+	}
+	return homeworkV2Gap
+}
+
+func homeworkV2DocStep(doc *homeworkV2SheetDoc) float64 {
+	return homeworkV2DocRow(doc) + homeworkV2DocGap(doc)
+}
+
+func homeworkV2DocBlockH(doc *homeworkV2SheetDoc, rows int) float64 {
+	if rows < 1 {
+		rows = 1
+	}
+	if homeworkV2DocLines(doc) {
+		return float64(rows) * homeworkV2Line
+	}
+	return homeworkV2BlockH(rows)
 }
 
 type homeworkV2AssignDoc struct {
@@ -471,6 +522,44 @@ func generateHomeworkV2(planDay int, section string) (homeworkV2SheetDoc, error)
 	return out, nil
 }
 
+func generateHomeworkV2LinesLevel(planDay int, section, grade string) (homeworkV2SheetDoc, error) {
+	var out homeworkV2SheetDoc
+	if !homeworkV2LinesDay(planDay, section) {
+		return out, fmt.Errorf("lines")
+	}
+	out, err := generateHomeworkV2Level(planDay, section, grade)
+	if err != nil {
+		return out, err
+	}
+	homeworkV2ApplyLines(&out)
+	return out, nil
+}
+
+func homeworkV2ApplyLines(doc *homeworkV2SheetDoc) {
+	if doc == nil || !homeworkV2LinesDay(doc.PlanDay, doc.Section) {
+		return
+	}
+	for i := range doc.Sheets {
+		if doc.Sheets[i].Kind == pdf.HomeworkKindEvidence {
+			continue
+		}
+		doc.Sheets[i].Lattice = homeworkV2LatticeLines
+	}
+	for i := range doc.Items {
+		item := &doc.Items[i]
+		if item.Kind == "foto" || item.Kind == "mat" || item.Kind == "mat-respuesta" {
+			continue
+		}
+		if item.Kind == "pregunta" && item.PromptH > 0 {
+			item.PromptH = float64(homeworkV2Rows(item.PromptH)) * homeworkV2Line
+		}
+		if item.H > 0 {
+			item.H = float64(homeworkV2Rows(item.H)) * homeworkV2Line
+		}
+	}
+	homeworkV2CreatorPlace(doc)
+}
+
 func homeworkV2SnapY(y float64) float64 {
 	step := homeworkV2Row + homeworkV2Gap
 	n := math.Round((y - homeworkV2Margin) / step)
@@ -551,11 +640,15 @@ func homeworkV2PromptRows(text string, width float64, planDay int) int {
 }
 
 func homeworkV2FitPrompt(item *homeworkV2Item, width float64) {
+	homeworkV2FitPromptDoc(nil, item, width)
+}
+
+func homeworkV2FitPromptDoc(doc *homeworkV2SheetDoc, item *homeworkV2Item, width float64) {
 	if item == nil || item.Kind != "pregunta" || width < 4 {
 		return
 	}
 	item.W = width
-	item.PromptH = homeworkV2BlockH(homeworkV2PromptRows(item.Text, width, item.PlanDay))
+	item.PromptH = homeworkV2DocBlockH(doc, homeworkV2PromptRows(item.Text, width, item.PlanDay))
 }
 
 func homeworkV2AnswerRows(kind, expected, prompt string, width float64) int {
@@ -593,7 +686,7 @@ func homeworkV2AnswerRows(kind, expected, prompt string, width float64) int {
 }
 
 func staleShortAnswerV2Sheet(planDay int, section string, sheet homeworkV2SheetDoc) bool {
-	if section == "mat" || planDay < homeworkV2FromDay {
+	if section == "mat" || planDay < homeworkV2FromDay || homeworkV2SheetHasLines(sheet) {
 		return false
 	}
 	short := false
@@ -629,6 +722,9 @@ func staleShortAnswerV2Sheet(planDay int, section string, sheet homeworkV2SheetD
 }
 
 func (a *App) currentHomeworkV2Sheet(ctx context.Context, planDay int, section string, sheet homeworkV2SheetDoc) homeworkV2SheetDoc {
+	if homeworkV2SheetHasLines(sheet) {
+		return sheet
+	}
 	if !staleEnglishV2Sheet(planDay, section, sheet) && !staleDay57MathV2Sheet(planDay, section, sheet) && !staleDay58MathV2Sheet(planDay, section, sheet) && !staleDay58ReviewV2Sheet(planDay, section, sheet) && !staleDay58BibleV2Sheet(planDay, section, sheet) && !staleDay59BibleV2Sheet(planDay, section, sheet) && !staleBibleRuleV2Sheet(planDay, section, sheet) && !staleFourColumnFillV2Sheet(planDay, section, sheet) && !staleAnswerNextRowV2Sheet(planDay, section, sheet) && !staleShortAnswerV2Sheet(planDay, section, sheet) && !staleIMISheet(planDay, section, sheet) && !staleDT1BibleSheet(planDay, section, sheet) {
 		return sheet
 	}
@@ -668,7 +764,7 @@ func (a *App) pushDT1BibleCopy(ctx context.Context, planDay int) {
 	found := false
 	for cur.Next(ctx) {
 		var prev homeworkV2SheetDoc
-		if cur.Decode(&prev) != nil || prev.ID == "" {
+		if cur.Decode(&prev) != nil || prev.ID == "" || homeworkV2SheetHasLines(prev) {
 			continue
 		}
 		found = true
@@ -722,7 +818,7 @@ func homeworkV2NextBlankID(doc *homeworkV2SheetDoc) string {
 func homeworkV2InsertBlank(doc *homeworkV2SheetDoc, sheet int, x, w, y float64, section string, planDay int) {
 	doc.Items = append(doc.Items, homeworkV2Item{
 		ID: homeworkV2NextBlankID(doc), Kind: "blanco", Sheet: sheet,
-		X: x, Y: y, W: w, H: homeworkV2Row, Read: false, Section: section, PlanDay: planDay,
+		X: x, Y: y, W: w, H: homeworkV2DocRow(doc), Read: false, Section: section, PlanDay: planDay,
 	})
 }
 
@@ -744,7 +840,9 @@ func homeworkV2CreatorPlace(doc *homeworkV2SheetDoc) {
 		return
 	}
 	bottom := homeworkV2PageH - homeworkV2Margin
-	step := homeworkV2Row + homeworkV2Gap
+	step := homeworkV2DocStep(doc)
+	row := homeworkV2DocRow(doc)
+	gap := homeworkV2DocGap(doc)
 	homeworkV2DropFlowBlanks(doc)
 	groups := homeworkV2CreatorGroups(doc)
 	for _, group := range groups {
@@ -764,16 +862,16 @@ func homeworkV2CreatorPlace(doc *homeworkV2SheetDoc) {
 			needBlank := item.Kind == "titulo" && !firstInCol && prevKind != "blanco"
 			for {
 				w := cols[col][1] - cols[col][0]
-				homeworkV2FitPrompt(item, w)
+				homeworkV2FitPromptDoc(doc, item, w)
 				h := homeworkV2FlowH(doc, item)
 				need := h
 				if needBlank {
-					need += homeworkV2Row + homeworkV2Gap
+					need += step
 				}
-				if homeworkV2Heading(item) && n+1 < len(order) {
+				if homeworkV2HeadingDoc(doc, item) && n+1 < len(order) {
 					next := &doc.Items[order[n+1]]
-					homeworkV2FitPrompt(next, w)
-					need += homeworkV2Gap + homeworkV2FlowH(doc, next)
+					homeworkV2FitPromptDoc(doc, next, w)
+					need += gap + homeworkV2FlowH(doc, next)
 				}
 				if y > homeworkV2ContentY && y+need > bottom {
 					if col < len(cols)-1 {
@@ -808,11 +906,14 @@ func homeworkV2CreatorPlace(doc *homeworkV2SheetDoc) {
 			item.Sheet = page.Index
 			homeworkV2PlaceFlow(doc, item, x, w, y)
 			item.W = w
+			if item.Kind != "pregunta" && item.H < h {
+				item.H = h
+			}
 			homeworkV2MovePairSheet(doc, item)
-			y += h + homeworkV2Gap
+			y += h + gap
 			firstInCol = false
 			prevKind = item.Kind
-			if item.Kind == "parrafo" && y+homeworkV2Row <= bottom {
+			if item.Kind == "parrafo" && y+row <= bottom {
 				homeworkV2InsertBlank(doc, page.Index, x, w, y, doc.Section, doc.PlanDay)
 				y += step
 				prevKind = "blanco"
@@ -1062,13 +1163,17 @@ func homeworkV2FlowRows(doc *homeworkV2SheetDoc) {
 }
 
 func homeworkV2Heading(item *homeworkV2Item) bool {
+	return homeworkV2HeadingDoc(nil, item)
+}
+
+func homeworkV2HeadingDoc(doc *homeworkV2SheetDoc, item *homeworkV2Item) bool {
 	if item == nil {
 		return false
 	}
 	if item.Kind == "titulo" {
 		return true
 	}
-	return item.Kind == "unidad" && (strings.Contains(item.ID, "-heading-") || item.H <= homeworkV2Row+0.2)
+	return item.Kind == "unidad" && (strings.Contains(item.ID, "-heading-") || item.H <= homeworkV2DocRow(doc)+0.2)
 }
 
 func itemIsAnswerKind(kind string) bool {
@@ -1088,13 +1193,15 @@ func homeworkV2ColIndex(x float64, cols [][2]float64) int {
 }
 
 func homeworkV2FlowH(doc *homeworkV2SheetDoc, item *homeworkV2Item) float64 {
+	row := homeworkV2DocRow(doc)
+	gap := homeworkV2DocGap(doc)
 	if item.Kind != "pregunta" {
-		if item.H < homeworkV2Row {
-			return homeworkV2Row
+		if item.H < row {
+			return row
 		}
 		return item.H
 	}
-	answerH := homeworkV2Row
+	answerH := row
 	for i := range doc.Items {
 		if doc.Items[i].ID == item.PairID {
 			answerH = doc.Items[i].H
@@ -1102,10 +1209,10 @@ func homeworkV2FlowH(doc *homeworkV2SheetDoc, item *homeworkV2Item) float64 {
 		}
 	}
 	promptH := item.PromptH
-	if promptH < homeworkV2Row {
+	if promptH < row {
 		promptH = item.H
 	}
-	return promptH + homeworkV2Gap + answerH
+	return promptH + gap + answerH
 }
 
 func homeworkV2PlaceFlow(doc *homeworkV2SheetDoc, item *homeworkV2Item, x, w, y float64) {
@@ -1115,10 +1222,12 @@ func homeworkV2PlaceFlow(doc *homeworkV2SheetDoc, item *homeworkV2Item, x, w, y 
 		return
 	}
 	item.W = w
-	homeworkV2FitPrompt(item, w)
+	homeworkV2FitPromptDoc(doc, item, w)
 	promptH := item.PromptH
-	if promptH < homeworkV2Row {
-		promptH = homeworkV2Row
+	row := homeworkV2DocRow(doc)
+	gap := homeworkV2DocGap(doc)
+	if promptH < row {
+		promptH = row
 	}
 	item.PromptH = promptH
 	for i := range doc.Items {
@@ -1128,8 +1237,8 @@ func homeworkV2PlaceFlow(doc *homeworkV2SheetDoc, item *homeworkV2Item, x, w, y 
 		answer := &doc.Items[i]
 		answer.X = x
 		answer.W = w
-		answer.Y = y + promptH + homeworkV2Gap
-		item.H = promptH + homeworkV2Gap + answer.H
+		answer.Y = y + promptH + gap
+		item.H = promptH + gap + answer.H
 		return
 	}
 	item.H = promptH
@@ -1246,7 +1355,7 @@ func staleBibleRuleV2Sheet(planDay int, section string, sheet homeworkV2SheetDoc
 }
 
 func staleDay59BibleV2Sheet(planDay int, section string, sheet homeworkV2SheetDoc) bool {
-	if planDay != 59 || section != "bib" {
+	if planDay != 59 || section != "bib" || homeworkV2SheetHasLines(sheet) {
 		return false
 	}
 	hasCitation := false
@@ -1263,7 +1372,7 @@ func staleDay59BibleV2Sheet(planDay int, section string, sheet homeworkV2SheetDo
 }
 
 func staleFourColumnFillV2Sheet(planDay int, section string, sheet homeworkV2SheetDoc) bool {
-	if planDay < homeworkV2CreatorFromDay || section == "mat" {
+	if planDay < homeworkV2CreatorFromDay || section == "mat" || homeworkV2SheetHasLines(sheet) {
 		return false
 	}
 	cols := pdf.Day49Lattice().Columns
@@ -1319,7 +1428,7 @@ func staleFourColumnFillV2Sheet(planDay int, section string, sheet homeworkV2She
 }
 
 func staleAnswerNextRowV2Sheet(planDay int, section string, sheet homeworkV2SheetDoc) bool {
-	if planDay < homeworkV2CreatorFromDay || section == "mat" {
+	if planDay < homeworkV2CreatorFromDay || section == "mat" || homeworkV2SheetHasLines(sheet) {
 		return false
 	}
 	for _, item := range sheet.Items {
@@ -2163,12 +2272,27 @@ func (a *App) postHomeworkV2GenerateHandler(w http.ResponseWriter, r *http.Reque
 	var body struct {
 		PlanDay int    `json:"planDay"`
 		Section string `json:"section"`
+		Lattice string `json:"lattice"`
 	}
 	if err := readJSON(r, &body); err != nil {
 		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
 		return
 	}
 	section := strings.TrimSpace(body.Section)
+	lattice := strings.TrimSpace(body.Lattice)
+	if lattice == homeworkV2LatticeLines {
+		if _, err := generateHomeworkV2LinesLevel(body.PlanDay, section, "3er grado"); err != nil {
+			writeErr(w, r, http.StatusBadRequest, "invalid_request", "La hoja de líneas es solo la Biblia del día 59.")
+			return
+		}
+		saved, err := a.saveGeneratedHomeworkV2Lines(r.Context(), user, body.PlanDay, section, "3er grado")
+		if err != nil {
+			a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"sheet": saved})
+		return
+	}
 	if _, err := generateHomeworkV2Level(body.PlanDay, section, "3er grado"); err != nil {
 		writeErr(w, r, http.StatusBadRequest, "invalid_request", "La generación empieza en el día 56.")
 		return
@@ -2196,6 +2320,56 @@ func (a *App) saveGeneratedHomeworkV2(ctx context.Context, user *User, planDay i
 		}
 	}
 	return saved, err
+}
+
+func (a *App) saveGeneratedHomeworkV2Lines(ctx context.Context, user *User, planDay int, section, grade string) (homeworkV2SheetDoc, error) {
+	var empty homeworkV2SheetDoc
+	generated, err := generateHomeworkV2LinesLevel(planDay, section, grade)
+	if err != nil {
+		return empty, err
+	}
+	generated.Published = false
+	if prev, ok := a.findHomeworkV2LinesSheet(ctx, user.ID, planDay, section, grade); ok {
+		generated.ID = prev.ID
+		generated.Uses = prev.Uses
+	}
+	saved, err := a.saveHomeworkV2Sheet(ctx, user, generated)
+	if err == nil && section == "bib" && !isDT1Grade(grade) {
+		if dt1, dtErr := generateHomeworkV2LinesLevel(planDay, "bib", gradeDT1); dtErr == nil {
+			dt1.Published = false
+			if prev, ok := a.findHomeworkV2LinesSheet(ctx, user.ID, planDay, "bib", gradeDT1); ok {
+				dt1.ID = prev.ID
+				dt1.Uses = prev.Uses
+			}
+			_, _ = a.saveHomeworkV2Sheet(ctx, user, dt1)
+		}
+	}
+	return saved, err
+}
+
+func (a *App) findHomeworkV2LinesSheet(ctx context.Context, authorID string, planDay int, section, grade string) (homeworkV2SheetDoc, bool) {
+	var empty homeworkV2SheetDoc
+	if a == nil || a.db == nil || authorID == "" {
+		return empty, false
+	}
+	cur, err := a.homeworkV2Sheets().Find(ctx, bson.M{
+		"author_id": authorID,
+		"plan_day":  planDay,
+		"section":   section,
+		"level":     homeworkV2GradeLabel(grade),
+	})
+	if err != nil {
+		return empty, false
+	}
+	defer cur.Close(ctx)
+	for cur.Next(ctx) {
+		var row homeworkV2SheetDoc
+		if cur.Decode(&row) != nil || row.ID == "" || !homeworkV2SheetHasLines(row) {
+			continue
+		}
+		return row, true
+	}
+	return empty, false
 }
 
 func (a *App) saveHomeworkV2Sheet(ctx context.Context, user *User, body homeworkV2SheetDoc) (homeworkV2SheetDoc, error) {
@@ -2233,7 +2407,11 @@ func (a *App) saveHomeworkV2Sheet(ctx context.Context, user *User, body homework
 		body.Sheets = []homeworkV2Page{{Index: 1, Kind: pdf.HomeworkKindClass, Header: homeworkV2Header(body.PlanDay, body.Section, 1), Lattice: homeworkV2Lattice(body.Section, "")}}
 	}
 	for i := range body.Sheets {
-		body.Sheets[i].Lattice = homeworkV2Lattice(body.Section, body.Sheets[i].Lattice)
+		lattice := homeworkV2Lattice(body.Section, body.Sheets[i].Lattice)
+		if lattice == homeworkV2LatticeLines && !homeworkV2LinesDay(body.PlanDay, body.Section) {
+			lattice = homeworkV2Lattice(body.Section, "")
+		}
+		body.Sheets[i].Lattice = lattice
 	}
 	now := time.Now().UTC()
 	if body.ID == "" {
@@ -2698,6 +2876,7 @@ func (a *App) postHomeworkV2APIGenerateHandler(w http.ResponseWriter, r *http.Re
 		PlanDay int    `json:"planDay"`
 		Section string `json:"section"`
 		Level   string `json:"level"`
+		Lattice string `json:"lattice"`
 	}
 	if err := readJSON(r, &body); err != nil {
 		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
@@ -2708,6 +2887,19 @@ func (a *App) postHomeworkV2APIGenerateHandler(w http.ResponseWriter, r *http.Re
 		grade = "3er grado"
 	}
 	section := strings.TrimSpace(body.Section)
+	if strings.TrimSpace(body.Lattice) == homeworkV2LatticeLines {
+		if _, err := generateHomeworkV2LinesLevel(body.PlanDay, section, grade); err != nil {
+			writeErr(w, r, http.StatusBadRequest, "invalid_request", "La hoja de líneas es solo la Biblia del día 59.")
+			return
+		}
+		saved, err := a.saveGeneratedHomeworkV2Lines(r.Context(), user, body.PlanDay, section, grade)
+		if err != nil {
+			a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"sheet": saved})
+		return
+	}
 	if _, err := generateHomeworkV2Level(body.PlanDay, section, grade); err != nil {
 		writeErr(w, r, http.StatusBadRequest, "invalid_request", "La generación empieza en el día 56.")
 		return

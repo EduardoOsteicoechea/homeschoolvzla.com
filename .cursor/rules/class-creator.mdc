@@ -20,6 +20,7 @@ La clase se coloca sobre la retícula del creador. Cada caja cae en filas de 3 m
 - Las materias de texto usan **Filas** (`lattice` `rows`). Hay cuatro columnas, `col` 1 a 4. `col` 0 usa el ancho útil de la hoja.
 - Matemática usa **Reticular** (`lattice` `grid`), la cuadrícula de celdas de 3 mm.
 - El alto va en filas. El ancho, en Filas, va en porcentaje de la columna.
+- La Biblia del día 59 puede guardarse aparte en **Líneas** (`lattice` `lines`). Cada línea mide 6 mm: 1,5 mm, la letra de 3 mm y 1,5 mm. La línea siguiente empieza al terminar esos 6 mm. Un blanco es una línea entera. La letra mide 3 mm, queda en los 3 mm del centro y puede entrar en los 1,5 mm de arriba y de abajo, sin recorte. Esa hoja se abre en `/app/v2/creador?planDay=59&section=bib&lattice=lines`. Pedir la clase nueva sin `lattice` sigue en Filas, y esa es la hoja que abre el niño. Las demás materias y los otros días no usan Líneas.
 
 Se puede trabajar en columnas: un fragmento puede ocupar una columna y el siguiente seguir en esa misma columna o en la de al lado. No hace falta llenar la hoja como un solo bloque de ancho completo.
 

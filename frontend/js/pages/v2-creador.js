@@ -3,7 +3,7 @@ if (!(await shellReady)) await new Promise(() => {});
 import { apiSend } from "/js/lib/api.js";
 import { refreshAuthSession } from "/js/lib/auth.js";
 import { apiFail, requireService } from "/js/lib/productGate.js";
-import { blankSheetSVG, itemIsAnswer, itemIsRead, moduleHeight, nestPairs, PAGE_H, PAGE_W, paintOrder, placeItem, sheetLattice, snapModuleBox, snapSheetItems } from "/js/lib/v2-sheet.js";
+import { blankSheetSVG, itemIsAnswer, itemIsRead, moduleHeight, nestPairs, PAGE_H, PAGE_W, paintOrder, placeItem, sheetLattice, snapModuleBox, snapSheetItems } from "/js/lib/v2-sheet.js?v=8";
 
 const CONTENT_Y = 14;
 const MARGIN = 6;
@@ -82,6 +82,7 @@ const state = {
   sheets: [{ index: 1, kind: "clase", header: "3er.12.56.len.1.1", lattice: "rows" }],
   items: [],
   pendingMeta: [],
+  wantLines: false,
 };
 
 await requireService("homescool", { requireSubscription: true });
@@ -133,7 +134,9 @@ function fillTools() {
   fillSelect(tools.querySelector("[name=week]"), weeks, state.week);
   fillSelect(tools.querySelector("[name=planDay]"), daysOf(state.week).map((day) => [day, `Día ${day}`]), state.planDay);
   fillSelect(tools.querySelector("[name=section]"), SUBJECTS, state.section);
-  fillSelect(tools.querySelector("[name=lattice]"), [["rows", "Filas"], ["grid", "Reticular"]], lattice());
+  const lattices = [["rows", "Filas"], ["grid", "Reticular"]];
+  if (state.planDay === 59 && state.section === "bib") lattices.push(["lines", "Líneas"]);
+  fillSelect(tools.querySelector("[name=lattice]"), lattices, lattice());
   tools.querySelector("[name=title]").value = state.title;
   tools.querySelector("[name=objective]").value = state.objective;
 }
@@ -149,6 +152,7 @@ function openFromURL() {
   state.planDay = day;
   state.section = section;
   state.week = weekOf(day);
+  state.wantLines = q.get("lattice") === "lines" && day === 59 && section === "bib";
   fillTools();
   void generate();
 }
@@ -163,17 +167,20 @@ function bind() {
     state.week = Number(event.target.value) || FIRST_WEEK;
     const days = daysOf(state.week);
     state.planDay = days.includes(state.planDay) ? state.planDay : days[0];
+    if (state.planDay !== 59 || state.section !== "bib") state.wantLines = false;
     fillTools();
     void generate();
   });
   tools.querySelector("[name=planDay]").addEventListener("change", (event) => {
     state.planDay = Number(event.target.value) || FROM_DAY;
     state.week = weekOf(state.planDay);
+    if (state.planDay !== 59 || state.section !== "bib") state.wantLines = false;
     fillTools();
     void generate();
   });
   tools.querySelector("[name=section]").addEventListener("change", (event) => {
     state.section = event.target.value;
+    if (state.planDay !== 59 || state.section !== "bib") state.wantLines = false;
     void generate();
   });
   tools.querySelector("[name=sheet]").addEventListener("change", (event) => {
@@ -183,8 +190,19 @@ function bind() {
     paint();
   });
   tools.querySelector("[name=lattice]").addEventListener("change", (event) => {
+    const next = event.target.value;
+    if (next === "lines" && state.planDay === 59 && state.section === "bib") {
+      state.wantLines = true;
+      void generate();
+      return;
+    }
+    if (lattice() === "lines") {
+      state.wantLines = false;
+      void generate();
+      return;
+    }
     const page = state.sheets.find((row) => row.index === state.sheet);
-    if (page) page.lattice = event.target.value === "grid" ? "grid" : "rows";
+    if (page) page.lattice = next === "grid" ? "grid" : "rows";
     snapSheetItems(pageItems(), lattice());
     paint();
   });
@@ -373,20 +391,21 @@ function addItem(kind) {
   state.pendingMeta = [];
   const id = nextId();
   if (kind === "pregunta" || kind === "dictado" || kind === "multiplicacion" || kind === "division" || kind === "redondeo") {
-    const promptH = kind === "dictado" ? moduleHeight(6) : moduleHeight(4);
-    const answerH = kind === "dictado" ? moduleHeight(20) : moduleHeight(2);
+    const promptH = kind === "dictado" ? moduleHeight(6, lattice()) : moduleHeight(4, lattice());
+    const answerH = kind === "dictado" ? moduleHeight(20, lattice()) : moduleHeight(2, lattice());
+    const gap = lattice() === "lines" || lattice() === "grid" ? 0 : 1;
     const w = kind === "dictado" ? 200 : 90;
-    const box = centerBox(w, promptH + 1 + answerH);
+    const box = centerBox(w, promptH + gap + answerH);
     snapModuleBox(box, lattice());
     const prompt = {
       id, kind: kind === "pregunta" ? "pregunta" : kind, sheet: state.sheet,
-      ...box, h: promptH + 1 + answerH, promptH, text: kind, read: true, pairId: `${id}-r`,
+      ...box, h: promptH + gap + answerH, promptH, text: kind, read: true, pairId: `${id}-r`,
       questionType: "", objective: state.objective, hint: "", meta,
     };
     const answerKind = kind === "dictado" ? "dictado-respuesta" : "respuesta";
     state.items.push(prompt, {
       id: prompt.pairId, kind: answerKind, sheet: state.sheet,
-      x: box.x, y: box.y + promptH + 1, w, h: answerH, pairId: prompt.id,
+      x: box.x, y: box.y + promptH + gap, w, h: answerH, pairId: prompt.id,
     });
     state.selected = prompt.id;
   } else {
@@ -429,10 +448,12 @@ async function generate() {
     apiFail("No se pudo leer la documentación viva.");
     return;
   }
+  const payload = { planDay: state.planDay, section: state.section };
+  if (state.wantLines && state.planDay === 59 && state.section === "bib") payload.lattice = "lines";
   const res = await apiSend("/eoschool/curriculum/homework-v2/generate", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ planDay: state.planDay, section: state.section }),
+    body: JSON.stringify(payload),
   });
   if (res.status !== 200) {
     apiFail(res.data?.message || "No se generó la clase.");
@@ -657,12 +678,13 @@ function paint() {
   const page = state.sheets.find((row) => row.index === state.sheet) || state.sheets[0];
   for (const item of pageItems()) snapModuleBox(item, lattice());
   sheetEl.replaceChildren();
+  sheetEl.dataset.lattice = lattice();
   fitSheetFont();
   sheetEl.appendChild(blankSheetSVG(page?.header || "", lattice(), state.planDay));
   const selected = selectedItem();
   const pair = selected ? (parentOf(selected) || pairOf(selected)) : null;
   for (const item of paintOrder(pageItems())) {
-    const box = placeItem(sheetEl, item, { selected: state.selected, ink: false });
+    const box = placeItem(sheetEl, item, { selected: state.selected, ink: false, lattice: lattice() });
     if (pair && item.id === pair.id) box.classList.add("v2-item--pair");
     box.addEventListener("pointerdown", (event) => onItemDown(event, item));
     box.addEventListener("click", (event) => onItemClick(event, item));
@@ -734,7 +756,7 @@ function fitSheetFont() {
   const root = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
   const mm = width / PAGE_W;
   const row = 3;
-  const step = lattice() === "grid" ? 3 : 4;
+  const step = lattice() === "grid" ? 3 : lattice() === "lines" ? 6 : 4;
   sheetEl.style.fontSize = `${(row * mm) / root}rem`;
   sheetEl.style.lineHeight = `${(step * mm) / root}rem`;
 }
