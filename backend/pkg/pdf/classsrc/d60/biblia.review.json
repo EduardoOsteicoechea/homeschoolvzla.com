@@ -4,78 +4,108 @@
   "questions": [
     {
       "n": 1,
-      "prompt": "Contesta sí o no: en Números 13, ¿Moisés envía exploradores a ver la tierra?",
-      "kind": "si-no"
+      "prompt": "Moisés envía exploradores",
+      "expected": "El campamento no puede entrar a ciegas: necesita saber cómo es el camino, la comida y el peligro antes de mover a todo el grupo.",
+      "kind": "causa-efecto",
+      "example": "Si nadie mira el camino, el grupo entra sin saber si hay agua ni peligro."
     },
     {
       "n": 2,
-      "prompt": "Contesta sí o no: ¿los exploradores traen fruto de esa tierra?",
-      "kind": "si-no"
+      "prompt": "los exploradores traen fruto",
+      "expected": "Vieron una tierra con fruto. El mismo informe habló de gente grande y ciudades fuertes, y eso despertó el miedo.",
+      "kind": "justificacion-estructural",
+      "example": "Trajeron uvas de la tierra. También dijeron que la gente era muy grande, y el pueblo se asustó."
     },
     {
       "n": 3,
-      "prompt": "Contesta con una frase corta: ¿qué dicen algunos exploradores sobre la gente de ",
-      "kind": "frase-corta"
+      "prompt": "contar un dato difícil de la tierra",
+      "expected": "Contar un dato difícil informa lo que se vio, mientras que decir que no se puede entrar cierra el camino con miedo.",
+      "kind": "distincion",
+      "example": "Decir que hay murallas muestra un dato, mientras que decir «no podemos» ya decide por miedo."
     },
     {
       "n": 4,
-      "prompt": "Contesta sí o no: en Números 14, ¿el pueblo quiere entrar enseguida, sin miedo?",
-      "kind": "si-no"
+      "prompt": "el miedo del pueblo cambia lo que el grupo hace",
+      "expected": "El susto ocupa la atención y hace que el grupo olvide el fruto y la ayuda ya recibida, como cuando un mal partido te hace olvidar que el equipo sí sabe jugar.",
+      "kind": "causa-efecto",
+      "example": "Si me asusto en un examen, solo veo lo difícil y se me olvida lo que ya estudié."
     },
     {
       "n": 5,
-      "prompt": "Contesta con una oración: ¿por qué el miedo del pueblo cambia lo que el grupo ha",
-      "kind": "frase-corta"
+      "prompt": "basta el ánimo, sin escuchar el informe completo",
+      "expected": "No; decidir a ciegas deja al grupo sin el dato que necesita y puede llevarlo a un peligro que sí se podía ver.",
+      "kind": "si-no",
+      "example": "No. Si no escucho el informe, animo al grupo y lo meto en un camino que no conocemos."
     },
     {
       "n": 6,
-      "prompt": "Contesta sí o no: ¿el Salmo 104 mira lo que Dios creó?",
-      "kind": "si-no"
+      "prompt": "el Salmo 104 al mirar lo que Dios creó",
+      "expected": "Es detenerse a ver el mundo hecho, el cielo, el agua y los animales, y reconocerlo, en vez de pasar de largo como si no estuviera.",
+      "kind": "distincion",
+      "example": "Es mirar el río y el cielo y darme cuenta de que están hechos, no pasar sin verlos."
     },
     {
       "n": 7,
-      "prompt": "Contesta sí o no: ¿el Salmo 105 pide recordar las obras de Dios?",
-      "kind": "si-no"
+      "prompt": "el Salmo 105 pide recordar",
+      "expected": "Pide recordar las obras y la promesa de Dios. Esa memoria sostiene al pueblo cuando el camino se pone difícil.",
+      "kind": "distincion",
+      "example": "Pide recordar lo que Dios hizo. Así el pueblo no cree que nunca hubo ayuda."
     },
     {
       "n": 8,
-      "prompt": "Contesta sí o no: ¿el Salmo 106 cuenta que el pueblo olvidó y que Dios oyó?",
-      "kind": "si-no"
+      "prompt": "el pueblo olvidó y que Dios oyó",
+      "expected": "El salmo recuerda que el pueblo olvidó; olvidar dejó al grupo sin la ayuda a la vista, y aun así Dios oyó el clamor.",
+      "kind": "sintesis",
+      "example": "El salmo habla de que olvidaron. Al olvidar, se quejaron, y Dios oyó."
     },
     {
       "n": 9,
-      "prompt": "Elige una y escríbela: creación, promesa u olvido. Es el tema del Salmo 104.",
-      "kind": "eleccion"
+      "prompt": "recordar las obras de Dios, como pide el Salmo 105",
+      "expected": "Recordar pone a la vista la ayuda ya recibida, y eso da calma para el paso siguiente en vez de tratar cada día como si nunca hubiera habido cuidado.",
+      "kind": "causa-efecto",
+      "example": "Si recuerdo que ayer me ayudaron, hoy no pienso que estoy solo ante el problema."
     },
     {
       "n": 10,
-      "prompt": "Contesta con una frase corta: ¿qué pide recordar el Salmo 105?",
-      "kind": "frase-corta"
+      "prompt": "mirar la creación y, a la vez, no olvidar",
+      "expected": "Mira lo creado y recuerda la ayuda ya recibida, sin tratar ninguna de las dos cosas como si no existiera.",
+      "kind": "frase-corta",
+      "example": "Miro lo creado y no olvido la ayuda que ya recibí."
     },
     {
       "n": 11,
-      "prompt": "Contesta sí o no: en Juan 10, ¿Jesús se llama el buen pastor?",
-      "kind": "si-no"
+      "prompt": "qué hace el buen pastor con las ovejas",
+      "expected": "Las llama por su nombre, las saca, va delante y da su vida por ellas.",
+      "kind": "identificacion",
+      "example": "Las llama, va delante de ellas y no las deja solas cuando llega el peligro."
     },
     {
       "n": 12,
-      "prompt": "Contesta sí o no: ¿el buen pastor huye cuando llega el peligro?",
-      "kind": "si-no"
+      "prompt": "el pastor da su vida y el que huye no",
+      "expected": "Juan 10 dice que el buen pastor da su vida por las ovejas; cuidar es quedarse y proteger, mientras que huir deja al rebaño solo.",
+      "kind": "causa-efecto",
+      "example": "El texto dice que da su vida por las ovejas. El que huye se va y las deja."
     },
     {
       "n": 13,
-      "prompt": "Contesta con una oración: ¿qué hace el buen pastor con las ovejas, según Juan 10",
-      "kind": "frase-corta"
+      "prompt": "huir cuando llega el peligro es lo mismo que cuidar",
+      "expected": "No; el que huye abandona a las ovejas, y el buen pastor se queda y las defiende.",
+      "kind": "si-no",
+      "example": "No. Huir deja solas a las ovejas. Cuidar es quedarse con ellas."
     },
     {
       "n": 14,
-      "prompt": "Elige una y escríbela: el buen pastor o el que huye. Es el que cuida y no abando",
-      "kind": "eleccion"
+      "prompt": "el miedo de Números 14 junto al cuidado del buen pastor",
+      "expected": "Cambia el miedo que empuja al grupo a echarse atrás por el cuidado que se queda y guía. Se mantiene que el pueblo no camina solo.",
+      "kind": "distincion",
+      "example": "Cambia el susto que para al grupo por un cuidado que se queda. Se mantiene que alguien guía al pueblo."
     },
     {
       "n": 15,
-      "prompt": "Contesta con una frase corta de aplicación: ¿qué puede hacer tu familia hoy con ",
-      "kind": "frase-corta"
+      "prompt": "asustarse ante un informe difícil a decidir con cuidado",
+      "expected": "Primero oye el dato difícil y se asusta, luego vuelve a mirar también lo bueno del informe, y después decide con ese cuadro completo.",
+      "kind": "causa-efecto",
+      "example": "Primero me asusto por lo difícil, luego miro también lo bueno que vieron, y después decido con las dos cosas."
     }
   ]
 }

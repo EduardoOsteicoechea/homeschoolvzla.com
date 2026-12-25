@@ -1235,6 +1235,9 @@ func staleBibleRuleV2Sheet(planDay int, section string, sheet homeworkV2SheetDoc
 		if strings.Contains(text, "Lo que aprendes hoy") || strings.Contains(text, "Dibuja un símbolo") {
 			return true
 		}
+		if item.Kind == "pregunta" && (strings.Contains(text, "Contesta sí o no:") || strings.Contains(text, "Elige una") || strings.Contains(text, "frase corta") || strings.Contains(text, "Escribe solo")) {
+			return true
+		}
 		if strings.Contains(text, "Lee Números") {
 			hasCitation = true
 		}

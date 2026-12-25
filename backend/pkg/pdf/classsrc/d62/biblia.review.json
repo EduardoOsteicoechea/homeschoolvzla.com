@@ -4,78 +4,108 @@
   "questions": [
     {
       "n": 1,
-      "prompt": "Contesta sí o no: en Números 17, ¿la vara de Aarón florece?",
-      "kind": "si-no"
+      "prompt": "la vara de Aarón florece",
+      "expected": "La vara que florece muestra a quién elige Dios para ese servicio y cierra la pelea de quienes querían el mismo puesto.",
+      "kind": "causa-efecto",
+      "example": "La vara florece para mostrar que Dios elige a Aarón, y así se acaba la pelea por el cargo."
     },
     {
       "n": 2,
-      "prompt": "Contesta con una frase corta: ¿qué muestra esa vara sobre a quién elige Dios?",
-      "kind": "frase-corta"
+      "prompt": "servicio de los sacerdotes y de los levitas",
+      "expected": "Tienen una tarea clara en el culto. Cuando la tarea está dicha, el grupo puede servir sin pelear quién manda.",
+      "kind": "justificacion-estructural",
+      "example": "Los sacerdotes y los levitas tienen su trabajo. Si cada uno sabe qué hacer, no hace falta pelear el puesto."
     },
     {
       "n": 3,
-      "prompt": "Contesta sí o no: ¿Números 18 habla del servicio de los sacerdotes y de los levi",
-      "kind": "si-no"
+      "prompt": "la señal de la vara de una queja del pueblo",
+      "expected": "La vara muestra una prueba que el texto pone a la vista, mientras que la queja protesta y no resuelve quién tiene el encargo.",
+      "kind": "distincion",
+      "example": "La vara muestra una señal, mientras que la queja solo discute y no aclara el servicio."
     },
     {
       "n": 4,
-      "prompt": "Elige una y escríbela: la vara de Aarón o una queja del pueblo. Es la señal de N",
-      "kind": "eleccion"
+      "prompt": "florecer la vara sirve para cuidar al pueblo",
+      "expected": "Sí; la señal cuida al pueblo porque corta la pelea por el cargo y deja claro el servicio, no solo para ganar una discusión.",
+      "kind": "si-no",
+      "example": "Sí. La vara detiene la pelea y el pueblo vuelve a tener claro quién sirve."
     },
     {
       "n": 5,
-      "prompt": "Contesta con una oración: ¿por qué un servicio con tarea clara ayuda más que una",
-      "kind": "frase-corta"
+      "prompt": "un servicio con tarea clara ayuda más",
+      "expected": "Con la tarea dicha, cada uno sabe qué hacer mañana; la pelea por el puesto gasta el tiempo y deja el trabajo sin hacer.",
+      "kind": "causa-efecto",
+      "example": "Si sé cuál es mi tarea, mañana la hago. Si peleo el puesto, el trabajo se queda parado."
     },
     {
       "n": 6,
-      "prompt": "Contesta sí o no: ¿el Salmo 111 empieza pidiendo alabar al Señor?",
-      "kind": "si-no"
+      "prompt": "qué pide el Salmo 111 al empezar",
+      "expected": "Pide alabar al Señor; esa alabanza pone delante las obras de Dios y ordena la atención de quien canta.",
+      "kind": "causa-efecto",
+      "example": "Pide alabar. Al alabar, miro lo que Dios hizo y no solo mi problema."
     },
     {
       "n": 7,
-      "prompt": "Contesta sí o no: ¿el Salmo 110 habla de un señor a la derecha de Dios?",
-      "kind": "si-no"
+      "prompt": "un señor a la derecha de Dios",
+      "expected": "Nombra el lugar a la derecha de Dios. Ese lugar transmite que ese señor está junto a Dios y no queda solo.",
+      "kind": "distincion",
+      "example": "Nombra la derecha de Dios. Eso da seguridad: no está lejos de Dios."
     },
     {
       "n": 8,
-      "prompt": "Escribe solo uno: 109, 110 o 111. Es el salmo que cierra con la alabanza y las o",
-      "kind": "eleccion"
+      "prompt": "una obra que ese salmo invita a recordar",
+      "expected": "El Salmo 111 invita a recordar las obras del Señor; esa memoria impide tratar lo hecho como si no hubiera pasado.",
+      "kind": "sintesis",
+      "example": "El salmo habla de las obras del Señor. Recordarlas me ayuda a no olvidar la ayuda."
     },
     {
       "n": 9,
-      "prompt": "Contesta con una frase corta: nombra una obra que el Salmo 111 invita a recordar",
-      "kind": "frase-corta"
+      "prompt": "el Salmo 109 cuando pide que se atienda el daño",
+      "expected": "Es pedir que se mire el daño y se haga lo justo, distinto de insultar a la persona sin buscar arreglo.",
+      "kind": "distincion",
+      "example": "Es decir qué daño hubo para que se corrija, no gritarle a alguien."
     },
     {
       "n": 10,
-      "prompt": "Contesta sí o no: ¿estos salmos piden servir solo cuando nadie mira?",
-      "kind": "si-no"
+      "prompt": "servir solo cuando nadie mira",
+      "expected": "No; si el servicio depende del público, deja de cuidar a la persona y se vuelve una actuación.",
+      "kind": "si-no",
+      "example": "No. Si solo ayudo cuando me ven, no estoy cuidando: estoy mostrando."
     },
     {
       "n": 11,
-      "prompt": "Contesta sí o no: en Juan 12, ¿María unge a Jesús?",
-      "kind": "si-no"
+      "prompt": "María unge a Jesús",
+      "expected": "El perfume muestra un cuidado costoso y atento hacia Jesús, no un gesto vacío.",
+      "kind": "causa-efecto",
+      "example": "Le pone el perfume para honrarlo y cuidarlo, no para lucirse."
     },
     {
       "n": 12,
-      "prompt": "Contesta sí o no: en Juan 13, ¿Jesús se levanta de la mesa para lavar los pies?",
-      "kind": "si-no"
+      "prompt": "di qué hace Jesús y por qué eso es servicio",
+      "expected": "Juan 13 muestra que Jesús se levanta y lava los pies; es servicio porque hace el trabajo humilde por los demás.",
+      "kind": "sintesis",
+      "example": "El texto dice que lava los pies. Sirve porque hace esa tarea por los discípulos."
     },
     {
       "n": 13,
-      "prompt": "Contesta con una cita breve de Juan 13:3-15 y una oración: di qué hace Jesús y p",
-      "kind": "frase-corta"
+      "prompt": "un detalle que Juan 13 sí menciona",
+      "expected": "El texto menciona la toalla y el lavado de los pies; ese detalle confirma que servir es hacer la tarea, no solo decir que se sirve.",
+      "kind": "auditoria",
+      "example": "Juan 13 nombra la toalla. Yo pensaba que servir era mandar, y el texto muestra que es lavar."
     },
     {
       "n": 14,
-      "prompt": "Elige una y escríbela: lavar los pies o sentarse a mandar. Es lo que Jesús hace ",
-      "kind": "eleccion"
+      "prompt": "Juan 12 y Juan 13 uno tras otro",
+      "expected": "Cambia el perfume de María por el lavado de pies de Jesús. Se mantiene el cuidado concreto hacia la persona.",
+      "kind": "distincion",
+      "example": "Cambia el perfume por la toalla y el agua. Se mantiene el cuidado a Jesús o a los discípulos."
     },
     {
       "n": 15,
-      "prompt": "Contesta con una frase corta: compara tu idea de servicio con un detalle que el ",
-      "kind": "frase-corta"
+      "prompt": "el servicio de esta semana a un caso distinto",
+      "expected": "Primero veo una necesidad distinta en casa, luego hago el servicio concreto, y después esa persona queda ayudada.",
+      "kind": "causa-efecto",
+      "example": "Primero veo la mesa sin poner, luego pongo los platos, y después la comida puede empezar."
     }
   ]
 }

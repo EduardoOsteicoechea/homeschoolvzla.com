@@ -23,7 +23,7 @@ Lee esta carpeta antes de tocar código. Está escrita para que un modelo sin co
 - Todo cambio de la app va solo en la web (`.cursor/rules/web-and-android.mdc`). El escritorio y Android ya no están en el repositorio.
 - El respaldo hasta el día 56 está en v1; desde el 57, y todo cambio de clases, van en v2 (`.cursor/rules/respaldo-v1-v2.mdc`).
 - Desde el día 59 la clase se crea en el creador (`.cursor/rules/class-creator.mdc`). Pedir una clase nueva la genera con esas medidas. Los días 1 a 58 no se rehacen con esa regla.
-- Desde el día 59, Biblia sigue `.cursor/rules/biblia.mdc`: sin explicación, la cita primero, una fila en blanco y después las quince preguntas. Los días 1 a 58 no se reescriben.
+- Desde el día 59, Biblia sigue `.cursor/rules/biblia.mdc`: sin explicación, la cita primero, una fila en blanco y después las quince preguntas. Cada pregunta dice el tipo de respuesta, como el día 59. Los días 1 a 58 no se reescriben.
 - No hay tests en este repo. No agregues `*_test.go`, `*.test.js`, proyectos de test de .NET ni pasos de test (`.cursor/rules/no-tests.mdc`).
 - No hay Android SDK en esta máquina. El escritorio y Android ya no están en el repositorio.
 - Nunca reemplaces una hoja con tinta por un SVG vacío.

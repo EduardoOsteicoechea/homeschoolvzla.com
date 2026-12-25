@@ -4,78 +4,108 @@
   "questions": [
     {
       "n": 1,
-      "prompt": "Contesta sí o no: en Números 15, ¿hay instrucciones para el pueblo sobre ofrenda",
-      "kind": "si-no"
+      "prompt": "instrucciones para las ofrendas del pueblo",
+      "expected": "El orden escrito evita que cada uno haga lo que quiera y deja claro cómo el pueblo se acerca y comparte lo que tiene.",
+      "kind": "causa-efecto",
+      "example": "Si cada uno ofrenda a su modo, el grupo se desordena; la regla dice cómo hacerlo juntos."
     },
     {
       "n": 2,
-      "prompt": "Contesta sí o no: ¿Números 16 cuenta que Coré se levanta contra Moisés?",
-      "kind": "si-no"
+      "prompt": "qué pide el grupo de Coré",
+      "expected": "Piden el lugar de Moisés y de Aarón; eso es querer el puesto, no servir, como cuando alguien quita el turno de otro en vez de ayudar en la fila.",
+      "kind": "distincion",
+      "example": "Quieren mandar ellos. No están ayudando al pueblo; quieren el puesto."
     },
     {
       "n": 3,
-      "prompt": "Contesta con una frase corta: ¿qué pide el grupo de Coré?",
-      "kind": "frase-corta"
+      "prompt": "entre servir y querer el puesto de otro",
+      "expected": "Servir hace el trabajo que el otro necesita. Querer el puesto parte al grupo, porque la pelea ocupa el lugar del cuidado.",
+      "kind": "justificacion-estructural",
+      "example": "Servir es ayudar con la tarea. Pelear el puesto hace que el grupo se divida."
     },
     {
       "n": 4,
-      "prompt": "Contesta sí o no: ¿el relato de Números 16 trata esa rebelión como un servicio a",
-      "kind": "si-no"
+      "prompt": "la rebelión de Coré es un servicio",
+      "expected": "No; esa pelea no cuida al pueblo, lo divide y pone el deseo de mandar por encima del bien común.",
+      "kind": "si-no",
+      "example": "No. Coré no lava ni carga nada por el pueblo: pelea el cargo."
     },
     {
       "n": 5,
-      "prompt": "Contesta con una oración: ¿qué diferencia hay entre servir y querer el puesto de",
-      "kind": "frase-corta"
+      "prompt": "servir a otro de quitarle el encargo",
+      "expected": "Servir cuida a la persona y deja que el grupo siga, mientras que quitarle el encargo busca el puesto y rompe el orden.",
+      "kind": "distincion",
+      "example": "Servir ayuda a quien tiene la tarea, mientras que quitarle el cargo solo busca mandar."
     },
     {
       "n": 6,
-      "prompt": "Contesta sí o no: ¿el Salmo 107 da gracias por la ayuda en el peligro?",
-      "kind": "si-no"
+      "prompt": "el Salmo 107 da gracias después del peligro",
+      "expected": "Da gracias porque recuerda la ayuda concreta en el apuro, y esa memoria impide tratar el rescate como si nunca hubiera pasado.",
+      "kind": "causa-efecto",
+      "example": "Da gracias porque se acuerda de que lo sacaron del peligro, y no lo da por sentado."
     },
     {
       "n": 7,
-      "prompt": "Contesta sí o no: ¿el Salmo 108 es un canto de confianza?",
-      "kind": "si-no"
+      "prompt": "una ayuda que el Salmo 107 recuerda",
+      "expected": "Recuerda, por ejemplo, la ayuda en el hambre, en la cárcel o en la tormenta. Quien fue ayudado da gracias y cuenta lo que Dios hizo.",
+      "kind": "distincion",
+      "example": "Recuerda la ayuda en la tormenta. Después, quien fue ayudado da gracias."
     },
     {
       "n": 8,
-      "prompt": "Escribe solo una: gracias o queja. Es lo que abre el Salmo 107 cuando habla de l",
-      "kind": "eleccion"
+      "prompt": "el Salmo 108 al cantar",
+      "expected": "Es alzar la voz con seguridad porque se cuenta con la ayuda, en vez de callar como si no hubiera a quién hablar.",
+      "kind": "distincion",
+      "example": "Es cantar porque sé que hay ayuda, no quedarme mudo por miedo."
     },
     {
       "n": 9,
-      "prompt": "Contesta con una frase corta: nombra una ayuda que el Salmo 107 recuerda.",
-      "kind": "frase-corta"
+      "prompt": "dar gracias en vez de quejarse de lo que falta",
+      "expected": "El salmo pide dar gracias; esa frase pone primero la ayuda recibida, en vez de mirar solo lo que todavía falta.",
+      "kind": "sintesis",
+      "example": "El salmo dice que hay que dar gracias. Dar gracias mira lo recibido, no solo lo que falta."
     },
     {
       "n": 10,
-      "prompt": "Contesta sí o no: ¿el Salmo 108 pide olvidar lo que Dios hizo?",
-      "kind": "si-no"
+      "prompt": "el Salmo 108 pide olvidar lo que Dios hizo",
+      "expected": "No; si se olvida esa ayuda, el canto pierde el motivo y queda solo el miedo o la queja.",
+      "kind": "si-no",
+      "example": "No. Si olvido lo que Dios hizo, ya no sé por qué cantar."
     },
     {
       "n": 11,
-      "prompt": "Contesta sí o no: en Juan 11, ¿Jesús va a Betania por Lázaro?",
-      "kind": "si-no"
+      "prompt": "Jesús va a Betania aunque el camino es peligroso",
+      "expected": "Va porque Lázaro y sus hermanas lo necesitan; el cuidado no se queda en casa cuando el amigo está en peligro.",
+      "kind": "causa-efecto",
+      "example": "Va porque Lázaro murió y Marta y María están tristes. El peligro no lo detiene."
     },
     {
       "n": 12,
-      "prompt": "Contesta sí o no: en Juan 13:3-15, ¿Jesús lava los pies de los discípulos?",
-      "kind": "si-no"
+      "prompt": "qué hace Jesús con la toalla",
+      "expected": "Juan 13 muestra que se ciñe la toalla y lava los pies; eso es servicio porque hace el trabajo humilde, no porque reciba un premio.",
+      "kind": "sintesis",
+      "example": "Se pone la toalla y lava los pies. Sirve, no cobra un premio."
     },
     {
       "n": 13,
-      "prompt": "Escribe solo una palabra de Juan 13:3-15 que ayude a explicar el servicio a los ",
-      "kind": "eleccion"
+      "prompt": "una palabra o un gesto de Juan 13:3-15",
+      "expected": "El gesto de lavar los pies, o la toalla, muestra que servir es bajarse a la necesidad del otro.",
+      "kind": "identificacion",
+      "example": "La toalla muestra servicio: Jesús se baja a lavar, no se queda sentado a mandar."
     },
     {
       "n": 14,
-      "prompt": "Contesta con una oración: ¿por qué lavar los pies muestra servicio y no un premi",
-      "kind": "frase-corta"
+      "prompt": "mandar desde la mesa con levantarse a lavar los pies",
+      "expected": "Cambia el lugar de quien manda por el de quien se agacha a lavar. Se mantiene que Jesús sigue siendo el maestro y el que guía.",
+      "kind": "distincion",
+      "example": "Cambia el asiento del maestro por el trabajo de lavar. Se mantiene que Jesús enseña a los discípulos."
     },
     {
       "n": 15,
-      "prompt": "Contesta con una frase corta de aplicación: ¿qué servicio concreto puedes hacer ",
-      "kind": "frase-corta"
+      "prompt": "un servicio concreto que puedes hacer hoy",
+      "expected": "Primero veo que alguien necesita ayuda, luego hago ese servicio concreto, y después esa persona queda con la tarea más liviana.",
+      "kind": "causa-efecto",
+      "example": "Primero veo los platos sucios, luego los lavo, y después mi familia no tiene que hacerlo."
     }
   ]
 }
