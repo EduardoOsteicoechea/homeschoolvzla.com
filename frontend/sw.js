@@ -1,7 +1,7 @@
-const CACHE = "hs-shell-v202";
+const CACHE = "hs-shell-v203";
 const SHELL = [
   "/css/site.css",
-  "/js/app.js",
+  "/js/app.js?v=2",
   "/js/lib/chat-tray.js",
   // "/js/pages/actividades-editor.js",
   "/js/lib/api.js",
@@ -98,7 +98,7 @@ self.addEventListener("fetch", (event) => {
     : event.request;
   event.respondWith((async () => {
     try {
-      const fresh = await fetch(target);
+      const fresh = await fetch(target, { cache: "no-store" });
       if (fresh.ok) {
         const cache = await caches.open(CACHE);
         cache.put(target, fresh.clone());

@@ -1,4 +1,4 @@
-import { shellReady } from "/js/app.js";
+import { shellReady } from "/js/app.js?v=2";
 import { apiSend } from "/js/lib/api.js";
 import { isPlatformAdmin } from "/js/lib/auth.js";
 import { showErrorModal } from "/js/lib/error-modal.js";

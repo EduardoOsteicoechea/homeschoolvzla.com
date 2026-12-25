@@ -160,6 +160,7 @@
 | web | Queda escrita la regla de Biblia desde el día 59: cita, fila en blanco y quince preguntas, sin explicación. El día 60 y la semana 13, días 61 a 65, tienen las clases de la ficha. | Sin esa regla la Biblia nueva volvía a explicar, y esos días no tenían hoja. |
 | web | La Biblia de los días 60 a 65 pide el tipo de respuesta del día 59: una oración, dos oraciones, una cita y una oración, o sí o no con la justificación. | Esas hojas habían quedado en sí o no, elección y frase corta, y un sí o no solo no es el modelo del día 59. |
 | web | El menú lleva Inicio hacia `/`. En tableta y escritorio Inicio va en la primera columna y Clases en la segunda; en el teléfono Inicio va primero y Clases debajo. El encabezado queda tema, aumentar texto, reducir texto y cerrar a la derecha. En el teléfono de clases, el botón de arriba a la izquierda deja un relleno de un borde. | El inicio vivía solo como icono del encabezado, y en el teléfono ese botón quedaba pegado al borde. |
+| web | Las páginas cargan `app.js?v=2`, y el service worker pide el cascarón sin la caché HTTP. En el teléfono, la lista del menú queda en una columna en cualquier página. | El teléfono seguía mostrando el encabezado anterior y Clases como primer enlace, porque el navegador reutilizaba el `app.js` guardado. |
 
 ## Siguiente, en orden
 
