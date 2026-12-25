@@ -10,22 +10,78 @@ import (
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
+func homeworkV2AutoAssignStudent(studentKey string) bool {
+	return studentKey == eoschoolCurriculumDefaultStudentKey || studentKey == adminSelfStudent
+}
+
+func (a *App) homeworkV2AdminUser(ctx context.Context) *User {
+	if a == nil || a.db == nil {
+		return nil
+	}
+	var admin userDoc
+	if err := a.users().FindOne(ctx, bson.M{"role": roleAdmin}).Decode(&admin); err != nil || admin.ID == "" {
+		return nil
+	}
+	return userFromDoc(admin)
+}
+
+// ensureHomeworkV2Day60BibleLines publishes and assigns the 6 mm lines Bible sheet for
+// day 60 when the student still has rows or no assignment.
+func (a *App) ensureHomeworkV2Day60BibleLines(ctx context.Context, ownerID, studentKey, grade string) {
+	if a == nil || a.db == nil || ownerID == "" || studentKey == "" {
+		return
+	}
+	const planDay = 60
+	section := "bib"
+	assignID := homeworkV2AssignID(ownerID, studentKey, planDay, section)
+	var assign homeworkV2AssignDoc
+	err := a.homeworkV2Assign().FindOne(ctx, bson.M{"_id": assignID}).Decode(&assign)
+	if err == nil {
+		var sheet homeworkV2SheetDoc
+		if a.homeworkV2Sheets().FindOne(ctx, bson.M{"_id": assign.SheetID}).Decode(&sheet) == nil && homeworkV2SheetHasLines(sheet) {
+			return
+		}
+	} else if err != mongo.ErrNoDocuments {
+		return
+	}
+	user := a.homeworkV2AdminUser(ctx)
+	if user == nil {
+		return
+	}
+	saved, genErr := a.saveGeneratedHomeworkV2Lines(ctx, user, planDay, section, grade)
+	if genErr != nil || saved.ID == "" {
+		return
+	}
+	now := time.Now().UTC()
+	_, _ = a.homeworkV2Sheets().UpdateOne(ctx, bson.M{"_id": saved.ID}, bson.M{"$set": bson.M{"published": true, "updated_at": now}})
+	assign = homeworkV2AssignDoc{
+		ID: assignID, OwnerID: ownerID, StudentKey: studentKey,
+		Level: grade, PlanDay: planDay, Section: section, SheetID: saved.ID, UpdatedAt: now,
+	}
+	if assign.Level == "" {
+		assign.Level = "3er grado"
+	}
+	_, _ = a.homeworkV2Assign().ReplaceOne(ctx, bson.M{"_id": assign.ID}, assign, options.Replace().SetUpsert(true))
+}
+
 // ensureWeekClassAssign generates, publishes and assigns the creator classes of
 // days 60 to 65 for this student when that assignment is still missing.
 func (a *App) ensureWeekClassAssign(ctx context.Context, ownerID, studentKey, grade string) {
 	if a == nil || a.db == nil || ownerID == "" || studentKey == "" {
 		return
 	}
-	if studentKey != eoschoolCurriculumDefaultStudentKey {
+	if !homeworkV2AutoAssignStudent(studentKey) {
 		return
 	}
-	var admin userDoc
-	if err := a.users().FindOne(ctx, bson.M{"role": roleAdmin}).Decode(&admin); err != nil || admin.ID == "" {
+	user := a.homeworkV2AdminUser(ctx)
+	if user == nil {
 		return
 	}
-	user := userFromDoc(admin)
 	for day := 60; day <= 65; day++ {
 		for _, section := range pdf.HomeworkSectionIDs(day) {
+			if homeworkV2LinesOpenDay(day, section) {
+				continue
+			}
 			id := homeworkV2AssignID(ownerID, studentKey, day, section)
 			err := a.homeworkV2Assign().FindOne(ctx, bson.M{"_id": id}).Err()
 			if err == nil {
