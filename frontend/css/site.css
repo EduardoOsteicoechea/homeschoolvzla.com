@@ -9329,6 +9329,10 @@ body[data-page="v2-clases"] .v2-ask-card .v2-item__text {
 }
 
 @media (max-width: 47.999rem), ((orientation: landscape) and (max-height: 39.999rem) and (hover: none) and (pointer: coarse)) {
+  .site-menu .site-menu__list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   body[data-page="v2-clases"] main,
   body.homework-plan-sheet[data-page="v2-clases"] main,
   body.homework-zoom-rail-on[data-page="v2-clases"] main,

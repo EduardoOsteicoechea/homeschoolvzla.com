@@ -1,4 +1,4 @@
-import { shellReady } from "/js/app.js";
+import { shellReady } from "/js/app.js?v=2";
 import { apiSend } from "/js/lib/api.js";
 import { apiFail } from "/js/lib/productGate.js";
 

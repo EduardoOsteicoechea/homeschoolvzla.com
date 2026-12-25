@@ -1,4 +1,4 @@
-import { shellReady } from "/js/app.js";
+import { shellReady } from "/js/app.js?v=2";
 if (!(await shellReady)) await new Promise(() => {});
 import { apiBinary, apiSend } from "/js/lib/api.js";
 import { showErrorModal } from "/js/lib/error-modal.js";

@@ -1,4 +1,4 @@
-import { shellReady } from "/js/app.js";
+import { shellReady } from "/js/app.js?v=2";
 import { currentSession } from "/js/lib/auth.js";
 import { apiBinary, apiSend, refreshSession, sendKeepalive } from "/js/lib/api.js";
 import { createChatTray } from "/js/lib/chat-tray.js";
