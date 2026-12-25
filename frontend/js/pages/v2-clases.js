@@ -2715,7 +2715,7 @@ function showScore(rows, average) {
     lines.push(`Tú escribiste: ${wroteText}`);
     const failed = row.data?.correct === false || (scoreNumber(row.data?.score) != null && scoreNumber(row.data?.score) < 100);
     const note = String(row.data?.narration || "").trim();
-    if (one) {
+    if (one && phoneClassLayout()) {
       const errBox = el("div", { class: "homework-task__grade-error" });
       errBox.append(el("p", { class: "homework-task__grade-error-label" }, "Error"));
       errBox.append(el("p", { class: "homework-task__grade-error-text" }, failed && note ? note : ""));
