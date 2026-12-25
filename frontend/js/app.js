@@ -104,6 +104,8 @@ function menuLink(href, mark, label, access) {
   } else if (access === "auth") {
     link.dataset.appLink = "";
     link.hidden = true;
+  } else if (access === "open") {
+    link.hidden = false;
   } else {
     link.dataset.roles = access;
     link.hidden = true;
@@ -162,10 +164,8 @@ function mountSiteChrome() {
   applyFont(savedFont());
   applyTheme(savedTheme());
   const smaller = iconButton("Reducir texto", "text_decrease");
-  const home = iconButton("Inicio", "home");
   const larger = iconButton("Aumentar texto", "text_increase");
   const theme = iconButton("Cambiar tema", "contrast");
-  home.addEventListener("click", () => location.assign("/"));
   const paintChrome = () => {
     const size = savedFont();
     smaller.disabled = size <= FONT_MIN + 0.001;
@@ -185,7 +185,7 @@ function mountSiteChrome() {
     paintChrome();
   });
   paintChrome();
-  menuTools.append(smaller, home, larger, theme);
+  menuTools.append(theme, larger, smaller);
   const close = document.createElement("button");
   close.type = "button";
   close.title = "Cerrar";
@@ -216,9 +216,11 @@ function mountSiteChrome() {
   outIcon.setAttribute("aria-hidden", "true");
   outIcon.textContent = "logout";
   logout.append(outIcon, document.createTextNode("Salir"));
+  const inicio = menuLink("/", "home", "Inicio", "open");
   const clases = menuLink("/app/v2/clases", "school", "Clases", "auth");
   clases.classList.add("button");
   list.append(
+    inicio,
     clases,
     enter,
     chatButton(),
