@@ -7429,6 +7429,7 @@ body[data-page="agentes"] main {
 }
 
 .homework-task__grade-score-label,
+.homework-task__grade-ask-label,
 .homework-task__grade-wrote-label,
 .homework-task__grade-error-label {
   margin: 0;
@@ -7454,6 +7455,7 @@ body[data-page="agentes"] main {
   color: var(--color-err);
 }
 
+.homework-task__grade-ask,
 .homework-task__grade-wrote,
 .homework-task__grade-error {
   display: flex;
@@ -7465,12 +7467,17 @@ body[data-page="agentes"] main {
   background: var(--color-surface);
 }
 
+.homework-task__grade-ask-text,
 .homework-task__grade-wrote-text,
 .homework-task__grade-error-text {
   margin: 0;
   padding-left: var(--space-padding);
   overflow-wrap: anywhere;
   white-space: pre-wrap;
+}
+
+.homework-task__grade-ask-text {
+  font-weight: 400;
 }
 
 .homework-task__grade-error-label {

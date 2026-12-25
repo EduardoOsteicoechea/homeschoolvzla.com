@@ -2655,17 +2655,25 @@ function showScore(rows, average) {
     const block = el("article", { class: "homework-task__transcript-item" });
     const prompt = (state.data?.class?.items || []).find((item) => item.id === row.item.pairId);
     const ask = unitText(prompt) || row.item.id;
-    const head = el("p", { class: "homework-task__transcript-ask" });
-    if (row.data?.correct === true || row.data?.correct === false) {
-      head.append(el("span", {
-        class: "material-symbols-outlined homework-task__mark",
-        "data-mark": row.data.correct ? "ok" : "bad",
-        "aria-label": row.data.correct ? "Bien" : "Mal",
-      }, row.data.correct ? "check" : "close"));
+    if (one) {
+      const askBox = el("div", { class: "homework-task__grade-ask" });
+      askBox.append(el("p", { class: "homework-task__grade-ask-label" }, "Pregunta"));
+      askBox.append(el("p", { class: "homework-task__grade-ask-text" }, ask));
+      block.append(askBox);
+      lines.push(`Pregunta: ${ask}`);
+    } else {
+      const head = el("p", { class: "homework-task__transcript-ask" });
+      if (row.data?.correct === true || row.data?.correct === false) {
+        head.append(el("span", {
+          class: "material-symbols-outlined homework-task__mark",
+          "data-mark": row.data.correct ? "ok" : "bad",
+          "aria-label": row.data.correct ? "Bien" : "Mal",
+        }, row.data.correct ? "check" : "close"));
+      }
+      head.append(el("strong", {}, ask));
+      block.append(head);
+      lines.push(ask);
     }
-    head.append(el("strong", {}, ask));
-    block.append(head);
-    lines.push(ask);
     if (!one && row.data?.score != null) {
       const line = `Esta respuesta quedó en ${row.data.score} de 100.`;
       block.append(el("p", {}, line));
