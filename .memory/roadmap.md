@@ -167,6 +167,8 @@
 | web | En la revisión de una pregunta, el enunciado va en una caja con el título «Pregunta» y letra normal. La X roja sale; la caricatura y el puntaje ya dicen el resultado. | El texto de la pregunta iba en negrita con una X, distinto de «Tú escribiste» y de «Error». |
 | web | En clases v2, si un ítem ya se está guardando, los trazos siguientes dejan solo el último SVG. Revisar espera ese guardado y avisa si la respuesta sigue en cola. | En el teléfono cada trazo encolaba un PUT del ítem y otro del fragmento, y Revisar cortaba a los 10 s con «El guardado tardó demasiado». |
 | web | En el teléfono, la revisión de una pregunta parte el modal en 40 % y 60 %. La izquierda muestra la imagen y los puntajes. La derecha tiene tres cajas iguales: Pregunta, Tú escribiste y Error. Tableta y escritorio siguen con la columna izquierda de 20 rem. | En el teléfono la columna izquierda medía 20 rem, la pregunta se partía en una o dos palabras y lo escrito y el error quedaban fuera de la vista. |
+| web | En el teléfono, la pregunta, lo escrito, el error y el título de la revisión de una pregunta quedan en 1,1 rem y Copiar y Repetir miden 1,5 veces. El texto completo se ve o se desplaza. Los puntajes conservan su tamaño. Tableta y escritorio no cambian. | En el teléfono la letra y los botones de esa revisión se leían chicos, y al subir toda la letra se cortaba la pregunta y se achicaban los puntajes. |
+| web | En el teléfono, la revisión de una pregunta deja ver entera la pregunta larga, lo escrito y el error, con Copiar y Repetir a la vista. | Con el texto aceptado, la primera línea del error quedaba cortada encima de los botones. |
 
 ## Siguiente, en orden
 
