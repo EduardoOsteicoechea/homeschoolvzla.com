@@ -1,0 +1,37 @@
+@@TITULO Inteligencia artificial — Un color de reemplazo
+@@SUB Día 62 · 29 de diciembre de 2026
+
+Lo que aprendes hoy: a dictar un reemplazo si falta un color, y a conservar la forma.
+Esto es importante porque: en la aplicación guiada de la Galería de objetos antiguos, cambia una condición: la vasija no queda café. El agente solo registra.
+
+## La misma escala
+Un punto vale 25 centímetros. Cuatro puntos valen 1 metro. La vitrina sigue en 4 por 3 puntos, tres paredes color arena, sin tapa. Tú no mides.
+
+## Lo que cambia
+La vasija sigue de 1 por 1 y sigue dentro. El color pasa a ocre. Ocre es un café amarillento. Si falta el ocre, dictas un reemplazo y conservas la forma. Reemplazo es la pieza que ocupa el lugar de la que faltaba. No agrandas la vasija.
+
+## Cómo lo pides
+Un paso, por voz. Esperas el «Listo». Si no coincide, pides el ajuste. Si sale blancuzca, dices «Baja la luz».
+
+## Los pasos
+Paso uno. «Deja el suelo gris de 4 por 3 puntos.»
+
+Paso dos. «Deja tres paredes color arena, de 2 ladrillos, sin tapa.»
+
+Paso tres. «Muéstrame una foto rápida de la vitrina.»
+
+Paso cuatro. «Pon una vasija de 1 por 1 dentro, color ocre. Si falta el ocre, usa un café y no cambies la forma.»
+
+Paso cinco. «Muéstrame una foto rápida de la vasija.» Señalas el color y que la forma sigue de 1 por 1.
+
+Paso seis. «Pon el plástico, que no sea blanco puro.»
+
+Paso siete. «Pon la luz cálida de la ventana, y deja bajas la de ambiente y la de contra.»
+
+Paso ocho. «Pon la cámara de adentro y muéstrame una foto rápida.»
+
+Paso nueve. «Pon la cámara de arriba, en diagonal, y muéstrame una foto rápida.»
+
+Paso diez. «Haz las dos fotos finales y el video de cómo se cambia el color de la vasija.»
+
+Paso once. Di qué armaste. Sube las fotos y el video. Se guardan para el día 70. «Súbelos a mi sitio, el 29 de diciembre de 2026.»

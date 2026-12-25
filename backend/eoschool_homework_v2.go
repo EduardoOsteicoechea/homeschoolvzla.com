@@ -629,7 +629,7 @@ func staleShortAnswerV2Sheet(planDay int, section string, sheet homeworkV2SheetD
 }
 
 func (a *App) currentHomeworkV2Sheet(ctx context.Context, planDay int, section string, sheet homeworkV2SheetDoc) homeworkV2SheetDoc {
-	if !staleEnglishV2Sheet(planDay, section, sheet) && !staleDay57MathV2Sheet(planDay, section, sheet) && !staleDay58MathV2Sheet(planDay, section, sheet) && !staleDay58ReviewV2Sheet(planDay, section, sheet) && !staleDay58BibleV2Sheet(planDay, section, sheet) && !staleDay59BibleV2Sheet(planDay, section, sheet) && !staleFourColumnFillV2Sheet(planDay, section, sheet) && !staleAnswerNextRowV2Sheet(planDay, section, sheet) && !staleShortAnswerV2Sheet(planDay, section, sheet) && !staleIMISheet(planDay, section, sheet) && !staleDT1BibleSheet(planDay, section, sheet) {
+	if !staleEnglishV2Sheet(planDay, section, sheet) && !staleDay57MathV2Sheet(planDay, section, sheet) && !staleDay58MathV2Sheet(planDay, section, sheet) && !staleDay58ReviewV2Sheet(planDay, section, sheet) && !staleDay58BibleV2Sheet(planDay, section, sheet) && !staleDay59BibleV2Sheet(planDay, section, sheet) && !staleBibleRuleV2Sheet(planDay, section, sheet) && !staleFourColumnFillV2Sheet(planDay, section, sheet) && !staleAnswerNextRowV2Sheet(planDay, section, sheet) && !staleShortAnswerV2Sheet(planDay, section, sheet) && !staleIMISheet(planDay, section, sheet) && !staleDT1BibleSheet(planDay, section, sheet) {
 		return sheet
 	}
 	generated, err := generateHomeworkV2Level(planDay, section, sheet.Level)
@@ -1221,6 +1221,27 @@ func staleEnglishV2Sheet(planDay int, section string, sheet homeworkV2SheetDoc) 
 	return title == "Inglés — Una pared distinta" || title == "Inglés — Sin el modelo a la vista"
 }
 
+func staleBibleRuleV2Sheet(planDay int, section string, sheet homeworkV2SheetDoc) bool {
+	if planDay < 60 || section != "bib" {
+		return false
+	}
+	hasCitation := false
+	questions := 0
+	for _, item := range sheet.Items {
+		if item.Kind == "pregunta" {
+			questions++
+		}
+		text := item.Text
+		if strings.Contains(text, "Lo que aprendes hoy") || strings.Contains(text, "Dibuja un símbolo") {
+			return true
+		}
+		if strings.Contains(text, "Lee Números") {
+			hasCitation = true
+		}
+	}
+	return !hasCitation || questions < 15
+}
+
 func staleDay59BibleV2Sheet(planDay int, section string, sheet homeworkV2SheetDoc) bool {
 	if planDay != 59 || section != "bib" {
 		return false
@@ -1506,6 +1527,13 @@ func (a *App) getHomeworkV2Handler(w http.ResponseWriter, r *http.Request) {
 	}
 	a.ensureHomeworkV2Indexes(r.Context())
 	studentKey := normalizeEoschoolCurriculumStudentKey(r.URL.Query().Get("studentKey"))
+	if studentKey != "" {
+		if _, ownerID, ok := a.requireEoschoolCurriculumOwner(w, r, studentKey); ok {
+			a.ensureWeekClassAssign(r.Context(), ownerID, studentKey, a.homeworkV2StudentGrade(r.Context(), ownerID, studentKey))
+		} else {
+			return
+		}
+	}
 	rawDay := strings.TrimSpace(r.URL.Query().Get("planDay"))
 	section := strings.TrimSpace(r.URL.Query().Get("section"))
 	if rawDay == "" {

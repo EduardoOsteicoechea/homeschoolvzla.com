@@ -1,0 +1,81 @@
+{
+  "planDay": 60,
+  "section": "bib",
+  "questions": [
+    {
+      "n": 1,
+      "prompt": "Contesta sí o no: en Números 13, ¿Moisés envía exploradores a ver la tierra?",
+      "kind": "si-no"
+    },
+    {
+      "n": 2,
+      "prompt": "Contesta sí o no: ¿los exploradores traen fruto de esa tierra?",
+      "kind": "si-no"
+    },
+    {
+      "n": 3,
+      "prompt": "Contesta con una frase corta: ¿qué dicen algunos exploradores sobre la gente de ",
+      "kind": "frase-corta"
+    },
+    {
+      "n": 4,
+      "prompt": "Contesta sí o no: en Números 14, ¿el pueblo quiere entrar enseguida, sin miedo?",
+      "kind": "si-no"
+    },
+    {
+      "n": 5,
+      "prompt": "Contesta con una oración: ¿por qué el miedo del pueblo cambia lo que el grupo ha",
+      "kind": "frase-corta"
+    },
+    {
+      "n": 6,
+      "prompt": "Contesta sí o no: ¿el Salmo 104 mira lo que Dios creó?",
+      "kind": "si-no"
+    },
+    {
+      "n": 7,
+      "prompt": "Contesta sí o no: ¿el Salmo 105 pide recordar las obras de Dios?",
+      "kind": "si-no"
+    },
+    {
+      "n": 8,
+      "prompt": "Contesta sí o no: ¿el Salmo 106 cuenta que el pueblo olvidó y que Dios oyó?",
+      "kind": "si-no"
+    },
+    {
+      "n": 9,
+      "prompt": "Elige una y escríbela: creación, promesa u olvido. Es el tema del Salmo 104.",
+      "kind": "eleccion"
+    },
+    {
+      "n": 10,
+      "prompt": "Contesta con una frase corta: ¿qué pide recordar el Salmo 105?",
+      "kind": "frase-corta"
+    },
+    {
+      "n": 11,
+      "prompt": "Contesta sí o no: en Juan 10, ¿Jesús se llama el buen pastor?",
+      "kind": "si-no"
+    },
+    {
+      "n": 12,
+      "prompt": "Contesta sí o no: ¿el buen pastor huye cuando llega el peligro?",
+      "kind": "si-no"
+    },
+    {
+      "n": 13,
+      "prompt": "Contesta con una oración: ¿qué hace el buen pastor con las ovejas, según Juan 10",
+      "kind": "frase-corta"
+    },
+    {
+      "n": 14,
+      "prompt": "Elige una y escríbela: el buen pastor o el que huye. Es el que cuida y no abando",
+      "kind": "eleccion"
+    },
+    {
+      "n": 15,
+      "prompt": "Contesta con una frase corta de aplicación: ¿qué puede hacer tu familia hoy con ",
+      "kind": "frase-corta"
+    }
+  ]
+}

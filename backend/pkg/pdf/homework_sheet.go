@@ -221,7 +221,7 @@ var homeworkD50Ingles string
 //go:embed classsrc/d50/ia.txt
 var homeworkD50IA string
 
-//go:embed classsrc/d5[1-9]/*.txt classsrc/d60/*.txt
+//go:embed classsrc/d5[1-9]/*.txt classsrc/d6[0-5]/*.txt
 var week11Files embed.FS
 
 var week11Sources = func() map[int]map[string]string {
@@ -230,7 +230,7 @@ var week11Sources = func() map[int]map[string]string {
 		"mat": "matematica", "eng": "ingles", "ia": "ia",
 	}
 	days := make(map[int]map[string]string, 10)
-	for day := 51; day <= 60; day++ {
+	for day := 51; day <= 65; day++ {
 		days[day] = make(map[string]string, len(files))
 		for id, name := range files {
 			path := fmt.Sprintf("classsrc/d%d/%s.txt", day, name)

@@ -6,7 +6,7 @@ alwaysApply: false
 
 # Manual para pedir las clases del día
 
-Cada día lectivo se pide así. Se rellenan los huecos con la ficha de ese día. No se cambia el modo de trabajo. Este archivo es el que se corrige cuando el manual mejore. La publicación de la hoja sigue `update-class.mdc`. La voz corta sigue `class-redaccion.mdc`. Las marcas siguen `class-sheet-format.mdc`. Desde el día 59, la clase se crea en el creador: `class-creator.mdc`. Los días 1 a 58 siguen este manual.
+Cada día lectivo se pide así. Se rellenan los huecos con la ficha de ese día. No se cambia el modo de trabajo. Este archivo es el que se corrige cuando el manual mejore. La publicación de la hoja sigue `update-class.mdc`. La voz corta sigue `class-redaccion.mdc`. Las marcas siguen `class-sheet-format.mdc`. Desde el día 59, la clase se crea en el creador: `class-creator.mdc`. Desde ese mismo día, Biblia sigue `biblia.mdc`. Los días 1 a 58 siguen este manual.
 
 Las siete materias del día se generan. IA sigue su propio bloque, al final de esta regla. Matemática, si el día es planilla, se pide con el bloque de Matemática. No se le pega un texto de las otras.
 
@@ -45,7 +45,7 @@ Las siete materias del día se generan. IA sigue su propio bloque, al final de e
 - La primera hoja es la clase. No lleva zoom.
 - Las preguntas van después de `@@HOJA`. Ahí sí hay recuadros.
 - Biblia, en un día de repaso como el 53, el 54 y el 58, empieza en `@@HOJA`: solo las preguntas, quince, en tres bloques. No se le agrega una clase de párrafos si el día modelo de repaso tampoco la tenía.
-- Desde el día 59, la clase de Biblia no lleva explicación. Empieza en `@@HOJA`. Arriba va la cita bíblica, con su espacio en blanco, y después empiezan las preguntas. La primera parte de las preguntas dice esa cita. Los días 1 a 58 no se rehacen con esta regla.
+- Desde el día 59, la clase de Biblia sigue `biblia.mdc`. Empieza en `@@HOJA`. Arriba va la cita bíblica, con su fila en blanco, y después empiezan las preguntas. La primera parte de las preguntas dice esa cita. Los días 1 a 58 no se rehacen con esta regla.
 - Un día de enseñanza lleva clase antes de `@@HOJA`, salvo la Biblia desde el día 59.
 - La hoja de fotos solo entra donde ese día la pide `sheet-kinds.mdc`.
 - Inglés sigue en el programa. La hoja se lee en español. El niño escribe en inglés solo lo que la pregunta pida.

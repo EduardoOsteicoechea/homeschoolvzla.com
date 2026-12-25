@@ -17,15 +17,15 @@
       "id": "bib",
       "label": "Biblia · Feriado",
       "objective": "Feriado nacional — Fin de Año",
-      "learning": "Lectura bíblica del día (feriado). Gén–Ester: Números 21, 22, 23 · Job–Mal: Salmos 114, 115, 116 · NT: Juan 15",
-      "canDo": "Al terminar puedes contar la idea del pasaje y aplicarla en una frase.",
+      "learning": "El desierto y la vid. Gén–Ester: Números 21, 22, 23 · Job–Mal: Salmos 114, 115, 116 · NT: Juan 15",
+      "canDo": "Al terminar puedes explicar una idea del desierto, de la alabanza y de permanecer en la vid.",
       "mode": "holiday",
       "activityKind": "bible",
-      "minutesEstimate": 10,
-      "topicShort": "el tema del día",
+      "minutesEstimate": 20,
+      "topicShort": "el desierto y la vid",
       "activities": [
-        "Elige solo NT o AT si el día es muy largo; lee una sección.",
-        "Dibuja un símbolo del pasaje. Cierra con 1 frase de aplicación en familia."
+        "Lee Números 21, 22 y 23, los Salmos 114, 115 y 116, y Juan 15. Marca una idea de cada tramo.",
+        "Responde las quince preguntas: sí o no, elección, frase corta y aplicación."
       ]
     }
   ]

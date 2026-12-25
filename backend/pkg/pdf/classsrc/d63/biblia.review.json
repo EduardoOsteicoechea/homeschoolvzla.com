@@ -1,0 +1,81 @@
+{
+  "planDay": 63,
+  "section": "bib",
+  "questions": [
+    {
+      "n": 1,
+      "prompt": "Si faltaste, contesta sí o no: en Juan 13, ¿Jesús lava los pies? Si estás al día",
+      "kind": "si-no"
+    },
+    {
+      "n": 2,
+      "prompt": "Si faltaste, escribe solo una palabra de Juan 13:3-15 sobre el servicio. Si está",
+      "kind": "si-no"
+    },
+    {
+      "n": 3,
+      "prompt": "Contesta sí o no: ¿Números 20 nombra a Moisés y a Aarón junto al agua?",
+      "kind": "si-no"
+    },
+    {
+      "n": 4,
+      "prompt": "Contesta con una frase corta: si faltaste, di qué hace Jesús con la toalla. Si e",
+      "kind": "frase-corta"
+    },
+    {
+      "n": 5,
+      "prompt": "Contesta con una oración: une una escena de tu lectura con el versículo que la e",
+      "kind": "frase-corta"
+    },
+    {
+      "n": 6,
+      "prompt": "Contesta sí o no: ¿el Salmo 112 habla de quien teme al Señor?",
+      "kind": "si-no"
+    },
+    {
+      "n": 7,
+      "prompt": "Contesta sí o no: ¿el Salmo 113 invita a alabar el nombre del Señor?",
+      "kind": "si-no"
+    },
+    {
+      "n": 8,
+      "prompt": "Escribe solo uno: 112 o 113. Es el que llama a alabar, siervos del Señor.",
+      "kind": "eleccion"
+    },
+    {
+      "n": 9,
+      "prompt": "Contesta con una frase corta: nombra una idea del Salmo 112 o del 113.",
+      "kind": "frase-corta"
+    },
+    {
+      "n": 10,
+      "prompt": "Contesta sí o no: ¿el repaso de hoy pide adelantar el tema de la semana siguient",
+      "kind": "si-no"
+    },
+    {
+      "n": 11,
+      "prompt": "Contesta sí o no: en Juan 14, ¿Jesús habla de ir a preparar lugar?",
+      "kind": "si-no"
+    },
+    {
+      "n": 12,
+      "prompt": "Contesta sí o no: ¿Juan 14 dice «yo soy el camino, la verdad y la vida»?",
+      "kind": "si-no"
+    },
+    {
+      "n": 13,
+      "prompt": "Contesta con una cita breve de Juan 14 y una frase: di una idea de ese capítulo.",
+      "kind": "frase-corta"
+    },
+    {
+      "n": 14,
+      "prompt": "Elige una y escríbela: recuperar lo esencial o adelantar Juan 15. Es lo que toca",
+      "kind": "eleccion"
+    },
+    {
+      "n": 15,
+      "prompt": "Contesta con una frase corta: elige una imagen ya trabajada de esta semana y el ",
+      "kind": "frase-corta"
+    }
+  ]
+}

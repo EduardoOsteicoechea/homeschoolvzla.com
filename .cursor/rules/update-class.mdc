@@ -42,11 +42,11 @@ La fase decide la tarea:
 
 Un feriado (`dayKind` holiday) se queda como está: solo Biblia. No se le agregan las otras materias.
 
-Al generar una semana, escribe las siete materias de cada día lectivo de esa semana. Los días 51 a 58 ya tienen hoja; al corregirlos, la hoja publicada y la ficha siguen diciendo lo mismo. Desde el día 59, crear o corregir la clase pasa por el creador (`class-creator.mdc`). Del 61 al 200 la ficha es la fuente y la hoja no existe hasta este paso. Un feriado de esa semana se queda en solo Biblia.
+Al generar una semana, escribe las siete materias de cada día lectivo de esa semana. Los días 51 a 58 ya tienen hoja; al corregirlos, la hoja publicada y la ficha siguen diciendo lo mismo. Desde el día 59, crear o corregir la clase pasa por el creador (`class-creator.mdc`). Del 61 al 200 la ficha es la fuente y la hoja no existe hasta este paso. Un feriado de esa semana se queda en solo Biblia. Desde el día 59, Biblia de ese paso sigue `biblia.mdc`.
 
 Hasta el día 58, la hoja no queda publicada con solo el `.txt`. En el mismo cambio registra el texto para que `homeworkSources` lo sirva. No registres una figura de líneas para la pregunta: `@@FIG` no se usa.
 
-El mismo texto deja en la interfaz la hoja y los tres modos. No publiques una clase que abra solo en preguntas, salvo la Biblia de un repaso y la Biblia desde el día 59. La del repaso empieza en `@@HOJA`, con quince preguntas en tres bloques, como el día 53. Desde el día 59 la Biblia no lleva explicación: la cita va arriba, con su espacio en blanco, y después empiezan las preguntas.
+El mismo texto deja en la interfaz la hoja y los tres modos. No publiques una clase que abra solo en preguntas, salvo la Biblia de un repaso y la Biblia desde el día 59. La del repaso empieza en `@@HOJA`, con quince preguntas en tres bloques, como el día 53. Desde el día 59 la Biblia sigue `biblia.mdc`: no lleva explicación; la cita va arriba, con su fila en blanco, y después empiezan las preguntas.
 
 - **Hoja.** El texto completo, en las columnas.
 - **Clase inmersiva.** Los párrafos de antes de `@@HOJA`, uno por vez y solo lectura, con flechas y «1 de n». Hacen falta títulos `## ` y párrafos. Si el archivo empieza en `@@HOJA`, este modo queda apagado.
@@ -59,7 +59,7 @@ El mismo texto deja en la interfaz la hoja y los tres modos. No publiques una cl
 ❌ BAD: el día 58 de Biblia, que es repaso, abre con párrafos y esconde las quince preguntas
 ✅ GOOD: la Biblia del repaso empieza en @@HOJA, con quince preguntas en tres bloques
 ❌ BAD: el día 59 de Biblia abre con una explicación y las preguntas no empiezan por la cita
-✅ GOOD: desde el día 59, Biblia empieza en @@HOJA; la cita va arriba, con su espacio en blanco, y después las preguntas
+✅ GOOD: desde el día 59, Biblia empieza en @@HOJA; la cita va arriba, con su fila en blanco, y después las quince preguntas (`biblia.mdc`)
 ```
 
 ```text

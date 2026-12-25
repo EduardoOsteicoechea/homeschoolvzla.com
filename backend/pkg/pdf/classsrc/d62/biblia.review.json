@@ -1,0 +1,81 @@
+{
+  "planDay": 62,
+  "section": "bib",
+  "questions": [
+    {
+      "n": 1,
+      "prompt": "Contesta sí o no: en Números 17, ¿la vara de Aarón florece?",
+      "kind": "si-no"
+    },
+    {
+      "n": 2,
+      "prompt": "Contesta con una frase corta: ¿qué muestra esa vara sobre a quién elige Dios?",
+      "kind": "frase-corta"
+    },
+    {
+      "n": 3,
+      "prompt": "Contesta sí o no: ¿Números 18 habla del servicio de los sacerdotes y de los levi",
+      "kind": "si-no"
+    },
+    {
+      "n": 4,
+      "prompt": "Elige una y escríbela: la vara de Aarón o una queja del pueblo. Es la señal de N",
+      "kind": "eleccion"
+    },
+    {
+      "n": 5,
+      "prompt": "Contesta con una oración: ¿por qué un servicio con tarea clara ayuda más que una",
+      "kind": "frase-corta"
+    },
+    {
+      "n": 6,
+      "prompt": "Contesta sí o no: ¿el Salmo 111 empieza pidiendo alabar al Señor?",
+      "kind": "si-no"
+    },
+    {
+      "n": 7,
+      "prompt": "Contesta sí o no: ¿el Salmo 110 habla de un señor a la derecha de Dios?",
+      "kind": "si-no"
+    },
+    {
+      "n": 8,
+      "prompt": "Escribe solo uno: 109, 110 o 111. Es el salmo que cierra con la alabanza y las o",
+      "kind": "eleccion"
+    },
+    {
+      "n": 9,
+      "prompt": "Contesta con una frase corta: nombra una obra que el Salmo 111 invita a recordar",
+      "kind": "frase-corta"
+    },
+    {
+      "n": 10,
+      "prompt": "Contesta sí o no: ¿estos salmos piden servir solo cuando nadie mira?",
+      "kind": "si-no"
+    },
+    {
+      "n": 11,
+      "prompt": "Contesta sí o no: en Juan 12, ¿María unge a Jesús?",
+      "kind": "si-no"
+    },
+    {
+      "n": 12,
+      "prompt": "Contesta sí o no: en Juan 13, ¿Jesús se levanta de la mesa para lavar los pies?",
+      "kind": "si-no"
+    },
+    {
+      "n": 13,
+      "prompt": "Contesta con una cita breve de Juan 13:3-15 y una oración: di qué hace Jesús y p",
+      "kind": "frase-corta"
+    },
+    {
+      "n": 14,
+      "prompt": "Elige una y escríbela: lavar los pies o sentarse a mandar. Es lo que Jesús hace ",
+      "kind": "eleccion"
+    },
+    {
+      "n": 15,
+      "prompt": "Contesta con una frase corta: compara tu idea de servicio con un detalle que el ",
+      "kind": "frase-corta"
+    }
+  ]
+}
