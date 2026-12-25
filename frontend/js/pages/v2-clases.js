@@ -117,6 +117,8 @@ const state = {
   undo: [],
   inkLive: new Map(),
   inkSaveTail: new Map(),
+  inkSaveGen: new Map(),
+  inkSaveForce: new Map(),
   pending: 0,
   saving: false,
   reviewView: false,
@@ -1560,6 +1562,8 @@ async function openClass(opts = {}) {
   if (!afterReview) {
     state.inkLive = new Map();
     state.inkSaveTail = new Map();
+    state.inkSaveGen = new Map();
+    state.inkSaveForce = new Map();
   }
   if (state.data.class?.items) nestPairs(state.data.class.items);
   if (!res.data.class) {
@@ -2148,10 +2152,23 @@ function syncInk(item, raw) {
 
 function saveItem(item, svg, force) {
   const key = itemInkKey(item);
+  const gen = (state.inkSaveGen.get(key) || 0) + 1;
+  state.inkSaveGen.set(key, gen);
+  if (force) state.inkSaveForce.set(key, true);
   const prevTail = state.inkSaveTail.get(key) || Promise.resolve();
-  const next = prevTail.then(() => saveItemNow(item, svg, force), () => saveItemNow(item, svg, force));
+  const next = prevTail.then(
+    () => runQueuedSave(item, svg, key, gen),
+    () => runQueuedSave(item, svg, key, gen),
+  );
   state.inkSaveTail.set(key, next);
   return next;
+}
+
+async function runQueuedSave(item, svg, key, gen) {
+  if (state.inkSaveGen.get(key) !== gen) return;
+  const forced = Boolean(state.inkSaveForce.get(key));
+  if (forced) state.inkSaveForce.delete(key);
+  await saveItemNow(item, svg, forced);
 }
 
 async function putInk(item, svg, rev) {
@@ -2271,12 +2288,19 @@ async function itemInkSVG(item) {
 
 async function waitItemSave(item) {
   const key = itemInkKey(item);
-  const tail = state.inkSaveTail.get(key);
-  reviewLog("save.wait", { item: item.id, pending: Boolean(tail) });
-  if (!tail) return;
+  reviewLog("save.wait", { item: item.id, pending: Boolean(state.inkSaveTail.get(key)) });
   const started = Date.now();
-  await reviewWait(tail.catch(() => {}), 10000, "El guardado");
-  reviewLog("save.wait.done", { item: item.id, ms: Date.now() - started });
+  while (true) {
+    const tail = state.inkSaveTail.get(key);
+    if (!tail) break;
+    const left = 10000 - (Date.now() - started);
+    if (left <= 0) throw new Error("El guardado tardó demasiado");
+    await reviewWait(tail.catch(() => {}), left, "El guardado");
+    if (state.inkSaveTail.get(key) === tail) break;
+  }
+  const queued = (await listV2Queue()).some((row) => (row.key || "") === key);
+  reviewLog("save.wait.done", { item: item.id, ms: Date.now() - started, queued });
+  if (queued) throw new Error("No se guardó la respuesta.");
 }
 
 async function reviewItem(item, quiet) {
@@ -3932,7 +3956,9 @@ async function reportFragment(item, svg, queued) {
 async function reportAllFragments() {
   for (const item of state.data?.class?.items || []) {
     const local = await readV2Item(v2ItemKey(state.studentKey, state.planDay, state.section, item.sheet, item.id));
-    await reportFragment(item, local?.svg || "", false);
+    const svg = local?.svg || "";
+    if (!svg.includes("<path") && !svg.includes("<circle")) continue;
+    await reportFragment(item, svg, false);
   }
 }
 

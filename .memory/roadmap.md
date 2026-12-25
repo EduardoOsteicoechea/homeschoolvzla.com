@@ -165,6 +165,7 @@
 | web | La Biblia del día 60 se asigna en la retícula de líneas de 6 mm para cada estudiante. Elías y Eduardo abren la misma clase en Líneas; el día 59 sigue en Filas asignada. | La Biblia del feriado seguía en Filas de 3 mm y la cita se recortaba. |
 | web | La hoja de Líneas pasa a una retícula continua de 7 mm: 2 mm, la letra de 3 mm y 2 mm. La Biblia del día 60 y las hojas de Líneas ya guardadas usan esa retícula; Filas y el día 59 asignado no cambian. | Entre cada renglón de 6 mm quedaba una fila vacía, y el texto no llenaba la hoja como una sola cuadrícula. |
 | web | En la revisión de una pregunta, el enunciado va en una caja con el título «Pregunta» y letra normal. La X roja sale; la caricatura y el puntaje ya dicen el resultado. | El texto de la pregunta iba en negrita con una X, distinto de «Tú escribiste» y de «Error». |
+| web | En clases v2, si un ítem ya se está guardando, los trazos siguientes dejan solo el último SVG. Revisar espera ese guardado y avisa si la respuesta sigue en cola. | En el teléfono cada trazo encolaba un PUT del ítem y otro del fragmento, y Revisar cortaba a los 10 s con «El guardado tardó demasiado». |
 
 ## Siguiente, en orden
 
