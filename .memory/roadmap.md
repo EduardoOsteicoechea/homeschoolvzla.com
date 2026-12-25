@@ -169,6 +169,7 @@
 | web | En el teléfono, la revisión de una pregunta parte el modal en 40 % y 60 %. La izquierda muestra la imagen y los puntajes. La derecha tiene tres cajas iguales: Pregunta, Tú escribiste y Error. Tableta y escritorio siguen con la columna izquierda de 20 rem. | En el teléfono la columna izquierda medía 20 rem, la pregunta se partía en una o dos palabras y lo escrito y el error quedaban fuera de la vista. |
 | web | En el teléfono, la pregunta, lo escrito, el error y el título de la revisión de una pregunta quedan en 1,1 rem y Copiar y Repetir miden 1,5 veces. El texto completo se ve o se desplaza. Los puntajes conservan su tamaño. Tableta y escritorio no cambian. | En el teléfono la letra y los botones de esa revisión se leían chicos, y al subir toda la letra se cortaba la pregunta y se achicaban los puntajes. |
 | web | En el teléfono, la revisión de una pregunta deja ver entera la pregunta larga, lo escrito y el error, con Copiar y Repetir a la vista. | Con el texto aceptado, la primera línea del error quedaba cortada encima de los botones. |
+| web | En el teléfono, la revisión de una pregunta pone el puntaje de la clase, Copiar y Repetir en una franja de abajo a todo el ancho. El hueco entre las dos columnas de arriba queda en 0,5 rem y la letra de lectura en 1,25 rem. Tableta y escritorio no cambian. | El puntaje de la clase ocupaba el bajo de la izquierda, el hueco entre columnas se leía cerca de 1 rem y la letra de 1,1 rem se veía chica. |
 
 ## Siguiente, en orden
 
