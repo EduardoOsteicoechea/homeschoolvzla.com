@@ -7544,13 +7544,19 @@ body[data-page="agentes"] main {
     max-height: calc(var(--button-size) * 4);
   }
 
-  .homework-task__grade-split.one .homework-task__verdict,
-  .homework-task__grade-split.one .homework-task__grade-score-value,
-  .homework-task__grade-split.one .homework-task__grade-score-label,
+  .homework-task__grade-split.one .homework-task__verdict {
+    font-size: var(--font-size-md);
+  }
+
+  .homework-task__grade-split.one .homework-task__grade-score-value {
+    font-size: var(--font-size-lg);
+  }
+
+  .homework-task__grade-split.one .homework-task__grade-score-label {
+    font-size: var(--font-size-xs);
+  }
+
   .homework-task__dialog--grade:has(.homework-task__grade-split.one) .homework-task__dialog-title,
-  .homework-task__grade-split.one .homework-task__grade-ask-label,
-  .homework-task__grade-split.one .homework-task__grade-wrote-label,
-  .homework-task__grade-split.one .homework-task__grade-error-label,
   .homework-task__dialog--grade .homework-task__grade-split.one .homework-task__transcript,
   .homework-task__grade-split.one .homework-task__grade-ask-text,
   .homework-task__grade-split.one .homework-task__grade-wrote-text,
@@ -7560,6 +7566,7 @@ body[data-page="agentes"] main {
 
   .homework-task__grade-split.one .homework-task__grade-main {
     min-height: 0;
+    overflow: hidden;
   }
 
   .homework-task__dialog--grade .homework-task__grade-split.one .homework-task__transcript {
@@ -7567,23 +7574,23 @@ body[data-page="agentes"] main {
     flex: 1;
     flex-direction: column;
     min-height: 0;
-    overflow: hidden;
+    overflow: auto;
     font-size: 1.1rem;
   }
 
   .homework-task__grade-split.one .homework-task__transcript-item {
     display: flex;
-    flex: 1;
+    flex: 1 0 auto;
     flex-direction: column;
     gap: var(--rail-gap);
-    min-height: 0;
+    min-height: 100%;
   }
 
   .homework-task__grade-split.one .homework-task__grade-ask,
   .homework-task__grade-split.one .homework-task__grade-wrote,
   .homework-task__grade-split.one .homework-task__grade-error {
-    flex: 1 1 0;
-    min-height: 0;
+    flex: 1 0 0;
+    min-height: min-content;
     overflow: auto;
   }
 
@@ -7599,7 +7606,10 @@ body[data-page="agentes"] main {
   }
 
   .homework-task__grade-split.one .homework-task__grade-actions {
+    position: relative;
+    z-index: 1;
     margin-inline: calc(var(--space-padding) * -1);
+    background: var(--color-surface);
   }
 
   .homework-task__grade-split.one .homework-task__grade-actions button {
