@@ -25,8 +25,8 @@ func (a *App) homeworkV2AdminUser(ctx context.Context) *User {
 	return userFromDoc(admin)
 }
 
-// ensureHomeworkV2Day60BibleLines publishes and assigns the 6 mm lines Bible sheet for
-// day 60 when the student still has rows or no assignment.
+// ensureHomeworkV2Day60BibleLines publishes and assigns the 7 mm lines Bible sheet for
+// day 60 when the student still has rows, a 6 mm lines sheet, or no assignment.
 func (a *App) ensureHomeworkV2Day60BibleLines(ctx context.Context, ownerID, studentKey, grade string) {
 	if a == nil || a.db == nil || ownerID == "" || studentKey == "" {
 		return
@@ -38,7 +38,7 @@ func (a *App) ensureHomeworkV2Day60BibleLines(ctx context.Context, ownerID, stud
 	err := a.homeworkV2Assign().FindOne(ctx, bson.M{"_id": assignID}).Decode(&assign)
 	if err == nil {
 		var sheet homeworkV2SheetDoc
-		if a.homeworkV2Sheets().FindOne(ctx, bson.M{"_id": assign.SheetID}).Decode(&sheet) == nil && homeworkV2SheetHasLines(sheet) {
+		if a.homeworkV2Sheets().FindOne(ctx, bson.M{"_id": assign.SheetID}).Decode(&sheet) == nil && homeworkV2SheetHasLines(sheet) && !staleHomeworkV2LinesGrid(sheet) {
 			return
 		}
 	} else if err != mongo.ErrNoDocuments {

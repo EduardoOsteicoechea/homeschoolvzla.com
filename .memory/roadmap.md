@@ -163,6 +163,7 @@
 | web | Las páginas cargan `app.js?v=2`, y el service worker pide el cascarón sin la caché HTTP. En el teléfono, la lista del menú queda en una columna en cualquier página. | El teléfono seguía mostrando el encabezado anterior y Clases como primer enlace, porque el navegador reutilizaba el `app.js` guardado. |
 | web | La Biblia del día 59 puede generarse aparte en la retícula de líneas de 6 mm, con letra de 3 mm sin recorte. La hoja asignada del niño sigue en Filas. | Hacía falta esa hoja de líneas sin cambiar la fila de 3 mm, el hueco de 1 mm ni la cuadrícula de Matemática. |
 | web | La Biblia del día 60 se asigna en la retícula de líneas de 6 mm para cada estudiante. Elías y Eduardo abren la misma clase en Líneas; el día 59 sigue en Filas asignada. | La Biblia del feriado seguía en Filas de 3 mm y la cita se recortaba. |
+| web | La hoja de Líneas pasa a una retícula continua de 7 mm: 2 mm, la letra de 3 mm y 2 mm. La Biblia del día 60 y las hojas de Líneas ya guardadas usan esa retícula; Filas y el día 59 asignado no cambian. | Entre cada renglón de 6 mm quedaba una fila vacía, y el texto no llenaba la hoja como una sola cuadrícula. |
 
 ## Siguiente, en orden
 
