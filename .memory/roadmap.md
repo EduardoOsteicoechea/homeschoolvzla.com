@@ -164,6 +164,7 @@
 | web | La Biblia del día 59 puede generarse aparte en la retícula de líneas de 6 mm, con letra de 3 mm sin recorte. La hoja asignada del niño sigue en Filas. | Hacía falta esa hoja de líneas sin cambiar la fila de 3 mm, el hueco de 1 mm ni la cuadrícula de Matemática. |
 | web | La Biblia del día 60 se asigna en la retícula de líneas de 6 mm para cada estudiante. Elías y Eduardo abren la misma clase en Líneas; el día 59 sigue en Filas asignada. | La Biblia del feriado seguía en Filas de 3 mm y la cita se recortaba. |
 | web | La hoja de Líneas pasa a una retícula continua de 7 mm: 2 mm, la letra de 3 mm y 2 mm. La Biblia del día 60 y las hojas de Líneas ya guardadas usan esa retícula; Filas y el día 59 asignado no cambian. | Entre cada renglón de 6 mm quedaba una fila vacía, y el texto no llenaba la hoja como una sola cuadrícula. |
+| web | En la revisión de una pregunta, el enunciado va en una caja con el título «Pregunta» y letra normal. La X roja sale; la caricatura y el puntaje ya dicen el resultado. | El texto de la pregunta iba en negrita con una X, distinto de «Tú escribiste» y de «Error». |
 
 ## Siguiente, en orden
 
