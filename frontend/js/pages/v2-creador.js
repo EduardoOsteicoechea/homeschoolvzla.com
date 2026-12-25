@@ -43,6 +43,10 @@ const ADD_KINDS = [
 ];
 const HANDLES = ["nw", "n", "ne", "e", "se", "s", "sw", "w"];
 
+function bibleLinesLatticeDay(day, section) {
+  return section === "bib" && (day === 59 || day === 60);
+}
+
 const root = document.querySelector("[data-v2-creador]");
 const banner = root.querySelector("[data-banner]");
 const gate = root.querySelector("[data-gate]");
@@ -135,7 +139,7 @@ function fillTools() {
   fillSelect(tools.querySelector("[name=planDay]"), daysOf(state.week).map((day) => [day, `Día ${day}`]), state.planDay);
   fillSelect(tools.querySelector("[name=section]"), SUBJECTS, state.section);
   const lattices = [["rows", "Filas"], ["grid", "Reticular"]];
-  if (state.planDay === 59 && state.section === "bib") lattices.push(["lines", "Líneas"]);
+  if (bibleLinesLatticeDay(state.planDay, state.section)) lattices.push(["lines", "Líneas"]);
   fillSelect(tools.querySelector("[name=lattice]"), lattices, lattice());
   tools.querySelector("[name=title]").value = state.title;
   tools.querySelector("[name=objective]").value = state.objective;
@@ -152,7 +156,7 @@ function openFromURL() {
   state.planDay = day;
   state.section = section;
   state.week = weekOf(day);
-  state.wantLines = q.get("lattice") === "lines" && day === 59 && section === "bib";
+  state.wantLines = q.get("lattice") === "lines" && bibleLinesLatticeDay(day, section);
   fillTools();
   void generate();
 }
@@ -167,20 +171,20 @@ function bind() {
     state.week = Number(event.target.value) || FIRST_WEEK;
     const days = daysOf(state.week);
     state.planDay = days.includes(state.planDay) ? state.planDay : days[0];
-    if (state.planDay !== 59 || state.section !== "bib") state.wantLines = false;
+    if (!bibleLinesLatticeDay(state.planDay, state.section)) state.wantLines = false;
     fillTools();
     void generate();
   });
   tools.querySelector("[name=planDay]").addEventListener("change", (event) => {
     state.planDay = Number(event.target.value) || FROM_DAY;
     state.week = weekOf(state.planDay);
-    if (state.planDay !== 59 || state.section !== "bib") state.wantLines = false;
+    if (!bibleLinesLatticeDay(state.planDay, state.section)) state.wantLines = false;
     fillTools();
     void generate();
   });
   tools.querySelector("[name=section]").addEventListener("change", (event) => {
     state.section = event.target.value;
-    if (state.planDay !== 59 || state.section !== "bib") state.wantLines = false;
+    if (!bibleLinesLatticeDay(state.planDay, state.section)) state.wantLines = false;
     void generate();
   });
   tools.querySelector("[name=sheet]").addEventListener("change", (event) => {
@@ -191,7 +195,7 @@ function bind() {
   });
   tools.querySelector("[name=lattice]").addEventListener("change", (event) => {
     const next = event.target.value;
-    if (next === "lines" && state.planDay === 59 && state.section === "bib") {
+    if (next === "lines" && bibleLinesLatticeDay(state.planDay, state.section)) {
       state.wantLines = true;
       void generate();
       return;
@@ -449,7 +453,7 @@ async function generate() {
     return;
   }
   const payload = { planDay: state.planDay, section: state.section };
-  if (state.wantLines && state.planDay === 59 && state.section === "bib") payload.lattice = "lines";
+  if (state.wantLines && bibleLinesLatticeDay(state.planDay, state.section)) payload.lattice = "lines";
   const res = await apiSend("/eoschool/curriculum/homework-v2/generate", {
     method: "POST",
     headers: { "Content-Type": "application/json" },

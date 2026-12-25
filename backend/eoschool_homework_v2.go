@@ -122,7 +122,11 @@ func homeworkV2Lattice(section, lattice string) string {
 }
 
 func homeworkV2LinesDay(planDay int, section string) bool {
-	return planDay == 59 && section == "bib"
+	return section == "bib" && (planDay == 59 || planDay == 60)
+}
+
+func homeworkV2LinesOpenDay(planDay int, section string) bool {
+	return planDay == 60 && section == "bib"
 }
 
 func homeworkV2DocLines(doc *homeworkV2SheetDoc) bool {
@@ -1641,7 +1645,9 @@ func (a *App) getHomeworkV2Handler(w http.ResponseWriter, r *http.Request) {
 	studentKey := normalizeEoschoolCurriculumStudentKey(r.URL.Query().Get("studentKey"))
 	if studentKey != "" {
 		if _, ownerID, ok := a.requireEoschoolCurriculumOwner(w, r, studentKey); ok {
-			a.ensureWeekClassAssign(r.Context(), ownerID, studentKey, a.homeworkV2StudentGrade(r.Context(), ownerID, studentKey))
+			grade := a.homeworkV2StudentGrade(r.Context(), ownerID, studentKey)
+			a.ensureWeekClassAssign(r.Context(), ownerID, studentKey, grade)
+			a.ensureHomeworkV2Day60BibleLines(r.Context(), ownerID, studentKey, grade)
 		} else {
 			return
 		}
@@ -2282,7 +2288,7 @@ func (a *App) postHomeworkV2GenerateHandler(w http.ResponseWriter, r *http.Reque
 	lattice := strings.TrimSpace(body.Lattice)
 	if lattice == homeworkV2LatticeLines {
 		if _, err := generateHomeworkV2LinesLevel(body.PlanDay, section, "3er grado"); err != nil {
-			writeErr(w, r, http.StatusBadRequest, "invalid_request", "La hoja de líneas es solo la Biblia del día 59.")
+			writeErr(w, r, http.StatusBadRequest, "invalid_request", "La hoja de líneas es solo la Biblia de los días 59 y 60.")
 			return
 		}
 		saved, err := a.saveGeneratedHomeworkV2Lines(r.Context(), user, body.PlanDay, section, "3er grado")
@@ -2889,7 +2895,7 @@ func (a *App) postHomeworkV2APIGenerateHandler(w http.ResponseWriter, r *http.Re
 	section := strings.TrimSpace(body.Section)
 	if strings.TrimSpace(body.Lattice) == homeworkV2LatticeLines {
 		if _, err := generateHomeworkV2LinesLevel(body.PlanDay, section, grade); err != nil {
-			writeErr(w, r, http.StatusBadRequest, "invalid_request", "La hoja de líneas es solo la Biblia del día 59.")
+			writeErr(w, r, http.StatusBadRequest, "invalid_request", "La hoja de líneas es solo la Biblia de los días 59 y 60.")
 			return
 		}
 		saved, err := a.saveGeneratedHomeworkV2Lines(r.Context(), user, body.PlanDay, section, grade)

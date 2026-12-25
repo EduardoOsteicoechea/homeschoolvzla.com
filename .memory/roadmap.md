@@ -162,6 +162,7 @@
 | web | El menú lleva Inicio hacia `/`. En tableta y escritorio Inicio va en la primera columna y Clases en la segunda; en el teléfono Inicio va primero y Clases debajo. El encabezado queda tema, aumentar texto, reducir texto y cerrar a la derecha. En el teléfono de clases, el botón de arriba a la izquierda deja un relleno de un borde. | El inicio vivía solo como icono del encabezado, y en el teléfono ese botón quedaba pegado al borde. |
 | web | Las páginas cargan `app.js?v=2`, y el service worker pide el cascarón sin la caché HTTP. En el teléfono, la lista del menú queda en una columna en cualquier página. | El teléfono seguía mostrando el encabezado anterior y Clases como primer enlace, porque el navegador reutilizaba el `app.js` guardado. |
 | web | La Biblia del día 59 puede generarse aparte en la retícula de líneas de 6 mm, con letra de 3 mm sin recorte. La hoja asignada del niño sigue en Filas. | Hacía falta esa hoja de líneas sin cambiar la fila de 3 mm, el hueco de 1 mm ni la cuadrícula de Matemática. |
+| web | La Biblia del día 60 se asigna en la retícula de líneas de 6 mm para cada estudiante. Elías y Eduardo abren la misma clase en Líneas; el día 59 sigue en Filas asignada. | La Biblia del feriado seguía en Filas de 3 mm y la cita se recortaba. |
 
 ## Siguiente, en orden
 
