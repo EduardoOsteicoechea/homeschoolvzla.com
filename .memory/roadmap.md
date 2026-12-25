@@ -158,6 +158,7 @@
 | web | Desde el día 59, la hoja llena las cuatro columnas antes de abrir la siguiente. Si la cuarta queda vacía y la hoja siguiente tiene contenido que cabe, ese contenido vuelve. El reparto no tiene que ser parejo. Biblia del día 59 conserva la cita, la fila en blanco y las preguntas. | La colocación dejaba la cuarta columna vacía y pasaba las preguntas a otra hoja. |
 | web | Desde el día 59, la caja de respuesta empieza en la fila inmediata después de la pregunta. La hoja de clases usa el mismo paso de fila que el creador. | Entre el texto y la caja quedaba una fila vacía, y la letra de la clase no seguía las filas de la hoja. |
 | web | Queda escrita la regla de Biblia desde el día 59: cita, fila en blanco y quince preguntas, sin explicación. El día 60 y la semana 13, días 61 a 65, tienen las clases de la ficha. | Sin esa regla la Biblia nueva volvía a explicar, y esos días no tenían hoja. |
+| web | La Biblia de los días 60 a 65 pide el tipo de respuesta del día 59: una oración, dos oraciones, una cita y una oración, o sí o no con la justificación. | Esas hojas habían quedado en sí o no, elección y frase corta, y un sí o no solo no es el modelo del día 59. |
 
 ## Siguiente, en orden
 

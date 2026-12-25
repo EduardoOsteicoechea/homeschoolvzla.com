@@ -4,78 +4,108 @@
   "questions": [
     {
       "n": 1,
-      "prompt": "Si faltaste, contesta sí o no: en Juan 13, ¿Jesús lava los pies? Si estás al día",
-      "kind": "si-no"
+      "prompt": "qué hace Jesús en Juan 13 con la toalla",
+      "expected": "Si faltó: Jesús se ciñe la toalla y lava los pies, y eso es servicio. Si está al día: el pueblo pide agua porque tiene sed en el desierto.",
+      "kind": "causa-efecto",
+      "example": "Jesús se pone la toalla y lava los pies para servir. O: el pueblo pide agua porque tiene sed."
     },
     {
       "n": 2,
-      "prompt": "Si faltaste, escribe solo una palabra de Juan 13:3-15 sobre el servicio. Si está",
-      "kind": "si-no"
+      "prompt": "la primera nombra el gesto de Juan 13",
+      "expected": "Si faltó: nombra el lavado de pies y dice que sirve a los discípulos. Si está al día: Números 19 pide un cuidado para quedar limpio, y eso prepara para acercarse sin llevar la suciedad.",
+      "kind": "justificacion-estructural",
+      "example": "Lava los pies. Sirve a los discípulos. O: pide quedar limpio. Así se puede acercar sin la suciedad."
     },
     {
       "n": 3,
-      "prompt": "Contesta sí o no: ¿Números 20 nombra a Moisés y a Aarón junto al agua?",
-      "kind": "si-no"
+      "prompt": "Moisés y Aarón junto al agua",
+      "expected": "Si está al día: Moisés y Aarón reúnen al pueblo junto a la peña para el agua. Si faltó: Jesús promete en Juan 14 que no deja solos a los suyos y que va a preparar lugar.",
+      "kind": "identificacion",
+      "example": "Moisés y Aarón están con el pueblo junto al agua. O: Jesús dice que va a preparar lugar."
     },
     {
       "n": 4,
-      "prompt": "Contesta con una frase corta: si faltaste, di qué hace Jesús con la toalla. Si e",
-      "kind": "frase-corta"
+      "prompt": "el pueblo de Números 20 solo se queja",
+      "expected": "No; el pueblo se queja y también pide agua. O, si faltó: No; Jesús lava los pies para servir, no para lucirse.",
+      "kind": "si-no",
+      "example": "No. Piden agua porque tienen sed. O: No. Lava los pies para servir."
     },
     {
       "n": 5,
-      "prompt": "Contesta con una oración: une una escena de tu lectura con el versículo que la e",
-      "kind": "frase-corta"
+      "prompt": "cita un detalle de Juan 13",
+      "expected": "Si faltó: Juan 13 nombra la toalla; ese detalle muestra el servicio. Si está al día: junto al agua el pueblo tiene sed, y el texto muestra esa necesidad concreta.",
+      "kind": "sintesis",
+      "example": "Juan 13 nombra la toalla. Con ella Jesús sirve. O: en Números 20 el pueblo pide agua; la escena muestra la sed."
     },
     {
       "n": 6,
-      "prompt": "Contesta sí o no: ¿el Salmo 112 habla de quien teme al Señor?",
-      "kind": "si-no"
+      "prompt": "quien teme al Señor",
+      "expected": "Quien respeta al Señor halla bien y su casa queda firme; el salmo une ese respeto con una vida que se sostiene.",
+      "kind": "causa-efecto",
+      "example": "Quien respeta al Señor vive con bien y no se cae fácil."
     },
     {
       "n": 7,
-      "prompt": "Contesta sí o no: ¿el Salmo 113 invita a alabar el nombre del Señor?",
-      "kind": "si-no"
+      "prompt": "el Salmo 113 al invitar a los siervos",
+      "expected": "Es llamar a los siervos a alzar la voz y nombrar al Señor, distinto de quedarse callados.",
+      "kind": "distincion",
+      "example": "Es pedir que los siervos hablen y canten, no que se queden mudos."
     },
     {
       "n": 8,
-      "prompt": "Escribe solo uno: 112 o 113. Es el que llama a alabar, siervos del Señor.",
-      "kind": "eleccion"
+      "prompt": "cuál de los dos salmos, el 112 o el 113",
+      "expected": "El Salmo 113 llama a alabar, siervos del Señor. Una idea es alabar el nombre del Señor.",
+      "kind": "identificacion",
+      "example": "El 113. Dice que alaben el nombre del Señor."
     },
     {
       "n": 9,
-      "prompt": "Contesta con una frase corta: nombra una idea del Salmo 112 o del 113.",
-      "kind": "frase-corta"
+      "prompt": "una actitud de esta semana",
+      "expected": "Una cita breve del salmo, unida al servicio: alabar o respetar al Señor se nota en quedarse a ayudar, no solo en decirlo.",
+      "kind": "sintesis",
+      "example": "El salmo llama a alabar. Alabar también se nota cuando sirvo, como en Juan 13."
     },
     {
       "n": 10,
-      "prompt": "Contesta sí o no: ¿el repaso de hoy pide adelantar el tema de la semana siguient",
-      "kind": "si-no"
+      "prompt": "adelantar el tema de la semana siguiente",
+      "expected": "No; el repaso recupera lo esencial que faltó o trabaja una dificultad de esta semana, sin abrir el tema siguiente.",
+      "kind": "si-no",
+      "example": "No. Hoy recupero Juan 13 o repaso esta semana. No adelanto lo que viene."
     },
     {
       "n": 11,
-      "prompt": "Contesta sí o no: en Juan 14, ¿Jesús habla de ir a preparar lugar?",
-      "kind": "si-no"
+      "prompt": "va a preparar lugar",
+      "expected": "Promete que hay un lugar para los suyos y que no los deja sin casa ni sin rumbo.",
+      "kind": "causa-efecto",
+      "example": "Promete que va a preparar un lugar, para que los discípulos no se queden sin sitio."
     },
     {
       "n": 12,
-      "prompt": "Contesta sí o no: ¿Juan 14 dice «yo soy el camino, la verdad y la vida»?",
-      "kind": "si-no"
+      "prompt": "yo soy el camino, la verdad y la vida",
+      "expected": "Juan 14 dice «yo soy el camino, la verdad y la vida»; esa frase da un rumbo a quien no sabe por dónde seguir.",
+      "kind": "sintesis",
+      "example": "Jesús dice que él es el camino. Eso ayuda a quien está perdido a saber por dónde ir."
     },
     {
       "n": 13,
-      "prompt": "Contesta con una cita breve de Juan 14 y una frase: di una idea de ese capítulo.",
-      "kind": "frase-corta"
+      "prompt": "recupera el gesto de Juan 13",
+      "expected": "Si faltó: recupera el lavado de pies y lo une con la promesa de Juan 14. Si está al día: nombra la sed de Números 20 y dice que hace falta pedir y escuchar, no solo quejarse.",
+      "kind": "justificacion-estructural",
+      "example": "Jesús lava los pies. En Juan 14 promete no dejarlos solos. O: el pueblo tiene sed. Hace falta pedir agua y no solo gritar."
     },
     {
       "n": 14,
-      "prompt": "Elige una y escríbela: recuperar lo esencial o adelantar Juan 15. Es lo que toca",
-      "kind": "eleccion"
+      "prompt": "recuperar lo esencial de adelantar Juan 15",
+      "expected": "Recuperar lo esencial vuelve a Juan 13 o a la lectura de hoy, mientras que adelantar Juan 15 abre un tema que todavía no toca.",
+      "kind": "distincion",
+      "example": "Hoy recupero Juan 13 o Números 20, mientras que Juan 15 queda para otro día."
     },
     {
       "n": 15,
-      "prompt": "Contesta con una frase corta: elige una imagen ya trabajada de esta semana y el ",
-      "kind": "frase-corta"
+      "prompt": "una imagen ya trabajada de esta semana",
+      "expected": "Nombra una imagen de la semana, por ejemplo la toalla, el versículo de Juan 13 que la explica, y deja fuera las demás tareas.",
+      "kind": "sintesis",
+      "example": "Veo la toalla. Juan 13 dice que Jesús lava los pies. Dejo fuera las otras tareas."
     }
   ]
 }

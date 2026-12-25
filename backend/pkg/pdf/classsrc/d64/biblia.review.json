@@ -4,78 +4,108 @@
   "questions": [
     {
       "n": 1,
-      "prompt": "Contesta sí o no: en Números 21, ¿el pueblo mira la serpiente de bronce para viv",
-      "kind": "si-no"
+      "prompt": "el pueblo mira la serpiente de bronce",
+      "expected": "Mirar importa porque el relato une esa mirada con la vida: quien mira busca la ayuda que Dios puso a la vista, no un gesto vacío.",
+      "kind": "causa-efecto",
+      "example": "Miran porque esa mirada es la ayuda que Dios les mostró para vivir."
     },
     {
       "n": 2,
-      "prompt": "Contesta sí o no: ¿Números 22 presenta a Balac y a Balaam?",
-      "kind": "si-no"
+      "prompt": "Números 22 presenta a Balac y a Balaam",
+      "expected": "Balac quiere que maldigan a Israel. Llama a Balaam para que lo haga.",
+      "kind": "justificacion-estructural",
+      "example": "Balac quiere maldecir a Israel. Llama a Balaam para decir esa maldición."
     },
     {
       "n": 3,
-      "prompt": "Contesta con una frase corta: ¿qué quiere Balac que Balaam haga con Israel?",
-      "kind": "frase-corta"
+      "prompt": "hablar según un pago y hablar según lo que Dios dice",
+      "expected": "Hablar según un pago pone el precio delante, mientras que hablar según lo que Dios dice no se vende.",
+      "kind": "distincion",
+      "example": "Si me pagan, puedo decir lo que el otro quiere, mientras que decir lo que Dios dice no depende del pago."
     },
     {
       "n": 4,
-      "prompt": "Contesta sí o no: en Números 23, ¿Balaam puede maldecir lo que Dios no maldijo?",
-      "kind": "si-no"
+      "prompt": "Balaam puede maldecir lo que Dios no maldijo",
+      "expected": "No; el relato muestra que Balaam no puede maldecir a quien Dios no maldijo.",
+      "kind": "si-no",
+      "example": "No. Aunque Balac lo pida, Balaam no puede maldecir lo que Dios no maldijo."
     },
     {
       "n": 5,
-      "prompt": "Contesta con una oración: ¿qué muestra este tramo sobre hablar según lo que Dios",
-      "kind": "frase-corta"
+      "prompt": "hablar según lo que Dios dice y no según un pago",
+      "expected": "Muestra que la palabra verdadera no se compra: Balaam termina bendiciendo porque no puede torcer lo que Dios dice.",
+      "kind": "causa-efecto",
+      "example": "Aunque le ofrezcan pago, Balaam no puede maldecir. La palabra sigue lo que Dios dice."
     },
     {
       "n": 6,
-      "prompt": "Contesta sí o no: ¿el Salmo 114 recuerda la salida de Egipto?",
-      "kind": "si-no"
+      "prompt": "el Salmo 114 de la salida de Egipto",
+      "expected": "Recuerda que el pueblo salió de Egipto y dejó de ser esclavo; ese recuerdo muestra el paso de la prisión a la libertad.",
+      "kind": "causa-efecto",
+      "example": "Recuerda que salieron de Egipto. El pueblo deja de estar preso y puede caminar."
     },
     {
       "n": 7,
-      "prompt": "Contesta sí o no: ¿el Salmo 115 dice que la gloria es de Dios y no nuestra?",
-      "kind": "si-no"
+      "prompt": "la gloria es de Dios y no nuestra",
+      "expected": "Significa que el mérito grande no es mío: lo bueno que ocurre no lo uso para presumir como si yo lo hubiera hecho todo.",
+      "kind": "distincion",
+      "example": "Si algo sale bien, no digo que todo el mérito es mío. El salmo lo pone en Dios."
     },
     {
       "n": 8,
-      "prompt": "Contesta sí o no: ¿el Salmo 116 da gracias porque Dios oyó la voz?",
-      "kind": "si-no"
+      "prompt": "Dios oyó la voz",
+      "expected": "El Salmo 116 da gracias porque Dios oyó; esa escucha alivia a quien pidió ayuda, porque no habló al vacío.",
+      "kind": "sintesis",
+      "example": "El salmo dice que oyó mi voz. Si alguien me oye cuando pido ayuda, ya no me siento solo."
     },
     {
       "n": 9,
-      "prompt": "Elige una y escríbela: Egipto, ídolos o gracias. Es el tema del Salmo 114.",
-      "kind": "eleccion"
+      "prompt": "el tema del Salmo 114",
+      "expected": "El Salmo 114 recuerda la salida de Egipto. El Salmo 115 dice que la gloria es de Dios y no de los ídolos ni de nosotros.",
+      "kind": "distincion",
+      "example": "El 114 habla de salir de Egipto. El 115 dice que la gloria es de Dios."
     },
     {
       "n": 10,
-      "prompt": "Contesta con una frase corta: ¿qué reconoce el Salmo 116?",
-      "kind": "frase-corta"
+      "prompt": "quedarse la alabanza para uno mismo",
+      "expected": "No; el salmo dice que la gloria es de Dios, así que la alabanza no se queda en uno mismo.",
+      "kind": "si-no",
+      "example": "No. El salmo dice que la gloria es de Dios, no mía."
     },
     {
       "n": 11,
-      "prompt": "Contesta sí o no: en Juan 15, ¿Jesús se llama la vid verdadera?",
-      "kind": "si-no"
+      "prompt": "Jesús se llama la vid verdadera",
+      "expected": "Significa que él es la planta de la que depende la vida de quien lo sigue, como la rama depende del tronco.",
+      "kind": "causa-efecto",
+      "example": "Como la uva sale de la planta, quien sigue a Jesús depende de él para vivir."
     },
     {
       "n": 12,
-      "prompt": "Contesta sí o no: ¿el pámpano da fruto si no permanece en la vid?",
-      "kind": "si-no"
+      "prompt": "el pámpano no da fruto si no permanece",
+      "expected": "La rama cortada deja de recibir la savia, como un cable desenchufado deja de llevar luz: sin unión no hay fruto.",
+      "kind": "causa-efecto",
+      "example": "Si corto una rama del árbol, se seca. Igual el pámpano, si no sigue unido a la vid."
     },
     {
       "n": 13,
-      "prompt": "Contesta con una oración: ¿qué significa permanecer en la vid, dicho para un niñ",
-      "kind": "frase-corta"
+      "prompt": "qué significa permanecer en la vid",
+      "expected": "Es quedarse unido a Jesús y seguir con él, distinto de apartarse y vivir como si no hiciera falta esa unión.",
+      "kind": "distincion",
+      "example": "Es seguir unido a Jesús, no irme por otro lado como si no lo necesitara."
     },
     {
       "n": 14,
-      "prompt": "Elige una y escríbela: permanecer o apartarse. Es lo que pide fruto en Juan 15.",
-      "kind": "eleccion"
+      "prompt": "el mirar de Números 21 junto al permanecer de Juan 15",
+      "expected": "Cambia la serpiente de bronce por la vid y el pámpano. Se mantiene que la vida depende de lo que Dios da, no de la fuerza sola.",
+      "kind": "distincion",
+      "example": "Cambia mirar la serpiente por quedarse en la vid. Se mantiene que la vida no sale solo de mí."
     },
     {
       "n": 15,
-      "prompt": "Contesta con una frase corta de aplicación: ¿qué puede hacer tu familia hoy con ",
-      "kind": "frase-corta"
+      "prompt": "pasar de apartarse a volver a permanecer",
+      "expected": "Primero se aparta y deja de recibir, luego vuelve a unirse, y después puede dar fruto otra vez.",
+      "kind": "causa-efecto",
+      "example": "Primero me aparto, luego vuelvo a unirme a Jesús, y después puedo dar fruto."
     }
   ]
 }

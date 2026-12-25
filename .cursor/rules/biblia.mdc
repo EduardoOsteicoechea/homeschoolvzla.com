@@ -13,11 +13,15 @@ Biblia de 3er grado y de DT1 llevan la misma clase. El detalle está en `dt1-bib
 
 La clase se crea en el creador, sobre la retícula, como dice `class-creator.mdc`. El hueco después de la cita es un fragmento `blanco` de una fila. La caja de respuesta empieza en la fila inmediata después de la pregunta.
 
+Las quince preguntas siguen el modelo del día 59, no el del día 58. Cada pregunta dice qué clase de respuesta pide: una oración, dos oraciones, una cita breve y una oración, una comparación, un proceso, o sí o no junto con la oración que lo justifica. La mayoría pide una oración o más. Un sí o no solo no alcanza. La respuesta esperada y el tipo van en `biblia.review.json` y no se imprimen en la hoja.
+
 ```text
 ❌ BAD: una explicación, «Lo que aprendes hoy», o un dibujo antes de las preguntas
 ✅ GOOD: la cita, una fila en blanco, y las quince preguntas
 ❌ BAD: tres preguntas, o un símbolo para dibujar, en lugar de las quince
 ✅ GOOD: quince preguntas numeradas, cada una con su caja de respuesta en la fila siguiente
+❌ BAD: «Contesta sí o no» sin pedir la oración que lo justifica, como en el día 58
+✅ GOOD: cada pregunta dice el tipo de respuesta, como el día 59; si hay sí o no, también pide la oración
 ❌ BAD: reescribir la Biblia del día 58 para cumplir esta regla
 ✅ GOOD: el día 58 se queda como está; desde el día 59 la Biblia nueva nace así
 ```
