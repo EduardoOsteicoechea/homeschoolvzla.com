@@ -219,8 +219,6 @@ function collapseButton(panel, closeLabel, openLabel) {
     button.setAttribute("aria-label", collapsed ? openLabel : closeLabel);
     button.querySelector(".material-symbols-outlined").textContent = collapsed ? "chevron_right" : "chevron_left";
     layoutBars();
-    fitSheet();
-    fitAskAnswer();
   });
   document.body.append(button);
   railCollapsers.set(panel, button);
@@ -376,6 +374,12 @@ function layoutPhoneBars() {
   if (menu) menu.style.left = "";
 }
 
+function refitClassSheet() {
+  if (document.body.classList.contains("homework-plan-sheet") || !state.data?.class) return;
+  fitSheet();
+  fitAskAnswer();
+}
+
 function layoutBars() {
   const siteRail = document.querySelector("[data-site-rail]");
   const menu = document.querySelector(".site-menu");
@@ -384,6 +388,7 @@ function layoutBars() {
   if (!siteRail) return;
   if (phoneClassLayout()) {
     layoutPhoneBars();
+    refitClassSheet();
     return;
   }
   placePhoneMenuButton();
@@ -464,6 +469,7 @@ function layoutBars() {
       node.style.left = contentLeft;
     });
   }
+  refitClassSheet();
 }
 
 function mountClassCollapsers() {
@@ -647,13 +653,9 @@ function build() {
   document.body.append(fragTray);
   window.addEventListener("resize", () => {
     layoutBars();
-    fitSheet();
-    fitAskAnswer();
   });
   window.addEventListener("orientationchange", () => {
     layoutBars();
-    fitSheet();
-    fitAskAnswer();
   });
   window.addEventListener("online", () => { void flushQueue(); paintSync(); });
   window.addEventListener("offline", paintSync);
