@@ -39,8 +39,8 @@ const (
 	homeworkV2Margin         = 6.0
 	homeworkV2Row            = 3.0
 	homeworkV2Gap            = 1.0
-	homeworkV2Line           = 6.0
-	homeworkV2LinePad        = 1.5
+	homeworkV2Line           = 7.0
+	homeworkV2LinePad        = 2.0
 	homeworkV2LatticeLines   = "lines"
 	homeworkV2HeaderY        = 6.0
 	homeworkV2BlankTop       = 10.0
@@ -725,9 +725,72 @@ func staleShortAnswerV2Sheet(planDay int, section string, sheet homeworkV2SheetD
 	return false
 }
 
+func homeworkV2OnLineGrid(h float64) bool {
+	n := math.Round(h / homeworkV2Line)
+	if n < 1 {
+		n = 1
+	}
+	return math.Abs(h-n*homeworkV2Line) <= 0.05
+}
+
+func homeworkV2OnLineY(y float64) bool {
+	n := math.Round((y - homeworkV2ContentY) / homeworkV2Line)
+	if n < 0 {
+		n = 0
+	}
+	return math.Abs(y-(homeworkV2ContentY+n*homeworkV2Line)) <= 0.05
+}
+
+func staleHomeworkV2LinesGrid(sheet homeworkV2SheetDoc) bool {
+	if !homeworkV2SheetHasLines(sheet) {
+		return false
+	}
+	lineSheets := map[int]bool{}
+	for _, page := range sheet.Sheets {
+		if page.Lattice == homeworkV2LatticeLines && page.Kind != pdf.HomeworkKindEvidence {
+			lineSheets[page.Index] = true
+		}
+	}
+	for _, item := range sheet.Items {
+		if !lineSheets[item.Sheet] || item.Kind == "foto" {
+			continue
+		}
+		if item.H > 0 && !homeworkV2OnLineGrid(item.H) {
+			return true
+		}
+		if item.PromptH > 0 && !homeworkV2OnLineGrid(item.PromptH) {
+			return true
+		}
+		if !homeworkV2OnLineY(item.Y) {
+			return true
+		}
+	}
+	return false
+}
+
 func (a *App) currentHomeworkV2Sheet(ctx context.Context, planDay int, section string, sheet homeworkV2SheetDoc) homeworkV2SheetDoc {
 	if homeworkV2SheetHasLines(sheet) {
-		return sheet
+		if !staleHomeworkV2LinesGrid(sheet) {
+			return sheet
+		}
+		generated, err := generateHomeworkV2LinesLevel(planDay, section, sheet.Level)
+		if err != nil {
+			return sheet
+		}
+		generated.ID = sheet.ID
+		generated.AuthorID = sheet.AuthorID
+		generated.Author = sheet.Author
+		generated.Published = sheet.Published
+		generated.Uses = sheet.Uses
+		generated.Rev = sheet.Rev + 1
+		generated.UpdatedAt = time.Now().UTC()
+		if a != nil && a.db != nil && sheet.ID != "" {
+			_, _ = a.homeworkV2Sheets().ReplaceOne(ctx, bson.M{"_id": sheet.ID}, generated)
+		}
+		if section == "bib" && !isDT1Grade(generated.Level) {
+			a.pushDT1BibleLinesCopy(ctx, planDay)
+		}
+		return generated
 	}
 	if !staleEnglishV2Sheet(planDay, section, sheet) && !staleDay57MathV2Sheet(planDay, section, sheet) && !staleDay58MathV2Sheet(planDay, section, sheet) && !staleDay58ReviewV2Sheet(planDay, section, sheet) && !staleDay58BibleV2Sheet(planDay, section, sheet) && !staleDay59BibleV2Sheet(planDay, section, sheet) && !staleBibleRuleV2Sheet(planDay, section, sheet) && !staleFourColumnFillV2Sheet(planDay, section, sheet) && !staleAnswerNextRowV2Sheet(planDay, section, sheet) && !staleShortAnswerV2Sheet(planDay, section, sheet) && !staleIMISheet(planDay, section, sheet) && !staleDT1BibleSheet(planDay, section, sheet) {
 		return sheet
@@ -787,6 +850,35 @@ func (a *App) pushDT1BibleCopy(ctx context.Context, planDay int) {
 		want.Rev = 1
 		want.UpdatedAt = time.Now().UTC()
 		_, _ = a.homeworkV2Sheets().InsertOne(ctx, want)
+	}
+}
+
+func (a *App) pushDT1BibleLinesCopy(ctx context.Context, planDay int) {
+	if a == nil || a.db == nil {
+		return
+	}
+	want, err := generateHomeworkV2LinesLevel(planDay, "bib", gradeDT1)
+	if err != nil {
+		return
+	}
+	cur, err := a.homeworkV2Sheets().Find(ctx, bson.M{"plan_day": planDay, "section": "bib", "level": gradeDT1})
+	if err != nil {
+		return
+	}
+	defer cur.Close(ctx)
+	for cur.Next(ctx) {
+		var prev homeworkV2SheetDoc
+		if cur.Decode(&prev) != nil || prev.ID == "" || !homeworkV2SheetHasLines(prev) {
+			continue
+		}
+		want.ID = prev.ID
+		want.AuthorID = prev.AuthorID
+		want.Author = prev.Author
+		want.Published = prev.Published
+		want.Uses = prev.Uses
+		want.Rev = prev.Rev + 1
+		want.UpdatedAt = prev.UpdatedAt
+		_, _ = a.homeworkV2Sheets().ReplaceOne(ctx, bson.M{"_id": prev.ID}, want)
 	}
 }
 

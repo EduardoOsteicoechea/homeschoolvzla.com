@@ -418,9 +418,10 @@ func homeworkV2WrapText(text string, maxW, size float64) []string {
 }
 
 func homeworkV2ArchiveLines(b *strings.Builder) {
-	y := homeworkV2ContentY + homeworkV2LinePad
-	for y+homeworkV2Row <= homeworkV2PageH-homeworkV2Margin+0.001 {
-		fmt.Fprintf(b, `<rect x="%.2f" y="%.2f" width="%.2f" height="%.2f" fill="none" stroke="#e4e4e7" stroke-width="0.15"/>`, homeworkV2Margin, y, homeworkV2PageW-2*homeworkV2Margin, homeworkV2Row)
+	y := homeworkV2ContentY
+	for y+homeworkV2Line <= homeworkV2PageH-homeworkV2Margin+0.001 {
+		fmt.Fprintf(b, `<rect x="%.2f" y="%.2f" width="%.2f" height="%.2f" fill="none" stroke="#e4e4e7" stroke-width="0.15"/>`, homeworkV2Margin, y, homeworkV2PageW-2*homeworkV2Margin, homeworkV2Line)
+		fmt.Fprintf(b, `<rect x="%.2f" y="%.2f" width="%.2f" height="%.2f" fill="none" stroke="#e4e4e7" stroke-width="0.15"/>`, homeworkV2Margin, y+homeworkV2LinePad, homeworkV2PageW-2*homeworkV2Margin, homeworkV2Row)
 		y += homeworkV2Line
 	}
 }
