@@ -990,6 +990,7 @@ function dialogShell(id, heading) {
   document.body.append(host);
   host._title = title;
   host._body = body;
+  layoutBars();
   return host;
 }
 
@@ -1510,6 +1511,7 @@ function openArchiveProgress(title) {
   );
   host.append(box);
   document.body.append(host);
+  layoutBars();
   archiveWatch = { host, step, waitLine, fill, count, cancelled: false, failed: false, stepText: "Preparando el día", stepAt: Date.now(), id: "" };
   cancel.addEventListener("click", () => {
     if (archiveWatch?.failed) {
@@ -1850,6 +1852,7 @@ function openConflict(item, local, work) {
     dialog.append(head, body);
     host.append(dialog);
     document.body.append(host);
+    layoutBars();
     const finish = () => {
       host.remove();
       resolve();
@@ -1933,6 +1936,7 @@ function openReviewProgress(title) {
   );
   host.append(box);
   document.body.append(host);
+  layoutBars();
   reviewWatch = { host, step, waitLine, fill, count, cancelled: false, stepText: "", stepAt: Date.now() };
   cancel.addEventListener("click", () => {
     reviewLog("progress.cancel", { title });
@@ -2764,6 +2768,7 @@ function reviewHost() {
   host._body = body;
   host._dialog = dialog;
   state.reviewHost = host;
+  layoutBars();
   return host;
 }
 
