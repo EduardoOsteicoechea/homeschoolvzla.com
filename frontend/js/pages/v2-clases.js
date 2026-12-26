@@ -2110,7 +2110,7 @@ async function paint() {
     placeItem(sheetEl, item, {
       lattice,
       svg: liveInk(item, local, work),
-      score: work?.score ?? local?.score,
+      score: itemScore(item) ?? local?.score,
       photoUrl: item.kind === "foto"
         ? `/api/eoschool/curriculum/homework-v2/photo?studentKey=${encodeURIComponent(state.studentKey)}&planDay=${state.planDay}&section=${state.section}&sheet=${item.sheet}&item=${item.id}`
         : "",
@@ -2709,8 +2709,7 @@ function scoreBand(score) {
 function itemScore(item) {
   if (!item?.id) return null;
   const work = (state.data?.works || []).find((row) => row.sheet === item.sheet && row.itemId === item.id);
-  if (work && work.score != null && work.score !== "" && Number.isFinite(Number(work.score))) return Number(work.score);
-  return null;
+  return questionScoreValue(work);
 }
 
 function unitScore(unit) {
@@ -2752,16 +2751,12 @@ function reviewHost() {
     class: "homework-task__dialog homework-task__dialog--grade",
     role: "dialog",
     "aria-modal": "true",
-    "aria-labelledby": "v2-score-title",
+    "aria-label": "Revisión",
   });
-  const head = el("div", { class: "homework-task__dialog-head" });
-  const title = el("p", { class: "homework-task__dialog-title", id: "v2-score-title" }, "Revisión");
-  head.append(title);
   const body = el("div", { class: "homework-task__grade-split" });
-  dialog.append(head, body);
+  dialog.append(body);
   host.append(dialog);
   document.body.append(host);
-  host._title = title;
   host._body = body;
   host._dialog = dialog;
   state.reviewHost = host;
@@ -2780,9 +2775,10 @@ function openUnitScore(unit) {
 
 function openSavedScore(item) {
   const work = workForItem(item);
-  if (!work || work.score == null) return;
+  if (!work || (work.score == null && work.contentScore == null)) return;
   const data = {
     score: work.score,
+    contentScore: work.contentScore,
     correct: work.correct,
     narration: work.narration,
     average: work.score,
@@ -2808,11 +2804,14 @@ async function applyItemReview(item, data) {
     state.data.works = works;
   }
   if (score != null) work.score = score;
+  if (data.contentScore != null && data.contentScore !== "") work.contentScore = data.contentScore;
   if (data.correct === true || data.correct === false) work.correct = data.correct;
   if (data.narration != null) work.narration = data.narration;
   if (Object.prototype.hasOwnProperty.call(data, "answer")) work.answer = data.answer;
   if (Array.isArray(data.writing)) work.writing = data.writing;
   if (data.writingScore != null && data.writingScore !== "") work.writingScore = data.writingScore;
+  const combined = questionScoreValue(work);
+  if (combined != null) work.score = combined;
   if (data.average) state.data.score = data.average;
   rememberSectionScore(data.average ?? state.data.score);
   const key = itemInkKey(item);
@@ -2854,8 +2853,26 @@ function writingLines(data) {
 function writingScoreValue(data) {
   const n = scoreNumber(data?.writingScore);
   if (n != null) return n;
-  if (!data || data.score == null) return null;
+  if (!data || (data.score == null && data.contentScore == null)) return null;
   return writingLines(data).length ? null : 100;
+}
+
+function contentScoreValue(data) {
+  const n = scoreNumber(data?.contentScore);
+  if (n != null) return n;
+  return scoreNumber(data?.score);
+}
+
+function roundHalfUpAverage(a, b) {
+  return Math.round((a + b) / 2);
+}
+
+function questionScoreValue(data) {
+  const content = contentScoreValue(data);
+  if (content == null) return null;
+  const writing = writingScoreValue(data);
+  if (writing == null) return content;
+  return roundHalfUpAverage(content, writing);
 }
 
 function classWritingAverageFromWorks() {
@@ -2884,7 +2901,7 @@ function scoreNumber(value) {
 function rowsAverage(rows) {
   const scores = [];
   for (const row of rows || []) {
-    const n = scoreNumber(row?.data?.score);
+    const n = questionScoreValue(row?.data);
     if (n != null) scores.push(n);
   }
   if (!scores.length) return null;
@@ -2905,14 +2922,15 @@ function showScore(rows, average) {
   const host = reviewHost();
   host.hidden = false;
   const one = rows.length === 1;
-  const questionScore = one ? scoreNumber(rows[0]?.data?.score) : null;
+  const contentScore = one ? contentScoreValue(rows[0]?.data) : null;
+  const questionScore = one ? questionScoreValue(rows[0]?.data) : null;
   const writingScore = one ? writingScoreValue(rows[0]?.data) : classWritingAverageFromWorks();
   const classScore = classScoreValue(average) ?? classAverageFromWorks() ?? rowsAverage(rows);
   const face = one ? questionScore : classScore;
   const mean = face == null ? NaN : face;
   const band = scoreBand(mean);
   const verdict = scoreVerdict(mean);
-  host._title.textContent = one ? "Revisión de la pregunta" : "Revisión de la clase";
+  host._dialog.setAttribute("aria-label", one ? "Revisión de la pregunta" : "Revisión de la clase");
   host._body.classList.toggle("one", one);
   const side = el("aside", { class: one ? "homework-task__grade-side" : "homework-task__grade-side homework-task__grade-side--class" });
   const cartoon = verdictCartoon(band);
@@ -2922,7 +2940,8 @@ function showScore(rows, average) {
   if (verdict) {
     side.append(el("p", { class: "homework-task__verdict", "data-mark": band }, `Saliste ${verdict}.`));
   }
-  if (one) side.append(gradeScoreBox("Puntaje de contenido", questionScore));
+  if (one) side.append(gradeScoreBox("Puntaje de la pregunta", questionScore));
+  if (one) side.append(gradeScoreBox("Puntaje de contenido", contentScore));
   if (writingScore != null) side.append(gradeScoreBox("Puntaje de ortografía", writingScore));
   const classBox = gradeScoreBox("Puntaje de la clase", classScore, "homework-task__grade-score--class");
   const phoneOne = one && phoneClassLayout();
@@ -2971,10 +2990,19 @@ function showScore(rows, average) {
       block.append(head);
       lines.push(ask);
     }
-    if (!one && row.data?.score != null) {
-      const line = `Puntaje de contenido: ${row.data.score} de 100.`;
-      block.append(el("p", {}, line));
-      lines.push(line);
+    if (!one) {
+      const rowQuestion = questionScoreValue(row.data);
+      const rowContent = contentScoreValue(row.data);
+      if (rowQuestion != null) {
+        const line = `Puntaje de la pregunta: ${rowQuestion} de 100.`;
+        block.append(el("p", {}, line));
+        lines.push(line);
+      }
+      if (rowContent != null) {
+        const line = `Puntaje de contenido: ${rowContent} de 100.`;
+        block.append(el("p", {}, line));
+        lines.push(line);
+      }
     }
     const wrote = row.data && Object.prototype.hasOwnProperty.call(row.data, "answer")
       ? String(row.data.answer || "").trim()
@@ -2985,7 +3013,7 @@ function showScore(rows, average) {
     wroteBox.append(el("p", { class: "homework-task__grade-wrote-text" }, wroteText));
     block.append(wroteBox);
     lines.push(`Tú escribiste: ${wroteText}`);
-    const failed = row.data?.correct === false || (scoreNumber(row.data?.score) != null && scoreNumber(row.data?.score) < 100);
+    const failed = row.data?.correct === false || (contentScoreValue(row.data) != null && contentScoreValue(row.data) < 100);
     const note = String(row.data?.narration || "").trim();
     if (one && phoneClassLayout()) {
       const errBox = el("div", { class: "homework-task__grade-error" });
@@ -3207,7 +3235,7 @@ function paintAsk() {
     placeItem(box, { ...item, x: item.x - frame.x, y: item.y - frame.y }, {
       lattice: sheetLattice(state.section, currentPage()?.lattice),
       svg: liveInk(item, local, work),
-      score: work?.score ?? local?.score,
+      score: itemScore(item) ?? local?.score,
       pageW: frame.w,
       pageH: frame.h,
       ink: canInk() && state.data.access?.guardar !== false,
