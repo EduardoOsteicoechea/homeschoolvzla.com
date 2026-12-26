@@ -191,6 +191,7 @@
 | web | El modal de revisión quita el título, alinea la imagen con la primera caja y pone radio de 4 px en las pastillas. El puntaje de la pregunta es el promedio de contenido y ortografía, con el medio punto hacia arriba. | El título sobraba, la imagen empezaba más abajo que la caja de ortografía, las pastillas se leían demasiado redondas, y el 100 de contenido tapaba el 85 de ortografía. |
 | web | La vista de hoja de clases, y la impresión, vuelven a dibujar la retícula de Filas y las filas de Líneas. Matemática conserva su cuadrícula. | Sin esas rayas no se veía cuántas filas abarca cada recuadro de respuesta. |
 | web | El recuadro de respuesta de una pregunta escrita mide al menos seis filas y como máximo diez. Las hojas ya guardadas con el tope anterior se regeneran al abrirlas. El creador y el JSON, si no dicen el alto, nacen con cuatro filas. Matemática no cambia. | Cuatro filas dejaban poco sitio para la letra, y el tope de ocho cortaba las respuestas largas. |
+| web | En la actividad inmersiva, el recuadro de respuesta dibuja dentro las líneas de la hoja: en Líneas las filas de 6 mm y la banda central de 3 mm, en Filas las bandas de 3 mm. | Al pasar la respuesta al lado de la pregunta, la caja dejaba de sentarse sobre la retícula de la hoja y el niño escribía sin renglón. |
 
 ## Siguiente, en orden
 

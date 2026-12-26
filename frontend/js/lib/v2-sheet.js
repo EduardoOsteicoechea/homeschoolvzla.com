@@ -97,6 +97,61 @@ export function sheetLattice(section, lattice) {
   return section === "mat" ? "grid" : "rows";
 }
 
+function guideRect(svg, x, y, w, h, stroke) {
+  const ns = "http://www.w3.org/2000/svg";
+  const line = document.createElementNS(ns, "rect");
+  line.setAttribute("x", String(x));
+  line.setAttribute("y", String(y));
+  line.setAttribute("width", String(w));
+  line.setAttribute("height", String(h));
+  line.setAttribute("fill", "none");
+  line.setAttribute("stroke", stroke);
+  line.setAttribute("stroke-width", "0.15");
+  svg.appendChild(line);
+}
+
+function guideLine(svg, x1, y1, x2, y2) {
+  const ns = "http://www.w3.org/2000/svg";
+  const line = document.createElementNS(ns, "line");
+  line.setAttribute("x1", String(x1));
+  line.setAttribute("y1", String(y1));
+  line.setAttribute("x2", String(x2));
+  line.setAttribute("y2", String(y2));
+  line.setAttribute("stroke", "#f0f0f0");
+  line.setAttribute("stroke-width", "0.13");
+  svg.appendChild(line);
+}
+
+export function drawAnswerGuides(box, item, lattice) {
+  if (!box || !item || !(item.w > 0) || !(item.h > 0)) return;
+  if (item.kind === "foto" || item.kind === "dictado-respuesta") return;
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("class", "v2-item__guides");
+  svg.setAttribute("viewBox", `0 0 ${item.w} ${item.h}`);
+  svg.setAttribute("preserveAspectRatio", "none");
+  svg.setAttribute("aria-hidden", "true");
+  const kind = lattice === "grid" || item.kind === "mat-respuesta" ? "grid" : lattice === "lines" ? "lines" : "rows";
+  if (kind === "grid") {
+    for (let x = 0; x <= item.w + 0.001; x += CELL) guideLine(svg, x, 0, x, item.h);
+    for (let y = 0; y <= item.h + 0.001; y += CELL) guideLine(svg, 0, y, item.w, y);
+  } else if (kind === "lines") {
+    let y = 0;
+    while (y + LINE <= item.h + 0.001) {
+      guideRect(svg, 0, y, item.w, LINE, "#e4e4e7");
+      guideRect(svg, 0, y + (LINE - ROW) / 2, item.w, ROW, "#e4e4e7");
+      y += LINE;
+    }
+  } else {
+    let y = 0;
+    while (y + ROW <= item.h + 0.001) {
+      guideRect(svg, 0, y, item.w, ROW, "#e4e4e7");
+      y += ROW + GAP;
+    }
+  }
+  box.insertBefore(svg, box.firstChild);
+}
+
 export function blankSheetSVG(header, showLattice, day) {
   const ns = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(ns, "svg");
