@@ -142,7 +142,7 @@ func homeworkV2ClassJSONExample() map[string]any {
 				"index": 2, "kind": "actividad", "lattice": "rows",
 				"items": []map[string]any{
 					{"id": "h2", "kind": "titulo", "col": 1, "row": 1, "width": 100, "rows": 1, "text": "Escribe"},
-					{"id": "q1", "kind": "pregunta", "col": 1, "row": 2, "width": 100, "promptRows": 3, "answerRows": 2, "text": "¿Qué cuento recomiendas?", "questionType": "recomendacion", "hint": "título y autor"},
+					{"id": "q1", "kind": "pregunta", "col": 1, "row": 2, "width": 100, "promptRows": 3, "answerRows": 4, "text": "¿Qué cuento recomiendas?", "questionType": "recomendacion", "hint": "título y autor"},
 				},
 			},
 		},
@@ -380,7 +380,11 @@ func homeworkV2ClassJSONBox(src homeworkV2ClassItemJSON, lattice string, pair bo
 			promptRows = 3
 		}
 		if answerRows < 1 {
-			answerRows = 2
+			if lattice == "grid" {
+				answerRows = 2
+			} else {
+				answerRows = 4
+			}
 		}
 	} else if rows < 1 {
 		rows = 1
