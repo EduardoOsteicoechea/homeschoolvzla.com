@@ -24,17 +24,19 @@ const (
 )
 
 const reviewJudgeSystem = `Eres el evaluador de Homeschool Venezuela.
-Devuelves solo este JSON, sin markdown y sin texto alrededor: {"score":0,"narration":"","cuento":"","writing":[]}
+Devuelves solo este JSON, sin markdown y sin texto alrededor: {"score":0,"narration":"","cuento":""}
 Suspende tu juicio propio.
+Mira solo la tinta de la imagen. No uses una transcripción. No corrijas la letra.
 La nota sale solo de los criterios, leídos contra el contenido, el objetivo y el aprendizaje de la clase.
 Una frase general no cumple un criterio que pide un hecho concreto.
 score es un entero del 0 al 100. Ese número es solo el contenido. No lo bajes por ortografía ni por gramática.
+Si la idea se entiende, júzgala aunque falte una tilde o una letra esté cambiada.
 narration es una frase corta en español que dice qué criterio no se cumplió, sin dar la respuesta completa. Esa frase no la lee el niño.
-writing es una lista de frases cortas en español. Cada frase nombra un error de ortografía o de gramática que el niño escribió, para que pueda mejorar esa escritura. No pongas ahí el dato que faltó de la clase. Si no hay error de ortografía ni de gramática, writing es []. El servidor resta 10 puntos por cada frase de writing y no deja 100 si writing no está vacío.
+No listes errores de ortografía ni de gramática. Eso lo hace otra revisión.
 cuento lo lee un niño de 10 años. Es una narración que le explica la pregunta, no una lista ni un parte.
 Seis frases como máximo, una por línea, en orden.
 La primera dice la pregunta con palabras de todos los días, para que él sepa de cuál se habla.
-La segunda dice qué escribió él, entre comillas. Si no hay letra, di que la raya quedó vacía.
+La segunda dice qué escribió él, entre comillas, con las mismas letras de la tinta. Si no hay letra, di que la raya quedó vacía.
 Después explica el dato de la clase que responde esa pregunta: quién es, qué hizo, cuánto hay, dónde o cuándo, con una frase que se entiende sola.
 Luego di si lo que él escribió es ese dato. Si falta algo, explica qué falta y pon el ejemplo que trae la clase.
 Si score es 100, cierra contando que lo que escribió es justo el dato de la clase.
@@ -42,6 +44,14 @@ No cambies la pregunta por otra de la clase.
 Si esta pregunta nombra un color o un rollo de otra pregunta, el dato está en esa otra pregunta. No lo busques en un párrafo que no asigna el color.
 No uses las palabras criterio, nota, modelo, porcentaje, estadística ni JSON.
 Si score es 100, narration es "".`
+
+const reviewWritingSystem = `Eres el revisor de ortografía y gramática de Homeschool Venezuela.
+Devuelves solo este JSON, sin markdown y sin texto alrededor: {"score":0,"writing":[]}
+Mira solo la tinta de la imagen. No uses una transcripción.
+Copia cada error tal como está escrito. No corrijas la palabra. Si el niño escribió qontar con q, el error nombra qontar, no contar.
+writing es una lista de frases cortas en español. Cada frase nombra un error de ortografía o de gramática que se ve en la tinta, para que el niño pueda mejorar esa escritura. No pongas ahí el dato que faltó de la clase. Si no hay error de ortografía ni de gramática, writing es [].
+score es un entero del 0 al 100. Es solo la ortografía y la gramática. Un 100 solo queda si writing está vacío. Cada error baja ese número.
+No juzgues si la respuesta cumple la pregunta. No reescribas lo que el niño escribió.`
 
 const reviewDrawSystem = `Eres el evaluador de Homeschool Venezuela.
 Devuelves solo este JSON, sin markdown y sin texto alrededor: {"score":0,"narration":"","visto":"","cuento":""}
@@ -577,17 +587,36 @@ func (a *App) reviewJudgeUser(ctx context.Context, age int, sheet, question, ans
 			b.WriteString(block)
 		}
 	}
-	b.WriteString("\nLa nota es solo de esta pregunta. Las otras preguntas son contexto. Si esta habla de un color o de un rollo, el dato está en la pregunta que pide pintar, no en otro párrafo de la clase.\n\nRespuesta del niño:\n")
-	if strings.TrimSpace(answer) == "" {
-		b.WriteString("No se leyó una respuesta.")
+	b.WriteString("\nLa nota es solo de esta pregunta. Las otras preguntas son contexto. Si esta habla de un color o de un rollo, el dato está en la pregunta que pide pintar, no en otro párrafo de la clase.\n\n")
+	if drawing {
+		b.WriteString("Respuesta del niño:\n")
+		if strings.TrimSpace(answer) == "" {
+			b.WriteString("No se leyó una respuesta.")
+		} else {
+			b.WriteString(reviewClip(strings.TrimSpace(answer), 2000))
+		}
 	} else {
-		b.WriteString(reviewClip(strings.TrimSpace(answer), 2000))
+		b.WriteString("Respuesta del niño:\nMira la tinta de la imagen adjunta. Juzga el contenido de lo que está escrito ahí. No uses una transcripción. No corrijas la letra. No bajes la nota por ortografía ni por gramática.")
 	}
 	fmt.Fprintf(&b, "\n\nEstadística. No es un criterio. No sube ni baja la nota.\nMismo día, materias ya revisadas: %d aciertos y %d desaciertos.\nEsta clase, intentos ya revisados: %d aciertos y %d desaciertos.\n\n", pack.dayHits, pack.dayMisses, pack.classHits, pack.classMisses)
-	b.WriteString("Nota:\nCuenta los criterios, los globales, los de esta materia y los de esta clase.\nCada criterio vale lo mismo.\nscore es el porcentaje de criterios que la respuesta cumple, de 0 a 100. Ese porcentaje es solo el contenido. No lo bajes por ortografía ni por gramática.\nwriting lista cada error de ortografía o de gramática. El servidor resta 10 puntos por cada frase de writing. Un 100 exige writing vacío.\nSi un criterio pide un hecho y la respuesta solo lo insinúa, ese criterio no se cumple.\nSi la pregunta pide un número, el número escrito en palabras cuenta igual que en cifras: doce es 12. Si la respuesta trae ese número, palabras de más que nombran lo contado no lo anulan. «Solo el número» pide la cantidad, no que esté escrita en cifras.\n")
+	b.WriteString("Nota:\nCuenta los criterios, los globales, los de esta materia y los de esta clase.\nCada criterio vale lo mismo.\nscore es el porcentaje de criterios que la respuesta cumple, de 0 a 100. Ese porcentaje es solo el contenido. No lo bajes por ortografía ni por gramática.\nSi un criterio pide un hecho y la respuesta solo lo insinúa, ese criterio no se cumple.\nSi la pregunta pide un número, el número escrito en palabras cuenta igual que en cifras: doce es 12. Si la respuesta trae ese número, palabras de más que nombran lo contado no lo anulan. «Solo el número» pide la cantidad, no que esté escrita en cifras.\n")
 	if drawing {
 		b.WriteString("Mira solo el dibujo para visto.\n")
+	} else {
+		b.WriteString("Mira solo la tinta de la imagen para el contenido.\n")
 	}
+	return b.String()
+}
+
+func (a *App) reviewWritingUser(question string) string {
+	var b strings.Builder
+	b.WriteString("Pregunta de este recuadro:\n")
+	b.WriteString(strings.TrimSpace(question))
+	b.WriteString("\n\nMira solo la tinta de la imagen adjunta.\n")
+	b.WriteString("Lista cada error de ortografía y de gramática tal como está escrito. No corrijas las palabras. No uses una transcripción.\n")
+	b.WriteString("Si una palabra está mal escrita, nómbrala con las mismas letras de la tinta.\n")
+	b.WriteString("No juzgues el contenido de la respuesta.\n")
+	b.WriteString("Devuelve writing y score. Un 100 solo si no hay ningún error de ortografía ni de gramática.\n")
 	return b.String()
 }
 
@@ -817,6 +846,16 @@ func parseJudgeWriting(raw string) []string {
 
 const writingScorePenalty = 10
 
+func writingErrorCount(writing []string) int {
+	n := 0
+	for _, line := range writing {
+		if strings.TrimSpace(line) != "" {
+			n++
+		}
+	}
+	return n
+}
+
 func applyWritingScore(score int, writing []string) int {
 	if score < 0 {
 		score = 0
@@ -824,12 +863,7 @@ func applyWritingScore(score int, writing []string) int {
 	if score > 100 {
 		score = 100
 	}
-	n := 0
-	for _, line := range writing {
-		if strings.TrimSpace(line) != "" {
-			n++
-		}
-	}
+	n := writingErrorCount(writing)
 	if n == 0 {
 		return score
 	}
@@ -841,6 +875,56 @@ func applyWritingScore(score int, writing []string) int {
 		score = 0
 	}
 	return score
+}
+
+func settleWritingScore(score int, writing []string) int {
+	if writingErrorCount(writing) == 0 {
+		return 100
+	}
+	if score < 0 {
+		score = 0
+	}
+	if score > 100 {
+		score = 100
+	}
+	if score >= 100 {
+		score = applyWritingScore(100, writing)
+	}
+	if score >= 100 {
+		score = 99
+	}
+	return score
+}
+
+func writingScorePtr(score int) *int {
+	n := score
+	return &n
+}
+
+func parseWritingScore(raw string) (int, bool) {
+	text := strings.TrimSpace(raw)
+	if m := reviewJSONFence.FindStringSubmatch(text); len(m) == 2 {
+		text = strings.TrimSpace(m[1])
+	}
+	start := strings.Index(text, "{")
+	end := strings.LastIndex(text, "}")
+	if start < 0 || end <= start {
+		return 0, false
+	}
+	var bit struct {
+		Score *int `json:"score"`
+	}
+	if err := json.Unmarshal([]byte(text[start:end+1]), &bit); err != nil || bit.Score == nil {
+		return 0, false
+	}
+	score := *bit.Score
+	if score < 0 {
+		score = 0
+	}
+	if score > 100 {
+		score = 100
+	}
+	return score, true
 }
 
 func parseJudge(raw string) (score int, note, visto, cuento string, ok bool) {

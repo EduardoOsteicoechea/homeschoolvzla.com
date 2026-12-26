@@ -321,10 +321,14 @@ func (a *App) gradeTarget(ctx context.Context, target pdf.ReviewTarget, crop []b
 	}
 	reviewNote(ctx, "recorte", reviewImageNote(crop))
 	if target.Exercise == "division" || target.Kind == "division" {
-		return a.gradeDivision(ctx, target, crop, prior)
+		item, image := a.gradeDivision(ctx, target, crop, prior)
+		a.gradeWritingFromInk(ctx, &item, target.Prompt, crop)
+		return item, image
 	}
 	if target.Expected != "" && (target.Kind == "number" || target.Kind == "name") {
-		return a.gradeKnown(ctx, target, crop, reprint, prior)
+		item, image := a.gradeKnown(ctx, target, crop, reprint, prior)
+		a.gradeWritingFromInk(ctx, &item, target.Prompt, crop)
+		return item, image
 	}
 	kind, answer, err := readInk(ctx, target, crop, reprint)
 	if err != nil || kind == "VACIO" || (kind == "LETRAS" && answer == "") {
@@ -334,6 +338,7 @@ func (a *App) gradeTarget(ctx context.Context, target pdf.ReviewTarget, crop []b
 			return kept, ""
 		}
 		reviewNote(ctx, "resultado", "sin letra")
+		a.gradeWritingFromInk(ctx, &blank, target.Prompt, crop)
 		return blank, ""
 	}
 	reviewNote(ctx, "tipo", kind)
@@ -341,7 +346,7 @@ func (a *App) gradeTarget(ctx context.Context, target pdf.ReviewTarget, crop []b
 		return a.gradeDrawing(ctx, target, crop, sheet, age)
 	}
 	reviewNote(ctx, "copia", answer)
-	item := a.gradeText(ctx, target, sheet, age, answer)
+	item := a.gradeText(ctx, target, sheet, age, answer, crop)
 	mark := "mal"
 	if item.Correct {
 		mark = "bien"
@@ -879,8 +884,9 @@ func (a *App) gradeKnown(ctx context.Context, target pdf.ReviewTarget, crop []by
 	return reviewItem{Prompt: target.Prompt, Answer: answer, Correct: ok, Narration: note, Score: score}, ""
 }
 
-func (a *App) gradeText(ctx context.Context, target pdf.ReviewTarget, sheet string, age int, answer string) reviewItem {
+func (a *App) gradeText(ctx context.Context, target pdf.ReviewTarget, sheet string, age int, answer string, crop []byte) reviewItem {
 	item := reviewItem{Prompt: target.Prompt, Answer: answer}
+	a.gradeWritingFromInk(ctx, &item, target.Prompt, crop)
 	pack := reviewPackFrom(ctx)
 	if meta, ok := pdf.ReviewAnswerMetaFor(pack.planDay, pack.section, target.Prompt); ok && meta.Kind == "number" {
 		got := reviewNumber(answer)
@@ -896,9 +902,9 @@ func (a *App) gradeText(ctx context.Context, target pdf.ReviewTarget, sheet stri
 			return item
 		}
 	}
-	user := a.reviewJudgeUser(ctx, age, sheet, target.Prompt, answer, false)
+	user := a.reviewJudgeUser(ctx, age, sheet, target.Prompt, "", false)
 	for try := 0; try < 2; try++ {
-		raw, err := askReview(ctx, "nota", reviewJudgeSystem, user, nil, 720)
+		raw, err := askReview(ctx, "nota", reviewJudgeSystem, user, crop, 720)
 		if err != nil {
 			continue
 		}
@@ -906,8 +912,7 @@ func (a *App) gradeText(ctx context.Context, target pdf.ReviewTarget, sheet stri
 		if !parsed {
 			continue
 		}
-		item.Writing = parseJudgeWriting(raw)
-		item.Score = applyWritingScore(score, item.Writing)
+		item.Score = score
 		item.Correct = item.Score == 100
 		item.Narration = note
 		if item.Score == 100 {
@@ -919,6 +924,38 @@ func (a *App) gradeText(ctx context.Context, target pdf.ReviewTarget, sheet stri
 	}
 	reviewNote(ctx, "nota", "no se pudo leer el JSON")
 	return item
+}
+
+func (a *App) gradeWritingFromInk(ctx context.Context, item *reviewItem, question string, crop []byte) {
+	if item == nil || len(crop) == 0 {
+		return
+	}
+	user := a.reviewWritingUser(question)
+	for try := 0; try < 2; try++ {
+		raw, err := askReview(ctx, "ortografia", reviewWritingSystem, user, crop, 480)
+		if err != nil {
+			continue
+		}
+		writing := parseJudgeWriting(raw)
+		score, ok := parseWritingScore(raw)
+		if !ok && writing == nil && !strings.Contains(raw, "writing") {
+			continue
+		}
+		if writing == nil {
+			writing = []string{}
+		}
+		if !ok {
+			score = 100
+		}
+		score = settleWritingScore(score, writing)
+		item.Writing = writing
+		item.WritingScore = writingScorePtr(score)
+		reviewNote(ctx, "ortografia", fmt.Sprintf("%d %s", score, strings.Join(writing, "; ")))
+		return
+	}
+	item.Writing = []string{"No se pudo revisar la ortografía de esta letra."}
+	item.WritingScore = writingScorePtr(0)
+	reviewNote(ctx, "ortografia", "no se pudo leer el JSON")
 }
 
 func (a *App) gradeDrawing(ctx context.Context, target pdf.ReviewTarget, crop []byte, sheet string, age int) (reviewItem, string) {
@@ -947,14 +984,14 @@ func (a *App) gradeDrawing(ctx context.Context, target pdf.ReviewTarget, crop []
 }
 
 func copyPrompt(target pdf.ReviewTarget, reprint bool) (system, user string) {
-	system = "Copia solo lo escrito a mano. Una línea. Sin comillas."
+	system = "Copia solo lo escrito a mano. Una línea. No corrijas. Sin comillas."
 	switch target.Kind {
 	case "number":
-		user = "La cuenta impresa es: " + target.Prompt + ". Copia solo el número que escribió el niño. Si no hay número, responde VACIO."
+		user = "La cuenta impresa es: " + target.Prompt + ". Copia solo el número que escribió el niño, con las mismas cifras. No corrijas. Si no hay número, responde VACIO."
 	case "name":
-		user = "Copia solo la palabra escrita en la raya. No describas el dibujo. Si no hay palabra, responde VACIO."
+		user = "Copia solo la palabra escrita en la raya, letra por letra. No corrijas. No describas el dibujo. Si no hay palabra, responde VACIO."
 	default:
-		user = "La pregunta impresa es: " + target.Prompt + ". Copia solo la letra del niño. Si no hay letra, responde VACIO."
+		user = "La pregunta impresa es: " + target.Prompt + ". Copia solo la letra del niño, letra por letra. No corrijas. Si no hay letra, responde VACIO."
 		if reprint {
 			user += " Si la raya ya trae la letra de la hoja, eso no es letra nueva. Copia solo la letra nueva. Si no hay letra nueva, responde VACIO."
 		}
@@ -986,8 +1023,8 @@ func askLine(ctx context.Context, action, system, user string, img []byte) (stri
 }
 
 func readInk(ctx context.Context, target pdf.ReviewTarget, crop []byte, reprint bool) (string, string, error) {
-	system := "Mira solo la tinta del niño. Sin comillas."
-	user := "La pregunta impresa es: " + target.Prompt + ". No la copies.\nSi hay un dibujo y no una palabra ni un número, la primera línea es DIBUJO y la segunda son tres o cuatro palabras de lo que sí se ve.\nSi hay letras o números, la primera línea es LETRAS y después va todo lo que escribió el niño, completo, sin cortar.\nSi no hay tinta del niño, responde una sola línea: VACIO."
+	system := "Mira solo la tinta del niño. Copia letra por letra. No corrijas. Sin comillas."
+	user := "La pregunta impresa es: " + target.Prompt + ". No la copies.\nSi hay un dibujo y no una palabra ni un número, la primera línea es DIBUJO y la segunda son tres o cuatro palabras de lo que sí se ve.\nSi hay letras o números, la primera línea es LETRAS y después va todo lo que escribió el niño, completo, sin cortar.\nCopia cada letra como está en la tinta. Conserva las tildes que haya y las que falten. No corrijas, no completes y no cambies una palabra por otra. Si escribió qontar con q, copia qontar.\nSi no hay tinta del niño, responde una sola línea: VACIO."
 	if reprint {
 		user += " Si la raya ya trae la letra de la hoja, eso no es letra nueva. Copia solo la letra nueva. Si no hay letra nueva, responde VACIO."
 	}

@@ -7,14 +7,14 @@ alwaysApply: true
 
 Al revisar una sola pregunta, o al abrir la clase, el puntaje global se recalcula con todas las preguntas de esa materia.
 
-- Cada pregunta revisada suma su nota, de 0 a 100.
+- Cada pregunta revisada suma su nota de contenido, de 0 a 100.
 - Cada pregunta que todavía no tiene nota suma 0.
 - El puntaje global es esa suma dividida entre la cantidad de preguntas.
 - Las fotos de evidencia no entran en esa cuenta.
 - Ese puntaje se muestra en la vista de clases, en la fila de cada materia. Si todavía no hay ninguna pregunta revisada, la fila no lleva número.
-- En el resultado de una sola pregunta, la columna izquierda muestra el puntaje de esa pregunta y, aparte y abajo, el puntaje global de la clase. El resultado de la clase entera muestra solo el puntaje global.
+- En el resultado de una sola pregunta, la columna izquierda muestra el puntaje de contenido, el puntaje de ortografía y, aparte y abajo, el puntaje global de la clase. El resultado de la clase entera muestra el puntaje global de contenido y el de ortografía.
 - La evaluación de IA, pase o falle, pone primero el contenedor de ortografía y gramática, delante de la pregunta, de lo escrito y del error.
-- Cada error de ortografía o de gramática resta 10 puntos de esa pregunta. Un 100 exige ortografía perfecta. Esos errores se muestran en pastillas.
+- La ortografía tiene su propio puntaje y no baja el de contenido. Un 100 de contenido exige contenido perfecto. Un 100 de ortografía exige ortografía perfecta. Esos errores se muestran en pastillas.
 
 ```text
 ❌ BAD: promediar solo las preguntas ya revisadas, y dejar la clase en 100 porque una sola salió bien
