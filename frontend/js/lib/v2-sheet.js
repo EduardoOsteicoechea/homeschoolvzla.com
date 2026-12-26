@@ -263,7 +263,7 @@ export function bindInk(svg, item, opts) {
   let spraySeed = 1;
   const tool = () => (typeof opts.tool === "function" ? opts.tool() : opts.tool || "draw");
   const color = () => (typeof opts.color === "function" ? opts.color() : opts.color || "#0b0b0c");
-  const width = () => (typeof opts.stroke === "function" ? opts.stroke() : opts.stroke || 0.35);
+  const width = () => (typeof opts.stroke === "function" ? opts.stroke() : opts.stroke || 0.24);
   const dash = () => (typeof opts.dash === "function" ? opts.dash() : Boolean(opts.dash));
   const brush = () => (typeof opts.brush === "function" ? opts.brush() : opts.brush || "grafito");
   const local = (event) => {

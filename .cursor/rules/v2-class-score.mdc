@@ -13,6 +13,7 @@ Al revisar una sola pregunta, o al abrir la clase, el puntaje global se recalcul
 - Las fotos de evidencia no entran en esa cuenta.
 - Ese puntaje se muestra en la vista de clases, en la fila de cada materia. Si todavía no hay ninguna pregunta revisada, la fila no lleva número.
 - En el resultado de una sola pregunta, la columna izquierda muestra el puntaje de esa pregunta y, aparte y abajo, el puntaje global de la clase. El resultado de la clase entera muestra solo el puntaje global.
+- La evaluación de IA, pase o falle, pone primero el contenedor de ortografía y gramática, delante de la pregunta, de lo escrito y del error.
 
 ```text
 ❌ BAD: promediar solo las preguntas ya revisadas, y dejar la clase en 100 porque una sola salió bien

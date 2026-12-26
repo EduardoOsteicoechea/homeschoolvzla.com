@@ -27,14 +27,15 @@ Reglas:
 var reviewJSONFence = regexp.MustCompile("(?s)```(?:json)?\\s*(.*?)\\s*```")
 
 type reviewItem struct {
-	Prompt    string `json:"prompt"`
-	Answer    string `json:"answer"`
-	Correct   bool   `json:"correct"`
-	Narration string `json:"narration"`
-	Score     int    `json:"score,omitempty"`
-	Cuento    string `json:"cuento,omitempty"`
-	Page      int    `json:"page,omitempty"`
-	Region    string `json:"region,omitempty"`
+	Prompt    string   `json:"prompt"`
+	Answer    string   `json:"answer"`
+	Correct   bool     `json:"correct"`
+	Narration string   `json:"narration"`
+	Score     int      `json:"score,omitempty"`
+	Cuento    string   `json:"cuento,omitempty"`
+	Writing   []string `json:"writing,omitempty"`
+	Page      int      `json:"page,omitempty"`
+	Region    string   `json:"region,omitempty"`
 }
 
 type reviewRead struct {

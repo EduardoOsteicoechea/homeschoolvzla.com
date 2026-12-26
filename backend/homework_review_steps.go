@@ -910,6 +910,7 @@ func (a *App) gradeText(ctx context.Context, target pdf.ReviewTarget, sheet stri
 		item.Correct = score == 100
 		item.Narration = note
 		item.Cuento = cuento
+		item.Writing = parseJudgeWriting(raw)
 		reviewNote(ctx, "nota", fmt.Sprintf("%d %s", score, note))
 		return item
 	}
