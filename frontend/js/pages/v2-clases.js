@@ -11,6 +11,7 @@ import {
   blankSheetSVG,
   cropItem,
   cropSVG,
+  drawAnswerGuides,
   itemIsAnswer,
   PAGE_H,
   PAGE_W,
@@ -22,7 +23,7 @@ import {
   splitParagraphs,
   svgFromInk,
   svgPlain,
-} from "/js/lib/v2-sheet.js?v=18";
+} from "/js/lib/v2-sheet.js?v=19";
 import {
   dropV2Queue,
   listV2Queue,
@@ -3232,7 +3233,7 @@ function paintAsk() {
         lattice: sheetLattice(state.section, currentPage()?.lattice),
       });
     }
-    placeItem(box, { ...item, x: item.x - frame.x, y: item.y - frame.y }, {
+    const answerBox = placeItem(box, { ...item, x: item.x - frame.x, y: item.y - frame.y }, {
       lattice: sheetLattice(state.section, currentPage()?.lattice),
       svg: liveInk(item, local, work),
       score: itemScore(item) ?? local?.score,
@@ -3247,6 +3248,7 @@ function paintAsk() {
       draw: (svg) => void onInkDone(item, svg),
       onScore: (row) => openSavedScore(row),
     });
+    drawAnswerGuides(answerBox, item, sheetLattice(state.section, currentPage()?.lattice));
     rememberAskItemBoxes(box);
     fitAskAnswer();
   });
