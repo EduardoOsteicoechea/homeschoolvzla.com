@@ -104,6 +104,8 @@ El teléfono se reconoce por el lado corto de la pantalla, no solo por el ancho.
 
 Con el menú cerrado, la barra 1 se oculta. Queda solo el botón del menú, arriba a la izquierda, en `position: absolute`, para que la clase ocupe el ancho debajo de ese botón. Ese botón deja un relleno de un borde, arriba y a la izquierda. La barra de iconos de la izquierda se queda. Tableta y escritorio no cambian ese espacio.
 
+En la actividad inmersiva del teléfono, con el menú cerrado, ese botón queda arriba, en su propia fila. Deja un relleno de un borde a la izquierda y arriba, y un margen de un borde debajo. Ese espacio es una cabecera imaginaria. La pregunta empieza de inmediato debajo del botón, después de ese margen, sin una franja vacía de más. Las primeras letras de la primera palabra quedan enteras. Tableta y escritorio no mueven la pregunta.
+
 Las barras 1, 2, 3 y de progreso, y también las de preguntas y de dictado cuando el modo las abre, no quedan fijas al lado mientras el menú está cerrado. Al pulsar el botón del menú, el menú abierto es una sola columna, del ancho de la primera columna. La lista del menú va en esa columna, no en dos. Esa columna es solo el menú principal: la bandeja que se abre delante de la primera barra izquierda.
 
 Con las bandejas abiertas se oculta el botón del menú. Las barras quedan al tope de la página. El cierre del encabezado del menú cierra la bandeja. Si la clase está abierta, Clases queda primero en la barra 1 mientras esa bandeja está abierta.
