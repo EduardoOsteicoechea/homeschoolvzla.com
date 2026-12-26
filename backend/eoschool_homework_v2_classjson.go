@@ -64,7 +64,7 @@ func homeworkV2ClassJSONSchema() map[string]any {
 			"rowMm": 3, "gapMm": 1, "rowStepMm": 4, "gridCellMm": 3, "columns": 4,
 			"rowSheet":   "lattice rows. row 1 es la primera línea de contenido, y=14 mm. Cada fila siguiente suma 4 mm. rows, promptRows y answerRows cuentan filas de 3 mm con hueco de 1 mm: alto = rows*3 + (rows-1)*1. col 1 a 4 es la columna. Si col falta, es 1. col 0 usa el ancho útil de la hoja, de margen a margen. width es el porcentaje de ese ancho, de 1 a 100. 100 llena la columna.",
 			"gridSheet":  "lattice grid. row 1 y col 1 son la primera celda de contenido. Cada celda mide 3 mm, sin hueco. width, rows, promptRows y answerRows son cantidades de celdas. El origen horizontal es el margen izquierdo.",
-			"linesSheet": "lattice lines, Biblia de los días 59 y 60. row 1 es la primera línea de contenido, y=14 mm. Cada línea suma 6 mm: 1,5 mm, la letra de 3 mm y 1,5 mm. rows, promptRows y answerRows cuentan esas líneas. Un blanco es una línea de 6 mm. El día 59 no reemplaza la Filas asignada; el día 60 es la hoja que abre el niño.",
+			"linesSheet": "lattice lines, Biblia de los días 59 y 60. row 1 es la primera línea de contenido, y=14 mm. Cada línea suma 6 mm: 1,5 mm, la banda central de 3 mm y 1,5 mm. La letra mide 5 mm y la línea de base queda en el borde inferior de esa banda. rows, promptRows y answerRows cuentan esas líneas. Un blanco es una línea de 6 mm. El día 59 no reemplaza la Filas asignada; el día 60 es la hoja que abre el niño.",
 		},
 		"classFields": map[string]any{
 			"format":    "obligatorio. Exactamente homework-v2-class.",
@@ -161,7 +161,7 @@ section es bib, len, ide, cie, mat, eng o ia. planDay va de 56 a 200. level es 3
 
 Cada hoja tiene index, kind, lattice e items.
 kind de hoja: clase, actividad, evidencia o dictado.
-lattice: rows o grid. Matemática usa grid. Las demás materias usan rows, salvo que pidas lo contrario. lines es la Biblia de los días 59 y 60, con líneas de 6 mm. El día 59 no reemplaza la Filas asignada; el día 60 sí es la hoja que abre el niño.
+lattice: rows o grid. Matemática usa grid. Las demás materias usan rows, salvo que pidas lo contrario. lines es la Biblia de los días 59 y 60, con líneas de 6 mm y letra de 5 mm. El día 59 no reemplaza la Filas asignada; el día 60 sí es la hoja que abre el niño.
 
 Cada ítem lleva id, kind, col, row, width y el alto.
 kind de ítem: titulo, parrafo, unidad, pregunta, dictado, foto, blanco, tabla, multiplicacion, division, redondeo o mat.

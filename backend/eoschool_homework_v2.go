@@ -659,6 +659,18 @@ func homeworkV2FitPromptDoc(doc *homeworkV2SheetDoc, item *homeworkV2Item, width
 	item.PromptH = homeworkV2DocBlockH(doc, rows)
 }
 
+func homeworkV2FitLinesText(doc *homeworkV2SheetDoc, item *homeworkV2Item, width float64) {
+	if item == nil || !homeworkV2DocLines(doc) || width < 4 {
+		return
+	}
+	if item.Kind != "parrafo" && item.Kind != "titulo" {
+		return
+	}
+	item.W = width
+	rows := pdf.UnitTextRowsLines(item.Text, width, item.Kind == "titulo")
+	item.H = homeworkV2DocBlockH(doc, rows)
+}
+
 func homeworkV2AnswerRows(kind, expected, prompt string, width float64) int {
 	text := strings.TrimSpace(expected)
 	if text == "" {
@@ -787,6 +799,13 @@ func staleHomeworkV2LinesAnswers(sheet homeworkV2SheetDoc) bool {
 		}
 	}
 	for _, item := range sheet.Items {
+		if (item.Kind == "parrafo" || item.Kind == "titulo") && item.W >= 4 {
+			want := float64(pdf.UnitTextRowsLines(item.Text, item.W, item.Kind == "titulo")) * homeworkV2Line
+			if item.H > want+0.2 || item.H+0.2 < want {
+				return true
+			}
+			continue
+		}
 		if item.Kind != "pregunta" || item.W < 4 {
 			continue
 		}
@@ -1035,6 +1054,7 @@ func homeworkV2CreatorPlace(doc *homeworkV2SheetDoc) {
 			for {
 				w := cols[col][1] - cols[col][0]
 				homeworkV2FitPromptDoc(doc, item, w)
+				homeworkV2FitLinesText(doc, item, w)
 				h := homeworkV2FlowH(doc, item)
 				need := h
 				if needBlank {
@@ -1043,6 +1063,7 @@ func homeworkV2CreatorPlace(doc *homeworkV2SheetDoc) {
 				if homeworkV2HeadingDoc(doc, item) && n+1 < len(order) {
 					next := &doc.Items[order[n+1]]
 					homeworkV2FitPromptDoc(doc, next, w)
+					homeworkV2FitLinesText(doc, next, w)
 					need += gap + homeworkV2FlowH(doc, next)
 				}
 				if y > homeworkV2ContentY && y+need > bottom {

@@ -358,7 +358,7 @@ func homeworkV2ArchiveText(b *strings.Builder, item homeworkV2Item, lines bool) 
 	lineH := 3.3
 	pad := 0.8
 	if lines {
-		size = 3
+		size = 5
 		lineH = homeworkV2Line
 		pad = 0
 	}
@@ -372,9 +372,12 @@ func homeworkV2ArchiveText(b *strings.Builder, item homeworkV2Item, lines bool) 
 		maxH = item.PromptH
 	}
 	wrapped := homeworkV2WrapText(item.Text, maxW, size)
+	if lines {
+		wrapped = pdf.WrapLinesText(item.Text, maxW, false)
+	}
 	y := item.Y + pad + size
 	if lines {
-		y = item.Y + homeworkV2LinePad + size*0.75
+		y = item.Y + homeworkV2LinePad + 3
 	}
 	for _, line := range wrapped {
 		if y > item.Y+maxH {
