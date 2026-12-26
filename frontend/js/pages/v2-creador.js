@@ -3,7 +3,7 @@ if (!(await shellReady)) await new Promise(() => {});
 import { apiSend } from "/js/lib/api.js";
 import { refreshAuthSession } from "/js/lib/auth.js";
 import { apiFail, requireService } from "/js/lib/productGate.js";
-import { blankSheetSVG, itemIsAnswer, itemIsRead, moduleHeight, nestPairs, PAGE_H, PAGE_W, paintOrder, placeItem, sheetLattice, snapModuleBox, snapSheetItems } from "/js/lib/v2-sheet.js?v=10";
+import { blankSheetSVG, itemIsAnswer, itemIsRead, moduleHeight, nestPairs, PAGE_H, PAGE_W, paintOrder, placeItem, sheetLattice, snapModuleBox, snapSheetItems } from "/js/lib/v2-sheet.js?v=11";
 
 const CONTENT_Y = 14;
 const MARGIN = 6;
@@ -760,7 +760,7 @@ function fitSheetFont() {
   const root = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
   const mm = width / PAGE_W;
   const row = 3;
-  const step = lattice() === "grid" ? 3 : lattice() === "lines" ? 7 : 4;
+  const step = lattice() === "grid" ? 3 : lattice() === "lines" ? 6 : 4;
   sheetEl.style.fontSize = `${(row * mm) / root}rem`;
   sheetEl.style.lineHeight = `${(step * mm) / root}rem`;
 }

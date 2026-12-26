@@ -39,8 +39,8 @@ const (
 	homeworkV2Margin         = 6.0
 	homeworkV2Row            = 3.0
 	homeworkV2Gap            = 1.0
-	homeworkV2Line           = 7.0
-	homeworkV2LinePad        = 2.0
+	homeworkV2Line           = 6.0
+	homeworkV2LinePad        = 1.5
 	homeworkV2LatticeLines   = "lines"
 	homeworkV2HeaderY        = 6.0
 	homeworkV2BlankTop       = 10.0
@@ -652,7 +652,11 @@ func homeworkV2FitPromptDoc(doc *homeworkV2SheetDoc, item *homeworkV2Item, width
 		return
 	}
 	item.W = width
-	item.PromptH = homeworkV2DocBlockH(doc, homeworkV2PromptRows(item.Text, width, item.PlanDay))
+	rows := homeworkV2PromptRows(item.Text, width, item.PlanDay)
+	if homeworkV2DocLines(doc) {
+		rows = pdf.UnitTextRowsFull(item.Text, width)
+	}
+	item.PromptH = homeworkV2DocBlockH(doc, rows)
 }
 
 func homeworkV2AnswerRows(kind, expected, prompt string, width float64) int {
@@ -768,9 +772,78 @@ func staleHomeworkV2LinesGrid(sheet homeworkV2SheetDoc) bool {
 	return false
 }
 
+func staleHomeworkV2LinesAnswers(sheet homeworkV2SheetDoc) bool {
+	if !homeworkV2SheetHasLines(sheet) {
+		return false
+	}
+	cols := pdf.Day49Lattice().Columns
+	if len(cols) == 0 {
+		return false
+	}
+	answers := map[string]homeworkV2Item{}
+	for _, item := range sheet.Items {
+		if item.Kind == "respuesta" {
+			answers[item.PairID] = item
+		}
+	}
+	for _, item := range sheet.Items {
+		if item.Kind != "pregunta" || item.W < 4 {
+			continue
+		}
+		want := float64(pdf.UnitTextRowsFull(item.Text, item.W)) * homeworkV2Line
+		if item.PromptH > want+0.2 || item.PromptH+0.2 < want {
+			return true
+		}
+		answer, ok := answers[item.ID]
+		if !ok {
+			continue
+		}
+		if math.Abs(answer.Y-(item.Y+item.PromptH)) > 0.2 {
+			return true
+		}
+		answerBottom := answer.Y + answer.H
+		var next *homeworkV2Item
+		for i := range sheet.Items {
+			other := &sheet.Items[i]
+			if other.Sheet != item.Sheet || other.Kind != "pregunta" {
+				continue
+			}
+			if homeworkV2ColIndex(other.X, cols) != homeworkV2ColIndex(item.X, cols) {
+				continue
+			}
+			if other.Y+0.05 < answerBottom {
+				continue
+			}
+			if next == nil || other.Y < next.Y {
+				next = other
+			}
+		}
+		if next == nil {
+			continue
+		}
+		blocked := false
+		for _, other := range sheet.Items {
+			if other.Sheet != item.Sheet || other.ID == next.ID || other.Kind == "blanco" || itemIsAnswerKind(other.Kind) {
+				continue
+			}
+			if homeworkV2ColIndex(other.X, cols) != homeworkV2ColIndex(item.X, cols) {
+				continue
+			}
+			if other.Y+0.05 >= answerBottom && other.Y+0.05 < next.Y {
+				blocked = true
+				break
+			}
+		}
+		if !blocked && math.Abs(next.Y-(answerBottom+homeworkV2Line)) > 0.2 {
+			return true
+		}
+	}
+	return false
+}
+
 func (a *App) currentHomeworkV2Sheet(ctx context.Context, planDay int, section string, sheet homeworkV2SheetDoc) homeworkV2SheetDoc {
 	if homeworkV2SheetHasLines(sheet) {
-		if !staleHomeworkV2LinesGrid(sheet) {
+		if !staleHomeworkV2LinesGrid(sheet) && !staleHomeworkV2LinesAnswers(sheet) {
 			return sheet
 		}
 		generated, err := generateHomeworkV2LinesLevel(planDay, section, sheet.Level)
@@ -956,6 +1029,9 @@ func homeworkV2CreatorPlace(doc *homeworkV2SheetDoc) {
 		for n, idx := range order {
 			item := &doc.Items[idx]
 			needBlank := item.Kind == "titulo" && !firstInCol && prevKind != "blanco"
+			if homeworkV2DocLines(doc) && item.Kind == "pregunta" && prevKind == "pregunta" && !firstInCol {
+				needBlank = true
+			}
 			for {
 				w := cols[col][1] - cols[col][0]
 				homeworkV2FitPromptDoc(doc, item, w)

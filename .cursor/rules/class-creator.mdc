@@ -20,7 +20,7 @@ La clase se coloca sobre la retícula del creador. Cada caja cae en filas de 3 m
 - Las materias de texto usan **Filas** (`lattice` `rows`). Hay cuatro columnas, `col` 1 a 4. `col` 0 usa el ancho útil de la hoja.
 - Matemática usa **Reticular** (`lattice` `grid`), la cuadrícula de celdas de 3 mm.
 - El alto va en filas. El ancho, en Filas, va en porcentaje de la columna.
-- La Biblia de los días 59 y 60 puede usar **Líneas** (`lattice` `lines`). Cada línea mide 7 mm: 2 mm, la letra de 3 mm y 2 mm. La hoja dibuja solo esas filas de 7 mm. La banda de 3 mm es el sitio de la letra, no otra raya. La línea siguiente empieza al terminar esos 7 mm, sin una fila vacía entre líneas de texto. Un blanco es una línea entera. La letra mide 3 mm, queda en los 3 mm del centro y puede entrar en los 2 mm de arriba y de abajo, sin recorte. El creador abre esa retícula en `/app/v2/creador?planDay=59&section=bib&lattice=lines` o `planDay=60`. En el día 59, pedir la clase nueva sin `lattice` sigue en Filas, y esa Filas es la hoja asignada que abre el niño. En el día 60, la Biblia asignada es siempre Líneas: cada estudiante abre esa hoja de 7 mm. Las demás materias y los otros días no usan Líneas.
+- La Biblia de los días 59 y 60 puede usar **Líneas** (`lattice` `lines`). Cada línea mide 6 mm: 1,5 mm, la letra de 3 mm y 1,5 mm. La hoja dibuja solo esas filas de 6 mm. La banda de 3 mm es el sitio de la letra, no otra raya. La línea siguiente empieza al terminar esos 6 mm, sin una fila vacía entre líneas de texto. Un blanco es una línea entera. La letra mide 3 mm, queda en los 3 mm del centro y puede entrar en los 1,5 mm de arriba y de abajo, sin recorte. El creador abre esa retícula en `/app/v2/creador?planDay=59&section=bib&lattice=lines` o `planDay=60`. En el día 59, pedir la clase nueva sin `lattice` sigue en Filas, y esa Filas es la hoja asignada que abre el niño. En el día 60, la Biblia asignada es siempre Líneas: cada estudiante abre esa hoja de 6 mm. Las demás materias y los otros días no usan Líneas.
 
 Se puede trabajar en columnas: un fragmento puede ocupar una columna y el siguiente seguir en esa misma columna o en la de al lado. No hace falta llenar la hoja como un solo bloque de ancho completo.
 
@@ -33,12 +33,15 @@ El hueco es un fragmento `blanco` de una fila.
 - Antes de un título (`titulo`) va una fila en blanco. Si ese título es el primer ítem de su columna, no lleva fila en blanco encima.
 - Después de un párrafo (`parrafo`) va una fila en blanco.
 - La caja de respuesta empieza en la fila inmediata después de la pregunta. Entre la última línea de la pregunta y la caja no queda una fila en blanco. La pregunta ocupa solo las filas de su texto.
+- En la hoja de Líneas, el rectángulo de respuesta empieza en la fila siguiente al texto de su pregunta. Entre el bajo de ese rectángulo y la pregunta siguiente de la misma columna queda exactamente una fila en blanco.
 
 ```text
 ❌ BAD: un título pegado al párrafo anterior, en medio de la columna
 ✅ GOOD: párrafo, fila en blanco, título. Si el título abre la columna, empieza sin esa fila
 ❌ BAD: una fila vacía entre el texto de la pregunta y la caja de respuesta
 ✅ GOOD: la caja de respuesta queda en la fila siguiente a la última línea de la pregunta
+❌ BAD: en Líneas, el rectángulo de respuesta pegado a la pregunta siguiente, o una fila vacía entre el texto y el rectángulo
+✅ GOOD: en Líneas, el rectángulo sigue al texto de su pregunta, y una sola fila en blanco lo separa de la pregunta siguiente
 ❌ BAD: la hoja 1 deja vacía la cuarta columna y la hoja 2 sigue con preguntas que cabían ahí
 ✅ GOOD: la pregunta de la hoja 2 vuelve a la cuarta columna de la hoja 1 si cabe; la hoja 2 empieza solo cuando esa columna ya no puede recibirla
 ❌ BAD: rehacer el día 58 en el creador para cumplir esta regla

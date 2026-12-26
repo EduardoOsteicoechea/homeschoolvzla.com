@@ -5,7 +5,7 @@ const ROW = 3;
 const GAP = 1;
 const CELL = 3;
 const CONTENT_Y = 14;
-const LINE = 7;
+const LINE = 6;
 
 export function mm(n) {
   return `${n}mm`;
