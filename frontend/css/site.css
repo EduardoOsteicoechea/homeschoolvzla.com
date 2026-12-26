@@ -9604,8 +9604,7 @@ body[data-page="v2-clases"] .v2-ask-card .v2-item__text {
   }
 
   body[data-page="v2-clases"] .homework-phone-trays .site-rail [data-site-menu] {
-    margin-top: var(--space-padding);
-    margin-left: var(--space-padding);
+    display: none;
   }
 
   body[data-page="v2-clases"] .homework-phone-trays > * {

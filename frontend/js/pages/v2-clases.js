@@ -281,20 +281,23 @@ function placePhoneMenuButton() {
   if (!button || !scroll) return;
   rememberPhoneHome(button);
   if (!phoneClassLayout()) {
+    button.hidden = false;
     restorePhoneClassesButton();
     if (button.parentNode !== scroll) scroll.prepend(button);
     return;
   }
   const traysOpen = Boolean(menu && !menu.hidden);
   if (!traysOpen) {
+    button.hidden = false;
     restorePhoneClassesButton();
     if (button.parentNode !== document.body) document.body.append(button);
     return;
   }
-  if (button.parentNode !== scroll || scroll.firstElementChild !== button) scroll.prepend(button);
+  button.hidden = true;
+  if (button.parentNode !== document.body) document.body.append(button);
   const classes = document.querySelector(".site-rail__classes");
-  if (classes && (classes.parentNode !== scroll || button.nextElementSibling !== classes)) {
-    scroll.insertBefore(classes, button.nextSibling);
+  if (classes && (classes.parentNode !== scroll || scroll.firstElementChild !== classes)) {
+    scroll.prepend(classes);
   }
 }
 
