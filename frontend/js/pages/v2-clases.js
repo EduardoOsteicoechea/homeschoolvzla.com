@@ -22,7 +22,7 @@ import {
   splitParagraphs,
   svgFromInk,
   svgPlain,
-} from "/js/lib/v2-sheet.js?v=9";
+} from "/js/lib/v2-sheet.js?v=10";
 import {
   dropV2Queue,
   listV2Queue,
