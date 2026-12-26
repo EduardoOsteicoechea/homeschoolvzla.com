@@ -338,6 +338,7 @@ func (a *App) gradeTarget(ctx context.Context, target pdf.ReviewTarget, crop []b
 			return kept, ""
 		}
 		reviewNote(ctx, "resultado", "sin letra")
+		a.gradeWritingFromInk(ctx, &blank, target.Prompt, crop)
 		return blank, ""
 	}
 	reviewNote(ctx, "tipo", kind)
@@ -926,7 +927,7 @@ func (a *App) gradeText(ctx context.Context, target pdf.ReviewTarget, sheet stri
 }
 
 func (a *App) gradeWritingFromInk(ctx context.Context, item *reviewItem, question string, crop []byte) {
-	if item == nil || len(crop) == 0 || strings.TrimSpace(item.Answer) == "" {
+	if item == nil || len(crop) == 0 {
 		return
 	}
 	user := a.reviewWritingUser(question)
