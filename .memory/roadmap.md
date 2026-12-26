@@ -171,6 +171,8 @@
 | web | En el teléfono, la revisión de una pregunta deja ver entera la pregunta larga, lo escrito y el error, con Copiar y Repetir a la vista. | Con el texto aceptado, la primera línea del error quedaba cortada encima de los botones. |
 | web | En el teléfono, la revisión de una pregunta pone el puntaje de la clase, Copiar y Repetir en una franja de abajo a todo el ancho. El hueco entre las dos columnas de arriba queda en 0,5 rem y la letra de lectura en 1,25 rem. Tableta y escritorio no cambian. | El puntaje de la clase ocupaba el bajo de la izquierda, el hueco entre columnas se leía cerca de 1 rem y la letra de 1,1 rem se veía chica. |
 | web | La hoja de Líneas dibuja solo las filas continuas de 7 mm. La letra de 3 mm sigue en el centro, con 2 mm arriba y abajo. | La banda interior de 3 mm se dibujaba como raya, y entre dos líneas de un párrafo quedaban dos rayas en blanco. |
+| web | La hoja de Líneas pasa a filas continuas de 6 mm: 1,5 mm, la letra de 3 mm y 1,5 mm. La hoja sigue dibujando solo esas filas. | La fila de 7 mm dejaba 2 mm alrededor de la letra, y hacía falta el mismo centro de 3 mm con menos aire. |
+| web | En Líneas, el rectángulo de respuesta sigue al texto de su pregunta, y queda una sola fila en blanco antes de la pregunta siguiente. | La pregunta reservaba una fila de más, el rectángulo bajaba, y la pregunta siguiente quedaba pegada al rectángulo. |
 
 ## Siguiente, en orden
 

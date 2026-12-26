@@ -191,6 +191,20 @@ func UnitTextRows(text string, width float64) int {
 	return n
 }
 
+// UnitTextRowsFull counts the rows of the question text at the full item width.
+// The Líneas sheet paints that text without the inset of the older printed sheet.
+func UnitTextRowsFull(text string, width float64) int {
+	if width < 4 {
+		width = 4
+	}
+	// wrapText counts with a 1.03 width pad. The Líneas sheet sets type at 3 mm in Raleway, so the pad is cancelled here.
+	n := len(wrapText(strings.TrimSpace(text), width*1.03, false))
+	if n < 1 {
+		return 1
+	}
+	return n
+}
+
 func wrapText(s string, width float64, bold bool) []string {
 	words := strings.Fields(s)
 	if len(words) == 0 {
