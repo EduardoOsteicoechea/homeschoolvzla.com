@@ -191,18 +191,91 @@ func UnitTextRows(text string, width float64) int {
 	return n
 }
 
+const linesTypeMm = 5.0
+
 // UnitTextRowsFull counts the rows of the question text at the full item width.
 // The Líneas sheet paints that text without the inset of the older printed sheet.
 func UnitTextRowsFull(text string, width float64) int {
-	if width < 4 {
-		width = 4
-	}
-	// wrapText counts with a 1.03 width pad. The Líneas sheet sets type at 3 mm in Raleway, so the pad is cancelled here.
-	n := len(wrapText(strings.TrimSpace(text), width*1.03, false))
+	return UnitTextRowsLines(text, width, false)
+}
+
+// UnitTextRowsLines counts the 6 mm rows of Líneas text set at 5 mm in Raleway.
+func UnitTextRowsLines(text string, width float64, bold bool) int {
+	n := len(WrapLinesText(text, width, bold))
 	if n < 1 {
 		return 1
 	}
 	return n
+}
+
+// WrapLinesText wraps Líneas text at the 5 mm Raleway size of that sheet.
+func WrapLinesText(text string, width float64, bold bool) []string {
+	if width < 4 {
+		width = 4
+	}
+	words := strings.Fields(strings.TrimSpace(text))
+	if len(words) == 0 {
+		return nil
+	}
+	var lines []string
+	cur := words[0]
+	for _, word := range words[1:] {
+		trial := cur + " " + word
+		if linesTextWidth(trial, bold) <= width {
+			cur = trial
+			continue
+		}
+		lines = append(lines, cur)
+		cur = word
+	}
+	return append(lines, cur)
+}
+
+func linesTextWidth(s string, bold bool) float64 {
+	w := 0.0
+	for _, r := range s {
+		w += linesRuneWidth(r, bold)
+	}
+	return w
+}
+
+func linesRuneWidth(r rune, bold bool) float64 {
+	face := ralewayRegular
+	if bold {
+		face = ralewayBold
+	}
+	if b, ok := runeWinAnsi(r); ok {
+		if w := face.widths[b]; w > 0 {
+			return linesTypeMm * float64(w) / 1000
+		}
+	}
+	return linesTypeMm * 0.62
+}
+
+func runeWinAnsi(r rune) (byte, bool) {
+	if r >= 0 && r <= 0xFF {
+		return byte(r), true
+	}
+	switch r {
+	case '\u20AC':
+		return 0x80, true
+	case '\u2026':
+		return 0x85, true
+	case '\u2018':
+		return 0x91, true
+	case '\u2019':
+		return 0x92, true
+	case '\u201C':
+		return 0x93, true
+	case '\u201D':
+		return 0x94, true
+	case '\u2013':
+		return 0x96, true
+	case '\u2014':
+		return 0x97, true
+	default:
+		return 0, false
+	}
 }
 
 func wrapText(s string, width float64, bold bool) []string {

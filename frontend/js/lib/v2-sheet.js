@@ -159,7 +159,11 @@ export function placeItem(host, item, opts) {
     p.textContent = item.text;
     const lines = opts?.lattice === "lines";
     p.style.overflow = lines ? "visible" : "hidden";
-    if (lines) box.style.overflow = "visible";
+    if (lines) {
+      box.style.overflow = "visible";
+      p.style.position = "relative";
+      p.style.top = "-0.052em";
+    }
     if (item.promptH > 0 && item.h > 0) {
       const textH = item.kind === "pregunta" ? item.promptH + (lines ? 0 : GAP) : item.promptH;
       p.style.height = `${(textH / item.h) * 100}%`;
