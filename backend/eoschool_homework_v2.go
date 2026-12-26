@@ -185,29 +185,30 @@ type homeworkV2AssignDoc struct {
 }
 
 type homeworkV2WorkDoc struct {
-	ID         string    `json:"id" bson:"_id"`
-	OwnerID    string    `json:"ownerId" bson:"owner_id"`
-	StudentKey string    `json:"studentKey" bson:"student_key"`
-	PlanDay    int       `json:"planDay" bson:"plan_day"`
-	Section    string    `json:"section" bson:"section"`
-	Sheet      int       `json:"sheet" bson:"sheet"`
-	ItemID     string    `json:"itemId" bson:"item_id"`
-	Kind       string    `json:"kind" bson:"kind"`
-	PairID     string    `json:"pairId,omitempty" bson:"pair_id,omitempty"`
-	X          float64   `json:"x" bson:"x"`
-	Y          float64   `json:"y" bson:"y"`
-	W          float64   `json:"w" bson:"w"`
-	H          float64   `json:"h" bson:"h"`
-	SVG        string    `json:"svg,omitempty" bson:"svg,omitempty"`
-	PhotoKey   string    `json:"photoKey,omitempty" bson:"photo_key,omitempty"`
-	Rev        int       `json:"rev" bson:"rev"`
-	Score      *int      `json:"score" bson:"score,omitempty"`
-	Correct    *bool     `json:"correct" bson:"correct,omitempty"`
-	Narration  string    `json:"narration,omitempty" bson:"narration,omitempty"`
-	Answer     string    `json:"answer,omitempty" bson:"answer,omitempty"`
-	Writing    []string  `json:"writing,omitempty" bson:"writing,omitempty"`
-	ReviewedAt time.Time `json:"reviewedAt,omitempty" bson:"reviewed_at,omitempty"`
-	UpdatedAt  time.Time `json:"updatedAt" bson:"updated_at"`
+	ID           string    `json:"id" bson:"_id"`
+	OwnerID      string    `json:"ownerId" bson:"owner_id"`
+	StudentKey   string    `json:"studentKey" bson:"student_key"`
+	PlanDay      int       `json:"planDay" bson:"plan_day"`
+	Section      string    `json:"section" bson:"section"`
+	Sheet        int       `json:"sheet" bson:"sheet"`
+	ItemID       string    `json:"itemId" bson:"item_id"`
+	Kind         string    `json:"kind" bson:"kind"`
+	PairID       string    `json:"pairId,omitempty" bson:"pair_id,omitempty"`
+	X            float64   `json:"x" bson:"x"`
+	Y            float64   `json:"y" bson:"y"`
+	W            float64   `json:"w" bson:"w"`
+	H            float64   `json:"h" bson:"h"`
+	SVG          string    `json:"svg,omitempty" bson:"svg,omitempty"`
+	PhotoKey     string    `json:"photoKey,omitempty" bson:"photo_key,omitempty"`
+	Rev          int       `json:"rev" bson:"rev"`
+	Score        *int      `json:"score" bson:"score,omitempty"`
+	Correct      *bool     `json:"correct" bson:"correct,omitempty"`
+	Narration    string    `json:"narration,omitempty" bson:"narration,omitempty"`
+	Answer       string    `json:"answer,omitempty" bson:"answer,omitempty"`
+	Writing      []string  `json:"writing,omitempty" bson:"writing,omitempty"`
+	WritingScore *int      `json:"writingScore" bson:"writing_score,omitempty"`
+	ReviewedAt   time.Time `json:"reviewedAt,omitempty" bson:"reviewed_at,omitempty"`
+	UpdatedAt    time.Time `json:"updatedAt" bson:"updated_at"`
 }
 
 func (a *App) homeworkV2Sheets() *mongo.Collection  { return a.db.Collection(colHomeworkV2Sheets) }
@@ -2277,7 +2278,7 @@ func (a *App) postHomeworkV2ReviewItemHandler(w http.ResponseWriter, r *http.Req
 			target.Prompt = prompt
 		}
 	}
-	ctx, cancel := context.WithTimeout(r.Context(), 4*time.Minute)
+	ctx, cancel := context.WithTimeout(r.Context(), 6*time.Minute)
 	defer cancel()
 	ctx = withReviewTrace(ctx, trace)
 	reviewNote(ctx, "pregunta", itemID)
@@ -2302,17 +2303,18 @@ func (a *App) postHomeworkV2ReviewItemHandler(w http.ResponseWriter, r *http.Req
 	if score > 100 {
 		score = 100
 	}
-	if len(item.Writing) > 0 && score == 100 {
-		score = applyWritingScore(score, item.Writing)
-	}
 	id := homeworkV2WorkID(ownerID, studentKey, planDay, section, sheet, itemID)
 	now := time.Now().UTC()
 	correct := score == 100
+	set := bson.M{
+		"score": score, "correct": correct, "narration": item.Narration, "answer": item.Answer, "writing": item.Writing, "reviewed_at": now, "updated_at": now,
+		"owner_id": ownerID, "student_key": studentKey, "plan_day": planDay, "section": section, "sheet": sheet, "item_id": itemID,
+	}
+	if item.WritingScore != nil {
+		set["writing_score"] = *item.WritingScore
+	}
 	_, err = a.homeworkV2Items().UpdateOne(r.Context(), bson.M{"_id": id}, bson.M{
-		"$set": bson.M{
-			"score": score, "correct": correct, "narration": item.Narration, "answer": item.Answer, "writing": item.Writing, "reviewed_at": now, "updated_at": now,
-			"owner_id": ownerID, "student_key": studentKey, "plan_day": planDay, "section": section, "sheet": sheet, "item_id": itemID,
-		},
+		"$set":         set,
 		"$setOnInsert": bson.M{"rev": 1},
 	}, options.Update().SetUpsert(true))
 	if err != nil {
@@ -2329,9 +2331,13 @@ func (a *App) postHomeworkV2ReviewItemHandler(w http.ResponseWriter, r *http.Req
 	}
 	reviewNote(ctx, "nota", fmt.Sprintf("%d", score))
 	a.mustLogf(r, "homework.v2.review.done", "day", planDay, "section", section, "item", itemID, "score", score, "ms", time.Since(started).Milliseconds())
-	writeJSON(w, http.StatusOK, map[string]any{
+	out := map[string]any{
 		"score": score, "correct": correct, "narration": item.Narration, "answer": item.Answer, "writing": item.Writing, "average": average,
-	})
+	}
+	if item.WritingScore != nil {
+		out["writingScore"] = *item.WritingScore
+	}
+	writeJSON(w, http.StatusOK, out)
 }
 
 func (a *App) postHomeworkV2PhotoHandler(w http.ResponseWriter, r *http.Request) {

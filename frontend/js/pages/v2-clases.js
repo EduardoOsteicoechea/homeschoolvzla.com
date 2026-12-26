@@ -2579,7 +2579,7 @@ async function reviewItem(item, quiet) {
     if (!quiet) paintReviewProgress(0, 1, "Leyendo la respuesta");
     reviewLog("item.post.start", { seq, item: item.id, bytes: blob.size });
     const posted = Date.now();
-    const res = await apiSend("/eoschool/curriculum/homework-v2/review-item", { method: "POST", body, timeoutMs: 120000 });
+    const res = await apiSend("/eoschool/curriculum/homework-v2/review-item", { method: "POST", body, timeoutMs: 300000 });
     reviewLog("item.post.done", {
       seq,
       item: item.id,
@@ -2789,6 +2789,7 @@ function openSavedScore(item) {
   };
   if (Object.prototype.hasOwnProperty.call(work, "answer")) data.answer = work.answer;
   if (Array.isArray(work.writing)) data.writing = work.writing;
+  if (work.writingScore != null && work.writingScore !== "") data.writingScore = work.writingScore;
   showScore([{ item, data }], classAverageFromWorks());
 }
 
@@ -2811,6 +2812,7 @@ async function applyItemReview(item, data) {
   if (data.narration != null) work.narration = data.narration;
   if (Object.prototype.hasOwnProperty.call(data, "answer")) work.answer = data.answer;
   if (Array.isArray(data.writing)) work.writing = data.writing;
+  if (data.writingScore != null && data.writingScore !== "") work.writingScore = data.writingScore;
   if (data.average) state.data.score = data.average;
   rememberSectionScore(data.average ?? state.data.score);
   const key = itemInkKey(item);
@@ -2849,6 +2851,30 @@ function writingLines(data) {
   return raw.map((line) => String(line || "").trim()).filter(Boolean);
 }
 
+function writingScoreValue(data) {
+  const n = scoreNumber(data?.writingScore);
+  if (n != null) return n;
+  if (!data || data.score == null) return null;
+  return writingLines(data).length ? null : 100;
+}
+
+function classWritingAverageFromWorks() {
+  const units = askUnits();
+  if (!units.length) return null;
+  let sum = 0;
+  let seen = 0;
+  for (const unit of units) {
+    const item = unit?.item?.id ? unit.item : unit;
+    const work = (state.data?.works || []).find((row) => row.sheet === item.sheet && row.itemId === item.id);
+    const n = writingScoreValue(work);
+    if (n == null) continue;
+    sum += n;
+    seen += 1;
+  }
+  if (!seen) return null;
+  return Math.trunc(sum / units.length);
+}
+
 function scoreNumber(value) {
   if (value && typeof value === "object" && value.average != null) value = value.average;
   const n = Number(value);
@@ -2880,6 +2906,7 @@ function showScore(rows, average) {
   host.hidden = false;
   const one = rows.length === 1;
   const questionScore = one ? scoreNumber(rows[0]?.data?.score) : null;
+  const writingScore = one ? writingScoreValue(rows[0]?.data) : classWritingAverageFromWorks();
   const classScore = classScoreValue(average) ?? classAverageFromWorks() ?? rowsAverage(rows);
   const face = one ? questionScore : classScore;
   const mean = face == null ? NaN : face;
@@ -2895,7 +2922,8 @@ function showScore(rows, average) {
   if (verdict) {
     side.append(el("p", { class: "homework-task__verdict", "data-mark": band }, `Saliste ${verdict}.`));
   }
-  if (one) side.append(gradeScoreBox("Puntaje de la pregunta", questionScore));
+  if (one) side.append(gradeScoreBox("Puntaje de contenido", questionScore));
+  if (writingScore != null) side.append(gradeScoreBox("Puntaje de ortografía", writingScore));
   const classBox = gradeScoreBox("Puntaje de la clase", classScore, "homework-task__grade-score--class");
   const phoneOne = one && phoneClassLayout();
   if (!phoneOne) side.append(classBox);
@@ -2906,8 +2934,12 @@ function showScore(rows, average) {
     const prompt = (state.data?.class?.items || []).find((item) => item.id === row.item.pairId);
     const ask = unitText(prompt) || row.item.id;
     const writing = writingLines(row.data);
+    const rowWritingScore = writingScoreValue(row.data);
     const writeBox = el("div", { class: "homework-task__grade-writing" });
     writeBox.append(el("p", { class: "homework-task__grade-writing-label" }, "Ortografía y gramática"));
+    if (rowWritingScore != null) {
+      writeBox.append(el("p", { class: "homework-task__grade-writing-text" }, `Puntaje de ortografía: ${Math.round(rowWritingScore)}`));
+    }
     const writeText = writing.length ? writing.join("; ") : "No hay errores de ortografía ni de gramática.";
     if (writing.length) {
       const pills = el("ul", { class: "homework-task__grade-writing-pills" });
@@ -2919,7 +2951,7 @@ function showScore(rows, average) {
       writeBox.append(el("p", { class: "homework-task__grade-writing-text" }, writeText));
     }
     block.append(writeBox);
-    lines.push(`Ortografía y gramática: ${writeText}`);
+    lines.push(`Ortografía y gramática: ${rowWritingScore != null ? `${Math.round(rowWritingScore)}. ` : ""}${writeText}`);
     if (one) {
       const askBox = el("div", { class: "homework-task__grade-ask" });
       askBox.append(el("p", { class: "homework-task__grade-ask-label" }, "Pregunta"));
@@ -2940,7 +2972,7 @@ function showScore(rows, average) {
       lines.push(ask);
     }
     if (!one && row.data?.score != null) {
-      const line = `Esta respuesta quedó en ${row.data.score} de 100.`;
+      const line = `Puntaje de contenido: ${row.data.score} de 100.`;
       block.append(el("p", {}, line));
       lines.push(line);
     }

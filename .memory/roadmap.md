@@ -187,6 +187,7 @@
 | web | La revisión de ortografía resta 10 puntos por cada error y un 100 exige ortografía perfecta. Cada error sale en una pastilla en la caja de ortografía y gramática. | La ortografía se mostraba y no cambiaba el número, y la lista de errores costaba leer de un vistazo. |
 | web | El grosor de partida del lápiz de clases v2 es 0,17 mm. El deslizador sigue de 0,05 a 1 mm. | El trazo de 0,24 mm se leía grueso al escribir en la hoja. |
 | web | En el teléfono de clases, el botón que pasa las barras al otro lado queda dentro del menú. Con el menú cerrado solo se ve el botón del menú. Tableta y escritorio siguen con ese botón en la barra 1. | En el teléfono el icono quedaba fuera del menú, junto al de abrir, y tapaba la hoja. |
+| web | La revisión mira la tinta dos veces: primero ortografía y gramática, con su puntaje, y después el contenido, con el suyo. «Tú escribiste» copia la letra del niño, sin corregirla. | La transcripción cambiaba «qontar» por «contar», y la nota juzgaba ese texto limpio. |
 
 ## Siguiente, en orden
 

@@ -26,7 +26,7 @@ Lee esta carpeta antes de tocar código. Está escrita para que un modelo sin co
 - Desde el día 59 la clase se crea en el creador (`.cursor/rules/class-creator.mdc`). Pedir una clase nueva la genera con esas medidas. Los días 1 a 58 no se rehacen con esa regla.
 - Desde el día 59, Biblia sigue `.cursor/rules/biblia.mdc`: sin explicación, la cita primero, una fila en blanco y después las quince preguntas. Cada pregunta dice el tipo de respuesta, como el día 59. Los días 1 a 58 no se reescriben. Al revisar Biblia, si hay un error, la metadata de la IA nombra los versículos que el análisis debía usar.
 - Los recuadros de pregunta y de respuesta conservan la proporción y la medida de la hoja carta. El recuadro de respuesta queda siempre visible, dashed `#ccc` y sin fondo (`.cursor/rules/fragmentos-hoja.mdc`).
-- Toda evaluación de IA pone primero el contenedor de ortografía y gramática, pase o falle. Cada error de ortografía resta 10 puntos, un 100 exige ortografía perfecta, y esos errores se leen en pastillas (`.cursor/rules/review-question-meta.mdc`).
+- Toda evaluación de IA pone primero el contenedor de ortografía y gramática, pase o falle. La ortografía mira la tinta en un pedido propio, con su puntaje. El contenido mira la misma tinta en otro pedido y no baja por ortografía. Esos errores se leen en pastillas (`.cursor/rules/review-question-meta.mdc`).
 - No hay tests en este repo. No agregues `*_test.go`, `*.test.js`, proyectos de test de .NET ni pasos de test (`.cursor/rules/no-tests.mdc`).
 - No hay Android SDK en esta máquina. El escritorio y Android ya no están en el repositorio.
 - Nunca reemplaces una hoja con tinta por un SVG vacío.

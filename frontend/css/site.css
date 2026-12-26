@@ -7402,6 +7402,7 @@ body[data-page="agentes"] main {
   gap: var(--rail-gap);
   min-width: 0;
   min-height: 0;
+  overflow: auto;
 }
 
 .homework-task__grade-score {
