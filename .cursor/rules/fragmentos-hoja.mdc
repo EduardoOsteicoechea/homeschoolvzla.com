@@ -18,7 +18,7 @@ Eduardo lo dejó así porque quien no quiere trabajar en tableta, teléfono ni e
 
 ## El recuadro de respuesta
 
-El recuadro de respuesta queda siempre visible: borde de 1 px dashed `#eee` y ningún fondo, en Filas, en Reticular y en Líneas. Así la hoja impresa muestra dónde se escribe.
+El recuadro de respuesta queda siempre visible: borde de 1 px dashed `#ccc` y ningún fondo, en Filas, en Reticular y en Líneas. El trazo mide 6 px y el hueco 4 px. Así la hoja impresa muestra dónde se escribe.
 
 No hay un botón que marque el área de respuesta con un fondo y un borde. El área se reconoce por ese borde permanente.
 
@@ -26,5 +26,5 @@ No hay un botón que marque el área de respuesta con un fondo y un borde. El á
 ❌ BAD: en un panel ancho, estirar la pregunta y la respuesta hasta llenar el panel, con la letra enorme y la caja de respuesta sin la proporción de la hoja
 ✅ GOOD: lado a lado o apilados, cada recuadro conserva la proporción y la medida de la hoja; si hace falta, se escala entero
 ❌ BAD: un botón que pinta el área de respuesta, y el recuadro invisible cuando ese botón está apagado
-✅ GOOD: el recuadro de respuesta se ve siempre, dashed `#eee`, sin fondo, también al imprimir y al fotografiar la hoja escrita a mano
+✅ GOOD: el recuadro de respuesta se ve siempre, dashed `#ccc`, sin fondo, también al imprimir y al fotografiar la hoja escrita a mano
 ```

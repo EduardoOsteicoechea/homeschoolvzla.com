@@ -863,7 +863,7 @@ func staleHomeworkV2LinesAnswers(sheet homeworkV2SheetDoc) bool {
 
 func (a *App) currentHomeworkV2Sheet(ctx context.Context, planDay int, section string, sheet homeworkV2SheetDoc) homeworkV2SheetDoc {
 	if homeworkV2SheetHasLines(sheet) {
-		if !staleHomeworkV2LinesGrid(sheet) && !staleHomeworkV2LinesAnswers(sheet) {
+		if !staleHomeworkV2LinesGrid(sheet) && !staleHomeworkV2LinesAnswers(sheet) && !staleBibleSourceTextV2Sheet(planDay, section, sheet) {
 			return sheet
 		}
 		generated, err := generateHomeworkV2LinesLevel(planDay, section, sheet.Level)
@@ -885,7 +885,7 @@ func (a *App) currentHomeworkV2Sheet(ctx context.Context, planDay int, section s
 		}
 		return generated
 	}
-	if !staleEnglishV2Sheet(planDay, section, sheet) && !staleDay57MathV2Sheet(planDay, section, sheet) && !staleDay58MathV2Sheet(planDay, section, sheet) && !staleDay58ReviewV2Sheet(planDay, section, sheet) && !staleDay58BibleV2Sheet(planDay, section, sheet) && !staleDay59BibleV2Sheet(planDay, section, sheet) && !staleBibleRuleV2Sheet(planDay, section, sheet) && !staleFourColumnFillV2Sheet(planDay, section, sheet) && !staleAnswerNextRowV2Sheet(planDay, section, sheet) && !staleShortAnswerV2Sheet(planDay, section, sheet) && !staleIMISheet(planDay, section, sheet) && !staleDT1BibleSheet(planDay, section, sheet) {
+	if !staleEnglishV2Sheet(planDay, section, sheet) && !staleDay57MathV2Sheet(planDay, section, sheet) && !staleDay58MathV2Sheet(planDay, section, sheet) && !staleDay58ReviewV2Sheet(planDay, section, sheet) && !staleDay58BibleV2Sheet(planDay, section, sheet) && !staleDay59BibleV2Sheet(planDay, section, sheet) && !staleBibleRuleV2Sheet(planDay, section, sheet) && !staleBibleSourceTextV2Sheet(planDay, section, sheet) && !staleFourColumnFillV2Sheet(planDay, section, sheet) && !staleAnswerNextRowV2Sheet(planDay, section, sheet) && !staleShortAnswerV2Sheet(planDay, section, sheet) && !staleIMISheet(planDay, section, sheet) && !staleDT1BibleSheet(planDay, section, sheet) {
 		return sheet
 	}
 	generated, err := generateHomeworkV2Level(planDay, section, sheet.Level)
@@ -1522,6 +1522,43 @@ func staleEnglishV2Sheet(planDay int, section string, sheet homeworkV2SheetDoc) 
 	}
 	title := strings.TrimSpace(sheet.Title)
 	return title == "Inglés — Una pared distinta" || title == "Inglés — Sin el modelo a la vista"
+}
+
+func homeworkV2QuestionTexts(sheet homeworkV2SheetDoc) []string {
+	var out []string
+	for _, item := range sheet.Items {
+		if item.Kind == "pregunta" {
+			out = append(out, item.Text)
+		}
+	}
+	return out
+}
+
+func staleBibleSourceTextV2Sheet(planDay int, section string, sheet homeworkV2SheetDoc) bool {
+	if section != "bib" || planDay < 59 || planDay > 65 {
+		return false
+	}
+	var want homeworkV2SheetDoc
+	var err error
+	if homeworkV2SheetHasLines(sheet) {
+		want, err = generateHomeworkV2LinesLevel(planDay, section, sheet.Level)
+	} else {
+		want, err = generateHomeworkV2Level(planDay, section, sheet.Level)
+	}
+	if err != nil {
+		return false
+	}
+	got := homeworkV2QuestionTexts(sheet)
+	need := homeworkV2QuestionTexts(want)
+	if len(got) != len(need) {
+		return true
+	}
+	for i := range got {
+		if got[i] != need[i] {
+			return true
+		}
+	}
+	return false
 }
 
 func staleBibleRuleV2Sheet(planDay int, section string, sheet homeworkV2SheetDoc) bool {
