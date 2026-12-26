@@ -191,7 +191,7 @@ func UnitTextRows(text string, width float64) int {
 	return n
 }
 
-const linesTypeMm = 5.0
+const linesTypeMm = 4.0
 
 // UnitTextRowsFull counts the rows of the question text at the full item width.
 // The Líneas sheet paints that text without the inset of the older printed sheet.
@@ -199,7 +199,7 @@ func UnitTextRowsFull(text string, width float64) int {
 	return UnitTextRowsLines(text, width, false)
 }
 
-// UnitTextRowsLines counts the 6 mm rows of Líneas text set at 5 mm in Raleway.
+// UnitTextRowsLines counts the 6 mm rows of Líneas text set at 4 mm in Raleway.
 func UnitTextRowsLines(text string, width float64, bold bool) int {
 	n := len(WrapLinesText(text, width, bold))
 	if n < 1 {
@@ -208,7 +208,7 @@ func UnitTextRowsLines(text string, width float64, bold bool) int {
 	return n
 }
 
-// WrapLinesText wraps Líneas text at the 5 mm Raleway size of that sheet.
+// WrapLinesText wraps Líneas text at the 4 mm Raleway size of that sheet.
 func WrapLinesText(text string, width float64, bold bool) []string {
 	if width < 4 {
 		width = 4

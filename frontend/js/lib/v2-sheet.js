@@ -162,7 +162,7 @@ export function placeItem(host, item, opts) {
     if (lines) {
       box.style.overflow = "visible";
       p.style.position = "relative";
-      p.style.top = "-0.052em";
+      p.style.top = "0.067em";
     }
     if (item.promptH > 0 && item.h > 0) {
       const textH = item.kind === "pregunta" ? item.promptH + (lines ? 0 : GAP) : item.promptH;
