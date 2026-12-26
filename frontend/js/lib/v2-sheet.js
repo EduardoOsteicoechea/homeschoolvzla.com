@@ -6,7 +6,6 @@ const GAP = 1;
 const CELL = 3;
 const CONTENT_Y = 14;
 const LINE = 7;
-const LINE_PAD = 2;
 
 export function mm(n) {
   return `${n}mm`;
@@ -42,15 +41,6 @@ export function drawLines(svg) {
     row.setAttribute("stroke", "#e4e4e7");
     row.setAttribute("stroke-width", "0.15");
     svg.appendChild(row);
-    const band = document.createElementNS(ns, "rect");
-    band.setAttribute("x", String(MARGIN));
-    band.setAttribute("y", String(y + LINE_PAD));
-    band.setAttribute("width", String(PAGE_W - 2 * MARGIN));
-    band.setAttribute("height", String(ROW));
-    band.setAttribute("fill", "none");
-    band.setAttribute("stroke", "#e4e4e7");
-    band.setAttribute("stroke-width", "0.15");
-    svg.appendChild(band);
     y += LINE;
   }
 }
