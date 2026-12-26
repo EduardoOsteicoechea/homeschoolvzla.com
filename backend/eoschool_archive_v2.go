@@ -358,7 +358,7 @@ func homeworkV2ArchiveText(b *strings.Builder, item homeworkV2Item, lines bool) 
 	lineH := 3.3
 	pad := 0.8
 	if lines {
-		size = 5
+		size = 4
 		lineH = homeworkV2Line
 		pad = 0
 	}

@@ -22,7 +22,7 @@ import {
   splitParagraphs,
   svgFromInk,
   svgPlain,
-} from "/js/lib/v2-sheet.js?v=12";
+} from "/js/lib/v2-sheet.js?v=13";
 import {
   dropV2Queue,
   listV2Queue,
@@ -1971,7 +1971,7 @@ function fitSheetFont() {
   const page = currentPage();
   const lattice = sheetLattice(state.section, page?.lattice);
   const step = lattice === "grid" ? 3 : lattice === "lines" ? 6 : 4;
-  const type = lattice === "lines" ? 5 : 3;
+  const type = lattice === "lines" ? 4 : 3;
   sheetEl.style.fontSize = `${(type * mm) / root}rem`;
   sheetEl.style.lineHeight = `${(step * mm) / root}rem`;
 }
@@ -2988,7 +2988,7 @@ function fitAskFont(stage, frameW) {
   const page = currentPage();
   const lattice = sheetLattice(state.section, page?.lattice);
   const step = lattice === "grid" ? 3 : lattice === "lines" ? 6 : 4;
-  const type = lattice === "lines" ? 5 : 3;
+  const type = lattice === "lines" ? 4 : 3;
   stage.style.fontSize = `${(type * mm) / root}rem`;
   stage.style.lineHeight = `${(step * mm) / root}rem`;
 }

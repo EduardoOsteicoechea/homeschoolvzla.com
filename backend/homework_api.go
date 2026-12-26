@@ -87,7 +87,7 @@ func (a *App) getHomeworkDocsHandler(w http.ResponseWriter, r *http.Request) {
 			{"method": "GET", "path": "/api/v1/homework/review-log", "query": []string{"id", "limit"}},
 			{"method": "POST", "path": "/api/v1/homework/evidence", "form": []string{"studentKey", "planDay", "section", "image"}},
 			{"method": "PUT", "path": "/api/v1/homework/attempt-drawing"},
-			{"method": "POST", "path": "/api/v1/homework-v2/generate", "does": "Genera la clase del día y la materia con las medidas del creador. Desde el día 59 usa Filas o Reticular, columnas y filas en blanco. lattice lines en la Biblia de los días 59 y 60: hoja de líneas de 6 mm con letra de 5 mm. El día 59 no reemplaza la Filas asignada; el día 60 sí abre esa hoja de líneas para cada estudiante."},
+			{"method": "POST", "path": "/api/v1/homework-v2/generate", "does": "Genera la clase del día y la materia con las medidas del creador. Desde el día 59 usa Filas o Reticular, columnas y filas en blanco. lattice lines en la Biblia de los días 59 y 60: hoja de líneas de 6 mm con letra de 4 mm. El día 59 no reemplaza la Filas asignada; el día 60 sí abre esa hoja de líneas para cada estudiante."},
 			{"method": "POST", "path": "/api/v1/homework-v2/sheet", "does": "Crea la clase vacía del autor. Antes de escribir, lee este catálogo."},
 			{"method": "PUT", "path": "/api/v1/homework-v2/sheet", "does": "Coloca cada ítem en la hoja de esa clase."},
 			{"method": "POST", "path": "/api/v1/homework-v2/publish", "does": "Publica la clase en el marketplace, bajo ese autor."},
