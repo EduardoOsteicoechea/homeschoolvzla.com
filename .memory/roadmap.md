@@ -189,6 +189,8 @@
 | web | En el teléfono de clases, el botón que pasa las barras al otro lado queda dentro del menú. Con el menú cerrado solo se ve el botón del menú. Tableta y escritorio siguen con ese botón en la barra 1. | En el teléfono el icono quedaba fuera del menú, junto al de abrir, y tapaba la hoja. |
 | web | La revisión mira la tinta dos veces: primero ortografía y gramática, con su puntaje, y después el contenido, con el suyo. «Tú escribiste» copia la letra del niño, sin corregirla. | La transcripción cambiaba «qontar» por «contar», y la nota juzgaba ese texto limpio. |
 | web | El modal de revisión quita el título, alinea la imagen con la primera caja y pone radio de 4 px en las pastillas. El puntaje de la pregunta es el promedio de contenido y ortografía, con el medio punto hacia arriba. | El título sobraba, la imagen empezaba más abajo que la caja de ortografía, las pastillas se leían demasiado redondas, y el 100 de contenido tapaba el 85 de ortografía. |
+| web | La vista de hoja de clases, y la impresión, vuelven a dibujar la retícula de Filas y las filas de Líneas. Matemática conserva su cuadrícula. | Sin esas rayas no se veía cuántas filas abarca cada recuadro de respuesta. |
+| web | El recuadro de respuesta de una pregunta escrita mide al menos seis filas y como máximo diez. Las hojas ya guardadas con el tope anterior se regeneran al abrirlas. El creador y el JSON, si no dicen el alto, nacen con cuatro filas. Matemática no cambia. | Cuatro filas dejaban poco sitio para la letra, y el tope de ocho cortaba las respuestas largas. |
 
 ## Siguiente, en orden
 

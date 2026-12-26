@@ -38,7 +38,7 @@ func (a *App) ensureHomeworkV2Day60BibleLines(ctx context.Context, ownerID, stud
 	err := a.homeworkV2Assign().FindOne(ctx, bson.M{"_id": assignID}).Decode(&assign)
 	if err == nil {
 		var sheet homeworkV2SheetDoc
-		if a.homeworkV2Sheets().FindOne(ctx, bson.M{"_id": assign.SheetID}).Decode(&sheet) == nil && homeworkV2SheetHasLines(sheet) && !staleHomeworkV2LinesGrid(sheet) && !staleHomeworkV2LinesAnswers(sheet) {
+		if a.homeworkV2Sheets().FindOne(ctx, bson.M{"_id": assign.SheetID}).Decode(&sheet) == nil && homeworkV2SheetHasLines(sheet) && !staleHomeworkV2LinesGrid(sheet) && !staleHomeworkV2LinesAnswers(sheet) && !staleShortAnswerV2Sheet(planDay, section, sheet) {
 			return
 		}
 	} else if err != mongo.ErrNoDocuments {

@@ -396,7 +396,7 @@ function addItem(kind) {
   const id = nextId();
   if (kind === "pregunta" || kind === "dictado" || kind === "multiplicacion" || kind === "division" || kind === "redondeo") {
     const promptH = kind === "dictado" ? moduleHeight(6, lattice()) : moduleHeight(4, lattice());
-    const answerH = kind === "dictado" ? moduleHeight(20, lattice()) : moduleHeight(2, lattice());
+    const answerH = kind === "dictado" ? moduleHeight(20, lattice()) : moduleHeight(kind === "pregunta" ? 4 : 2, lattice());
     const gap = lattice() === "lines" || lattice() === "grid" ? 0 : 1;
     const w = kind === "dictado" ? 200 : 90;
     const box = centerBox(w, promptH + gap + answerH);

@@ -699,31 +699,27 @@ func homeworkV2AnswerRows(kind, expected, prompt string, width float64) int {
 			rows = 2
 		}
 	}
-	if rows < 4 {
-		rows = 4
+	rows += 2
+	if rows < 6 {
+		rows = 6
 	}
-	if rows > 8 {
-		rows = 8
+	if rows > 10 {
+		rows = 10
 	}
 	return rows
 }
 
 func staleShortAnswerV2Sheet(planDay int, section string, sheet homeworkV2SheetDoc) bool {
-	if section == "mat" || planDay < homeworkV2FromDay || homeworkV2SheetHasLines(sheet) {
+	if section == "mat" || planDay < homeworkV2FromDay {
 		return false
 	}
-	short := false
-	minH := homeworkV2BlockH(4)
-	for _, item := range sheet.Items {
-		if item.Kind == "respuesta" && item.H+0.05 < minH {
-			short = true
-			break
-		}
+	var generated homeworkV2SheetDoc
+	var err error
+	if homeworkV2SheetHasLines(sheet) {
+		generated, err = generateHomeworkV2LinesLevel(planDay, section, sheet.Level)
+	} else {
+		generated, err = generateHomeworkV2Level(planDay, section, sheet.Level)
 	}
-	if !short {
-		return false
-	}
-	generated, err := generateHomeworkV2(planDay, section)
 	if err != nil {
 		return false
 	}
@@ -732,6 +728,9 @@ func staleShortAnswerV2Sheet(planDay int, section string, sheet homeworkV2SheetD
 		if item.Kind == "respuesta" {
 			want[item.ID] = item.H
 		}
+	}
+	if len(want) == 0 {
+		return false
 	}
 	for _, item := range sheet.Items {
 		if item.Kind != "respuesta" {
@@ -865,7 +864,7 @@ func staleHomeworkV2LinesAnswers(sheet homeworkV2SheetDoc) bool {
 
 func (a *App) currentHomeworkV2Sheet(ctx context.Context, planDay int, section string, sheet homeworkV2SheetDoc) homeworkV2SheetDoc {
 	if homeworkV2SheetHasLines(sheet) {
-		if !staleHomeworkV2LinesGrid(sheet) && !staleHomeworkV2LinesAnswers(sheet) && !staleBibleSourceTextV2Sheet(planDay, section, sheet) {
+		if !staleHomeworkV2LinesGrid(sheet) && !staleHomeworkV2LinesAnswers(sheet) && !staleBibleSourceTextV2Sheet(planDay, section, sheet) && !staleShortAnswerV2Sheet(planDay, section, sheet) {
 			return sheet
 		}
 		generated, err := generateHomeworkV2LinesLevel(planDay, section, sheet.Level)
