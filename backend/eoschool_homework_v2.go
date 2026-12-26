@@ -2302,9 +2302,12 @@ func (a *App) postHomeworkV2ReviewItemHandler(w http.ResponseWriter, r *http.Req
 	if score > 100 {
 		score = 100
 	}
+	if len(item.Writing) > 0 && score == 100 {
+		score = applyWritingScore(score, item.Writing)
+	}
 	id := homeworkV2WorkID(ownerID, studentKey, planDay, section, sheet, itemID)
 	now := time.Now().UTC()
-	correct := item.Correct
+	correct := score == 100
 	_, err = a.homeworkV2Items().UpdateOne(r.Context(), bson.M{"_id": id}, bson.M{
 		"$set": bson.M{
 			"score": score, "correct": correct, "narration": item.Narration, "answer": item.Answer, "writing": item.Writing, "reviewed_at": now, "updated_at": now,

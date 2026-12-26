@@ -2911,8 +2911,16 @@ function showScore(rows, average) {
     const writing = writingLines(row.data);
     const writeBox = el("div", { class: "homework-task__grade-writing" });
     writeBox.append(el("p", { class: "homework-task__grade-writing-label" }, "Ortografía y gramática"));
-    const writeText = writing.length ? writing.join("\n") : "No hay errores de ortografía ni de gramática.";
-    writeBox.append(el("p", { class: "homework-task__grade-writing-text" }, writeText));
+    const writeText = writing.length ? writing.join("; ") : "No hay errores de ortografía ni de gramática.";
+    if (writing.length) {
+      const pills = el("ul", { class: "homework-task__grade-writing-pills" });
+      for (const line of writing) {
+        pills.append(el("li", { class: "homework-task__grade-writing-pill" }, line));
+      }
+      writeBox.append(pills);
+    } else {
+      writeBox.append(el("p", { class: "homework-task__grade-writing-text" }, writeText));
+    }
     block.append(writeBox);
     lines.push(`Ortografía y gramática: ${writeText}`);
     if (one) {

@@ -7479,6 +7479,29 @@ body[data-page="agentes"] main {
   white-space: pre-wrap;
 }
 
+.homework-task__grade-writing-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rail-gap);
+  margin: 0;
+  padding: 0;
+  padding-left: var(--space-padding);
+  list-style: none;
+}
+
+.homework-task__grade-writing-pill {
+  margin: 0;
+  max-width: 100%;
+  padding: calc(var(--rail-gap) / 2) var(--control-padding-inline);
+  border: var(--border-width) solid var(--color-err);
+  border-radius: 999px;
+  color: var(--color-err);
+  background: var(--color-surface);
+  font-size: var(--font-size-sm);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
 .homework-task__grade-ask-text {
   font-weight: 400;
 }
@@ -7519,6 +7542,43 @@ body[data-page="agentes"] main {
 }
 
 @media (max-width: 47.999rem), ((orientation: landscape) and (max-height: 39.999rem) and (hover: none) and (pointer: coarse)) {
+  .homework-task__dialog--grade:has(.homework-task__grade-split) {
+    padding: 0;
+  }
+
+  .homework-task__dialog--grade .homework-task__grade-split:not(.one) {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 0;
+    column-gap: var(--rail-gap);
+  }
+
+  .homework-task__grade-split:not(.one) .homework-task__grade-side,
+  .homework-task__grade-split:not(.one) .homework-task__grade-main {
+    flex: none;
+    width: auto;
+    max-width: none;
+    min-width: 0;
+    padding: var(--space-padding);
+    box-sizing: border-box;
+  }
+
+  .homework-task__grade-split:not(.one) .homework-task__grade-side {
+    padding-right: 0;
+  }
+
+  .homework-task__grade-split:not(.one) .homework-task__transcript {
+    font-size: var(--font-size-lg);
+  }
+
+  .homework-task__grade-split:not(.one) .homework-task__grade-writing-pills {
+    padding-left: 0;
+  }
+
+  .homework-task__grade-split:not(.one) .homework-task__grade-writing-pill {
+    font-size: var(--font-size-md);
+  }
+
   .homework-task__dialog--grade:has(.homework-task__grade-split.one) {
     padding: 0;
   }
@@ -7617,6 +7677,14 @@ body[data-page="agentes"] main {
     overflow-wrap: break-word;
     word-break: normal;
     line-height: 1.25;
+  }
+
+  .homework-task__grade-split.one .homework-task__grade-writing-pills {
+    padding-left: 0;
+  }
+
+  .homework-task__grade-split.one .homework-task__grade-writing-pill {
+    font-size: var(--font-size-lg);
   }
 
   .homework-task__grade-split.one .homework-task__grade-ask-text {
