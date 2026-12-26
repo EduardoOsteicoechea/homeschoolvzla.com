@@ -50,6 +50,8 @@ Lista, en este orden, y cada uno solo si el rol lo permite:
 
 En tableta y en escritorio la lista va en dos columnas: Inicio en la primera y Clases en la segunda. En el teléfono, en cualquier página, la lista va en una columna: Inicio primero y Clases segundo, debajo de Inicio.
 
+En el teléfono, en la portada (`/`), el menú abierto mide `calc(var(--modal-width) / 2)`, el mismo ancho que el menú de Clases en esa vista, y el texto de la portada empieza justo a la derecha de ese menú. Tableta y escritorio conservan `var(--modal-width)`.
+
 ## Barra 1 — menú del sitio
 
 Siempre: el botón de abrir el menú.
