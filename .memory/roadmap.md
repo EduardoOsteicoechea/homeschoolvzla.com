@@ -178,6 +178,7 @@
 | web | En el teléfono de clases, con el menú abierto, la barra 1 ya no muestra el botón del menú. El cierre del encabezado cierra la bandeja. Con el menú cerrado, el botón de arriba a la izquierda sigue abriéndolo. Tableta y escritorio no cambian. | El botón de la barra repetía el cierre que ya estaba en el encabezado del menú. |
 | web | En Líneas la letra mide 4 mm y la línea de base sigue en el borde inferior de la banda central de 3 mm. Las filas siguen en 6 mm y la letra no se recorta. | La letra de 5 mm ocupaba casi toda la fila de 6 mm. |
 | web | En el teléfono, en la actividad inmersiva y con el menú cerrado, la pregunta empieza debajo del botón del menú. El botón deja un relleno de un borde arriba y a la izquierda, y un margen de un borde debajo. Tableta y escritorio no mueven la pregunta. | El botón tapaba las primeras letras de la primera palabra. |
+| web | En el teléfono, en la actividad inmersiva, la pregunta queda arriba, justo debajo del botón y de su margen de un borde. | En vertical la pregunta se centraba y dejaba una franja vacía alta debajo del botón. |
 
 ## Siguiente, en orden
 

@@ -9560,6 +9560,10 @@ body[data-page="v2-clases"] .v2-ask-card .v2-item__text {
     padding-top: calc(var(--space-padding) + (var(--button-size) * 1.5) + var(--space-padding));
   }
 
+  body[data-page="v2-clases"].homework-zoom-rail-on:not(.homework-pair-rail-on):not(.homework-dictate-rail-on):not(.homework-phone-trays-on) .homework-task__zoom:not(.homework-task__read):not(.homework-task--pair) .v2-ask-card {
+    justify-content: flex-start;
+  }
+
   body[data-page="v2-clases"] > [data-site-menu] .material-symbols-outlined {
     font-size: calc(var(--icon-size) * 1.5);
     line-height: 1;
