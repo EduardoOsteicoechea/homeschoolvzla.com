@@ -9491,6 +9491,15 @@ body[data-page="v2-clases"] .v2-ask-card .v2-item__text {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  body[data-page="landing"] .site-menu {
+    width: calc(var(--modal-width) / 2);
+    max-width: 100%;
+  }
+
+  body[data-page="landing"]:has(.site-menu:not([hidden])) main {
+    margin-left: calc((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width) + (var(--modal-width) / 2));
+  }
+
   body[data-page="v2-clases"] main,
   body.homework-plan-sheet[data-page="v2-clases"] main,
   body.homework-zoom-rail-on[data-page="v2-clases"] main,

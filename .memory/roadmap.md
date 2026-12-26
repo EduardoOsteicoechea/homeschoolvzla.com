@@ -174,6 +174,7 @@
 | web | La hoja de Líneas pasa a filas continuas de 6 mm: 1,5 mm, la letra de 3 mm y 1,5 mm. La hoja sigue dibujando solo esas filas. | La fila de 7 mm dejaba 2 mm alrededor de la letra, y hacía falta el mismo centro de 3 mm con menos aire. |
 | web | En Líneas, el rectángulo de respuesta sigue al texto de su pregunta, y queda una sola fila en blanco antes de la pregunta siguiente. | La pregunta reservaba una fila de más, el rectángulo bajaba, y la pregunta siguiente quedaba pegada al rectángulo. |
 | web | En Líneas la letra mide 5 mm y la línea de base queda en el borde inferior de la banda central de 3 mm. Las filas siguen en 6 mm y la letra no se recorta. | La letra de 3 mm se leía chica en esa hoja de líneas. |
+| web | En el teléfono, vertical y girado, el menú de la portada mide la mitad de `--modal-width`, igual que el menú de Clases. Tableta y escritorio siguen con el ancho de dos columnas. | En el teléfono el menú de la portada ocupaba casi toda la pantalla. |
 
 ## Siguiente, en orden
 
