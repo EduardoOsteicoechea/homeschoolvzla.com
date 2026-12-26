@@ -45,23 +45,6 @@ export function drawLines(svg) {
   }
 }
 
-export function drawWritingLines(svg) {
-  const ns = "http://www.w3.org/2000/svg";
-  let y = CONTENT_Y;
-  while (y + LINE <= PAGE_H - MARGIN + 0.001) {
-    const line = document.createElementNS(ns, "line");
-    const yy = y + LINE;
-    line.setAttribute("x1", String(MARGIN));
-    line.setAttribute("y1", String(yy));
-    line.setAttribute("x2", String(PAGE_W - MARGIN));
-    line.setAttribute("y2", String(yy));
-    line.setAttribute("stroke", "#e4e4e7");
-    line.setAttribute("stroke-width", "0.15");
-    svg.appendChild(line);
-    y += LINE;
-  }
-}
-
 const MATH_GAPS = new Set([9, 19, 20, 21, 22, 30, 43, 44, 45, 46, 56, 66, 67, 68, 69]);
 const MATH_GAPS_DAY58 = new Set([43, 44, 45, 46, 66, 67, 68, 69]);
 const MATH_COLS = 89;
@@ -126,7 +109,6 @@ export function blankSheetSVG(header, showLattice, day) {
   svg.appendChild(bg);
   if (showLattice === "grid") drawGrid(svg, day);
   else if (showLattice === "lines") drawLines(svg);
-  else if (showLattice === "write-lines") drawWritingLines(svg);
   else if (showLattice) drawLattice(svg);
   const text = document.createElementNS(ns, "text");
   text.setAttribute("x", String(MARGIN));
