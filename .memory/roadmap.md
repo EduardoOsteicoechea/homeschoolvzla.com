@@ -175,6 +175,7 @@
 | web | En Líneas, el rectángulo de respuesta sigue al texto de su pregunta, y queda una sola fila en blanco antes de la pregunta siguiente. | La pregunta reservaba una fila de más, el rectángulo bajaba, y la pregunta siguiente quedaba pegada al rectángulo. |
 | web | En Líneas la letra mide 5 mm y la línea de base queda en el borde inferior de la banda central de 3 mm. Las filas siguen en 6 mm y la letra no se recorta. | La letra de 3 mm se leía chica en esa hoja de líneas. |
 | web | En el teléfono, vertical y girado, el menú de la portada mide la mitad de `--modal-width`, igual que el menú de Clases. Tableta y escritorio siguen con el ancho de dos columnas. | En el teléfono el menú de la portada ocupaba casi toda la pantalla. |
+| web | En el teléfono de clases, con el menú abierto, la barra 1 ya no muestra el botón del menú. El cierre del encabezado cierra la bandeja. Con el menú cerrado, el botón de arriba a la izquierda sigue abriéndolo. Tableta y escritorio no cambian. | El botón de la barra repetía el cierre que ya estaba en el encabezado del menú. |
 
 ## Siguiente, en orden
 
