@@ -56,22 +56,25 @@ En el teléfono, en la portada (`/`), el menú abierto mide `calc(var(--modal-wi
 
 Siempre: el botón de abrir el menú. En el teléfono de `/app/v2/clases`, mientras las bandejas están abiertas, ese botón no va en la barra 1: el cierre del encabezado del menú ya cierra la bandeja.
 
+En `/app/v2/clases`, debajo del menú, va el botón que pasa las barras laterales al otro lado. Con las barras a la izquierda, el botón las mueve a la derecha: la barra 1, que era la de más a la izquierda, queda la de más a la derecha, y las demás siguen en ese mismo orden espejado. Con las barras a la derecha, el mismo botón las vuelve a la izquierda. La elección se guarda en `localStorage`, igual que el tema. En el teléfono, con el menú cerrado, ese botón se ve junto al botón del menú, porque la barra 1 está oculta.
+
 ### Vista de semana o tablero (`/app/v2/clases` sin clase abierta)
 
-Pantalla completa. El resto de la barra 1 queda vacío. No hay imprimir, ni herramientas de clase, ni Clases, ni Comparación.
+Barras al otro lado. Pantalla completa. El resto de la barra 1 queda vacío. No hay imprimir, ni herramientas de clase, ni Clases, ni Comparación.
 
 ### Clase abierta (`/app/v2/clases`)
 
 De arriba abajo, en la zona que se desplaza:
 
-1. Pantalla completa
-2. Fragmentos
-3. Abrir en creador
-4. Imprimir
-5. Criterios generales
-6. Sincronización
-7. Subir
-8. Tarea del niño, solo mientras se mira una revisión
+1. Barras al otro lado
+2. Pantalla completa
+3. Fragmentos
+4. Abrir en creador
+5. Imprimir
+6. Criterios generales
+7. Sincronización
+8. Subir
+9. Tarea del niño, solo mientras se mira una revisión
 
 Abajo, fijos:
 
@@ -95,25 +98,27 @@ Semestre, niño, imprimir.
 
 En tableta y en escritorio la barra 1 queda fija. La barra 2 queda fija mientras hay clase abierta. Las demás se abren según el modo.
 
+De partida las barras van a la izquierda, en este orden: barra 1, menú si está abierto, barra 2, barra 3, progreso, y en el par las de preguntas y dictado entre las dos vistas. El botón de la barra 1 las pasa a la derecha. Entonces el orden, de izquierda a derecha, es el espejo: el contenido, las barras del modo, la barra 3, la barra 2, el menú si está abierto, y la barra 1 al borde derecho. El panel principal deja el hueco del lado donde están las barras. El plegador de cada barra queda en el borde que mira al contenido.
+
 ### Teléfono
 
 Solo en `/app/v2/clases`. Tableta y escritorio no cambian.
 
 El teléfono se reconoce por el lado corto de la pantalla, no solo por el ancho. En vertical el ancho es menor que 48 rem. Girado, el ancho pasa el de una tableta, pero el alto queda bajo: paisaje, alto menor que 40 rem, y el puntero es de dedo. Una tableta real mide 48 rem o más en su lado corto, también girada. Un escritorio suele tener puntero fino. Así el teléfono girado sigue en el diseño de teléfono.
 
-Con el menú cerrado, la barra 1 se oculta. Queda solo el botón del menú, arriba a la izquierda, en `position: absolute`, para que la clase ocupe el ancho debajo de ese botón. Ese botón deja un relleno de un borde, arriba y a la izquierda. La barra de iconos de la izquierda se queda. Tableta y escritorio no cambian ese espacio.
+Con el menú cerrado, la barra 1 se oculta. Queda el botón del menú y, a su lado, el botón del lado de las barras, arriba a la izquierda, en `position: absolute`, para que la clase ocupe el ancho debajo de esos botones. Esos botones dejan un relleno de un borde, arriba y a la izquierda. Si las barras están a la derecha, esos dos botones quedan arriba a la derecha, con el mismo relleno. La barra de iconos se queda del lado elegido. Tableta y escritorio no cambian ese espacio.
 
-En la actividad inmersiva del teléfono, con el menú cerrado, ese botón queda arriba, en su propia fila. Deja un relleno de un borde a la izquierda y arriba, y un margen de un borde debajo. Ese espacio es una cabecera imaginaria. La pregunta empieza de inmediato debajo del botón, después de ese margen, sin una franja vacía de más. Las primeras letras de la primera palabra quedan enteras. Tableta y escritorio no mueven la pregunta.
+En la actividad inmersiva del teléfono, con el menú cerrado, esos botones quedan arriba, en su propia fila. Dejan un relleno de un borde en el lado y arriba, y un margen de un borde debajo. Ese espacio es una cabecera imaginaria. La pregunta empieza de inmediato debajo de los botones, después de ese margen, sin una franja vacía de más. Las primeras letras de la primera palabra quedan enteras. Tableta y escritorio no mueven la pregunta.
 
-Las barras 1, 2, 3 y de progreso, y también las de preguntas y de dictado cuando el modo las abre, no quedan fijas al lado mientras el menú está cerrado. Al pulsar el botón del menú, el menú abierto es una sola columna, del ancho de la primera columna. La lista del menú va en esa columna, no en dos. Esa columna es solo el menú principal: la bandeja que se abre delante de la primera barra izquierda.
+Las barras 1, 2, 3 y de progreso, y también las de preguntas y de dictado cuando el modo las abre, no quedan fijas al lado mientras el menú está cerrado. Al pulsar el botón del menú, el menú abierto es una sola columna, del ancho de la primera columna. La lista del menú va en esa columna, no en dos. Esa columna es solo el menú principal: la bandeja que se abre delante de la primera barra, del lado donde están las barras.
 
 Con las bandejas abiertas se oculta el botón del menú. Las barras quedan al tope de la página. El cierre del encabezado del menú cierra la bandeja. Si la clase está abierta, Clases queda primero en la barra 1 mientras esa bandeja está abierta.
 
-Se conserva la primera barra lateral izquierda, la barra 1. Las barras 2, 3 y 4, cuando el modo las pide, quedan a la derecha de esa bandeja del menú. Las barras no se ponen debajo del menú ni se apilan en una sola columna.
+Se conserva la primera barra lateral, la barra 1, del lado elegido. Con las barras a la izquierda, las barras 2, 3 y 4, cuando el modo las pide, quedan a la derecha de esa bandeja del menú. Con las barras a la derecha, la bandeja del menú queda al borde derecho, la barra 1 a su izquierda, y las demás siguen hacia la izquierda. Las barras no se ponen debajo del menú ni se apilan en una sola columna.
 
-Desde esas bandejas se elige una herramienta. Después se pulsa fuera de las bandejas, o el cierre del encabezado del menú, y las bandejas se cierran. Al cerrar vuelve el estado de antes: solo el botón del menú, arriba a la izquierda. La herramienta queda elegida y se usa en la pantalla principal.
+Desde esas bandejas se elige una herramienta. Después se pulsa fuera de las bandejas, o el cierre del encabezado del menú, y las bandejas se cierran. Al cerrar vuelve el estado de antes: el botón del menú y el del lado de las barras, arriba, del lado elegido. La herramienta queda elegida y se usa en la pantalla principal.
 
-Los demás botones de cada barra no cambian de barra. En el teléfono se ven en su barra, a la derecha del menú, no en una columna debajo de él.
+Los demás botones de cada barra no cambian de barra. En el teléfono se ven en su barra, junto al menú, no en una columna debajo de él.
 
 ### Barra 2 — Clase
 
