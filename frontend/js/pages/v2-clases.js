@@ -104,7 +104,6 @@ const state = {
   saving: false,
   reviewView: false,
   trayOpen: false,
-  fragmentView: false,
   photoWarn: new Set(),
   fragments: null,
   chat: null,
@@ -1871,7 +1870,6 @@ async function paint() {
   paintModes();
   scheduleRefitClassSheet();
   paintClock();
-  await paintFragmentView();
 }
 
 function clampZoom(value) {
@@ -2181,7 +2179,6 @@ async function saveItemNow(item, svg, force) {
   await reportFragment(item, kept, res.status !== 200);
   await refreshPending();
   paintSync();
-  if (state.fragmentView) await paintFragmentView();
 }
 
 async function refreshPending() {
@@ -2206,7 +2203,6 @@ async function flushQueue() {
   }
   await refreshPending();
   paintSync();
-  if (state.fragmentView) await paintFragmentView();
 }
 
 async function savePhoto(item, file) {
@@ -2222,7 +2218,6 @@ async function savePhoto(item, file) {
   if (res.status !== 200) {
     state.photoWarn.add(key);
     apiFail(res.data?.message || "No se guardó la foto.");
-    if (state.fragmentView) await paintFragmentView();
   } else {
     state.photoWarn.delete(key);
     await openClass();
@@ -2868,8 +2863,14 @@ function paintRead() {
   readPane.append(body);
 }
 
+function askPromptBox(prompt) {
+  if (!prompt) return null;
+  if (state.mode === "activity" && prompt.promptH > 0) return { ...prompt, h: prompt.promptH };
+  return prompt;
+}
+
 function askFrame(item) {
-  const prompt = (state.data?.class?.items || []).find((row) => row.id === item.pairId);
+  const prompt = askPromptBox((state.data?.class?.items || []).find((row) => row.id === item.pairId));
   if (prompt?.w > 0 && prompt?.h > 0) {
     const x = Math.min(prompt.x, item.x);
     const y = Math.min(prompt.y, item.y);
@@ -2893,6 +2894,10 @@ function paintAsk() {
   const box = el("div", { class: "v2-sheet v2-sheet--ask" });
   box.dataset.frameW = String(frame.w);
   box.dataset.frameH = String(frame.h);
+  box.dataset.promptW = String(prompt?.w || 0);
+  box.dataset.promptH = String(prompt?.h || 0);
+  box.dataset.answerW = String(item.w);
+  box.dataset.answerH = String(item.h);
   box.dataset.lattice = sheetLattice(state.section, currentPage()?.lattice);
   box.style.aspectRatio = `${frame.w} / ${frame.h}`;
   void readV2Item(v2ItemKey(state.studentKey, state.planDay, state.section, item.sheet, item.id)).then((local) => {
@@ -2922,7 +2927,6 @@ function paintAsk() {
     });
     rememberAskItemBoxes(box);
     fitAskAnswer();
-    void paintFragmentView();
   });
   card.append(box);
   zoomPane.append(card);
@@ -2946,6 +2950,10 @@ function askActivityWide() {
   return width > 0 && height > 0 && width > height;
 }
 
+function askSheetGapMm() {
+  return 3;
+}
+
 function layoutAskActivity() {
   const card = zoomPane?.querySelector(".v2-ask-card");
   const box = card?.querySelector(".v2-sheet--ask");
@@ -2955,6 +2963,9 @@ function layoutAskActivity() {
   box.classList.toggle("v2-sheet--ask-side", wide);
   const items = [...box.querySelectorAll(".v2-item")];
   if (!wide) {
+    box.dataset.compW = box.dataset.frameW;
+    box.dataset.compH = box.dataset.frameH;
+    box.style.aspectRatio = `${box.dataset.frameW} / ${box.dataset.frameH}`;
     for (const node of items) {
       if (!node.dataset.left) continue;
       node.style.left = node.dataset.left;
@@ -2964,19 +2975,30 @@ function layoutAskActivity() {
     }
     return;
   }
+  const promptW = Number(box.dataset.promptW) || 0;
+  const promptH = Number(box.dataset.promptH) || 0;
+  const answerW = Number(box.dataset.answerW) || 0;
+  const answerH = Number(box.dataset.answerH) || 0;
+  const gap = promptW > 0 && answerW > 0 ? askSheetGapMm() : 0;
+  const compW = promptW + gap + answerW;
+  const compH = Math.max(promptH, answerH);
+  if (!(compW > 0) || !(compH > 0)) return;
+  box.dataset.compW = String(compW);
+  box.dataset.compH = String(compH);
+  box.style.aspectRatio = `${compW} / ${compH}`;
   const answer = items.find((node) => itemIsAnswer(node.dataset.kind) && node.dataset.kind !== "foto");
   const prompt = items.find((node) => node !== answer);
-  if (prompt) {
+  if (prompt && promptW > 0 && promptH > 0) {
     prompt.style.left = "0";
     prompt.style.top = "0";
-    prompt.style.width = "48%";
-    prompt.style.height = "100%";
+    prompt.style.width = `${(promptW / compW) * 100}%`;
+    prompt.style.height = `${(promptH / compH) * 100}%`;
   }
-  if (answer) {
-    answer.style.left = "52%";
+  if (answer && answerW > 0 && answerH > 0) {
+    answer.style.left = `${((promptW + gap) / compW) * 100}%`;
     answer.style.top = "0";
-    answer.style.width = "48%";
-    answer.style.height = "100%";
+    answer.style.width = `${(answerW / compW) * 100}%`;
+    answer.style.height = `${(answerH / compH) * 100}%`;
   }
 }
 
@@ -2993,21 +3015,17 @@ function fitAskAnswer() {
   const availW = Math.max(0, card.clientWidth - padX);
   const availH = Math.max(0, card.clientHeight - padY);
   const rootSize = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-  if (askActivityWide()) {
-    box.style.width = `${availW / rootSize}rem`;
-    box.style.height = `${availH / rootSize}rem`;
-    fitAskFont(box, frameW);
-    return;
-  }
+  const unitW = Number(box.dataset.compW) || frameW;
+  const unitH = Number(box.dataset.compH) || frameH;
   let width = availW;
-  let height = width * (frameH / frameW);
+  let height = width * (unitH / unitW);
   if (height > availH && availH > 0) {
     height = availH;
-    width = height * (frameW / frameH);
+    width = height * (unitW / unitH);
   }
   box.style.width = `${width / rootSize}rem`;
   box.style.height = `${height / rootSize}rem`;
-  fitAskFont(box, frameW);
+  fitAskFont(box, unitW);
 }
 
 function fitAskFont(stage, frameW) {
@@ -3267,11 +3285,6 @@ function paintRail() {
   const nodes = [
     fullscreen,
     railButton("Fragmentos", toggleTray, { icon: "view_agenda", pressed: state.trayOpen }),
-    railButton("Fragment View", toggleFragmentView, {
-      icon: "select_all",
-      pressed: state.fragmentView,
-      disabled: !classOpen,
-    }),
   ];
   if (classOpen) {
     nodes.push(railButton("Abrir en creador", openCreator, { icon: "edit_note" }));
@@ -3968,39 +3981,6 @@ function openCreator() {
   if (!state.planDay || !state.section) return;
   const q = new URLSearchParams({ planDay: String(state.planDay), section: state.section });
   location.href = `/app/v2/creador?${q}`;
-}
-
-function toggleFragmentView() {
-  if (document.body.classList.contains("homework-plan-sheet") || !state.data?.class) return;
-  state.fragmentView = !state.fragmentView;
-  void paintFragmentView();
-  paintRail();
-}
-
-async function paintFragmentView() {
-  const hosts = [sheetEl, zoomPane].filter(Boolean);
-  for (const host of hosts) {
-    for (const box of host.querySelectorAll(".v2-item")) {
-      box.classList.remove("v2-item--frag", "v2-item--frag-ok", "v2-item--frag-warn");
-    }
-  }
-  if (!state.fragmentView || !state.data?.class) return;
-  const queued = new Set();
-  const rows = await listV2Queue();
-  for (const row of rows) {
-    if (row.studentKey !== state.studentKey || row.planDay !== state.planDay || row.section !== state.section) continue;
-    queued.add(row.key || v2ItemKey(row.studentKey, row.planDay, row.section, row.sheet, row.itemId));
-  }
-  const byId = new Map((state.data.class.items || []).map((item) => [item.id, item]));
-  for (const host of hosts) {
-    for (const box of host.querySelectorAll(".v2-item")) {
-      const item = byId.get(box.dataset.item);
-      if (!item || !itemIsAnswer(item.kind)) continue;
-      const key = v2ItemKey(state.studentKey, state.planDay, state.section, item.sheet, item.id);
-      const warn = queued.has(key) || state.photoWarn.has(key);
-      box.classList.add("v2-item--frag", warn ? "v2-item--frag-warn" : "v2-item--frag-ok");
-    }
-  }
 }
 
 async function paintTray() {

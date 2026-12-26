@@ -16,7 +16,8 @@ Lee esta carpeta antes de tocar código. Está escrita para que un modelo sin co
 3. `sesion-y-seguridad.md`: sesión, renovación, CSRF y qué pasa cuando la sesión vence.
 4. `android.md`: la app del teléfono ya no está en el repositorio.
 5. `escritorio.md`: el cliente WPF ya no está en el repositorio.
-6. `roadmap.md`: lo que ya se hizo, versión por versión, y lo que sigue.
+6. `fragmentos-de-hoja.md`: por qué los recuadros de pregunta y de respuesta conservan la medida de la hoja carta, y por qué el borde de la respuesta queda siempre visible.
+7. `roadmap.md`: lo que ya se hizo, versión por versión, y lo que sigue.
 
 ## Reglas que más se rompen
 
@@ -24,6 +25,7 @@ Lee esta carpeta antes de tocar código. Está escrita para que un modelo sin co
 - El respaldo hasta el día 56 está en v1; desde el 57, y todo cambio de clases, van en v2 (`.cursor/rules/respaldo-v1-v2.mdc`).
 - Desde el día 59 la clase se crea en el creador (`.cursor/rules/class-creator.mdc`). Pedir una clase nueva la genera con esas medidas. Los días 1 a 58 no se rehacen con esa regla.
 - Desde el día 59, Biblia sigue `.cursor/rules/biblia.mdc`: sin explicación, la cita primero, una fila en blanco y después las quince preguntas. Cada pregunta dice el tipo de respuesta, como el día 59. Los días 1 a 58 no se reescriben. Al revisar Biblia, si hay un error, la metadata de la IA nombra los versículos que el análisis debía usar.
+- Los recuadros de pregunta y de respuesta conservan la proporción y la medida de la hoja carta. El recuadro de respuesta queda siempre visible, dashed `#eee` y sin fondo (`.cursor/rules/fragmentos-hoja.mdc`).
 - Toda evaluación de IA pone primero el contenedor de ortografía y gramática, pase o falle (`.cursor/rules/review-question-meta.mdc`).
 - No hay tests en este repo. No agregues `*_test.go`, `*.test.js`, proyectos de test de .NET ni pasos de test (`.cursor/rules/no-tests.mdc`).
 - No hay Android SDK en esta máquina. El escritorio y Android ya no están en el repositorio.

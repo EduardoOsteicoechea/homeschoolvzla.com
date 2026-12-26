@@ -1,0 +1,30 @@
+---
+description: Los recuadros de pregunta y de respuesta conservan la medida de la hoja carta. El recuadro de respuesta queda siempre visible, sin relleno.
+alwaysApply: true
+---
+
+# Fragmentos de la hoja
+
+Cada recuadro de pregunta y cada recuadro de respuesta es un fragmento colocado sobre una hoja carta (US Letter). La impresión y la escritura a mano tienen que coincidir con esa hoja.
+
+Eduardo lo dejó así porque quien no quiere trabajar en tableta, teléfono ni escritorio puede imprimir la hoja, escribir la respuesta a mano, fotografiar la hoja y hacer que el modelo lea esa respuesta manuscrita.
+
+## Medida
+
+- El recuadro de la pregunta y el de la respuesta conservan la proporción y las medidas que tienen en la hoja.
+- En la actividad inmersiva se pueden poner lado a lado si el panel es más ancho que alto, y uno debajo del otro si el panel es más alto. Cada recuadro sigue con su proporción y su tamaño de hoja.
+- Si no caben, se escalan juntos, con el mismo factor en el ancho y en el alto. No se estira el ancho por un lado y el alto por otro.
+- El par inmersivo sigue el sitio de la hoja. No se le aplica ese estirado.
+
+## El recuadro de respuesta
+
+El recuadro de respuesta queda siempre visible: borde de 1 px dashed `#eee` y ningún fondo, en Filas, en Reticular y en Líneas. Así la hoja impresa muestra dónde se escribe.
+
+No hay un botón que marque el área de respuesta con un fondo y un borde. El área se reconoce por ese borde permanente.
+
+```text
+❌ BAD: en un panel ancho, estirar la pregunta y la respuesta hasta llenar el panel, con la letra enorme y la caja de respuesta sin la proporción de la hoja
+✅ GOOD: lado a lado o apilados, cada recuadro conserva la proporción y la medida de la hoja; si hace falta, se escala entero
+❌ BAD: un botón que pinta el área de respuesta, y el recuadro invisible cuando ese botón está apagado
+✅ GOOD: el recuadro de respuesta se ve siempre, dashed `#eee`, sin fondo, también al imprimir y al fotografiar la hoja escrita a mano
+```

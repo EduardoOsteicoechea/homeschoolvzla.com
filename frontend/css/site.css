@@ -9010,6 +9010,12 @@ body[data-page="v2-clases"] .homework-task__sheet .v2-item[data-kind="dictado-re
   pointer-events: auto;
   cursor: pointer;
 }
+body[data-page="v2-clases"] .homework-task__sheet .v2-item[data-kind="respuesta"],
+body[data-page="v2-clases"] .homework-task__sheet .v2-item[data-kind="mat-respuesta"],
+body[data-page="v2-clases"] .homework-task__sheet .v2-item[data-kind="dictado-respuesta"] {
+  border: 1px dashed #eee;
+  background: none;
+}
 body[data-page="v2-clases"] .homework-task__stage[data-tool="pan"] .homework-task__sheet .v2-item {
   pointer-events: none;
 }
@@ -9042,9 +9048,6 @@ body[data-page="v2-clases"] .homework-task__sheet .v2-item__ink {
   background: var(--color-err);
   color: var(--color-bg);
 }
-.v2-item--frag { outline: calc(var(--border-width) * 2) dashed var(--color-text); outline-offset: calc(var(--border-width) * -2); }
-.v2-item--frag-ok { background: color-mix(in srgb, #86efac 45%, transparent); }
-.v2-item--frag-warn { background: color-mix(in srgb, #fde047 50%, transparent); }
 .v2-actions { display: flex; flex-wrap: nowrap; gap: var(--rail-gap); overflow-x: auto; }
 .v2-layers {
   position: fixed;
@@ -9400,9 +9403,9 @@ body[data-page="v2-clases"] .v2-ask-card .v2-item[data-kind="dictado-respuesta"]
   background: color-mix(in srgb, #93c5fd 42%, var(--color-surface));
 }
 
-body[data-page="v2-clases"].homework-zoom-rail-on:not(.homework-pair-rail-on) .v2-ask-card .v2-sheet--ask[data-lattice="lines"] .v2-item[data-kind="respuesta"],
-body[data-page="v2-clases"].homework-zoom-rail-on:not(.homework-pair-rail-on) .v2-ask-card .v2-sheet--ask[data-lattice="lines"] .v2-item[data-kind="mat-respuesta"],
-body[data-page="v2-clases"].homework-zoom-rail-on:not(.homework-pair-rail-on) .v2-ask-card .v2-sheet--ask[data-lattice="lines"] .v2-item[data-kind="dictado-respuesta"] {
+body[data-page="v2-clases"].homework-zoom-rail-on:not(.homework-pair-rail-on) .v2-ask-card .v2-item[data-kind="respuesta"],
+body[data-page="v2-clases"].homework-zoom-rail-on:not(.homework-pair-rail-on) .v2-ask-card .v2-item[data-kind="mat-respuesta"],
+body[data-page="v2-clases"].homework-zoom-rail-on:not(.homework-pair-rail-on) .v2-ask-card .v2-item[data-kind="dictado-respuesta"] {
   border: 1px dashed #eee;
   background: none;
 }
