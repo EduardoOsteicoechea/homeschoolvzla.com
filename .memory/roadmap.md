@@ -185,6 +185,7 @@
 | web | En la vista de hoja de clases no se dibuja la retícula de Filas ni las filas de Líneas. La tarjeta de la actividad inmersiva no lleva borde gris. El recuadro de respuesta es dashed `#ccc`, con trazo de 6 px y hueco de 4 px. La Biblia del día 60 pregunta de verdad en las preguntas 2, 7 y 8. | La retícula tapaba la hoja, el borde gris rodeaba la actividad, el punteado casi no se veía y esas preguntas no pedían una respuesta. |
 | web | El modal de proceso de clases v2, y el del archivo del día, se colocan otra vez al abrirse. Con las barras a la derecha ocupan el panel principal. | El modal nacía después de acomodar las barras, y el CSS lo dejaba en el hueco de la izquierda, encima del lado derecho. |
 | web | La revisión de ortografía resta 10 puntos por cada error y un 100 exige ortografía perfecta. Cada error sale en una pastilla en la caja de ortografía y gramática. | La ortografía se mostraba y no cambiaba el número, y la lista de errores costaba leer de un vistazo. |
+| web | El grosor de partida del lápiz de clases v2 es 0,17 mm. El deslizador sigue de 0,05 a 1 mm. | El trazo de 0,24 mm se leía grueso al escribir en la hoja. |
 
 ## Siguiente, en orden
 
