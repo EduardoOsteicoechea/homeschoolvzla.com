@@ -22,7 +22,7 @@ import {
   splitParagraphs,
   svgFromInk,
   svgPlain,
-} from "/js/lib/v2-sheet.js?v=13";
+} from "/js/lib/v2-sheet.js?v=15";
 import {
   dropV2Queue,
   listV2Queue,
@@ -62,23 +62,6 @@ const FIRST_WEEK = Math.ceil(FROM_DAY / 5);
 const STROKE_MIN = 0.05;
 const STROKE_MAX = 1;
 const INK_COLORS = paletteColors();
-const BRUSH_KEY = "hs-brush";
-const BRUSHES = [
-  ["grafito", "Grafito", "edit"],
-  ["aspersor", "Aspersor", "blur_on"],
-  ["pincel", "Pincel", "brush"],
-  ["pluma", "Pluma", "ink_pen"],
-];
-
-function storedBrush() {
-  try {
-    const saved = localStorage.getItem(BRUSH_KEY);
-    if (BRUSHES.some((row) => row[0] === saved)) return saved;
-  } catch {
-    /* ignore */
-  }
-  return "grafito";
-}
 
 const root = document.querySelector("[data-homework-task]");
 const gate = root?.querySelector("[data-gate]");
@@ -105,9 +88,7 @@ const state = {
   dictateAt: 0,
   tool: "draw",
   color: "#0b0b0c",
-  stroke: 0.35,
-  dash: false,
-  brush: storedBrush(),
+  stroke: 0.24,
   userZoom: 1,
   panX: 0,
   panY: 0,
@@ -159,7 +140,6 @@ let clockTimer;
 let clockStart = 0;
 let colorModal;
 let strokeModal;
-let brushModal;
 let deepSeekBalanceText = "";
 let elevenBalanceText = "";
 let deepSeekBalanceAt = 0;
@@ -658,27 +638,6 @@ function strokeButton() {
   return railButton(`Grosor ${state.stroke} mm`, openStrokeModal, { icon: "line_weight" });
 }
 
-function dashButton() {
-  return railButton("Línea discontinua", () => {
-    state.dash = !state.dash;
-    paintRail();
-    paintZoomRail();
-  }, { icon: "line_style", pressed: state.dash, disabled: !canInk() });
-}
-
-function brushMeta(id) {
-  return BRUSHES.find((row) => row[0] === id) || BRUSHES[0];
-}
-
-function brushButton() {
-  const [, label, icon] = brushMeta(state.brush);
-  return railButton(label, openBrushModal, {
-    icon,
-    pressed: brushModal ? !brushModal.hidden : false,
-    disabled: !canInk(),
-  });
-}
-
 function build() {
   root.replaceChildren();
   stage = el("div", { class: "homework-task__stage" });
@@ -712,7 +671,6 @@ function build() {
   compareModal = buildCompareModal();
   buildColorModal();
   buildStrokeModal();
-  buildBrushModal();
   syncInkHsv();
   fragTray = el("aside", { class: "v2-frag-tray", hidden: "", "aria-label": "Fragmentos" });
   document.body.append(fragTray);
@@ -750,10 +708,6 @@ function build() {
     }
     if (strokeModal && !strokeModal.hidden) {
       closeStrokeModal();
-      return;
-    }
-    if (brushModal && !brushModal.hidden) {
-      closeBrushModal();
       return;
     }
     if (compareModal && !compareModal.hidden) {
@@ -1563,7 +1517,6 @@ async function openClass(opts = {}) {
   }
   state.data = res.data;
   if (state.planDay === 58 && state.section === "mat") {
-    state.dash = true;
     state.color = "#c62828";
   }
   if (!afterReview) {
@@ -2392,7 +2345,8 @@ async function reviewItem(item, quiet) {
       reviewLog("item.stopped", { seq, at: "despues-del-envio" });
       return null;
     }
-    if (!quiet) closeReviewProgress();
+    const holdProgress = !quiet && state.mode === "activity";
+    if (!quiet && !holdProgress) closeReviewProgress();
     if (res.status !== 200) {
       apiFail(res.data?.message || "No se revisó el ítem.");
       return null;
@@ -2404,6 +2358,7 @@ async function reviewItem(item, quiet) {
       await paint();
       paintProgress();
       showScore([{ item, data: res.data }], classScoreValue(res.data?.average));
+      if (holdProgress) closeReviewProgress();
       reviewLog("item.score", { seq, item: item.id, score: res.data?.score });
     } else {
       await applyItemReview(item, res.data);
@@ -2472,7 +2427,8 @@ async function reviewAll() {
         reviewLog("all.item.empty", { seq, i: i + 1, item: items[i].id });
       }
     }
-    closeReviewProgress();
+    const holdProgress = state.mode === "activity";
+    if (!holdProgress) closeReviewProgress();
     state.reviewView = true;
     reviewLog("all.reload", { seq, rows: rows.length, average });
     await openClass({ afterReview: true });
@@ -2480,6 +2436,7 @@ async function reviewAll() {
     if (state.data && globalScore != null) state.data.score = { average: globalScore, count: askUnits().length };
     rememberSectionScore(state.data?.score ?? globalScore);
     showScore(rows, globalScore);
+    if (holdProgress) closeReviewProgress();
     reviewLog("all.done", { seq, rows: rows.length, globalScore });
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
@@ -2582,6 +2539,7 @@ function openSavedScore(item) {
     average: work.score,
   };
   if (Object.prototype.hasOwnProperty.call(work, "answer")) data.answer = work.answer;
+  if (Array.isArray(work.writing)) data.writing = work.writing;
   showScore([{ item, data }], classAverageFromWorks());
 }
 
@@ -2603,6 +2561,7 @@ async function applyItemReview(item, data) {
   if (data.correct === true || data.correct === false) work.correct = data.correct;
   if (data.narration != null) work.narration = data.narration;
   if (Object.prototype.hasOwnProperty.call(data, "answer")) work.answer = data.answer;
+  if (Array.isArray(data.writing)) work.writing = data.writing;
   if (data.average) state.data.score = data.average;
   rememberSectionScore(data.average ?? state.data.score);
   const key = itemInkKey(item);
@@ -2633,6 +2592,12 @@ function classAverageFromWorks() {
     sum += n == null ? 0 : n;
   }
   return Math.trunc(sum / units.length);
+}
+
+function writingLines(data) {
+  const raw = data?.writing;
+  if (!Array.isArray(raw)) return [];
+  return raw.map((line) => String(line || "").trim()).filter(Boolean);
 }
 
 function scoreNumber(value) {
@@ -2691,6 +2656,13 @@ function showScore(rows, average) {
     const block = el("article", { class: "homework-task__transcript-item" });
     const prompt = (state.data?.class?.items || []).find((item) => item.id === row.item.pairId);
     const ask = unitText(prompt) || row.item.id;
+    const writing = writingLines(row.data);
+    const writeBox = el("div", { class: "homework-task__grade-writing" });
+    writeBox.append(el("p", { class: "homework-task__grade-writing-label" }, "Ortografía y gramática"));
+    const writeText = writing.length ? writing.join("\n") : "No hay errores de ortografía ni de gramática.";
+    writeBox.append(el("p", { class: "homework-task__grade-writing-text" }, writeText));
+    block.append(writeBox);
+    lines.push(`Ortografía y gramática: ${writeText}`);
     if (one) {
       const askBox = el("div", { class: "homework-task__grade-ask" });
       askBox.append(el("p", { class: "homework-task__grade-ask-label" }, "Pregunta"));
@@ -2943,11 +2915,12 @@ function paintAsk() {
       tool: () => state.tool,
       color: () => state.color,
       stroke: () => state.stroke,
-      dash: () => state.dash,
-      brush: () => state.brush,
+      dash: () => false,
+      brush: () => "grafito",
       draw: (svg) => void onInkDone(item, svg),
       onScore: (row) => openSavedScore(row),
     });
+    rememberAskItemBoxes(box);
     fitAskAnswer();
     void paintFragmentView();
   });
@@ -2957,24 +2930,81 @@ function paintAsk() {
   requestAnimationFrame(() => fitAskAnswer());
 }
 
+function rememberAskItemBoxes(box) {
+  for (const node of box.querySelectorAll(".v2-item")) {
+    node.dataset.left = node.style.left;
+    node.dataset.top = node.style.top;
+    node.dataset.width = node.style.width;
+    node.dataset.height = node.style.height;
+  }
+}
+
+function askActivityWide() {
+  if (state.mode !== "activity" || !zoomPane || zoomPane.hidden) return false;
+  const width = zoomPane.clientWidth;
+  const height = zoomPane.clientHeight;
+  return width > 0 && height > 0 && width > height;
+}
+
+function layoutAskActivity() {
+  const card = zoomPane?.querySelector(".v2-ask-card");
+  const box = card?.querySelector(".v2-sheet--ask");
+  if (!card || !box) return;
+  const wide = askActivityWide();
+  card.classList.toggle("v2-ask-card--side", wide);
+  box.classList.toggle("v2-sheet--ask-side", wide);
+  const items = [...box.querySelectorAll(".v2-item")];
+  if (!wide) {
+    for (const node of items) {
+      if (!node.dataset.left) continue;
+      node.style.left = node.dataset.left;
+      node.style.top = node.dataset.top;
+      node.style.width = node.dataset.width;
+      node.style.height = node.dataset.height;
+    }
+    return;
+  }
+  const answer = items.find((node) => itemIsAnswer(node.dataset.kind) && node.dataset.kind !== "foto");
+  const prompt = items.find((node) => node !== answer);
+  if (prompt) {
+    prompt.style.left = "0";
+    prompt.style.top = "0";
+    prompt.style.width = "48%";
+    prompt.style.height = "100%";
+  }
+  if (answer) {
+    answer.style.left = "52%";
+    answer.style.top = "0";
+    answer.style.width = "48%";
+    answer.style.height = "100%";
+  }
+}
+
 function fitAskAnswer() {
   const card = zoomPane?.querySelector(".v2-ask-card");
   const box = card?.querySelector(".v2-sheet--ask");
   const frameW = Number(box?.dataset.frameW);
   const frameH = Number(box?.dataset.frameH);
   if (!card || !box || !(frameW > 0) || !(frameH > 0)) return;
+  layoutAskActivity();
   const styles = getComputedStyle(card);
   const padX = (Number.parseFloat(styles.paddingLeft) || 0) + (Number.parseFloat(styles.paddingRight) || 0);
   const padY = (Number.parseFloat(styles.paddingTop) || 0) + (Number.parseFloat(styles.paddingBottom) || 0);
   const availW = Math.max(0, card.clientWidth - padX);
   const availH = Math.max(0, card.clientHeight - padY);
+  const rootSize = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  if (askActivityWide()) {
+    box.style.width = `${availW / rootSize}rem`;
+    box.style.height = `${availH / rootSize}rem`;
+    fitAskFont(box, frameW);
+    return;
+  }
   let width = availW;
   let height = width * (frameH / frameW);
   if (height > availH && availH > 0) {
     height = availH;
     width = height * (frameW / frameH);
   }
-  const rootSize = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
   box.style.width = `${width / rootSize}rem`;
   box.style.height = `${height / rootSize}rem`;
   fitAskFont(box, frameW);
@@ -3123,9 +3153,7 @@ function paintZoomRail() {
     pencilControl(),
     colorButton(),
     railButton("Goma", () => setTool("erase"), { icon: "ink_eraser", ink: "erase", pressed: state.tool === "erase", disabled: !canInk() }),
-    brushButton(),
     strokeButton(),
-    dashButton(),
     railButton("Deshacer", undoLast, { icon: "undo", disabled: state.undo.length === 0 }),
   );
   if (isDictatePage() && state.data?.access?.dictado !== false) {
@@ -3579,7 +3607,7 @@ function strokeMmText(mm) {
 function strokeWidth() {
   const mm = Number(state.stroke);
   if (mm >= STROKE_MIN && mm <= STROKE_MAX) return Math.round(mm * 100) / 100;
-  return 0.35;
+  return 0.24;
 }
 
 function paintStrokeWidths(host) {
@@ -3691,7 +3719,6 @@ function buildStrokeModal() {
 function openColorModal() {
   if (!colorModal) return;
   if (strokeModal) strokeModal.hidden = true;
-  if (brushModal) brushModal.hidden = true;
   syncInkHsv();
   paintColorUi();
   colorModal.hidden = false;
@@ -3705,7 +3732,6 @@ function closeColorModal() {
 function openStrokeModal() {
   if (!strokeModal) return;
   if (colorModal) colorModal.hidden = true;
-  if (brushModal) brushModal.hidden = true;
   paintStrokeWidths(strokeModal.querySelector("[data-stroke-widths]"));
   strokeModal.hidden = false;
   strokeModal.querySelector("input")?.focus();
@@ -3767,68 +3793,6 @@ function paintRailBalance(dock) {
   dock.append(node);
   paintProviderBalances();
   ensureDeepSeekBalance(false);
-}
-
-function buildBrushModal() {
-  brushModal = el("div", { class: "homework-task__modal", hidden: "" });
-  const dialog = el("div", {
-    class: "homework-task__dialog",
-    role: "dialog",
-    "aria-modal": "true",
-    "aria-labelledby": "v2-brush-title",
-  });
-  const head = el("div", { class: "homework-task__dialog-head" });
-  const title = el("p", { class: "homework-task__dialog-title", id: "v2-brush-title" }, "Pincel");
-  const close = el("button", { type: "button", title: "Cerrar", "aria-label": "Cerrar" });
-  close.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "close"));
-  close.addEventListener("click", closeBrushModal);
-  head.append(title, close);
-  const list = el("div", { class: "homework-task__brushes" });
-  for (const [id, label, icon] of BRUSHES) {
-    const button = el("button", { type: "button", "data-brush": id, "aria-label": label });
-    button.append(
-      el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, icon),
-      el("span", {}, label),
-    );
-    button.addEventListener("click", () => pickBrush(id));
-    list.append(button);
-  }
-  dialog.append(head, list);
-  brushModal.append(dialog);
-  brushModal.addEventListener("click", (event) => {
-    if (event.target === brushModal) closeBrushModal();
-  });
-  document.body.append(brushModal);
-}
-
-function openBrushModal() {
-  if (!brushModal || !canInk()) return;
-  if (colorModal) colorModal.hidden = true;
-  if (strokeModal) strokeModal.hidden = true;
-  brushModal.querySelectorAll("[data-brush]").forEach((node) => {
-    node.setAttribute("aria-pressed", String(node.getAttribute("data-brush") === state.brush));
-  });
-  brushModal.hidden = false;
-  paintZoomRail();
-  brushModal.querySelector(`[data-brush="${state.brush}"]`)?.focus();
-}
-
-function closeBrushModal() {
-  if (!brushModal) return;
-  brushModal.hidden = true;
-  paintZoomRail();
-}
-
-function pickBrush(id) {
-  state.brush = BRUSHES.some((row) => row[0] === id) ? id : "grafito";
-  state.tool = "draw";
-  try {
-    localStorage.setItem(BRUSH_KEY, state.brush);
-  } catch {
-    /* ignore */
-  }
-  closeBrushModal();
-  paintRail();
 }
 
 async function openGeneralCriteria() {

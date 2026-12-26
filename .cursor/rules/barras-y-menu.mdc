@@ -135,14 +135,12 @@ En este orden:
 1. Lápiz, con el botoncito que pasa a goma
 2. Color
 3. Goma
-4. Pincel
-5. Grosor
-6. Línea discontinua
-7. Deshacer
-8. Revisar, o Revisar el dictado en esa hoja
-9. Chat, en el par y en la actividad, si la clase lo permite
+4. Grosor
+5. Deshacer
+6. Revisar, o Revisar el dictado en esa hoja
+7. Chat, en el par y en la actividad, si la clase lo permite
 
-El diálogo de pincel es una lista de cuatro: Grafito, Aspersor, Pincel y Pluma. Cada uno lleva icono y nombre. El elegido queda marcado. El trazo usa ese pincel.
+La barra 3 no muestra Pincel ni Línea discontinua. El trazo usa Grafito y línea continua. El grosor de partida es 0,24 mm.
 
 ### Barra de progreso
 

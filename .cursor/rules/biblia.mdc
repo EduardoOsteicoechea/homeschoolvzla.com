@@ -15,6 +15,8 @@ La clase se crea en el creador, sobre la retícula, como dice `class-creator.mdc
 
 Las quince preguntas siguen el modelo del día 59, no el del día 58. Cada pregunta dice qué clase de respuesta pide: una oración, dos oraciones, una cita breve y una oración, una comparación, un proceso, o sí o no junto con la oración que lo justifica. La mayoría pide una oración o más. Un sí o no solo no alcanza. La respuesta esperada y el tipo van en `biblia.review.json` y no se imprimen en la hoja.
 
+Al revisar Biblia, la metadata que se manda a la IA incluye los versículos de ese día. Si hay un error, esa metadata pide decir qué parte del texto no se consideró: los versículos que el análisis debía usar.
+
 ```text
 ❌ BAD: una explicación, «Lo que aprendes hoy», o un dibujo antes de las preguntas
 ✅ GOOD: la cita, una fila en blanco, y las quince preguntas

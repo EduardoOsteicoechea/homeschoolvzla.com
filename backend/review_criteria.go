@@ -24,12 +24,13 @@ const (
 )
 
 const reviewJudgeSystem = `Eres el evaluador de Homeschool Venezuela.
-Devuelves solo este JSON, sin markdown y sin texto alrededor: {"score":0,"narration":"","cuento":""}
+Devuelves solo este JSON, sin markdown y sin texto alrededor: {"score":0,"narration":"","cuento":"","writing":[]}
 Suspende tu juicio propio.
 La nota sale solo de los criterios, leídos contra el contenido, el objetivo y el aprendizaje de la clase.
 Una frase general no cumple un criterio que pide un hecho concreto.
 score es un entero del 0 al 100.
 narration es una frase corta en español que dice qué criterio no se cumplió, sin dar la respuesta completa. Esa frase no la lee el niño.
+writing es una lista de frases cortas en español. Cada frase nombra un error de ortografía o de gramática que el niño escribió, para que pueda mejorar esa escritura. No pongas ahí el dato que faltó de la clase. Si no hay error de ortografía ni de gramática, writing es [].
 cuento lo lee un niño de 10 años. Es una narración que le explica la pregunta, no una lista ni un parte.
 Seis frases como máximo, una por línea, en orden.
 La primera dice la pregunta con palabras de todos los días, para que él sepa de cuál se habla.
@@ -570,6 +571,12 @@ func (a *App) reviewJudgeUser(ctx context.Context, age int, sheet, question, ans
 		b.WriteString("\n\n")
 		b.WriteString(block)
 	}
+	if pack.section == "bib" {
+		if block := bibleReviewVerseBlock(pack.planDay); block != "" {
+			b.WriteString("\n\n")
+			b.WriteString(block)
+		}
+	}
 	b.WriteString("\nLa nota es solo de esta pregunta. Las otras preguntas son contexto. Si esta habla de un color o de un rollo, el dato está en la pregunta que pide pintar, no en otro párrafo de la clase.\n\nRespuesta del niño:\n")
 	if strings.TrimSpace(answer) == "" {
 		b.WriteString("No se leyó una respuesta.")
@@ -600,6 +607,67 @@ func withReviewQuestions(ctx context.Context, questions []string) context.Contex
 func reviewQuestionsFrom(ctx context.Context) []string {
 	list, _ := ctx.Value(reviewQuestionsKey{}).([]string)
 	return list
+}
+
+func bibleReviewVerseBlock(planDay int) string {
+	lines := bibleReviewVerses(planDay)
+	if len(lines) == 0 {
+		return ""
+	}
+	var b strings.Builder
+	b.WriteString("Versículos de esta clase de Biblia. El análisis de cada respuesta debe usar este texto.\n")
+	for _, line := range lines {
+		b.WriteString(line)
+		b.WriteByte('\n')
+	}
+	b.WriteString("Si hay un error, narration dice qué parte de ese texto no se consideró: los versículos que el análisis debía usar. No dictes la respuesta completa.\n")
+	return strings.TrimSpace(b.String())
+}
+
+func bibleReviewVerses(planDay int) []string {
+	sections, err := readPlanDaySheet(comparisonHTMLRoot(), planDay)
+	if err != nil {
+		return nil
+	}
+	block, ok := sections["bib"]
+	if !ok {
+		return nil
+	}
+	seen := map[string]struct{}{}
+	out := make([]string, 0, 8)
+	add := func(line string) {
+		line = strings.TrimSpace(line)
+		if line == "" {
+			return
+		}
+		if _, dup := seen[line]; dup {
+			return
+		}
+		seen[line] = struct{}{}
+		out = append(out, line)
+	}
+	add(block.Learning)
+	for _, line := range block.References {
+		add(line)
+	}
+	for _, line := range block.Activities {
+		add(line)
+	}
+	if text, found := pdf.ReviewSheetText(planDay, "bib"); found {
+		for _, line := range strings.Split(text, "\n") {
+			trim := strings.TrimSpace(line)
+			if trim == "" || strings.HasPrefix(trim, "@@") || strings.HasPrefix(trim, "## ") {
+				continue
+			}
+			if strings.Contains(trim, "Números") || strings.Contains(trim, "Salmos") || strings.Contains(trim, "Juan") || strings.Contains(trim, "Génesis") || strings.Contains(trim, ":") {
+				add(trim)
+			}
+			if len(out) >= 16 {
+				break
+			}
+		}
+	}
+	return out
 }
 
 func reviewAnswerMetaLines(meta pdf.ReviewAnswerMeta) []string {
@@ -714,6 +782,39 @@ func kidReviewStory(prompt, answer, note string, score int) string {
 	return b.String()
 }
 
+func parseJudgeWriting(raw string) []string {
+	text := strings.TrimSpace(raw)
+	if m := reviewJSONFence.FindStringSubmatch(text); len(m) == 2 {
+		text = strings.TrimSpace(m[1])
+	}
+	start := strings.Index(text, "{")
+	end := strings.LastIndex(text, "}")
+	if start < 0 || end <= start {
+		return nil
+	}
+	var bit struct {
+		Writing []string `json:"writing"`
+	}
+	if err := json.Unmarshal([]byte(text[start:end+1]), &bit); err != nil {
+		return nil
+	}
+	out := make([]string, 0, len(bit.Writing))
+	for _, line := range bit.Writing {
+		line = strings.Join(strings.Fields(line), " ")
+		if line == "" {
+			continue
+		}
+		if utf8.RuneCountInString(line) > 160 {
+			line = string([]rune(line)[:160])
+		}
+		out = append(out, line)
+		if len(out) == 12 {
+			break
+		}
+	}
+	return out
+}
+
 func parseJudge(raw string) (score int, note, visto, cuento string, ok bool) {
 	text := strings.TrimSpace(raw)
 	if m := reviewJSONFence.FindStringSubmatch(text); len(m) == 2 {
@@ -754,8 +855,8 @@ func parseJudge(raw string) (score int, note, visto, cuento string, ok bool) {
 	if utf8.RuneCountInString(visto) > 80 {
 		visto = string([]rune(visto)[:80])
 	}
-	if utf8.RuneCountInString(note) > 240 {
-		note = string([]rune(note)[:240])
+	if utf8.RuneCountInString(note) > 400 {
+		note = string([]rune(note)[:400])
 	}
 	if utf8.RuneCountInString(cuento) > 1200 {
 		cuento = string([]rune(cuento)[:1200])

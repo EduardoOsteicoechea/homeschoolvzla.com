@@ -18,6 +18,10 @@ Cada pregunta puede traer estos campos. Todos son opcionales. Si falta el archiv
 
 La revisión particular de una pregunta y la revisión general de la clase incluyen en el prompt de IA los campos que sí estén publicados. Si un campo falta, esa línea no entra. La ausencia de metadata no bloquea la revisión, no pone la nota en 0 y no impide generar la clase.
 
+En Biblia, esa metadata incluye los versículos de la ficha y de la cita de la hoja. Si hay un error, el prompt pide decir qué parte de ese texto no se consideró: los versículos que el análisis debía usar.
+
+La evaluación de IA, pase o falle, pone primero el contenedor de ortografía y gramática. Esa caja va delante de la pregunta, de lo escrito y del error.
+
 Al generar la clase v2, `questionType` toma `kind` y `hint` toma `expected`, solo cuando esos campos existen.
 
 ```text

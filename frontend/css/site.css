@@ -7429,6 +7429,7 @@ body[data-page="agentes"] main {
 }
 
 .homework-task__grade-score-label,
+.homework-task__grade-writing-label,
 .homework-task__grade-ask-label,
 .homework-task__grade-wrote-label,
 .homework-task__grade-error-label {
@@ -7455,6 +7456,7 @@ body[data-page="agentes"] main {
   color: var(--color-err);
 }
 
+.homework-task__grade-writing,
 .homework-task__grade-ask,
 .homework-task__grade-wrote,
 .homework-task__grade-error {
@@ -7467,6 +7469,7 @@ body[data-page="agentes"] main {
   background: var(--color-surface);
 }
 
+.homework-task__grade-writing-text,
 .homework-task__grade-ask-text,
 .homework-task__grade-wrote-text,
 .homework-task__grade-error-text {
@@ -7567,6 +7570,7 @@ body[data-page="agentes"] main {
 
   .homework-task__dialog--grade:has(.homework-task__grade-split.one) .homework-task__dialog-title,
   .homework-task__dialog--grade .homework-task__grade-split.one .homework-task__transcript,
+  .homework-task__grade-split.one .homework-task__grade-writing-text,
   .homework-task__grade-split.one .homework-task__grade-ask-text,
   .homework-task__grade-split.one .homework-task__grade-wrote-text,
   .homework-task__grade-split.one .homework-task__grade-error-text {
@@ -7595,6 +7599,7 @@ body[data-page="agentes"] main {
     min-height: 100%;
   }
 
+  .homework-task__grade-split.one .homework-task__grade-writing,
   .homework-task__grade-split.one .homework-task__grade-ask,
   .homework-task__grade-split.one .homework-task__grade-wrote,
   .homework-task__grade-split.one .homework-task__grade-error {
@@ -7604,6 +7609,7 @@ body[data-page="agentes"] main {
     padding: var(--rail-gap);
   }
 
+  .homework-task__grade-split.one .homework-task__grade-writing-text,
   .homework-task__grade-split.one .homework-task__grade-ask-text,
   .homework-task__grade-split.one .homework-task__grade-wrote-text,
   .homework-task__grade-split.one .homework-task__grade-error-text {
@@ -9392,6 +9398,13 @@ body[data-page="v2-clases"] .v2-ask-card .v2-item[data-kind="mat-respuesta"],
 body[data-page="v2-clases"] .v2-ask-card .v2-item[data-kind="dictado-respuesta"] {
   border-color: #1d4ed8;
   background: color-mix(in srgb, #93c5fd 42%, var(--color-surface));
+}
+
+body[data-page="v2-clases"].homework-zoom-rail-on:not(.homework-pair-rail-on) .v2-ask-card .v2-sheet--ask[data-lattice="lines"] .v2-item[data-kind="respuesta"],
+body[data-page="v2-clases"].homework-zoom-rail-on:not(.homework-pair-rail-on) .v2-ask-card .v2-sheet--ask[data-lattice="lines"] .v2-item[data-kind="mat-respuesta"],
+body[data-page="v2-clases"].homework-zoom-rail-on:not(.homework-pair-rail-on) .v2-ask-card .v2-sheet--ask[data-lattice="lines"] .v2-item[data-kind="dictado-respuesta"] {
+  border: 1px dashed #eee;
+  background: none;
 }
 
 body[data-page="v2-clases"] .v2-ask-card .v2-item__text {
