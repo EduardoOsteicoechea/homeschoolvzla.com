@@ -22,7 +22,7 @@ import {
   splitParagraphs,
   svgFromInk,
   svgPlain,
-} from "/js/lib/v2-sheet.js?v=17";
+} from "/js/lib/v2-sheet.js?v=18";
 import {
   dropV2Queue,
   listV2Queue,
@@ -88,7 +88,7 @@ const state = {
   dictateAt: 0,
   tool: "draw",
   color: "#0b0b0c",
-  stroke: 0.24,
+  stroke: 0.17,
   userZoom: 1,
   panX: 0,
   panY: 0,
@@ -3888,7 +3888,7 @@ function strokeMmText(mm) {
 function strokeWidth() {
   const mm = Number(state.stroke);
   if (mm >= STROKE_MIN && mm <= STROKE_MAX) return Math.round(mm * 100) / 100;
-  return 0.24;
+  return 0.17;
 }
 
 function paintStrokeWidths(host) {
