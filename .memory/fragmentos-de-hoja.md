@@ -1,0 +1,24 @@
+# Fragmentos de la hoja
+
+Cada pregunta y cada respuesta de clases v2 es un fragmento colocado sobre una hoja carta (US Letter). El recuadro en pantalla, al imprimir y en la foto de una hoja escrita a mano tiene que coincidir con esa hoja.
+
+## Por qué está así
+
+Eduardo lo dejó así porque una persona que no quiere trabajar en tableta, teléfono ni escritorio puede imprimir la hoja, escribir la respuesta a mano, fotografiar la hoja y hacer que el modelo lea esa respuesta manuscrita. Si el recuadro de pantalla se estira, la foto ya no coincide con la hoja, y la revisión lee mal el sitio de lo escrito.
+
+Si Eduardo pide cambiar esto, la explicación es esa: la hoja impresa y la foto mandan. El panel puede acomodar los fragmentos; no puede cambiarles la medida.
+
+## Qué se conserva
+
+- El recuadro de la pregunta y el de la respuesta guardan la proporción y las medidas que tienen en la hoja.
+- En la actividad inmersiva, si el panel es más ancho que alto, los dos recuadros pueden ir lado a lado. Si el panel es más alto que ancho, van uno debajo del otro, como en la hoja.
+- Si no caben, se escalan juntos. El mismo factor vale para el ancho y para el alto. No se estira un lado sin el otro.
+- El par inmersivo sigue el sitio de la hoja. El estirado del panel ancho no se le aplica.
+
+## El borde de la respuesta
+
+El recuadro de respuesta queda siempre visible: borde de 1 px dashed `#eee` y ningún fondo. Vale en Filas, en Reticular y en Líneas, en la hoja completa y en la actividad inmersiva. Así la hoja impresa muestra dónde se escribe, y la foto de esa hoja también.
+
+No hay un botón que marque el área de respuesta con un fondo y un borde. Fragment View se quitó de la barra 1 por eso: el área ya se reconoce por el borde permanente.
+
+La regla de trabajo está en `.cursor/rules/fragmentos-hoja.mdc`.
