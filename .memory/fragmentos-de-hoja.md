@@ -17,7 +17,7 @@ Si Eduardo pide cambiar esto, la explicación es esa: la hoja impresa y la foto 
 
 ## El borde de la respuesta
 
-El recuadro de respuesta queda siempre visible: borde de 1 px dashed `#eee` y ningún fondo. Vale en Filas, en Reticular y en Líneas, en la hoja completa y en la actividad inmersiva. Así la hoja impresa muestra dónde se escribe, y la foto de esa hoja también.
+El recuadro de respuesta queda siempre visible: borde de 1 px dashed `#ccc` y ningún fondo. El trazo mide 6 px y el hueco 4 px. Vale en Filas, en Reticular y en Líneas, en la hoja completa y en la actividad inmersiva. Así la hoja impresa muestra dónde se escribe, y la foto de esa hoja también.
 
 No hay un botón que marque el área de respuesta con un fondo y un borde. Fragment View se quitó de la barra 1 por eso: el área ya se reconoce por el borde permanente.
 

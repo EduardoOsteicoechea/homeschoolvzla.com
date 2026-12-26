@@ -22,7 +22,7 @@ import {
   splitParagraphs,
   svgFromInk,
   svgPlain,
-} from "/js/lib/v2-sheet.js?v=15";
+} from "/js/lib/v2-sheet.js?v=17";
 import {
   dropV2Queue,
   listV2Queue,
@@ -2100,7 +2100,7 @@ async function paint() {
   fitSheetFont();
   const lattice = sheetLattice(state.section, page?.lattice);
   sheetEl.dataset.lattice = lattice;
-  sheetEl.appendChild(blankSheetSVG(page?.header || "", lattice === "grid" ? "grid" : lattice === "lines" ? "lines" : false, state.planDay));
+  sheetEl.appendChild(blankSheetSVG(page?.header || "", lattice === "grid" ? "grid" : false, state.planDay));
   const works = new Map((state.data.works || []).map((row) => [`${row.sheet}|${row.itemId}`, row]));
   for (const item of paintOrder(pageItems())) {
     const key = v2ItemKey(state.studentKey, state.planDay, state.section, item.sheet, item.id);

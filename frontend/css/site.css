@@ -9013,8 +9013,16 @@ body[data-page="v2-clases"] .homework-task__sheet .v2-item[data-kind="dictado-re
 body[data-page="v2-clases"] .homework-task__sheet .v2-item[data-kind="respuesta"],
 body[data-page="v2-clases"] .homework-task__sheet .v2-item[data-kind="mat-respuesta"],
 body[data-page="v2-clases"] .homework-task__sheet .v2-item[data-kind="dictado-respuesta"] {
-  border: 1px dashed #eee;
-  background: none;
+  border: 1px solid transparent;
+  background-color: transparent;
+  background-image:
+    repeating-linear-gradient(to right, #ccc 0 6px, transparent 6px 10px),
+    repeating-linear-gradient(to right, #ccc 0 6px, transparent 6px 10px),
+    repeating-linear-gradient(to bottom, #ccc 0 6px, transparent 6px 10px),
+    repeating-linear-gradient(to bottom, #ccc 0 6px, transparent 6px 10px);
+  background-position: left top, left bottom, left top, right top;
+  background-size: 100% 1px, 100% 1px, 1px 100%, 1px 100%;
+  background-repeat: no-repeat;
 }
 body[data-page="v2-clases"] .homework-task__stage[data-tool="pan"] .homework-task__sheet .v2-item {
   pointer-events: none;
@@ -9390,24 +9398,41 @@ body[data-page="v2-clases"]:has(#error-modal:not([hidden])) .v2-collapse {
   max-height: 100%;
   min-height: 0;
   aspect-ratio: auto;
+  border: 0;
+}
+
+body[data-page="v2-clases"].homework-zoom-rail-on:not(.homework-pair-rail-on) .homework-task__zoom:not(.homework-task__read):not(.homework-task--pair) {
+  border: 0;
 }
 
 body[data-page="v2-clases"] .v2-ask-card .v2-item {
+  border: 0;
+}
+
+body[data-page="v2-clases"].homework-pair-rail-on .v2-ask-card .v2-item {
   border: var(--border-width) solid var(--color-border);
 }
 
 body[data-page="v2-clases"] .v2-ask-card .v2-item[data-kind="respuesta"],
 body[data-page="v2-clases"] .v2-ask-card .v2-item[data-kind="mat-respuesta"],
 body[data-page="v2-clases"] .v2-ask-card .v2-item[data-kind="dictado-respuesta"] {
-  border-color: #1d4ed8;
+  border: var(--border-width) solid #1d4ed8;
   background: color-mix(in srgb, #93c5fd 42%, var(--color-surface));
 }
 
 body[data-page="v2-clases"].homework-zoom-rail-on:not(.homework-pair-rail-on) .v2-ask-card .v2-item[data-kind="respuesta"],
 body[data-page="v2-clases"].homework-zoom-rail-on:not(.homework-pair-rail-on) .v2-ask-card .v2-item[data-kind="mat-respuesta"],
 body[data-page="v2-clases"].homework-zoom-rail-on:not(.homework-pair-rail-on) .v2-ask-card .v2-item[data-kind="dictado-respuesta"] {
-  border: 1px dashed #eee;
-  background: none;
+  border: 1px solid transparent;
+  background-color: transparent;
+  background-image:
+    repeating-linear-gradient(to right, #ccc 0 6px, transparent 6px 10px),
+    repeating-linear-gradient(to right, #ccc 0 6px, transparent 6px 10px),
+    repeating-linear-gradient(to bottom, #ccc 0 6px, transparent 6px 10px),
+    repeating-linear-gradient(to bottom, #ccc 0 6px, transparent 6px 10px);
+  background-position: left top, left bottom, left top, right top;
+  background-size: 100% 1px, 100% 1px, 1px 100%, 1px 100%;
+  background-repeat: no-repeat;
 }
 
 body[data-page="v2-clases"] .v2-ask-card .v2-item__text {
