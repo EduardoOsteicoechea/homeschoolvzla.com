@@ -369,15 +369,12 @@ function placePhoneSideButton() {
     if (button.parentNode !== rail) rail.prepend(button);
     return;
   }
-  const menu = document.querySelector(".site-menu");
-  const traysOpen = Boolean(menu && !menu.hidden);
-  if (!traysOpen) {
-    button.hidden = false;
-    if (button.parentNode !== document.body) document.body.append(button);
-    return;
-  }
+  const dialog = document.querySelector(".site-menu__dialog");
+  const list = document.querySelector(".site-menu__list");
   button.hidden = false;
-  if (button.parentNode !== rail) rail.prepend(button);
+  if (dialog && list && (button.parentNode !== dialog || button.nextElementSibling !== list)) {
+    dialog.insertBefore(button, list);
+  }
 }
 
 function ensurePhoneTrayRow() {
@@ -926,7 +923,7 @@ function build() {
   fragTray = el("aside", { class: "v2-frag-tray", hidden: "", "aria-label": "Fragmentos" });
   document.body.append(fragTray);
   window.addEventListener("resize", () => {
-    layoutBars();
+    paintRail();
   });
   window.addEventListener("orientationchange", () => {
     layoutBars();
@@ -3548,11 +3545,12 @@ function paintRail() {
   });
   const classOpen = !document.body.classList.contains("homework-plan-sheet") && Boolean(state.data?.class);
   const side = ensureBarsSideButton();
-  const nodes = [
-    side,
+  const nodes = [];
+  if (!phoneClassLayout()) nodes.push(side);
+  nodes.push(
     fullscreen,
     railButton("Fragmentos", toggleTray, { icon: "view_agenda", pressed: state.trayOpen }),
-  ];
+  );
   if (classOpen) {
     nodes.push(railButton("Abrir en creador", openCreator, { icon: "edit_note" }));
   }
