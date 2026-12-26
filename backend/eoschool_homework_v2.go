@@ -202,6 +202,7 @@ type homeworkV2WorkDoc struct {
 	PhotoKey     string    `json:"photoKey,omitempty" bson:"photo_key,omitempty"`
 	Rev          int       `json:"rev" bson:"rev"`
 	Score        *int      `json:"score" bson:"score,omitempty"`
+	ContentScore *int      `json:"contentScore" bson:"content_score,omitempty"`
 	Correct      *bool     `json:"correct" bson:"correct,omitempty"`
 	Narration    string    `json:"narration,omitempty" bson:"narration,omitempty"`
 	Answer       string    `json:"answer,omitempty" bson:"answer,omitempty"`
@@ -2063,16 +2064,62 @@ func (a *App) listHomeworkV2Work(ctx context.Context, owner, student string, day
 	if rows == nil {
 		rows = []homeworkV2WorkDoc{}
 	}
+	presentHomeworkV2Works(rows)
 	return rows, nil
+}
+
+func roundHalfUpAverage(a, b int) int {
+	return (a + b + 1) / 2
+}
+
+func homeworkV2ContentScore(work homeworkV2WorkDoc) (int, bool) {
+	if work.ContentScore != nil {
+		return *work.ContentScore, true
+	}
+	if work.Score != nil {
+		return *work.Score, true
+	}
+	return 0, false
+}
+
+func homeworkV2QuestionScore(work homeworkV2WorkDoc) (int, bool) {
+	content, ok := homeworkV2ContentScore(work)
+	if !ok {
+		return 0, false
+	}
+	if work.WritingScore == nil {
+		return content, true
+	}
+	return roundHalfUpAverage(content, *work.WritingScore), true
+}
+
+func presentHomeworkV2Work(work *homeworkV2WorkDoc) {
+	if work == nil {
+		return
+	}
+	content, ok := homeworkV2ContentScore(*work)
+	if !ok {
+		return
+	}
+	score, _ := homeworkV2QuestionScore(*work)
+	work.ContentScore = &content
+	work.Score = &score
+}
+
+func presentHomeworkV2Works(works []homeworkV2WorkDoc) {
+	for i := range works {
+		presentHomeworkV2Work(&works[i])
+	}
 }
 
 func homeworkV2ClassScore(sheet homeworkV2SheetDoc, works []homeworkV2WorkDoc) map[string]any {
 	byKey := map[string]int{}
 	for _, work := range works {
-		if work.Score == nil {
+		score, ok := homeworkV2QuestionScore(work)
+		if !ok {
 			continue
 		}
-		byKey[strconv.Itoa(work.Sheet)+"/"+work.ItemID] = *work.Score
+		byKey[strconv.Itoa(work.Sheet)+"/"+work.ItemID] = score
 	}
 	sum, total, reviewed := 0, 0, 0
 	for _, item := range sheet.Items {
@@ -2119,6 +2166,7 @@ func (a *App) getHomeworkV2ItemHandler(w http.ResponseWriter, r *http.Request) {
 		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
 		return
 	}
+	presentHomeworkV2Work(&work)
 	writeJSON(w, http.StatusOK, map[string]any{"item": work})
 }
 
@@ -2293,21 +2341,25 @@ func (a *App) postHomeworkV2ReviewItemHandler(w http.ResponseWriter, r *http.Req
 	started := time.Now()
 	item, _ := a.gradeTarget(ctx, target, crop, sheetText, age, false, nil)
 	reviewNote(ctx, "tiempo", fmt.Sprintf("%d ms", time.Since(started).Milliseconds()))
-	score := item.Score
-	if score == 0 && item.Correct {
-		score = 100
+	content := item.Score
+	if content == 0 && item.Correct {
+		content = 100
 	}
-	if score < 0 {
-		score = 0
+	if content < 0 {
+		content = 0
 	}
-	if score > 100 {
-		score = 100
+	if content > 100 {
+		content = 100
+	}
+	score := content
+	if item.WritingScore != nil {
+		score = roundHalfUpAverage(content, *item.WritingScore)
 	}
 	id := homeworkV2WorkID(ownerID, studentKey, planDay, section, sheet, itemID)
 	now := time.Now().UTC()
-	correct := score == 100
+	correct := content == 100
 	set := bson.M{
-		"score": score, "correct": correct, "narration": item.Narration, "answer": item.Answer, "writing": item.Writing, "reviewed_at": now, "updated_at": now,
+		"score": score, "content_score": content, "correct": correct, "narration": item.Narration, "answer": item.Answer, "writing": item.Writing, "reviewed_at": now, "updated_at": now,
 		"owner_id": ownerID, "student_key": studentKey, "plan_day": planDay, "section": section, "sheet": sheet, "item_id": itemID,
 	}
 	if item.WritingScore != nil {
@@ -2332,7 +2384,7 @@ func (a *App) postHomeworkV2ReviewItemHandler(w http.ResponseWriter, r *http.Req
 	reviewNote(ctx, "nota", fmt.Sprintf("%d", score))
 	a.mustLogf(r, "homework.v2.review.done", "day", planDay, "section", section, "item", itemID, "score", score, "ms", time.Since(started).Milliseconds())
 	out := map[string]any{
-		"score": score, "correct": correct, "narration": item.Narration, "answer": item.Answer, "writing": item.Writing, "average": average,
+		"score": score, "contentScore": content, "correct": correct, "narration": item.Narration, "answer": item.Answer, "writing": item.Writing, "average": average,
 	}
 	if item.WritingScore != nil {
 		out["writingScore"] = *item.WritingScore
@@ -2868,14 +2920,15 @@ func (a *App) getHomeworkV2XrayHandler(w http.ResponseWriter, r *http.Request) {
 		if work.PhotoKey != "" {
 			photos++
 		}
-		if work.Score == nil {
+		score, ok := homeworkV2QuestionScore(work)
+		if !ok {
 			continue
 		}
 		reviewed++
-		scores = append(scores, *work.Score)
-		bySection[work.Section] = append(bySection[work.Section], *work.Score)
+		scores = append(scores, score)
+		bySection[work.Section] = append(bySection[work.Section], score)
 		topic := homeworkV2Topic(work.PlanDay, work.Section)
-		byTopic[topic] = append(byTopic[topic], *work.Score)
+		byTopic[topic] = append(byTopic[topic], score)
 	}
 	writeJSON(w, http.StatusOK, map[string]any{
 		"studentKey": studentKey,
@@ -2922,11 +2975,12 @@ func homeworkV2Progress(works []homeworkV2WorkDoc) []map[string]any {
 	}
 	groups := map[key][]int{}
 	for _, work := range works {
-		if work.Score == nil {
+		score, ok := homeworkV2QuestionScore(work)
+		if !ok {
 			continue
 		}
 		k := key{work.PlanDay, work.Section}
-		groups[k] = append(groups[k], *work.Score)
+		groups[k] = append(groups[k], score)
 	}
 	var keys []key
 	for k := range groups {

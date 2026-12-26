@@ -7378,6 +7378,11 @@ body[data-page="agentes"] main {
   border-radius: 0;
 }
 
+.homework-task__dialog--grade .homework-task__grade-side,
+.homework-task__dialog--grade .homework-task__grade-main {
+  padding-top: 0;
+}
+
 .homework-task__dialog--grade .homework-task__transcript {
   flex: 1;
   max-height: none;
@@ -7495,7 +7500,7 @@ body[data-page="agentes"] main {
   max-width: 100%;
   padding: calc(var(--rail-gap) / 2) var(--control-padding-inline);
   border: var(--border-width) solid var(--color-err);
-  border-radius: 999px;
+  border-radius: 4px;
   color: var(--color-err);
   background: var(--color-surface);
   font-size: var(--font-size-sm);
@@ -7544,7 +7549,7 @@ body[data-page="agentes"] main {
 
 @media (max-width: 47.999rem), ((orientation: landscape) and (max-height: 39.999rem) and (hover: none) and (pointer: coarse)) {
   .homework-task__dialog--grade:has(.homework-task__grade-split) {
-    padding: 0;
+    padding: var(--space-padding) 0 0;
   }
 
   .homework-task__dialog--grade .homework-task__grade-split:not(.one) {
@@ -7560,7 +7565,7 @@ body[data-page="agentes"] main {
     width: auto;
     max-width: none;
     min-width: 0;
-    padding: var(--space-padding);
+    padding: 0 var(--space-padding) var(--space-padding);
     box-sizing: border-box;
   }
 
@@ -7581,12 +7586,7 @@ body[data-page="agentes"] main {
   }
 
   .homework-task__dialog--grade:has(.homework-task__grade-split.one) {
-    padding: 0;
-  }
-
-  .homework-task__dialog--grade:has(.homework-task__grade-split.one) .homework-task__dialog-head {
-    padding: var(--space-padding);
-    padding-bottom: 0;
+    padding: var(--space-padding) 0 0;
   }
 
   .homework-task__dialog--grade .homework-task__grade-split.one {
@@ -7601,12 +7601,13 @@ body[data-page="agentes"] main {
     flex: none;
     width: auto;
     max-width: none;
-    padding: var(--space-padding);
+    padding: 0 var(--space-padding) var(--space-padding);
     box-sizing: border-box;
   }
 
   .homework-task__grade-split.one .homework-task__grade-side {
     padding-right: 0;
+    padding-top: 0;
   }
 
   .homework-task__grade-split.one .homework-task__grade-main {

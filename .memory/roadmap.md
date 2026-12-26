@@ -188,6 +188,7 @@
 | web | El grosor de partida del lápiz de clases v2 es 0,17 mm. El deslizador sigue de 0,05 a 1 mm. | El trazo de 0,24 mm se leía grueso al escribir en la hoja. |
 | web | En el teléfono de clases, el botón que pasa las barras al otro lado queda dentro del menú. Con el menú cerrado solo se ve el botón del menú. Tableta y escritorio siguen con ese botón en la barra 1. | En el teléfono el icono quedaba fuera del menú, junto al de abrir, y tapaba la hoja. |
 | web | La revisión mira la tinta dos veces: primero ortografía y gramática, con su puntaje, y después el contenido, con el suyo. «Tú escribiste» copia la letra del niño, sin corregirla. | La transcripción cambiaba «qontar» por «contar», y la nota juzgaba ese texto limpio. |
+| web | El modal de revisión quita el título, alinea la imagen con la primera caja y pone radio de 4 px en las pastillas. El puntaje de la pregunta es el promedio de contenido y ortografía, con el medio punto hacia arriba. | El título sobraba, la imagen empezaba más abajo que la caja de ortografía, las pastillas se leían demasiado redondas, y el 100 de contenido tapaba el 85 de ortografía. |
 
 ## Siguiente, en orden
 

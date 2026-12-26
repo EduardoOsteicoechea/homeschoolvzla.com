@@ -191,11 +191,11 @@ func (a *App) buildDayArchiveV2(ctx context.Context, ownerID, studentKey string,
 					}
 					evidence = append(evidence, file)
 				}
-				if work.Score != nil {
-					stampRegionScore(img, item.X, item.Y, item.W, item.H, *work.Score)
+				if score, ok := homeworkV2QuestionScore(work); ok {
+					stampRegionScore(img, item.X, item.Y, item.W, item.H, score)
 					manifestItems = append(manifestItems, archiveManifestItem{
 						Prompt:  item.Text,
-						Score:   *work.Score,
+						Score:   score,
 						Correct: work.Correct,
 						Page:    index,
 						Region:  item.ID,
