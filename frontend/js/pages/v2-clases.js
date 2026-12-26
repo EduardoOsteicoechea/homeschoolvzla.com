@@ -152,14 +152,63 @@ const RAIL_W = "calc((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--
 const MODAL_W = "var(--modal-width)";
 const COLLAPSED_W = "calc(var(--icon-size) * 1.25)";
 const DICTATE_W = "calc(((var(--font-size-lg) + var(--rail-gap)) * 2) + var(--font-size-lg) + (var(--rail-gap) * 4) + var(--border-width))";
+const BARS_SIDE_KEY = "hs-bars-side";
 const railCollapsers = new Map();
 const phoneTrayHomes = new Map();
 let phoneTrayRow = null;
+let barsSideControl = null;
 
 function joinLeft(parts) {
   if (!parts.length) return "0";
   return parts.length === 1 ? parts[0] : `calc(${parts.join(" + ")})`;
 }
+
+function barsOnRight() {
+  return document.body.classList.contains("homework-bars-right");
+}
+
+function readBarsSide() {
+  try {
+    return localStorage.getItem(BARS_SIDE_KEY) === "right" ? "right" : "left";
+  } catch {
+    return "left";
+  }
+}
+
+function applyBarsSide(side) {
+  const right = side === "right";
+  document.body.classList.toggle("homework-bars-right", right);
+  if (right) document.documentElement.dataset.barsEdge = "right";
+  else delete document.documentElement.dataset.barsEdge;
+  try {
+    localStorage.setItem(BARS_SIDE_KEY, right ? "right" : "left");
+  } catch {
+    /* the class still keeps the side while it stays open */
+  }
+}
+
+function paintCollapserIcon(panel) {
+  const button = railCollapsers.get(panel);
+  if (!button) return;
+  const collapsed = barCollapsed(panel);
+  const icon = button.querySelector(".material-symbols-outlined");
+  if (!icon) return;
+  if (barsOnRight()) icon.textContent = collapsed ? "chevron_left" : "chevron_right";
+  else icon.textContent = collapsed ? "chevron_right" : "chevron_left";
+}
+
+function paintCollapserIcons() {
+  railCollapsers.forEach((_button, panel) => paintCollapserIcon(panel));
+}
+
+function toggleBarsSide() {
+  applyBarsSide(barsOnRight() ? "left" : "right");
+  paintCollapserIcons();
+  paintRail();
+  layoutBars();
+}
+
+applyBarsSide(readBarsSide());
 
 function barCollapsed(panel) {
   return panel?.dataset.collapsed === "true";
@@ -198,7 +247,7 @@ function collapseButton(panel, closeLabel, openLabel) {
     panel.dataset.collapsed = collapsed ? "true" : "false";
     button.setAttribute("aria-expanded", String(!collapsed));
     button.setAttribute("aria-label", collapsed ? openLabel : closeLabel);
-    button.querySelector(".material-symbols-outlined").textContent = collapsed ? "chevron_right" : "chevron_left";
+    paintCollapserIcon(panel);
     layoutBars();
   });
   document.body.append(button);
@@ -206,12 +255,21 @@ function collapseButton(panel, closeLabel, openLabel) {
   return button;
 }
 
-function placeCollapser(panel, left) {
+function placeCollapser(panel, edge) {
   const button = railCollapsers.get(panel);
   if (!button) return;
   const on = railVisible(panel);
   button.hidden = !on;
-  if (on) button.style.left = left;
+  if (!on) return;
+  if (barsOnRight()) {
+    button.style.left = "auto";
+    button.style.right = edge;
+    button.style.transform = "translate(50%, -50%)";
+  } else {
+    button.style.right = "";
+    button.style.left = edge;
+    button.style.transform = "";
+  }
 }
 
 const PHONE_CLASS_MQ = "(max-width: 47.999rem), ((orientation: landscape) and (max-height: 39.999rem) and (hover: none) and (pointer: coarse))";
@@ -221,7 +279,7 @@ function phoneClassLayout() {
 }
 
 function phoneTrayNodes() {
-  return [
+  const nodes = [
     document.querySelector(".site-menu"),
     document.querySelector("[data-site-rail]"),
     inkRail,
@@ -230,6 +288,7 @@ function phoneTrayNodes() {
     pairRail,
     dictateRail,
   ].filter(Boolean);
+  return barsOnRight() ? nodes.slice().reverse() : nodes;
 }
 
 function rememberPhoneHome(node) {
@@ -263,6 +322,7 @@ function placePhoneMenuButton() {
     button.hidden = false;
     restorePhoneClassesButton();
     if (button.parentNode !== scroll) scroll.prepend(button);
+    placePhoneSideButton();
     return;
   }
   const traysOpen = Boolean(menu && !menu.hidden);
@@ -270,6 +330,7 @@ function placePhoneMenuButton() {
     button.hidden = false;
     restorePhoneClassesButton();
     if (button.parentNode !== document.body) document.body.append(button);
+    placePhoneSideButton();
     return;
   }
   button.hidden = true;
@@ -278,6 +339,45 @@ function placePhoneMenuButton() {
   if (classes && (classes.parentNode !== scroll || scroll.firstElementChild !== classes)) {
     scroll.prepend(classes);
   }
+  placePhoneSideButton();
+}
+
+function barsSideButton() {
+  return barsSideControl;
+}
+
+function ensureBarsSideButton() {
+  if (!barsSideControl) {
+    barsSideControl = railButton("Barras a la derecha", toggleBarsSide, { icon: "swap_horiz", pressed: false });
+    barsSideControl.dataset.barsSide = "";
+  }
+  const right = barsOnRight();
+  const label = right ? "Barras a la izquierda" : "Barras a la derecha";
+  barsSideControl.title = label;
+  barsSideControl.setAttribute("aria-label", label);
+  barsSideControl.setAttribute("aria-pressed", String(right));
+  return barsSideControl;
+}
+
+function placePhoneSideButton() {
+  const button = barsSideButton();
+  const rail = document.querySelector("[data-site-rail-tools]");
+  if (!button || !rail) return;
+  rememberPhoneHome(button);
+  if (!phoneClassLayout()) {
+    button.hidden = false;
+    if (button.parentNode !== rail) rail.prepend(button);
+    return;
+  }
+  const menu = document.querySelector(".site-menu");
+  const traysOpen = Boolean(menu && !menu.hidden);
+  if (!traysOpen) {
+    button.hidden = false;
+    if (button.parentNode !== document.body) document.body.append(button);
+    return;
+  }
+  button.hidden = false;
+  if (button.parentNode !== rail) rail.prepend(button);
 }
 
 function ensurePhoneTrayRow() {
@@ -315,17 +415,24 @@ function layoutPhoneBars() {
   else undockPhoneTrays();
   placePhoneMenuButton();
   siteRail.style.left = "";
+  siteRail.style.right = "";
   siteRail.style.width = "";
   railCollapsers.forEach((button) => {
     button.hidden = true;
   });
-  if (main) main.style.marginLeft = "0";
+  if (main) {
+    main.style.marginLeft = "0";
+    main.style.marginRight = "0";
+  }
   if (task) {
     task.style.left = "0";
     task.style.right = "0";
   }
   const chat = document.querySelector(".chat-tray--immerse:not([hidden])");
-  if (chat) chat.style.left = "0";
+  if (chat) {
+    chat.style.left = "0";
+    chat.style.right = "auto";
+  }
   const panes = [readPane, zoomPane].filter(Boolean);
   const pairOn = document.body.classList.contains("homework-pair-rail-on");
   if (pairOn) {
@@ -349,13 +456,18 @@ function layoutPhoneBars() {
   }
   document.querySelectorAll(".homework-task__modal, .homework-review-progress").forEach((node) => {
     node.style.left = "0";
+    node.style.right = "0";
   });
   for (const panel of [inkRail, zoomRail, progressRail, pairRail, dictateRail]) {
     if (!panel) continue;
     panel.style.left = "";
+    panel.style.right = "";
     panel.style.width = "";
   }
-  if (menu) menu.style.left = "";
+  if (menu) {
+    menu.style.left = "";
+    menu.style.right = "";
+  }
 }
 
 let refitClassSheetFrame = 0;
@@ -407,11 +519,19 @@ function stageFitRect() {
   const box = stage.getBoundingClientRect();
   if (!box.width || !box.height) return null;
   let left = box.left;
-  const right = box.right;
+  let right = box.right;
   for (const block of stageObstructions()) {
     if (block.bottom <= box.top || block.top >= box.bottom) continue;
-    if (block.right <= box.left + 0.5 || block.left >= right) continue;
-    if (block.right > left) left = Math.max(left, block.right);
+    if (block.height < box.height * 0.5) continue;
+    if (block.right <= box.left + 0.5 || block.left >= box.right - 0.5) continue;
+    const coversLeft = block.left <= box.left + 1;
+    const coversRight = block.right >= box.right - 1;
+    if (coversLeft && block.right > left) left = Math.max(left, block.right);
+    if (coversRight && block.left < right) right = Math.min(right, block.left);
+    if (!coversLeft && !coversRight) {
+      if (block.left + block.width / 2 < box.left + box.width / 2) left = Math.max(left, block.right);
+      else right = Math.min(right, block.left);
+    }
   }
   const width = Math.max(0, right - left);
   return {
@@ -419,6 +539,117 @@ function stageFitRect() {
     height: box.height,
     insetX: width ? left - box.left : 0,
   };
+}
+
+function placeRailEdge(panel, edge) {
+  if (!panel) return;
+  if (barsOnRight()) {
+    panel.style.left = "auto";
+    panel.style.right = edge;
+  } else {
+    panel.style.right = "";
+    panel.style.left = edge;
+  }
+}
+
+function layoutBarsRight() {
+  const siteRail = document.querySelector("[data-site-rail]");
+  const menu = document.querySelector(".site-menu");
+  const main = document.querySelector("main");
+  const task = document.querySelector("[data-homework-task]");
+  if (!siteRail) return;
+  const parts = [];
+  placeRailEdge(siteRail, "0");
+  siteRail.style.width = barCollapsed(siteRail) ? COLLAPSED_W : "";
+  parts.push(barWidth(siteRail, RAIL_W));
+  placeCollapser(siteRail, joinLeft(parts));
+  if (menu && !menu.hidden) {
+    placeRailEdge(menu, joinLeft(parts));
+    parts.push(MODAL_W);
+  } else if (menu) {
+    menu.style.left = "";
+    menu.style.right = "";
+  }
+  const stack = [
+    [inkRail, RAIL_W],
+    [zoomRail, RAIL_W],
+    [progressRail, RAIL_W],
+  ];
+  const pairOn = railVisible(pairRail);
+  const dictateOn = railVisible(dictateRail);
+  if (dictateOn && !pairOn) stack.push([dictateRail, DICTATE_W]);
+  for (const [panel, openW] of stack) {
+    if (!railVisible(panel)) {
+      placeCollapser(panel, "0");
+      continue;
+    }
+    placeRailEdge(panel, joinLeft(parts));
+    panel.style.width = barCollapsed(panel) ? COLLAPSED_W : "";
+    parts.push(barWidth(panel, openW));
+    placeCollapser(panel, joinLeft(parts));
+  }
+  const stackRight = joinLeft(parts);
+  if (main) {
+    main.style.marginLeft = "0";
+    main.style.marginRight = stackRight;
+  }
+  if (task) {
+    task.style.left = "0";
+    task.style.right = stackRight;
+  }
+  const chat = document.querySelector(".chat-tray--immerse:not([hidden])");
+  if (chat) {
+    chat.style.left = "0";
+    chat.style.right = "auto";
+  }
+  const contentParts = chat ? [MODAL_W] : [];
+  const contentLeft = joinLeft(contentParts);
+  const panes = [readPane, zoomPane].filter(Boolean);
+  if (pairOn) {
+    const pairW = barWidth(pairRail, RAIL_W);
+    const dictateW = dictateOn ? barWidth(dictateRail, DICTATE_W) : "0";
+    const used = parts.concat(contentParts, pairW);
+    if (dictateOn) used.push(dictateW);
+    const half = `calc((100% - (${used.join(" + ")})) / 2)`;
+    if (readPane) {
+      readPane.style.left = contentLeft;
+      readPane.style.right = "auto";
+      readPane.style.width = half;
+    }
+    pairRail.style.left = joinLeft(contentParts.concat(half));
+    pairRail.style.right = "auto";
+    pairRail.style.width = barCollapsed(pairRail) ? COLLAPSED_W : "";
+    placeCollapser(pairRail, `calc(100% - (${joinLeft(contentParts.concat(half, pairW))}))`);
+    if (dictateOn) {
+      dictateRail.style.left = joinLeft(contentParts.concat(half, pairW));
+      dictateRail.style.right = "auto";
+      dictateRail.style.width = barCollapsed(dictateRail) ? COLLAPSED_W : "";
+      placeCollapser(dictateRail, `calc(100% - (${joinLeft(contentParts.concat(half, pairW, dictateW))}))`);
+    } else {
+      placeCollapser(dictateRail, "0");
+    }
+    if (zoomPane) {
+      zoomPane.style.left = joinLeft(contentParts.concat(half, pairW, dictateOn ? dictateW : "0"));
+      zoomPane.style.right = "auto";
+      zoomPane.style.width = dictateOn ? `calc(${half} - ${dictateW})` : half;
+    }
+    document.querySelectorAll(".homework-task__modal, .homework-review-progress").forEach((node) => {
+      node.style.left = "0";
+      node.style.right = stackRight;
+    });
+  } else {
+    placeCollapser(pairRail, "0");
+    if (!dictateOn) placeCollapser(dictateRail, "0");
+    panes.forEach((pane) => {
+      pane.style.left = contentLeft;
+      pane.style.right = stackRight;
+      pane.style.width = "";
+    });
+    document.querySelectorAll(".homework-task__modal, .homework-review-progress").forEach((node) => {
+      node.style.left = contentLeft;
+      node.style.right = stackRight;
+    });
+  }
 }
 
 function layoutBars() {
@@ -434,12 +665,19 @@ function layoutBars() {
   }
   placePhoneMenuButton();
   undockPhoneTrays();
+  if (barsOnRight()) {
+    layoutBarsRight();
+    scheduleRefitClassSheet();
+    return;
+  }
   const parts = [];
+  siteRail.style.right = "";
   siteRail.style.left = "0";
   siteRail.style.width = barCollapsed(siteRail) ? COLLAPSED_W : "";
   parts.push(barWidth(siteRail, RAIL_W));
   placeCollapser(siteRail, joinLeft(parts));
   if (menu && !menu.hidden) {
+    menu.style.right = "";
     menu.style.left = joinLeft(parts);
     parts.push(MODAL_W);
   }
@@ -456,16 +694,26 @@ function layoutBars() {
       placeCollapser(panel, "0");
       continue;
     }
+    panel.style.right = "";
     panel.style.left = joinLeft(parts);
     panel.style.width = barCollapsed(panel) ? COLLAPSED_W : "";
     parts.push(barWidth(panel, openW));
     placeCollapser(panel, joinLeft(parts));
   }
   const stackLeft = joinLeft(parts);
-  if (main) main.style.marginLeft = stackLeft;
-  if (task) task.style.left = stackLeft;
+  if (main) {
+    main.style.marginLeft = stackLeft;
+    main.style.marginRight = "0";
+  }
+  if (task) {
+    task.style.left = stackLeft;
+    task.style.right = "0";
+  }
   const chat = document.querySelector(".chat-tray--immerse:not([hidden])");
-  if (chat) chat.style.left = stackLeft;
+  if (chat) {
+    chat.style.left = stackLeft;
+    chat.style.right = "auto";
+  }
   const contentParts = chat ? parts.concat(MODAL_W) : parts.slice();
   const contentLeft = joinLeft(contentParts);
   const panes = [readPane, zoomPane].filter(Boolean);
@@ -480,10 +728,12 @@ function layoutBars() {
       readPane.style.right = "auto";
       readPane.style.width = half;
     }
+    pairRail.style.right = "";
     pairRail.style.left = joinLeft(contentParts.concat(half));
     pairRail.style.width = barCollapsed(pairRail) ? COLLAPSED_W : "";
     placeCollapser(pairRail, joinLeft(contentParts.concat(half, pairW)));
     if (dictateOn) {
+      dictateRail.style.right = "";
       dictateRail.style.left = joinLeft(contentParts.concat(half, pairW));
       dictateRail.style.width = barCollapsed(dictateRail) ? COLLAPSED_W : "";
       placeCollapser(dictateRail, joinLeft(contentParts.concat(half, pairW, dictateW)));
@@ -497,6 +747,7 @@ function layoutBars() {
     }
     document.querySelectorAll(".homework-task__modal, .homework-review-progress").forEach((node) => {
       node.style.left = joinLeft(contentParts.concat(half, pairW, dictateOn ? dictateW : "0"));
+      node.style.right = "0";
     });
   } else {
     placeCollapser(pairRail, "0");
@@ -508,6 +759,7 @@ function layoutBars() {
     });
     document.querySelectorAll(".homework-task__modal, .homework-review-progress").forEach((node) => {
       node.style.left = contentLeft;
+      node.style.right = "0";
     });
   }
   scheduleRefitClassSheet();
@@ -3282,7 +3534,9 @@ function paintRail() {
     pressed: Boolean(document.fullscreenElement),
   });
   const classOpen = !document.body.classList.contains("homework-plan-sheet") && Boolean(state.data?.class);
+  const side = ensureBarsSideButton();
   const nodes = [
+    side,
     fullscreen,
     railButton("Fragmentos", toggleTray, { icon: "view_agenda", pressed: state.trayOpen }),
   ];
@@ -3304,6 +3558,7 @@ function paintRail() {
     }
   }
   rail.replaceChildren(...nodes);
+  placePhoneSideButton();
   layoutBars();
 }
 

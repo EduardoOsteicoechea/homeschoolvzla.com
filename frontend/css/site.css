@@ -9690,6 +9690,66 @@ body[data-page="v2-clases"] .v2-ask-card .v2-item__text {
   body[data-page="v2-clases"]:not(.homework-dictate-rail-on) .homework-phone-trays .homework-dictate-rail {
     display: none;
   }
+
+  body[data-page="v2-clases"] > [data-bars-side] {
+    position: absolute;
+    z-index: 23;
+    top: var(--space-padding);
+    left: calc(var(--space-padding) + (var(--button-size) * 1.5) + var(--border-width) + var(--border-width));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: calc(var(--button-size) * 1.5);
+    height: calc(var(--button-size) * 1.5);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-text);
+  }
+
+  body[data-page="v2-clases"] > [data-bars-side] .material-symbols-outlined {
+    font-size: calc(var(--icon-size) * 1.5);
+    line-height: 1;
+  }
+
+  body.homework-bars-right[data-page="v2-clases"] > [data-site-menu] {
+    left: auto;
+    right: var(--space-padding);
+  }
+
+  body.homework-bars-right[data-page="v2-clases"] > [data-bars-side] {
+    left: auto;
+    right: calc(var(--space-padding) + (var(--button-size) * 1.5) + var(--border-width) + var(--border-width));
+  }
+
+  body.homework-bars-right[data-page="v2-clases"] .homework-phone-trays {
+    justify-content: flex-end;
+  }
+
+  body.homework-bars-right[data-page="v2-clases"].homework-zoom-rail-on:not(.homework-pair-rail-on):not(.homework-dictate-rail-on):not(.homework-phone-trays-on) > [data-site-menu],
+  body.homework-bars-right[data-page="v2-clases"].homework-zoom-rail-on:not(.homework-pair-rail-on):not(.homework-dictate-rail-on):not(.homework-phone-trays-on) > [data-bars-side] {
+    margin: 0 0 var(--space-padding) 0;
+  }
+}
+
+body.homework-bars-right[data-page="v2-clases"] .site-rail,
+body.homework-bars-right[data-page="v2-clases"] .homework-ink-rail,
+body.homework-bars-right[data-page="v2-clases"] .homework-zoom-rail,
+body.homework-bars-right[data-page="v2-clases"] .homework-progress-rail,
+body.homework-bars-right[data-page="v2-clases"] .homework-dictate-rail {
+  border-right: 0;
+  border-left: var(--border-width) solid var(--color-border);
+}
+
+body.homework-bars-right[data-page="v2-clases"] .site-menu {
+  border-right: 0;
+  border-left: var(--border-width) solid var(--color-border);
+}
+
+body.homework-bars-right.homework-pair-rail-on[data-page="v2-clases"] .homework-pair-rail,
+body.homework-bars-right.homework-pair-rail-on[data-page="v2-clases"] .homework-dictate-rail {
+  border-left: 0;
+  border-right: var(--border-width) solid var(--color-border);
 }
 
 @media print {
@@ -9711,6 +9771,7 @@ body[data-page="v2-clases"] .v2-ask-card .v2-item__text {
   .v2-edit-rail,
   .v2-frag-data,
   .v2-collapse,
+  [data-bars-side],
   .v2-bar-label,
   .v2-add-modal,
   .v2-frag-tray,
@@ -9718,5 +9779,5 @@ body[data-page="v2-clases"] .v2-ask-card .v2-item__text {
     display: none;
   }
 
-  main { margin-left: 0; }
+  main { margin-left: 0; margin-right: 0; }
 }
