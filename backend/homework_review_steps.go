@@ -906,12 +906,15 @@ func (a *App) gradeText(ctx context.Context, target pdf.ReviewTarget, sheet stri
 		if !parsed {
 			continue
 		}
-		item.Score = score
-		item.Correct = score == 100
-		item.Narration = note
-		item.Cuento = cuento
 		item.Writing = parseJudgeWriting(raw)
-		reviewNote(ctx, "nota", fmt.Sprintf("%d %s", score, note))
+		item.Score = applyWritingScore(score, item.Writing)
+		item.Correct = item.Score == 100
+		item.Narration = note
+		if item.Score == 100 {
+			item.Narration = ""
+		}
+		item.Cuento = cuento
+		reviewNote(ctx, "nota", fmt.Sprintf("%d %s", item.Score, item.Narration))
 		return item
 	}
 	reviewNote(ctx, "nota", "no se pudo leer el JSON")
