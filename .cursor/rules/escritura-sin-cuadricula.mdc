@@ -1,0 +1,17 @@
+---
+description: Las hojas de actividad de escritura a mano no llevan cuadrícula vertical. Las letras no tienen el mismo ancho.
+alwaysApply: true
+---
+
+# Escritura a mano sin cuadrícula
+
+Las hojas de actividad de escritura a mano no llevan rayas verticales de fondo. Una cuadrícula de paso igual no sirve para la letra: las letras tienen anchos distintos. La M es más ancha que la Y. Un espacio vertical igual pelea con el ancho natural de cada letra.
+
+Esto vale solo para las hojas de actividad de escritura a mano: la vista de hoja de clases, el creador, la impresión, el recuadro inmersivo y el archivo del día, cuando esa hoja es de Líneas. Las rayas horizontales de caligrafía se quedan, incluidas las discontinuas. Filas y Matemática no cambian, salvo que una hoja de escritura a mano hubiera recibido esas verticales. Esas rayas, cuando existían, no se guardaban con la tinta. Las guías siguen fuera de la tinta.
+
+Si Eduardo pregunta por qué no hay cuadrícula en el fondo de escritura, la explicación es esa: las letras no miden lo mismo de ancho.
+
+```text
+❌ BAD: el recuadro de respuesta de una hoja de escritura a mano lleva verticales cada 1,75 mm, y la M y la Y tienen que caber en el mismo hueco
+✅ GOOD: esa hoja lleva las rayas horizontales de caligrafía, incluidas las discontinuas, y ninguna vertical de fondo
+```
