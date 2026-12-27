@@ -291,6 +291,11 @@ export function placeItem(host, item, opts) {
     debate.className = "v2-item__rebuttal";
     debate.title = "Ver la réplica";
     debate.setAttribute("aria-label", "Ver la réplica de esta pregunta");
+    const bolt = document.createElement("span");
+    bolt.className = "material-symbols-outlined";
+    bolt.setAttribute("aria-hidden", "true");
+    bolt.textContent = "bolt";
+    debate.append(bolt);
     debate.addEventListener("pointerdown", (event) => event.stopPropagation());
     debate.addEventListener("click", (event) => {
       event.preventDefault();
