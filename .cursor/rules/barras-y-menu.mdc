@@ -102,7 +102,7 @@ En tableta y en escritorio la barra 1 queda fija. La barra 2 queda fija mientras
 
 De partida las barras van a la izquierda, en este orden: barra 1, menú si está abierto, barra 2, barra 3, progreso, y en el par las de preguntas y dictado entre las dos vistas. El botón de la barra 1 las pasa a la derecha. Entonces el orden, de izquierda a derecha, es el espejo: el contenido, las barras del modo, la barra 3, la barra 2, el menú si está abierto, y la barra 1 al borde derecho. El panel principal deja el hueco del lado donde están las barras. El plegador de cada barra queda en el borde que mira al contenido.
 
-En la vista de hoja la barra 3 también queda visible. En esa vista el único botón de la barra 3 es la mano: mueve la hoja y acerca o aleja. El lápiz, el color, la goma, el grosor, deshacer, revisar y el chat no van en esa vista. La clase inmersiva no abre la barra 3 y no deja dibujar.
+En la vista de hoja la barra 3 también queda visible. En esa vista el único botón de la barra 3 es la mano: mueve la hoja y acerca o aleja. El lápiz, el color, la goma, el grosor, deshacer, borrar este fragmento, revisar y el chat no van en esa vista. La clase inmersiva no abre la barra 3 y no deja dibujar.
 
 ### Teléfono
 
@@ -136,7 +136,7 @@ La barra 2 no lleva Mover, lápiz, color, goma, pincel, grosor, línea discontin
 
 Se abre en la vista de hoja, en la actividad inmersiva, en el par inmersivo y en el dictado.
 
-En la vista de hoja el único botón es Mover, la mano. Esa mano desplaza la hoja y acerca o aleja. No hay lápiz, color, goma, grosor, deshacer, revisar ni chat.
+En la vista de hoja el único botón es Mover, la mano. Esa mano desplaza la hoja y acerca o aleja. No hay lápiz, color, goma, grosor, deshacer, borrar este fragmento, revisar ni chat.
 
 En la actividad inmersiva, en el par inmersivo y en el dictado, en este orden:
 
@@ -146,8 +146,9 @@ En la actividad inmersiva, en el par inmersivo y en el dictado, en este orden:
 4. Goma
 5. Grosor
 6. Deshacer
-7. Revisar, o Revisar el dictado en esa hoja
-8. Chat, en el par y en la actividad, si la clase lo permite
+7. Borrar este fragmento, solo en la actividad inmersiva y en el par inmersivo. Un toque borra toda la tinta del fragmento abierto. No borra trazo a trazo, no borra otro fragmento, no borra la guía y no borra el resto de la hoja. En la vista de hoja, en la clase inmersiva y en el dictado este botón no se ve.
+8. Revisar, o Revisar el dictado en esa hoja
+9. Chat, en el par y en la actividad, si la clase lo permite
 
 La barra 3 no muestra Pincel ni Línea discontinua. El trazo usa Grafito y línea continua. El grosor de partida es 0,17 mm. Las herramientas de dibujo solo están en el par inmersivo, en la actividad inmersiva y en el dictado. La clase inmersiva no las muestra.
 
@@ -181,4 +182,6 @@ Después de la barra 1, en este orden:
 ✅ GOOD: en la vista de hoja la barra 3 se ve y solo lleva la mano
 ❌ BAD: pasar a la pregunta siguiente de la actividad inmersiva con un 85
 ✅ GOOD: la pregunta abierta tiene que quedar en 100 antes de avanzar, y el cuadrito sigue gris hasta ese 100
+❌ BAD: un botón que borra la hoja entera, o que aparece en la vista de hoja o en la clase inmersiva
+✅ GOOD: debajo de Deshacer, solo en la actividad inmersiva y en el par, un botón borra la tinta del fragmento abierto y deja los demás fragmentos, la guía y la hoja
 ```

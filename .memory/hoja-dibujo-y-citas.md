@@ -4,11 +4,13 @@ Estas cuatro reglas mandan la clase v2. El código las sigue. El detalle de las 
 
 ## Vista de hoja
 
-En la vista de hoja la barra de dibujo, la barra 3, queda visible. El único botón de esa barra es la mano. La mano mueve la hoja y acerca o aleja. El lápiz, el color, la goma, el grosor, deshacer, revisar y el chat no están en esa vista. El lápiz no escribe sobre la hoja completa.
+En la vista de hoja la barra de dibujo, la barra 3, queda visible. El único botón de esa barra es la mano. La mano mueve la hoja y acerca o aleja. El lápiz, el color, la goma, el grosor, deshacer, borrar este fragmento, revisar y el chat no están en esa vista. El lápiz no escribe sobre la hoja completa.
 
 ## Dónde se dibuja
 
 Las herramientas de dibujo solo están en el par inmersivo, en la actividad inmersiva y en el dictado. La clase inmersiva no deja dibujar y no abre la barra 3.
+
+En la actividad inmersiva y en el par inmersivo, debajo de Deshacer, hay un botón que borra toda la tinta del fragmento abierto. No borra trazo a trazo. No borra otro fragmento, ni la guía, ni el resto de la hoja. Ese botón no se ve en la vista de hoja, en la clase inmersiva ni en el dictado.
 
 ## Avance en la actividad inmersiva
 

@@ -3662,6 +3662,7 @@ function paintAsk() {
     drawAnswerGuides(answerBox, item, sheetLattice(state.section, currentPage()?.lattice));
     rememberAskItemBoxes(box);
     fitAskAnswer();
+    paintZoomRail();
   });
   card.append(box);
   zoomPane.append(card);
@@ -3927,6 +3928,13 @@ function paintZoomRail() {
     strokeButton(),
     railButton("Deshacer", undoLast, { icon: "undo", disabled: state.undo.length === 0 }),
   );
+  if (state.mode === "activity" || state.mode === "pair") {
+    const item = askUnits()[state.askAt];
+    tools.append(railButton("Borrar este fragmento", () => { void clearCurrentFragment(); }, {
+      icon: "delete",
+      disabled: !canInk() || state.data?.access?.guardar === false || !fragmentHasInk(item),
+    }));
+  }
   if (isDictatePage() && state.data?.access?.dictado !== false) {
     tools.append(railButton("Revisar el dictado", () => {
       const answer = pageItems().find((item) => item.kind === "dictado-respuesta");
@@ -3956,6 +3964,39 @@ function undoLast() {
   state.inkLive.set(itemInkKey(item), svg);
   syncInk(item, svg);
   void rememberInk(item, svg).then(() => saveItem(item, svg, false));
+  paintRail();
+  paintZoomRail();
+}
+
+function fragmentHasInk(item) {
+  if (!item) return false;
+  const key = itemInkKey(item);
+  const marks = (svg) => String(svg || "").includes("<path") || String(svg || "").includes("<circle");
+  if (state.inkLive.has(key)) return marks(state.inkLive.get(key));
+  const work = (state.data?.works || []).find((row) => row.sheet === item.sheet && row.itemId === item.id);
+  if (marks(work?.svg)) return true;
+  const node = document.querySelector(`[data-item="${CSS.escape(item.id)}"] .v2-item__ink`);
+  return marks(node ? node.innerHTML : "");
+}
+
+async function clearCurrentFragment() {
+  if (state.mode !== "activity" && state.mode !== "pair") return;
+  if (state.data?.access?.guardar === false) return;
+  const item = askUnits()[state.askAt];
+  if (!item) return;
+  const key = itemInkKey(item);
+  const hadLive = state.inkLive.has(key);
+  const beforeLive = state.inkLive.get(key);
+  const local = hadLive ? null : await readV2Item(key);
+  const work = (state.data.works || []).find((row) => row.sheet === item.sheet && row.itemId === item.id);
+  const before = hadLive ? (beforeLive || "") : (local?.svg || work?.svg || "");
+  if (!before.includes("<path") && !before.includes("<circle")) return;
+  const svg = emptyInk(item);
+  state.undo.push({ id: item.id, svg: before });
+  state.inkLive.set(key, svg);
+  syncInk(item, svg);
+  await rememberInk(item, svg);
+  await saveItem(item, svg, false);
   paintRail();
   paintZoomRail();
 }
