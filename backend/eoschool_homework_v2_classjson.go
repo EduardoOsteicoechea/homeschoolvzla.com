@@ -115,7 +115,7 @@ func homeworkV2ClassJSONSchema() map[string]any {
 			"Cada pregunta lleva promptRows y answerRows. El servidor crea el recuadro de respuesta en la fila inmediata debajo de la pregunta. En Líneas, promptRows cuenta solo las filas del texto, y entre el recuadro y la pregunta siguiente de la misma columna queda una fila en blanco.",
 			"No inventes otra materia, otro día ni el tema de otra semana.",
 			"En las clases nuevas, cada pregunta dice de forma explícita cada requisito que la revisión va a calificar. La pregunta misma dice que la respuesta se espera desde una perspectiva protestante reformada. Una regla oculta de revisión no alcanza.",
-			"En Biblia, cada pregunta lleva citations, el arreglo de citas posibles. En las clases nuevas de Biblia, la pregunta pide esa cita. Ninguna respuesta de Biblia puede quedar sin cita.",
+			"En Biblia, cada pregunta lleva citations, el arreglo de citas posibles. En las clases nuevas de Biblia, la pregunta pide esa cita. La revisión exige la cita solo cuando la pregunta la pide. Si la pregunta no pide cita, no se penaliza la respuesta por no traerla. Si la pregunta sí pide cita, faltar la cita es un fallo.",
 			"Si omites la hoja evidencia, el servidor añade las seis fotos.",
 		},
 		"endpoints": map[string]any{
@@ -191,7 +191,7 @@ Desde el día 59, después de un parrafo va un blanco de una fila. Antes de un t
 questionType es identificacion, si-no, frase-corta, evidencia o recomendacion.
 hint es la pista de la respuesta. objective es el objetivo de la ficha.
 En las clases nuevas, cada pregunta dice de forma explícita cada requisito que la revisión va a calificar. La pregunta misma dice que la respuesta se espera desde una perspectiva protestante reformada. Una regla oculta de revisión no alcanza.
-En Biblia, cada pregunta lleva citations, el arreglo de citas posibles. En las clases nuevas de Biblia, la pregunta pide esa cita. Ninguna respuesta de Biblia puede quedar sin cita.
+En Biblia, cada pregunta lleva citations, el arreglo de citas posibles. En las clases nuevas de Biblia, la pregunta pide esa cita. La revisión exige la cita solo cuando la pregunta la pide. Si la pregunta no pide cita, no se penaliza la respuesta por no traerla. Si la pregunta sí pide cita, faltar la cita es un fallo.
 En Matemática, exercise es tabla, multiplicacion, division o redondeo, con a y b.
 
 Si omites la hoja evidencia, el servidor añade seis fotos.

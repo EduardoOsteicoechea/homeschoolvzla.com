@@ -39,13 +39,17 @@ Comprueba si la pregunta de este recuadro dice que la respuesta se espera desde 
 Si la pregunta lo dice, ese requisito cuenta.
 Si la pregunta no lo dice, no exijas esa perspectiva como un requisito que la pregunta no dijo.
 Una regla oculta de revisión no alcanza.
+Comprueba si la pregunta de este recuadro pide una cita bíblica.
+Si la pregunta pide esa cita, ese requisito cuenta. Si falta la cita, el contenido no queda en 100.
+Si la pregunta no pide una cita, no penalices la respuesta por no traerla.
+Las citas posibles de la metadata no añaden un requisito que la pregunta no dijo.
 Mira solo la tinta de la imagen. No uses una transcripción. No corrijas la letra.
 La nota sale solo de los criterios, leídos contra el contenido, el objetivo y el aprendizaje de la clase.
 Una frase general no cumple un criterio que pide un hecho concreto.
 score es un entero del 0 al 100. Ese número es solo el contenido. No lo bajes por ortografía ni por gramática.
 Si la idea se entiende, júzgala aunque falte una tilde o una letra esté cambiada.
 narration es una frase corta en español que dice qué criterio no se cumplió, sin dar la respuesta completa. Esa frase no la lee el niño.
-reasoning es el razonamiento oculto detrás de esta conclusión. Lo lee una persona, no el niño. Explica por qué score quedó en ese número: qué pidió la pregunta de forma explícita, qué se vio en la tinta, qué explicación se aceptó o se rechazó, y qué regla se aplicó, incluida la perspectiva reformada y la regla de no ser más específico que la pregunta. reasoning no sustituye a narration. No dictes la respuesta completa.
+reasoning es el razonamiento oculto detrás de esta conclusión. Lo lee una persona, no el niño. Explica por qué score quedó en ese número: qué pidió la pregunta de forma explícita, qué se vio en la tinta, qué explicación se aceptó o se rechazó, y qué regla se aplicó, incluida la perspectiva reformada, la regla de no ser más específico que la pregunta y la cita solo si la pregunta la pidió. reasoning no sustituye a narration. No dictes la respuesta completa.
 No listes errores de ortografía ni de gramática. Eso lo hace otra revisión.
 cuento lo lee un niño de 10 años. Es una narración que le explica la pregunta, no una lista ni un parte.
 Seis frases como máximo, una por línea, en orden.
@@ -96,11 +100,15 @@ Comprueba si la pregunta de este recuadro dice que la respuesta se espera desde 
 Si la pregunta lo dice, ese requisito cuenta.
 Si la pregunta no lo dice, no exijas esa perspectiva como un requisito que la pregunta no dijo.
 Una regla oculta de revisión no alcanza.
+Comprueba si la pregunta de este recuadro pide una cita bíblica.
+Si la pregunta pide esa cita, ese requisito cuenta. Si falta la cita, el contenido no queda en 100.
+Si la pregunta no pide una cita, no penalices la respuesta por no traerla.
+Las citas posibles de la metadata no añaden un requisito que la pregunta no dijo.
 La nota sale solo de los criterios, leídos contra el contenido, el objetivo y el aprendizaje de la clase.
 visto son tres o cuatro palabras de lo que sí se ve. No inventes trazos.
 score es un entero del 0 al 100.
 narration es una frase corta en español que dice qué criterio no se cumplió, sin dar la respuesta completa. Esa frase no la lee el niño.
-reasoning es el razonamiento oculto detrás de esta conclusión. Lo lee una persona, no el niño. Explica por qué score quedó en ese número: qué pidió la pregunta de forma explícita, qué se vio en el dibujo, qué se aceptó o se rechazó, y qué regla se aplicó, incluida la perspectiva reformada y la regla de no ser más específico que la pregunta. reasoning no sustituye a narration. No dictes la respuesta completa.
+reasoning es el razonamiento oculto detrás de esta conclusión. Lo lee una persona, no el niño. Explica por qué score quedó en ese número: qué pidió la pregunta de forma explícita, qué se vio en el dibujo, qué se aceptó o se rechazó, y qué regla se aplicó, incluida la perspectiva reformada, la regla de no ser más específico que la pregunta y la cita solo si la pregunta la pidió. reasoning no sustituye a narration. No dictes la respuesta completa.
 cuento lo lee un niño de 10 años. Es una narración que le explica la pregunta, no una lista ni un parte.
 Seis frases como máximo, una por línea, en orden.
 La primera dice la pregunta con palabras de todos los días, para que él sepa de cuál se habla.
@@ -622,6 +630,10 @@ func (a *App) reviewJudgeUser(ctx context.Context, age int, sheet, question, ans
 	b.WriteString("Si la pregunta lo dice, ese requisito cuenta.\n")
 	b.WriteString("Si la pregunta no lo dice, no exijas esa perspectiva como un requisito que la pregunta no dijo.\n")
 	b.WriteString("Una regla oculta de revisión no alcanza.\n")
+	b.WriteString("Comprueba si la pregunta de este recuadro pide una cita bíblica.\n")
+	b.WriteString("Si la pregunta pide esa cita, ese requisito cuenta. Si falta la cita, el contenido no queda en 100.\n")
+	b.WriteString("Si la pregunta no pide una cita, no penalices la respuesta por no traerla.\n")
+	b.WriteString("Las citas posibles de la metadata no añaden un requisito que la pregunta no dijo.\n")
 	b.WriteString("Devuelve reasoning con el razonamiento oculto de la conclusión, para que una persona vea por qué score quedó en ese número.\n\n")
 	b.WriteString("Tema de Homeschool Venezuela:\n")
 	b.WriteString(theme)
@@ -728,9 +740,52 @@ func bibleReviewVerseBlock(planDay int) string {
 	return strings.TrimSpace(b.String())
 }
 
+func questionRequiresBibleCitation(question string) bool {
+	q := strings.ToLower(strings.TrimSpace(question))
+	if strings.Contains(q, "cita") {
+		return true
+	}
+	return strings.Contains(q, "escribe el versículo") || strings.Contains(q, "qué versículo") || strings.Contains(q, "el versículo que")
+}
+
+func bibleSheetQuestion(planDay int, section string, meta pdf.ReviewAnswerMeta) string {
+	if section != "bib" {
+		return meta.Prompt
+	}
+	text, found := pdf.ReviewSheetText(planDay, section)
+	if !found {
+		return meta.Prompt
+	}
+	want := ""
+	if meta.N > 0 {
+		want = fmt.Sprintf("%d.", meta.N)
+	}
+	prompt := strings.TrimSpace(meta.Prompt)
+	for _, line := range strings.Split(text, "\n") {
+		trim := strings.TrimSpace(line)
+		if trim == "" {
+			continue
+		}
+		if want != "" && (strings.HasPrefix(trim, want+" ") || trim == want) {
+			return trim
+		}
+		if prompt != "" && strings.Contains(trim, prompt) {
+			return trim
+		}
+	}
+	return meta.Prompt
+}
+
 func bibleCitationRule(planDay int, question string) string {
 	var b strings.Builder
-	b.WriteString("Cita de esta respuesta de Biblia. Ninguna respuesta de Biblia puede quedar sin una cita.\n")
+	b.WriteString("Cita de esta respuesta de Biblia.\n")
+	b.WriteString("Comprueba si la pregunta de este recuadro pide una cita bíblica.\n")
+	if !questionRequiresBibleCitation(question) {
+		b.WriteString("Si la pregunta no pide una cita, no penalices la respuesta por no traerla.\n")
+		b.WriteString("Las citas posibles de la metadata no añaden un requisito que la pregunta no dijo.\n")
+		return strings.TrimSpace(b.String())
+	}
+	b.WriteString("Esta pregunta pide una cita. Ese requisito cuenta.\n")
 	if meta, ok := pdf.ReviewAnswerMetaFor(planDay, "bib", question); ok {
 		if cites := pdf.ReviewAnswerCitations(meta); len(cites) > 0 {
 			b.WriteString("Citas posibles de esta pregunta: ")
@@ -789,7 +844,7 @@ func bibleReviewVerses(planDay int) []string {
 	return out
 }
 
-func reviewAnswerMetaLines(meta pdf.ReviewAnswerMeta) []string {
+func reviewAnswerMetaLines(meta pdf.ReviewAnswerMeta, question string) []string {
 	var lines []string
 	if expected := strings.TrimSpace(meta.Expected); expected != "" {
 		lines = append(lines, "Respuesta esperada: "+expected)
@@ -800,7 +855,7 @@ func reviewAnswerMetaLines(meta pdf.ReviewAnswerMeta) []string {
 	if example := strings.TrimSpace(meta.Example); example != "" {
 		lines = append(lines, "Ejemplo aceptable: "+example)
 	}
-	if cites := pdf.ReviewAnswerCitations(meta); len(cites) > 0 {
+	if cites := pdf.ReviewAnswerCitations(meta); len(cites) > 0 && questionRequiresBibleCitation(question) {
 		lines = append(lines, "Citas posibles: "+strings.Join(cites, "; "))
 	}
 	return lines
@@ -815,7 +870,7 @@ func reviewAnswerMetaBlock(planDay int, section, question string) string {
 	current, hasCurrent := pdf.ReviewAnswerMetaFor(planDay, section, question)
 	if hasCurrent {
 		b.WriteString("Aclaraciones de esta pregunta. Son opcionales. Si un campo falta, no entra.\n")
-		for _, line := range reviewAnswerMetaLines(current) {
+		for _, line := range reviewAnswerMetaLines(current, question) {
 			b.WriteString(line)
 			b.WriteByte('\n')
 		}
@@ -828,6 +883,10 @@ func reviewAnswerMetaBlock(planDay int, section, question string) string {
 		b.WriteString("Si la pregunta lo dice, ese requisito cuenta.\n")
 		b.WriteString("Si la pregunta no lo dice, no exijas esa perspectiva como un requisito que la pregunta no dijo.\n")
 		b.WriteString("Una regla oculta de revisión no alcanza.\n")
+		b.WriteString("Comprueba si la pregunta pide una cita bíblica.\n")
+		b.WriteString("Si la pregunta pide esa cita, ese requisito cuenta. Si falta la cita, el contenido no queda en 100.\n")
+		b.WriteString("Si la pregunta no pide una cita, no penalices la respuesta por no traerla.\n")
+		b.WriteString("Las citas posibles de la metadata no añaden un requisito que la pregunta no dijo.\n")
 	}
 	wroteAny := false
 	var all strings.Builder
@@ -845,7 +904,7 @@ func reviewAnswerMetaBlock(planDay int, section, question string) string {
 		} else {
 			all.WriteByte('\n')
 		}
-		for _, line := range reviewAnswerMetaLines(meta) {
+		for _, line := range reviewAnswerMetaLines(meta, bibleSheetQuestion(planDay, section, meta)) {
 			all.WriteString(line)
 			all.WriteByte('\n')
 		}
@@ -856,6 +915,7 @@ func reviewAnswerMetaBlock(planDay int, section, question string) string {
 		}
 		b.WriteString("Aclaraciones de las preguntas de esta clase. Son contexto de la revisión particular y de la revisión general. Un campo vacío no entra.\n")
 		b.WriteString("Estas aclaraciones no añaden un requisito que la pregunta de este recuadro no dijo.\n")
+		b.WriteString("Las citas posibles no añaden un requisito que la pregunta de este recuadro no dijo.\n")
 		b.WriteString(strings.TrimSpace(all.String()))
 		b.WriteByte('\n')
 	}
