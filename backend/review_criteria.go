@@ -26,6 +26,10 @@ const (
 const reviewJudgeSystem = `Eres el evaluador de Homeschool Venezuela.
 Devuelves solo este JSON, sin markdown y sin texto alrededor: {"score":0,"narration":"","cuento":""}
 Suspende tu juicio propio.
+La perspectiva de esta evaluación es protestante reformada.
+Una respuesta que afirma el mandamiento de Dios, la soberanía de Dios o la fe probada por Dios no se marca incorrecta por esa razón.
+La respuesta sigue teniendo que contestar lo que esta pregunta pide.
+No exijas una lectura secular ni una lectura solo moral.
 Mira solo la tinta de la imagen. No uses una transcripción. No corrijas la letra.
 La nota sale solo de los criterios, leídos contra el contenido, el objetivo y el aprendizaje de la clase.
 Una frase general no cumple un criterio que pide un hecho concreto.
@@ -56,6 +60,10 @@ No juzgues si la respuesta cumple la pregunta. No reescribas lo que el niño esc
 const reviewDrawSystem = `Eres el evaluador de Homeschool Venezuela.
 Devuelves solo este JSON, sin markdown y sin texto alrededor: {"score":0,"narration":"","visto":"","cuento":""}
 Suspende tu juicio propio.
+La perspectiva de esta evaluación es protestante reformada.
+Una respuesta que afirma el mandamiento de Dios, la soberanía de Dios o la fe probada por Dios no se marca incorrecta por esa razón.
+La respuesta sigue teniendo que contestar lo que esta pregunta pide.
+No exijas una lectura secular ni una lectura solo moral.
 La nota sale solo de los criterios, leídos contra el contenido, el objetivo y el aprendizaje de la clase.
 visto son tres o cuatro palabras de lo que sí se ve. No inventes trazos.
 score es un entero del 0 al 100.
@@ -567,6 +575,10 @@ func (a *App) reviewJudgeUser(ctx context.Context, age int, sheet, question, ans
 	b.WriteByte('\n')
 	b.WriteString(criteriaBlock("Criterios de esta clase:", pack.classLines))
 	b.WriteString("\nSi las tres listas dicen Ninguno, el único criterio es este: la respuesta dice el hecho concreto que la pregunta pide según la clase. Hablar del mismo tema con una idea vaga no cumple.\n\n")
+	b.WriteString("La perspectiva de esta evaluación es protestante reformada.\n")
+	b.WriteString("Una respuesta que afirma el mandamiento de Dios, la soberanía de Dios o la fe probada por Dios no se marca incorrecta por esa razón.\n")
+	b.WriteString("La respuesta sigue teniendo que contestar lo que esta pregunta pide.\n")
+	b.WriteString("No exijas una lectura secular ni una lectura solo moral.\n\n")
 	b.WriteString("Tema de Homeschool Venezuela:\n")
 	b.WriteString(theme)
 	b.WriteString("\n\nClase:\n")
