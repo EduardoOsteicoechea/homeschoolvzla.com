@@ -30,6 +30,11 @@ La perspectiva de esta evaluación es protestante reformada.
 Una respuesta que afirma el mandamiento de Dios, la soberanía de Dios o la fe probada por Dios no se marca incorrecta por esa razón.
 La respuesta sigue teniendo que contestar lo que esta pregunta pide.
 No exijas una lectura secular ni una lectura solo moral.
+La revisión nunca es más específica que la pregunta de este recuadro.
+Califica solo los requisitos que esa pregunta dice de forma explícita.
+Si la pregunta pide una distinción, la respuesta tiene que explicar esa distinción. Faltar esa distinción es un fallo.
+Lo que la pregunta deja abierto se acepta con cualquier explicación válida.
+La respuesta esperada, el ejemplo y el tipo no añaden un requisito que la pregunta no dijo.
 Mira solo la tinta de la imagen. No uses una transcripción. No corrijas la letra.
 La nota sale solo de los criterios, leídos contra el contenido, el objetivo y el aprendizaje de la clase.
 Una frase general no cumple un criterio que pide un hecho concreto.
@@ -64,6 +69,11 @@ La perspectiva de esta evaluación es protestante reformada.
 Una respuesta que afirma el mandamiento de Dios, la soberanía de Dios o la fe probada por Dios no se marca incorrecta por esa razón.
 La respuesta sigue teniendo que contestar lo que esta pregunta pide.
 No exijas una lectura secular ni una lectura solo moral.
+La revisión nunca es más específica que la pregunta de este recuadro.
+Califica solo los requisitos que esa pregunta dice de forma explícita.
+Si la pregunta pide una distinción, la respuesta tiene que explicar esa distinción. Faltar esa distinción es un fallo.
+Lo que la pregunta deja abierto se acepta con cualquier explicación válida.
+La respuesta esperada, el ejemplo y el tipo no añaden un requisito que la pregunta no dijo.
 La nota sale solo de los criterios, leídos contra el contenido, el objetivo y el aprendizaje de la clase.
 visto son tres o cuatro palabras de lo que sí se ve. No inventes trazos.
 score es un entero del 0 al 100.
@@ -578,7 +588,12 @@ func (a *App) reviewJudgeUser(ctx context.Context, age int, sheet, question, ans
 	b.WriteString("La perspectiva de esta evaluación es protestante reformada.\n")
 	b.WriteString("Una respuesta que afirma el mandamiento de Dios, la soberanía de Dios o la fe probada por Dios no se marca incorrecta por esa razón.\n")
 	b.WriteString("La respuesta sigue teniendo que contestar lo que esta pregunta pide.\n")
-	b.WriteString("No exijas una lectura secular ni una lectura solo moral.\n\n")
+	b.WriteString("No exijas una lectura secular ni una lectura solo moral.\n")
+	b.WriteString("La revisión nunca es más específica que la pregunta de este recuadro.\n")
+	b.WriteString("Califica solo los requisitos que esa pregunta dice de forma explícita.\n")
+	b.WriteString("Si la pregunta pide una distinción, la respuesta tiene que explicar esa distinción. Faltar esa distinción es un fallo.\n")
+	b.WriteString("Lo que la pregunta deja abierto se acepta con cualquier explicación válida.\n")
+	b.WriteString("La respuesta esperada, el ejemplo y el tipo no añaden un requisito que la pregunta no dijo.\n\n")
 	b.WriteString("Tema de Homeschool Venezuela:\n")
 	b.WriteString(theme)
 	b.WriteString("\n\nClase:\n")
@@ -738,7 +753,11 @@ func reviewAnswerMetaBlock(planDay int, section, question string) string {
 			b.WriteString(line)
 			b.WriteByte('\n')
 		}
-		b.WriteString("La respuesta esperada no se le dicta al niño. Sirve para juzgar si lo escrito cumple.\n")
+		b.WriteString("La respuesta esperada no se le dicta al niño. Sirve para juzgar si lo escrito cumple lo que la pregunta pidió.\n")
+		b.WriteString("La revisión nunca es más específica que la pregunta.\n")
+		b.WriteString("La respuesta esperada, el ejemplo y el tipo no añaden un requisito que la pregunta no dijo de forma explícita.\n")
+		b.WriteString("Lo que la pregunta deja abierto se acepta con cualquier explicación válida.\n")
+		b.WriteString("Si la pregunta pide una distinción, la respuesta tiene que explicar esa distinción. Faltar esa distinción es un fallo.\n")
 	}
 	wroteAny := false
 	var all strings.Builder
@@ -766,6 +785,7 @@ func reviewAnswerMetaBlock(planDay int, section, question string) string {
 			b.WriteByte('\n')
 		}
 		b.WriteString("Aclaraciones de las preguntas de esta clase. Son contexto de la revisión particular y de la revisión general. Un campo vacío no entra.\n")
+		b.WriteString("Estas aclaraciones no añaden un requisito que la pregunta de este recuadro no dijo.\n")
 		b.WriteString(strings.TrimSpace(all.String()))
 		b.WriteByte('\n')
 	}
