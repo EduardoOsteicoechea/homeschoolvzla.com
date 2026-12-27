@@ -9899,6 +9899,48 @@ body.homework-bars-right.homework-pair-rail-on[data-page="v2-clases"] .homework-
   border-right: var(--border-width) solid var(--color-border);
 }
 
+/* Tablet text buttons. Phone and desktop keep the sizes they have now. */
+@media (min-width: 48rem) and (max-width: 63.999rem) and (not ((orientation: landscape) and (max-height: 39.999rem) and (hover: none) and (pointer: coarse))) {
+  .button,
+  .btn,
+  .form-stack button:not(.icon-btn),
+  .error-modal-actions button,
+  .site-header button,
+  .site-menu__list a,
+  .site-menu__list button,
+  .site-menu .site-menu__list > a,
+  .site-menu .site-menu__list > button,
+  .site-menu__list a.button,
+  .homework-task__grade-actions button,
+  .homework-review-progress .button,
+  .homework-task__dialog--report .button,
+  .homework-task__dialog-body > button,
+  .homework-task__choices button,
+  .homework-task__grade button,
+  .homework-task__dialog > button,
+  .v2-conflict__actions button,
+  .homework-task__levels button,
+  .homework-task__brushes button,
+  .homework-task__dialog-head .homework-task__crumbs button,
+  .prep__confirm-actions button,
+  .prep__bar > button:not(.prep__icon),
+  .prep__side button:not(.prep__icon),
+  .v2-toolbar button,
+  .v2-layers__list button,
+  .v2-frag-data button,
+  .v2-add-modal button,
+  .v2-frag-copy button,
+  .v2-frag-tray button,
+  .homework-photo__upload,
+  .eoschool-curriculum-activity__grade,
+  .sheet-pick__options button {
+    min-height: 3.25rem;
+    max-height: 3.25rem;
+    height: 3.25rem;
+    padding: 0.5rem 0.75rem;
+  }
+}
+
 @media print {
   .site-rail,
   .site-menu,
