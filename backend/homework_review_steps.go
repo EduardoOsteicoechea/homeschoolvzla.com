@@ -954,14 +954,40 @@ func (a *App) gradeWritingFromInk(ctx context.Context, item *reviewItem, questio
 			score = 100
 		}
 		score = settleWritingScore(score, writing)
+		reviewNote(ctx, "ortografia", fmt.Sprintf("%d %s", score, strings.Join(writing, "; ")))
+		writing, score = a.recheckWritingFromInk(ctx, question, crop, writing, score)
 		item.Writing = writing
 		item.WritingScore = writingScorePtr(score)
-		reviewNote(ctx, "ortografia", fmt.Sprintf("%d %s", score, strings.Join(writing, "; ")))
 		return
 	}
 	item.Writing = []string{"No se pudo revisar la ortografía de esta letra."}
 	item.WritingScore = writingScorePtr(0)
 	reviewNote(ctx, "ortografia", "no se pudo leer el JSON")
+}
+
+func (a *App) recheckWritingFromInk(ctx context.Context, question string, crop []byte, writing []string, score int) ([]string, int) {
+	if writingErrorCount(writing) == 0 {
+		return writing, score
+	}
+	user := a.reviewWritingRecheckUser(question, writing)
+	for try := 0; try < 2; try++ {
+		raw, err := askReview(ctx, "ortografia-recheck", reviewWritingRecheckSystem, user, crop, 480)
+		if err != nil {
+			continue
+		}
+		kept, parsed := parseWritingKeep(raw, writing)
+		if !parsed {
+			continue
+		}
+		if kept == nil {
+			kept = []string{}
+		}
+		keptScore := settleWritingScore(100, kept)
+		reviewNote(ctx, "ortografia-recheck", fmt.Sprintf("%d %s", keptScore, strings.Join(kept, "; ")))
+		return kept, keptScore
+	}
+	reviewNote(ctx, "ortografia-recheck", "no se pudo leer el JSON")
+	return writing, score
 }
 
 func (a *App) gradeDrawing(ctx context.Context, target pdf.ReviewTarget, crop []byte, sheet string, age int) (reviewItem, string) {
