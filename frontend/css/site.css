@@ -7506,6 +7506,13 @@ body[data-page="agentes"] main {
   font-weight: 700;
 }
 
+.homework-task__grade-score-share {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: var(--color-muted);
+}
+
 .homework-task__grade-score[data-mark="ok"] .homework-task__grade-score-value {
   color: #15803d;
 }
