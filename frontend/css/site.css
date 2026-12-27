@@ -7948,8 +7948,33 @@ html[data-theme="dark"] .homework-review-progress .homework-task__dialog {
 }
 
 .homework-review-progress__step {
+  display: flex;
+  align-items: center;
+  gap: var(--rail-gap);
   margin-bottom: 1.5rem;
   font-size: var(--font-size-lg);
+}
+
+.homework-review-progress__pill {
+  display: inline-block;
+  max-width: 100%;
+  padding: calc(var(--rail-gap) / 2) var(--control-padding-inline);
+  border-radius: 4px;
+  background: #22c55e;
+  color: #14281a;
+  font-size: var(--font-size-lg);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.homework-review-progress__loader {
+  flex: 0 0 auto;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  border: calc(var(--border-width) * 3) solid var(--color-border);
+  border-block-start-color: #22c55e;
+  border-radius: 50%;
+  animation: homework-task-spin 0.8s linear infinite;
 }
 
 .homework-review-progress__wait,
