@@ -112,6 +112,7 @@ func homeworkV2ClassJSONSchema() map[string]any {
 			"Desde el día 59, después de un parrafo va un blanco de una fila. Antes de un titulo va un blanco de una fila, salvo que ese titulo sea el primer ítem de su columna. Un solo blanco entre el párrafo y el título siguiente alcanza.",
 			"Cada pregunta lleva promptRows y answerRows. El servidor crea el recuadro de respuesta en la fila inmediata debajo de la pregunta. En Líneas, promptRows cuenta solo las filas del texto, y entre el recuadro y la pregunta siguiente de la misma columna queda una fila en blanco.",
 			"No inventes otra materia, otro día ni el tema de otra semana.",
+			"En las clases nuevas, cada pregunta dice de forma explícita cada requisito que la revisión va a calificar. La pregunta misma dice que la respuesta se espera desde una perspectiva protestante reformada. Una regla oculta de revisión no alcanza.",
 			"Si omites la hoja evidencia, el servidor añade las seis fotos.",
 		},
 		"endpoints": map[string]any{
@@ -186,6 +187,7 @@ Si la hoja de actividad tiene título, ese título ocupa row 1 de su columna y l
 Desde el día 59, después de un parrafo va un blanco de una fila. Antes de un titulo va un blanco, salvo que el titulo abra la columna. Un blanco entre el párrafo y el título siguiente alcanza. La caja de respuesta empieza en la fila inmediata después de la pregunta. En Líneas, entre el bajo del rectángulo de respuesta y la pregunta siguiente de la misma columna queda exactamente una fila en blanco.
 questionType es identificacion, si-no, frase-corta, evidencia o recomendacion.
 hint es la pista de la respuesta. objective es el objetivo de la ficha.
+En las clases nuevas, cada pregunta dice de forma explícita cada requisito que la revisión va a calificar. La pregunta misma dice que la respuesta se espera desde una perspectiva protestante reformada. Una regla oculta de revisión no alcanza.
 En Matemática, exercise es tabla, multiplicacion, division o redondeo, con a y b.
 
 Si omites la hoja evidencia, el servidor añade seis fotos.

@@ -1,10 +1,10 @@
-import { shellReady } from "/js/app.js?v=2";
+import { shellReady } from "/js/app.js?v=3";
 if (!(await shellReady)) await new Promise(() => {});
 import { apiSend } from "/js/lib/api.js";
 import { refreshAuthSession } from "/js/lib/auth.js";
 import { apiFail, requireService } from "/js/lib/productGate.js";
 import { setBanner } from "/js/lib/page-loader.js";
-import { blankSheetSVG, placeItem } from "/js/lib/v2-sheet.js?v=23";
+import { blankSheetSVG, placeItem } from "/js/lib/v2-sheet.js?v=24";
 
 const root = document.querySelector("[data-v2-market]");
 const banner = root.querySelector("[data-banner]");

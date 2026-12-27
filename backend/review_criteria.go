@@ -35,6 +35,10 @@ Califica solo los requisitos que esa pregunta dice de forma explícita.
 Si la pregunta pide una distinción, la respuesta tiene que explicar esa distinción. Faltar esa distinción es un fallo.
 Lo que la pregunta deja abierto se acepta con cualquier explicación válida.
 La respuesta esperada, el ejemplo y el tipo no añaden un requisito que la pregunta no dijo.
+Comprueba si la pregunta de este recuadro dice que la respuesta se espera desde una perspectiva protestante reformada.
+Si la pregunta lo dice, ese requisito cuenta.
+Si la pregunta no lo dice, no exijas esa perspectiva como un requisito que la pregunta no dijo.
+Una regla oculta de revisión no alcanza.
 Mira solo la tinta de la imagen. No uses una transcripción. No corrijas la letra.
 La nota sale solo de los criterios, leídos contra el contenido, el objetivo y el aprendizaje de la clase.
 Una frase general no cumple un criterio que pide un hecho concreto.
@@ -76,6 +80,10 @@ Califica solo los requisitos que esa pregunta dice de forma explícita.
 Si la pregunta pide una distinción, la respuesta tiene que explicar esa distinción. Faltar esa distinción es un fallo.
 Lo que la pregunta deja abierto se acepta con cualquier explicación válida.
 La respuesta esperada, el ejemplo y el tipo no añaden un requisito que la pregunta no dijo.
+Comprueba si la pregunta de este recuadro dice que la respuesta se espera desde una perspectiva protestante reformada.
+Si la pregunta lo dice, ese requisito cuenta.
+Si la pregunta no lo dice, no exijas esa perspectiva como un requisito que la pregunta no dijo.
+Una regla oculta de revisión no alcanza.
 La nota sale solo de los criterios, leídos contra el contenido, el objetivo y el aprendizaje de la clase.
 visto son tres o cuatro palabras de lo que sí se ve. No inventes trazos.
 score es un entero del 0 al 100.
@@ -598,6 +606,10 @@ func (a *App) reviewJudgeUser(ctx context.Context, age int, sheet, question, ans
 	b.WriteString("Si la pregunta pide una distinción, la respuesta tiene que explicar esa distinción. Faltar esa distinción es un fallo.\n")
 	b.WriteString("Lo que la pregunta deja abierto se acepta con cualquier explicación válida.\n")
 	b.WriteString("La respuesta esperada, el ejemplo y el tipo no añaden un requisito que la pregunta no dijo.\n")
+	b.WriteString("Comprueba si la pregunta de este recuadro dice que la respuesta se espera desde una perspectiva protestante reformada.\n")
+	b.WriteString("Si la pregunta lo dice, ese requisito cuenta.\n")
+	b.WriteString("Si la pregunta no lo dice, no exijas esa perspectiva como un requisito que la pregunta no dijo.\n")
+	b.WriteString("Una regla oculta de revisión no alcanza.\n")
 	b.WriteString("Devuelve reasoning con el razonamiento oculto de la conclusión, para que una persona vea por qué score quedó en ese número.\n\n")
 	b.WriteString("Tema de Homeschool Venezuela:\n")
 	b.WriteString(theme)
@@ -763,6 +775,10 @@ func reviewAnswerMetaBlock(planDay int, section, question string) string {
 		b.WriteString("La respuesta esperada, el ejemplo y el tipo no añaden un requisito que la pregunta no dijo de forma explícita.\n")
 		b.WriteString("Lo que la pregunta deja abierto se acepta con cualquier explicación válida.\n")
 		b.WriteString("Si la pregunta pide una distinción, la respuesta tiene que explicar esa distinción. Faltar esa distinción es un fallo.\n")
+		b.WriteString("Comprueba si la pregunta dice que la respuesta se espera desde una perspectiva protestante reformada.\n")
+		b.WriteString("Si la pregunta lo dice, ese requisito cuenta.\n")
+		b.WriteString("Si la pregunta no lo dice, no exijas esa perspectiva como un requisito que la pregunta no dijo.\n")
+		b.WriteString("Una regla oculta de revisión no alcanza.\n")
 	}
 	wroteAny := false
 	var all strings.Builder

@@ -1,4 +1,4 @@
-import { shellReady } from "/js/app.js?v=2";
+import { shellReady } from "/js/app.js?v=3";
 if (!(await shellReady)) await new Promise(() => {});
 import { apiBinary, apiSend } from "/js/lib/api.js";
 import { showErrorModal } from "/js/lib/error-modal.js";
@@ -25,7 +25,7 @@ import {
   splitParagraphs,
   svgFromInk,
   svgPlain,
-} from "/js/lib/v2-sheet.js?v=23";
+} from "/js/lib/v2-sheet.js?v=24";
 import {
   dropV2Queue,
   listV2Queue,

@@ -13,14 +13,27 @@ En las clases nuevas, desde ahora, la pregunta y la revisión dicen lo mismo.
 
 Esta regla no reescribe las preguntas de los días ya publicados.
 
+## Perspectiva protestante reformada
+
+En las clases nuevas, desde ahora, porque la pregunta y la revisión tienen que tener la misma especificidad:
+
+- La pregunta misma dice que la respuesta se espera desde una perspectiva protestante reformada.
+- Una regla oculta de revisión no alcanza. El niño tiene que leer ese requisito en la pregunta.
+- Si la pregunta lo dijo, faltar esa perspectiva es un fallo.
+- Si la pregunta de un día ya publicado no lo dijo, la revisión no exige esa perspectiva como un requisito que la pregunta no dijo.
+
+Esta regla no reescribe las preguntas de los días ya publicados.
+
 ## Por qué está así
 
 La respuesta esperada, el ejemplo y el tipo viven en `{materia}.review.json`. No se imprimen en la hoja y no se le dictan al niño. Si esos campos piden un detalle que la pregunta no dijo, la revisión puede marcar un error por algo que el niño nunca vio. La pregunta es lo que él lee. La revisión no puede ser más exigente que esa pregunta.
 
 Si la pregunta sí pidió una distinción, faltar esa distinción es un fallo. Lo abierto no se cierra con un detalle oculto.
 
+La revisión de contenido ya dice que la perspectiva de la evaluación es protestante reformada. Esa línea vive en el prompt, no en la hoja. Si la pregunta no lo dice, el niño no vio el requisito. Por eso, en las clases nuevas, la pregunta misma tiene que decirlo. Al revisar, el prompt comprueba si la pregunta lo dijo.
+
 ## Dónde se escribe y dónde se revisa
 
 La regla de redacción está en `.cursor/rules/class-creator.mdc`. El manual del día está en `.cursor/rules/pedir-clases.mdc`. La metadata de revisión está en `.cursor/rules/review-question-meta.mdc`. Biblia sigue también `.cursor/rules/biblia.mdc`.
 
-El juez de contenido lee esa misma regla en `backend/review_criteria.go`: el sistema del texto, el del dibujo, el mensaje de usuario y el bloque de la respuesta esperada. Ese mismo juez devuelve `reasoning`, el razonamiento oculto de la conclusión, y la revisión lo guarda y lo muestra. La ortografía no cambia.
+El juez de contenido lee esa misma regla en `backend/review_criteria.go`: el sistema del texto, el del dibujo, el mensaje de usuario y el bloque de la respuesta esperada. Ese mismo juez comprueba si la pregunta dijo la perspectiva protestante reformada. También devuelve `reasoning`, el razonamiento oculto de la conclusión, y la revisión lo guarda y lo muestra. La ortografía no cambia.

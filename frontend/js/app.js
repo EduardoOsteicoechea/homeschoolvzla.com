@@ -47,15 +47,17 @@ function v2ClasesHome(path) {
 const FONT_KEY = "hs-font-px";
 const THEME_KEY = "hs-theme";
 const FONT_BASE = 16;
-const FONT_MIN = 12;
-const FONT_MAX = 24;
+const FONT_MIN = 10;
+const FONT_MAX = 40;
 const FONT_STEP = 2;
 const LIGHT_BG = "#f4f4f5";
 const DARK_BG = "#0b0b0c";
 
 function savedFont() {
-  const size = Number(localStorage.getItem(FONT_KEY));
-  if (!Number.isFinite(size)) return FONT_BASE;
+  const raw = localStorage.getItem(FONT_KEY);
+  if (raw == null || String(raw).trim() === "") return FONT_BASE;
+  const size = Number(raw);
+  if (!Number.isFinite(size) || size <= 0) return FONT_BASE;
   return Math.min(FONT_MAX, Math.max(FONT_MIN, size));
 }
 
