@@ -20,10 +20,12 @@ import (
 const rebuttalJudgeSystem = `Eres el juez de una réplica de Homeschool Venezuela.
 Devuelves solo este JSON, sin markdown y sin texto alrededor: {"logical":false,"adjustContent":false,"adjustWriting":false,"contentScore":0,"writingScore":0,"writing":[],"narration":"","reasoning":""}
 Esta revisión no vuelve a calificar la respuesta original con las reglas de la pregunta.
-Juzgas si la réplica escrita a mano es lógica contra los requisitos que la pregunta dijo de forma explícita.
-La réplica puede decir que la revisión de contenido está mal, que la revisión de ortografía y gramática está mal, o las dos.
-logical es true solo si la réplica se sostiene: nombra un fallo real de esa revisión y ese fallo se ve contra lo que la pregunta pidió, o contra la tinta de la respuesta original.
-Si la réplica no se entiende, no nombra el fallo, o pide un requisito que la pregunta no dijo, logical es false.
+Juzgas si la réplica es lógica contra el único error que esta réplica discute.
+Cada réplica discute un solo error: o una pastilla de ortografía o gramática, o el error de contenido. No juzgues los demás errores de esa pregunta.
+La réplica puede ser escritura a mano, una o más imágenes adjuntas, o las dos. Una imagen adjunta sin escritura a mano sí es una réplica. No digas que no hay réplica solo porque la hoja de escritura está en blanco.
+Si el error discutido es de ortografía o gramática, una captura de la Real Academia Española, u otra imagen que muestre la palabra discutida, cuenta como réplica de ese error aunque no haya escritura a mano.
+logical es true solo si la réplica se sostiene: muestra un fallo real de ese único error y ese fallo se ve contra lo que la pregunta pidió, contra la tinta de la respuesta original, o contra la imagen adjunta.
+Si la réplica no se entiende, no discute ese error, o pide un requisito que la pregunta no dijo, logical es false.
 La revisión nunca es más específica que la pregunta.
 Califica solo los requisitos que esa pregunta dice de forma explícita.
 Lo que la pregunta deja abierto se acepta con cualquier explicación válida.
@@ -35,11 +37,10 @@ Comprueba si la pregunta pide una cita bíblica.
 Si la pregunta pide esa cita, ese requisito cuenta.
 Si la pregunta no pide una cita, no penalices la respuesta ni la réplica por no traerla.
 Las citas posibles de la metadata no añaden un requisito que la pregunta no dijo.
-Mira la tinta de la réplica. Si llega la imagen de la respuesta original, mírala también. Si llegan imágenes adjuntas, míralas como parte de la réplica: por ejemplo una página de la Real Academia Española con la palabra discutida. No uses una transcripción para inventar letras.
+Mira la tinta de la réplica si hay tinta. Si la hoja de escritura está en blanco, no la trates como una réplica vacía cuando hay imágenes adjuntas. Si llega la imagen de la respuesta original, mírala también. Si llegan imágenes adjuntas, míralas como la réplica o como parte de ella: por ejemplo una página de la Real Academia Española con la palabra discutida. No uses una transcripción para inventar letras.
 Si logical es false, deja adjustContent y adjustWriting en false. No cambies los puntajes.
-Si logical es true y la réplica muestra que el contenido se juzgó mal, adjustContent es true y contentScore es el puntaje de contenido que corresponde, de 0 a 100, usando solo lo que la pregunta pidió. Un 100 de contenido solo queda si el contenido está perfecto contra esa pregunta.
-Si logical es true y la réplica muestra que la ortografía o la gramática se juzgó mal, adjustWriting es true, writing conserva solo los errores que la tinta original sí muestra, y writingScore es el puntaje de ortografía que corresponde. Un 100 de ortografía solo queda si writing está vacío.
-Si la réplica solo discute una de las dos revisiones, ajusta solo esa.
+Si esta réplica discute el error de contenido y logical es true, adjustContent es true y contentScore es el puntaje de contenido que corresponde, de 0 a 100, usando solo lo que la pregunta pidió. Un 100 de contenido solo queda si el contenido está perfecto contra esa pregunta. adjustWriting queda en false.
+Si esta réplica discute una pastilla de ortografía o gramática y logical es true, adjustWriting es true, writing conserva solo los errores que la tinta original sí muestra, sin esa pastilla si la réplica la desmiente, y writingScore es el puntaje de ortografía que corresponde. Un 100 de ortografía solo queda si writing está vacío. adjustContent queda en false.
 narration es una frase corta en español que dice si la réplica se sostuvo y qué puntaje cambió, o que el puntaje se queda. Esa frase no dicta la respuesta de la pregunta.
 reasoning es el razonamiento oculto de esta conclusión. Lo lee una persona. Explica qué pidió la pregunta, qué dijo la réplica, qué se vio en la tinta y por qué logical quedó así.
 Devuelve siempre reasoning. Nunca dejes ese campo vacío.`
@@ -105,11 +106,25 @@ func parseRebuttalVerdict(raw string) (rebuttalVerdict, error) {
 	return out, nil
 }
 
-func rebuttalUserPrompt(planDay int, section, prompt string, work homeworkV2WorkDoc) string {
+func rebuttalUserPrompt(planDay int, section, prompt, target, errorText string, errorIndex int, hasInk bool, work homeworkV2WorkDoc) string {
 	var b strings.Builder
 	b.WriteString("Pregunta de este recuadro:\n")
 	b.WriteString(strings.TrimSpace(prompt))
-	b.WriteString("\n\nRevisión original de esta pregunta.\n")
+	b.WriteString("\n\nEsta réplica discute un solo error.\n")
+	if target == "writing" {
+		b.WriteString(fmt.Sprintf("Error discutido: pastilla de ortografía o gramática número %d: %s\n", errorIndex+1, strings.TrimSpace(errorText)))
+		b.WriteString("Juzga solo esa pastilla. No cambies el puntaje de contenido. No juzgues las demás pastillas.\n")
+	} else {
+		b.WriteString("Error discutido: el error de contenido: ")
+		b.WriteString(strings.TrimSpace(errorText))
+		b.WriteString("\nJuzga solo ese error de contenido. No cambies el puntaje de ortografía ni las pastillas.\n")
+	}
+	if hasInk {
+		b.WriteString("La réplica trae escritura a mano.\n")
+	} else {
+		b.WriteString("La hoja de escritura de la réplica está en blanco. Las imágenes adjuntas son la réplica. No digas que no hay réplica por esa hoja en blanco.\n")
+	}
+	b.WriteString("\nRevisión original de esta pregunta.\n")
 	if work.ContentScore != nil {
 		b.WriteString(fmt.Sprintf("Puntaje de contenido: %d.\n", *work.ContentScore))
 	} else if work.Score != nil {
@@ -143,8 +158,8 @@ func rebuttalUserPrompt(planDay int, section, prompt string, work homeworkV2Work
 		b.WriteString(strings.TrimSpace(work.Reasoning))
 		b.WriteString("\n")
 	}
-	b.WriteString("\nLa primera imagen es la réplica escrita a mano. Si hay una segunda imagen, es la tinta de la respuesta original. Las imágenes siguientes, si llegan, son adjuntos de la réplica.\n")
-	b.WriteString("Juzga solo si esa réplica es lógica contra los requisitos que la pregunta dijo.\n")
+	b.WriteString("\nLa primera imagen es la réplica: la escritura a mano si hay tinta, o la primera imagen adjunta si la hoja está en blanco. Si hay una imagen siguiente de la respuesta original, es la tinta de esa respuesta. Las demás imágenes, si llegan, son adjuntos de la réplica.\n")
+	b.WriteString("Juzga solo si esa réplica es lógica contra el único error discutido y contra los requisitos que la pregunta dijo.\n")
 	if meta, ok := pdf.ReviewAnswerMetaFor(planDay, section, prompt); ok {
 		if block := reviewAnswerMetaLines(meta, prompt); len(block) > 0 {
 			b.WriteString("\nAclaraciones de esta pregunta. Son opcionales. Si un campo falta, no entra.\n")
@@ -166,7 +181,7 @@ func rebuttalUserPrompt(planDay int, section, prompt string, work homeworkV2Work
 	return strings.TrimSpace(b.String())
 }
 
-func applyRebuttalScores(work homeworkV2WorkDoc, verdict rebuttalVerdict) (content int, writing *int, writingLines []string, score int, changed bool) {
+func applyRebuttalScores(work homeworkV2WorkDoc, verdict rebuttalVerdict, target, errorText string, errorIndex int) (content int, writing *int, writingLines []string, score int, changed bool) {
 	content, _ = homeworkV2ContentScore(work)
 	writingLines = append([]string{}, work.Writing...)
 	if work.WritingScore != nil {
@@ -177,7 +192,7 @@ func applyRebuttalScores(work homeworkV2WorkDoc, verdict rebuttalVerdict) (conte
 		score, _ = homeworkV2QuestionScore(work)
 		return content, writing, writingLines, score, false
 	}
-	if verdict.AdjustContent {
+	if target == "content" {
 		if verdict.ContentScore != nil {
 			content = *verdict.ContentScore
 		} else if content < 100 {
@@ -185,16 +200,11 @@ func applyRebuttalScores(work homeworkV2WorkDoc, verdict rebuttalVerdict) (conte
 		}
 		changed = true
 	}
-	if verdict.AdjustWriting {
-		writingLines = append([]string{}, verdict.Writing...)
+	if target == "writing" {
+		writingLines = dropWritingError(writingLines, errorText, errorIndex)
 		n := 100
-		if verdict.WritingScore != nil {
-			n = *verdict.WritingScore
-		} else if len(writingLines) > 0 {
+		if len(writingLines) > 0 {
 			n = clampReviewScore(100 - 10*len(writingLines))
-		}
-		if len(writingLines) == 0 {
-			n = 100
 		}
 		writing = &n
 		changed = true
@@ -205,6 +215,75 @@ func applyRebuttalScores(work homeworkV2WorkDoc, verdict rebuttalVerdict) (conte
 		score = content
 	}
 	return content, writing, writingLines, score, changed
+}
+
+func dropWritingError(lines []string, errorText string, errorIndex int) []string {
+	want := strings.TrimSpace(errorText)
+	out := make([]string, 0, len(lines))
+	dropped := false
+	for i, line := range lines {
+		if !dropped && ((want != "" && strings.TrimSpace(line) == want) || i == errorIndex) {
+			dropped = true
+			continue
+		}
+		out = append(out, line)
+	}
+	return out
+}
+
+func homeworkV2RebuttalList(work homeworkV2WorkDoc) []homeworkV2RebuttalDoc {
+	if len(work.Rebuttals) > 0 {
+		return append([]homeworkV2RebuttalDoc{}, work.Rebuttals...)
+	}
+	if strings.TrimSpace(work.RebuttalSVG) == "" && len(work.RebuttalPhotoKeys) == 0 {
+		return nil
+	}
+	return []homeworkV2RebuttalDoc{{
+		Target:    "legacy",
+		SVG:       work.RebuttalSVG,
+		Logical:   work.RebuttalLogical,
+		Narration: work.RebuttalNarration,
+		Reasoning: work.RebuttalReasoning,
+		At:        work.RebuttalAt,
+		PhotoKeys: append([]string{}, work.RebuttalPhotoKeys...),
+	}}
+}
+
+func findHomeworkV2Rebuttal(work homeworkV2WorkDoc, target string, index int) (homeworkV2RebuttalDoc, bool) {
+	for _, row := range homeworkV2RebuttalList(work) {
+		if row.Target == target && row.Index == index {
+			return row, true
+		}
+	}
+	return homeworkV2RebuttalDoc{}, false
+}
+
+func upsertHomeworkV2Rebuttal(list []homeworkV2RebuttalDoc, next homeworkV2RebuttalDoc) []homeworkV2RebuttalDoc {
+	out := make([]homeworkV2RebuttalDoc, 0, len(list)+1)
+	replaced := false
+	for _, row := range list {
+		if row.Target == next.Target && row.Index == next.Index {
+			out = append(out, next)
+			replaced = true
+			continue
+		}
+		if row.Target == "legacy" {
+			continue
+		}
+		out = append(out, row)
+	}
+	if !replaced {
+		out = append(out, next)
+	}
+	return out
+}
+
+func homeworkV2RebuttalPhotoKeys(work homeworkV2WorkDoc) []string {
+	keys := make([]string, 0)
+	for _, row := range homeworkV2RebuttalList(work) {
+		keys = append(keys, row.PhotoKeys...)
+	}
+	return keys
 }
 
 func (a *App) postHomeworkV2RebuttalHandler(w http.ResponseWriter, r *http.Request) {
@@ -227,7 +306,18 @@ func (a *App) postHomeworkV2RebuttalHandler(w http.ResponseWriter, r *http.Reque
 	itemID := strings.TrimSpace(r.FormValue("item"))
 	prompt := strings.TrimSpace(r.FormValue("prompt"))
 	svg := strings.TrimSpace(r.FormValue("svg"))
+	target := strings.TrimSpace(r.FormValue("target"))
+	errorText := strings.TrimSpace(r.FormValue("errorText"))
+	errorIndex, _ := strconv.Atoi(strings.TrimSpace(r.FormValue("errorIndex")))
 	if planDay < homeworkV2FromDay || sheet < 1 || !eoschoolCurriculumSectionIDs[section] || !homeworkV2ItemID.MatchString(itemID) {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	if target != "writing" && target != "content" {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	if errorText == "" || errorIndex < 0 {
 		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
 		return
 	}
@@ -235,14 +325,24 @@ func (a *App) postHomeworkV2RebuttalHandler(w http.ResponseWriter, r *http.Reque
 		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
 		return
 	}
+	hasInk := homeworkInkHasPaths(svg) || strings.Contains(strings.ToLower(svg), "<circle")
+	hasAttach := r.MultipartForm != nil && len(r.MultipartForm.File["attach"]) > 0
+	if !hasInk && !hasAttach {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
 	_, ownerID, ok := a.requireEoschoolCurriculumOwner(w, r, studentKey)
 	if !ok {
 		return
 	}
-	crop, err := reviewOneImage(r)
-	if err != nil || len(crop) == 0 {
-		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
-		return
+	var crop []byte
+	var err error
+	if hasInk {
+		crop, err = reviewOneImage(r)
+		if err != nil || len(crop) == 0 {
+			a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+			return
+		}
 	}
 	var answerCrop []byte
 	if r.MultipartForm != nil && len(r.MultipartForm.File["answer"]) > 0 {
@@ -260,6 +360,27 @@ func (a *App) postHomeworkV2RebuttalHandler(w http.ResponseWriter, r *http.Reque
 		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
 		return
 	}
+	if target == "writing" {
+		if errorIndex >= len(work.Writing) || strings.TrimSpace(work.Writing[errorIndex]) != errorText {
+			matched := -1
+			for i, line := range work.Writing {
+				if strings.TrimSpace(line) == errorText {
+					matched = i
+					break
+				}
+			}
+			if matched < 0 {
+				a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+				return
+			}
+			errorIndex = matched
+		}
+	} else if strings.TrimSpace(work.Narration) == "" {
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	} else if errorText != strings.TrimSpace(work.Narration) {
+		errorText = strings.TrimSpace(work.Narration)
+	}
 	if prompt == "" {
 		prompt = "Revisa esta respuesta."
 	}
@@ -269,13 +390,13 @@ func (a *App) postHomeworkV2RebuttalHandler(w http.ResponseWriter, r *http.Reque
 	defer cancel()
 	ctx = withReviewTrace(ctx, trace)
 	reviewNote(ctx, "replica", itemID)
-	reviewNote(ctx, "recorte", reviewImageNote(crop))
-	images := [][]byte{crop}
-	if len(answerCrop) > 0 {
-		images = append(images, answerCrop)
-		reviewNote(ctx, "respuesta", reviewImageNote(answerCrop))
+	images := make([][]byte, 0, 2+rebuttalAttachMax)
+	if len(crop) > 0 {
+		images = append(images, crop)
+		reviewNote(ctx, "recorte", reviewImageNote(crop))
 	}
-	attachCrops, attachKeys, uploaded, attachErr := a.saveRebuttalAttachments(r, ownerID, studentKey, planDay, section, itemID, work.RebuttalPhotoKeys)
+	prev, _ := findHomeworkV2Rebuttal(work, target, errorIndex)
+	attachCrops, attachKeys, uploaded, attachErr := a.saveRebuttalAttachments(r, ownerID, studentKey, planDay, section, itemID, prev.PhotoKeys)
 	if attachErr != nil {
 		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
 		return
@@ -288,12 +409,29 @@ func (a *App) postHomeworkV2RebuttalHandler(w http.ResponseWriter, r *http.Reque
 			_ = a.s3media.delete(r.Context(), key)
 		}
 	}
-	for _, extra := range attachCrops {
-		images = append(images, extra)
-		reviewNote(ctx, "adjunto", reviewImageNote(extra))
+	if !hasInk {
+		for _, extra := range attachCrops {
+			images = append(images, extra)
+			reviewNote(ctx, "adjunto", reviewImageNote(extra))
+		}
+	}
+	if len(answerCrop) > 0 {
+		images = append(images, answerCrop)
+		reviewNote(ctx, "respuesta", reviewImageNote(answerCrop))
+	}
+	if hasInk {
+		for _, extra := range attachCrops {
+			images = append(images, extra)
+			reviewNote(ctx, "adjunto", reviewImageNote(extra))
+		}
+	}
+	if len(images) == 0 {
+		dropUploaded()
+		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
 	}
 	started := time.Now()
-	raw, askErr := askReviewImages(ctx, "replica", rebuttalJudgeSystem, rebuttalUserPrompt(planDay, section, prompt, work), images, 700)
+	raw, askErr := askReviewImages(ctx, "replica", rebuttalJudgeSystem, rebuttalUserPrompt(planDay, section, prompt, target, errorText, errorIndex, hasInk, work), images, 700)
 	if askErr != nil || strings.TrimSpace(raw) == "" {
 		reviewNote(ctx, "replica", "sin juicio")
 		dropUploaded()
@@ -314,9 +452,21 @@ func (a *App) postHomeworkV2RebuttalHandler(w http.ResponseWriter, r *http.Reque
 			verdict.Reasoning = "La réplica no se sostuvo contra lo que la pregunta pidió de forma explícita."
 		}
 	}
-	content, writing, writingLines, score, changed := applyRebuttalScores(work, verdict)
+	content, writing, writingLines, score, changed := applyRebuttalScores(work, verdict, target, errorText, errorIndex)
 	now := time.Now().UTC()
 	logical := verdict.Logical
+	savedRebuttal := homeworkV2RebuttalDoc{
+		Target:    target,
+		Index:     errorIndex,
+		ErrorText: errorText,
+		SVG:       svg,
+		Logical:   &logical,
+		Narration: verdict.Narration,
+		Reasoning: verdict.Reasoning,
+		At:        now,
+		PhotoKeys: attachKeys,
+	}
+	rebuttals := upsertHomeworkV2Rebuttal(homeworkV2RebuttalList(work), savedRebuttal)
 	set := bson.M{
 		"rebuttal_svg":        svg,
 		"rebuttal_logical":    logical,
@@ -324,6 +474,7 @@ func (a *App) postHomeworkV2RebuttalHandler(w http.ResponseWriter, r *http.Reque
 		"rebuttal_reasoning":  verdict.Reasoning,
 		"rebuttal_at":         now,
 		"rebuttal_photo_keys": attachKeys,
+		"rebuttals":           rebuttals,
 		"updated_at":          now,
 	}
 	if changed {
@@ -335,13 +486,15 @@ func (a *App) postHomeworkV2RebuttalHandler(w http.ResponseWriter, r *http.Reque
 			set["writing_score"] = *writing
 		}
 		set["writing"] = writingLines
-		if content == 100 {
-			set["narration"] = ""
-		} else if verdict.Narration != "" {
-			set["narration"] = verdict.Narration
-		}
-		if verdict.Reasoning != "" {
-			set["reasoning"] = verdict.Reasoning
+		if target == "content" {
+			if content == 100 {
+				set["narration"] = ""
+			} else if verdict.Narration != "" {
+				set["narration"] = verdict.Narration
+			}
+			if verdict.Reasoning != "" {
+				set["reasoning"] = verdict.Reasoning
+			}
 		}
 	}
 	_, err = a.homeworkV2Items().UpdateOne(r.Context(), bson.M{"_id": id}, bson.M{"$set": set}, options.Update())
@@ -351,24 +504,21 @@ func (a *App) postHomeworkV2RebuttalHandler(w http.ResponseWriter, r *http.Reque
 		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
 		return
 	}
-	if uploaded && a.s3media != nil {
-		for _, key := range work.RebuttalPhotoKeys {
-			keep := false
-			for _, next := range attachKeys {
-				if next == key {
-					keep = true
-					break
-				}
-			}
-			if !keep {
-				_ = a.s3media.delete(r.Context(), key)
-			}
-		}
-	}
 	var saved homeworkV2WorkDoc
 	if err = a.homeworkV2Items().FindOne(r.Context(), bson.M{"_id": id}).Decode(&saved); err != nil {
 		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
 		return
+	}
+	if a.s3media != nil {
+		keep := map[string]bool{}
+		for _, key := range homeworkV2RebuttalPhotoKeys(saved) {
+			keep[key] = true
+		}
+		for _, key := range append(append([]string{}, prev.PhotoKeys...), work.RebuttalPhotoKeys...) {
+			if key != "" && !keep[key] {
+				_ = a.s3media.delete(r.Context(), key)
+			}
+		}
 	}
 	presentHomeworkV2Work(&saved)
 	works, _ := a.listHomeworkV2Work(r.Context(), ownerID, studentKey, planDay, section)
@@ -396,6 +546,7 @@ func (a *App) postHomeworkV2RebuttalHandler(w http.ResponseWriter, r *http.Reque
 		"rebuttalReasoning":  saved.RebuttalReasoning,
 		"rebuttalPhotoKeys":  saved.RebuttalPhotoKeys,
 		"rebuttalPhotoCount": len(saved.RebuttalPhotoKeys),
+		"rebuttals":          homeworkV2RebuttalList(saved),
 	}
 	if saved.WritingScore != nil {
 		out["writingScore"] = *saved.WritingScore
@@ -496,17 +647,28 @@ func (a *App) getHomeworkV2RebuttalPhotoHandler(w http.ResponseWriter, r *http.R
 	sheet, _ := strconv.Atoi(strings.TrimSpace(r.URL.Query().Get("sheet")))
 	itemID := strings.TrimSpace(r.URL.Query().Get("item"))
 	index, _ := strconv.Atoi(strings.TrimSpace(r.URL.Query().Get("n")))
+	target := strings.TrimSpace(r.URL.Query().Get("target"))
+	errorIndex, _ := strconv.Atoi(strings.TrimSpace(r.URL.Query().Get("i")))
 	_, ownerID, ok := a.requireEoschoolCurriculumOwner(w, r, studentKey)
 	if !ok {
 		return
 	}
 	var work homeworkV2WorkDoc
 	err := a.homeworkV2Items().FindOne(r.Context(), bson.M{"_id": homeworkV2WorkID(ownerID, studentKey, planDay, section, sheet, itemID)}).Decode(&work)
-	if err != nil || index < 0 || index >= len(work.RebuttalPhotoKeys) || !validS3ObjectKey(work.RebuttalPhotoKeys[index]) || a.s3media == nil {
+	keys := work.RebuttalPhotoKeys
+	if target != "" {
+		row, found := findHomeworkV2Rebuttal(work, target, errorIndex)
+		if !found {
+			a.writeSafeError(w, r, http.StatusNotFound, "not_found")
+			return
+		}
+		keys = row.PhotoKeys
+	}
+	if err != nil || index < 0 || index >= len(keys) || !validS3ObjectKey(keys[index]) || a.s3media == nil {
 		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
 		return
 	}
-	body, err := a.s3media.get(r.Context(), work.RebuttalPhotoKeys[index])
+	body, err := a.s3media.get(r.Context(), keys[index])
 	if err != nil {
 		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
 		return

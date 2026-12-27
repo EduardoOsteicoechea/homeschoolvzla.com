@@ -7595,6 +7595,10 @@ html[data-theme="dark"] .homework-task__grade-verdict-text[data-mark="mid"] {
 }
 
 .homework-task__grade-writing-pill {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--rail-gap);
   margin: 0;
   max-width: 100%;
   padding: calc(var(--rail-gap) / 2) var(--control-padding-inline);
@@ -7605,6 +7609,19 @@ html[data-theme="dark"] .homework-task__grade-verdict-text[data-mark="mid"] {
   font-size: 1.25rem;
   line-height: 1.25;
   overflow-wrap: anywhere;
+}
+
+.homework-task__grade-writing-pill-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.homework-task__grade-writing-pill .button,
+.homework-task__grade-error .button {
+  flex: 0 0 auto;
+  align-self: flex-start;
+  width: auto;
+  font-size: var(--font-size-md);
 }
 
 .homework-task__grade-ask-text {
@@ -7637,7 +7654,7 @@ html[data-theme="dark"] .homework-task__grade-verdict-text[data-mark="mid"] {
   height: auto;
   min-height: var(--control-height);
   padding: var(--control-padding-block) var(--control-padding-inline);
-  font-size: calc(var(--font-size-sm) * 2);
+  font-size: var(--font-size-md);
 }
 
 .homework-task__grade-actions .homework-task__grade-cancel {
@@ -7841,7 +7858,7 @@ html[data-theme="dark"] .homework-task__grade-verdict-text[data-mark="mid"] {
     min-height: calc(var(--control-height) * 1.5);
     padding: calc(var(--control-padding-block) * 1.5) calc(var(--control-padding-inline) * 1.5);
     border-width: calc(var(--border-width) * 1.5);
-    font-size: calc(var(--font-size-sm) * 1.5);
+    font-size: var(--font-size-md);
   }
 
   .homework-task__dialog--grade .homework-task__grade-foot {
@@ -7851,8 +7868,8 @@ html[data-theme="dark"] .homework-task__grade-verdict-text[data-mark="mid"] {
   }
 
   .homework-task__dialog--grade .homework-task__grade-foot .homework-task__grade-score {
-    flex: 0 1 auto;
-    min-width: calc(var(--button-size) * 2);
+    flex: 1 1 0;
+    min-width: 0;
     padding: var(--rail-gap);
   }
 }
@@ -9357,6 +9374,11 @@ body[data-page="v2-clases"] .homework-task__sheet .v2-item__ink {
   justify-content: space-between;
   gap: var(--rail-gap);
 }
+.homework-task__rebuttal-error {
+  margin: 0;
+  font-size: var(--font-size-md);
+  color: var(--color-err);
+}
 .homework-task__rebuttal-close,
 .homework-task__rebuttal-upload {
   display: flex;
@@ -10132,6 +10154,8 @@ body.homework-bars-right.homework-pair-rail-on[data-page="v2-clases"] .homework-
   .site-menu .site-menu__list > button,
   .site-menu__list a.button,
   .homework-task__grade-actions button,
+  .homework-task__grade-writing-pill .button,
+  .homework-task__grade-error .button,
   .homework-review-progress .button,
   .homework-task__dialog--report .button,
   .homework-task__dialog-body > button,

@@ -2806,9 +2806,35 @@ function workForItem(item) {
   return (state.data?.works || []).find((row) => row.sheet === item.sheet && row.itemId === item.id) || null;
 }
 
+function rebuttalRows(work) {
+  if (Array.isArray(work?.rebuttals) && work.rebuttals.length) return work.rebuttals;
+  if (String(work?.rebuttalSvg || "").trim() || (work?.rebuttalPhotoKeys || []).length) {
+    return [{
+      target: "legacy",
+      index: 0,
+      svg: work.rebuttalSvg,
+      photoKeys: work.rebuttalPhotoKeys || [],
+    }];
+  }
+  return [];
+}
+
 function itemHasRebuttal(item) {
-  const work = workForItem(item);
-  return Boolean(String(work?.rebuttalSvg || "").trim());
+  return rebuttalRows(workForItem(item)).length > 0;
+}
+
+function rebuttalForError(work, target, index) {
+  return rebuttalRows(work).find((row) => row.target === target && Number(row.index) === Number(index)) || null;
+}
+
+function latestRebuttal(work) {
+  const rows = rebuttalRows(work);
+  if (!rows.length) return null;
+  return rows.reduce((best, row) => {
+    const bestAt = Date.parse(best?.at || "") || 0;
+    const rowAt = Date.parse(row?.at || "") || 0;
+    return rowAt >= bestAt ? row : best;
+  }, rows[0]);
 }
 
 function reviewReasoningText(data) {
@@ -2841,6 +2867,7 @@ function openSavedScore(item) {
   if (Object.prototype.hasOwnProperty.call(work, "answer")) data.answer = work.answer;
   if (Array.isArray(work.writing)) data.writing = work.writing;
   if (work.writingScore != null && work.writingScore !== "") data.writingScore = work.writingScore;
+  if (Array.isArray(work.rebuttals)) data.rebuttals = work.rebuttals;
   showScore([{ item, data }], classAverageFromWorks());
 }
 
@@ -2872,6 +2899,7 @@ async function applyItemReview(item, data) {
   if (data.rebuttalReasoning != null) work.rebuttalReasoning = data.rebuttalReasoning;
   if (Array.isArray(data.rebuttalPhotoKeys)) work.rebuttalPhotoKeys = data.rebuttalPhotoKeys;
   if (data.rebuttalPhotoCount != null) work.rebuttalPhotoCount = data.rebuttalPhotoCount;
+  if (Array.isArray(data.rebuttals)) work.rebuttals = data.rebuttals;
   const combined = questionScoreValue(work);
   if (combined != null) work.score = combined;
   if (data.average) state.data.score = data.average;
@@ -3022,9 +3050,12 @@ function showScore(rows, average) {
     const writeText = writing.length ? writing.join("; ") : "No hay errores de ortografía ni de gramática.";
     if (writing.length) {
       const pills = el("ul", { class: "homework-task__grade-writing-pills" });
-      for (const line of writing) {
-        pills.append(el("li", { class: "homework-task__grade-writing-pill" }, line));
-      }
+      writing.forEach((line, index) => {
+        const pill = el("li", { class: "homework-task__grade-writing-pill" });
+        pill.append(el("span", { class: "homework-task__grade-writing-pill-text" }, line));
+        if (row.item) pill.append(debateErrorButton(row.item, "writing", index, line));
+        pills.append(pill);
+      });
       writeBox.append(pills);
     } else {
       writeBox.append(el("p", { class: "homework-task__grade-writing-text" }, writeText));
@@ -3096,6 +3127,7 @@ function showScore(rows, average) {
       const errBox = el("div", { class: "homework-task__grade-error" });
       errBox.append(el("p", { class: "homework-task__grade-error-label" }, "Error"));
       errBox.append(el("p", { class: "homework-task__grade-error-text" }, note));
+      if (row.item) errBox.append(debateErrorButton(row.item, "content", 0, note));
       block.append(errBox);
       lines.push(`Error: ${note}`);
     }
@@ -3118,11 +3150,6 @@ function showScore(rows, average) {
     paintRail();
   });
   const actions = el("div", { class: "homework-task__grade-actions" });
-  if (one && rows[0]?.item) {
-    const debate = el("button", { type: "button", class: "button", title: "Debatir" }, "Debatir");
-    debate.addEventListener("click", () => openDebate(rows[0].item));
-    actions.append(debate);
-  }
   actions.append(copy, again);
   const main = el("div", { class: "homework-task__grade-main" });
   const dialog = host._dialog;
@@ -3154,6 +3181,12 @@ function rebuttalHost() {
   return host;
 }
 
+function debateErrorButton(item, target, index, errorText) {
+  const debate = el("button", { type: "button", class: "button", title: "Debatir" }, "Debatir");
+  debate.addEventListener("click", () => openDebate(item, { target, index, errorText }));
+  return debate;
+}
+
 function closeRebuttal() {
   const host = state.rebuttalHost;
   if (!host) return;
@@ -3161,6 +3194,7 @@ function closeRebuttal() {
   state.rebuttalUrls = [];
   state.rebuttalFiles = [];
   state.rebuttalItem = null;
+  state.rebuttalTarget = null;
   host.hidden = true;
 }
 
@@ -3181,25 +3215,31 @@ function paintRebuttalThumbs(host) {
     }
     return;
   }
-  const count = Number(work?.rebuttalPhotoCount || (work?.rebuttalPhotoKeys || []).length || 0);
+  const saved = state.rebuttalSaved;
+  const keys = saved?.photoKeys || [];
+  const count = keys.length || Number(saved?.photoCount || 0);
   if (!item || count < 1) return;
+  const target = encodeURIComponent(saved?.target || "");
+  const errorIndex = Number(saved?.index || 0);
   for (let i = 0; i < count; i += 1) {
     const img = el("img", { alt: "" });
-    img.src = `/api/eoschool/curriculum/homework-v2/rebuttal-photo?studentKey=${encodeURIComponent(state.studentKey)}&planDay=${state.planDay}&section=${encodeURIComponent(state.section)}&sheet=${item.sheet}&item=${encodeURIComponent(item.id)}&n=${i}`;
+    img.src = `/api/eoschool/curriculum/homework-v2/rebuttal-photo?studentKey=${encodeURIComponent(state.studentKey)}&planDay=${state.planDay}&section=${encodeURIComponent(state.section)}&sheet=${item.sheet}&item=${encodeURIComponent(item.id)}&n=${i}&target=${target}&i=${errorIndex}`;
     box.append(img);
   }
 }
 
-function openDebate(item) {
-  if (!item?.id) return;
+function openDebate(item, debate) {
+  if (!item?.id || !debate?.target) return;
   hideScore();
-  openRebuttal(item, false);
+  openRebuttal(item, false, debate);
 }
 
 function openSavedRebuttal(item) {
   if (!item?.id) return;
+  const saved = latestRebuttal(workForItem(item));
+  if (!saved) return;
   hideScore();
-  openRebuttal(item, true);
+  openRebuttal(item, true, saved);
 }
 
 function rebuttalLatticeStep(lattice, item) {
@@ -3234,7 +3274,7 @@ function paintRebuttalPad(host, pad, padItem, showSaved, work) {
   svg.setAttribute("class", "v2-item__ink");
   svg.setAttribute("viewBox", `0 0 ${padItem.w} ${padItem.h}`);
   svg.setAttribute("preserveAspectRatio", "none");
-  if (showSaved && work?.rebuttalSvg) svg.innerHTML = innerSVG(work.rebuttalSvg);
+  if (showSaved && state.rebuttalSaved?.svg) svg.innerHTML = innerSVG(state.rebuttalSaved.svg);
   pad.append(svg);
   drawAnswerGuides(pad, padItem, lattice);
   if (!showSaved && state.data?.access?.guardar !== false) {
@@ -3250,11 +3290,14 @@ function paintRebuttalPad(host, pad, padItem, showSaved, work) {
   host._padItem = padItem;
 }
 
-function openRebuttal(item, showSaved) {
+function openRebuttal(item, showSaved, debate) {
   const host = rebuttalHost();
   const dialog = host._dialog;
   const work = workForItem(item);
+  const saved = showSaved ? (debate || latestRebuttal(work)) : rebuttalForError(work, debate?.target, debate?.index);
   state.rebuttalItem = item;
+  state.rebuttalTarget = debate || saved;
+  state.rebuttalSaved = saved;
   state.rebuttalFiles = [];
   state.rebuttalUrls = [];
   const head = el("div", { class: "homework-task__dialog-head homework-task__rebuttal-head" });
@@ -3263,8 +3306,10 @@ function openRebuttal(item, showSaved) {
   close.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "close"));
   close.addEventListener("click", closeRebuttal);
   head.append(title, close);
+  const errorLine = String(debate?.errorText || saved?.errorText || "").trim();
+  const note = errorLine ? el("p", { class: "homework-task__rebuttal-error" }, errorLine) : null;
   const lattice = sheetLattice(state.section, currentPage()?.lattice);
-  const savedBox = showSaved ? savedRebuttalBox(work?.rebuttalSvg, { w: item.w, h: item.h }) : { w: item.w, h: item.h };
+  const savedBox = showSaved ? savedRebuttalBox(saved?.svg, { w: item.w, h: item.h }) : { w: item.w, h: item.h };
   const padItem = { id: item.id, kind: item.kind || "respuesta", w: savedBox.w, h: savedBox.h, sheet: item.sheet };
   const pad = el("div", { class: "homework-task__rebuttal-pad" });
   host._pad = pad;
@@ -3285,9 +3330,12 @@ function openRebuttal(item, showSaved) {
   upload.addEventListener("click", () => file.click());
   const send = el("button", { type: "button", class: "button", title: "Enviar" }, "Enviar");
   send.addEventListener("click", () => void sendRebuttal());
-  if (showSaved) send.hidden = true;
+  if (showSaved) {
+    send.hidden = true;
+    upload.hidden = true;
+  }
   foot.append(thumbs, upload, send, file);
-  dialog.replaceChildren(head, pad, foot);
+  dialog.replaceChildren(...[head, note, pad, foot].filter(Boolean));
   paintRebuttalThumbs(host);
   host.hidden = false;
   layoutBars();
@@ -3299,9 +3347,13 @@ async function sendRebuttal() {
   const item = state.rebuttalItem;
   const host = state.rebuttalHost;
   if (!item || !host?._svg || !host._padItem || reviewing) return;
+  const debate = state.rebuttalTarget;
+  if (!debate?.target) return;
   const svg = svgFromInk(host._svg, host._padItem);
-  if (!svg.includes("<path") && !svg.includes("<circle")) {
-    apiFail("Escribe la réplica antes de enviarla.");
+  const hasInk = svg.includes("<path") || svg.includes("<circle");
+  const files = state.rebuttalFiles || [];
+  if (!hasInk && !files.length) {
+    apiFail("Escribe la réplica o adjunta una imagen antes de enviarla.");
     return;
   }
   reviewing = true;
@@ -3309,8 +3361,6 @@ async function sendRebuttal() {
   openReviewProgress("Revisando la réplica");
   paintReviewProgress(0, 1, "Leyendo la réplica");
   try {
-    const blob = await cropSVG(svg, host._padItem);
-    if (!blob) throw new Error("No se pudo recortar la réplica.");
     const promptItem = (state.data.class.items || []).find((row) => row.id === item.pairId) || item;
     const body = new FormData();
     body.set("studentKey", state.studentKey);
@@ -3320,7 +3370,14 @@ async function sendRebuttal() {
     body.set("item", item.id);
     body.set("prompt", unitText(promptItem) || promptItem.id);
     body.set("svg", svg);
-    body.set("image", blob, "replica.png");
+    body.set("target", debate.target);
+    body.set("errorIndex", String(debate.index ?? 0));
+    body.set("errorText", String(debate.errorText || ""));
+    if (hasInk) {
+      const blob = await cropSVG(svg, host._padItem);
+      if (!blob) throw new Error("No se pudo recortar la réplica.");
+      body.set("image", blob, "replica.png");
+    }
     const answerSVG = await itemInkSVG(item);
     if (answerSVG) {
       const answerBlob = await cropSVG(answerSVG, item);
