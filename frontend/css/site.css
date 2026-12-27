@@ -7481,7 +7481,8 @@ body[data-page="agentes"] main {
 .homework-task__grade-writing-label,
 .homework-task__grade-ask-label,
 .homework-task__grade-wrote-label,
-.homework-task__grade-error-label {
+.homework-task__grade-error-label,
+.homework-task__grade-reason-label {
   margin: 0;
   font-size: var(--font-size-sm);
   font-weight: 700;
@@ -7508,7 +7509,8 @@ body[data-page="agentes"] main {
 .homework-task__grade-writing,
 .homework-task__grade-ask,
 .homework-task__grade-wrote,
-.homework-task__grade-error {
+.homework-task__grade-error,
+.homework-task__grade-reason {
   display: flex;
   flex-direction: column;
   gap: var(--rail-gap);
@@ -7521,7 +7523,8 @@ body[data-page="agentes"] main {
 .homework-task__grade-writing-text,
 .homework-task__grade-ask-text,
 .homework-task__grade-wrote-text,
-.homework-task__grade-error-text {
+.homework-task__grade-error-text,
+.homework-task__grade-reason-text {
   margin: 0;
   padding-left: var(--space-padding);
   overflow-wrap: anywhere;
@@ -7706,7 +7709,8 @@ body[data-page="agentes"] main {
   .homework-task__grade-split.one .homework-task__grade-writing-text,
   .homework-task__grade-split.one .homework-task__grade-ask-text,
   .homework-task__grade-split.one .homework-task__grade-wrote-text,
-  .homework-task__grade-split.one .homework-task__grade-error-text {
+  .homework-task__grade-split.one .homework-task__grade-error-text,
+  .homework-task__grade-split.one .homework-task__grade-reason-text {
     font-size: var(--font-size-lg);
   }
 
@@ -7735,7 +7739,8 @@ body[data-page="agentes"] main {
   .homework-task__grade-split.one .homework-task__grade-writing,
   .homework-task__grade-split.one .homework-task__grade-ask,
   .homework-task__grade-split.one .homework-task__grade-wrote,
-  .homework-task__grade-split.one .homework-task__grade-error {
+  .homework-task__grade-split.one .homework-task__grade-error,
+  .homework-task__grade-split.one .homework-task__grade-reason {
     flex: 1 0 0;
     min-height: min-content;
     overflow: auto;
@@ -7745,7 +7750,8 @@ body[data-page="agentes"] main {
   .homework-task__grade-split.one .homework-task__grade-writing-text,
   .homework-task__grade-split.one .homework-task__grade-ask-text,
   .homework-task__grade-split.one .homework-task__grade-wrote-text,
-  .homework-task__grade-split.one .homework-task__grade-error-text {
+  .homework-task__grade-split.one .homework-task__grade-error-text,
+  .homework-task__grade-split.one .homework-task__grade-reason-text {
     padding-left: 0;
     overflow-wrap: break-word;
     word-break: normal;

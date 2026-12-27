@@ -2785,6 +2785,7 @@ function openSavedScore(item) {
     contentScore: work.contentScore,
     correct: work.correct,
     narration: work.narration,
+    reasoning: work.reasoning,
     average: work.score,
   };
   if (Object.prototype.hasOwnProperty.call(work, "answer")) data.answer = work.answer;
@@ -2811,6 +2812,7 @@ async function applyItemReview(item, data) {
   if (data.contentScore != null && data.contentScore !== "") work.contentScore = data.contentScore;
   if (data.correct === true || data.correct === false) work.correct = data.correct;
   if (data.narration != null) work.narration = data.narration;
+  if (data.reasoning != null) work.reasoning = data.reasoning;
   if (Object.prototype.hasOwnProperty.call(data, "answer")) work.answer = data.answer;
   if (Array.isArray(data.writing)) work.writing = data.writing;
   if (data.writingScore != null && data.writingScore !== "") work.writingScore = data.writingScore;
@@ -3032,6 +3034,14 @@ function showScore(rows, average) {
     } else if (note) {
       block.append(el("p", {}, note));
       lines.push(note);
+    }
+    const reasoning = String(row.data?.reasoning || "").trim();
+    if (reasoning) {
+      const reasonBox = el("div", { class: "homework-task__grade-reason" });
+      reasonBox.append(el("p", { class: "homework-task__grade-reason-label" }, "Razonamiento"));
+      reasonBox.append(el("p", { class: "homework-task__grade-reason-text" }, reasoning));
+      block.append(reasonBox);
+      lines.push(`Razonamiento: ${reasoning}`);
     }
     body.append(block);
   }

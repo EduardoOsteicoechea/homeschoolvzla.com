@@ -205,6 +205,7 @@ type homeworkV2WorkDoc struct {
 	ContentScore *int      `json:"contentScore" bson:"content_score,omitempty"`
 	Correct      *bool     `json:"correct" bson:"correct,omitempty"`
 	Narration    string    `json:"narration,omitempty" bson:"narration,omitempty"`
+	Reasoning    string    `json:"reasoning,omitempty" bson:"reasoning,omitempty"`
 	Answer       string    `json:"answer,omitempty" bson:"answer,omitempty"`
 	Writing      []string  `json:"writing,omitempty" bson:"writing,omitempty"`
 	WritingScore *int      `json:"writingScore" bson:"writing_score,omitempty"`
@@ -2358,7 +2359,7 @@ func (a *App) postHomeworkV2ReviewItemHandler(w http.ResponseWriter, r *http.Req
 	now := time.Now().UTC()
 	correct := content == 100
 	set := bson.M{
-		"score": score, "content_score": content, "correct": correct, "narration": item.Narration, "answer": item.Answer, "writing": item.Writing, "reviewed_at": now, "updated_at": now,
+		"score": score, "content_score": content, "correct": correct, "narration": item.Narration, "reasoning": item.Reasoning, "answer": item.Answer, "writing": item.Writing, "reviewed_at": now, "updated_at": now,
 		"owner_id": ownerID, "student_key": studentKey, "plan_day": planDay, "section": section, "sheet": sheet, "item_id": itemID,
 	}
 	if item.WritingScore != nil {
@@ -2383,7 +2384,7 @@ func (a *App) postHomeworkV2ReviewItemHandler(w http.ResponseWriter, r *http.Req
 	reviewNote(ctx, "nota", fmt.Sprintf("%d", score))
 	a.mustLogf(r, "homework.v2.review.done", "day", planDay, "section", section, "item", itemID, "score", score, "ms", time.Since(started).Milliseconds())
 	out := map[string]any{
-		"score": score, "contentScore": content, "correct": correct, "narration": item.Narration, "answer": item.Answer, "writing": item.Writing, "average": average,
+		"score": score, "contentScore": content, "correct": correct, "narration": item.Narration, "reasoning": item.Reasoning, "answer": item.Answer, "writing": item.Writing, "average": average,
 	}
 	if item.WritingScore != nil {
 		out["writingScore"] = *item.WritingScore

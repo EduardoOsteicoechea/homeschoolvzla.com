@@ -904,11 +904,11 @@ func (a *App) gradeText(ctx context.Context, target pdf.ReviewTarget, sheet stri
 	}
 	user := a.reviewJudgeUser(ctx, age, sheet, target.Prompt, "", false)
 	for try := 0; try < 2; try++ {
-		raw, err := askReview(ctx, "nota", reviewJudgeSystem, user, crop, 720)
+		raw, err := askReview(ctx, "nota", reviewJudgeSystem, user, crop, 1400)
 		if err != nil {
 			continue
 		}
-		score, note, _, cuento, parsed := parseJudge(raw)
+		score, note, _, cuento, reasoning, parsed := parseJudge(raw)
 		if !parsed {
 			continue
 		}
@@ -919,7 +919,11 @@ func (a *App) gradeText(ctx context.Context, target pdf.ReviewTarget, sheet stri
 			item.Narration = ""
 		}
 		item.Cuento = cuento
+		item.Reasoning = reasoning
 		reviewNote(ctx, "nota", fmt.Sprintf("%d %s", item.Score, item.Narration))
+		if item.Reasoning != "" {
+			reviewNote(ctx, "razonamiento", reviewClip(item.Reasoning, 400))
+		}
 		return item
 	}
 	reviewNote(ctx, "nota", "no se pudo leer el JSON")
@@ -963,11 +967,11 @@ func (a *App) gradeDrawing(ctx context.Context, target pdf.ReviewTarget, crop []
 	image := base64.StdEncoding.EncodeToString(crop)
 	user := a.reviewJudgeUser(ctx, age, sheet, target.Prompt, "", true)
 	for try := 0; try < 2; try++ {
-		raw, err := askReview(ctx, "dibujo", reviewDrawSystem, user, crop, 720)
+		raw, err := askReview(ctx, "dibujo", reviewDrawSystem, user, crop, 1400)
 		if err != nil {
 			continue
 		}
-		score, note, visto, cuento, parsed := parseJudge(raw)
+		score, note, visto, cuento, reasoning, parsed := parseJudge(raw)
 		if !parsed {
 			continue
 		}
@@ -976,7 +980,11 @@ func (a *App) gradeDrawing(ctx context.Context, target pdf.ReviewTarget, crop []
 		item.Correct = score == 100
 		item.Narration = note
 		item.Cuento = cuento
+		item.Reasoning = reasoning
 		reviewNote(ctx, "dibujo", fmt.Sprintf("%d %s", score, visto))
+		if item.Reasoning != "" {
+			reviewNote(ctx, "razonamiento", reviewClip(item.Reasoning, 400))
+		}
 		return item, image
 	}
 	reviewNote(ctx, "dibujo", "no se pudo leer el JSON")
@@ -1499,6 +1507,7 @@ func reviewPublicItems(read reviewRead, images []string) []map[string]any {
 			"correct":   fill.Correct,
 			"narration": fill.Narration,
 			"cuento":    reviewCuento(item, fill.Prompt, fill.Answer, fill.Narration, score),
+			"reasoning": item.Reasoning,
 			"score":     score,
 			"page":      item.Page,
 			"region":    item.Region,

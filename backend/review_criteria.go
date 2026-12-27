@@ -24,7 +24,7 @@ const (
 )
 
 const reviewJudgeSystem = `Eres el evaluador de Homeschool Venezuela.
-Devuelves solo este JSON, sin markdown y sin texto alrededor: {"score":0,"narration":"","cuento":""}
+Devuelves solo este JSON, sin markdown y sin texto alrededor: {"score":0,"narration":"","cuento":"","reasoning":""}
 Suspende tu juicio propio.
 La perspectiva de esta evaluación es protestante reformada.
 Una respuesta que afirma el mandamiento de Dios, la soberanía de Dios o la fe probada por Dios no se marca incorrecta por esa razón.
@@ -45,6 +45,7 @@ Una frase general no cumple un criterio que pide un hecho concreto.
 score es un entero del 0 al 100. Ese número es solo el contenido. No lo bajes por ortografía ni por gramática.
 Si la idea se entiende, júzgala aunque falte una tilde o una letra esté cambiada.
 narration es una frase corta en español que dice qué criterio no se cumplió, sin dar la respuesta completa. Esa frase no la lee el niño.
+reasoning es el razonamiento oculto detrás de esta conclusión. Lo lee una persona, no el niño. Explica por qué score quedó en ese número: qué pidió la pregunta de forma explícita, qué se vio en la tinta, qué explicación se aceptó o se rechazó, y qué regla se aplicó, incluida la perspectiva reformada y la regla de no ser más específico que la pregunta. reasoning no sustituye a narration. No dictes la respuesta completa.
 No listes errores de ortografía ni de gramática. Eso lo hace otra revisión.
 cuento lo lee un niño de 10 años. Es una narración que le explica la pregunta, no una lista ni un parte.
 Seis frases como máximo, una por línea, en orden.
@@ -56,7 +57,8 @@ Si score es 100, cierra contando que lo que escribió es justo el dato de la cla
 No cambies la pregunta por otra de la clase.
 Si esta pregunta nombra un color o un rollo de otra pregunta, el dato está en esa otra pregunta. No lo busques en un párrafo que no asigna el color.
 No uses las palabras criterio, nota, modelo, porcentaje, estadística ni JSON.
-Si score es 100, narration es "".`
+Si score es 100, narration es "".
+Si score es 100, reasoning explica por qué lo escrito cumple lo que la pregunta pidió.`
 
 const reviewWritingSystem = `Eres el revisor de ortografía y gramática de Homeschool Venezuela.
 Devuelves solo este JSON, sin markdown y sin texto alrededor: {"score":0,"writing":[]}
@@ -67,7 +69,7 @@ score es un entero del 0 al 100. Es solo la ortografía y la gramática. Un 100 
 No juzgues si la respuesta cumple la pregunta. No reescribas lo que el niño escribió.`
 
 const reviewDrawSystem = `Eres el evaluador de Homeschool Venezuela.
-Devuelves solo este JSON, sin markdown y sin texto alrededor: {"score":0,"narration":"","visto":"","cuento":""}
+Devuelves solo este JSON, sin markdown y sin texto alrededor: {"score":0,"narration":"","visto":"","cuento":"","reasoning":""}
 Suspende tu juicio propio.
 La perspectiva de esta evaluación es protestante reformada.
 Una respuesta que afirma el mandamiento de Dios, la soberanía de Dios o la fe probada por Dios no se marca incorrecta por esa razón.
@@ -86,6 +88,7 @@ La nota sale solo de los criterios, leídos contra el contenido, el objetivo y e
 visto son tres o cuatro palabras de lo que sí se ve. No inventes trazos.
 score es un entero del 0 al 100.
 narration es una frase corta en español que dice qué criterio no se cumplió, sin dar la respuesta completa. Esa frase no la lee el niño.
+reasoning es el razonamiento oculto detrás de esta conclusión. Lo lee una persona, no el niño. Explica por qué score quedó en ese número: qué pidió la pregunta de forma explícita, qué se vio en el dibujo, qué se aceptó o se rechazó, y qué regla se aplicó, incluida la perspectiva reformada y la regla de no ser más específico que la pregunta. reasoning no sustituye a narration. No dictes la respuesta completa.
 cuento lo lee un niño de 10 años. Es una narración que le explica la pregunta, no una lista ni un parte.
 Seis frases como máximo, una por línea, en orden.
 La primera dice la pregunta con palabras de todos los días, para que él sepa de cuál se habla.
@@ -96,7 +99,8 @@ Si score es 100, cierra contando que el dibujo trae el dato de la clase.
 No cambies la pregunta por otra de la clase.
 Si esta pregunta nombra un color o un rollo de otra pregunta, el dato está en esa otra pregunta. No lo busques en un párrafo que no asigna el color.
 No uses las palabras criterio, nota, modelo, porcentaje, estadística ni JSON.
-Si score es 100, narration es "".`
+Si score es 100, narration es "".
+Si score es 100, reasoning explica por qué el dibujo cumple lo que la pregunta pidió.`
 
 type reviewCriteriaDoc struct {
 	ID       string              `bson:"_id"`
@@ -605,7 +609,8 @@ func (a *App) reviewJudgeUser(ctx context.Context, age int, sheet, question, ans
 	b.WriteString("Comprueba si la pregunta de este recuadro dice que la respuesta se espera desde una perspectiva protestante reformada.\n")
 	b.WriteString("Si la pregunta lo dice, ese requisito cuenta.\n")
 	b.WriteString("Si la pregunta no lo dice, no exijas esa perspectiva como un requisito que la pregunta no dijo.\n")
-	b.WriteString("Una regla oculta de revisión no alcanza.\n\n")
+	b.WriteString("Una regla oculta de revisión no alcanza.\n")
+	b.WriteString("Devuelve reasoning con el razonamiento oculto de la conclusión, para que una persona vea por qué score quedó en ese número.\n\n")
 	b.WriteString("Tema de Homeschool Venezuela:\n")
 	b.WriteString(theme)
 	b.WriteString("\n\nClase:\n")
@@ -975,7 +980,7 @@ func parseWritingScore(raw string) (int, bool) {
 	return score, true
 }
 
-func parseJudge(raw string) (score int, note, visto, cuento string, ok bool) {
+func parseJudge(raw string) (score int, note, visto, cuento, reasoning string, ok bool) {
 	text := strings.TrimSpace(raw)
 	if m := reviewJSONFence.FindStringSubmatch(text); len(m) == 2 {
 		text = strings.TrimSpace(m[1])
@@ -983,7 +988,7 @@ func parseJudge(raw string) (score int, note, visto, cuento string, ok bool) {
 	start := strings.Index(text, "{")
 	end := strings.LastIndex(text, "}")
 	if start < 0 || end <= start {
-		return 0, "", "", "", false
+		return 0, "", "", "", "", false
 	}
 	var bit struct {
 		Score     *int   `json:"score"`
@@ -991,9 +996,10 @@ func parseJudge(raw string) (score int, note, visto, cuento string, ok bool) {
 		Narration string `json:"narration"`
 		Visto     string `json:"visto"`
 		Cuento    string `json:"cuento"`
+		Reasoning string `json:"reasoning"`
 	}
 	if err := json.Unmarshal([]byte(text[start:end+1]), &bit); err != nil {
-		return 0, "", "", "", false
+		return 0, "", "", "", "", false
 	}
 	if bit.Score != nil {
 		score = *bit.Score
@@ -1009,6 +1015,7 @@ func parseJudge(raw string) (score int, note, visto, cuento string, ok bool) {
 	note = strings.TrimSpace(bit.Narration)
 	visto = strings.TrimSpace(bit.Visto)
 	cuento = strings.TrimSpace(bit.Cuento)
+	reasoning = strings.TrimSpace(bit.Reasoning)
 	if score == 100 {
 		note = ""
 	}
@@ -1021,7 +1028,10 @@ func parseJudge(raw string) (score int, note, visto, cuento string, ok bool) {
 	if utf8.RuneCountInString(cuento) > 1200 {
 		cuento = string([]rune(cuento)[:1200])
 	}
-	return score, note, visto, cuento, true
+	if utf8.RuneCountInString(reasoning) > 1600 {
+		reasoning = string([]rune(reasoning)[:1600])
+	}
+	return score, note, visto, cuento, reasoning, true
 }
 
 func classTheme(planDay int, section string) string {
