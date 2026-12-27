@@ -21,6 +21,14 @@ En las clases nuevas de Biblia, porque la pregunta y la revisión tienen que ten
 
 Al revisar Biblia, la metadata que se manda a la IA incluye los versículos de ese día. Si hay un error, esa metadata pide decir qué parte del texto no se consideró: los versículos que el análisis debía usar.
 
+## Citas de cada pregunta
+
+Solo en Biblia: cada pregunta lleva un arreglo de citas posibles. Ese arreglo vive en `biblia.review.json`, en el campo `citations`. No se imprime en la hoja y no se le dicta al niño.
+
+Ninguna respuesta de Biblia puede quedar sin una cita. La revisión exige que lo escrito nombre una de esas citas posibles, o un versículo de ese mismo tramo. Si la respuesta no trae cita, el contenido no queda en 100.
+
+En las clases nuevas de Biblia, la pregunta misma pide esa cita, porque la revisión no puede ser más específica que la pregunta. Esta regla no reescribe las preguntas de los días ya publicados.
+
 ```text
 ❌ BAD: una explicación, «Lo que aprendes hoy», o un dibujo antes de las preguntas
 ✅ GOOD: la cita, una fila en blanco, y las quince preguntas
@@ -30,4 +38,6 @@ Al revisar Biblia, la metadata que se manda a la IA incluye los versículos de e
 ✅ GOOD: cada pregunta dice el tipo de respuesta, como el día 59; si hay sí o no, también pide la oración
 ❌ BAD: reescribir la Biblia del día 58 para cumplir esta regla
 ✅ GOOD: el día 58 se queda como está; desde el día 59 la Biblia nueva nace así
+❌ BAD: una pregunta de Biblia sin arreglo de citas, o una respuesta sin cita que igual queda en 100
+✅ GOOD: cada pregunta de Biblia publica `citations`, y una respuesta sin cita no queda perfecta
 ```

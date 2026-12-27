@@ -832,6 +832,32 @@ function canInk() {
   return state.mode === "activity" || state.mode === "pair" || state.mode === "dictate";
 }
 
+function sheetHandOnly() {
+  return state.mode === "sheet";
+}
+
+function askAdvanceLocked() {
+  return state.mode === "activity";
+}
+
+function askPerfect(index) {
+  return unitScore(askUnits()[index]) === 100;
+}
+
+function firstOpenAsk() {
+  const units = askUnits();
+  for (let i = 0; i < units.length; i += 1) {
+    if (unitScore(units[i]) !== 100) return i;
+  }
+  return Math.max(0, units.length - 1);
+}
+
+function canOpenAsk(index) {
+  if (!askAdvanceLocked()) return true;
+  if (index <= state.askAt) return true;
+  return index <= firstOpenAsk();
+}
+
 function pencilControl() {
   const wrap = el("span", { class: "site-rail__pencil-wrap" });
   const write = canInk();
@@ -1254,7 +1280,7 @@ function openBoard() {
   if (readPane) readPane.hidden = true;
   if (zoomPane) zoomPane.hidden = true;
   if (compareModal) compareModal.hidden = true;
-  document.body.classList.remove("homework-progress-rail-on", "homework-zoom-rail-on", "homework-pair-rail-on", "homework-dictate-rail-on");
+  document.body.classList.remove("homework-progress-rail-on", "homework-zoom-rail-on", "homework-pair-rail-on", "homework-dictate-rail-on", "homework-ask-lock");
   modal.hidden = false;
   if (state.planDay >= FROM_DAY) void showWeek(Math.ceil(state.planDay / 5));
   else if (state.studentKey) openLevels();
@@ -3054,7 +3080,7 @@ function showScore(rows, average) {
       copy.textContent = "No se pudo copiar";
     }
   });
-  const pass = band !== "mid" && band !== "bad";
+  const pass = one && askAdvanceLocked() ? questionScore === 100 : band !== "mid" && band !== "bad";
   const again = el("button", { type: "button", class: "button", title: pass ? "Continuar" : "Repetir" }, pass ? "Continuar" : "Repetir");
   again.addEventListener("click", () => {
     host.hidden = true;
@@ -3098,8 +3124,8 @@ function openSheetItem(item) {
   const index = answers.findIndex((row) => row.id === item.id || row.pairId === item.id || row.id === item.pairId);
   if (index < 0) return;
   hideScore();
-  state.askAt = index;
   state.mode = isDictatePage() ? "dictate" : "activity";
+  state.askAt = state.mode === "activity" ? Math.min(index, firstOpenAsk()) : index;
   if (state.mode === "dictate") state.dictateAt = 0;
   if (state.tool !== "erase") state.tool = "draw";
   const sheet = answerSheetIndex();
@@ -3124,7 +3150,8 @@ function setMode(mode) {
     state.askAt = 0;
   }
   if (mode === "dictate") state.dictateAt = 0;
-  if (!canInk() && state.tool === "pan") state.tool = "draw";
+  if (mode === "sheet") state.tool = "pan";
+  else if (!canInk() && state.tool === "pan") state.tool = "draw";
   if (canInk() && state.tool !== "erase" && state.tool !== "pan") state.tool = "draw";
   const needAnswers = mode === "activity" || mode === "pair" || mode === "dictate";
   const sheet = needAnswers ? answerSheetIndex() : state.sheet;
@@ -3143,7 +3170,7 @@ function paintModes() {
   if (document.body.classList.contains("homework-plan-sheet") || !state.data?.class) {
     if (readPane) readPane.hidden = true;
     if (zoomPane) zoomPane.hidden = true;
-    document.body.classList.remove("homework-progress-rail-on", "homework-zoom-rail-on", "homework-pair-rail-on", "homework-dictate-rail-on");
+    document.body.classList.remove("homework-progress-rail-on", "homework-zoom-rail-on", "homework-pair-rail-on", "homework-dictate-rail-on", "homework-ask-lock");
     layoutBars();
     return;
   }
@@ -3151,7 +3178,8 @@ function paintModes() {
   const askOn = state.mode === "activity" || state.mode === "pair" || state.mode === "dictate";
   const dictateOn = state.mode === "dictate" || (askOn && isDictatePage());
   document.body.classList.toggle("homework-progress-rail-on", classOn || askOn);
-  document.body.classList.toggle("homework-zoom-rail-on", askOn);
+  document.body.classList.toggle("homework-zoom-rail-on", askOn || state.mode === "sheet");
+  document.body.classList.toggle("homework-ask-lock", state.mode === "activity");
   document.body.classList.toggle("homework-pair-rail-on", state.mode === "pair");
   document.body.classList.toggle("homework-dictate-rail-on", dictateOn && state.data?.access?.dictado !== false);
   layoutBars();
@@ -3387,7 +3415,7 @@ function paintProgress() {
   const askOn = state.mode === "activity" || state.mode === "pair";
   fillProgress(progressRail, classOn ? classUnits() : askOn ? askUnits() : [], classOn ? state.classAt : state.askAt, (index, unit) => {
     if (classOn) state.classAt = index;
-    else state.askAt = index;
+    else if (canOpenAsk(index)) state.askAt = index;
     hideScore();
     paintModes();
   }, () => {
@@ -3399,12 +3427,12 @@ function paintProgress() {
     }
   }, () => {
     if (classOn) stepClassSlide(1);
-    else {
+    else if (!askAdvanceLocked() || askPerfect(state.askAt)) {
       hideScore();
       state.askAt = Math.min(askUnits().length - 1, state.askAt + 1);
       paintModes();
     }
-  }, classOn ? classSpeakButton() : null);
+  }, classOn ? classSpeakButton() : null, !classOn && askOn);
   fillProgress(pairRail, state.mode === "pair" ? askUnits() : [], state.askAt, (index) => {
     state.askAt = index;
     hideScore();
@@ -3429,20 +3457,29 @@ function revealProgressDot(dots) {
   });
 }
 
-function fillProgress(rail, units, at, onPick, onPrev, onNext, speak) {
+function fillProgress(rail, units, at, onPick, onPrev, onNext, speak, questionRail) {
   if (!rail) return;
   const label = keepBarLabel(rail, rail === pairRail ? "Preguntas" : "Progreso");
   rail.replaceChildren(label);
   const dots = el("div", { class: "homework-progress-rail__dots" });
   const list = el("div", { class: "homework-task__zoom-dots" });
+  const lockAsk = Boolean(questionRail) && askAdvanceLocked();
   units.forEach((unit, index) => {
     const button = el("button", { type: "button", class: "homework-task__zoom-dot", title: String(index + 1) }, String(index + 1));
     if (index === at) button.setAttribute("aria-current", "true");
     const score = unitScore(unit);
-    const band = score == null ? "" : scoreBand(score);
-    if (band) {
-      button.dataset.mark = band;
-      button.title = `Pregunta ${index + 1}. Ver por qué quedó ${score}`;
+    if (lockAsk) {
+      if (score === 100) {
+        button.dataset.mark = "ok";
+        button.title = `Pregunta ${index + 1}. Ver por qué quedó ${score}`;
+      }
+      if (!canOpenAsk(index)) button.disabled = true;
+    } else {
+      const band = score == null ? "" : scoreBand(score);
+      if (band) {
+        button.dataset.mark = band;
+        button.title = `Pregunta ${index + 1}. Ver por qué quedó ${score}`;
+      }
     }
     button.addEventListener("click", () => onPick(index, unit));
     list.append(button);
@@ -3451,7 +3488,7 @@ function fillProgress(rail, units, at, onPick, onPrev, onNext, speak) {
   const nav = el("div", { class: "homework-progress-rail__nav" });
   if (speak) nav.append(speak);
   const prev = railButton("Anterior", onPrev, { icon: "expand_less" });
-  const next = railButton("Siguiente", onNext, { icon: "expand_more" });
+  const next = railButton("Siguiente", onNext, { icon: "expand_more", disabled: lockAsk && !askPerfect(at) });
   nav.append(prev, next);
   rail.append(dots, nav);
   revealProgressDot(dots);
@@ -3499,6 +3536,14 @@ function paintDictateRail() {
 function paintZoomRail() {
   if (!zoomRail) return;
   const tools = el("div", { class: "homework-task__zoom-tools" });
+  if (sheetHandOnly()) {
+    if (state.tool !== "pan") state.tool = "pan";
+    if (stage) stage.dataset.tool = "pan";
+    tools.append(railButton("Mover", () => setTool("pan"), { icon: "pan_tool", pressed: true }));
+    zoomRail.replaceChildren(keepBarLabel(zoomRail, "Actividad"), tools);
+    layoutBars();
+    return;
+  }
   tools.append(
     railButton("Mover", () => setTool(state.tool === "pan" ? "draw" : "pan"), { icon: "pan_tool", pressed: state.tool === "pan" }),
     pencilControl(),
@@ -3717,7 +3762,7 @@ function paintDrawRail() {
     sheets.append(railButton(`Hoja ${page.index}, ${kind}`, () => {
       state.sheet = page.index;
       state.mode = "sheet";
-      if (state.tool === "pan") state.tool = "draw";
+      state.tool = "pan";
       resetView();
       rememberURL();
       void paint();

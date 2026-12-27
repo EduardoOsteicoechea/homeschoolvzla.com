@@ -888,18 +888,20 @@ func (a *App) gradeText(ctx context.Context, target pdf.ReviewTarget, sheet stri
 	item := reviewItem{Prompt: target.Prompt, Answer: answer}
 	a.gradeWritingFromInk(ctx, &item, target.Prompt, crop)
 	pack := reviewPackFrom(ctx)
-	if meta, ok := pdf.ReviewAnswerMetaFor(pack.planDay, pack.section, target.Prompt); ok && meta.Kind == "number" {
-		got := reviewNumber(answer)
-		want := reviewNumber(meta.Expected)
-		if got != "" && want != "" {
-			item.Correct = got == want
-			if item.Correct {
-				item.Score = 100
-			} else {
-				item.Narration = "El número no es el que pide la pregunta."
+	if pack.section != "bib" {
+		if meta, ok := pdf.ReviewAnswerMetaFor(pack.planDay, pack.section, target.Prompt); ok && meta.Kind == "number" {
+			got := reviewNumber(answer)
+			want := reviewNumber(meta.Expected)
+			if got != "" && want != "" {
+				item.Correct = got == want
+				if item.Correct {
+					item.Score = 100
+				} else {
+					item.Narration = "El número no es el que pide la pregunta."
+				}
+				reviewNote(ctx, "nota", fmt.Sprintf("%d %s", item.Score, item.Narration))
+				return item
 			}
-			reviewNote(ctx, "nota", fmt.Sprintf("%d %s", item.Score, item.Narration))
-			return item
 		}
 	}
 	user := a.reviewJudgeUser(ctx, age, sheet, target.Prompt, "", false)

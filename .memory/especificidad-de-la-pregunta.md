@@ -34,6 +34,6 @@ La revisión de contenido ya dice que la perspectiva de la evaluación es protes
 
 ## Dónde se escribe y dónde se revisa
 
-La regla de redacción está en `.cursor/rules/class-creator.mdc`. El manual del día está en `.cursor/rules/pedir-clases.mdc`. La metadata de revisión está en `.cursor/rules/review-question-meta.mdc`. Biblia sigue también `.cursor/rules/biblia.mdc`.
+La regla de redacción está en `.cursor/rules/class-creator.mdc`. El manual del día está en `.cursor/rules/pedir-clases.mdc`. La metadata de revisión está en `.cursor/rules/review-question-meta.mdc`. Biblia sigue también `.cursor/rules/biblia.mdc`. En Biblia, cada pregunta lleva `citations`. En las clases nuevas de Biblia, la pregunta pide esa cita, porque la revisión exige una cita y no puede ser más específica que la pregunta.
 
 El juez de contenido lee esa misma regla en `backend/review_criteria.go`: el sistema del texto, el del dibujo, el mensaje de usuario y el bloque de la respuesta esperada. Ese mismo juez comprueba si la pregunta dijo la perspectiva protestante reformada. También devuelve `reasoning`, el razonamiento oculto de la conclusión, y la revisión lo guarda y lo muestra. La ortografía no cambia.

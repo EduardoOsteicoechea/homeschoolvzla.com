@@ -630,6 +630,8 @@ func (a *App) reviewJudgeUser(ctx context.Context, age int, sheet, question, ans
 			b.WriteString("\n\n")
 			b.WriteString(block)
 		}
+		b.WriteString("\n\n")
+		b.WriteString(bibleCitationRule(pack.planDay, question))
 	}
 	b.WriteString("\nLa nota es solo de esta pregunta. Las otras preguntas son contexto. Si esta habla de un color o de un rollo, el dato está en la pregunta que pide pintar, no en otro párrafo de la clase.\n\n")
 	if drawing {
@@ -697,6 +699,21 @@ func bibleReviewVerseBlock(planDay int) string {
 	return strings.TrimSpace(b.String())
 }
 
+func bibleCitationRule(planDay int, question string) string {
+	var b strings.Builder
+	b.WriteString("Cita de esta respuesta de Biblia. Ninguna respuesta de Biblia puede quedar sin una cita.\n")
+	if meta, ok := pdf.ReviewAnswerMetaFor(planDay, "bib", question); ok {
+		if cites := pdf.ReviewAnswerCitations(meta); len(cites) > 0 {
+			b.WriteString("Citas posibles de esta pregunta: ")
+			b.WriteString(strings.Join(cites, "; "))
+			b.WriteString(".\n")
+			b.WriteString("La respuesta tiene que nombrar una de esas citas, o un versículo de ese mismo tramo.\n")
+		}
+	}
+	b.WriteString("Si lo escrito no trae una cita, el contenido no queda en 100. narration dice que faltó la cita. No dictes la cita completa.\n")
+	return strings.TrimSpace(b.String())
+}
+
 func bibleReviewVerses(planDay int) []string {
 	sections, err := readPlanDaySheet(comparisonHTMLRoot(), planDay)
 	if err != nil {
@@ -753,6 +770,9 @@ func reviewAnswerMetaLines(meta pdf.ReviewAnswerMeta) []string {
 	}
 	if example := strings.TrimSpace(meta.Example); example != "" {
 		lines = append(lines, "Ejemplo aceptable: "+example)
+	}
+	if cites := pdf.ReviewAnswerCitations(meta); len(cites) > 0 {
+		lines = append(lines, "Citas posibles: "+strings.Join(cites, "; "))
 	}
 	return lines
 }

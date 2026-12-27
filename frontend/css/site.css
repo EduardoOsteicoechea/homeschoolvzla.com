@@ -5999,6 +5999,17 @@ body.homework-zoom-rail-on:has(.site-menu:not([hidden])) .homework-progress-rail
   line-height: 1;
 }
 
+body.homework-ask-lock .homework-progress-rail .homework-task__zoom-dot:not([data-mark]) {
+  background: var(--color-border);
+  color: var(--color-muted);
+}
+
+body.homework-ask-lock .homework-progress-rail .homework-task__zoom-dot[aria-current="true"]:not([data-mark]) {
+  background: var(--color-border);
+  color: var(--color-text);
+  box-shadow: inset 0 0 0 var(--border-width) var(--color-text);
+}
+
 .homework-progress-rail__nav {
   display: flex;
   flex: 0 0 auto;

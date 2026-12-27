@@ -18,14 +18,16 @@ Lee esta carpeta antes de tocar código. Está escrita para que un modelo sin co
 5. `escritorio.md`: el cliente WPF ya no está en el repositorio.
 6. `fragmentos-de-hoja.md`: por qué los recuadros de pregunta y de respuesta conservan la medida de la hoja carta, y por qué el borde de la respuesta queda siempre visible.
 7. `especificidad-de-la-pregunta.md`: en las clases nuevas, la pregunta dice cada requisito que la revisión va a calificar, y la revisión nunca es más específica que la pregunta. La pregunta misma dice que la respuesta se espera desde una perspectiva protestante reformada.
-8. `roadmap.md`: lo que ya se hizo, versión por versión, y lo que sigue.
+8. `hoja-dibujo-y-citas.md`: en la vista de hoja la barra 3 solo lleva la mano; se dibuja en el par, en la actividad y en el dictado; en la actividad inmersiva no se avanza hasta el 100; cada pregunta de Biblia lleva citas posibles y ninguna respuesta de Biblia queda sin cita.
+9. `roadmap.md`: lo que ya se hizo, versión por versión, y lo que sigue.
 
 ## Reglas que más se rompen
 
 - Todo cambio de la app va solo en la web (`.cursor/rules/web-and-android.mdc`). El escritorio y Android ya no están en el repositorio.
 - El respaldo hasta el día 56 está en v1; desde el 57, y todo cambio de clases, van en v2 (`.cursor/rules/respaldo-v1-v2.mdc`).
 - Desde el día 59 la clase se crea en el creador (`.cursor/rules/class-creator.mdc`). Pedir una clase nueva la genera con esas medidas. Los días 1 a 58 no se rehacen con esa regla.
-- Desde el día 59, Biblia sigue `.cursor/rules/biblia.mdc`: sin explicación, la cita primero, una fila en blanco y después las quince preguntas. Cada pregunta dice el tipo de respuesta, como el día 59. Los días 1 a 58 no se reescriben. Al revisar Biblia, si hay un error, la metadata de la IA nombra los versículos que el análisis debía usar.
+- Desde el día 59, Biblia sigue `.cursor/rules/biblia.mdc`: sin explicación, la cita primero, una fila en blanco y después las quince preguntas. Cada pregunta dice el tipo de respuesta, como el día 59. Los días 1 a 58 no se reescriben. Al revisar Biblia, si hay un error, la metadata de la IA nombra los versículos que el análisis debía usar. Cada pregunta de Biblia lleva `citations`. Ninguna respuesta de Biblia queda sin cita (`hoja-dibujo-y-citas.md`).
+- En la vista de hoja la barra 3 solo lleva la mano. Se dibuja en el par inmersivo, en la actividad inmersiva y en el dictado. La clase inmersiva no deja dibujar. En la actividad inmersiva no se pasa a la pregunta siguiente hasta el 100, y los cuadritos siguen grises hasta ese 100 (`hoja-dibujo-y-citas.md`).
 - Los recuadros de pregunta y de respuesta conservan la proporción y la medida de la hoja carta. El recuadro de respuesta queda siempre visible, dashed `#ccc` y sin fondo (`.cursor/rules/fragmentos-hoja.mdc`).
 - Toda evaluación de IA pone primero el contenedor de ortografía y gramática, pase o falle. La ortografía mira la tinta en un pedido propio, con su puntaje. El contenido mira la misma tinta en otro pedido y no baja por ortografía. Esos errores se leen en pastillas (`.cursor/rules/review-question-meta.mdc`).
 - En las clases nuevas, la pregunta dice de forma explícita cada requisito que la revisión va a calificar. La especificidad de la pregunta iguala la mayor especificidad de la respuesta esperada, del ejemplo y de la revisión. Si hay que explicar una distinción, la pregunta lo dice. Lo que la pregunta deja abierto se acepta con cualquier explicación válida. La revisión nunca es más específica que la pregunta. Faltar un requisito que la pregunta sí dijo sigue siendo un fallo. Esta regla no reescribe las preguntas de los días ya publicados (`.cursor/rules/class-creator.mdc`, `especificidad-de-la-pregunta.md`).

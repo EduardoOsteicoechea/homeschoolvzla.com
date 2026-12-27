@@ -12,11 +12,12 @@ var reviewMetaFiles embed.FS
 
 // ReviewAnswerMeta is the expected answer and the answer type for one question.
 type ReviewAnswerMeta struct {
-	N        int    `json:"n"`
-	Prompt   string `json:"prompt"`
-	Expected string `json:"expected"`
-	Kind     string `json:"kind"`
-	Example  string `json:"example"`
+	N         int      `json:"n"`
+	Prompt    string   `json:"prompt"`
+	Expected  string   `json:"expected"`
+	Kind      string   `json:"kind"`
+	Example   string   `json:"example"`
+	Citations []string `json:"citations"`
 }
 
 type reviewMetaDoc struct {
@@ -48,7 +49,29 @@ func ReviewAnswerMetas(planDay int, section string) []ReviewAnswerMeta {
 
 // ReviewAnswerMetaReady reports whether a published note has any review field.
 func ReviewAnswerMetaReady(row ReviewAnswerMeta) bool {
-	return strings.TrimSpace(row.Expected) != "" || strings.TrimSpace(row.Kind) != "" || strings.TrimSpace(row.Example) != ""
+	return strings.TrimSpace(row.Expected) != "" || strings.TrimSpace(row.Kind) != "" || strings.TrimSpace(row.Example) != "" || len(cleanCitations(row.Citations)) > 0
+}
+
+func cleanCitations(in []string) []string {
+	out := make([]string, 0, len(in))
+	seen := map[string]struct{}{}
+	for _, item := range in {
+		item = strings.TrimSpace(item)
+		if item == "" {
+			continue
+		}
+		if _, dup := seen[item]; dup {
+			continue
+		}
+		seen[item] = struct{}{}
+		out = append(out, item)
+	}
+	return out
+}
+
+// ReviewAnswerCitations returns the published possible citations of one question.
+func ReviewAnswerCitations(row ReviewAnswerMeta) []string {
+	return cleanCitations(row.Citations)
 }
 
 // ReviewAnswerMetaFor finds the note whose prompt is inside the question text.
