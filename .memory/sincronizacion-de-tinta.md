@@ -91,7 +91,7 @@ Comparar en v2 lee la misma ruta que v1: `GET /api/eoschool/curriculum/compariso
 
 En la actividad y en el par, Deshacer vuelve a la tinta de antes de esa acción, también si fue un borrado, y también en la hoja acercada. Al terminar un trazo se guarda y se copia la misma tinta a la otra vista, sin volver a armar la caja mientras se dibuja. Un guardado que llega tarde no pisa un trazo o un borrado más nuevo. Desde la hoja de clase, Par y Actividad abren las preguntas de la hoja de actividad.
 
-Matemática v2 pinta las unidades de la planilla, incluida la cuadrícula, y deja la tinta en las cajas verdes. El chat inmersivo recorta la pregunta abierta y manda ese recorte con el mensaje.
+Matemática v2 pinta las unidades de la planilla, incluida la cuadrícula, y deja la tinta en las cajas verdes. El chat inmersivo recorta la pregunta abierta y manda ese recorte con el mensaje. El recorte de la revisión y el del chat se rasterizan a 12 píxeles por milímetro. Si ese PNG pasa de 2 500 000 bytes, la escala baja de a un píxel y no queda por debajo de 8. La hoja en pantalla no usa esa escala.
 
 La clase inmersiva de v2 lee el texto fuente de cada unidad, con `**negrita**` y listas, y no solo el SVG plano. El dictador lee ese mismo texto sin las marcas.
 

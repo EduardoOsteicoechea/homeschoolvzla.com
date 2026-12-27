@@ -19,11 +19,12 @@ import {
   paintOrder,
   innerSVG,
   placeItem,
+  REVIEW_PX_PER_MM,
   sheetLattice,
   splitParagraphs,
   svgFromInk,
   svgPlain,
-} from "/js/lib/v2-sheet.js?v=19";
+} from "/js/lib/v2-sheet.js?v=20";
 import {
   dropV2Queue,
   listV2Queue,
@@ -3549,35 +3550,48 @@ async function captureAskShot() {
   const prompt = (state.data?.class?.items || []).find((row) => row.id === item.pairId);
   const promptText = unitText(prompt);
   const ink = zoomPane?.querySelector(".v2-ask-card .v2-item__ink");
-  const canvas = document.createElement("canvas");
-  const scale = 4;
-  const textH = promptText ? 56 : 0;
-  canvas.width = Math.max(1, Math.round(Math.max(item.w, 40) * scale));
-  canvas.height = Math.max(1, Math.round(item.h * scale) + textH);
-  const ctx = canvas.getContext("2d");
-  ctx.fillStyle = "#ffffff";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  if (promptText) {
-    ctx.fillStyle = "#0b0b0c";
-    ctx.font = "20px Raleway, sans-serif";
-    ctx.fillText(promptText.slice(0, 80), 8, 32);
-  }
-  if (ink) {
-    const xml = new XMLSerializer().serializeToString(ink);
-    const url = URL.createObjectURL(new Blob([xml], { type: "image/svg+xml" }));
-    try {
-      const img = await new Promise((resolve, reject) => {
-        const node = new Image();
-        node.onload = () => resolve(node);
-        node.onerror = reject;
-        node.src = url;
-      });
-      ctx.drawImage(img, 0, textH, canvas.width, canvas.height - textH);
-    } finally {
-      URL.revokeObjectURL(url);
+  const drawAt = async (scale) => {
+    const canvas = document.createElement("canvas");
+    const textH = promptText ? Math.round(56 * (scale / 4)) : 0;
+    canvas.width = Math.max(1, Math.round(Math.max(item.w, 40) * scale));
+    canvas.height = Math.max(1, Math.round(item.h * scale) + textH);
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    if (promptText) {
+      ctx.fillStyle = "#0b0b0c";
+      ctx.font = `${Math.round(20 * (scale / 4))}px Raleway, sans-serif`;
+      ctx.fillText(promptText.slice(0, 80), Math.round(8 * (scale / 4)), Math.round(32 * (scale / 4)));
     }
+    if (ink) {
+      const xml = new XMLSerializer().serializeToString(ink);
+      const url = URL.createObjectURL(new Blob([xml], { type: "image/svg+xml" }));
+      try {
+        const img = await new Promise((resolve, reject) => {
+          const node = new Image();
+          node.onload = () => resolve(node);
+          node.onerror = reject;
+          node.src = url;
+        });
+        ctx.drawImage(img, 0, textH, canvas.width, canvas.height - textH);
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    }
+    return canvas;
+  };
+  let canvas = null;
+  let blob = null;
+  for (let scale = REVIEW_PX_PER_MM; scale >= 8; scale -= 1) {
+    canvas = await drawAt(scale);
+    blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+    if (!blob || blob.size <= 2500000) return blob;
   }
-  return await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+  if (canvas) {
+    const jpeg = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.92));
+    if (jpeg && jpeg.size <= 2500000) return jpeg;
+  }
+  return blob;
 }
 
 function toggleChat() {
