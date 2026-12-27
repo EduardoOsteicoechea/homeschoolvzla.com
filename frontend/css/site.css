@@ -7553,12 +7553,15 @@ body[data-page="agentes"] main {
   white-space: pre-wrap;
 }
 
-.homework-task__grade-ask-text,
 .homework-task__grade-wrote-text,
 .homework-task__grade-error-text,
 .homework-task__grade-reason-text,
 .homework-task__grade-verdict-text {
   font-size: 1.25rem;
+}
+
+.homework-task__grade-ask-text {
+  font-size: 1.133858rem;
 }
 
 .homework-task__grade-verdict-text[data-mark="ok"] {
@@ -7605,6 +7608,7 @@ html[data-theme="dark"] .homework-task__grade-verdict-text[data-mark="mid"] {
 }
 
 .homework-task__grade-ask-text {
+  font-size: 1.133858rem;
   font-weight: 400;
 }
 
@@ -7757,12 +7761,15 @@ html[data-theme="dark"] .homework-task__grade-verdict-text[data-mark="mid"] {
   .homework-task__dialog--grade:has(.homework-task__grade-split.one) .homework-task__dialog-title,
   .homework-task__dialog--grade .homework-task__grade-split.one .homework-task__transcript,
   .homework-task__grade-split.one .homework-task__grade-writing-text,
-  .homework-task__grade-split.one .homework-task__grade-ask-text,
   .homework-task__grade-split.one .homework-task__grade-wrote-text,
   .homework-task__grade-split.one .homework-task__grade-error-text,
   .homework-task__grade-split.one .homework-task__grade-reason-text,
   .homework-task__grade-split.one .homework-task__grade-verdict-text {
     font-size: var(--font-size-lg);
+  }
+
+  .homework-task__grade-split.one .homework-task__grade-ask-text {
+    font-size: 1.133858rem;
   }
 
   .homework-task__grade-split.one .homework-task__grade-main {
@@ -7820,6 +7827,7 @@ html[data-theme="dark"] .homework-task__grade-verdict-text[data-mark="mid"] {
   }
 
   .homework-task__grade-split.one .homework-task__grade-ask-text {
+    font-size: 1.133858rem;
     font-weight: 400;
   }
 
