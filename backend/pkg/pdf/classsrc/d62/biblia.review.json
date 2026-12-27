@@ -24,133 +24,42 @@
     },
     {
       "n": 3,
-      "prompt": "la señal de la vara de una queja del pueblo",
-      "expected": "La vara muestra una prueba que el texto pone a la vista, mientras que la queja protesta y no resuelve quién tiene el encargo.",
-      "kind": "distincion",
-      "example": "La vara muestra una señal, mientras que la queja solo discute y no aclara el servicio.",
+      "prompt": "el Salmo 111 al empezar",
+      "expected": "Pide alabar al Señor de todo corazón. Esa alabanza pone a Dios primero y recuerda sus obras.",
+      "kind": "causa-efecto",
+      "example": "Pide alabar a Dios con todo el corazón. Así no me olvido de lo que Él hizo.",
       "citations": [
-        "Números 17:5"
+        "Salmo 111:1-2"
       ]
     },
     {
       "n": 4,
-      "prompt": "florecer la vara sirve para cuidar al pueblo",
-      "expected": "Sí; la señal cuida al pueblo porque corta la pelea por el cargo y deja claro el servicio, no solo para ganar una discusión.",
-      "kind": "si-no",
-      "example": "Sí. La vara detiene la pelea y el pueblo vuelve a tener claro quién sirve.",
+      "prompt": "el Salmo 109 cuando pide que se atienda el daño",
+      "expected": "Pide que Dios mire el daño y haga justicia, en vez de devolver el insulto con otro insulto.",
+      "kind": "distincion",
+      "example": "Pide que Dios vea el daño. No es lo mismo que insultar a quien me hizo mal.",
       "citations": [
-        "Números 17:10"
+        "Salmo 109:1-4"
       ]
     },
     {
       "n": 5,
-      "prompt": "un servicio con tarea clara ayuda más",
-      "expected": "Con la tarea dicha, cada uno sabe qué hacer mañana; la pelea por el puesto gasta el tiempo y deja el trabajo sin hacer.",
-      "kind": "causa-efecto",
-      "example": "Si sé cuál es mi tarea, mañana la hago. Si peleo el puesto, el trabajo se queda parado.",
-      "citations": [
-        "Números 18:1-7"
-      ]
-    },
-    {
-      "n": 6,
-      "prompt": "qué pide el Salmo 111 al empezar",
-      "expected": "Pide alabar al Señor; esa alabanza pone delante las obras de Dios y ordena la atención de quien canta.",
-      "kind": "causa-efecto",
-      "example": "Pide alabar. Al alabar, miro lo que Dios hizo y no solo mi problema.",
-      "citations": [
-        "Salmo 111:1"
-      ]
-    },
-    {
-      "n": 7,
-      "prompt": "un señor a la derecha de Dios",
-      "expected": "Nombra el lugar a la derecha de Dios. Ese lugar transmite que ese señor está junto a Dios y no queda solo.",
-      "kind": "distincion",
-      "example": "Nombra la derecha de Dios. Eso da seguridad: no está lejos de Dios.",
-      "citations": [
-        "Salmo 110:1"
-      ]
-    },
-    {
-      "n": 8,
-      "prompt": "una obra que ese salmo invita a recordar",
-      "expected": "El Salmo 111 invita a recordar las obras del Señor; esa memoria impide tratar lo hecho como si no hubiera pasado.",
-      "kind": "sintesis",
-      "example": "El salmo habla de las obras del Señor. Recordarlas me ayuda a no olvidar la ayuda.",
-      "citations": [
-        "Salmo 111:4"
-      ]
-    },
-    {
-      "n": 9,
-      "prompt": "el Salmo 109 cuando pide que se atienda el daño",
-      "expected": "Es pedir que se mire el daño y se haga lo justo, distinto de insultar a la persona sin buscar arreglo.",
-      "kind": "distincion",
-      "example": "Es decir qué daño hubo para que se corrija, no gritarle a alguien.",
-      "citations": [
-        "Salmo 109:1"
-      ]
-    },
-    {
-      "n": 10,
-      "prompt": "servir solo cuando nadie mira",
-      "expected": "No; si el servicio depende del público, deja de cuidar a la persona y se vuelve una actuación.",
-      "kind": "si-no",
-      "example": "No. Si solo ayudo cuando me ven, no estoy cuidando: estoy mostrando.",
-      "citations": [
-        "Juan 12:3",
-        "Juan 13:14"
-      ]
-    },
-    {
-      "n": 11,
       "prompt": "María unge a Jesús",
-      "expected": "El perfume muestra un cuidado costoso y atento hacia Jesús, no un gesto vacío.",
+      "expected": "El perfume muestra un cuidado costoso y un honor a Jesús, no un gesto vacío.",
       "kind": "causa-efecto",
-      "example": "Le pone el perfume para honrarlo y cuidarlo, no para lucirse.",
+      "example": "María honra a Jesús con un perfume caro. Muestra amor, no un adorno.",
       "citations": [
         "Juan 12:3"
       ]
     },
     {
-      "n": 12,
-      "prompt": "di qué hace Jesús y por qué eso es servicio",
-      "expected": "Juan 13 muestra que Jesús se levanta y lava los pies; es servicio porque hace el trabajo humilde por los demás.",
-      "kind": "sintesis",
-      "example": "El texto dice que lava los pies. Sirve porque hace esa tarea por los discípulos.",
-      "citations": [
-        "Juan 13:4-5"
-      ]
-    },
-    {
-      "n": 13,
+      "n": 6,
       "prompt": "un detalle que Juan 13 sí menciona",
-      "expected": "El texto menciona la toalla y el lavado de los pies; ese detalle confirma que servir es hacer la tarea, no solo decir que se sirve.",
-      "kind": "auditoria",
-      "example": "Juan 13 nombra la toalla. Yo pensaba que servir era mandar, y el texto muestra que es lavar.",
+      "expected": "Un detalle del texto, como la toalla o lavar los pies, corrige o confirma la idea de servir: servir es bajarse a la necesidad del otro.",
+      "kind": "sintesis",
+      "example": "Juan 13 nombra la toalla. Eso confirma que servir es hacer el trabajo humilde, no solo decirlo.",
       "citations": [
-        "Juan 13:4-5"
-      ]
-    },
-    {
-      "n": 14,
-      "prompt": "Juan 12 y Juan 13 uno tras otro",
-      "expected": "Cambia el perfume de María por el lavado de pies de Jesús. Se mantiene el cuidado concreto hacia la persona.",
-      "kind": "distincion",
-      "example": "Cambia el perfume por la toalla y el agua. Se mantiene el cuidado a Jesús o a los discípulos.",
-      "citations": [
-        "Juan 12:3",
-        "Juan 13:5"
-      ]
-    },
-    {
-      "n": 15,
-      "prompt": "el servicio de esta semana a un caso distinto",
-      "expected": "Primero veo una necesidad distinta en casa, luego hago el servicio concreto, y después esa persona queda ayudada.",
-      "kind": "causa-efecto",
-      "example": "Primero veo la mesa sin poner, luego pongo los platos, y después la comida puede empezar.",
-      "citations": [
+        "Juan 13:4-5",
         "Juan 13:14-15"
       ]
     }

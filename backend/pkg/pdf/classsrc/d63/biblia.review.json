@@ -5,9 +5,9 @@
     {
       "n": 1,
       "prompt": "qué hace Jesús en Juan 13 con la toalla",
-      "expected": "Si faltó: Jesús se ciñe la toalla y lava los pies, y eso es servicio. Si está al día: el pueblo pide agua porque tiene sed en el desierto.",
+      "expected": "Si faltó: Jesús se ciñe la toalla y lava los pies, y eso es servicio porque hace el trabajo humilde. Si está al día: el pueblo pide agua porque tiene sed.",
       "kind": "causa-efecto",
-      "example": "Jesús se pone la toalla y lava los pies para servir. O: el pueblo pide agua porque tiene sed.",
+      "example": "Si falté: Jesús se pone la toalla y lava los pies para servir. Si estoy al día: el pueblo pide agua porque tiene sed.",
       "citations": [
         "Juan 13:4-5",
         "Números 20:2-5"
@@ -15,151 +15,55 @@
     },
     {
       "n": 2,
-      "prompt": "la primera nombra el gesto de Juan 13",
-      "expected": "Si faltó: nombra el lavado de pies y dice que sirve a los discípulos. Si está al día: Números 19 pide un cuidado para quedar limpio, y eso prepara para acercarse sin llevar la suciedad.",
+      "prompt": "qué pide Números 19 para quedar limpio",
+      "expected": "Si faltó: nombra el gesto de lavar o la toalla, y dice que Jesús sirve a los discípulos. Si está al día: Números 19 pide un cuidado de limpieza, y ese cuidado prepara para acercarse sin quedar apartado.",
       "kind": "justificacion-estructural",
-      "example": "Lava los pies. Sirve a los discípulos. O: pide quedar limpio. Así se puede acercar sin la suciedad.",
+      "example": "Si falté: lava los pies. Sirve a los discípulos. Si estoy al día: pide quedar limpio. Así se puede acercar sin quedar fuera.",
       "citations": [
         "Juan 13:4-5",
-        "Números 19:9"
+        "Números 19:11-13"
       ]
     },
     {
       "n": 3,
-      "prompt": "Moisés y Aarón junto al agua",
-      "expected": "Si está al día: Moisés y Aarón reúnen al pueblo junto a la peña para el agua. Si faltó: Jesús promete en Juan 14 que no deja solos a los suyos y que va a preparar lugar.",
+      "prompt": "quien teme al Señor",
+      "expected": "El Salmo 112 dice que quien teme al Señor es dichoso, o nombra otro efecto de esa vida, como no temer malas noticias.",
       "kind": "identificacion",
-      "example": "Moisés y Aarón están con el pueblo junto al agua. O: Jesús dice que va a preparar lugar.",
+      "example": "Quien respeta al Señor es dichoso. No se asusta igual cuando oye una mala noticia.",
       "citations": [
-        "Números 20:7-8",
-        "Juan 14:2"
+        "Salmo 112:1",
+        "Salmo 112:7"
       ]
     },
     {
       "n": 4,
-      "prompt": "el pueblo de Números 20 solo se queja",
-      "expected": "No; el pueblo se queja y también pide agua. O, si faltó: No; Jesús lava los pies para servir, no para lucirse.",
-      "kind": "si-no",
-      "example": "No. Piden agua porque tienen sed. O: No. Lava los pies para servir.",
+      "prompt": "el Salmo 113 al invitar a los siervos del Señor",
+      "expected": "Invita a alabar el nombre del Señor, en vez de quedarse callado.",
+      "kind": "distincion",
+      "example": "Pide alabar el nombre de Dios. No pide quedarse en silencio.",
       "citations": [
-        "Números 20:3-5",
-        "Juan 13:14"
+        "Salmo 113:1"
       ]
     },
     {
       "n": 5,
-      "prompt": "cita un detalle de Juan 13",
-      "expected": "Si faltó: Juan 13 nombra la toalla; ese detalle muestra el servicio. Si está al día: junto al agua el pueblo tiene sed, y el texto muestra esa necesidad concreta.",
-      "kind": "sintesis",
-      "example": "Juan 13 nombra la toalla. Con ella Jesús sirve. O: en Números 20 el pueblo pide agua; la escena muestra la sed.",
-      "citations": [
-        "Juan 13:4-5",
-        "Números 20:2-5"
-      ]
-    },
-    {
-      "n": 6,
-      "prompt": "quien teme al Señor",
-      "expected": "Quien respeta al Señor halla bien y su casa queda firme; el salmo une ese respeto con una vida que se sostiene.",
-      "kind": "causa-efecto",
-      "example": "Quien respeta al Señor vive con bien y no se cae fácil.",
-      "citations": [
-        "Salmo 112:1"
-      ]
-    },
-    {
-      "n": 7,
-      "prompt": "el Salmo 113 al invitar a los siervos",
-      "expected": "Es llamar a los siervos a alzar la voz y nombrar al Señor, distinto de quedarse callados.",
-      "kind": "distincion",
-      "example": "Es pedir que los siervos hablen y canten, no que se queden mudos.",
-      "citations": [
-        "Salmo 113:1"
-      ]
-    },
-    {
-      "n": 8,
-      "prompt": "cuál de los dos salmos, el 112 o el 113",
-      "expected": "El Salmo 113 llama a alabar, siervos del Señor. Una idea es alabar el nombre del Señor.",
-      "kind": "identificacion",
-      "example": "El 113. Dice que alaben el nombre del Señor.",
-      "citations": [
-        "Salmo 113:1"
-      ]
-    },
-    {
-      "n": 9,
-      "prompt": "una actitud de esta semana",
-      "expected": "Una cita breve del salmo, unida al servicio: alabar o respetar al Señor se nota en quedarse a ayudar, no solo en decirlo.",
-      "kind": "sintesis",
-      "example": "El salmo llama a alabar. Alabar también se nota cuando sirvo, como en Juan 13.",
-      "citations": [
-        "Salmo 112:1",
-        "Salmo 113:1"
-      ]
-    },
-    {
-      "n": 10,
-      "prompt": "adelantar el tema de la semana siguiente",
-      "expected": "No; el repaso recupera lo esencial que faltó o trabaja una dificultad de esta semana, sin abrir el tema siguiente.",
-      "kind": "si-no",
-      "example": "No. Hoy recupero Juan 13 o repaso esta semana. No adelanto lo que viene.",
-      "citations": [
-        "Juan 13:4-5",
-        "Números 20:2"
-      ]
-    },
-    {
-      "n": 11,
-      "prompt": "va a preparar lugar",
-      "expected": "Promete que hay un lugar para los suyos y que no los deja sin casa ni sin rumbo.",
-      "kind": "causa-efecto",
-      "example": "Promete que va a preparar un lugar, para que los discípulos no se queden sin sitio.",
-      "citations": [
-        "Juan 14:2-3"
-      ]
-    },
-    {
-      "n": 12,
       "prompt": "yo soy el camino, la verdad y la vida",
-      "expected": "Juan 14 dice «yo soy el camino, la verdad y la vida»; esa frase da un rumbo a quien no sabe por dónde seguir.",
+      "expected": "Esa frase ayuda a quien se siente perdido porque Jesús mismo es el camino hacia el Padre, no un mapa suelto.",
       "kind": "sintesis",
-      "example": "Jesús dice que él es el camino. Eso ayuda a quien está perdido a saber por dónde ir.",
+      "example": "Si me siento perdido, Jesús dice que Él es el camino. No me deja buscar solo.",
       "citations": [
         "Juan 14:6"
       ]
     },
     {
-      "n": 13,
-      "prompt": "recupera el gesto de Juan 13",
-      "expected": "Si faltó: recupera el lavado de pies y lo une con la promesa de Juan 14. Si está al día: nombra la sed de Números 20 y dice que hace falta pedir y escuchar, no solo quejarse.",
-      "kind": "justificacion-estructural",
-      "example": "Jesús lava los pies. En Juan 14 promete no dejarlos solos. O: el pueblo tiene sed. Hace falta pedir agua y no solo gritar.",
-      "citations": [
-        "Juan 13:4-5",
-        "Juan 14:2",
-        "Números 20:2-5"
-      ]
-    },
-    {
-      "n": 14,
-      "prompt": "recuperar lo esencial de adelantar Juan 15",
-      "expected": "Recuperar lo esencial vuelve a Juan 13 o a la lectura de hoy, mientras que adelantar Juan 15 abre un tema que todavía no toca.",
-      "kind": "distincion",
-      "example": "Hoy recupero Juan 13 o Números 20, mientras que Juan 15 queda para otro día.",
-      "citations": [
-        "Juan 13:4-5",
-        "Números 20:2"
-      ]
-    },
-    {
-      "n": 15,
+      "n": 6,
       "prompt": "una imagen ya trabajada de esta semana",
-      "expected": "Nombra una imagen de la semana, por ejemplo la toalla, el versículo de Juan 13 que la explica, y deja fuera las demás tareas.",
+      "expected": "Nombra qué ve en una imagen de esta semana, el versículo que la explica, y deja fuera lo que no toca esa imagen. No adelanta el tema siguiente.",
       "kind": "sintesis",
-      "example": "Veo la toalla. Juan 13 dice que Jesús lava los pies. Dejo fuera las otras tareas.",
+      "example": "Veo la toalla. Juan 13 dice que Jesús lava los pies. Dejo fuera lo que no es de esta semana.",
       "citations": [
-        "Juan 13:4-5"
+        "Juan 13:4-5",
+        "Juan 14:6"
       ]
     }
   ]

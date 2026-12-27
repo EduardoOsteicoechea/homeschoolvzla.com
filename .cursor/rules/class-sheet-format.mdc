@@ -40,7 +40,8 @@ Van en la hoja siguiente, separadas de la clase con `@@HOJA`. Desde el día 59, 
 
 `@@DICTADO` solo entra en Lenguaje, Identidad, Ciencias y Matemática. El bloque va después de `@@HOJA` y sigue hasta la marca siguiente (`@@HOJA`, `@@FIG`, `## ` o una pregunta numerada). El texto no se imprime: cada oración, hasta el punto, es una raya a lo ancho de la hoja. Esas rayas son un recuadro. En la actividad inmersiva, una barra de puntos dicta cada oración y se puede revisar esa oración o el dictado completo. El texto no viaja al navegador.
 
-- Biblia, Lenguaje, Identidad, Ciencias e Inglés: quince preguntas numeradas, cada una con su raya. Menos de quince no se publica.
+- Lenguaje, Identidad, Ciencias e Inglés: quince preguntas numeradas, cada una con su raya. Menos de quince no se publica.
+- Biblia, en una clase nueva desde el día 61: seis preguntas numeradas, cada una con su raya. Dos del Antiguo Testamento, dos de poesía o sabiduría y dos del Nuevo Testamento. Los días 59 y 60 ya publicados conservan quince.
 - No hay `@@FIG`. La pregunta no dice «en la imagen».
 - Cada pregunta numerada lleva su raya debajo. `## Escribe` también. No uses `@@TRES` ni `@@|`.
 - Desde el día 59, la caja de respuesta empieza en la fila inmediata después de la pregunta. No queda una fila en blanco entre el texto y la caja.
@@ -59,7 +60,7 @@ ____________________________________
 ```
 
 ❌ BAD: tres preguntas, un @@FIG y la frase «en la imagen»
-✅ GOOD: quince preguntas, cada una con su raya, sin figura
+✅ GOOD: quince preguntas en Lenguaje, Identidad, Ciencias e Inglés, cada una con su raya, sin figura. En una Biblia nueva, seis preguntas con esa misma raya
 
 ## Inglés
 

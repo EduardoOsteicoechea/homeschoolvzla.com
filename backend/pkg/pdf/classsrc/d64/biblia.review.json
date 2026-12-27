@@ -5,151 +5,61 @@
     {
       "n": 1,
       "prompt": "el pueblo mira la serpiente de bronce",
-      "expected": "Mirar importa porque el relato une esa mirada con la vida: quien mira busca la ayuda que Dios puso a la vista, no un gesto vacío.",
+      "expected": "Mirar importa porque Dios dio esa señal para que el herido viviera; quien mira busca la ayuda que Dios puso, no un truco.",
       "kind": "causa-efecto",
-      "example": "Miran porque esa mirada es la ayuda que Dios les mostró para vivir.",
+      "example": "Miran porque Dios dijo que así vivirían. Buscan la ayuda que Dios dio.",
       "citations": [
         "Números 21:8-9"
       ]
     },
     {
       "n": 2,
-      "prompt": "Números 22 presenta a Balac y a Balaam",
-      "expected": "Balac quiere que maldigan a Israel. Llama a Balaam para que lo haga.",
-      "kind": "justificacion-estructural",
-      "example": "Balac quiere maldecir a Israel. Llama a Balaam para decir esa maldición.",
-      "citations": [
-        "Números 22:5-6"
-      ]
-    },
-    {
-      "n": 3,
       "prompt": "hablar según un pago y hablar según lo que Dios dice",
-      "expected": "Hablar según un pago pone el precio delante, mientras que hablar según lo que Dios dice no se vende.",
+      "expected": "Hablar según un pago pone el precio primero, mientras que hablar según lo que Dios dice no se vende.",
       "kind": "distincion",
-      "example": "Si me pagan, puedo decir lo que el otro quiere, mientras que decir lo que Dios dice no depende del pago.",
+      "example": "Hablar por un pago busca el dinero, mientras que hablar lo que Dios dice no se compra.",
       "citations": [
-        "Números 22:18"
-      ]
-    },
-    {
-      "n": 4,
-      "prompt": "Balaam puede maldecir lo que Dios no maldijo",
-      "expected": "No; el relato muestra que Balaam no puede maldecir a quien Dios no maldijo.",
-      "kind": "si-no",
-      "example": "No. Aunque Balac lo pida, Balaam no puede maldecir lo que Dios no maldijo.",
-      "citations": [
-        "Números 23:8"
-      ]
-    },
-    {
-      "n": 5,
-      "prompt": "hablar según lo que Dios dice y no según un pago",
-      "expected": "Muestra que la palabra verdadera no se compra: Balaam termina bendiciendo porque no puede torcer lo que Dios dice.",
-      "kind": "causa-efecto",
-      "example": "Aunque le ofrezcan pago, Balaam no puede maldecir. La palabra sigue lo que Dios dice.",
-      "citations": [
+        "Números 22:18",
         "Números 23:12"
       ]
     },
     {
-      "n": 6,
-      "prompt": "el Salmo 114 de la salida de Egipto",
-      "expected": "Recuerda que el pueblo salió de Egipto y dejó de ser esclavo; ese recuerdo muestra el paso de la prisión a la libertad.",
-      "kind": "causa-efecto",
-      "example": "Recuerda que salieron de Egipto. El pueblo deja de estar preso y puede caminar.",
-      "citations": [
-        "Salmo 114:1"
-      ]
-    },
-    {
-      "n": 7,
+      "n": 3,
       "prompt": "la gloria es de Dios y no nuestra",
-      "expected": "Significa que el mérito grande no es mío: lo bueno que ocurre no lo uso para presumir como si yo lo hubiera hecho todo.",
+      "expected": "Significa que el honor de lo bueno no se queda en el niño: pertenece a Dios.",
       "kind": "distincion",
-      "example": "Si algo sale bien, no digo que todo el mérito es mío. El salmo lo pone en Dios.",
+      "example": "Si hago algo bien, el honor es de Dios, no para presumir yo.",
       "citations": [
         "Salmo 115:1"
       ]
     },
     {
-      "n": 8,
+      "n": 4,
       "prompt": "Dios oyó la voz",
-      "expected": "El Salmo 116 da gracias porque Dios oyó; esa escucha alivia a quien pidió ayuda, porque no habló al vacío.",
+      "expected": "El Salmo 116 da gracias porque Dios oyó; esa escucha alivia a quien pide ayuda, porque no habló al vacío.",
       "kind": "sintesis",
-      "example": "El salmo dice que oyó mi voz. Si alguien me oye cuando pido ayuda, ya no me siento solo.",
+      "example": "El salmo da gracias porque Dios oyó. Quien pide ayuda no queda solo.",
       "citations": [
         "Salmo 116:1-2"
       ]
     },
     {
-      "n": 9,
-      "prompt": "el tema del Salmo 114",
-      "expected": "El Salmo 114 recuerda la salida de Egipto. El Salmo 115 dice que la gloria es de Dios y no de los ídolos ni de nosotros.",
+      "n": 5,
+      "prompt": "la vid verdadera",
+      "expected": "Vid verdadera significa que Jesús es la fuente de la vida de quien lo sigue, como la planta sostiene a la rama.",
+      "kind": "identificacion",
+      "example": "Jesús es la planta. Quien lo sigue recibe vida de Él, como la rama de la vid.",
+      "citations": [
+        "Juan 15:1",
+        "Juan 15:5"
+      ]
+    },
+    {
+      "n": 6,
+      "prompt": "permanecer en la vid",
+      "expected": "Permanecer es quedarse unido a Jesús, mientras que apartarse es soltarse y no dar fruto.",
       "kind": "distincion",
-      "example": "El 114 habla de salir de Egipto. El 115 dice que la gloria es de Dios.",
-      "citations": [
-        "Salmo 114:1",
-        "Salmo 115:1"
-      ]
-    },
-    {
-      "n": 10,
-      "prompt": "quedarse la alabanza para uno mismo",
-      "expected": "No; el salmo dice que la gloria es de Dios, así que la alabanza no se queda en uno mismo.",
-      "kind": "si-no",
-      "example": "No. El salmo dice que la gloria es de Dios, no mía.",
-      "citations": [
-        "Salmo 115:1"
-      ]
-    },
-    {
-      "n": 11,
-      "prompt": "Jesús se llama la vid verdadera",
-      "expected": "Significa que él es la planta de la que depende la vida de quien lo sigue, como la rama depende del tronco.",
-      "kind": "causa-efecto",
-      "example": "Como la uva sale de la planta, quien sigue a Jesús depende de él para vivir.",
-      "citations": [
-        "Juan 15:1"
-      ]
-    },
-    {
-      "n": 12,
-      "prompt": "el pámpano no da fruto si no permanece",
-      "expected": "La rama cortada deja de recibir la savia, como un cable desenchufado deja de llevar luz: sin unión no hay fruto.",
-      "kind": "causa-efecto",
-      "example": "Si corto una rama del árbol, se seca. Igual el pámpano, si no sigue unido a la vid.",
-      "citations": [
-        "Juan 15:4"
-      ]
-    },
-    {
-      "n": 13,
-      "prompt": "qué significa permanecer en la vid",
-      "expected": "Es quedarse unido a Jesús y seguir con él, distinto de apartarse y vivir como si no hiciera falta esa unión.",
-      "kind": "distincion",
-      "example": "Es seguir unido a Jesús, no irme por otro lado como si no lo necesitara.",
-      "citations": [
-        "Juan 15:4-5"
-      ]
-    },
-    {
-      "n": 14,
-      "prompt": "el mirar de Números 21 junto al permanecer de Juan 15",
-      "expected": "Cambia la serpiente de bronce por la vid y el pámpano. Se mantiene que la vida depende de lo que Dios da, no de la fuerza sola.",
-      "kind": "distincion",
-      "example": "Cambia mirar la serpiente por quedarse en la vid. Se mantiene que la vida no sale solo de mí.",
-      "citations": [
-        "Números 21:8-9",
-        "Juan 15:4"
-      ]
-    },
-    {
-      "n": 15,
-      "prompt": "pasar de apartarse a volver a permanecer",
-      "expected": "Primero se aparta y deja de recibir, luego vuelve a unirse, y después puede dar fruto otra vez.",
-      "kind": "causa-efecto",
-      "example": "Primero me aparto, luego vuelvo a unirme a Jesús, y después puedo dar fruto.",
+      "example": "Permanecer es quedarme unido a Jesús. Apartarme es soltarme, y así no hay fruto.",
       "citations": [
         "Juan 15:4-5"
       ]
