@@ -192,6 +192,7 @@
 | web | La vista de hoja de clases, y la impresión, vuelven a dibujar la retícula de Filas y las filas de Líneas. Matemática conserva su cuadrícula. | Sin esas rayas no se veía cuántas filas abarca cada recuadro de respuesta. |
 | web | El recuadro de respuesta de una pregunta escrita mide al menos seis filas y como máximo diez. Las hojas ya guardadas con el tope anterior se regeneran al abrirlas. El creador y el JSON, si no dicen el alto, nacen con cuatro filas. Matemática no cambia. | Cuatro filas dejaban poco sitio para la letra, y el tope de ocho cortaba las respuestas largas. |
 | web | En la actividad inmersiva, el recuadro de respuesta dibuja dentro las líneas de la hoja: en Líneas las filas de 6 mm y la banda central de 3 mm, en Filas las bandas de 3 mm. | Al pasar la respuesta al lado de la pregunta, la caja dejaba de sentarse sobre la retícula de la hoja y el niño escribía sin renglón. |
+| web | El recorte de revisión y el del chat inmersivo pasan de 4 a 12 píxeles por milímetro. Si el PNG de una caja grande pasa de 2 500 000 bytes, se baja la escala de a un píxel, sin quedar por debajo de 8. | A 4 px/mm el trazo de 0,17 mm medía menos de un píxel y la tilde casi no se veía. La hoja en pantalla no cambia. |
 
 ## Siguiente, en orden
 

@@ -443,9 +443,12 @@ export async function cropSVG(svgText, item) {
   return cropInk(svg, item);
 }
 
-async function cropInk(ink, item) {
+export const REVIEW_PX_PER_MM = 12;
+const REVIEW_PNG_MAX_BYTES = 2500000;
+const REVIEW_PX_PER_MM_MIN = 8;
+
+async function rasterInk(ink, item, scale) {
   const canvas = document.createElement("canvas");
-  const scale = 4;
   canvas.width = Math.max(1, Math.round(item.w * scale));
   canvas.height = Math.max(1, Math.round(item.h * scale));
   const ctx = canvas.getContext("2d");
@@ -458,7 +461,25 @@ async function cropInk(ink, item) {
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
     URL.revokeObjectURL(url);
   }
-  const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+  return canvas;
+}
+
+function canvasBlob(canvas, type, quality) {
+  return new Promise((resolve) => canvas.toBlob(resolve, type, quality));
+}
+
+async function cropInk(ink, item) {
+  let canvas = null;
+  let blob = null;
+  for (let scale = REVIEW_PX_PER_MM; scale >= REVIEW_PX_PER_MM_MIN; scale -= 1) {
+    canvas = await rasterInk(ink, item, scale);
+    blob = await canvasBlob(canvas, "image/png");
+    if (!blob || blob.size <= REVIEW_PNG_MAX_BYTES) return blob;
+  }
+  if (canvas) {
+    const jpeg = await canvasBlob(canvas, "image/jpeg", 0.92);
+    if (jpeg && jpeg.size <= REVIEW_PNG_MAX_BYTES) return jpeg;
+  }
   return blob;
 }
 
