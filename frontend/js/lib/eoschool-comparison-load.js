@@ -1,4 +1,5 @@
 import { showErrorModal } from "./error-modal.js";
+import { pageLoaderNode } from "./page-loader.js";
 import { apiSend } from "./api.js";
 import { clasesPath } from "./routes.js?v=2";
 import { loadComparisonArea } from "./eoschool-grade3-compare.js?v=7";
@@ -460,11 +461,7 @@ function renderArea(panel, data) {
 }
 
 function paintLoading(panel) {
-  panel.replaceChildren();
-  const note = document.createElement("p");
-  note.className = "eoschool-curriculum-modal__copy";
-  note.textContent = "Cargando";
-  panel.append(note);
+  panel.replaceChildren(pageLoaderNode());
 }
 
 let sheetModal = null;
@@ -526,6 +523,7 @@ function svgPage(markup) {
 
 function showSheetPage() {
   if (!sheetFit) return;
+  sheetStage?.querySelector(":scope > .page-loader")?.remove();
   sheetFit.replaceChildren();
   const svg = svgPage(sheetPages[sheetIndex] || "");
   if (svg) sheetFit.append(svg);
@@ -639,7 +637,14 @@ async function openSheet(lesson) {
   sheetPages = [];
   sheetIndex = 0;
   if (sheetFit) sheetFit.replaceChildren();
-  if (sheetPageLabel) sheetPageLabel.textContent = "Cargando";
+  if (sheetStage) {
+    sheetStage.querySelector(":scope > .page-loader")?.remove();
+    sheetStage.append(pageLoaderNode());
+  }
+  if (sheetPageLabel) {
+    sheetPageLabel.textContent = "";
+    sheetPageLabel.hidden = true;
+  }
   sheetModal.hidden = false;
   const res = await apiSend(`/eoschool/curriculum/comparison/sheet?${new URLSearchParams({
     planDay: String(lesson.planDay),
@@ -701,7 +706,7 @@ async function applySearch(compare, raw, results) {
   compare.classList.add("is-searching");
   for (const panel of panels) panel.style.display = "none";
   results.hidden = false;
-  results.replaceChildren(searchNote("Cargando"));
+  results.replaceChildren(pageLoaderNode());
   try {
     const loaded = await Promise.all(SEARCH_AREAS.map((id) => loadComparisonArea(id).catch(() => null)));
     if (ticket !== searchTicket) return;

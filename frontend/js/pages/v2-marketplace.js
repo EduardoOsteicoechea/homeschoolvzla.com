@@ -3,6 +3,7 @@ if (!(await shellReady)) await new Promise(() => {});
 import { apiSend } from "/js/lib/api.js";
 import { refreshAuthSession } from "/js/lib/auth.js";
 import { apiFail, requireService } from "/js/lib/productGate.js";
+import { setBanner } from "/js/lib/page-loader.js";
 import { blankSheetSVG, placeItem } from "/js/lib/v2-sheet.js?v=22";
 
 const root = document.querySelector("[data-v2-market]");
@@ -63,7 +64,7 @@ async function load() {
     apiFail(res.data?.message || "No se pudo abrir el marketplace.");
     return;
   }
-  banner.textContent = "Clases por autor. El uso acredita al autor. La plataforma se queda el mínimo.";
+  setBanner(banner, "Clases por autor. El uso acredita al autor. La plataforma se queda el mínimo.");
   const grid = root.querySelector("[data-classes]");
   grid.replaceChildren();
   for (const sheet of res.data.classes || []) {
@@ -128,6 +129,6 @@ async function assign() {
   if (res.status !== 200) apiFail(res.data?.message || "No se asignó.");
   else {
     root.querySelector("[data-assign]").close();
-    banner.textContent = "Clase asignada. El autor recibió el crédito de ese uso.";
+    setBanner(banner, "Clase asignada. El autor recibió el crédito de ese uso.");
   }
 }

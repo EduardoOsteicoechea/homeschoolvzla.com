@@ -3,6 +3,7 @@ if (!(await shellReady)) await new Promise(() => {});
 import { apiSend } from "/js/lib/api.js";
 import { refreshAuthSession } from "/js/lib/auth.js";
 import { apiFail, requireService } from "/js/lib/productGate.js";
+import { setBanner } from "/js/lib/page-loader.js";
 
 const root = document.querySelector("[data-xray]");
 const banner = root.querySelector("[data-banner]");
@@ -21,7 +22,7 @@ for (const row of students.data.students || []) {
   pick.studentKey.appendChild(option);
 }
 pick.hidden = false;
-banner.textContent = "Estadística, progreso y puntos fuertes o débiles de las clases v2.";
+setBanner(banner, "Estadística, progreso y puntos fuertes o débiles de las clases v2.");
 pick.addEventListener("submit", (event) => {
   event.preventDefault();
   void load(pick.studentKey.value);

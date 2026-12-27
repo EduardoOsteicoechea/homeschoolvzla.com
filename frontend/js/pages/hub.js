@@ -5,6 +5,7 @@ import { currentSession, isPlatformAdmin, refreshAuthSession } from "/js/lib/aut
 import { fetchCurriculumProgress, fetchCurriculumStudents } from "/js/lib/eoschool-curriculum-api.js";
 import { olivePendingItems } from "/js/lib/eoschool-olive-pending.js";
 import { apiFail, onAstroPageLoad, requireService, setHidden } from "/js/lib/productGate.js";
+import { setBanner } from "/js/lib/page-loader.js";
 function paintPending(list, studentKey) {
   return fetchCurriculumProgress(studentKey).then((loaded) => {
     if (!loaded.ok) {
@@ -31,13 +32,13 @@ onAstroPageLoad("eoschool-hub", async () => {
   const pendingStudent = root?.querySelector("[data-pending-student]");
   if (banner instanceof HTMLElement) {
     banner.hidden = false;
-    banner.textContent = "Cargando\u2026";
+    setBanner(banner, "Cargando\u2026");
   }
   const result = await requireService("homescool", { requireSubscription: true });
   await refreshAuthSession();
   if (!result.sessionOk || !result.access.allowed) {
     if (banner instanceof HTMLElement) {
-      banner.textContent = result.sessionOk ? "Necesitas suscripci\xF3n Homescool." : "Inicia sesi\xF3n para continuar.";
+      setBanner(banner, result.sessionOk ? "Necesitas suscripci\xF3n Homescool." : "Inicia sesi\xF3n para continuar.");
     }
     setHidden(gate, false);
     setHidden(authed, true);

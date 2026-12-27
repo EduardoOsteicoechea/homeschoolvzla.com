@@ -9,6 +9,7 @@ import {
 } from "/js/lib/eoschool-curriculum-api.js";
 import { showErrorModal } from "/js/lib/error-modal.js";
 import { onAstroPageLoad, requireService, setHidden } from "/js/lib/productGate.js";
+import { setBanner } from "/js/lib/page-loader.js";
 
 let pickHost = null;
 let pickButton = null;
@@ -129,7 +130,7 @@ function mountPortfolio(root) {
   function say(text) {
     if (!(banner instanceof HTMLElement)) return;
     banner.hidden = false;
-    banner.textContent = text;
+    setBanner(banner, text);
   }
 
   function go(nextKey, nextSemester) {

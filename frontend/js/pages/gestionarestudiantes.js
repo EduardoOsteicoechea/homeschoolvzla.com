@@ -7,6 +7,7 @@ import {
   updateCurriculumStudent
 } from "/js/lib/eoschool-curriculum-api.js";
 import { apiFail, onAstroPageLoad, requireService, setHidden } from "/js/lib/productGate.js";
+import { setBanner } from "/js/lib/page-loader.js";
 
 const GRADES = ["1er grado", "2do grado", "3er grado", "4to grado", "5to grado", "6to grado", "DT1"];
 onAstroPageLoad("eoschool-students", async () => {
@@ -16,14 +17,14 @@ onAstroPageLoad("eoschool-students", async () => {
   const list = root?.querySelector("[data-list]");
   if (banner instanceof HTMLElement) {
     banner.hidden = false;
-    banner.textContent = "Cargando\u2026";
+    setBanner(banner, "Cargando\u2026");
   }
   const access = await requireService("homescool", { requireSubscription: true });
   const role = currentSession()?.role || "";
   const canOpen = role === "admin" || role === "tutor" || role === "coordinator";
   if (!access.sessionOk || !access.access.allowed || !canOpen) {
     if (banner instanceof HTMLElement) {
-      banner.textContent = !access.sessionOk ? "Inicia sesión para continuar." : !canOpen ? "Solo el tutor o el coordinador define el grado." : "Necesitas suscripción Homescool.";
+      setBanner(banner, !access.sessionOk ? "Inicia sesión para continuar." : !canOpen ? "Solo el tutor o el coordinador define el grado." : "Necesitas suscripción Homescool.");
     }
     setHidden(gate, false);
     setHidden(list, true);
@@ -42,7 +43,7 @@ async function reloadList(banner, list) {
   if (!(list instanceof HTMLElement)) return;
   const students = loaded.data.students;
   if (banner instanceof HTMLElement) {
-    banner.textContent = students.length ? `${students.length} estudiante(s)` : "Sin estudiantes. Registra el primero.";
+    setBanner(banner, students.length ? `${students.length} estudiante(s)` : "Sin estudiantes. Registra el primero.");
   }
   list.replaceChildren();
   for (const s of students) {
@@ -257,7 +258,7 @@ function renderCard(s) {
     const liveList = document.querySelector("[data-students] [data-list]");
     if (liveBanner instanceof HTMLElement && liveList instanceof HTMLElement) {
       const n = liveList.querySelectorAll(".eoschool-students__card").length;
-      liveBanner.textContent = n ? `${n} estudiante(s)` : "Sin estudiantes. Registra el primero.";
+      setBanner(liveBanner, n ? `${n} estudiante(s)` : "Sin estudiantes. Registra el primero.");
     }
   });
   actions.append(study, progress, portfolio, edit);

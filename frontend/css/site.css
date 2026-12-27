@@ -469,6 +469,50 @@ body[data-page="landing"] .landing p {
 .product-dash__card-title { margin: 0; font-size: var(--font-size-sm); font-weight: 650; }
 .product-dash__card-desc, .hint, .status, .lede { margin: 0; font-size: var(--font-size-sm); color: var(--color-muted); }
 
+.page-loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--rail-gap);
+  box-sizing: border-box;
+  width: 100%;
+  min-height: calc(var(--button-size) * 6);
+  margin: 0;
+  padding: var(--space-padding);
+  background: transparent;
+  color: var(--color-muted);
+  font-size: var(--font-size-sm);
+  text-align: center;
+}
+
+.page-loader--view,
+[data-banner].page-loader,
+.homework-task > .page-loader {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  width: auto;
+  min-height: 100%;
+  background: var(--color-bg);
+}
+
+.page-loader__spinner,
+.homework-task__spinner {
+  width: var(--button-size);
+  height: var(--button-size);
+  border: calc(var(--border-width) * 4) solid var(--color-border);
+  border-block-start-color: var(--color-text);
+  border-radius: 50%;
+  animation: homework-task-spin 0.8s linear infinite;
+}
+
+.page-loader__label {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-muted);
+}
+
 .page-title-sr {
   position: absolute;
   width: 0.0625rem;
@@ -3734,6 +3778,14 @@ body[data-page="entrar"] .form-stack button:disabled {
     left: 0;
   }
 
+  .standards-sheet__stage > .page-loader {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    min-height: 0;
+    background: var(--color-bg);
+  }
+
   .standards-stars {
     display: flex;
     gap: 0.125rem;
@@ -5449,15 +5501,6 @@ body[data-page="v2-clases"] .homework-task__stage[data-tool="pan"] .v2-item {
 
 .homework-task__loading[hidden] {
   display: none;
-}
-
-.homework-task__spinner {
-  width: var(--button-size);
-  height: var(--button-size);
-  border: calc(var(--border-width) * 4) solid var(--color-border);
-  border-block-start-color: var(--color-text);
-  border-radius: 50%;
-  animation: homework-task-spin 0.8s linear infinite;
 }
 
 @keyframes homework-task-spin {

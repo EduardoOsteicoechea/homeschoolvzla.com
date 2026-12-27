@@ -4,6 +4,7 @@ import { apiSend, apiUrl, uploadFileWithProgress } from "/js/lib/api.js";
 import { isPlatformAdmin, refreshAuthSession } from "/js/lib/auth.js";
 import { showErrorModal } from "/js/lib/error-modal.js";
 import { onAstroPageLoad, requireService, setHidden } from "/js/lib/productGate.js";
+import { setBanner } from "/js/lib/page-loader.js";
 
 const SVG = "http://www.w3.org/2000/svg";
 const PAGE_W = 279.4;
@@ -61,7 +62,7 @@ picker.addEventListener("change", () => {
 
 function note(text) {
   const banner = document.querySelector("[data-banner]");
-  if (banner) banner.textContent = text || "";
+  if (banner) setBanner(banner, text || "");
 }
 
 function fail(res, fallback) {

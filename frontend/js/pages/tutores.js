@@ -3,6 +3,7 @@ if (!(await shellReady)) await new Promise(() => {});
 import { apiSend } from "/js/lib/api.js";
 import { currentSession } from "/js/lib/auth.js";
 import { apiFail, onAstroPageLoad, requireService, setHidden } from "/js/lib/productGate.js";
+import { setBanner } from "/js/lib/page-loader.js";
 
 onAstroPageLoad("tutores", async () => {
   const root = document.querySelector("[data-tutores]");
@@ -11,12 +12,12 @@ onAstroPageLoad("tutores", async () => {
   const list = root?.querySelector("[data-list]");
   if (banner instanceof HTMLElement) {
     banner.hidden = false;
-    banner.textContent = "Cargando…";
+    setBanner(banner, "Cargando…");
   }
   const access = await requireService("homescool", { requireSubscription: true });
   if (!access.sessionOk || !access.access.allowed || currentSession()?.role !== "coordinator") {
     if (banner instanceof HTMLElement) {
-      banner.textContent = !access.sessionOk ? "Inicia sesión para continuar." : "Solo el coordinador ve los estudiantes de sus tutores.";
+      setBanner(banner, !access.sessionOk ? "Inicia sesión para continuar." : "Solo el coordinador ve los estudiantes de sus tutores.");
     }
     setHidden(gate, false);
     setHidden(list, true);
@@ -30,7 +31,7 @@ onAstroPageLoad("tutores", async () => {
   }
   const tutors = data.tutors || [];
   if (banner instanceof HTMLElement) {
-    banner.textContent = tutors.length ? `${tutors.length} tutor(es)` : "Todavía no tienes tutores asignados.";
+    setBanner(banner, tutors.length ? `${tutors.length} tutor(es)` : "Todavía no tienes tutores asignados.");
   }
   if (!(list instanceof HTMLElement)) return;
   setHidden(list, false);
