@@ -1,0 +1,95 @@
+---
+description: Fixed button sizes for visual coherence. Tablet text buttons are locked. Phone and desktop text-button heights stay unset until Eduardo provides them.
+alwaysApply: true
+---
+
+# Button sizes
+
+The site has fixed button sizes so the interface stays visually coherent.
+When asked to add a button, resize a button, or restyle a button, say that
+those sizes are fixed, then use the rule for the device in view. Do not
+invent a new height, padding, or square.
+
+Device bands:
+
+- phone: max-width 47.999rem, or landscape with max-height 39.999rem and a
+  coarse pointer
+- tablet: from 48rem up to just under 64rem, excluding that phone landscape
+- desktop: 64rem and wider
+
+## Text buttons
+
+A text button is a control whose visible label is words, such as Cancelar,
+Repetir, Copiar, Enviar, Continuar, Entrar, Guardar, or Publicar.
+
+### Tablet
+
+On tablet only:
+
+- min-height: 3.25rem
+- max-height: 3.25rem
+- padding: 0.5rem 0.75rem
+- width grows with the label
+- do not set a one-off height, min-height, max-height, or padding
+
+### Phone
+
+Phone text-button height is unset.
+
+Eduardo will provide the phone text-button height later. Until then, phone
+text buttons keep the sizes they have now. Do not invent a phone
+text-button height. Do not copy the tablet 3.25rem height onto phone.
+
+### Desktop
+
+Desktop text-button height is unset.
+
+Eduardo will provide the desktop text-button height later. Until then,
+desktop text buttons keep the sizes they have now. Do not invent a desktop
+text-button height. Do not copy the tablet 3.25rem height onto desktop.
+
+## Icon buttons
+
+An icon button shows an icon and no visible word label. Keep the size family
+that control already uses on that device. Do not change icon-button sizes
+unless Eduardo asks for that change.
+
+Phone families, frozen as they are:
+
+- main rails, prep icons, and the phone class menu button: 3.75rem square
+- compact icon buttons: 2.5rem square
+- menu header icons: 2rem square
+- progress squares: 2.625rem square
+- dictate rail icons: 1.75rem square
+- collapse, pencil nub, subject chevron: 1.5rem square
+- week print: 2.175rem square
+
+Tablet families, frozen as they are:
+
+- main rails and prep icons: 3.75rem square
+- compact icon buttons: 2.5rem square
+- menu header icons: 2rem square
+- progress squares: 2.625rem square
+- dictate rail icons: 1.75rem square
+- collapse, pencil nub, subject chevron: 1.5rem square
+- week print: 2.175rem square
+
+Desktop families, frozen as they are:
+
+- main rails and prep icons: 3.75rem square
+- compact icon buttons: 2.5rem square
+- menu header icons: 2rem square
+- progress squares: 2.625rem square
+- dictate rail icons: 1.75rem square
+- collapse, pencil nub, subject chevron: 1.5rem square
+- week print: 2.175rem square
+
+## Out of scope
+
+Subject rows, score chips, week chips used as board tiles, and color swatches
+are widgets. Do not restyle them as text buttons or icon buttons unless asked.
+
+```text
+❌ BAD: lock every viewport to 3.25rem, or invent a phone or desktop text-button height
+✅ GOOD: tablet text buttons use 3.25rem; phone and desktop keep current sizes until Eduardo provides those heights
+```
