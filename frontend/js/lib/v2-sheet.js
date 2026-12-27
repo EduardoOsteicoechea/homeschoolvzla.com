@@ -10,7 +10,7 @@ const LINE_PAD = 1.5;
 const CALLI_ABOVE_BASE = 1.75;
 const CALLI_DASH = "0.9 0.6";
 const CALLI_STROKE = "#cdcdd0";
-const GRID_STEP = 1.25;
+const GRID_STEP = 1.75;
 const GRID_STROKE = "#d8d8d8";
 const GRID_WIDTH = "0.1";
 
