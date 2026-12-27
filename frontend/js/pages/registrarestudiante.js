@@ -4,6 +4,7 @@ if (!(await shellReady)) await new Promise(() => {});
 import { isPlatformAdmin } from "/js/lib/auth.js";
 import { createCurriculumStudent } from "/js/lib/eoschool-curriculum-api.js";
 import { apiFail, onAstroPageLoad, requireService, setHidden } from "/js/lib/productGate.js";
+import { setBanner } from "/js/lib/page-loader.js";
 onAstroPageLoad("eoschool-student-register", async () => {
   const root = document.querySelector("[data-register-student]");
   const banner = root?.querySelector("[data-banner]");
@@ -12,12 +13,12 @@ onAstroPageLoad("eoschool-student-register", async () => {
   const resultEl = root?.querySelector("[data-result]");
   if (banner instanceof HTMLElement) {
     banner.hidden = false;
-    banner.textContent = "Cargando\u2026";
+    setBanner(banner, "Cargando\u2026");
   }
   const access = await requireService("homescool", { requireSubscription: true });
   if (!access.sessionOk || !access.access.allowed || !isPlatformAdmin()) {
     if (banner instanceof HTMLElement) {
-      banner.textContent = !access.sessionOk ? "Inicia sesión para continuar." : !isPlatformAdmin() ? "Solo el administrador registra estudiantes." : "Necesitas suscripción Homescool.";
+      setBanner(banner, !access.sessionOk ? "Inicia sesión para continuar." : !isPlatformAdmin() ? "Solo el administrador registra estudiantes." : "Necesitas suscripción Homescool.");
     }
     setHidden(gate, false);
     setHidden(form, true);

@@ -1,5 +1,5 @@
-import { initCompareRail } from "./compare-rail.js?v=15";
-import { initComparisonLoad } from "./eoschool-comparison-load.js?v=14";
+import { initCompareRail } from "./compare-rail.js?v=16";
+import { initComparisonLoad } from "./eoschool-comparison-load.js?v=15";
 
 try {
   initCompareRail();

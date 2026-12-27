@@ -4,6 +4,7 @@ import { apiSend } from "/js/lib/api.js";
 import { isPlatformAdmin, refreshAuthSession } from "/js/lib/auth.js";
 import { showErrorModal } from "/js/lib/error-modal.js";
 import { onAstroPageLoad, requireService, setHidden } from "/js/lib/productGate.js";
+import { setBanner } from "/js/lib/page-loader.js";
 
 const GRADE = "3er-grado";
 const SUBJECTS = [
@@ -199,7 +200,7 @@ onAstroPageLoad("agentes", async () => {
   await refreshAuthSession();
   if (!access.sessionOk || !isPlatformAdmin()) {
     if (banner instanceof HTMLElement) {
-      banner.textContent = !access.sessionOk ? "Inicia sesión para continuar." : "Solo el administrador puede fijar los criterios.";
+      setBanner(banner, !access.sessionOk ? "Inicia sesión para continuar." : "Solo el administrador puede fijar los criterios.");
     }
     setHidden(gate, false);
     return;

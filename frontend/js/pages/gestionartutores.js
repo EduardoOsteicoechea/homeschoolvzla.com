@@ -4,6 +4,7 @@ import { apiSend } from "/js/lib/api.js";
 import { isPlatformAdmin, refreshAuthSession } from "/js/lib/auth.js";
 import { appendPlaceFields, appendPlaceFilter, loadPlaces, readPlace } from "/js/lib/placeForm.js";
 import { apiFail, onAstroPageLoad, requireService, setHidden } from "/js/lib/productGate.js";
+import { setBanner } from "/js/lib/page-loader.js";
 
 const ROLE_LABEL = { tutor: "Tutor", student: "Estudiante", coordinator: "Coordinador" };
 const ROLE_ORDER = ["tutor", "coordinator", "student"];
@@ -20,13 +21,13 @@ onAstroPageLoad("eoschool-tutors", async () => {
   const search = root?.querySelector("[data-search]");
   if (banner instanceof HTMLElement) {
     banner.hidden = false;
-    banner.textContent = "Cargando…";
+    setBanner(banner, "Cargando…");
   }
   const access = await requireService("homescool", { requireSubscription: true });
   await refreshAuthSession();
   if (!access.sessionOk || !access.access.allowed || !isPlatformAdmin()) {
     if (banner instanceof HTMLElement) {
-      banner.textContent = !access.sessionOk ? "Inicia sesión para continuar." : "Solo el administrador puede gestionar tutores.";
+      setBanner(banner, !access.sessionOk ? "Inicia sesión para continuar." : "Solo el administrador puede gestionar tutores.");
     }
     setHidden(gate, false);
     setHidden(list, true);
@@ -138,9 +139,9 @@ function paint() {
   if (banner instanceof HTMLElement) {
     const total = openAccounts.length + view.students.length;
     const visible = shown.length + children.length;
-    if (!total) banner.textContent = "Todavía no hay cuentas ni niños.";
-    else if (visible === total) banner.textContent = `${openAccounts.length} cuenta(s), ${view.students.length} niño(s). Al tutor se le marcan niños. Al coordinador, tutores.`;
-    else banner.textContent = `${visible} de ${total}.`;
+    if (!total) setBanner(banner, "Todavía no hay cuentas ni niños.");
+    else if (visible === total) setBanner(banner, `${openAccounts.length} cuenta(s), ${view.students.length} niño(s). Al tutor se le marcan niños. Al coordinador, tutores.`);
+    else setBanner(banner, `${visible} de ${total}.`);
   }
   if (!(list instanceof HTMLElement)) return;
   list.replaceChildren();
@@ -195,7 +196,7 @@ function renderAccount(account) {
       if (save instanceof HTMLButtonElement) save.disabled = false;
       return;
     }
-    if (banner instanceof HTMLElement) banner.textContent = `Asignación guardada para ${account.email}.`;
+    if (banner instanceof HTMLElement) setBanner(banner, `Asignación guardada para ${account.email}.`);
     showSave("ok", `Se guardó la asignación de ${account.email}.`);
     await reload();
   });
@@ -317,7 +318,7 @@ function renderChild(student) {
       else view.accounts.push(row);
     }
     const savedName = student.displayName || student.studentKey;
-    if (view.banner instanceof HTMLElement) view.banner.textContent = `Datos guardados para ${savedName}.`;
+    if (view.banner instanceof HTMLElement) setBanner(view.banner, `Datos guardados para ${savedName}.`);
     showSave("ok", `Se guardaron los datos de ${savedName}.`);
     paint();
   });
@@ -419,7 +420,7 @@ function recoveryButton(userId) {
       showSave("err", saveFailure(res, "No se pudo enviar el correo."));
       return;
     }
-    if (view.banner instanceof HTMLElement) view.banner.textContent = "Se envió el correo de recuperación.";
+    if (view.banner instanceof HTMLElement) setBanner(view.banner, "Se envió el correo de recuperación.");
     showSave("ok", "Se envió el correo de recuperación.");
   });
   return button;
@@ -496,7 +497,7 @@ function renderEdit(account) {
       return;
     }
     Object.assign(account, res.data);
-    if (view.banner instanceof HTMLElement) view.banner.textContent = `Datos guardados para ${account.email}.`;
+    if (view.banner instanceof HTMLElement) setBanner(view.banner, `Datos guardados para ${account.email}.`);
     showSave("ok", `Se guardaron los datos de ${account.email}.`);
     paint();
   });

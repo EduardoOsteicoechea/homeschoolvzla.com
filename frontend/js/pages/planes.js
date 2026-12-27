@@ -3,6 +3,7 @@ if (!(await shellReady)) await new Promise(() => {});
 import { apiSend } from "/js/lib/api.js";
 import { isPlatformAdmin, refreshAuthSession } from "/js/lib/auth.js";
 import { apiFail, requireService } from "/js/lib/productGate.js";
+import { setBanner } from "/js/lib/page-loader.js";
 
 const PLANS = [
   { id: "minimo", title: "Mínimo", year: 100, month: 15, text: "Ver la clase, imprimirla y bajar el PDF." },
@@ -43,7 +44,7 @@ if (!isPlatformAdmin()) {
     card.appendChild(button);
     cards.appendChild(card);
   }
-  banner.textContent = "Asignar un plan marca las casillas de ese usuario. Todavía no hay cobro con tarjeta.";
+  setBanner(banner, "Asignar un plan marca las casillas de ese usuario. Todavía no hay cobro con tarjeta.");
 }
 
 async function assign(plan) {
@@ -55,5 +56,5 @@ async function assign(plan) {
     body: JSON.stringify({ plan: plan.id, period, addon: Boolean(plan.addon) }),
   });
   if (res.status !== 200) apiFail(res.data?.message || "No se asignó el plan.");
-  else banner.textContent = `Plan ${plan.title} asignado.`;
+  else setBanner(banner, `Plan ${plan.title} asignado.`);
 }

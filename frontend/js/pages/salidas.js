@@ -10,6 +10,7 @@ import {
   uploadOutingImage
 } from "/js/lib/eoschool-curriculum-api.js";
 import { apiFail, onAstroPageLoad, requireService, setHidden } from "/js/lib/productGate.js";
+import { setBanner } from "/js/lib/page-loader.js";
 function fileBin() {
   return { drawings: [], photos: [] };
 }
@@ -175,11 +176,11 @@ onAstroPageLoad("eoschool-salidas", async () => {
   const year = root?.querySelector("[data-year]");
   const rows = root?.querySelector("[data-rows]");
   const statusEl = root?.querySelector("[data-status]");
-  if (banner instanceof HTMLElement) banner.textContent = "Cargando\u2026";
+  if (banner instanceof HTMLElement) setBanner(banner, "Cargando\u2026");
   const access = await requireService("homescool", { requireSubscription: true });
   if (!access.sessionOk || !access.access.allowed) {
     if (banner instanceof HTMLElement) {
-      banner.textContent = access.sessionOk ? "Necesitas suscripci\xF3n Homescool." : "Inicia sesi\xF3n para continuar.";
+      setBanner(banner, access.sessionOk ? "Necesitas suscripci\xF3n Homescool." : "Inicia sesi\xF3n para continuar.");
     }
     setHidden(gate, false);
     setHidden(authed, true);
