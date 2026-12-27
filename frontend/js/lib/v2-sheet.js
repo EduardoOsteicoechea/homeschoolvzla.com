@@ -10,9 +10,6 @@ const LINE_PAD = 1.5;
 const CALLI_ABOVE_BASE = 1.75;
 const CALLI_DASH = "0.9 0.6";
 const CALLI_STROKE = "#cdcdd0";
-const GRID_STEP = 1.75;
-const GRID_STROKE = "#d8d8d8";
-const GRID_WIDTH = "0.1";
 
 export function mm(n) {
   return `${n}mm`;
@@ -56,30 +53,8 @@ function drawBandBaseline(svg, x1, x2, y) {
   drawGuideLine(svg, x1, y, x2, y, true);
 }
 
-function linesBlockBottom(startY, limitY) {
-  let y = startY;
-  while (y + LINE <= limitY + 0.001) y += LINE;
-  return y;
-}
-
-function drawWritingVerticals(svg, x0, x1, y0, y1) {
-  const ns = "http://www.w3.org/2000/svg";
-  for (let x = x0 + GRID_STEP; x < x1 - 0.001; x += GRID_STEP) {
-    const line = document.createElementNS(ns, "line");
-    line.setAttribute("x1", String(x));
-    line.setAttribute("y1", String(y0));
-    line.setAttribute("x2", String(x));
-    line.setAttribute("y2", String(y1));
-    line.setAttribute("stroke", GRID_STROKE);
-    line.setAttribute("stroke-width", GRID_WIDTH);
-    line.setAttribute("stroke-dasharray", CALLI_DASH);
-    svg.appendChild(line);
-  }
-}
-
 export function drawLines(svg) {
   const ns = "http://www.w3.org/2000/svg";
-  drawWritingVerticals(svg, MARGIN, PAGE_W - MARGIN, CONTENT_Y, linesBlockBottom(CONTENT_Y, PAGE_H - MARGIN));
   let y = CONTENT_Y;
   while (y + LINE <= PAGE_H - MARGIN + 0.001) {
     const row = document.createElementNS(ns, "rect");
@@ -188,7 +163,6 @@ export function drawAnswerGuides(box, item, lattice) {
     for (let x = 0; x <= item.w + 0.001; x += CELL) guideLine(svg, x, 0, x, item.h);
     for (let y = 0; y <= item.h + 0.001; y += CELL) guideLine(svg, 0, y, item.w, y);
   } else if (kind === "lines") {
-    drawWritingVerticals(svg, 0, item.w, 0, linesBlockBottom(0, item.h));
     let y = 0;
     while (y + LINE <= item.h + 0.001) {
       guideRect(svg, 0, y, item.w, LINE, "#e4e4e7");

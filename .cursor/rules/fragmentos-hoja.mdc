@@ -20,6 +20,8 @@ Eduardo lo dejó así porque quien no quiere trabajar en tableta, teléfono ni e
 
 El recuadro de respuesta queda siempre visible: borde de 1 px dashed `#ccc` y ningún fondo, en Filas, en Reticular y en Líneas. El trazo mide 6 px y el hueco 4 px. Así la hoja impresa muestra dónde se escribe.
 
+En una hoja de actividad de escritura a mano, el fondo de ese recuadro no lleva rayas verticales. Las letras no tienen el mismo ancho: la M es más ancha que la Y. Las rayas horizontales de caligrafía se quedan, incluidas las discontinuas. El detalle está en `escritura-sin-cuadricula.mdc`.
+
 No hay un botón que marque el área de respuesta con un fondo y un borde. El área se reconoce por ese borde permanente.
 
 ```text
