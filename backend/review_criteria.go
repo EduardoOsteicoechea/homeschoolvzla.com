@@ -68,6 +68,18 @@ writing es una lista de frases cortas en español. Cada frase nombra un error de
 score es un entero del 0 al 100. Es solo la ortografía y la gramática. Un 100 solo queda si writing está vacío. Cada error baja ese número.
 No juzgues si la respuesta cumple la pregunta. No reescribas lo que el niño escribió.`
 
+const reviewWritingRecheckSystem = `Eres el revisor de ortografía y gramática de Homeschool Venezuela.
+Devuelves solo este JSON, sin markdown y sin texto alrededor: {"keep":[],"writing":[],"score":0}
+Mira solo la tinta de la imagen. No uses una transcripción.
+Te llega la lista de detecciones de la revisión anterior.
+Conserva solo las detecciones que la letra escrita a mano sí muestra.
+Descarta las que no tienen sentido: una letra que la tinta no tiene, una palabra que está bien escrita, o un error inventado.
+No añadas detecciones nuevas. No corrijas las palabras.
+keep es la lista de números de las detecciones que se quedan, empezando en 1. Si ninguna se queda, keep es [].
+writing es esa misma lista de frases, copiadas tal cual. Si ninguna se queda, writing es [].
+score es un entero del 0 al 100. Es solo la ortografía y la gramática de las detecciones que se quedan. Un 100 solo queda si writing está vacío.
+No juzgues si la respuesta cumple la pregunta.`
+
 const reviewDrawSystem = `Eres el evaluador de Homeschool Venezuela.
 Devuelves solo este JSON, sin markdown y sin texto alrededor: {"score":0,"narration":"","visto":"","cuento":"","reasoning":""}
 Suspende tu juicio propio.
@@ -666,6 +678,23 @@ func (a *App) reviewWritingUser(question string) string {
 	return b.String()
 }
 
+func (a *App) reviewWritingRecheckUser(question string, writing []string) string {
+	var b strings.Builder
+	b.WriteString("Pregunta de este recuadro:\n")
+	b.WriteString(strings.TrimSpace(question))
+	b.WriteString("\n\nMira solo la tinta de la imagen adjunta.\n")
+	b.WriteString("Estas son las detecciones de ortografía y gramática de la revisión anterior:\n")
+	for i, line := range writing {
+		fmt.Fprintf(&b, "%d. %s\n", i+1, line)
+	}
+	b.WriteString("\nConserva solo las detecciones que la letra escrita a mano sí muestra.\n")
+	b.WriteString("Descarta las que no tienen sentido.\n")
+	b.WriteString("No añadas detecciones nuevas. No corrijas las palabras. No uses una transcripción.\n")
+	b.WriteString("No juzgues el contenido de la respuesta.\n")
+	b.WriteString("Devuelve keep, writing y score. Un 100 solo si no queda ninguna detección.\n")
+	return b.String()
+}
+
 type reviewQuestionsKey struct{}
 
 func withReviewQuestions(ctx context.Context, questions []string) context.Context {
@@ -972,6 +1001,78 @@ func settleWritingScore(score int, writing []string) int {
 func writingScorePtr(score int) *int {
 	n := score
 	return &n
+}
+
+func writingKey(line string) string {
+	return strings.ToLower(strings.Join(strings.Fields(line), " "))
+}
+
+func keepWritingDetections(original, reported []string, keep []int, keepPresent bool) []string {
+	if len(original) == 0 {
+		return []string{}
+	}
+	if keepPresent {
+		seen := make(map[int]bool, len(keep))
+		for _, n := range keep {
+			if n >= 1 && n <= len(original) {
+				seen[n] = true
+			}
+		}
+		out := make([]string, 0, len(seen))
+		for i, line := range original {
+			if seen[i+1] {
+				out = append(out, line)
+			}
+		}
+		return out
+	}
+	want := make(map[string]bool, len(reported))
+	for _, line := range reported {
+		key := writingKey(line)
+		if key != "" {
+			want[key] = true
+		}
+	}
+	out := make([]string, 0, len(original))
+	for _, line := range original {
+		if want[writingKey(line)] {
+			out = append(out, line)
+		}
+	}
+	return out
+}
+
+func parseWritingKeep(raw string, original []string) ([]string, bool) {
+	text := strings.TrimSpace(raw)
+	if m := reviewJSONFence.FindStringSubmatch(text); len(m) == 2 {
+		text = strings.TrimSpace(m[1])
+	}
+	start := strings.Index(text, "{")
+	end := strings.LastIndex(text, "}")
+	if start < 0 || end <= start {
+		return nil, false
+	}
+	var bit struct {
+		Keep    *[]int   `json:"keep"`
+		Writing []string `json:"writing"`
+	}
+	if err := json.Unmarshal([]byte(text[start:end+1]), &bit); err != nil {
+		return nil, false
+	}
+	if bit.Keep == nil && bit.Writing == nil && !strings.Contains(text, "writing") && !strings.Contains(text, "keep") {
+		return nil, false
+	}
+	if bit.Keep != nil {
+		return keepWritingDetections(original, nil, *bit.Keep, true), true
+	}
+	if bit.Writing == nil && !strings.Contains(text, "writing") {
+		return nil, false
+	}
+	reported := bit.Writing
+	if reported == nil {
+		reported = []string{}
+	}
+	return keepWritingDetections(original, reported, nil, false), true
 }
 
 func parseWritingScore(raw string) (int, bool) {
