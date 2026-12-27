@@ -18,6 +18,8 @@ Cada pregunta puede traer estos campos. Todos son opcionales. Si falta el archiv
 
 La revisión particular de una pregunta y la revisión general de la clase incluyen en el prompt de IA los campos que sí estén publicados. Si un campo falta, esa línea no entra. La ausencia de metadata no bloquea la revisión, no pone la nota en 0 y no impide generar la clase.
 
+En las clases nuevas, la pregunta dice de forma explícita cada requisito que la revisión va a calificar. La especificidad de la pregunta iguala la mayor especificidad que exigen `expected`, `example` y la revisión. Si la respuesta tiene que ser una distinción, la pregunta dice que hay que explicar esa distinción. Lo que la pregunta deja abierto se califica en un rango amplio: cualquier explicación válida cuenta. La revisión nunca puede ser más específica que la pregunta. `expected`, `example` y `kind` no añaden un requisito que la pregunta no dijo. El estudiante todavía puede fallar un requisito que la pregunta sí dijo. Esta regla no reescribe las preguntas de los días ya publicados.
+
 En Biblia, esa metadata incluye los versículos de la ficha y de la cita de la hoja. Si hay un error, el prompt pide decir qué parte de ese texto no se consideró: los versículos que el análisis debía usar.
 
 La evaluación de IA, pase o falle, pone primero el contenedor de ortografía y gramática. Esa caja va delante de la pregunta, de lo escrito y del error.
@@ -29,4 +31,8 @@ Al generar la clase v2, `questionType` toma `kind` y `hint` toma `expected`, sol
 ```text
 ❌ BAD: exigir expected y kind para poder revisar, y dejar la pregunta sin nota si el JSON no está
 ✅ GOOD: si hay metadata, entra al prompt; si no hay, se revisa igual con la clase y lo escrito
+❌ BAD: expected nombra el cielo, el agua y los animales, la pregunta no lo pide, y la revisión marca error por no nombrarlos
+✅ GOOD: la revisión califica solo lo que la pregunta dijo; lo abierto se acepta con cualquier explicación válida
+❌ BAD: la pregunta pide una distinción, la respuesta no la explica, y se da por buena
+✅ GOOD: faltar una distinción que la pregunta pidió es un fallo
 ```

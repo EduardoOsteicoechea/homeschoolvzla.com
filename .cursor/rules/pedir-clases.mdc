@@ -84,6 +84,7 @@ En Biblia, Lenguaje, Identidad, Ciencias e Inglés:
 - No hay `@@FIG` en ninguna pregunta.
 - La metadata de estas preguntas es el propio recuadro. No hace falta A ni B.
 - Si la clase trae aclaraciones de tipo y de respuesta, van en `{materia}.review.json`. Esos campos son opcionales: si faltan, la clase y la revisión siguen. El detalle está en `review-question-meta.mdc`.
+- En las clases nuevas, la pregunta dice de forma explícita cada requisito que la revisión va a calificar. La especificidad de la pregunta iguala la mayor especificidad de la respuesta esperada, del ejemplo y de la revisión. Si hay que explicar una distinción, la pregunta lo dice. Lo que la pregunta deja abierto se acepta con cualquier explicación válida. La revisión nunca es más específica que la pregunta. Esta regla no reescribe las preguntas de los días ya publicados. El detalle está en `class-creator.mdc`.
 - El dictado es otro recuadro. Entra solo en las materias que lo trajeron el día modelo. El texto no se imprime. Al revisar, un punto, una coma, ¿, ? o una tilde que falte o que sobre es un fallo. La frase del revisor dice el tipo de fallo y no escribe el texto correcto.
 
 Cómo se escriben para que el niño no se pierda:

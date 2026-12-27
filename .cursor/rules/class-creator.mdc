@@ -13,6 +13,21 @@ La ficha sigue mandando el contenido: `frontend/eoschool/requirements/curriculum
 
 Desde el día 59, Biblia sigue `biblia.mdc`: sin explicación, la cita primero, una fila en blanco y después las quince preguntas.
 
+## Especificidad de la pregunta
+
+En las clases nuevas, desde ahora:
+
+- La pregunta dice, de forma explícita, cada requisito que la revisión va a calificar.
+- La especificidad de la pregunta iguala la mayor especificidad que exigen la respuesta esperada, el ejemplo y la revisión.
+- Si la respuesta tiene que ser una distinción, la pregunta dice que el estudiante tiene que explicar esa distinción.
+- Lo que la pregunta deja abierto se califica en un rango amplio: cualquier explicación válida cuenta.
+- La revisión nunca puede ser más específica que la pregunta.
+- El estudiante todavía puede fallar un requisito que la pregunta sí dijo. Faltar una distinción que la pregunta pidió es un fallo.
+
+Esta regla no reescribe las preguntas de los días ya publicados.
+
+La respuesta esperada, el ejemplo y el tipo van en `{materia}.review.json` y no se imprimen en la hoja. Esos campos no pueden pedir más de lo que la pregunta dijo. El detalle de la revisión está en `review-question-meta.mdc`.
+
 ## La retícula
 
 La clase se coloca sobre la retícula del creador. Cada caja cae en filas de 3 mm.
@@ -46,4 +61,8 @@ El hueco es un fragmento `blanco` de una fila.
 ✅ GOOD: la pregunta de la hoja 2 vuelve a la cuarta columna de la hoja 1 si cabe; la hoja 2 empieza solo cuando esa columna ya no puede recibirla
 ❌ BAD: rehacer el día 58 en el creador para cumplir esta regla
 ✅ GOOD: el día 58 se queda como está; desde el día 59 la clase nueva nace en el creador
+❌ BAD: la pregunta pide qué hace el salmo y la revisión exige nombrar el cielo, el agua y los animales, porque eso está en la respuesta esperada
+✅ GOOD: si hay que nombrar lo que se ve, la pregunta lo dice; si no lo dice, cualquier explicación válida de lo que sí pidió cuenta
+❌ BAD: la pregunta pide una distinción y la respuesta no la explica, y se da por buena porque el tema es el mismo
+✅ GOOD: la pregunta dice que hay que explicar la distinción, y faltar esa distinción es un fallo
 ```
