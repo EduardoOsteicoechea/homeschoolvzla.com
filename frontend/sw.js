@@ -1,7 +1,7 @@
-const CACHE = "hs-shell-v249";
+const CACHE = "hs-shell-v250";
 const SHELL = [
   "/css/site.css",
-  "/js/app.js?v=2",
+  "/js/app.js?v=3",
   "/js/lib/chat-tray.js",
   // "/js/pages/actividades-editor.js",
   "/js/lib/api.js",

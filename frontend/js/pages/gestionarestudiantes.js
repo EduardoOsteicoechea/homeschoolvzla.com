@@ -1,4 +1,4 @@
-import { shellReady } from "/js/app.js?v=2";
+import { shellReady } from "/js/app.js?v=3";
 if (!(await shellReady)) await new Promise(() => {});
 import { currentSession, isPlatformAdmin } from "/js/lib/auth.js";
 import {
