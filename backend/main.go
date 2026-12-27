@@ -221,6 +221,8 @@ func main() {
 	mux.HandleFunc("GET /api/eoschool/curriculum/homework-v2/item", app.getHomeworkV2ItemHandler)
 	mux.HandleFunc("PUT /api/eoschool/curriculum/homework-v2/item", app.putHomeworkV2ItemHandler)
 	mux.HandleFunc("POST /api/eoschool/curriculum/homework-v2/review-item", app.postHomeworkV2ReviewItemHandler)
+	mux.HandleFunc("POST /api/eoschool/curriculum/homework-v2/rebuttal", app.postHomeworkV2RebuttalHandler)
+	mux.HandleFunc("GET /api/eoschool/curriculum/homework-v2/rebuttal-photo", app.getHomeworkV2RebuttalPhotoHandler)
 	mux.HandleFunc("POST /api/eoschool/curriculum/homework-v2/photo", app.postHomeworkV2PhotoHandler)
 	mux.HandleFunc("GET /api/eoschool/curriculum/homework-v2/photo", app.getHomeworkV2PhotoHandler)
 	mux.HandleFunc("GET /api/eoschool/curriculum/homework-v2/sheet", app.getHomeworkV2SheetHandler)

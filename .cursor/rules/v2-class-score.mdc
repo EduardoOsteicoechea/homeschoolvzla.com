@@ -7,7 +7,7 @@ alwaysApply: true
 
 Al revisar una sola pregunta, o al abrir la clase, el puntaje global se recalcula con todas las preguntas de esa materia.
 
-- El puntaje de una pregunta es el promedio del puntaje de contenido y del puntaje de ortografía. El medio punto sube: 100 y 85 dan 93. Esa misma cuenta vale donde el puntaje de la pregunta se muestra o se guarda.
+- El puntaje de una pregunta es el 60 por ciento del puntaje de contenido más el 40 por ciento del puntaje de ortografía y gramática. El medio punto sube: 50 y 100 dan 70. Esa misma cuenta vale donde el puntaje de la pregunta se muestra o se guarda, también después de una réplica.
 - Cada pregunta revisada suma ese puntaje de la pregunta, de 0 a 100.
 - Cada pregunta que todavía no tiene nota suma 0.
 - El puntaje global es esa suma dividida entre la cantidad de preguntas.
@@ -21,4 +21,6 @@ Al revisar una sola pregunta, o al abrir la clase, el puntaje global se recalcul
 ```text
 ❌ BAD: promediar solo las preguntas ya revisadas, y dejar la clase en 100 porque una sola salió bien
 ✅ GOOD: una pregunta en 100 y las otras catorce sin nota dejan la clase en 6
+❌ BAD: contenido 50 y ortografía 100 dejan la pregunta en 75, el promedio a partes iguales
+✅ GOOD: contenido 50 y ortografía 100 dejan la pregunta en 70
 ```

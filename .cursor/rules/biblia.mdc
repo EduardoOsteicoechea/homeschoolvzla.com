@@ -17,7 +17,7 @@ Las quince preguntas siguen el modelo del día 59, no el del día 58. Cada pregu
 
 En las clases nuevas de Biblia, la pregunta dice de forma explícita cada requisito que la revisión va a calificar, con la misma especificidad que la respuesta esperada, el ejemplo y la revisión. Si hay que explicar una distinción, la pregunta lo dice. Lo que la pregunta deja abierto se acepta con cualquier explicación válida. La revisión nunca es más específica que la pregunta. Esta regla no reescribe las preguntas de los días ya publicados. El detalle está en `class-creator.mdc`.
 
-En las clases nuevas de Biblia, porque la pregunta y la revisión tienen que tener la misma especificidad, la pregunta misma dice que la respuesta se espera desde una perspectiva protestante reformada. Una regla oculta de revisión no alcanza. Esta regla no reescribe las preguntas de los días ya publicados. El detalle está en `class-creator.mdc`.
+En las clases nuevas de Biblia, la pregunta misma dice que la respuesta se espera desde una perspectiva protestante reformada. Esta regla no reescribe las preguntas de los días ya publicados. El detalle está en `class-creator.mdc`. Al revisar, la cosmovisión protestante reformada es la lente permanente para analizar las respuestas, aunque la pregunta no la nombre. Si una respuesta no está comunicada de manera protestante reformada, el texto del error y el razonamiento tienen que decirlo. La regla de calificar solo lo que la pregunta dice de forma explícita sigue gobernando las citas y los demás requisitos extra que la pregunta no dijo.
 
 Al revisar Biblia, la metadata que se manda a la IA incluye los versículos de ese día. Si hay un error, esa metadata pide decir qué parte del texto no se consideró: los versículos que el análisis debía usar.
 

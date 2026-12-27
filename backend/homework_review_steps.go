@@ -347,6 +347,7 @@ func (a *App) gradeTarget(ctx context.Context, target pdf.ReviewTarget, crop []b
 	}
 	reviewNote(ctx, "copia", answer)
 	item := a.gradeText(ctx, target, sheet, age, answer, crop)
+	ensureReviewReasoning(&item)
 	mark := "mal"
 	if item.Correct {
 		mark = "bien"
@@ -884,6 +885,29 @@ func (a *App) gradeKnown(ctx context.Context, target pdf.ReviewTarget, crop []by
 	return reviewItem{Prompt: target.Prompt, Answer: answer, Correct: ok, Narration: note, Score: score}, ""
 }
 
+func ensureReviewReasoning(item *reviewItem) {
+	if item == nil {
+		return
+	}
+	if strings.TrimSpace(item.Reasoning) != "" {
+		return
+	}
+	score := item.Score
+	if score == 0 && item.Correct {
+		score = 100
+	}
+	if score == 100 {
+		item.Reasoning = "Lo escrito cumple lo que la pregunta pidió de forma explícita."
+		return
+	}
+	note := strings.TrimSpace(item.Narration)
+	if note != "" {
+		item.Reasoning = fmt.Sprintf("El puntaje de contenido quedó en %d porque %s", score, note)
+		return
+	}
+	item.Reasoning = fmt.Sprintf("El puntaje de contenido quedó en %d según lo que la pregunta pidió y lo que se vio en la tinta.", score)
+}
+
 func (a *App) gradeText(ctx context.Context, target pdf.ReviewTarget, sheet string, age int, answer string, crop []byte) reviewItem {
 	item := reviewItem{Prompt: target.Prompt, Answer: answer}
 	a.gradeWritingFromInk(ctx, &item, target.Prompt, crop)
@@ -922,13 +946,16 @@ func (a *App) gradeText(ctx context.Context, target pdf.ReviewTarget, sheet stri
 		}
 		item.Cuento = cuento
 		item.Reasoning = reasoning
-		reviewNote(ctx, "nota", fmt.Sprintf("%d %s", item.Score, item.Narration))
-		if item.Reasoning != "" {
-			reviewNote(ctx, "razonamiento", reviewClip(item.Reasoning, 400))
+		if item.Reasoning == "" {
+			reviewNote(ctx, "razonamiento", "vacío")
+			continue
 		}
+		reviewNote(ctx, "nota", fmt.Sprintf("%d %s", item.Score, item.Narration))
+		reviewNote(ctx, "razonamiento", reviewClip(item.Reasoning, 400))
 		return item
 	}
 	reviewNote(ctx, "nota", "no se pudo leer el JSON")
+	ensureReviewReasoning(&item)
 	return item
 }
 
@@ -1009,13 +1036,16 @@ func (a *App) gradeDrawing(ctx context.Context, target pdf.ReviewTarget, crop []
 		item.Narration = note
 		item.Cuento = cuento
 		item.Reasoning = reasoning
-		reviewNote(ctx, "dibujo", fmt.Sprintf("%d %s", score, visto))
-		if item.Reasoning != "" {
-			reviewNote(ctx, "razonamiento", reviewClip(item.Reasoning, 400))
+		if item.Reasoning == "" {
+			reviewNote(ctx, "razonamiento", "vacío")
+			continue
 		}
+		reviewNote(ctx, "dibujo", fmt.Sprintf("%d %s", score, visto))
+		reviewNote(ctx, "razonamiento", reviewClip(item.Reasoning, 400))
 		return item, image
 	}
 	reviewNote(ctx, "dibujo", "no se pudo leer el JSON")
+	ensureReviewReasoning(&item)
 	return item, image
 }
 
@@ -1154,7 +1184,19 @@ func askReview(ctx context.Context, action, system, prompt string, img []byte, t
 	return askReviewAt(ctx, action, system, prompt, img, tokens, reviewDetail(ctx))
 }
 
+func askReviewImages(ctx context.Context, action, system, prompt string, images [][]byte, tokens int) (string, error) {
+	return askReviewImagesAt(ctx, action, system, prompt, images, tokens, reviewDetail(ctx))
+}
+
 func askReviewAt(ctx context.Context, action, system, prompt string, img []byte, tokens int, detail string) (string, error) {
+	var images [][]byte
+	if len(img) > 0 {
+		images = [][]byte{img}
+	}
+	return askReviewImagesAt(ctx, action, system, prompt, images, tokens, detail)
+}
+
+func askReviewImagesAt(ctx context.Context, action, system, prompt string, images [][]byte, tokens int, detail string) (string, error) {
 	start := time.Now()
 	key := strings.TrimSpace(os.Getenv("DEEPSEEK_API_KEY"))
 	if key == "" || prompt == "" {
@@ -1165,7 +1207,12 @@ func askReviewAt(ctx context.Context, action, system, prompt string, img []byte,
 	ctx, cancel := context.WithTimeout(ctx, reviewStepTimeout)
 	defer cancel()
 	var content any = prompt
-	if len(img) > 0 {
+	parts := make([]map[string]any, 0, 1+len(images))
+	parts = append(parts, map[string]any{"type": "text", "text": prompt})
+	for _, img := range images {
+		if len(img) == 0 {
+			continue
+		}
 		if detail != "low" && detail != "auto" {
 			detail = "high"
 		}
@@ -1173,13 +1220,16 @@ func askReviewAt(ctx context.Context, action, system, prompt string, img []byte,
 		if bytes.HasPrefix(img, []byte{0xff, 0xd8, 0xff}) {
 			mime = "image/jpeg"
 		}
-		content = []map[string]any{
-			{"type": "text", "text": prompt},
-			{"type": "image_url", "image_url": map[string]any{
+		parts = append(parts, map[string]any{
+			"type": "image_url",
+			"image_url": map[string]any{
 				"url":    "data:" + mime + ";base64," + base64.StdEncoding.EncodeToString(img),
 				"detail": detail,
-			}},
-		}
+			},
+		})
+	}
+	if len(parts) > 1 {
+		content = parts
 	}
 	if tokens < 8 {
 		tokens = 8
@@ -1529,6 +1579,7 @@ func reviewPublicItems(read reviewRead, images []string) []map[string]any {
 		if score == 0 && fill.Correct {
 			score = 100
 		}
+		ensureReviewReasoning(&item)
 		row := map[string]any{
 			"prompt":    fill.Prompt,
 			"answer":    fill.Answer,

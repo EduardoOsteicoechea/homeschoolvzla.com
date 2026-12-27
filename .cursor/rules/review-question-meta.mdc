@@ -21,7 +21,9 @@ La revisión particular de una pregunta y la revisión general de la clase inclu
 
 En las clases nuevas, la pregunta dice de forma explícita cada requisito que la revisión va a calificar. La especificidad de la pregunta iguala la mayor especificidad que exigen `expected`, `example` y la revisión. Si la respuesta tiene que ser una distinción, la pregunta dice que hay que explicar esa distinción. Lo que la pregunta deja abierto se califica en un rango amplio: cualquier explicación válida cuenta. La revisión nunca puede ser más específica que la pregunta. `expected`, `example` y `kind` no añaden un requisito que la pregunta no dijo. El estudiante todavía puede fallar un requisito que la pregunta sí dijo. Esta regla no reescribe las preguntas de los días ya publicados.
 
-En las clases nuevas, porque la pregunta y la revisión tienen que tener la misma especificidad, la pregunta misma dice que la respuesta se espera desde una perspectiva protestante reformada. Una regla oculta de revisión no alcanza. Al revisar, el prompt comprueba si la pregunta dijo esa perspectiva. Si la pregunta lo dijo, ese requisito cuenta. Si la pregunta no lo dijo, la revisión no exige esa perspectiva como un requisito que la pregunta no dijo. Esta regla no reescribe las preguntas de los días ya publicados.
+En las clases nuevas, la pregunta misma dice que la respuesta se espera desde una perspectiva protestante reformada. Esta regla no reescribe las preguntas de los días ya publicados.
+
+Al revisar, la regla de calificar solo lo que la pregunta dice de forma explícita gobierna las citas y los demás requisitos extra que la pregunta no dijo. La cosmovisión protestante reformada es la lente permanente para analizar las respuestas, aunque la pregunta no la nombre. Si una respuesta no está comunicada de manera protestante reformada, el texto del error y el razonamiento tienen que decirlo.
 
 En Biblia, esa metadata incluye los versículos de la ficha y de la cita de la hoja. Si hay un error, el prompt pide decir qué parte de ese texto no se consideró: los versículos que el análisis debía usar. Cada pregunta de Biblia publica `citations`, el arreglo de citas posibles. Al revisar, el prompt comprueba si la pregunta pidió una cita. Si la pregunta la pidió, faltar la cita es un fallo. Si la pregunta no la pidió, la revisión no penaliza la respuesta por no traerla. Las citas posibles no añaden un requisito que la pregunta no dijo. En las clases nuevas de Biblia, la pregunta misma pide esa cita. Esta regla no reescribe las preguntas de los días ya publicados.
 
@@ -38,8 +40,8 @@ Al generar la clase v2, `questionType` toma `kind` y `hint` toma `expected`, sol
 ✅ GOOD: la revisión califica solo lo que la pregunta dijo; lo abierto se acepta con cualquier explicación válida
 ❌ BAD: la pregunta pide una distinción, la respuesta no la explica, y se da por buena
 ✅ GOOD: faltar una distinción que la pregunta pidió es un fallo
-❌ BAD: la revisión espera una perspectiva protestante reformada y la pregunta no lo dice
-✅ GOOD: la revisión comprueba que la pregunta misma dijo esa perspectiva; si la pregunta no lo dijo, no la exige
+❌ BAD: la pregunta no nombra la perspectiva protestante reformada, y la revisión analiza la respuesta con una lectura secular o solo moral
+✅ GOOD: la cosmovisión protestante reformada es la lente permanente, aunque la pregunta no la nombre; si la respuesta no está comunicada de esa manera, el error y el razonamiento lo dicen
 ❌ BAD: la pregunta de Biblia no pide cita, y la revisión baja la nota porque faltó nombrar la cita del tramo
 ✅ GOOD: la revisión exige la cita solo si la pregunta la pidió; si la pregunta no la pidió, no penaliza por no traerla
 ```

@@ -285,6 +285,20 @@ export function placeItem(host, item, opts) {
     box.appendChild(svg);
     if (opts?.draw) bindInk(svg, item, opts);
   }
+  if (opts?.rebuttal) {
+    const debate = document.createElement("button");
+    debate.type = "button";
+    debate.className = "v2-item__rebuttal";
+    debate.title = "Ver la réplica";
+    debate.setAttribute("aria-label", "Ver la réplica de esta pregunta");
+    debate.addEventListener("pointerdown", (event) => event.stopPropagation());
+    debate.addEventListener("click", (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      if (opts.onRebuttal) opts.onRebuttal(item);
+    });
+    box.appendChild(debate);
+  }
   if (opts?.score != null && opts.score !== "") {
     const mark = document.createElement("button");
     mark.type = "button";
@@ -304,7 +318,7 @@ export function placeItem(host, item, opts) {
   }
   if (typeof opts?.onPick === "function") {
     box.addEventListener("click", (event) => {
-      if (event.target instanceof Element && event.target.closest(".v2-item__score, input, button, a")) return;
+      if (event.target instanceof Element && event.target.closest(".v2-item__score, .v2-item__rebuttal, input, button, a")) return;
       opts.onPick(item);
     });
   }

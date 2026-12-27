@@ -185,32 +185,38 @@ type homeworkV2AssignDoc struct {
 }
 
 type homeworkV2WorkDoc struct {
-	ID           string    `json:"id" bson:"_id"`
-	OwnerID      string    `json:"ownerId" bson:"owner_id"`
-	StudentKey   string    `json:"studentKey" bson:"student_key"`
-	PlanDay      int       `json:"planDay" bson:"plan_day"`
-	Section      string    `json:"section" bson:"section"`
-	Sheet        int       `json:"sheet" bson:"sheet"`
-	ItemID       string    `json:"itemId" bson:"item_id"`
-	Kind         string    `json:"kind" bson:"kind"`
-	PairID       string    `json:"pairId,omitempty" bson:"pair_id,omitempty"`
-	X            float64   `json:"x" bson:"x"`
-	Y            float64   `json:"y" bson:"y"`
-	W            float64   `json:"w" bson:"w"`
-	H            float64   `json:"h" bson:"h"`
-	SVG          string    `json:"svg,omitempty" bson:"svg,omitempty"`
-	PhotoKey     string    `json:"photoKey,omitempty" bson:"photo_key,omitempty"`
-	Rev          int       `json:"rev" bson:"rev"`
-	Score        *int      `json:"score" bson:"score,omitempty"`
-	ContentScore *int      `json:"contentScore" bson:"content_score,omitempty"`
-	Correct      *bool     `json:"correct" bson:"correct,omitempty"`
-	Narration    string    `json:"narration,omitempty" bson:"narration,omitempty"`
-	Reasoning    string    `json:"reasoning,omitempty" bson:"reasoning,omitempty"`
-	Answer       string    `json:"answer,omitempty" bson:"answer,omitempty"`
-	Writing      []string  `json:"writing,omitempty" bson:"writing,omitempty"`
-	WritingScore *int      `json:"writingScore" bson:"writing_score,omitempty"`
-	ReviewedAt   time.Time `json:"reviewedAt,omitempty" bson:"reviewed_at,omitempty"`
-	UpdatedAt    time.Time `json:"updatedAt" bson:"updated_at"`
+	ID                string    `json:"id" bson:"_id"`
+	OwnerID           string    `json:"ownerId" bson:"owner_id"`
+	StudentKey        string    `json:"studentKey" bson:"student_key"`
+	PlanDay           int       `json:"planDay" bson:"plan_day"`
+	Section           string    `json:"section" bson:"section"`
+	Sheet             int       `json:"sheet" bson:"sheet"`
+	ItemID            string    `json:"itemId" bson:"item_id"`
+	Kind              string    `json:"kind" bson:"kind"`
+	PairID            string    `json:"pairId,omitempty" bson:"pair_id,omitempty"`
+	X                 float64   `json:"x" bson:"x"`
+	Y                 float64   `json:"y" bson:"y"`
+	W                 float64   `json:"w" bson:"w"`
+	H                 float64   `json:"h" bson:"h"`
+	SVG               string    `json:"svg,omitempty" bson:"svg,omitempty"`
+	PhotoKey          string    `json:"photoKey,omitempty" bson:"photo_key,omitempty"`
+	Rev               int       `json:"rev" bson:"rev"`
+	Score             *int      `json:"score" bson:"score,omitempty"`
+	ContentScore      *int      `json:"contentScore" bson:"content_score,omitempty"`
+	Correct           *bool     `json:"correct" bson:"correct,omitempty"`
+	Narration         string    `json:"narration,omitempty" bson:"narration,omitempty"`
+	Reasoning         string    `json:"reasoning,omitempty" bson:"reasoning,omitempty"`
+	Answer            string    `json:"answer,omitempty" bson:"answer,omitempty"`
+	Writing           []string  `json:"writing,omitempty" bson:"writing,omitempty"`
+	WritingScore      *int      `json:"writingScore" bson:"writing_score,omitempty"`
+	ReviewedAt        time.Time `json:"reviewedAt,omitempty" bson:"reviewed_at,omitempty"`
+	RebuttalSVG       string    `json:"rebuttalSvg,omitempty" bson:"rebuttal_svg,omitempty"`
+	RebuttalLogical   *bool     `json:"rebuttalLogical,omitempty" bson:"rebuttal_logical,omitempty"`
+	RebuttalNarration string    `json:"rebuttalNarration,omitempty" bson:"rebuttal_narration,omitempty"`
+	RebuttalReasoning string    `json:"rebuttalReasoning,omitempty" bson:"rebuttal_reasoning,omitempty"`
+	RebuttalAt        time.Time `json:"rebuttalAt,omitempty" bson:"rebuttal_at,omitempty"`
+	RebuttalPhotoKeys []string  `json:"rebuttalPhotoKeys,omitempty" bson:"rebuttal_photo_keys,omitempty"`
+	UpdatedAt         time.Time `json:"updatedAt" bson:"updated_at"`
 }
 
 func (a *App) homeworkV2Sheets() *mongo.Collection  { return a.db.Collection(colHomeworkV2Sheets) }
@@ -2071,8 +2077,8 @@ func (a *App) listHomeworkV2Work(ctx context.Context, owner, student string, day
 	return rows, nil
 }
 
-func roundHalfUpAverage(a, b int) int {
-	return (a + b + 1) / 2
+func questionScoreWeighted(content, writing int) int {
+	return int(math.Round(float64(content)*0.6 + float64(writing)*0.4))
 }
 
 func homeworkV2ContentScore(work homeworkV2WorkDoc) (int, bool) {
@@ -2093,7 +2099,7 @@ func homeworkV2QuestionScore(work homeworkV2WorkDoc) (int, bool) {
 	if work.WritingScore == nil {
 		return content, true
 	}
-	return roundHalfUpAverage(content, *work.WritingScore), true
+	return questionScoreWeighted(content, *work.WritingScore), true
 }
 
 func presentHomeworkV2Work(work *homeworkV2WorkDoc) {
@@ -2107,6 +2113,11 @@ func presentHomeworkV2Work(work *homeworkV2WorkDoc) {
 	score, _ := homeworkV2QuestionScore(*work)
 	work.ContentScore = &content
 	work.Score = &score
+	if strings.TrimSpace(work.Reasoning) == "" {
+		item := reviewItem{Score: content, Narration: work.Narration, Correct: content == 100}
+		ensureReviewReasoning(&item)
+		work.Reasoning = item.Reasoning
+	}
 }
 
 func presentHomeworkV2Works(works []homeworkV2WorkDoc) {
@@ -2343,6 +2354,7 @@ func (a *App) postHomeworkV2ReviewItemHandler(w http.ResponseWriter, r *http.Req
 	sheetText, _ := pdf.ReviewSheetText(planDay, section)
 	started := time.Now()
 	item, _ := a.gradeTarget(ctx, target, crop, sheetText, age, false, nil)
+	ensureReviewReasoning(&item)
 	reviewNote(ctx, "tiempo", fmt.Sprintf("%d ms", time.Since(started).Milliseconds()))
 	content := item.Score
 	if content == 0 && item.Correct {
@@ -2356,7 +2368,7 @@ func (a *App) postHomeworkV2ReviewItemHandler(w http.ResponseWriter, r *http.Req
 	}
 	score := content
 	if item.WritingScore != nil {
-		score = roundHalfUpAverage(content, *item.WritingScore)
+		score = questionScoreWeighted(content, *item.WritingScore)
 	}
 	id := homeworkV2WorkID(ownerID, studentKey, planDay, section, sheet, itemID)
 	now := time.Now().UTC()
