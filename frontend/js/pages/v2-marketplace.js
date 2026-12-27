@@ -3,7 +3,7 @@ if (!(await shellReady)) await new Promise(() => {});
 import { apiSend } from "/js/lib/api.js";
 import { refreshAuthSession } from "/js/lib/auth.js";
 import { apiFail, requireService } from "/js/lib/productGate.js";
-import { blankSheetSVG, placeItem } from "/js/lib/v2-sheet.js?v=21";
+import { blankSheetSVG, placeItem } from "/js/lib/v2-sheet.js?v=22";
 
 const root = document.querySelector("[data-v2-market]");
 const banner = root.querySelector("[data-banner]");

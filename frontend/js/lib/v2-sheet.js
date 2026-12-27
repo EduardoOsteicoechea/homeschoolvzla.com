@@ -31,17 +31,25 @@ export function drawLattice(svg) {
   }
 }
 
-function drawCalligraphyDash(svg, x1, x2, y) {
+function drawGuideLine(svg, x1, y1, x2, y2, dash) {
   const ns = "http://www.w3.org/2000/svg";
   const line = document.createElementNS(ns, "line");
   line.setAttribute("x1", String(x1));
-  line.setAttribute("y1", String(y));
+  line.setAttribute("y1", String(y1));
   line.setAttribute("x2", String(x2));
-  line.setAttribute("y2", String(y));
+  line.setAttribute("y2", String(y2));
   line.setAttribute("stroke", "#e4e4e7");
   line.setAttribute("stroke-width", "0.15");
-  line.setAttribute("stroke-dasharray", CALLI_DASH);
+  if (dash) line.setAttribute("stroke-dasharray", CALLI_DASH);
   svg.appendChild(line);
+}
+
+function drawCalligraphyDash(svg, x1, x2, y) {
+  drawGuideLine(svg, x1, y, x2, y, true);
+}
+
+function drawBandBaseline(svg, x1, x2, y) {
+  drawGuideLine(svg, x1, y, x2, y, true);
 }
 
 export function drawLines(svg) {
@@ -58,6 +66,7 @@ export function drawLines(svg) {
     row.setAttribute("stroke-width", "0.15");
     svg.appendChild(row);
     drawCalligraphyDash(svg, MARGIN, PAGE_W - MARGIN, y + LINE_PAD + ROW - CALLI_ABOVE_BASE);
+    drawBandBaseline(svg, MARGIN, PAGE_W - MARGIN, y + LINE_PAD + ROW);
     y += LINE;
   }
 }
@@ -156,8 +165,13 @@ export function drawAnswerGuides(box, item, lattice) {
     let y = 0;
     while (y + LINE <= item.h + 0.001) {
       guideRect(svg, 0, y, item.w, LINE, "#e4e4e7");
-      guideRect(svg, 0, y + (LINE - ROW) / 2, item.w, ROW, "#e4e4e7");
-      drawCalligraphyDash(svg, 0, item.w, y + LINE_PAD + ROW - CALLI_ABOVE_BASE);
+      const bandTop = y + LINE_PAD;
+      const bandBottom = y + LINE_PAD + ROW;
+      drawGuideLine(svg, 0, bandTop, item.w, bandTop, false);
+      drawGuideLine(svg, 0, bandTop, 0, bandBottom, false);
+      drawGuideLine(svg, item.w, bandTop, item.w, bandBottom, false);
+      drawCalligraphyDash(svg, 0, item.w, bandBottom - CALLI_ABOVE_BASE);
+      drawBandBaseline(svg, 0, item.w, bandBottom);
       y += LINE;
     }
   } else {

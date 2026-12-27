@@ -21,6 +21,6 @@ El recuadro de respuesta queda siempre visible: borde de 1 px dashed `#ccc` y ni
 
 No hay un botón que marque el área de respuesta con un fondo y un borde. Fragment View se quitó de la barra 1 por eso: el área ya se reconoce por el borde permanente.
 
-En la actividad inmersiva el recuadro de respuesta se mueve al lado de la pregunta y deja de coincidir con el fondo de la hoja. Por eso las líneas de escritura se dibujan dentro de ese recuadro: en Líneas, cada fila de 6 mm, la banda central de 3 mm y la raya discontinua de caligrafía, 1,75 mm encima del borde inferior de esa banda; en Filas, las bandas de la hoja. Esas rayas son guía y no se guardan con la tinta.
+En la actividad inmersiva el recuadro de respuesta se mueve al lado de la pregunta y deja de coincidir con el fondo de la hoja. Por eso las líneas de escritura se dibujan dentro de ese recuadro: en Líneas, cada fila de 6 mm, la banda central de 3 mm, la raya discontinua de caligrafía, 1,75 mm encima del borde inferior de esa banda, y ese borde inferior, que es la línea de base y también va discontinuo; en Filas, las bandas de la hoja. Esas rayas son guía y no se guardan con la tinta.
 
 La regla de trabajo está en `.cursor/rules/fragmentos-hoja.mdc`.
