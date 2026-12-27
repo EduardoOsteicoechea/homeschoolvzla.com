@@ -3017,31 +3017,31 @@ function showScore(rows, average) {
     wroteBox.append(el("p", { class: "homework-task__grade-wrote-text" }, wroteText));
     block.append(wroteBox);
     lines.push(`Tú escribiste: ${wroteText}`);
+    const reasoning = String(row.data?.reasoning || "").trim();
+    const reasonBox = el("div", { class: "homework-task__grade-reason" });
+    reasonBox.append(el("p", { class: "homework-task__grade-reason-label" }, "Razonamiento"));
+    reasonBox.append(el("p", { class: "homework-task__grade-reason-text" }, reasoning));
+    block.append(reasonBox);
+    if (reasoning) lines.push(`Razonamiento: ${reasoning}`);
+    const rowScore = questionScoreValue(row.data) ?? contentScoreValue(row.data);
+    const rowBand = scoreBand(rowScore);
+    const rowVerdict = scoreVerdict(rowScore);
+    if (rowVerdict) {
+      const verdictBox = el("div", { class: "homework-task__grade-verdict" });
+      verdictBox.append(el("p", { class: "homework-task__grade-verdict-label" }, "Veredicto"));
+      const verdictText = el("p", { class: "homework-task__grade-verdict-text", "data-mark": rowBand }, `Saliste ${rowVerdict}.`);
+      verdictBox.append(verdictText);
+      block.append(verdictBox);
+      lines.push(`Veredicto: Saliste ${rowVerdict}.`);
+    }
     const failed = row.data?.correct === false || (contentScoreValue(row.data) != null && contentScoreValue(row.data) < 100);
     const note = String(row.data?.narration || "").trim();
-    if (one && phoneClassLayout()) {
-      const errBox = el("div", { class: "homework-task__grade-error" });
-      errBox.append(el("p", { class: "homework-task__grade-error-label" }, "Error"));
-      errBox.append(el("p", { class: "homework-task__grade-error-text" }, failed && note ? note : ""));
-      block.append(errBox);
-      if (failed && note) lines.push(`Error: ${note}`);
-    } else if (failed && note) {
+    if (failed && note) {
       const errBox = el("div", { class: "homework-task__grade-error" });
       errBox.append(el("p", { class: "homework-task__grade-error-label" }, "Error"));
       errBox.append(el("p", { class: "homework-task__grade-error-text" }, note));
       block.append(errBox);
       lines.push(`Error: ${note}`);
-    } else if (note) {
-      block.append(el("p", {}, note));
-      lines.push(note);
-    }
-    const reasoning = String(row.data?.reasoning || "").trim();
-    if (reasoning) {
-      const reasonBox = el("div", { class: "homework-task__grade-reason" });
-      reasonBox.append(el("p", { class: "homework-task__grade-reason-label" }, "Razonamiento"));
-      reasonBox.append(el("p", { class: "homework-task__grade-reason-text" }, reasoning));
-      block.append(reasonBox);
-      lines.push(`Razonamiento: ${reasoning}`);
     }
     body.append(block);
   }
