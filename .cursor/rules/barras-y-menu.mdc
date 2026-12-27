@@ -126,11 +126,9 @@ Los demás botones de cada barra no cambian de barra. En el teléfono se ven en 
 
 Modos, en este orden: clase inmersiva, par inmersivo, actividad inmersiva, hoja.
 
-Después: Mover, para desplazar la hoja.
-
 Después: un botón por hoja (`h1`, `h2`, …).
 
-La barra 2 no lleva lápiz, color, goma, pincel, grosor, línea discontinua ni deshacer.
+La barra 2 no lleva Mover, lápiz, color, goma, pincel, grosor, línea discontinua ni deshacer. La mano que desplaza la hoja no va en la vista de hoja ni en la barra de las hojas de la clase.
 
 ### Barra 3 — Actividad
 
@@ -138,13 +136,14 @@ Se abre en la actividad inmersiva, en el par inmersivo y en el dictado.
 
 En este orden:
 
-1. Lápiz, con el botoncito que pasa a goma
-2. Color
-3. Goma
-4. Grosor
-5. Deshacer
-6. Revisar, o Revisar el dictado en esa hoja
-7. Chat, en el par y en la actividad, si la clase lo permite
+1. Mover, la mano que desplaza la hoja
+2. Lápiz, con el botoncito que pasa a goma
+3. Color
+4. Goma
+5. Grosor
+6. Deshacer
+7. Revisar, o Revisar el dictado en esa hoja
+8. Chat, en el par y en la actividad, si la clase lo permite
 
 La barra 3 no muestra Pincel ni Línea discontinua. El trazo usa Grafito y línea continua. El grosor de partida es 0,17 mm.
 

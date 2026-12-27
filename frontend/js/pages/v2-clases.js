@@ -2942,12 +2942,10 @@ function showScore(rows, average) {
   if (verdict) {
     side.append(el("p", { class: "homework-task__verdict", "data-mark": band }, `Saliste ${verdict}.`));
   }
-  if (one) side.append(gradeScoreBox("Puntaje de la pregunta", questionScore));
   if (one) side.append(gradeScoreBox("Puntaje de contenido", contentScore));
   if (writingScore != null) side.append(gradeScoreBox("Puntaje de ortografía", writingScore));
+  const questionBox = one ? gradeScoreBox("Puntaje de la pregunta", questionScore) : null;
   const classBox = gradeScoreBox("Puntaje de la clase", classScore, "homework-task__grade-score--class");
-  const phoneOne = one && phoneClassLayout();
-  if (!phoneOne) side.append(classBox);
   const body = el("div", { class: "homework-task__transcript" });
   const lines = [];
   for (const row of rows) {
@@ -3057,16 +3055,12 @@ function showScore(rows, average) {
   const dialog = host._dialog;
   const oldFoot = dialog.querySelector(".homework-task__grade-foot");
   if (oldFoot) oldFoot.remove();
-  if (phoneOne) {
-    main.append(body);
-    host._body.replaceChildren(side, main);
-    const foot = el("div", { class: "homework-task__grade-foot" });
-    foot.append(classBox, actions);
-    dialog.append(foot);
-  } else {
-    main.append(body, actions);
-    host._body.replaceChildren(side, main);
-  }
+  main.append(body);
+  host._body.replaceChildren(side, main);
+  const foot = el("div", { class: "homework-task__grade-foot" });
+  if (questionBox) foot.append(questionBox);
+  foot.append(classBox, actions);
+  dialog.append(foot);
   state.reviewScore = { rows, average };
 }
 
@@ -3118,6 +3112,7 @@ function setMode(mode) {
     state.askAt = 0;
   }
   if (mode === "dictate") state.dictateAt = 0;
+  if (!canInk() && state.tool === "pan") state.tool = "draw";
   if (canInk() && state.tool !== "erase" && state.tool !== "pan") state.tool = "draw";
   const needAnswers = mode === "activity" || mode === "pair" || mode === "dictate";
   const sheet = needAnswers ? answerSheetIndex() : state.sheet;
@@ -3493,6 +3488,7 @@ function paintZoomRail() {
   if (!zoomRail) return;
   const tools = el("div", { class: "homework-task__zoom-tools" });
   tools.append(
+    railButton("Mover", () => setTool(state.tool === "pan" ? "draw" : "pan"), { icon: "pan_tool", pressed: state.tool === "pan" }),
     pencilControl(),
     colorButton(),
     railButton("Goma", () => setTool("erase"), { icon: "ink_eraser", ink: "erase", pressed: state.tool === "erase", disabled: !canInk() }),
@@ -3703,23 +3699,20 @@ function paintDrawRail() {
     }),
     railButton("Hoja", () => setMode("sheet"), { icon: "description", pressed: state.mode === "sheet" }),
   );
-  const tools = el("div", { class: "homework-ink-rail__tools" });
-  tools.append(
-    railButton("Mover", () => setTool(state.tool === "pan" ? "draw" : "pan"), { icon: "pan_tool", pressed: state.tool === "pan" }),
-  );
   const sheets = el("div", { class: "homework-ink-rail__sheets", role: "group", "aria-label": "Hojas" });
   for (const page of state.data?.class?.sheets || []) {
     const kind = page.kind === "clase" || page.kind === "actividad" || page.kind === "evidencia" ? page.kind : "hoja";
     sheets.append(railButton(`Hoja ${page.index}, ${kind}`, () => {
       state.sheet = page.index;
       state.mode = "sheet";
+      if (state.tool === "pan") state.tool = "draw";
       resetView();
       rememberURL();
       void paint();
       paintRail();
     }, { mark: `h${page.index}`, pressed: state.sheet === page.index }));
   }
-  inkRail.replaceChildren(keepBarLabel(inkRail, "Clase"), modes, tools, sheets);
+  inkRail.replaceChildren(keepBarLabel(inkRail, "Clase"), modes, sheets);
   layoutBars();
 }
 

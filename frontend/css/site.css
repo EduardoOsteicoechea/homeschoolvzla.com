@@ -7373,7 +7373,7 @@ body[data-page="agentes"] main {
   max-height: none;
   min-height: 0;
   overflow: hidden;
-  padding: 2rem;
+  padding: 2rem 2rem 0;
   border: 0;
   border-radius: 0;
 }
@@ -7425,7 +7425,7 @@ body[data-page="agentes"] main {
 }
 
 .homework-task__grade-score--class {
-  margin-top: auto;
+  margin-top: 0;
 }
 
 .homework-task__grade-side--class .homework-task__grade-score--class {
@@ -7545,6 +7545,34 @@ body[data-page="agentes"] main {
   border: 0;
   background: var(--color-err);
   color: var(--color-bg);
+}
+
+.homework-task__dialog--grade .homework-task__grade-foot {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--rail-gap);
+  width: calc(100% + 4rem);
+  margin: var(--rail-gap) -2rem 0;
+  box-sizing: border-box;
+  padding: var(--rail-gap) 2rem;
+  overflow-x: auto;
+  background: var(--color-surface);
+}
+
+.homework-task__dialog--grade .homework-task__grade-foot .homework-task__grade-score {
+  flex: 0 0 auto;
+  align-self: stretch;
+  justify-content: center;
+  gap: 0;
+  min-width: calc(var(--button-size) * 4);
+  padding: var(--rail-gap) var(--space-padding);
+}
+
+.homework-task__dialog--grade .homework-task__grade-foot .homework-task__grade-actions {
+  flex: 0 0 auto;
+  margin-left: auto;
 }
 
 @media (max-width: 47.999rem), ((orientation: landscape) and (max-height: 39.999rem) and (hover: none) and (pointer: coarse)) {
@@ -7693,7 +7721,7 @@ body[data-page="agentes"] main {
     font-weight: 400;
   }
 
-  .homework-task__dialog--grade:has(.homework-task__grade-split.one) .homework-task__grade-actions {
+  .homework-task__dialog--grade .homework-task__grade-actions {
     position: relative;
     z-index: 1;
     background: var(--color-surface);
@@ -7706,30 +7734,16 @@ body[data-page="agentes"] main {
     font-size: calc(var(--font-size-sm) * 1.5);
   }
 
-  .homework-task__dialog--grade:has(.homework-task__grade-split.one) .homework-task__grade-foot {
-    display: flex;
-    flex: 0 0 auto;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--rail-gap);
+  .homework-task__dialog--grade .homework-task__grade-foot {
     width: 100%;
-    box-sizing: border-box;
+    margin: 0;
     padding: var(--rail-gap) var(--space-padding);
-    background: var(--color-surface);
   }
 
-  .homework-task__dialog--grade:has(.homework-task__grade-split.one) .homework-task__grade-foot .homework-task__grade-score--class {
+  .homework-task__dialog--grade .homework-task__grade-foot .homework-task__grade-score {
     flex: 1 1 auto;
-    align-self: stretch;
-    justify-content: center;
-    gap: 0;
-    margin-top: 0;
     min-width: 0;
     padding: var(--rail-gap);
-  }
-
-  .homework-task__dialog--grade:has(.homework-task__grade-split.one) .homework-task__grade-foot .homework-task__grade-actions {
-    flex: 0 0 auto;
   }
 }
 
@@ -7805,19 +7819,18 @@ html[data-theme="dark"] .homework-task__verdict[data-mark="mid"] {
   bottom: 0;
   left: calc(((var(--button-size) * 1.5) + (var(--rail-gap) * 3) + var(--border-width)) * 2);
   display: flex;
-  align-items: stretch;
-  justify-content: stretch;
-  padding: 0;
-  background: color-mix(in srgb, var(--color-bg) 35%, transparent);
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-padding);
+  background: transparent;
 }
 
 .homework-review-progress .homework-task__dialog {
-  flex: 1;
-  width: auto;
-  max-width: none;
-  max-height: none;
-  border: 0;
-  border-radius: 0;
+  flex: 0 1 auto;
+  width: max-content;
+  max-width: min(100%, var(--modal-width));
+  max-height: calc(100% - 2rem);
+  min-width: min(100%, calc(var(--button-size) * 8));
 }
 
 .homework-review-progress__step,
@@ -7827,22 +7840,29 @@ html[data-theme="dark"] .homework-task__verdict[data-mark="mid"] {
 }
 
 .homework-review-progress__step {
-  font-size: calc(var(--font-size-md) * 2);
+  font-size: var(--font-size-md);
 }
 
 .homework-review-progress__wait,
 .homework-review-progress__count {
   color: var(--color-muted);
-  font-size: calc(var(--font-size-sm) * 2);
+  font-size: var(--font-size-sm);
 }
 
-.homework-review-progress .homework-task__dialog-title,
+.homework-review-progress .homework-task__dialog-title {
+  font-size: var(--font-size-md);
+}
+
 .homework-task__dialog--grade .homework-task__dialog-title,
 .homework-task__dialog--report .homework-task__dialog-title {
   font-size: calc(var(--font-size-md) * 2);
 }
 
-.homework-review-progress .button,
+.homework-review-progress .button {
+  height: auto;
+  font-size: var(--font-size-sm);
+}
+
 .homework-task__dialog--report .button {
   height: auto;
   font-size: calc(var(--font-size-sm) * 2);
