@@ -2077,8 +2077,8 @@ func (a *App) listHomeworkV2Work(ctx context.Context, owner, student string, day
 	return rows, nil
 }
 
-func roundHalfUpAverage(a, b int) int {
-	return (a + b + 1) / 2
+func questionScoreWeighted(content, writing int) int {
+	return int(math.Round(float64(content)*0.6 + float64(writing)*0.4))
 }
 
 func homeworkV2ContentScore(work homeworkV2WorkDoc) (int, bool) {
@@ -2099,7 +2099,7 @@ func homeworkV2QuestionScore(work homeworkV2WorkDoc) (int, bool) {
 	if work.WritingScore == nil {
 		return content, true
 	}
-	return roundHalfUpAverage(content, *work.WritingScore), true
+	return questionScoreWeighted(content, *work.WritingScore), true
 }
 
 func presentHomeworkV2Work(work *homeworkV2WorkDoc) {
@@ -2368,7 +2368,7 @@ func (a *App) postHomeworkV2ReviewItemHandler(w http.ResponseWriter, r *http.Req
 	}
 	score := content
 	if item.WritingScore != nil {
-		score = roundHalfUpAverage(content, *item.WritingScore)
+		score = questionScoreWeighted(content, *item.WritingScore)
 	}
 	id := homeworkV2WorkID(ownerID, studentKey, planDay, section, sheet, itemID)
 	now := time.Now().UTC()

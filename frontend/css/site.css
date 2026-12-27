@@ -7662,12 +7662,12 @@ html[data-theme="dark"] .homework-task__grade-verdict-text[data-mark="mid"] {
 }
 
 .homework-task__dialog--grade .homework-task__grade-foot .homework-task__grade-score {
-  flex: 0 0 auto;
+  flex: 0 1 auto;
   align-self: stretch;
   justify-content: center;
   gap: 0;
-  min-width: calc(var(--button-size) * 4);
-  padding: var(--rail-gap) var(--space-padding);
+  min-width: calc(var(--button-size) * 2);
+  padding: var(--rail-gap);
 }
 
 .homework-task__dialog--grade .homework-task__grade-foot .homework-task__grade-actions {
@@ -7851,9 +7851,21 @@ html[data-theme="dark"] .homework-task__grade-verdict-text[data-mark="mid"] {
   }
 
   .homework-task__dialog--grade .homework-task__grade-foot .homework-task__grade-score {
-    flex: 1 1 auto;
+    flex: 0 1 auto;
+    min-width: calc(var(--button-size) * 2);
+    padding: var(--rail-gap);
+  }
+}
+
+@media (min-width: 48rem) and (max-width: 63.999rem) and (not ((orientation: landscape) and (max-height: 39.999rem) and (hover: none) and (pointer: coarse))) {
+  .homework-task__dialog--grade .homework-task__grade-foot .homework-task__grade-score {
+    flex: 0 1 auto;
     min-width: 0;
     padding: var(--rail-gap);
+  }
+
+  .homework-task__dialog--grade .homework-task__grade-foot .homework-task__grade-actions {
+    flex: 0 0 auto;
   }
 }
 
@@ -9362,10 +9374,17 @@ body[data-page="v2-clases"] .homework-task__sheet .v2-item__ink {
   position: relative;
   flex: 1 1 auto;
   min-height: 0;
-  width: min(100%, 48rem);
-  margin: 0 auto;
+  width: 100%;
+  overflow: hidden;
   background: #ffffff;
   border: 1px dashed #ccc;
+}
+.homework-task__rebuttal-pad .v2-item__guides,
+.homework-task__rebuttal-pad .v2-item__ink {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 .homework-task__rebuttal-foot {
   display: flex;
@@ -9378,11 +9397,14 @@ body[data-page="v2-clases"] .homework-task__sheet .v2-item__ink {
   display: flex;
   flex: 1 1 auto;
   align-items: center;
+  align-self: stretch;
   gap: var(--rail-gap);
+  min-width: var(--activity-thumb);
   min-height: var(--button-size);
   padding: var(--rail-gap);
   overflow-x: auto;
   border: 1px dashed #ccc;
+  background: var(--color-surface);
 }
 .homework-task__rebuttal-thumbs img {
   height: var(--activity-thumb);

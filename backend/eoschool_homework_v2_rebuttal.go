@@ -200,7 +200,7 @@ func applyRebuttalScores(work homeworkV2WorkDoc, verdict rebuttalVerdict) (conte
 		changed = true
 	}
 	if writing != nil {
-		score = roundHalfUpAverage(content, *writing)
+		score = questionScoreWeighted(content, *writing)
 	} else {
 		score = content
 	}

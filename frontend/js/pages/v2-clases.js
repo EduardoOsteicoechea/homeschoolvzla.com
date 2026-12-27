@@ -2925,8 +2925,8 @@ function contentScoreValue(data) {
   return scoreNumber(data?.score);
 }
 
-function roundHalfUpAverage(a, b) {
-  return Math.round((a + b) / 2);
+function questionScoreWeighted(content, writing) {
+  return Math.round(content * 0.6 + writing * 0.4);
 }
 
 function questionScoreValue(data) {
@@ -2934,7 +2934,7 @@ function questionScoreValue(data) {
   if (content == null) return null;
   const writing = writingScoreValue(data);
   if (writing == null) return content;
-  return roundHalfUpAverage(content, writing);
+  return questionScoreWeighted(content, writing);
 }
 
 function classWritingAverageFromWorks() {
@@ -3202,6 +3202,54 @@ function openSavedRebuttal(item) {
   openRebuttal(item, true);
 }
 
+function rebuttalLatticeStep(lattice, item) {
+  if (lattice === "grid" || item?.kind === "mat-respuesta") return 3;
+  if (lattice === "lines") return 6;
+  return 4;
+}
+
+function savedRebuttalBox(svgText, fallback) {
+  const match = String(svgText || "").match(/viewBox="0 0 ([0-9.]+) ([0-9.]+)"/);
+  if (!match) return fallback;
+  const w = Number(match[1]);
+  const h = Number(match[2]);
+  if (!(w > 0) || !(h > 0)) return fallback;
+  return { w, h };
+}
+
+function fitRebuttalPadItem(pad, padItem, lattice) {
+  const rect = pad.getBoundingClientRect();
+  if (!(rect.width > 1) || !(rect.height > 1) || !(padItem.w > 0)) return false;
+  const step = rebuttalLatticeStep(lattice, padItem);
+  const nextH = Math.max(step, Math.ceil((padItem.w * (rect.height / rect.width)) / step - 1e-6) * step);
+  if (Math.abs(nextH - padItem.h) < 0.01) return false;
+  padItem.h = nextH;
+  return true;
+}
+
+function paintRebuttalPad(host, pad, padItem, showSaved, work) {
+  const lattice = sheetLattice(state.section, currentPage()?.lattice);
+  pad.replaceChildren();
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("class", "v2-item__ink");
+  svg.setAttribute("viewBox", `0 0 ${padItem.w} ${padItem.h}`);
+  svg.setAttribute("preserveAspectRatio", "none");
+  if (showSaved && work?.rebuttalSvg) svg.innerHTML = innerSVG(work.rebuttalSvg);
+  pad.append(svg);
+  drawAnswerGuides(pad, padItem, lattice);
+  if (!showSaved && state.data?.access?.guardar !== false) {
+    bindInk(svg, padItem, {
+      tool: () => "draw",
+      color: () => state.color,
+      stroke: () => state.stroke,
+      dash: () => false,
+      brush: () => "grafito",
+    });
+  }
+  host._svg = svg;
+  host._padItem = padItem;
+}
+
 function openRebuttal(item, showSaved) {
   const host = rebuttalHost();
   const dialog = host._dialog;
@@ -3215,27 +3263,12 @@ function openRebuttal(item, showSaved) {
   close.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "close"));
   close.addEventListener("click", closeRebuttal);
   head.append(title, close);
-  const padItem = { id: item.id, kind: item.kind || "respuesta", w: item.w, h: item.h, sheet: item.sheet };
+  const lattice = sheetLattice(state.section, currentPage()?.lattice);
+  const savedBox = showSaved ? savedRebuttalBox(work?.rebuttalSvg, { w: item.w, h: item.h }) : { w: item.w, h: item.h };
+  const padItem = { id: item.id, kind: item.kind || "respuesta", w: savedBox.w, h: savedBox.h, sheet: item.sheet };
   const pad = el("div", { class: "homework-task__rebuttal-pad" });
-  pad.style.aspectRatio = `${padItem.w} / ${padItem.h}`;
-  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  svg.setAttribute("class", "v2-item__ink");
-  svg.setAttribute("viewBox", `0 0 ${padItem.w} ${padItem.h}`);
-  svg.setAttribute("preserveAspectRatio", "none");
-  if (showSaved && work?.rebuttalSvg) svg.innerHTML = innerSVG(work.rebuttalSvg);
-  pad.append(svg);
-  drawAnswerGuides(pad, padItem, sheetLattice(state.section, currentPage()?.lattice));
-  if (state.data?.access?.guardar !== false) {
-    bindInk(svg, padItem, {
-      tool: () => "draw",
-      color: () => state.color,
-      stroke: () => state.stroke,
-      dash: () => false,
-      brush: () => "grafito",
-    });
-  }
-  host._svg = svg;
-  host._padItem = padItem;
+  host._pad = pad;
+  host._padShowSaved = showSaved;
   const foot = el("div", { class: "homework-task__rebuttal-foot" });
   const thumbs = el("div", { class: "homework-task__rebuttal-thumbs" });
   host._thumbs = thumbs;
@@ -3252,11 +3285,14 @@ function openRebuttal(item, showSaved) {
   upload.addEventListener("click", () => file.click());
   const send = el("button", { type: "button", class: "button", title: "Enviar" }, "Enviar");
   send.addEventListener("click", () => void sendRebuttal());
+  if (showSaved) send.hidden = true;
   foot.append(thumbs, upload, send, file);
   dialog.replaceChildren(head, pad, foot);
   paintRebuttalThumbs(host);
   host.hidden = false;
   layoutBars();
+  if (!showSaved) fitRebuttalPadItem(pad, padItem, lattice);
+  paintRebuttalPad(host, pad, padItem, showSaved, work);
 }
 
 async function sendRebuttal() {
