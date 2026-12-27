@@ -224,6 +224,7 @@
 | web | Al revisar, la cosmovisión protestante reformada es la lente permanente, aunque la pregunta no la nombre. Si la respuesta no está comunicada de esa manera, el error y el razonamiento lo dicen. La regla de lo explícito sigue gobernando las citas y los demás requisitos extra que la pregunta no dijo. | La regla de calificar solo lo explícito se había aplicado también a la perspectiva reformada, y las revisiones volvieron a una lectura no reformada. |
 | web | El puntaje de una pregunta pasa a ser el 60 por ciento del contenido más el 40 por ciento de la ortografía y la gramática. El medio punto sube: 50 y 100 dan 70. Vale al revisar y después de una réplica. El puntaje de la clase sigue siendo el promedio truncado de los puntajes de las preguntas. | Un contenido 50 con ortografía 100 quedaba en 75 y la pregunta se daba por aprobada. |
 | web | Debatir sale de la barra de abajo. Cada pastilla de ortografía y el error de contenido llevan su propio Debatir, con su escritura y sus adjuntos. Una imagen sin letra cuenta como réplica. Copiar y Continuar o Repetir quedan en 1,25 rem. | Una captura de la RAE sin escritura se rechazó como réplica vacía, y un solo Debatir mezclaba todos los errores. |
+| web | Si la réplica se acepta, el error original sigue a la vista, con el aviso de que esa corrección fue debatida y el razonamiento de esa aceptación. El cuadrito de la réplica, a la izquierda del puntaje, es un cuadrado claro con un rayo. | Después de aceptar la réplica el error desaparecía, y el cuadrito chico no se notaba. |
 
 ## Siguiente, en orden
 

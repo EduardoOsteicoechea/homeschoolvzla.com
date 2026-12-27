@@ -7624,6 +7624,26 @@ html[data-theme="dark"] .homework-task__grade-verdict-text[data-mark="mid"] {
   font-size: var(--font-size-md);
 }
 
+.homework-task__grade-writing-pill--kept {
+  align-items: stretch;
+  flex-direction: column;
+}
+
+.homework-task__grade-rebuttal {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--rail-gap) / 2);
+  width: 100%;
+}
+
+.homework-task__grade-rebuttal-note,
+.homework-task__grade-rebuttal-reason {
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--font-size-md);
+  line-height: 1.25;
+}
+
 .homework-task__grade-ask-text {
   font-size: 1.015748rem;
   font-weight: 400;
@@ -9333,18 +9353,25 @@ body[data-page="v2-clases"] .homework-task__sheet .v2-item__ink {
 .v2-item__rebuttal {
   position: absolute;
   z-index: 3;
-  top: 0.15rem;
-  right: 2.25rem;
-  width: 0.75rem;
-  height: 0.75rem;
+  top: 0;
+  right: 2.15rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
   padding: 0;
   border: var(--border-width) solid var(--color-border);
   background: var(--color-surface);
+  color: var(--color-text);
   cursor: pointer;
   pointer-events: auto;
 }
+.v2-item__rebuttal .material-symbols-outlined {
+  font-size: var(--icon-size);
+}
 .v2-item:not(:has(.v2-item__score)) .v2-item__rebuttal {
-  right: 0.15rem;
+  right: 0;
 }
 .homework-task__modal--rebuttal {
   top: 0;
