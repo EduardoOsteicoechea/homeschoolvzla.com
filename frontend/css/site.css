@@ -7956,22 +7956,29 @@ html[data-theme="dark"] .homework-review-progress .homework-task__dialog {
 }
 
 .homework-review-progress__step {
-  display: flex;
-  align-items: center;
-  gap: var(--rail-gap);
+  display: block;
   margin-bottom: 1.5rem;
   font-size: var(--font-size-lg);
 }
 
 .homework-review-progress__pill {
-  display: inline-block;
-  max-width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--rail-gap);
+  box-sizing: border-box;
+  width: 100%;
   padding: calc(var(--rail-gap) / 2) var(--control-padding-inline);
   border-radius: 4px;
   background: #22c55e;
   color: #14281a;
   font-size: var(--font-size-lg);
   line-height: 1.25;
+}
+
+.homework-review-progress__label {
+  flex: 1 1 auto;
+  min-width: 0;
   overflow-wrap: anywhere;
 }
 
@@ -7979,8 +7986,8 @@ html[data-theme="dark"] .homework-review-progress .homework-task__dialog {
   flex: 0 0 auto;
   width: var(--icon-size);
   height: var(--icon-size);
-  border: calc(var(--border-width) * 3) solid var(--color-border);
-  border-block-start-color: #22c55e;
+  border: calc(var(--border-width) * 3) solid rgb(20 40 26 / 0.28);
+  border-block-start-color: #14281a;
   border-radius: 50%;
   animation: homework-task-spin 0.8s linear infinite;
 }
