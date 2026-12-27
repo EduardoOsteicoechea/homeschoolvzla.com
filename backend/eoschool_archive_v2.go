@@ -424,6 +424,8 @@ func homeworkV2ArchiveLines(b *strings.Builder) {
 	y := homeworkV2ContentY
 	for y+homeworkV2Line <= homeworkV2PageH-homeworkV2Margin+0.001 {
 		fmt.Fprintf(b, `<rect x="%.2f" y="%.2f" width="%.2f" height="%.2f" fill="none" stroke="#e4e4e7" stroke-width="0.15"/>`, homeworkV2Margin, y, homeworkV2PageW-2*homeworkV2Margin, homeworkV2Line)
+		dashY := y + homeworkV2LinePad + homeworkV2Row - 1.75
+		fmt.Fprintf(b, `<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke="#e4e4e7" stroke-width="0.15" stroke-dasharray="1.2 0.8"/>`, homeworkV2Margin, dashY, homeworkV2PageW-homeworkV2Margin, dashY)
 		y += homeworkV2Line
 	}
 }

@@ -6,6 +6,9 @@ const GAP = 1;
 const CELL = 3;
 const CONTENT_Y = 14;
 const LINE = 6;
+const LINE_PAD = 1.5;
+const CALLI_ABOVE_BASE = 1.75;
+const CALLI_DASH = "1.2 0.8";
 
 export function mm(n) {
   return `${n}mm`;
@@ -28,6 +31,19 @@ export function drawLattice(svg) {
   }
 }
 
+function drawCalligraphyDash(svg, x1, x2, y) {
+  const ns = "http://www.w3.org/2000/svg";
+  const line = document.createElementNS(ns, "line");
+  line.setAttribute("x1", String(x1));
+  line.setAttribute("y1", String(y));
+  line.setAttribute("x2", String(x2));
+  line.setAttribute("y2", String(y));
+  line.setAttribute("stroke", "#e4e4e7");
+  line.setAttribute("stroke-width", "0.15");
+  line.setAttribute("stroke-dasharray", CALLI_DASH);
+  svg.appendChild(line);
+}
+
 export function drawLines(svg) {
   const ns = "http://www.w3.org/2000/svg";
   let y = CONTENT_Y;
@@ -41,6 +57,7 @@ export function drawLines(svg) {
     row.setAttribute("stroke", "#e4e4e7");
     row.setAttribute("stroke-width", "0.15");
     svg.appendChild(row);
+    drawCalligraphyDash(svg, MARGIN, PAGE_W - MARGIN, y + LINE_PAD + ROW - CALLI_ABOVE_BASE);
     y += LINE;
   }
 }
@@ -140,6 +157,7 @@ export function drawAnswerGuides(box, item, lattice) {
     while (y + LINE <= item.h + 0.001) {
       guideRect(svg, 0, y, item.w, LINE, "#e4e4e7");
       guideRect(svg, 0, y + (LINE - ROW) / 2, item.w, ROW, "#e4e4e7");
+      drawCalligraphyDash(svg, 0, item.w, y + LINE_PAD + ROW - CALLI_ABOVE_BASE);
       y += LINE;
     }
   } else {
