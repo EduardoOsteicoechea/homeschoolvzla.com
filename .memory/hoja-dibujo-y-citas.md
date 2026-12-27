@@ -16,4 +16,4 @@ En la actividad inmersiva el estudiante no pasa a la pregunta siguiente hasta qu
 
 ## Citas de Biblia
 
-Solo en Biblia: cada pregunta lleva un arreglo de citas posibles, `citations`, en `biblia.review.json`. Ninguna respuesta de Biblia puede quedar sin una cita. La revisión exige esa cita. En las clases nuevas, la pregunta misma pide la cita. Esta regla no reescribe las preguntas de los días ya publicados.
+Solo en Biblia: cada pregunta lleva un arreglo de citas posibles, `citations`, en `biblia.review.json`. La revisión exige una cita bíblica solo cuando la pregunta la pide. Si la pregunta pide esa cita, faltar la cita es un fallo: el contenido no queda en 100. Si la pregunta no pide una cita, no se penaliza la respuesta por no traerla. Las citas posibles de la metadata no añaden un requisito que la pregunta no dijo. En las clases nuevas, la pregunta misma pide la cita. Esta regla no reescribe las preguntas de los días ya publicados.
