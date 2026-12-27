@@ -185,38 +185,51 @@ type homeworkV2AssignDoc struct {
 }
 
 type homeworkV2WorkDoc struct {
-	ID                string    `json:"id" bson:"_id"`
-	OwnerID           string    `json:"ownerId" bson:"owner_id"`
-	StudentKey        string    `json:"studentKey" bson:"student_key"`
-	PlanDay           int       `json:"planDay" bson:"plan_day"`
-	Section           string    `json:"section" bson:"section"`
-	Sheet             int       `json:"sheet" bson:"sheet"`
-	ItemID            string    `json:"itemId" bson:"item_id"`
-	Kind              string    `json:"kind" bson:"kind"`
-	PairID            string    `json:"pairId,omitempty" bson:"pair_id,omitempty"`
-	X                 float64   `json:"x" bson:"x"`
-	Y                 float64   `json:"y" bson:"y"`
-	W                 float64   `json:"w" bson:"w"`
-	H                 float64   `json:"h" bson:"h"`
-	SVG               string    `json:"svg,omitempty" bson:"svg,omitempty"`
-	PhotoKey          string    `json:"photoKey,omitempty" bson:"photo_key,omitempty"`
-	Rev               int       `json:"rev" bson:"rev"`
-	Score             *int      `json:"score" bson:"score,omitempty"`
-	ContentScore      *int      `json:"contentScore" bson:"content_score,omitempty"`
-	Correct           *bool     `json:"correct" bson:"correct,omitempty"`
-	Narration         string    `json:"narration,omitempty" bson:"narration,omitempty"`
-	Reasoning         string    `json:"reasoning,omitempty" bson:"reasoning,omitempty"`
-	Answer            string    `json:"answer,omitempty" bson:"answer,omitempty"`
-	Writing           []string  `json:"writing,omitempty" bson:"writing,omitempty"`
-	WritingScore      *int      `json:"writingScore" bson:"writing_score,omitempty"`
-	ReviewedAt        time.Time `json:"reviewedAt,omitempty" bson:"reviewed_at,omitempty"`
-	RebuttalSVG       string    `json:"rebuttalSvg,omitempty" bson:"rebuttal_svg,omitempty"`
-	RebuttalLogical   *bool     `json:"rebuttalLogical,omitempty" bson:"rebuttal_logical,omitempty"`
-	RebuttalNarration string    `json:"rebuttalNarration,omitempty" bson:"rebuttal_narration,omitempty"`
-	RebuttalReasoning string    `json:"rebuttalReasoning,omitempty" bson:"rebuttal_reasoning,omitempty"`
-	RebuttalAt        time.Time `json:"rebuttalAt,omitempty" bson:"rebuttal_at,omitempty"`
-	RebuttalPhotoKeys []string  `json:"rebuttalPhotoKeys,omitempty" bson:"rebuttal_photo_keys,omitempty"`
-	UpdatedAt         time.Time `json:"updatedAt" bson:"updated_at"`
+	ID                string                  `json:"id" bson:"_id"`
+	OwnerID           string                  `json:"ownerId" bson:"owner_id"`
+	StudentKey        string                  `json:"studentKey" bson:"student_key"`
+	PlanDay           int                     `json:"planDay" bson:"plan_day"`
+	Section           string                  `json:"section" bson:"section"`
+	Sheet             int                     `json:"sheet" bson:"sheet"`
+	ItemID            string                  `json:"itemId" bson:"item_id"`
+	Kind              string                  `json:"kind" bson:"kind"`
+	PairID            string                  `json:"pairId,omitempty" bson:"pair_id,omitempty"`
+	X                 float64                 `json:"x" bson:"x"`
+	Y                 float64                 `json:"y" bson:"y"`
+	W                 float64                 `json:"w" bson:"w"`
+	H                 float64                 `json:"h" bson:"h"`
+	SVG               string                  `json:"svg,omitempty" bson:"svg,omitempty"`
+	PhotoKey          string                  `json:"photoKey,omitempty" bson:"photo_key,omitempty"`
+	Rev               int                     `json:"rev" bson:"rev"`
+	Score             *int                    `json:"score" bson:"score,omitempty"`
+	ContentScore      *int                    `json:"contentScore" bson:"content_score,omitempty"`
+	Correct           *bool                   `json:"correct" bson:"correct,omitempty"`
+	Narration         string                  `json:"narration,omitempty" bson:"narration,omitempty"`
+	Reasoning         string                  `json:"reasoning,omitempty" bson:"reasoning,omitempty"`
+	Answer            string                  `json:"answer,omitempty" bson:"answer,omitempty"`
+	Writing           []string                `json:"writing,omitempty" bson:"writing,omitempty"`
+	WritingScore      *int                    `json:"writingScore" bson:"writing_score,omitempty"`
+	ReviewedAt        time.Time               `json:"reviewedAt,omitempty" bson:"reviewed_at,omitempty"`
+	RebuttalSVG       string                  `json:"rebuttalSvg,omitempty" bson:"rebuttal_svg,omitempty"`
+	RebuttalLogical   *bool                   `json:"rebuttalLogical,omitempty" bson:"rebuttal_logical,omitempty"`
+	RebuttalNarration string                  `json:"rebuttalNarration,omitempty" bson:"rebuttal_narration,omitempty"`
+	RebuttalReasoning string                  `json:"rebuttalReasoning,omitempty" bson:"rebuttal_reasoning,omitempty"`
+	RebuttalAt        time.Time               `json:"rebuttalAt,omitempty" bson:"rebuttal_at,omitempty"`
+	RebuttalPhotoKeys []string                `json:"rebuttalPhotoKeys,omitempty" bson:"rebuttal_photo_keys,omitempty"`
+	Rebuttals         []homeworkV2RebuttalDoc `json:"rebuttals,omitempty" bson:"rebuttals,omitempty"`
+	UpdatedAt         time.Time               `json:"updatedAt" bson:"updated_at"`
+}
+
+type homeworkV2RebuttalDoc struct {
+	Target    string    `json:"target" bson:"target"`
+	Index     int       `json:"index" bson:"index"`
+	ErrorText string    `json:"errorText,omitempty" bson:"error_text,omitempty"`
+	SVG       string    `json:"svg,omitempty" bson:"svg,omitempty"`
+	Logical   *bool     `json:"logical,omitempty" bson:"logical,omitempty"`
+	Narration string    `json:"narration,omitempty" bson:"narration,omitempty"`
+	Reasoning string    `json:"reasoning,omitempty" bson:"reasoning,omitempty"`
+	At        time.Time `json:"at,omitempty" bson:"at,omitempty"`
+	PhotoKeys []string  `json:"photoKeys,omitempty" bson:"photo_keys,omitempty"`
 }
 
 func (a *App) homeworkV2Sheets() *mongo.Collection  { return a.db.Collection(colHomeworkV2Sheets) }
@@ -2117,6 +2130,9 @@ func presentHomeworkV2Work(work *homeworkV2WorkDoc) {
 		item := reviewItem{Score: content, Narration: work.Narration, Correct: content == 100}
 		ensureReviewReasoning(&item)
 		work.Reasoning = item.Reasoning
+	}
+	if len(work.Rebuttals) == 0 {
+		work.Rebuttals = homeworkV2RebuttalList(*work)
 	}
 }
 
