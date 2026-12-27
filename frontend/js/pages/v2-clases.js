@@ -1946,10 +1946,12 @@ function openReviewProgress(title) {
     "aria-labelledby": "v2-review-progress-title",
   });
   const box = el("div", { class: "homework-task__dialog" });
-  const pill = el("span", { class: "homework-review-progress__pill" }, "Preparando la revisión");
+  const label = el("span", { class: "homework-review-progress__label" }, "Preparando la revisión");
   const loader = el("span", { class: "homework-review-progress__loader", "aria-hidden": "true" });
+  const pill = el("span", { class: "homework-review-progress__pill" });
+  pill.append(label, loader);
   const step = el("p", { class: "homework-review-progress__step" });
-  step.append(pill, loader);
+  step.append(pill);
   const waitLine = el("p", { class: "homework-review-progress__wait" }, "En este paso desde hace 0 s");
   const track = el("div", { class: "homework-review-progress__track" });
   const fill = el("div", { class: "homework-review-progress__fill" });
@@ -1967,7 +1969,7 @@ function openReviewProgress(title) {
   host.append(box);
   document.body.append(host);
   layoutBars();
-  reviewWatch = { host, step, pill, waitLine, fill, count, cancelled: false, stepText: "", stepAt: Date.now() };
+  reviewWatch = { host, step, pill, label, waitLine, fill, count, cancelled: false, stepText: "", stepAt: Date.now() };
   cancel.addEventListener("click", () => {
     reviewLog("progress.cancel", { title });
     reviewCancelled = true;
@@ -1984,7 +1986,7 @@ function paintReviewProgress(done, total, step) {
   if (text !== watch.stepText) {
     watch.stepText = text;
     watch.stepAt = Date.now();
-    watch.pill.textContent = text;
+    watch.label.textContent = text;
   }
   const ratio = total > 0 ? Math.max(0, Math.min(1, done / total)) : 0;
   watch.fill.style.transform = `scaleX(${ratio})`;
