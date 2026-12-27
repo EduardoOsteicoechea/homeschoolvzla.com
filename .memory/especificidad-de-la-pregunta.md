@@ -23,4 +23,4 @@ Si la pregunta sí pidió una distinción, faltar esa distinción es un fallo. L
 
 La regla de redacción está en `.cursor/rules/class-creator.mdc`. El manual del día está en `.cursor/rules/pedir-clases.mdc`. La metadata de revisión está en `.cursor/rules/review-question-meta.mdc`. Biblia sigue también `.cursor/rules/biblia.mdc`.
 
-El juez de contenido lee esa misma regla en `backend/review_criteria.go`: el sistema del texto, el del dibujo, el mensaje de usuario y el bloque de la respuesta esperada. La ortografía no cambia.
+El juez de contenido lee esa misma regla en `backend/review_criteria.go`: el sistema del texto, el del dibujo, el mensaje de usuario y el bloque de la respuesta esperada. Ese mismo juez devuelve `reasoning`, el razonamiento oculto de la conclusión, y la revisión lo guarda y lo muestra. La ortografía no cambia.

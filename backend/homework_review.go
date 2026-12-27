@@ -33,6 +33,7 @@ type reviewItem struct {
 	Narration    string   `json:"narration"`
 	Score        int      `json:"score,omitempty"`
 	Cuento       string   `json:"cuento,omitempty"`
+	Reasoning    string   `json:"reasoning,omitempty"`
 	Writing      []string `json:"writing,omitempty"`
 	WritingScore *int     `json:"writingScore,omitempty"`
 	Page         int      `json:"page,omitempty"`
