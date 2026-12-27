@@ -26,7 +26,7 @@ import {
   splitParagraphs,
   svgFromInk,
   svgPlain,
-} from "/js/lib/v2-sheet.js?v=27";
+} from "/js/lib/v2-sheet.js?v=28";
 import {
   dropV2Queue,
   listV2Queue,
@@ -2827,6 +2827,19 @@ function rebuttalForError(work, target, index) {
   return rebuttalRows(work).find((row) => row.target === target && Number(row.index) === Number(index)) || null;
 }
 
+function acceptedRebuttals(data, target) {
+  const rows = Array.isArray(data?.rebuttals) ? data.rebuttals : rebuttalRows(data);
+  return rows.filter((row) => row && row.logical === true && row.target === target && String(row.errorText || "").trim());
+}
+
+function rebuttalAcceptanceNote(rebuttal) {
+  const box = el("div", { class: "homework-task__grade-rebuttal" });
+  box.append(el("p", { class: "homework-task__grade-rebuttal-note" }, "Esta corrección fue debatida."));
+  const reasoning = String(rebuttal?.reasoning || "").trim();
+  if (reasoning) box.append(el("p", { class: "homework-task__grade-rebuttal-reason" }, reasoning));
+  return box;
+}
+
 function latestRebuttal(work) {
   const rows = rebuttalRows(work);
   if (!rows.length) return null;
@@ -3069,14 +3082,19 @@ function showScore(rows, average) {
     const prompt = (state.data?.class?.items || []).find((item) => item.id === row.item.pairId);
     const ask = unitText(prompt) || row.item.id;
     const writing = writingLines(row.data);
+    const keptWriting = acceptedRebuttals(row.data, "writing").filter((reb) => !writing.includes(String(reb.errorText || "").trim()));
     const rowWritingScore = writingScoreValue(row.data);
     const writeBox = el("div", { class: "homework-task__grade-writing" });
     writeBox.append(el("p", { class: "homework-task__grade-writing-label" }, "Ortografía y gramática"));
     if (rowWritingScore != null) {
       writeBox.append(el("p", { class: "homework-task__grade-writing-text" }, `Puntaje de ortografía: ${Math.round(rowWritingScore)}`));
     }
-    const writeText = writing.length ? writing.join("; ") : "No hay errores de ortografía ni de gramática.";
-    if (writing.length) {
+    const writeText = writing.length
+      ? writing.join("; ")
+      : keptWriting.length
+        ? keptWriting.map((reb) => String(reb.errorText || "").trim()).join("; ")
+        : "No hay errores de ortografía ni de gramática.";
+    if (writing.length || keptWriting.length) {
       const pills = el("ul", { class: "homework-task__grade-writing-pills" });
       writing.forEach((line, index) => {
         const pill = el("li", { class: "homework-task__grade-writing-pill" });
@@ -3084,6 +3102,14 @@ function showScore(rows, average) {
         if (row.item) pill.append(debateErrorButton(row.item, "writing", index, line));
         pills.append(pill);
       });
+      for (const reb of keptWriting) {
+        const line = String(reb.errorText || "").trim();
+        const pill = el("li", { class: "homework-task__grade-writing-pill homework-task__grade-writing-pill--kept" });
+        pill.append(el("span", { class: "homework-task__grade-writing-pill-text" }, line));
+        pill.append(rebuttalAcceptanceNote(reb));
+        pills.append(pill);
+        lines.push(`Esta corrección fue debatida: ${line}. ${String(reb.reasoning || "").trim()}`.trim());
+      }
       writeBox.append(pills);
     } else {
       writeBox.append(el("p", { class: "homework-task__grade-writing-text" }, writeText));
@@ -3151,13 +3177,29 @@ function showScore(rows, average) {
     }
     const failed = row.data?.correct === false || (contentScoreValue(row.data) != null && contentScoreValue(row.data) < 100);
     const note = String(row.data?.narration || "").trim();
-    if (failed && note) {
+    const keptContent = acceptedRebuttals(row.data, "content")[0] || null;
+    const keptContentText = String(keptContent?.errorText || "").trim();
+    if ((failed && note) || keptContentText) {
       const errBox = el("div", { class: "homework-task__grade-error" });
       errBox.append(el("p", { class: "homework-task__grade-error-label" }, "Error"));
-      errBox.append(el("p", { class: "homework-task__grade-error-text" }, note));
-      if (row.item) errBox.append(debateErrorButton(row.item, "content", 0, note));
+      const shown = keptContentText || note;
+      errBox.append(el("p", { class: "homework-task__grade-error-text" }, shown));
+      if (keptContentText) {
+        errBox.append(rebuttalAcceptanceNote(keptContent));
+        lines.push(`Error: ${shown}`);
+        lines.push(`Esta corrección fue debatida. ${String(keptContent.reasoning || "").trim()}`.trim());
+      }
+      if (failed && note && note !== shown) {
+        errBox.append(el("p", { class: "homework-task__grade-error-text" }, note));
+        if (row.item) errBox.append(debateErrorButton(row.item, "content", 0, note));
+        lines.push(`Error: ${note}`);
+      } else if (failed && note && row.item && !keptContentText) {
+        errBox.append(debateErrorButton(row.item, "content", 0, note));
+        lines.push(`Error: ${note}`);
+      } else if (!keptContentText) {
+        lines.push(`Error: ${note}`);
+      }
       block.append(errBox);
-      lines.push(`Error: ${note}`);
     }
     body.append(block);
   }
