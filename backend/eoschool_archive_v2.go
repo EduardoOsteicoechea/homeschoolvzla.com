@@ -426,7 +426,7 @@ func homeworkV2ArchiveLines(b *strings.Builder) {
 		yEnd += homeworkV2Line
 	}
 	xRight := homeworkV2PageW - homeworkV2Margin
-	for x := homeworkV2Margin + 1.25; x < xRight-0.001; x += 1.25 {
+	for x := homeworkV2Margin + 1.75; x < xRight-0.001; x += 1.75 {
 		fmt.Fprintf(b, `<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke="#d8d8d8" stroke-width="0.1" stroke-dasharray="0.9 0.6"/>`, x, homeworkV2ContentY, x, yEnd)
 	}
 	y := homeworkV2ContentY
