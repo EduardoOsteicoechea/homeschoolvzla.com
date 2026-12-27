@@ -3,6 +3,7 @@ if (!(await shellReady)) await new Promise(() => {});
 import { apiSend } from "/js/lib/api.js";
 import { isPlatformAdmin, refreshAuthSession } from "/js/lib/auth.js";
 import { apiFail, onAstroPageLoad, requireService, setHidden } from "/js/lib/productGate.js";
+import { setBanner } from "/js/lib/page-loader.js";
 
 onAstroPageLoad("clavesapi", async () => {
   const root = document.querySelector("[data-keys]");
@@ -15,7 +16,7 @@ onAstroPageLoad("clavesapi", async () => {
   await refreshAuthSession();
   if (!access.sessionOk || !isPlatformAdmin()) {
     if (banner instanceof HTMLElement) {
-      banner.textContent = !access.sessionOk ? "Inicia sesión para continuar." : "Solo el administrador puede crear claves.";
+      setBanner(banner, !access.sessionOk ? "Inicia sesión para continuar." : "Solo el administrador puede crear claves.");
     }
     setHidden(gate, false);
     return;

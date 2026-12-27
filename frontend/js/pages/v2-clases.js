@@ -5,8 +5,9 @@ import { showErrorModal } from "/js/lib/error-modal.js";
 import { createChatTray } from "/js/lib/chat-tray.js";
 import { isPlatformAdmin, refreshAuthSession } from "/js/lib/auth.js";
 import { apiFail, requireService } from "/js/lib/productGate.js";
+import { pageLoaderNode } from "/js/lib/page-loader.js";
 import { loadComparisonClass } from "/js/lib/eoschool-grade3-compare.js?v=7";
-import { paintComparisonRow } from "/js/lib/eoschool-comparison-load.js?v=14";
+import { paintComparisonRow } from "/js/lib/eoschool-comparison-load.js?v=15";
 import {
   blankSheetSVG,
   cropItem,
@@ -897,7 +898,8 @@ function build() {
   fit.append(sheetEl);
   stage.append(fit);
   loader = el("div", { class: "homework-task__loading", role: "status", "aria-live": "polite", hidden: "" });
-  loader.append(el("span", { class: "homework-task__spinner", "aria-hidden": "true" }), el("span", {}, "Cargando"));
+  loader.classList.add("page-loader");
+  loader.append(el("span", { class: "page-loader__spinner homework-task__spinner", "aria-hidden": "true" }), el("span", { class: "page-loader__label" }, "Cargando"));
   stage.append(loader);
   if (typeof ResizeObserver !== "undefined") {
     new ResizeObserver(() => scheduleRefitClassSheet()).observe(stage);
@@ -1267,7 +1269,7 @@ async function openStudents() {
   modal.hidden = false;
   setBack("", true);
   modalBody.className = "homework-task__levels";
-  modalBody.replaceChildren(el("p", { class: "homework-task__empty" }, "Cargando"));
+  modalBody.replaceChildren(pageLoaderNode({ view: true }));
   paintRail();
   if (!state.students.length) {
     const res = await apiSend("/eoschool/curriculum/students");
@@ -1351,7 +1353,7 @@ async function showWeek(week) {
     void refreshWeekScores(week, days);
     return;
   }
-  modalBody.replaceChildren(el("p", { class: "homework-task__empty" }, "Cargando…"));
+  modalBody.replaceChildren(pageLoaderNode({ view: true }));
   await Promise.all(days.map(async (day) => {
     if (day < FROM_DAY) return;
     await Promise.all([loadDayPlan(day), loadDaySections(day)]);
@@ -1440,7 +1442,7 @@ async function pullArchive(day, stamp, kind) {
 }
 
 async function fillDayArchive(day, box) {
-  box.replaceChildren(el("p", { class: "hint" }, "Cargando…"));
+  box.replaceChildren(pageLoaderNode());
   const params = new URLSearchParams({ studentKey: state.studentKey, planDay: String(day) });
   const { status, data, requestId } = await apiSend(`/eoschool/curriculum/archive?${params}`, { cache: "no-store" });
   if (status < 200 || status >= 300) {
@@ -4181,9 +4183,10 @@ function showCompareLoader() {
     role: "status",
     "aria-live": "polite",
   });
+  loaderBox.classList.add("page-loader");
   loaderBox.append(
-    el("span", { class: "homework-task__spinner", "aria-hidden": "true" }),
-    el("span", {}, "Cargando"),
+    el("span", { class: "page-loader__spinner homework-task__spinner", "aria-hidden": "true" }),
+    el("span", { class: "page-loader__label" }, "Cargando"),
   );
   compareModal._body.replaceChildren(loaderBox);
 }

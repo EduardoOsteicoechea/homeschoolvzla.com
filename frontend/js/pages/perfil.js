@@ -4,6 +4,7 @@ import { apiSend, uploadFileWithProgress } from "/js/lib/api.js";
 import { refreshAuthSession } from "/js/lib/auth.js";
 import { loadPlaces, mountPlaceFields, readPlace } from "/js/lib/placeForm.js";
 import { apiFail, onAstroPageLoad, requireService, setHidden } from "/js/lib/productGate.js";
+import { setBanner } from "/js/lib/page-loader.js";
 
 const roles = { admin: "Administrador", tutor: "Tutor", student: "Estudiante", coordinator: "Coordinador" };
 
@@ -14,7 +15,7 @@ onAstroPageLoad("perfil", async () => {
   const access = await requireService();
   await refreshAuthSession();
   if (!access.sessionOk || !(form instanceof HTMLFormElement)) {
-    if (banner instanceof HTMLElement) banner.textContent = "Inicia sesión para continuar.";
+    if (banner instanceof HTMLElement) setBanner(banner, "Inicia sesión para continuar.");
     return;
   }
   const { status, data, requestId } = await apiSend("/auth/me");
@@ -24,7 +25,7 @@ onAstroPageLoad("perfil", async () => {
     return;
   }
   if (data.role === "student") {
-    if (banner instanceof HTMLElement) banner.textContent = "No puedes editar tu perfil.";
+    if (banner instanceof HTMLElement) setBanner(banner, "No puedes editar tu perfil.");
     return;
   }
   try {

@@ -3,6 +3,7 @@ if (!(await shellReady)) await new Promise(() => {});
 import { apiSend } from "/js/lib/api.js";
 import { refreshAuthSession } from "/js/lib/auth.js";
 import { apiFail, requireService } from "/js/lib/productGate.js";
+import { setBanner } from "/js/lib/page-loader.js";
 import { blankSheetSVG, itemIsAnswer, itemIsRead, moduleHeight, nestPairs, PAGE_H, PAGE_W, paintOrder, placeItem, sheetLattice, snapModuleBox, snapSheetItems } from "/js/lib/v2-sheet.js?v=22";
 
 const CONTENT_Y = 14;
@@ -92,7 +93,7 @@ const state = {
 await requireService("homescool", { requireSubscription: true });
 await refreshAuthSession();
 if (gate) gate.remove();
-banner.textContent = "Elige la clase, añade fragmentos y colócalos en la hoja.";
+setBanner(banner, "Elige la clase, añade fragmentos y colócalos en la hoja.");
 tools.hidden = false;
 stage.hidden = false;
 tray.hidden = false;
@@ -165,7 +166,7 @@ function bind() {
   tools.querySelector("[name=title]").addEventListener("input", (event) => { state.title = event.target.value; });
   tools.querySelector("[name=level]").addEventListener("change", (event) => {
     state.level = event.target.value;
-    if (state.level !== "3er-grado") banner.textContent = "Las hojas publicadas de este creador empiezan en 3er grado, día 56.";
+    if (state.level !== "3er-grado") setBanner(banner, "Las hojas publicadas de este creador empiezan en 3er grado, día 56.");
   });
   tools.querySelector("[name=week]").addEventListener("change", (event) => {
     state.week = Number(event.target.value) || FIRST_WEEK;
@@ -500,7 +501,7 @@ async function uploadClassJSON(file) {
     state.objective = res.data.objective;
     tools.querySelector("[name=objective]").value = state.objective;
   }
-  banner.textContent = "Clase generada desde el JSON.";
+  setBanner(banner, "Clase generada desde el JSON.");
 }
 
 async function downloadClassJSON() {
@@ -529,7 +530,7 @@ async function downloadClassJSON() {
   link.download = `d${state.planDay}-${state.section}-clase.json`;
   link.click();
   URL.revokeObjectURL(link.href);
-  banner.textContent = "JSON de la clase bajado.";
+  setBanner(banner, "JSON de la clase bajado.");
 }
 
 async function copyClassLLMDocs() {
@@ -550,7 +551,7 @@ async function copyClassLLMDocs() {
     apiFail("No se pudo copiar la documentación.");
     return;
   }
-  banner.textContent = "Documentación para LLM copiada.";
+  setBanner(banner, "Documentación para LLM copiada.");
 }
 
 function loadSheet(sheet) {
@@ -593,7 +594,7 @@ async function save(publish) {
     return;
   }
   state.id = res.data.sheet.id;
-  banner.textContent = "Borrador guardado.";
+  setBanner(banner, "Borrador guardado.");
   if (!publish) return;
   const pub = await apiSend("/eoschool/curriculum/homework-v2/publish", {
     method: "POST",
@@ -601,7 +602,7 @@ async function save(publish) {
     body: JSON.stringify({ id: state.id }),
   });
   if (pub.status !== 200) apiFail(pub.data?.message || "No se publicó.");
-  else banner.textContent = "Clase publicada en el marketplace.";
+  else setBanner(banner, "Clase publicada en el marketplace.");
 }
 
 function paintSheets() {

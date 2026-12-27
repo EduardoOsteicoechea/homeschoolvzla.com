@@ -6,6 +6,7 @@ import {
 } from "/js/lib/eoschool-curriculum-api.js";
 import { showErrorModal } from "/js/lib/error-modal.js";
 import { requireService, setHidden } from "/js/lib/productGate.js";
+import { setBanner } from "/js/lib/page-loader.js";
 
 let pickHost = null;
 let pickButton = null;
@@ -106,11 +107,11 @@ export async function mountSheetPreview(root) {
   const banner = root?.querySelector("[data-banner]");
   const gate = root?.querySelector("[data-gate]");
   const frame = root?.querySelector("[data-pdf-frame]");
-  if (banner instanceof HTMLElement) banner.textContent = "Cargando…";
+  if (banner instanceof HTMLElement) setBanner(banner, "Cargando…");
   const access = await requireService("homescool", { requireSubscription: true });
   if (!access.sessionOk || !access.access.allowed) {
     if (banner instanceof HTMLElement) {
-      banner.textContent = access.sessionOk ? "Necesitas suscripción Homescool." : "Inicia sesión para continuar.";
+      setBanner(banner, access.sessionOk ? "Necesitas suscripción Homescool." : "Inicia sesión para continuar.");
     }
     setHidden(gate, false);
     return;
@@ -149,7 +150,7 @@ export async function mountSheetPreview(root) {
     if (frame) frame.hidden = true;
     if (banner instanceof HTMLElement) {
       banner.hidden = false;
-      banner.textContent = "Cargando…";
+      setBanner(banner, "Cargando…");
     }
     const current = fetchPdf(studentKey, semester);
     job = current;
@@ -157,7 +158,7 @@ export async function mountSheetPreview(root) {
       if (job !== current) return;
       job = null;
       if (!res.ok || !res.pdfBytes) {
-        if (banner instanceof HTMLElement) banner.textContent = res.error || "No se pudo armar el PDF.";
+        if (banner instanceof HTMLElement) setBanner(banner, res.error || "No se pudo armar el PDF.");
         fail(res.error, res.requestId);
         return;
       }
@@ -167,7 +168,7 @@ export async function mountSheetPreview(root) {
       if (job !== current) return;
       job = null;
       const message = err instanceof Error ? err.message : "No se pudo armar el PDF.";
-      if (banner instanceof HTMLElement) banner.textContent = message;
+      if (banner instanceof HTMLElement) setBanner(banner, message);
       fail(message);
     });
     return current;
@@ -217,7 +218,7 @@ export async function mountSheetPreview(root) {
   });
   document.querySelector("[data-site-rail-tools]")?.replaceChildren(semesterButton, kidButton, printButton);
   if (!studentKey) {
-    if (banner instanceof HTMLElement) banner.textContent = "Elige un estudiante.";
+    if (banner instanceof HTMLElement) setBanner(banner, "Elige un estudiante.");
     return;
   }
   loadPreview();

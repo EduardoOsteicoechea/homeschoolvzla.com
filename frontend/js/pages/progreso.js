@@ -17,6 +17,7 @@ import {
   planDayOnOrBefore
 } from "/js/lib/eoschool-progress-profile.js";
 import { apiFail, onAstroPageLoad, requireService, setHidden } from "/js/lib/productGate.js";
+import { setBanner } from "/js/lib/page-loader.js";
 onAstroPageLoad("eoschool-progress", async () => {
   const root = document.querySelector("[data-mppe-progress]");
   const banner = root?.querySelector("[data-banner]");
@@ -26,12 +27,12 @@ onAstroPageLoad("eoschool-progress", async () => {
   const meta = root?.querySelector("[data-student-meta]");
   if (banner instanceof HTMLElement) {
     banner.hidden = false;
-    banner.textContent = "Cargando\u2026";
+    setBanner(banner, "Cargando\u2026");
   }
   const access = await requireService("homescool", { requireSubscription: true });
   if (!access.sessionOk || !access.access.allowed) {
     if (banner instanceof HTMLElement) {
-      banner.textContent = access.sessionOk ? "Necesitas suscripci\xF3n Homescool." : "Inicia sesi\xF3n para continuar.";
+      setBanner(banner, access.sessionOk ? "Necesitas suscripci\xF3n Homescool." : "Inicia sesi\xF3n para continuar.");
     }
     setHidden(gate, false);
     setHidden(authed, true);
@@ -57,7 +58,7 @@ onAstroPageLoad("eoschool-progress", async () => {
     }
   }
   if (!students.length) {
-    if (banner instanceof HTMLElement) banner.textContent = "Registra un estudiante primero.";
+    if (banner instanceof HTMLElement) setBanner(banner, "Registra un estudiante primero.");
     return;
   }
   if (banner instanceof HTMLElement) banner.hidden = true;

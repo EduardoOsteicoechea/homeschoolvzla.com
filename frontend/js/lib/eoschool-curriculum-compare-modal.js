@@ -1,4 +1,5 @@
 import { loadComparisonClass } from "/js/lib/eoschool-grade3-compare.js?v=7";
+import { pageLoaderNode } from "/js/lib/page-loader.js";
 
 const COMPARE_AREAS = new Set(["len", "ide", "mat", "cie", "eng"]);
 
@@ -186,7 +187,7 @@ function openCompare(card) {
   if (tabsSection) tabsSection.hidden = subjects.length === 0;
   const tema = modal.querySelector("[data-curriculum-compare-tema]");
   const learn = modal.querySelector("[data-curriculum-compare-learn]");
-  if (tema) paintCopy(tema, "Cargando");
+  if (tema) tema.replaceChildren(pageLoaderNode());
   if (learn) learn.replaceChildren();
   modal.hidden = false;
   document.body.classList.add("eoschool-curriculum-modal-open");
