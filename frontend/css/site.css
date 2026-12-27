@@ -7984,10 +7984,10 @@ html[data-theme="dark"] .homework-review-progress .homework-task__dialog {
 
 .homework-review-progress__loader {
   flex: 0 0 auto;
-  width: var(--icon-size);
-  height: var(--icon-size);
+  width: calc(var(--icon-size) * 0.9);
+  height: calc(var(--icon-size) * 0.9);
   border: calc(var(--border-width) * 3) solid rgb(20 40 26 / 0.28);
-  border-block-start-color: #14281a;
+  border-block-start-color: #fff;
   border-radius: 50%;
   animation: homework-task-spin 0.8s linear infinite;
 }
