@@ -202,6 +202,7 @@
 | web | Mientras una página o una clase carga, el aviso es un spinner centrado en la vista, con «Cargando» debajo. | El texto chico «Cargando…» quedaba arriba a la izquierda, sin ese spinner. |
 | web | En Líneas, el espacio de escritura lleva rayas verticales cada 1,25 mm, más claras que las rayas discontinuas de caligrafía. Vale en la hoja de clases, en la impresión, en el creador, en el recuadro inmersivo y en el archivo del día. Filas y Matemática no cambian. Esas rayas no se guardan con la tinta. | Hacía falta una cuadrícula para practicar el ancho de la letra, sin tapar las rayas discontinuas de 1,75 mm. |
 | web | En tableta, los botones de texto quedan en 3,25 rem de alto, con padding 0,5 rem 0,75 rem. Teléfono y escritorio conservan el alto que ya tienen, hasta que Eduardo dé esas medidas. Los botones de icono no cambian. | Un solo alto para los tres aparatos no servía: la tableta ya tenía Copiar y Repetir a esa medida, y el teléfono y el escritorio piden otra. |
+| web | El modal de proceso de la revisión de una pregunta, el de la clase entera y el del archivo del día llevan una sombra hacia abajo y a la derecha. Siguen chicos, centrados y con letra de 1,25 rem. Los botones no cambian de tamaño. | Sin esa sombra el recuadro se confundía con los ítems de debajo, y hacía falta verlo como una capa aparte. |
 
 ## Siguiente, en orden
 

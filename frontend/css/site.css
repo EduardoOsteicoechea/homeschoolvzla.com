@@ -7875,6 +7875,11 @@ html[data-theme="dark"] .homework-task__verdict[data-mark="mid"] {
   max-width: min(100%, var(--modal-width));
   max-height: calc(100% - 2rem);
   min-width: min(100%, calc(var(--button-size) * 8));
+  box-shadow: 0.625rem 0.75rem 1.25rem rgb(11 11 12 / 0.42);
+}
+
+html[data-theme="dark"] .homework-review-progress .homework-task__dialog {
+  box-shadow: 0.625rem 0.75rem 1.5rem rgb(0 0 0 / 0.78);
 }
 
 .homework-review-progress__step,
