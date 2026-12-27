@@ -50,6 +50,7 @@ type homeworkV2ClassItemJSON struct {
 	Exercise     string           `json:"exercise"`
 	A            int              `json:"a"`
 	B            int              `json:"b"`
+	Citations    []string         `json:"citations"`
 	Meta         []homeworkV2Meta `json:"meta"`
 }
 
@@ -95,6 +96,7 @@ func homeworkV2ClassJSONSchema() map[string]any {
 			"questionType": "identificacion, si-no, frase-corta, evidencia o recomendacion.",
 			"objective":    "objetivo de esa pregunta.",
 			"hint":         "pista de la respuesta esperada, sin dictar de más.",
+			"citations":    "solo en Biblia: arreglo de citas posibles de esa pregunta. No se imprime en la hoja.",
 			"exercise":     "tabla, multiplicacion, division o redondeo.",
 			"a":            "primer número del ejercicio.",
 			"b":            "segundo número del ejercicio.",
@@ -113,6 +115,7 @@ func homeworkV2ClassJSONSchema() map[string]any {
 			"Cada pregunta lleva promptRows y answerRows. El servidor crea el recuadro de respuesta en la fila inmediata debajo de la pregunta. En Líneas, promptRows cuenta solo las filas del texto, y entre el recuadro y la pregunta siguiente de la misma columna queda una fila en blanco.",
 			"No inventes otra materia, otro día ni el tema de otra semana.",
 			"En las clases nuevas, cada pregunta dice de forma explícita cada requisito que la revisión va a calificar. La pregunta misma dice que la respuesta se espera desde una perspectiva protestante reformada. Una regla oculta de revisión no alcanza.",
+			"En Biblia, cada pregunta lleva citations, el arreglo de citas posibles. En las clases nuevas de Biblia, la pregunta pide esa cita. Ninguna respuesta de Biblia puede quedar sin cita.",
 			"Si omites la hoja evidencia, el servidor añade las seis fotos.",
 		},
 		"endpoints": map[string]any{
@@ -188,6 +191,7 @@ Desde el día 59, después de un parrafo va un blanco de una fila. Antes de un t
 questionType es identificacion, si-no, frase-corta, evidencia o recomendacion.
 hint es la pista de la respuesta. objective es el objetivo de la ficha.
 En las clases nuevas, cada pregunta dice de forma explícita cada requisito que la revisión va a calificar. La pregunta misma dice que la respuesta se espera desde una perspectiva protestante reformada. Una regla oculta de revisión no alcanza.
+En Biblia, cada pregunta lleva citations, el arreglo de citas posibles. En las clases nuevas de Biblia, la pregunta pide esa cita. Ninguna respuesta de Biblia puede quedar sin cita.
 En Matemática, exercise es tabla, multiplicacion, division o redondeo, con a y b.
 
 Si omites la hoja evidencia, el servidor añade seis fotos.
@@ -295,6 +299,9 @@ func homeworkV2ClassJSONItems(src homeworkV2ClassItemJSON, sheet int, lattice, s
 		ID: id, Kind: kind, Sheet: sheet, X: x, Y: y, W: w, H: promptH,
 		Text: text, Read: kind != "foto" && kind != "blanco", Section: section, PlanDay: planDay,
 		QuestionType: strings.TrimSpace(src.QuestionType), Objective: itemObjective, Hint: strings.TrimSpace(src.Hint), Meta: src.Meta,
+	}
+	if cites := cleanHomeworkV2Citations(src.Citations); len(cites) > 0 {
+		prompt.Meta = append(prompt.Meta, homeworkV2Meta{Key: "citations", Value: strings.Join(cites, " | ")})
 	}
 	if kind == "foto" || kind == "blanco" {
 		prompt.Read = false
@@ -577,6 +584,12 @@ func homeworkV2ItemToClassJSON(item, answer homeworkV2Item, lattice string) home
 		ID: item.ID, Kind: item.Kind, Col: &col, Row: row, Width: width,
 		Text: item.Text, QuestionType: item.QuestionType, Objective: item.Objective, Hint: item.Hint, Meta: item.Meta,
 	}
+	for _, meta := range item.Meta {
+		if meta.Key == "citations" && strings.TrimSpace(meta.Value) != "" {
+			out.Citations = strings.Split(meta.Value, " | ")
+			break
+		}
+	}
 	if item.Kind == "imagen" {
 		out.Kind = "foto"
 	}
@@ -807,6 +820,23 @@ func (a *App) writeHomeworkV2ClassJSONFromID(w http.ResponseWriter, r *http.Requ
 		return
 	}
 	writeJSON(w, http.StatusOK, homeworkV2SheetToClassJSON(sheet, homeworkV2ClassJSONObjective(sheet)))
+}
+
+func cleanHomeworkV2Citations(in []string) []string {
+	out := make([]string, 0, len(in))
+	seen := map[string]struct{}{}
+	for _, item := range in {
+		item = strings.TrimSpace(item)
+		if item == "" {
+			continue
+		}
+		if _, dup := seen[item]; dup {
+			continue
+		}
+		seen[item] = struct{}{}
+		out = append(out, item)
+	}
+	return out
 }
 
 func homeworkV2ClassJSONObjective(doc homeworkV2SheetDoc) string {

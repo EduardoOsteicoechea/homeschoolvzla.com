@@ -474,6 +474,9 @@ func generateHomeworkV2(planDay int, section string) (homeworkV2SheetDoc, error)
 				if example := strings.TrimSpace(meta.Example); example != "" {
 					prompt.Meta = append(prompt.Meta, homeworkV2Meta{Key: "example", Value: example})
 				}
+				if cites := pdf.ReviewAnswerCitations(meta); len(cites) > 0 {
+					prompt.Meta = append(prompt.Meta, homeworkV2Meta{Key: "citations", Value: strings.Join(cites, " | ")})
+				}
 			}
 			if region.Exercise != "" {
 				prompt.Kind = "mat"
