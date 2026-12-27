@@ -427,15 +427,15 @@ func homeworkV2ArchiveLines(b *strings.Builder) {
 	}
 	xRight := homeworkV2PageW - homeworkV2Margin
 	for x := homeworkV2Margin + 1.25; x < xRight-0.001; x += 1.25 {
-		fmt.Fprintf(b, `<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke="#f0f0f0" stroke-width="0.1"/>`, x, homeworkV2ContentY, x, yEnd)
+		fmt.Fprintf(b, `<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke="#d8d8d8" stroke-width="0.1" stroke-dasharray="0.9 0.6"/>`, x, homeworkV2ContentY, x, yEnd)
 	}
 	y := homeworkV2ContentY
 	for y+homeworkV2Line <= homeworkV2PageH-homeworkV2Margin+0.001 {
 		fmt.Fprintf(b, `<rect x="%.2f" y="%.2f" width="%.2f" height="%.2f" fill="none" stroke="#e4e4e7" stroke-width="0.15"/>`, homeworkV2Margin, y, homeworkV2PageW-2*homeworkV2Margin, homeworkV2Line)
 		dashY := y + homeworkV2LinePad + homeworkV2Row - 1.75
-		fmt.Fprintf(b, `<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke="#e4e4e7" stroke-width="0.15" stroke-dasharray="1.2 0.8"/>`, homeworkV2Margin, dashY, homeworkV2PageW-homeworkV2Margin, dashY)
+		fmt.Fprintf(b, `<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke="#cdcdd0" stroke-width="0.15" stroke-dasharray="0.9 0.6"/>`, homeworkV2Margin, dashY, homeworkV2PageW-homeworkV2Margin, dashY)
 		baseY := y + homeworkV2LinePad + homeworkV2Row
-		fmt.Fprintf(b, `<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke="#e4e4e7" stroke-width="0.15" stroke-dasharray="1.2 0.8"/>`, homeworkV2Margin, baseY, homeworkV2PageW-homeworkV2Margin, baseY)
+		fmt.Fprintf(b, `<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke="#cdcdd0" stroke-width="0.15" stroke-dasharray="0.9 0.6"/>`, homeworkV2Margin, baseY, homeworkV2PageW-homeworkV2Margin, baseY)
 		y += homeworkV2Line
 	}
 }

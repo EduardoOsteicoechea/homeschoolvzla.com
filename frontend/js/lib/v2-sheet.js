@@ -8,9 +8,10 @@ const CONTENT_Y = 14;
 const LINE = 6;
 const LINE_PAD = 1.5;
 const CALLI_ABOVE_BASE = 1.75;
-const CALLI_DASH = "1.2 0.8";
+const CALLI_DASH = "0.9 0.6";
+const CALLI_STROKE = "#cdcdd0";
 const GRID_STEP = 1.25;
-const GRID_STROKE = "#f0f0f0";
+const GRID_STROKE = "#d8d8d8";
 const GRID_WIDTH = "0.1";
 
 export function mm(n) {
@@ -41,7 +42,7 @@ function drawGuideLine(svg, x1, y1, x2, y2, dash) {
   line.setAttribute("y1", String(y1));
   line.setAttribute("x2", String(x2));
   line.setAttribute("y2", String(y2));
-  line.setAttribute("stroke", "#e4e4e7");
+  line.setAttribute("stroke", dash ? CALLI_STROKE : "#e4e4e7");
   line.setAttribute("stroke-width", "0.15");
   if (dash) line.setAttribute("stroke-dasharray", CALLI_DASH);
   svg.appendChild(line);
@@ -71,6 +72,7 @@ function drawWritingVerticals(svg, x0, x1, y0, y1) {
     line.setAttribute("y2", String(y1));
     line.setAttribute("stroke", GRID_STROKE);
     line.setAttribute("stroke-width", GRID_WIDTH);
+    line.setAttribute("stroke-dasharray", CALLI_DASH);
     svg.appendChild(line);
   }
 }
