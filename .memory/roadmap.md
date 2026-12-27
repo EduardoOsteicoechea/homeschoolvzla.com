@@ -204,6 +204,7 @@
 | web | En tableta, los botones de texto quedan en 3,25 rem de alto, con padding 0,5 rem 0,75 rem. Teléfono y escritorio conservan el alto que ya tienen, hasta que Eduardo dé esas medidas. Los botones de icono no cambian. | Un solo alto para los tres aparatos no servía: la tableta ya tenía Copiar y Repetir a esa medida, y el teléfono y el escritorio piden otra. |
 | web | El modal de proceso de la revisión de una pregunta, el de la clase entera y el del archivo del día llevan una sombra hacia abajo y a la derecha. Siguen chicos, centrados y con letra de 1,25 rem. Los botones no cambian de tamaño. | Sin esa sombra el recuadro se confundía con los ítems de debajo, y hacía falta verlo como una capa aparte. |
 | web | La primera visita, sin tamaño guardado, deja la raíz en 16 px. El control baja hasta 10 px y sube hasta 40 px. El texto base usa `--font-size-md` en 1,25 rem. | Un `hs-font-px` ausente se leía como 0 y se recortaba a 12 px, y el texto base seguía en 1 rem. |
+| web | En las clases nuevas, porque la pregunta y la revisión tienen que tener la misma especificidad, la pregunta misma dice que la respuesta se espera desde una perspectiva protestante reformada. Una regla oculta de revisión no alcanza. Al revisar, el prompt comprueba si la pregunta dijo esa perspectiva. Si la pregunta no lo dijo, la revisión no exige esa perspectiva como un requisito que la pregunta no dijo. Las preguntas de los días ya publicados no se reescriben. | La perspectiva vivía solo en el prompt de revisión, y el niño no la leía en la pregunta. |
 
 ## Siguiente, en orden
 

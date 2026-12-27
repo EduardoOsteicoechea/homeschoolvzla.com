@@ -17,7 +17,7 @@ Lee esta carpeta antes de tocar código. Está escrita para que un modelo sin co
 4. `android.md`: la app del teléfono ya no está en el repositorio.
 5. `escritorio.md`: el cliente WPF ya no está en el repositorio.
 6. `fragmentos-de-hoja.md`: por qué los recuadros de pregunta y de respuesta conservan la medida de la hoja carta, y por qué el borde de la respuesta queda siempre visible.
-7. `especificidad-de-la-pregunta.md`: en las clases nuevas, la pregunta dice cada requisito que la revisión va a calificar, y la revisión nunca es más específica que la pregunta.
+7. `especificidad-de-la-pregunta.md`: en las clases nuevas, la pregunta dice cada requisito que la revisión va a calificar, y la revisión nunca es más específica que la pregunta. La pregunta misma dice que la respuesta se espera desde una perspectiva protestante reformada.
 8. `roadmap.md`: lo que ya se hizo, versión por versión, y lo que sigue.
 
 ## Reglas que más se rompen
@@ -29,6 +29,7 @@ Lee esta carpeta antes de tocar código. Está escrita para que un modelo sin co
 - Los recuadros de pregunta y de respuesta conservan la proporción y la medida de la hoja carta. El recuadro de respuesta queda siempre visible, dashed `#ccc` y sin fondo (`.cursor/rules/fragmentos-hoja.mdc`).
 - Toda evaluación de IA pone primero el contenedor de ortografía y gramática, pase o falle. La ortografía mira la tinta en un pedido propio, con su puntaje. El contenido mira la misma tinta en otro pedido y no baja por ortografía. Esos errores se leen en pastillas (`.cursor/rules/review-question-meta.mdc`).
 - En las clases nuevas, la pregunta dice de forma explícita cada requisito que la revisión va a calificar. La especificidad de la pregunta iguala la mayor especificidad de la respuesta esperada, del ejemplo y de la revisión. Si hay que explicar una distinción, la pregunta lo dice. Lo que la pregunta deja abierto se acepta con cualquier explicación válida. La revisión nunca es más específica que la pregunta. Faltar un requisito que la pregunta sí dijo sigue siendo un fallo. Esta regla no reescribe las preguntas de los días ya publicados (`.cursor/rules/class-creator.mdc`, `especificidad-de-la-pregunta.md`).
+- En las clases nuevas, porque la pregunta y la revisión tienen que tener la misma especificidad, la pregunta misma dice que la respuesta se espera desde una perspectiva protestante reformada. Una regla oculta de revisión no alcanza. Al revisar, el prompt comprueba si la pregunta dijo esa perspectiva. Esta regla no reescribe las preguntas de los días ya publicados (`.cursor/rules/class-creator.mdc`, `especificidad-de-la-pregunta.md`).
 - No hay tests en este repo. No agregues `*_test.go`, `*.test.js`, proyectos de test de .NET ni pasos de test (`.cursor/rules/no-tests.mdc`).
 - No hay Android SDK en esta máquina. El escritorio y Android ya no están en el repositorio.
 - Nunca reemplaces una hoja con tinta por un SVG vacío.

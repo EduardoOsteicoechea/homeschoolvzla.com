@@ -28,6 +28,17 @@ Esta regla no reescribe las preguntas de los días ya publicados.
 
 La respuesta esperada, el ejemplo y el tipo van en `{materia}.review.json` y no se imprimen en la hoja. Esos campos no pueden pedir más de lo que la pregunta dijo. El detalle de la revisión está en `review-question-meta.mdc`.
 
+## Perspectiva protestante reformada en la pregunta
+
+En las clases nuevas, desde ahora, porque la pregunta y la revisión tienen que tener la misma especificidad:
+
+- La pregunta misma dice que la respuesta se espera desde una perspectiva protestante reformada.
+- Una regla oculta de revisión no alcanza. El niño tiene que leer ese requisito en la pregunta.
+- Si la pregunta lo dijo, faltar esa perspectiva es un fallo.
+- Si la pregunta de un día ya publicado no lo dijo, la revisión no exige esa perspectiva como un requisito que la pregunta no dijo.
+
+Esta regla no reescribe las preguntas de los días ya publicados.
+
 ## La retícula
 
 La clase se coloca sobre la retícula del creador. Cada caja cae en filas de 3 mm.
@@ -65,4 +76,6 @@ El hueco es un fragmento `blanco` de una fila.
 ✅ GOOD: si hay que nombrar lo que se ve, la pregunta lo dice; si no lo dice, cualquier explicación válida de lo que sí pidió cuenta
 ❌ BAD: la pregunta pide una distinción y la respuesta no la explica, y se da por buena porque el tema es el mismo
 ✅ GOOD: la pregunta dice que hay que explicar la distinción, y faltar esa distinción es un fallo
+❌ BAD: la revisión espera una perspectiva protestante reformada y la pregunta no lo dice
+✅ GOOD: la pregunta misma dice que la respuesta se espera desde una perspectiva protestante reformada
 ```
