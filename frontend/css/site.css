@@ -9301,6 +9301,94 @@ body[data-page="v2-clases"] .homework-task__sheet .v2-item__ink {
   background: var(--color-err);
   color: var(--color-bg);
 }
+.v2-item__rebuttal {
+  position: absolute;
+  z-index: 3;
+  top: 0.15rem;
+  right: 2.25rem;
+  width: 0.75rem;
+  height: 0.75rem;
+  padding: 0;
+  border: var(--border-width) solid var(--color-border);
+  background: var(--color-surface);
+  cursor: pointer;
+  pointer-events: auto;
+}
+.v2-item:not(:has(.v2-item__score)) .v2-item__rebuttal {
+  right: 0.15rem;
+}
+.homework-task__modal--rebuttal {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  align-items: stretch;
+  justify-content: stretch;
+  padding: 0;
+}
+.homework-task__dialog--rebuttal {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: auto;
+  max-width: none;
+  max-height: none;
+  min-height: 0;
+  overflow: hidden;
+  padding: var(--space-padding);
+  border: 0;
+  border-radius: 0;
+  gap: var(--rail-gap);
+}
+.homework-task__rebuttal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--rail-gap);
+}
+.homework-task__rebuttal-close,
+.homework-task__rebuttal-upload {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--button-size);
+  height: var(--button-size);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+}
+.homework-task__rebuttal-pad {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: min(100%, 48rem);
+  margin: 0 auto;
+  background: #ffffff;
+  border: 1px dashed #ccc;
+}
+.homework-task__rebuttal-foot {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--rail-gap);
+}
+.homework-task__rebuttal-thumbs {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--rail-gap);
+  min-height: var(--button-size);
+  padding: var(--rail-gap);
+  overflow-x: auto;
+  border: 1px dashed #ccc;
+}
+.homework-task__rebuttal-thumbs img {
+  height: var(--activity-thumb);
+  width: auto;
+  display: block;
+}
 .v2-actions { display: flex; flex-wrap: nowrap; gap: var(--rail-gap); overflow-x: auto; }
 .v2-layers {
   position: fixed;

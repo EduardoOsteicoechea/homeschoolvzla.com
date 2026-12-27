@@ -35,10 +35,9 @@ Califica solo los requisitos que esa pregunta dice de forma explícita.
 Si la pregunta pide una distinción, la respuesta tiene que explicar esa distinción. Faltar esa distinción es un fallo.
 Lo que la pregunta deja abierto se acepta con cualquier explicación válida.
 La respuesta esperada, el ejemplo y el tipo no añaden un requisito que la pregunta no dijo.
-Comprueba si la pregunta de este recuadro dice que la respuesta se espera desde una perspectiva protestante reformada.
-Si la pregunta lo dice, ese requisito cuenta.
-Si la pregunta no lo dice, no exijas esa perspectiva como un requisito que la pregunta no dijo.
-Una regla oculta de revisión no alcanza.
+La regla de calificar solo lo que la pregunta dice de forma explícita gobierna las citas y los demás requisitos extra que la pregunta no dijo.
+La cosmovisión protestante reformada es la lente permanente para analizar las respuestas, aunque la pregunta no la nombre.
+Si una respuesta no está comunicada de manera protestante reformada, narration y reasoning tienen que decirlo.
 Comprueba si la pregunta de este recuadro pide una cita bíblica.
 Si la pregunta pide esa cita, ese requisito cuenta. Si falta la cita, el contenido no queda en 100.
 Si la pregunta no pide una cita, no penalices la respuesta por no traerla.
@@ -50,6 +49,7 @@ score es un entero del 0 al 100. Ese número es solo el contenido. No lo bajes p
 Si la idea se entiende, júzgala aunque falte una tilde o una letra esté cambiada.
 narration es una frase corta en español que dice qué criterio no se cumplió, sin dar la respuesta completa. Esa frase no la lee el niño.
 reasoning es el razonamiento oculto detrás de esta conclusión. Lo lee una persona, no el niño. Explica por qué score quedó en ese número: qué pidió la pregunta de forma explícita, qué se vio en la tinta, qué explicación se aceptó o se rechazó, y qué regla se aplicó, incluida la perspectiva reformada, la regla de no ser más específico que la pregunta y la cita solo si la pregunta la pidió. reasoning no sustituye a narration. No dictes la respuesta completa.
+Devuelve siempre reasoning. Nunca dejes ese campo vacío.
 No listes errores de ortografía ni de gramática. Eso lo hace otra revisión.
 cuento lo lee un niño de 10 años. Es una narración que le explica la pregunta, no una lista ni un parte.
 Seis frases como máximo, una por línea, en orden.
@@ -96,10 +96,9 @@ Califica solo los requisitos que esa pregunta dice de forma explícita.
 Si la pregunta pide una distinción, la respuesta tiene que explicar esa distinción. Faltar esa distinción es un fallo.
 Lo que la pregunta deja abierto se acepta con cualquier explicación válida.
 La respuesta esperada, el ejemplo y el tipo no añaden un requisito que la pregunta no dijo.
-Comprueba si la pregunta de este recuadro dice que la respuesta se espera desde una perspectiva protestante reformada.
-Si la pregunta lo dice, ese requisito cuenta.
-Si la pregunta no lo dice, no exijas esa perspectiva como un requisito que la pregunta no dijo.
-Una regla oculta de revisión no alcanza.
+La regla de calificar solo lo que la pregunta dice de forma explícita gobierna las citas y los demás requisitos extra que la pregunta no dijo.
+La cosmovisión protestante reformada es la lente permanente para analizar las respuestas, aunque la pregunta no la nombre.
+Si una respuesta no está comunicada de manera protestante reformada, narration y reasoning tienen que decirlo.
 Comprueba si la pregunta de este recuadro pide una cita bíblica.
 Si la pregunta pide esa cita, ese requisito cuenta. Si falta la cita, el contenido no queda en 100.
 Si la pregunta no pide una cita, no penalices la respuesta por no traerla.
@@ -109,6 +108,7 @@ visto son tres o cuatro palabras de lo que sí se ve. No inventes trazos.
 score es un entero del 0 al 100.
 narration es una frase corta en español que dice qué criterio no se cumplió, sin dar la respuesta completa. Esa frase no la lee el niño.
 reasoning es el razonamiento oculto detrás de esta conclusión. Lo lee una persona, no el niño. Explica por qué score quedó en ese número: qué pidió la pregunta de forma explícita, qué se vio en el dibujo, qué se aceptó o se rechazó, y qué regla se aplicó, incluida la perspectiva reformada, la regla de no ser más específico que la pregunta y la cita solo si la pregunta la pidió. reasoning no sustituye a narration. No dictes la respuesta completa.
+Devuelve siempre reasoning. Nunca dejes ese campo vacío.
 cuento lo lee un niño de 10 años. Es una narración que le explica la pregunta, no una lista ni un parte.
 Seis frases como máximo, una por línea, en orden.
 La primera dice la pregunta con palabras de todos los días, para que él sepa de cuál se habla.
@@ -626,15 +626,15 @@ func (a *App) reviewJudgeUser(ctx context.Context, age int, sheet, question, ans
 	b.WriteString("Si la pregunta pide una distinción, la respuesta tiene que explicar esa distinción. Faltar esa distinción es un fallo.\n")
 	b.WriteString("Lo que la pregunta deja abierto se acepta con cualquier explicación válida.\n")
 	b.WriteString("La respuesta esperada, el ejemplo y el tipo no añaden un requisito que la pregunta no dijo.\n")
-	b.WriteString("Comprueba si la pregunta de este recuadro dice que la respuesta se espera desde una perspectiva protestante reformada.\n")
-	b.WriteString("Si la pregunta lo dice, ese requisito cuenta.\n")
-	b.WriteString("Si la pregunta no lo dice, no exijas esa perspectiva como un requisito que la pregunta no dijo.\n")
-	b.WriteString("Una regla oculta de revisión no alcanza.\n")
+	b.WriteString("La regla de calificar solo lo que la pregunta dice de forma explícita gobierna las citas y los demás requisitos extra que la pregunta no dijo.\n")
+	b.WriteString("La cosmovisión protestante reformada es la lente permanente para analizar las respuestas, aunque la pregunta no la nombre.\n")
+	b.WriteString("Si una respuesta no está comunicada de manera protestante reformada, narration y reasoning tienen que decirlo.\n")
 	b.WriteString("Comprueba si la pregunta de este recuadro pide una cita bíblica.\n")
 	b.WriteString("Si la pregunta pide esa cita, ese requisito cuenta. Si falta la cita, el contenido no queda en 100.\n")
 	b.WriteString("Si la pregunta no pide una cita, no penalices la respuesta por no traerla.\n")
 	b.WriteString("Las citas posibles de la metadata no añaden un requisito que la pregunta no dijo.\n")
-	b.WriteString("Devuelve reasoning con el razonamiento oculto de la conclusión, para que una persona vea por qué score quedó en ese número.\n\n")
+	b.WriteString("Devuelve reasoning con el razonamiento oculto de la conclusión, para que una persona vea por qué score quedó en ese número.\n")
+	b.WriteString("Devuelve siempre reasoning. Nunca dejes ese campo vacío.\n\n")
 	b.WriteString("Tema de Homeschool Venezuela:\n")
 	b.WriteString(theme)
 	b.WriteString("\n\nClase:\n")
@@ -879,10 +879,9 @@ func reviewAnswerMetaBlock(planDay int, section, question string) string {
 		b.WriteString("La respuesta esperada, el ejemplo y el tipo no añaden un requisito que la pregunta no dijo de forma explícita.\n")
 		b.WriteString("Lo que la pregunta deja abierto se acepta con cualquier explicación válida.\n")
 		b.WriteString("Si la pregunta pide una distinción, la respuesta tiene que explicar esa distinción. Faltar esa distinción es un fallo.\n")
-		b.WriteString("Comprueba si la pregunta dice que la respuesta se espera desde una perspectiva protestante reformada.\n")
-		b.WriteString("Si la pregunta lo dice, ese requisito cuenta.\n")
-		b.WriteString("Si la pregunta no lo dice, no exijas esa perspectiva como un requisito que la pregunta no dijo.\n")
-		b.WriteString("Una regla oculta de revisión no alcanza.\n")
+		b.WriteString("La regla de calificar solo lo que la pregunta dice de forma explícita gobierna las citas y los demás requisitos extra que la pregunta no dijo.\n")
+		b.WriteString("La cosmovisión protestante reformada es la lente permanente para analizar las respuestas, aunque la pregunta no la nombre.\n")
+		b.WriteString("Si una respuesta no está comunicada de manera protestante reformada, narration y reasoning tienen que decirlo.\n")
 		b.WriteString("Comprueba si la pregunta pide una cita bíblica.\n")
 		b.WriteString("Si la pregunta pide esa cita, ese requisito cuenta. Si falta la cita, el contenido no queda en 100.\n")
 		b.WriteString("Si la pregunta no pide una cita, no penalices la respuesta por no traerla.\n")
@@ -1172,12 +1171,13 @@ func parseJudge(raw string) (score int, note, visto, cuento, reasoning string, o
 		return 0, "", "", "", "", false
 	}
 	var bit struct {
-		Score     *int   `json:"score"`
-		Correct   bool   `json:"correct"`
-		Narration string `json:"narration"`
-		Visto     string `json:"visto"`
-		Cuento    string `json:"cuento"`
-		Reasoning string `json:"reasoning"`
+		Score        *int   `json:"score"`
+		Correct      bool   `json:"correct"`
+		Narration    string `json:"narration"`
+		Visto        string `json:"visto"`
+		Cuento       string `json:"cuento"`
+		Reasoning    string `json:"reasoning"`
+		Razonamiento string `json:"razonamiento"`
 	}
 	if err := json.Unmarshal([]byte(text[start:end+1]), &bit); err != nil {
 		return 0, "", "", "", "", false
@@ -1197,6 +1197,9 @@ func parseJudge(raw string) (score int, note, visto, cuento, reasoning string, o
 	visto = strings.TrimSpace(bit.Visto)
 	cuento = strings.TrimSpace(bit.Cuento)
 	reasoning = strings.TrimSpace(bit.Reasoning)
+	if reasoning == "" {
+		reasoning = strings.TrimSpace(bit.Razonamiento)
+	}
 	if score == 100 {
 		note = ""
 	}

@@ -9,6 +9,7 @@ import { pageLoaderNode } from "/js/lib/page-loader.js";
 import { loadComparisonClass } from "/js/lib/eoschool-grade3-compare.js?v=7";
 import { paintComparisonRow } from "/js/lib/eoschool-comparison-load.js?v=15";
 import {
+  bindInk,
   blankSheetSVG,
   cropItem,
   cropSVG,
@@ -25,7 +26,7 @@ import {
   splitParagraphs,
   svgFromInk,
   svgPlain,
-} from "/js/lib/v2-sheet.js?v=26";
+} from "/js/lib/v2-sheet.js?v=27";
 import {
   dropV2Queue,
   listV2Queue,
@@ -2146,11 +2147,13 @@ async function paint() {
       lattice,
       svg: liveInk(item, local, work),
       score: itemScore(item) ?? local?.score,
+      rebuttal: itemHasRebuttal(item),
       photoUrl: item.kind === "foto"
         ? `/api/eoschool/curriculum/homework-v2/photo?studentKey=${encodeURIComponent(state.studentKey)}&planDay=${state.planDay}&section=${state.section}&sheet=${item.sheet}&item=${item.id}`
         : "",
       ink: true,
       onScore: (row) => openSavedScore(row),
+      onRebuttal: (row) => openSavedRebuttal(row),
       onPick: (row) => openSheetItem(row),
       onPhoto: state.data.access?.guardar === false ? null : (row, file) => void savePhoto(row, file),
     });
@@ -2803,6 +2806,22 @@ function workForItem(item) {
   return (state.data?.works || []).find((row) => row.sheet === item.sheet && row.itemId === item.id) || null;
 }
 
+function itemHasRebuttal(item) {
+  const work = workForItem(item);
+  return Boolean(String(work?.rebuttalSvg || "").trim());
+}
+
+function reviewReasoningText(data) {
+  const reasoning = String(data?.reasoning || "").trim();
+  if (reasoning) return reasoning;
+  const content = contentScoreValue(data);
+  const note = String(data?.narration || "").trim();
+  if (content === 100) return "Lo escrito cumple lo que la pregunta pidió de forma explícita.";
+  if (note) return `El puntaje de contenido quedó en ${content ?? "—"} porque ${note}`;
+  if (content != null) return `El puntaje de contenido quedó en ${content} según lo que la pregunta pidió y lo que se vio en la tinta.`;
+  return "Esta revisión no trajo el razonamiento del puntaje.";
+}
+
 function openUnitScore(unit) {
   const item = unit?.item?.id ? unit.item : unit;
   if (item) openSavedScore(item);
@@ -2847,6 +2866,12 @@ async function applyItemReview(item, data) {
   if (Object.prototype.hasOwnProperty.call(data, "answer")) work.answer = data.answer;
   if (Array.isArray(data.writing)) work.writing = data.writing;
   if (data.writingScore != null && data.writingScore !== "") work.writingScore = data.writingScore;
+  if (data.rebuttalSvg != null) work.rebuttalSvg = data.rebuttalSvg;
+  if (data.rebuttalLogical === true || data.rebuttalLogical === false) work.rebuttalLogical = data.rebuttalLogical;
+  if (data.rebuttalNarration != null) work.rebuttalNarration = data.rebuttalNarration;
+  if (data.rebuttalReasoning != null) work.rebuttalReasoning = data.rebuttalReasoning;
+  if (Array.isArray(data.rebuttalPhotoKeys)) work.rebuttalPhotoKeys = data.rebuttalPhotoKeys;
+  if (data.rebuttalPhotoCount != null) work.rebuttalPhotoCount = data.rebuttalPhotoCount;
   const combined = questionScoreValue(work);
   if (combined != null) work.score = combined;
   if (data.average) state.data.score = data.average;
@@ -3048,12 +3073,12 @@ function showScore(rows, average) {
     wroteBox.append(el("p", { class: "homework-task__grade-wrote-text" }, wroteText));
     block.append(wroteBox);
     lines.push(`Tú escribiste: ${wroteText}`);
-    const reasoning = String(row.data?.reasoning || "").trim();
+    const reasoning = reviewReasoningText(row.data);
     const reasonBox = el("div", { class: "homework-task__grade-reason" });
     reasonBox.append(el("p", { class: "homework-task__grade-reason-label" }, "Razonamiento"));
     reasonBox.append(el("p", { class: "homework-task__grade-reason-text" }, reasoning));
     block.append(reasonBox);
-    if (reasoning) lines.push(`Razonamiento: ${reasoning}`);
+    lines.push(`Razonamiento: ${reasoning}`);
     const rowScore = questionScoreValue(row.data) ?? contentScoreValue(row.data);
     const rowBand = scoreBand(rowScore);
     const rowVerdict = scoreVerdict(rowScore);
@@ -3093,6 +3118,11 @@ function showScore(rows, average) {
     paintRail();
   });
   const actions = el("div", { class: "homework-task__grade-actions" });
+  if (one && rows[0]?.item) {
+    const debate = el("button", { type: "button", class: "button", title: "Debatir" }, "Debatir");
+    debate.addEventListener("click", () => openDebate(rows[0].item));
+    actions.append(debate);
+  }
   actions.append(copy, again);
   const main = el("div", { class: "homework-task__grade-main" });
   const dialog = host._dialog;
@@ -3105,6 +3135,181 @@ function showScore(rows, average) {
   foot.append(classBox, actions);
   dialog.append(foot);
   state.reviewScore = { rows, average };
+}
+
+function rebuttalHost() {
+  if (state.rebuttalHost) return state.rebuttalHost;
+  const host = el("div", { class: "homework-task__modal homework-task__modal--rebuttal", hidden: "" });
+  const dialog = el("div", {
+    class: "homework-task__dialog homework-task__dialog--rebuttal",
+    role: "dialog",
+    "aria-modal": "true",
+    "aria-label": "Debatir",
+  });
+  host.append(dialog);
+  document.body.append(host);
+  host._dialog = dialog;
+  state.rebuttalHost = host;
+  layoutBars();
+  return host;
+}
+
+function closeRebuttal() {
+  const host = state.rebuttalHost;
+  if (!host) return;
+  for (const url of state.rebuttalUrls || []) URL.revokeObjectURL(url);
+  state.rebuttalUrls = [];
+  state.rebuttalFiles = [];
+  state.rebuttalItem = null;
+  host.hidden = true;
+}
+
+function paintRebuttalThumbs(host) {
+  const box = host._thumbs;
+  if (!box) return;
+  box.replaceChildren();
+  const item = state.rebuttalItem;
+  const work = item ? workForItem(item) : null;
+  const files = state.rebuttalFiles || [];
+  if (files.length) {
+    for (const url of state.rebuttalUrls || []) URL.revokeObjectURL(url);
+    state.rebuttalUrls = files.map((file) => URL.createObjectURL(file));
+    for (const url of state.rebuttalUrls) {
+      const img = el("img", { alt: "" });
+      img.src = url;
+      box.append(img);
+    }
+    return;
+  }
+  const count = Number(work?.rebuttalPhotoCount || (work?.rebuttalPhotoKeys || []).length || 0);
+  if (!item || count < 1) return;
+  for (let i = 0; i < count; i += 1) {
+    const img = el("img", { alt: "" });
+    img.src = `/api/eoschool/curriculum/homework-v2/rebuttal-photo?studentKey=${encodeURIComponent(state.studentKey)}&planDay=${state.planDay}&section=${encodeURIComponent(state.section)}&sheet=${item.sheet}&item=${encodeURIComponent(item.id)}&n=${i}`;
+    box.append(img);
+  }
+}
+
+function openDebate(item) {
+  if (!item?.id) return;
+  hideScore();
+  openRebuttal(item, false);
+}
+
+function openSavedRebuttal(item) {
+  if (!item?.id) return;
+  hideScore();
+  openRebuttal(item, true);
+}
+
+function openRebuttal(item, showSaved) {
+  const host = rebuttalHost();
+  const dialog = host._dialog;
+  const work = workForItem(item);
+  state.rebuttalItem = item;
+  state.rebuttalFiles = [];
+  state.rebuttalUrls = [];
+  const head = el("div", { class: "homework-task__dialog-head homework-task__rebuttal-head" });
+  const title = el("p", { class: "homework-task__dialog-title" }, showSaved ? "Réplica" : "Debatir");
+  const close = el("button", { type: "button", class: "homework-task__rebuttal-close", title: "Cerrar", "aria-label": "Cerrar" });
+  close.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "close"));
+  close.addEventListener("click", closeRebuttal);
+  head.append(title, close);
+  const padItem = { id: item.id, kind: item.kind || "respuesta", w: item.w, h: item.h, sheet: item.sheet };
+  const pad = el("div", { class: "homework-task__rebuttal-pad" });
+  pad.style.aspectRatio = `${padItem.w} / ${padItem.h}`;
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("class", "v2-item__ink");
+  svg.setAttribute("viewBox", `0 0 ${padItem.w} ${padItem.h}`);
+  svg.setAttribute("preserveAspectRatio", "none");
+  if (showSaved && work?.rebuttalSvg) svg.innerHTML = innerSVG(work.rebuttalSvg);
+  pad.append(svg);
+  drawAnswerGuides(pad, padItem, sheetLattice(state.section, currentPage()?.lattice));
+  if (state.data?.access?.guardar !== false) {
+    bindInk(svg, padItem, {
+      tool: () => "draw",
+      color: () => state.color,
+      stroke: () => state.stroke,
+      dash: () => false,
+      brush: () => "grafito",
+    });
+  }
+  host._svg = svg;
+  host._padItem = padItem;
+  const foot = el("div", { class: "homework-task__rebuttal-foot" });
+  const thumbs = el("div", { class: "homework-task__rebuttal-thumbs" });
+  host._thumbs = thumbs;
+  const upload = el("button", { type: "button", class: "homework-task__rebuttal-upload", title: "Adjuntar imagen", "aria-label": "Adjuntar imagen" });
+  upload.append(el("span", { class: "material-symbols-outlined", "aria-hidden": "true" }, "image"));
+  const file = el("input", { type: "file", accept: "image/*", hidden: "" });
+  file.multiple = true;
+  file.addEventListener("change", () => {
+    const next = [...(file.files || [])].slice(0, 4);
+    state.rebuttalFiles = next;
+    paintRebuttalThumbs(host);
+    file.value = "";
+  });
+  upload.addEventListener("click", () => file.click());
+  const send = el("button", { type: "button", class: "button", title: "Enviar" }, "Enviar");
+  send.addEventListener("click", () => void sendRebuttal());
+  foot.append(thumbs, upload, send, file);
+  dialog.replaceChildren(head, pad, foot);
+  paintRebuttalThumbs(host);
+  host.hidden = false;
+  layoutBars();
+}
+
+async function sendRebuttal() {
+  const item = state.rebuttalItem;
+  const host = state.rebuttalHost;
+  if (!item || !host?._svg || !host._padItem || reviewing) return;
+  const svg = svgFromInk(host._svg, host._padItem);
+  if (!svg.includes("<path") && !svg.includes("<circle")) {
+    apiFail("Escribe la réplica antes de enviarla.");
+    return;
+  }
+  reviewing = true;
+  hideScore();
+  openReviewProgress("Revisando la réplica");
+  paintReviewProgress(0, 1, "Leyendo la réplica");
+  try {
+    const blob = await cropSVG(svg, host._padItem);
+    if (!blob) throw new Error("No se pudo recortar la réplica.");
+    const promptItem = (state.data.class.items || []).find((row) => row.id === item.pairId) || item;
+    const body = new FormData();
+    body.set("studentKey", state.studentKey);
+    body.set("planDay", String(state.planDay));
+    body.set("section", state.section);
+    body.set("sheet", String(item.sheet));
+    body.set("item", item.id);
+    body.set("prompt", unitText(promptItem) || promptItem.id);
+    body.set("svg", svg);
+    body.set("image", blob, "replica.png");
+    const answerSVG = await itemInkSVG(item);
+    if (answerSVG) {
+      const answerBlob = await cropSVG(answerSVG, item);
+      if (answerBlob) body.set("answer", answerBlob, "respuesta.png");
+    }
+    for (const file of state.rebuttalFiles || []) body.append("attach", file);
+    const res = await apiSend("/eoschool/curriculum/homework-v2/rebuttal", { method: "POST", body, timeoutMs: 300000 });
+    if (res.status !== 200) {
+      apiFail(res.data?.message || "No se revisó la réplica.");
+      return;
+    }
+    closeRebuttal();
+    await applyItemReview(item, res.data);
+    await openClass({ afterReview: true });
+    await paint();
+    paintProgress();
+    showScore([{ item, data: res.data }], classScoreValue(res.data?.average));
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    apiFail(message || "No se revisó la réplica.");
+  } finally {
+    closeReviewProgress();
+    reviewing = false;
+    paintRail();
+  }
 }
 
 function setTool(tool) {
@@ -3278,6 +3483,7 @@ function paintAsk() {
       lattice: sheetLattice(state.section, currentPage()?.lattice),
       svg: liveInk(item, local, work),
       score: itemScore(item) ?? local?.score,
+      rebuttal: itemHasRebuttal(item),
       pageW: frame.w,
       pageH: frame.h,
       ink: canInk() && state.data.access?.guardar !== false,
@@ -3288,6 +3494,7 @@ function paintAsk() {
       brush: () => "grafito",
       draw: (svg) => void onInkDone(item, svg),
       onScore: (row) => openSavedScore(row),
+      onRebuttal: (row) => openSavedRebuttal(row),
     });
     drawAnswerGuides(answerBox, item, sheetLattice(state.section, currentPage()?.lattice));
     rememberAskItemBoxes(box);
