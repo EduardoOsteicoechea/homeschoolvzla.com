@@ -2957,6 +2957,16 @@ function questionScoreWeighted(content, writing) {
   return Math.round(content * 0.6 + writing * 0.4);
 }
 
+function questionScoreShares(content, writing) {
+  const question = questionScoreWeighted(content, writing);
+  const contentShare = Math.round(content * 0.6);
+  return {
+    question,
+    contentShare,
+    writingShare: question - contentShare,
+  };
+}
+
 function questionScoreValue(data) {
   const content = contentScoreValue(data);
   if (content == null) return null;
@@ -2998,13 +3008,14 @@ function rowsAverage(rows) {
   return Math.round(scores.reduce((sum, n) => sum + n, 0) / scores.length);
 }
 
-function gradeScoreBox(label, score, extraClass) {
+function gradeScoreBox(label, score, extraClass, share) {
   const box = el("div", { class: extraClass ? `homework-task__grade-score ${extraClass}` : "homework-task__grade-score" });
   const n = scoreNumber(score);
   const band = n == null ? "" : scoreBand(n);
   if (band) box.dataset.mark = band;
   box.append(el("p", { class: "homework-task__grade-score-label" }, label));
   box.append(el("p", { class: "homework-task__grade-score-value" }, n == null ? "—" : String(Math.round(n))));
+  if (share) box.append(el("p", { class: "homework-task__grade-score-share" }, share));
   return box;
 }
 
@@ -3030,8 +3041,25 @@ function showScore(rows, average) {
   if (verdict) {
     side.append(el("p", { class: "homework-task__verdict", "data-mark": band }, `Saliste ${verdict}.`));
   }
-  if (one) side.append(gradeScoreBox("Puntaje de contenido", contentScore));
-  if (writingScore != null) side.append(gradeScoreBox("Puntaje de ortografía", writingScore));
+  const shares = one && contentScore != null && writingScore != null
+    ? questionScoreShares(contentScore, writingScore)
+    : null;
+  if (one) {
+    side.append(gradeScoreBox(
+      "Puntaje de contenido",
+      contentScore,
+      "",
+      shares ? `${shares.contentShare} de 60` : "",
+    ));
+  }
+  if (writingScore != null) {
+    side.append(gradeScoreBox(
+      "Puntaje de ortografía",
+      writingScore,
+      "",
+      shares ? `${shares.writingShare} de 40` : "",
+    ));
+  }
   const questionBox = one ? gradeScoreBox("Puntaje de la pregunta", questionScore) : null;
   const classBox = gradeScoreBox("Puntaje de la clase", classScore, "homework-task__grade-score--class");
   const body = el("div", { class: "homework-task__transcript" });
