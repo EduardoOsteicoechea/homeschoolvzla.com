@@ -7561,7 +7561,7 @@ body[data-page="agentes"] main {
 }
 
 .homework-task__grade-ask-text {
-  font-size: 1.133858rem;
+  font-size: 1.015748rem;
 }
 
 .homework-task__grade-verdict-text[data-mark="ok"] {
@@ -7608,7 +7608,7 @@ html[data-theme="dark"] .homework-task__grade-verdict-text[data-mark="mid"] {
 }
 
 .homework-task__grade-ask-text {
-  font-size: 1.133858rem;
+  font-size: 1.015748rem;
   font-weight: 400;
 }
 
@@ -7769,7 +7769,7 @@ html[data-theme="dark"] .homework-task__grade-verdict-text[data-mark="mid"] {
   }
 
   .homework-task__grade-split.one .homework-task__grade-ask-text {
-    font-size: 1.133858rem;
+    font-size: 1.015748rem;
   }
 
   .homework-task__grade-split.one .homework-task__grade-main {
@@ -7827,7 +7827,7 @@ html[data-theme="dark"] .homework-task__grade-verdict-text[data-mark="mid"] {
   }
 
   .homework-task__grade-split.one .homework-task__grade-ask-text {
-    font-size: 1.133858rem;
+    font-size: 1.015748rem;
     font-weight: 400;
   }
 
