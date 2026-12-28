@@ -4000,7 +4000,7 @@ function fitAskFont(stage, frameW) {
     const text = node.querySelector(".v2-item__text");
     if (!text) continue;
     if (shrinkAsk && !itemIsAnswer(node.dataset.kind)) {
-      text.style.fontSize = `${((type * 0.9) * mm) / root}rem`;
+      text.style.fontSize = `${((type * 0.765) * mm) / root}rem`;
     } else {
       text.style.fontSize = "";
     }
