@@ -14,7 +14,7 @@ Si Eduardo pide cambiar esto, la explicación es esa: la hoja impresa y la foto 
 - En la actividad inmersiva, si el panel es más ancho que alto, los dos recuadros pueden ir lado a lado. Si el panel es más alto que ancho, van uno debajo del otro, como en la hoja.
 - Si no caben, se escalan juntos. El mismo factor vale para el ancho y para el alto. No se estira un lado sin el otro.
 - El par inmersivo sigue el sitio de la hoja. El estirado del panel ancho no se le aplica.
-- En la actividad inmersiva y en el par inmersivo, el texto del recuadro de pregunta mide 0,9 del tamaño de la hoja: 3,6 mm en Líneas y 2,7 mm en Filas y en Reticular. El recuadro de respuesta no cambia. La vista de hoja conserva 4 mm en Líneas y 3 mm en Filas y en Reticular.
+- En la actividad inmersiva y en el par inmersivo, el texto del recuadro de pregunta mide 0,765 del tamaño de la hoja: 3,06 mm en Líneas y 2,295 mm en Filas y en Reticular. El recuadro de respuesta no cambia. La vista de hoja conserva 4 mm en Líneas y 3 mm en Filas y en Reticular.
 
 ## El borde de la respuesta
 
