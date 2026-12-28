@@ -284,6 +284,9 @@ func (a *App) putSheetUnitHandler(w http.ResponseWriter, r *http.Request) {
 		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
 		return
 	}
+	if a.rejectHomeworkLegacyWrite(w, r, body.PlanDay) {
+		return
+	}
 	if _, ok := snapUnitSVG(body.SVG); !ok {
 		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
 		return

@@ -12,6 +12,8 @@ La data de respaldo de un día (archivo, tinta, fotos, notas y copias en `app/ar
 
 Los cambios de clases, hojas, archivo, menú y rutas se hacen en v2 (`/app/v2/clases`, `frontend/js/pages/v2-clases.js`, `backend/eoschool_homework_v2*.go`, `backend/eoschool_archive_v2.go`). La v1 queda oculta: no se reabre, no se programa y no se le agregan botones.
 
+Las semanas 1 a 11 se ven en Clases v2 y no se editan. Los días 1 a 40 muestran el plan. Los días 41 a 55 abren la hoja, la tinta y la nota guardadas de v1. Esa vista no genera clase v2, no corre `currentHomeworkV2Sheet` y no reescribe la hoja, la tinta ni la nota.
+
 ```text
 ❌ BAD: armar el archivo del día 57 con la tinta y el progreso de v1
 ✅ GOOD: el día 56 se respalda con v1; el día 57 se respalda con v2

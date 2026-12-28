@@ -457,6 +457,9 @@ func (a *App) putHomeworkReviewHandler(w http.ResponseWriter, r *http.Request) {
 		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
 		return
 	}
+	if a.rejectHomeworkLegacyWrite(w, r, body.PlanDay) {
+		return
+	}
 	read, err := parseReviewRead(string(mustReviewJSON(body.Summary, body.Items)))
 	if err != nil {
 		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
@@ -496,6 +499,9 @@ func (a *App) postHomeworkEvidenceHandler(w http.ResponseWriter, r *http.Request
 	}
 	if err != nil || planDay < 1 || planDay > 200 || !eoschoolCurriculumSectionIDs[section] {
 		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	if a.rejectHomeworkLegacyWrite(w, r, planDay) {
 		return
 	}
 	dayID := fmt.Sprintf("d%d", planDay)
@@ -634,6 +640,9 @@ func (a *App) putHomeworkAttemptDrawingHandler(w http.ResponseWriter, r *http.Re
 	section := strings.TrimSpace(body.Section)
 	if body.PlanDay < 1 || body.PlanDay > 200 || !eoschoolCurriculumSectionIDs[section] || len(body.Inks) == 0 {
 		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	if a.rejectHomeworkLegacyWrite(w, r, body.PlanDay) {
 		return
 	}
 	seen := map[int]bool{}

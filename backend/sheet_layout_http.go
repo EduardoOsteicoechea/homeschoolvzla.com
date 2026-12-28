@@ -59,6 +59,9 @@ func (a *App) putSheetLayoutHandler(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	if a.rejectHomeworkLegacyWrite(w, r, day) {
+		return
+	}
 	var body pdf.SheetLayout
 	if readJSON(r, &body) != nil {
 		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")

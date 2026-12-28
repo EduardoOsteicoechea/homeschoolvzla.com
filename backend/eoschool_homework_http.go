@@ -160,6 +160,9 @@ func (a *App) putEoschoolHomeworkHandler(w http.ResponseWriter, r *http.Request)
 	if a.rejectCoordinatorWrite(w, r, user) {
 		return
 	}
+	if a.rejectHomeworkLegacyWrite(w, r, body.PlanDay) {
+		return
+	}
 	kind := homeworkSheetKind(body.PlanDay, section, body.Sheet)
 	if user.Role == roleStudent && kind != pdf.HomeworkKindActivity && kind != pdf.HomeworkKindEvidence {
 		a.writeSafeError(w, r, http.StatusForbidden, "forbidden")
@@ -335,6 +338,9 @@ func (a *App) postEoschoolHomeworkLockHandler(w http.ResponseWriter, r *http.Req
 		a.writeSafeError(w, r, http.StatusForbidden, "forbidden")
 		return
 	}
+	if a.rejectHomeworkLegacyWrite(w, r, body.PlanDay) {
+		return
+	}
 	if a.homeworkLock == nil {
 		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
 		return
@@ -449,7 +455,7 @@ func (a *App) homeworkView(r *http.Request, user *User, ownerID, studentKey stri
 				continue
 			}
 			svg := row.SVG
-			if len(svg) > inkCompactTriggerBytes || strings.Contains(svg, "data-spine=") {
+			if !homeworkLegacyReadOnly(planDay) && (len(svg) > inkCompactTriggerBytes || strings.Contains(svg, "data-spine=")) {
 				compact := compactInkSVG(svg)
 				if len(compact) < len(svg) && validHomeworkInkSVG(compact) && homeworkInkHasPaths(compact) {
 					svg = compact
@@ -491,6 +497,7 @@ func (a *App) homeworkView(r *http.Request, user *User, ownerID, studentKey stri
 		columns = append(columns, map[string]any{"x": col.X, "y": col.Y, "w": col.W, "h": col.H})
 	}
 	frozen := a.homeworkFrozen(r.Context(), ownerID, studentKey, planDay, section)
+	legacy := homeworkLegacyReadOnly(planDay)
 	inkPaths := 0
 	for _, ink := range inks {
 		svg, _ := ink["svg"].(string)
@@ -514,11 +521,11 @@ func (a *App) homeworkView(r *http.Request, user *User, ownerID, studentKey stri
 		"sheets":         sheets,
 		"photos":         photos,
 		"inks":           inks,
-		"locked":         a.homeworkLocked(r, ownerID, studentKey, planDay, section) || frozen || (user != nil && user.Role == roleCoordinator),
-		"readOnly":       frozen || (user != nil && user.Role == roleCoordinator),
+		"locked":         a.homeworkLocked(r, ownerID, studentKey, planDay, section) || frozen || legacy || (user != nil && user.Role == roleCoordinator),
+		"readOnly":       frozen || legacy || (user != nil && user.Role == roleCoordinator),
 		"elapsedSeconds": a.homeworkElapsed(r.Context(), ownerID, studentKey, planDay, section),
-		"canLock":        user != nil && user.Role == roleAdmin,
-		"canGrade":       user != nil && (user.Role == roleAdmin || user.Role == roleTutor),
+		"canLock":        user != nil && user.Role == roleAdmin && !legacy,
+		"canGrade":       user != nil && (user.Role == roleAdmin || user.Role == roleTutor) && !legacy,
 	}, nil
 }
 
@@ -569,6 +576,9 @@ func (a *App) putHomeworkTimeHandler(w http.ResponseWriter, r *http.Request) {
 	if a.rejectCoordinatorWrite(w, r, user) {
 		return
 	}
+	if a.rejectHomeworkLegacyWrite(w, r, body.PlanDay) {
+		return
+	}
 	if a.eoschoolCurriculum == nil {
 		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")
 		return
@@ -585,12 +595,16 @@ func (a *App) putHomeworkTimeHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *App) homeworkFrozen(_ context.Context, _, _ string, planDay int, _ string) bool {
-	return schoolDayPassed(planDay)
+	return homeworkLegacyReadOnly(planDay) || schoolDayPassed(planDay)
 }
 
 // homeworkInkBlocked stops a drawing that would replace a closed or already graded sheet.
 // A past day with no grade still accepts the drawing waiting on the device.
+// Days before 56 stay read-only even when that past day has no grade.
 func (a *App) homeworkInkBlocked(r *http.Request, ownerID, studentKey string, planDay int, section string) (string, bool, error) {
+	if homeworkLegacyReadOnly(planDay) {
+		return "Esta semana es solo lectura.", true, nil
+	}
 	if a.homeworkLocked(r, ownerID, studentKey, planDay, section) {
 		return "La hoja está cerrada.", true, nil
 	}
@@ -868,6 +882,9 @@ func (a *App) postHomeworkAttemptHandler(w http.ResponseWriter, r *http.Request)
 	}
 	if user.Role != roleAdmin {
 		a.writeSafeError(w, r, http.StatusForbidden, "forbidden")
+		return
+	}
+	if a.rejectHomeworkLegacyWrite(w, r, body.PlanDay) {
 		return
 	}
 	doc, found, err := a.eoschoolCurriculum.GetWithoutInks(r.Context(), ownerID, studentKey)

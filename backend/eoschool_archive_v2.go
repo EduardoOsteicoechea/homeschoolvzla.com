@@ -29,6 +29,9 @@ var homeworkV2MathGaps = map[int]bool{
 
 func (a *App) homeworkV2ClassForArchive(ctx context.Context, ownerID, studentKey string, planDay int, section string) (homeworkV2SheetDoc, error) {
 	var sheet homeworkV2SheetDoc
+	if homeworkLegacyReadOnly(planDay) {
+		return sheet, errArchiveEmpty
+	}
 	if a == nil || a.db == nil {
 		generated, err := generateHomeworkV2Level(planDay, section, homeworkV2ClassGrade(a.homeworkV2StudentGrade(ctx, ownerID, studentKey), section))
 		return generated, err

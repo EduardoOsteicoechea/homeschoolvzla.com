@@ -61,8 +61,10 @@ const LEVELS = [
 const CURRICULUM_LEVEL = "3er-grado";
 const DT1_LEVEL = "dt1";
 const FROM_DAY = 56;
+const LEGACY_SHEET_FROM = 41;
+const LEGACY_SHEET_UNTIL = 55;
 const WEEK_COUNT = 40;
-const FIRST_WEEK = Math.ceil(FROM_DAY / 5);
+const FIRST_WEEK = 1;
 const STROKE_MIN = 0.05;
 const STROKE_MAX = 1;
 const INK_COLORS = paletteColors();
@@ -85,6 +87,7 @@ const state = {
   planCrumb: "",
   dayPlans: new Map(),
   daySections: new Map(),
+  legacyScores: null,
   data: null,
   mode: "sheet",
   classAt: 0,
@@ -862,13 +865,26 @@ function debateWritable() {
   return debateChrome() && !state.rebuttalHost._padShowSaved && state.data?.access?.guardar !== false;
 }
 
+function legacySheetDay(day) {
+  return day >= LEGACY_SHEET_FROM && day <= LEGACY_SHEET_UNTIL;
+}
+
+function planOnlyDay(day) {
+  return day > 0 && day < LEGACY_SHEET_FROM;
+}
+
+function legacyClass() {
+  return Boolean(state.data?.legacy);
+}
+
 function canInk() {
+  if (legacyClass()) return false;
   if (debateWritable()) return true;
   return state.mode === "activity" || state.mode === "pair" || state.mode === "dictate";
 }
 
 function sheetHandOnly() {
-  return state.mode === "sheet";
+  return legacyClass() || state.mode === "sheet";
 }
 
 function rebuttalHasInk() {
@@ -1394,8 +1410,41 @@ async function loadDayPlan(day) {
   return null;
 }
 
+async function loadLegacyScores(force = false) {
+  if (!force && state.legacyScores) return state.legacyScores;
+  if (!state.studentKey) {
+    state.legacyScores = {};
+    return state.legacyScores;
+  }
+  const q = new URLSearchParams({ studentKey: state.studentKey });
+  const res = await apiSend(`/eoschool/curriculum/progress?${q}`);
+  state.legacyScores = res.status === 200 && res.data?.activityScores && typeof res.data.activityScores === "object"
+    ? res.data.activityScores
+    : {};
+  return state.legacyScores;
+}
+
 async function loadDaySections(day, force = false) {
   if (!force && state.daySections.has(day)) return state.daySections.get(day);
+  if (planOnlyDay(day)) {
+    state.daySections.set(day, []);
+    return [];
+  }
+  if (legacySheetDay(day)) {
+    const q = new URLSearchParams({ planDay: String(day) });
+    if (state.studentKey) q.set("studentKey", state.studentKey);
+    const res = await apiSend(`/eoschool/curriculum/homework?${q}`);
+    if (res.status !== 200 && state.daySections.has(day)) return state.daySections.get(day);
+    const scores = await loadLegacyScores(force);
+    const sections = (Array.isArray(res.data?.sections) ? res.data.sections : []).map((row) => {
+      const id = row?.id;
+      const key = `d${day}:${id}`;
+      const score = scores[key];
+      return score == null ? { id } : { id, score };
+    });
+    state.daySections.set(day, sections);
+    return sections;
+  }
   const q = new URLSearchParams({ planDay: String(day) });
   if (state.studentKey) q.set("studentKey", state.studentKey);
   const res = await apiSend(`/eoschool/curriculum/homework-v2?${q}`);
@@ -1411,7 +1460,7 @@ function weekDays(week) {
 }
 
 function weekReady(days) {
-  return days.every((day) => day < FROM_DAY || (state.dayPlans.has(day) && state.daySections.has(day)));
+  return days.every((day) => state.dayPlans.has(day) && state.daySections.has(day));
 }
 
 function weekScoreStamp(days) {
@@ -1421,7 +1470,6 @@ function weekScoreStamp(days) {
 async function refreshWeekScores(week, days) {
   const before = weekScoreStamp(days);
   await Promise.all(days.map(async (day) => {
-    if (day < FROM_DAY) return;
     await loadDaySections(day, true);
   }));
   if (state.modalWeek !== week || state.modalStep !== "days") return;
@@ -1433,7 +1481,6 @@ function prefetchWeek(week) {
   const days = weekDays(week);
   if (weekReady(days)) return;
   void Promise.all(days.map(async (day) => {
-    if (day < FROM_DAY) return;
     await Promise.all([loadDayPlan(day), loadDaySections(day)]);
   }));
 }
@@ -1449,7 +1496,10 @@ async function boot() {
   state.planDay = Number(q.get("planDay") || 0);
   state.section = q.get("section") || "";
   state.sheet = Number(q.get("sheet") || 1) || 1;
-  if (state.planDay >= FROM_DAY && state.section && state.studentKey) {
+  if (legacySheetDay(state.planDay) && state.section && state.studentKey) {
+    await openLegacyClass();
+    prefetchWeek(Math.ceil(state.planDay / 5));
+  } else if (state.planDay >= FROM_DAY && state.section && state.studentKey) {
     await openClass();
     prefetchWeek(Math.ceil(state.planDay / 5));
   } else openBoard();
@@ -1473,7 +1523,7 @@ function openBoard() {
   if (compareModal) compareModal.hidden = true;
   document.body.classList.remove("homework-progress-rail-on", "homework-zoom-rail-on", "homework-pair-rail-on", "homework-dictate-rail-on", "homework-ask-lock");
   modal.hidden = false;
-  if (state.planDay >= FROM_DAY) void showWeek(Math.ceil(state.planDay / 5));
+  if (state.planDay >= 1) void showWeek(Math.ceil(state.planDay / 5));
   else if (state.studentKey) openLevels();
   else void openStudents();
   paintClock();
@@ -1504,7 +1554,10 @@ async function openStudents() {
         "aria-pressed": String(student.studentKey === state.studentKey),
       }, student.displayName || student.studentKey);
       button.addEventListener("click", () => {
-        if (state.studentKey !== student.studentKey) state.daySections.clear();
+        if (state.studentKey !== student.studentKey) {
+          state.daySections.clear();
+          state.legacyScores = null;
+        }
         state.studentKey = student.studentKey;
         state.nivel = student.grade === "DT1" ? DT1_LEVEL : CURRICULUM_LEVEL;
         rememberURL();
@@ -1525,7 +1578,10 @@ function openLevels() {
     ...LEVELS.map(([slug, label]) => {
       const button = el("button", { type: "button", "aria-pressed": String(slug === state.nivel) }, label);
       button.addEventListener("click", () => {
-        if (state.nivel !== slug) state.daySections.clear();
+        if (state.nivel !== slug) {
+          state.daySections.clear();
+          state.legacyScores = null;
+        }
         state.nivel = slug;
         openWeeks();
       });
@@ -1541,7 +1597,7 @@ function openWeeks() {
   modal.hidden = false;
   setBack("Nivel", false);
   modalBody.className = "homework-task__weeks";
-  const current = state.planDay >= FROM_DAY ? Math.ceil(state.planDay / 5) : FIRST_WEEK;
+  const current = state.planDay >= 1 ? Math.ceil(state.planDay / 5) : FIRST_WEEK;
   const buttons = [];
   for (let week = FIRST_WEEK; week <= WEEK_COUNT; week += 1) {
     const button = el("button", { type: "button", "aria-pressed": String(week === current) }, `s${week}`);
@@ -1573,7 +1629,6 @@ async function showWeek(week) {
   }
   modalBody.replaceChildren(pageLoaderNode({ view: true }));
   await Promise.all(days.map(async (day) => {
-    if (day < FROM_DAY) return;
     await Promise.all([loadDayPlan(day), loadDaySections(day)]);
   }));
   if (state.modalWeek !== week) return;
@@ -1908,12 +1963,6 @@ function dayCard(day) {
   head.append(bubble);
   body.append(head);
   if (day >= FROM_DAY) body.append(archiveList);
-  if (day < FROM_DAY) {
-    body.append(el("p", { class: "homework-task__empty" }, "Las clases v2 empiezan el día 56."));
-    bubble.disabled = true;
-    card.append(body);
-    return card;
-  }
   const doc = state.dayPlans.get(day);
   const topics = new Map((doc?.sections || []).map((item) => [item.id, item]));
   if (!doc) body.append(el("p", { class: "hint" }, "No se pudo cargar el plan."));
@@ -1923,6 +1972,14 @@ function dayCard(day) {
     const plan = el("button", { type: "button", class: "btn", "aria-label": `Ver plan del día ${day}` }, "Ver plan");
     plan.addEventListener("click", () => showDayPlan(day, doc));
     body.append(plan);
+  }
+  if (planOnlyDay(day)) {
+    bubble.addEventListener("click", () => {
+      if (doc) showDayPlan(day, doc);
+    });
+    bubble.disabled = !doc;
+    card.append(body);
+    return card;
   }
   const known = new Map((state.daySections.get(day) || []).map((item) => [item.id, item]));
   const rows = SUBJECTS.filter(([id]) => known.has(id) && (state.nivel !== DT1_LEVEL || id === "bib" || id === "imi" || id === "bld") && (state.nivel !== CURRICULUM_LEVEL || (id !== "imi" && id !== "bld")));
@@ -1959,6 +2016,7 @@ function dayCard(day) {
 }
 
 function openSheet(day, sectionId) {
+  if (planOnlyDay(day)) return;
   state.planDay = day;
   state.section = sectionId;
   state.sheet = 1;
@@ -1967,7 +2025,71 @@ function openSheet(day, sectionId) {
   modal.hidden = true;
   document.body.classList.remove("homework-plan-sheet");
   if (inkRail) inkRail.hidden = false;
-  void openClass();
+  if (legacySheetDay(day)) void openLegacyClass();
+  else void openClass();
+}
+
+function svgNode(markup, className) {
+  const raw = String(markup || "").trim();
+  if (!raw) return null;
+  const doc = new DOMParser().parseFromString(raw, "image/svg+xml");
+  const svg = doc.documentElement;
+  if (!svg || svg.querySelector("parsererror") || svg.nodeName.toLowerCase() !== "svg") return null;
+  const node = document.importNode(svg, true);
+  node.classList.add(className);
+  node.setAttribute("width", "100%");
+  node.setAttribute("height", "100%");
+  node.setAttribute("aria-hidden", "true");
+  return node;
+}
+
+async function openLegacyClass() {
+  showLoader(true);
+  rememberURL();
+  document.body.classList.remove("homework-plan-sheet");
+  if (inkRail) inkRail.hidden = false;
+  if (modal) modal.hidden = true;
+  state.mode = "sheet";
+  state.tool = "pan";
+  const q = new URLSearchParams({ studentKey: state.studentKey, planDay: String(state.planDay), section: state.section });
+  const res = await apiSend(`/eoschool/curriculum/homework?${q}`);
+  if (res.status !== 200) {
+    apiFail(res.data?.message || "No se pudo abrir la clase.");
+    showLoader(false);
+    openBoard();
+    return;
+  }
+  const sheets = Array.isArray(res.data?.sheets) ? res.data.sheets : [];
+  if (!sheets.length) {
+    showLoader(false);
+    openBoard();
+    modalBody.append(el("p", { class: "homework-task__empty" }, "Este día no tiene hoja."));
+    return;
+  }
+  const scores = await loadLegacyScores();
+  const score = scores[`d${state.planDay}:${state.section}`];
+  state.data = {
+    legacy: true,
+    planDay: state.planDay,
+    section: state.section,
+    sheets,
+    inks: Array.isArray(res.data?.inks) ? res.data.inks : [],
+    photos: Array.isArray(res.data?.photos) ? res.data.photos : [],
+    score: score == null ? null : score,
+    class: {
+      sheets: sheets.map((page) => ({
+        index: page.index,
+        kind: page.kind === "actividad" || page.kind === "evidencia" || page.kind === "clase" ? page.kind : "hoja",
+      })),
+      items: [],
+    },
+    access: { guardar: false, revision: false, chat: false, dictado: false, audio: false },
+  };
+  clockStart = Date.now();
+  await paint();
+  showLoader(false);
+  prefetchWeek(Math.ceil(state.planDay / 5));
+  paintRail();
 }
 
 async function openClass(opts = {}) {
@@ -2320,7 +2442,29 @@ function isDictatePage() {
   return pageItems().some((item) => item.kind === "dictado" || item.kind === "dictado-respuesta");
 }
 
+function paintLegacy() {
+  if (!state.data?.legacy) return;
+  state.mode = "sheet";
+  state.tool = "pan";
+  const page = (state.data.sheets || []).find((row) => row.index === state.sheet) || state.data.sheets?.[0];
+  sheetEl.replaceChildren();
+  sheetEl.classList.add("v2-sheet");
+  sheetEl.dataset.lattice = "";
+  const bg = svgNode(page?.backgroundSvg, "v2-sheet__legacy");
+  if (bg) sheetEl.appendChild(bg);
+  const ink = (state.data.inks || []).find((row) => row.index === (page?.index || state.sheet));
+  const overlay = svgNode(ink?.svg, "v2-sheet__legacy-ink");
+  if (overlay) sheetEl.appendChild(overlay);
+  paintModes();
+  scheduleRefitClassSheet();
+  paintClock();
+}
+
 async function paint() {
+  if (state.data?.legacy) {
+    paintLegacy();
+    return;
+  }
   if (!state.data?.class) return;
   const page = currentPage();
   sheetEl.replaceChildren();
@@ -2593,6 +2737,7 @@ function syncInk(item, raw) {
 }
 
 function saveItem(item, svg, force) {
+  if (legacyClass()) return Promise.resolve();
   const key = itemInkKey(item);
   const gen = (state.inkSaveGen.get(key) || 0) + 1;
   state.inkSaveGen.set(key, gen);
@@ -2689,6 +2834,7 @@ async function flushQueue() {
 }
 
 async function savePhoto(item, file) {
+  if (legacyClass()) return;
   const body = new FormData();
   body.set("studentKey", state.studentKey);
   body.set("planDay", String(state.planDay));
@@ -2743,6 +2889,7 @@ async function waitItemSave(item) {
 }
 
 async function reviewItem(item, quiet) {
+  if (legacyClass()) return;
   const seq = quiet ? reviewSeq : ++reviewSeq;
   reviewLog("item.start", {
     seq,
@@ -2859,6 +3006,7 @@ async function reviewItem(item, quiet) {
 }
 
 async function reviewAll() {
+  if (legacyClass()) return;
   const seq = ++reviewSeq;
   const items = askUnits();
   reviewLog("all.start", {
@@ -3579,6 +3727,7 @@ function paintRebuttalPad(host, pad, padItem, showSaved, work) {
 }
 
 function openRebuttal(item, showSaved, debate) {
+  if (legacyClass()) return;
   const host = rebuttalHost();
   const dialog = host._dialog;
   const work = workForItem(item);
@@ -3704,7 +3853,7 @@ function setTool(tool) {
 }
 
 function openSheetItem(item) {
-  if (!item || state.mode !== "sheet") return;
+  if (legacyClass() || !item || state.mode !== "sheet") return;
   const classIndex = classUnits().findIndex((row) => row.id === item.id);
   if (classIndex >= 0 && (item.kind === "unidad" || item.kind === "dictado" || item.kind === "titulo" || item.kind === "parrafo" || item.kind === "iframe")) {
     state.classAt = classIndex;
@@ -3735,6 +3884,7 @@ function openSheetItem(item) {
 
 function setMode(mode) {
   hideScore();
+  if (legacyClass()) mode = "sheet";
   state.mode = mode;
   if (mode === "class") state.classAt = 0;
   if (mode === "activity") state.askAt = 0;
@@ -4310,6 +4460,7 @@ async function captureAskShot() {
 }
 
 function toggleChat() {
+  if (legacyClass()) return;
   if (!state.chat) {
     state.chat = createChatTray(() => state.chat.close(), {
       immerse: true,
@@ -4338,21 +4489,23 @@ function paintRail() {
   const side = ensureBarsSideButton();
   const nodes = [];
   if (!phoneClassLayout()) nodes.push(side);
-  nodes.push(
-    fullscreen,
-    railButton("Fragmentos", toggleTray, { icon: "view_agenda", pressed: state.trayOpen }),
-  );
-  if (classOpen) {
+  nodes.push(fullscreen);
+  if (!legacyClass()) {
+    nodes.push(railButton("Fragmentos", toggleTray, { icon: "view_agenda", pressed: state.trayOpen }));
+  }
+  if (classOpen && !legacyClass()) {
     nodes.push(railButton("Abrir en creador", openCreator, { icon: "edit_note" }));
   }
   if (!document.body.classList.contains("homework-plan-sheet")) {
     nodes.push(railButton("Imprimir", () => window.print(), { icon: "print" }));
     if (state.planDay && state.section) {
       nodes.push(railButton("Criterios generales", () => { void openGeneralCriteria(); }, { icon: "rule" }));
-      nodes.push(paintSync());
-      nodes.push(railButton("Subir", () => { void confirmUpload(); }, { icon: "cloud_upload" }));
+      if (!legacyClass()) {
+        nodes.push(paintSync());
+        nodes.push(railButton("Subir", () => { void confirmUpload(); }, { icon: "cloud_upload" }));
+      }
     }
-    if (state.reviewView) {
+    if (state.reviewView && !legacyClass()) {
       nodes.push(railButton("Tarea del niño", () => {
         state.reviewView = false;
         paintRail();
@@ -4380,7 +4533,7 @@ function paintSheetRail() {
     railButton("Comparación", () => { void openCompare(); }, { icon: "compare", pressed: !compareModal.hidden }),
   );
   dock.replaceChildren(...nodes);
-  if (state.data?.class && !debateChrome()) {
+  if (state.data?.class && !legacyClass() && !debateChrome()) {
     const button = el("button", {
       type: "button",
       class: "site-rail__review",
@@ -4405,8 +4558,8 @@ function paintDrawRail() {
     return;
   }
   inkRail.hidden = false;
-  const readable = classUnits().length > 0;
-  const asking = askUnits().length > 0;
+  const readable = !legacyClass() && classUnits().length > 0;
+  const asking = !legacyClass() && askUnits().length > 0;
   const modes = el("div", { class: "homework-ink-rail__modes", role: "group", "aria-label": "Modo de la clase" });
   modes.append(
     railButton("Clase inmersiva", () => setMode("class"), { icon: "auto_stories", pressed: state.mode === "class", disabled: !readable }),
@@ -4414,7 +4567,7 @@ function paintDrawRail() {
     railButton("Actividad inmersiva", () => setMode(isDictatePage() ? "dictate" : "activity"), {
       icon: "quiz",
       pressed: state.mode === "activity" || state.mode === "dictate",
-      disabled: !asking && !isDictatePage(),
+      disabled: legacyClass() || (!asking && !isDictatePage()),
     }),
     railButton("Hoja", () => setMode("sheet"), { icon: "description", pressed: state.mode === "sheet" }),
   );
@@ -4955,6 +5108,7 @@ async function openSaveProgress() {
 }
 
 async function confirmUpload() {
+  if (legacyClass()) return;
   const host = dialogShell("v2-upload-title", "Subir");
   host.hidden = false;
   const rows = await listV2Queue();
@@ -4985,7 +5139,7 @@ async function playSpeak(text) {
 }
 
 async function reportPresence() {
-  if (!state.studentKey || !state.planDay || !state.section) return;
+  if (legacyClass() || !state.studentKey || !state.planDay || !state.section) return;
   await apiSend("/eoschool/curriculum/homework-v2/presence", {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
@@ -5026,6 +5180,7 @@ async function reportAllFragments() {
 }
 
 async function toggleTray() {
+  if (legacyClass()) return;
   state.trayOpen = !state.trayOpen;
   fragTray.hidden = !state.trayOpen;
   if (state.trayOpen) await paintTray();
@@ -5033,7 +5188,7 @@ async function toggleTray() {
 }
 
 function openCreator() {
-  if (!state.planDay || !state.section) return;
+  if (legacyClass() || !state.planDay || !state.section) return;
   const q = new URLSearchParams({ planDay: String(state.planDay), section: state.section });
   location.href = `/app/v2/creador?${q}`;
 }

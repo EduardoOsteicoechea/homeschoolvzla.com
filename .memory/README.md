@@ -25,7 +25,7 @@ Lee esta carpeta antes de tocar código. Está escrita para que un modelo sin co
 ## Reglas que más se rompen
 
 - Todo cambio de la app va solo en la web (`.cursor/rules/web-and-android.mdc`). El escritorio y Android ya no están en el repositorio.
-- El respaldo hasta el día 56 está en v1; desde el 57, y todo cambio de clases, van en v2 (`.cursor/rules/respaldo-v1-v2.mdc`).
+- El respaldo hasta el día 56 está en v1; desde el 57, y todo cambio de clases, van en v2 (`.cursor/rules/respaldo-v1-v2.mdc`). Clases v2 muestra las semanas 1 a 11 en solo lectura: días 1 a 40 el plan, días 41 a 55 la hoja guardada de v1. No se generan clases v2 de esos días.
 - Desde el día 59 la clase se crea en el creador (`.cursor/rules/class-creator.mdc`). Pedir una clase nueva la genera con esas medidas. Los días 1 a 58 no se rehacen con esa regla.
 - Desde el día 61, toda materia que no sea Matemática usa Líneas (`lattice` `lines`), con las rayas discontinuas de caligrafía. Matemática sigue en Reticular. El recuadro de respuesta de Líneas mide de 6 a 10 líneas, el mismo recuento de la Biblia del día 60. Los días 1 a 60 no se reescriben: el día 59 asignado sigue en Filas, y el día 60 asignado de Biblia sigue en Líneas. En la semana 13, días 61 a 63, Lenguaje, Identidad, Ciencias e Inglés llevan diez preguntas. IA no cambia. Biblia sigue en seis. Matemática no cambia.
 - La hoja de evidencia es siempre la última. Las hojas de preguntas quedan juntas. Si las preguntas no caben, la hoja extra de actividad va antes de la evidencia. Esa regla vive junta en el código, en `docs/hoja-evidencia-ultima.md` y en `.cursor/rules/hoja-evidencia-ultima.mdc` (`hoja-dibujo-y-citas.md`).

@@ -86,6 +86,20 @@ Abajo, fijos:
 4. Revisar (botón verde). En la actividad inmersiva y en el par inmersivo, mientras el modal Debatir está abierto, este botón se oculta. Al cerrar Debatir, vuelve. Fuera de esos dos modos, Debatir no oculta este botón.
 5. Saldo de DeepSeek y de Eleven Labs, solo para el administrador. Dos líneas: `DpSk` con el total, `Elvn` con lo que queda.
 
+### Semanas 1 a 11, solo lectura (`/app/v2/clases`)
+
+El tablero lista las semanas 1 a 40. Los días 1 a 40 muestran el plan y no abren hoja. El día 40 no entra en la vista de hoja. Los días 41 a 55 abren la hoja guardada de v1, con la tinta y la nota ya guardadas, y esa hoja queda exactamente como está.
+
+En esa hoja de los días 41 a 55:
+
+- Barra 1, zona que se desplaza: Barras al otro lado, Pantalla completa, Imprimir, Criterios generales. No hay Fragmentos, Abrir en creador, Sincronización, Subir ni Tarea del niño.
+- Abajo, fijos: Criterios de esta clase, Clases, Comparación. No hay Revisar. El saldo del administrador se queda.
+- Barra 2: solo Hoja y un botón por hoja. Clase inmersiva, par inmersivo y actividad inmersiva quedan apagados.
+- Barra 3: solo la mano. No hay lápiz, color, goma, grosor, deshacer, borrar, revisar ni chat.
+- No hay foto nueva, ni Debatir, ni regenerar.
+
+Los días 56 en adelante conservan las barras de la clase abierta.
+
 En el teléfono, mientras las bandejas están abiertas, la barra 1 no lleva el botón del menú ni el de Barras al otro lado. Si la clase está abierta, Clases queda primero. El resto de los botones de esa barra sigue el orden de arriba, empezando por Pantalla completa. Tableta y escritorio no cambian.
 
 ### Creador (`/app/v2/creador`)
