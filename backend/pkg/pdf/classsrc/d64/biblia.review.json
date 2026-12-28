@@ -5,9 +5,9 @@
     {
       "n": 1,
       "prompt": "el pueblo mira la serpiente de bronce",
-      "expected": "Mirar importa porque Dios dio esa señal para que el herido viviera; quien mira busca la ayuda que Dios puso, no un truco.",
+      "expected": "Cualquier explicación válida de por qué ese mirar importa en el relato, y de qué busca quien mira.",
       "kind": "causa-efecto",
-      "example": "Miran porque Dios dijo que así vivirían. Buscan la ayuda que Dios dio.",
+      "example": "Mirar importa porque el relato une ese mirar con vivir. Quien mira busca esa ayuda.",
       "citations": [
         "Números 21:8-9"
       ]
@@ -15,7 +15,7 @@
     {
       "n": 2,
       "prompt": "hablar según un pago y hablar según lo que Dios dice",
-      "expected": "Hablar según un pago pone el precio primero, mientras que hablar según lo que Dios dice no se vende.",
+      "expected": "Cualquier distinción válida entre hablar según un pago y hablar según lo que Dios dice, que separe el precio de la palabra que no se vende.",
       "kind": "distincion",
       "example": "Hablar por un pago busca el dinero, mientras que hablar lo que Dios dice no se compra.",
       "citations": [
@@ -26,7 +26,7 @@
     {
       "n": 3,
       "prompt": "la gloria es de Dios y no nuestra",
-      "expected": "Significa que el honor de lo bueno no se queda en el niño: pertenece a Dios.",
+      "expected": "Cualquier explicación válida de lo que significa, en la vida de un niño, que la gloria es de Dios y no nuestra.",
       "kind": "distincion",
       "example": "Si hago algo bien, el honor es de Dios, no para presumir yo.",
       "citations": [
@@ -36,7 +36,7 @@
     {
       "n": 4,
       "prompt": "Dios oyó la voz",
-      "expected": "El Salmo 116 da gracias porque Dios oyó; esa escucha alivia a quien pide ayuda, porque no habló al vacío.",
+      "expected": "Cualquier conexión válida entre esa escucha y el alivio de quien pide ayuda.",
       "kind": "sintesis",
       "example": "El salmo da gracias porque Dios oyó. Quien pide ayuda no queda solo.",
       "citations": [
@@ -46,9 +46,9 @@
     {
       "n": 5,
       "prompt": "la vid verdadera",
-      "expected": "Vid verdadera significa que Jesús es la fuente de la vida de quien lo sigue, como la planta sostiene a la rama.",
+      "expected": "Cualquier explicación válida de lo que ese nombre significa para quien sigue a Jesús.",
       "kind": "identificacion",
-      "example": "Jesús es la planta. Quien lo sigue recibe vida de Él, como la rama de la vid.",
+      "example": "Ese nombre significa que quien lo sigue depende de Él, como la rama de la vid.",
       "citations": [
         "Juan 15:1",
         "Juan 15:5"
@@ -57,9 +57,9 @@
     {
       "n": 6,
       "prompt": "permanecer en la vid",
-      "expected": "Permanecer es quedarse unido a Jesús, mientras que apartarse es soltarse y no dar fruto.",
+      "expected": "Cualquier definición válida de permanecer en la vid, que distinga quedarse unido de apartarse.",
       "kind": "distincion",
-      "example": "Permanecer es quedarme unido a Jesús. Apartarme es soltarme, y así no hay fruto.",
+      "example": "Permanecer es quedarme unido a Jesús. Apartarme es soltarme.",
       "citations": [
         "Juan 15:4-5"
       ]

@@ -4,33 +4,35 @@
   "questions": [
     {
       "n": 1,
-      "prompt": "qué hace Jesús en Juan 13 con la toalla",
-      "expected": "Si faltó: Jesús se ciñe la toalla y lava los pies, y eso es servicio porque hace el trabajo humilde. Si está al día: el pueblo pide agua porque tiene sed.",
-      "kind": "causa-efecto",
-      "example": "Si falté: Jesús se pone la toalla y lava los pies para servir. Si estoy al día: el pueblo pide agua porque tiene sed.",
+      "prompt": "qué pide el pueblo en Números 20 cuando tiene sed",
+      "expected": "Si faltó: cualquier distinción válida entre servir a otro y quitarle el encargo, tomada de Números 16. Si está al día: el pueblo pide agua porque tiene sed, o nombra otra petición de ese tramo cuando falta el agua.",
+      "kind": "distincion",
+      "example": "Si falté: servir ayuda al grupo, y quitar el puesto pelea el cargo. Si estoy al día: el pueblo pide agua porque tiene sed.",
       "citations": [
-        "Juan 13:4-5",
+        "Números 16:8-11",
         "Números 20:2-5"
       ]
     },
     {
       "n": 2,
       "prompt": "qué pide Números 19 para quedar limpio",
-      "expected": "Si faltó: nombra el gesto de lavar o la toalla, y dice que Jesús sirve a los discípulos. Si está al día: Números 19 pide un cuidado de limpieza, y ese cuidado prepara para acercarse sin quedar apartado.",
+      "expected": "Si faltó: nombra la señal de la vara o la tarea de sacerdotes y levitas, y da cualquier razón válida de por qué una tarea clara ayuda más que pelear el puesto. Si está al día: dice, con palabras de niño, qué pide Números 19 para quedar limpio, y da cualquier razón válida de para qué sirve ese cuidado.",
       "kind": "justificacion-estructural",
-      "example": "Si falté: lava los pies. Sirve a los discípulos. Si estoy al día: pide quedar limpio. Así se puede acercar sin quedar fuera.",
+      "example": "Si falté: la vara florece. Si cada uno sabe su tarea, no hace falta pelear el puesto. Si estoy al día: pide quedar limpio. Ese cuidado sirve para poder acercarse.",
       "citations": [
-        "Juan 13:4-5",
+        "Números 17:8",
+        "Números 18:1-7",
         "Números 19:11-13"
       ]
     },
     {
       "n": 3,
       "prompt": "quien teme al Señor",
-      "expected": "El Salmo 112 dice que quien teme al Señor es dichoso, o nombra otro efecto de esa vida, como no temer malas noticias.",
-      "kind": "identificacion",
-      "example": "Quien respeta al Señor es dichoso. No se asusta igual cuando oye una mala noticia.",
+      "expected": "Si faltó: da cualquier razón válida de por qué el Salmo 107 da gracias después del peligro. Si está al día: nombra cualquier efecto válido de la vida de quien teme al Señor, según el Salmo 112.",
+      "kind": "causa-efecto",
+      "example": "Si falté: da gracias porque se acuerda de la ayuda en el peligro. Si estoy al día: quien respeta al Señor es dichoso.",
       "citations": [
+        "Salmo 107:1",
         "Salmo 112:1",
         "Salmo 112:7"
       ]
@@ -38,31 +40,33 @@
     {
       "n": 4,
       "prompt": "el Salmo 113 al invitar a los siervos del Señor",
-      "expected": "Invita a alabar el nombre del Señor, en vez de quedarse callado.",
+      "expected": "Si faltó: cualquier definición válida de lo que hace el Salmo 108 al cantar, que distinga cantar con seguridad de callar por miedo. Si está al día: cualquier definición válida de lo que pide el Salmo 113, que distinga esa invitación de un silencio.",
       "kind": "distincion",
-      "example": "Pide alabar el nombre de Dios. No pide quedarse en silencio.",
+      "example": "Si falté: es cantar con seguridad, no quedarme mudo por miedo. Si estoy al día: pide alabar, no quedarse en silencio.",
       "citations": [
+        "Salmo 108:1-3",
         "Salmo 113:1"
       ]
     },
     {
       "n": 5,
       "prompt": "yo soy el camino, la verdad y la vida",
-      "expected": "Esa frase ayuda a quien se siente perdido porque Jesús mismo es el camino hacia el Padre, no un mapa suelto.",
+      "expected": "Si faltó: dice qué hace Jesús con la toalla y da cualquier razón válida de por qué eso es servicio. Si está al día: da cualquier explicación válida de la ayuda que esa frase de Juan 14 da a quien se siente perdido.",
       "kind": "sintesis",
-      "example": "Si me siento perdido, Jesús dice que Él es el camino. No me deja buscar solo.",
+      "example": "Si falté: se pone la toalla y lava los pies. Eso es servicio. Si estoy al día: esa frase ayuda porque Jesús dice que Él es el camino.",
       "citations": [
+        "Juan 13:4-5",
         "Juan 14:6"
       ]
     },
     {
       "n": 6,
       "prompt": "una imagen ya trabajada de esta semana",
-      "expected": "Nombra qué ve en una imagen de esta semana, el versículo que la explica, y deja fuera lo que no toca esa imagen. No adelanta el tema siguiente.",
+      "expected": "Si faltó: da cualquier razón válida de por qué Jesús va a Betania, y nombra el cuidado por Lázaro y por sus hermanas. Si está al día: nombra qué ve en una imagen de esta semana, un versículo de Juan 14 que la explique, y lo que deja fuera.",
       "kind": "sintesis",
-      "example": "Veo la toalla. Juan 13 dice que Jesús lava los pies. Dejo fuera lo que no es de esta semana.",
+      "example": "Si falté: va porque Lázaro y sus hermanas lo necesitan. Si estoy al día: veo un camino. Juan 14 dice que Jesús es el camino. Dejo fuera lo que no muestra esa imagen.",
       "citations": [
-        "Juan 13:4-5",
+        "Juan 11:5-7",
         "Juan 14:6"
       ]
     }

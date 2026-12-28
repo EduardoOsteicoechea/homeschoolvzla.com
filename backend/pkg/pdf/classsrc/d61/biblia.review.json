@@ -5,9 +5,9 @@
     {
       "n": 1,
       "prompt": "instrucciones para las ofrendas del pueblo",
-      "expected": "El orden escrito evita que cada uno haga lo que quiera y deja claro cómo el pueblo se acerca a Dios y comparte lo que tiene.",
+      "expected": "Cualquier explicación válida de para qué sirve ese orden escrito y de qué evita una regla clara.",
       "kind": "causa-efecto",
-      "example": "Si cada uno ofrenda a su modo, el grupo se desordena. La regla dice cómo hacerlo juntos.",
+      "example": "Sirve para que el grupo sepa cómo ofrendar. Una regla clara evita que cada uno haga lo que quiera.",
       "citations": [
         "Números 15:1-5"
       ]
@@ -15,7 +15,7 @@
     {
       "n": 2,
       "prompt": "servir a otro de quitarle el encargo",
-      "expected": "Servir cuida a la persona y deja que el grupo siga, mientras que quitarle el encargo busca el puesto y rompe el orden.",
+      "expected": "Cualquier distinción válida entre servir a otro y quitarle el encargo, que separe el cuidado del grupo de la pelea por el puesto.",
       "kind": "distincion",
       "example": "Servir ayuda a quien tiene la tarea, mientras que quitarle el cargo solo busca mandar.",
       "citations": [
@@ -25,9 +25,9 @@
     {
       "n": 3,
       "prompt": "el Salmo 107 da gracias después del peligro",
-      "expected": "Da gracias porque recuerda la ayuda concreta en el apuro, y esa memoria impide tratar el rescate como si nunca hubiera pasado.",
+      "expected": "Cualquier explicación válida de por qué da gracias después del peligro, y cualquier recuerdo válido de esa gratitud.",
       "kind": "causa-efecto",
-      "example": "Da gracias porque se acuerda de que Dios lo sacó del peligro, y no lo da por sentado.",
+      "example": "Da gracias porque se acuerda de la ayuda que recibió en el peligro.",
       "citations": [
         "Salmo 107:1"
       ]
@@ -35,9 +35,9 @@
     {
       "n": 4,
       "prompt": "el Salmo 108 al cantar",
-      "expected": "Es alzar la voz con seguridad porque se cuenta con la ayuda de Dios, en vez de callar como si no hubiera a quién hablar.",
+      "expected": "Cualquier definición válida de lo que hace el salmo al cantar, que distinga cantar con seguridad de callar por miedo.",
       "kind": "distincion",
-      "example": "Es cantar porque sé que Dios ayuda, no quedarme mudo por miedo.",
+      "example": "Es cantar con seguridad, no quedarme callado por miedo.",
       "citations": [
         "Salmo 108:1-3"
       ]
@@ -45,7 +45,7 @@
     {
       "n": 5,
       "prompt": "Jesús va a Betania aunque el camino es peligroso",
-      "expected": "Va porque Lázaro y sus hermanas lo necesitan; el cuidado no se queda en casa cuando el amigo está en peligro.",
+      "expected": "Da cualquier razón válida de por qué Jesús va a Betania, y nombra el cuidado por Lázaro y por sus hermanas.",
       "kind": "causa-efecto",
       "example": "Va porque Lázaro murió y Marta y María están tristes. El peligro no lo detiene.",
       "citations": [
@@ -55,7 +55,7 @@
     {
       "n": 6,
       "prompt": "qué hace Jesús con la toalla",
-      "expected": "Juan 13 muestra que se ciñe la toalla y lava los pies; eso es servicio porque hace el trabajo humilde, no porque reciba un premio.",
+      "expected": "Dice qué hace Jesús con la toalla y da cualquier razón válida de por qué eso es servicio y no un premio.",
       "kind": "sintesis",
       "example": "Se pone la toalla y lava los pies. Sirve, no cobra un premio.",
       "citations": [

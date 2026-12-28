@@ -5,9 +5,9 @@
     {
       "n": 1,
       "prompt": "Balaam bendice a Israel",
-      "expected": "La bendición muestra que Dios habla bien de su pueblo, frente a la maldición que se había pedido y que no se cumplió.",
+      "expected": "Cualquier explicación válida de lo que esa bendición muestra, frente a la maldición que se había pedido.",
       "kind": "causa-efecto",
-      "example": "Balaam dice bien de Israel. Dios no dejó que saliera la maldición que pedían.",
+      "example": "Balaam dice bien de Israel. Eso se distingue de la maldición que habían pedido.",
       "citations": [
         "Números 24:10",
         "Números 24:1"
@@ -16,7 +16,7 @@
     {
       "n": 2,
       "prompt": "bendecir y apartarse son lo mismo",
-      "expected": "No; bendecir dice bien del pueblo según Dios, y apartarse en Números 25 deja el camino y se une a otro culto.",
+      "expected": "No; y da cualquier justificación válida, tomada de Números 24 o 25, de que bendecir y apartarse no son lo mismo.",
       "kind": "si-no",
       "example": "No. Bendecir es desear bien. Apartarse es dejar el camino de Dios.",
       "citations": [
@@ -27,9 +27,9 @@
     {
       "n": 3,
       "prompt": "el Salmo 117 a alabar",
-      "expected": "Llama a las naciones a alabar al Señor. Importa que sea breve porque en pocas palabras pone a todos a dar gracias por la misericordia y la verdad de Dios.",
+      "expected": "Nombra a quién llama el Salmo 117 a alabar y da cualquier razón válida de por qué importa que ese salmo sea breve.",
       "kind": "causa-efecto",
-      "example": "Llama a todas las naciones. Es corto, y aun así dice que hay que alabar a Dios.",
+      "example": "Llama a las naciones. Importa que sea breve porque en pocas palabras ya pide alabar.",
       "citations": [
         "Salmo 117:1-2"
       ]
@@ -37,7 +37,7 @@
     {
       "n": 4,
       "prompt": "la misericordia de Dios es para siempre",
-      "expected": "Esa frase anima a quien empieza un año o un día nuevo porque el cuidado de Dios no se acaba cuando cambia el calendario.",
+      "expected": "Cualquier conexión válida entre esa frase y el ánimo de quien empieza un año o un día nuevo.",
       "kind": "sintesis",
       "example": "El salmo dice que su misericordia es para siempre. Empiezo el año sabiendo que Dios sigue cuidando.",
       "citations": [
@@ -47,9 +47,9 @@
     {
       "n": 5,
       "prompt": "Jesús anuncia al Consolador",
-      "expected": "El Consolador acompañará a los discípulos, les enseñará o les recordará lo que Jesús dijo, y no los dejará solos.",
+      "expected": "Cualquier explicación válida de lo que el Consolador hará por los discípulos.",
       "kind": "identificacion",
-      "example": "El Consolador se queda con ellos, les enseña y no los deja solos.",
+      "example": "El Consolador acompañará a los discípulos.",
       "citations": [
         "Juan 16:7",
         "Juan 16:13"
@@ -58,9 +58,9 @@
     {
       "n": 6,
       "prompt": "por quiénes ora Jesús",
-      "expected": "Ora por los que le siguen y pide que sean uno, o que el Padre los guarde; ese pedido importa porque Jesús se despide y no los deja sin cuidado.",
+      "expected": "Nombra por quiénes ora Jesús y qué pide para los que le siguen, y da cualquier razón válida de por qué ese pedido importa en la despedida.",
       "kind": "sintesis",
-      "example": "Ora por sus discípulos. Pide que el Padre los cuide. Importa porque Jesús se va y no los deja solos.",
+      "example": "Ora por sus discípulos. Pide que el Padre los cuide. Ese pedido importa porque Jesús se despide.",
       "citations": [
         "Juan 17:9",
         "Juan 17:11"

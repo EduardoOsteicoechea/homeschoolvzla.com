@@ -5,7 +5,7 @@
     {
       "n": 1,
       "prompt": "la vara de Aarón florece",
-      "expected": "La vara que florece muestra a quién elige Dios para ese servicio y cierra la pelea de quienes querían el mismo puesto.",
+      "expected": "Dice qué deja clara esa señal sobre a quién elige Dios, y da cualquier explicación válida de la pelea que esa señal intenta cerrar.",
       "kind": "causa-efecto",
       "example": "La vara florece para mostrar que Dios elige a Aarón, y así se acaba la pelea por el cargo.",
       "citations": [
@@ -15,7 +15,7 @@
     {
       "n": 2,
       "prompt": "servicio de los sacerdotes y de los levitas",
-      "expected": "Tienen una tarea clara en el culto. Cuando la tarea está dicha, el grupo puede servir sin pelear quién manda.",
+      "expected": "Nombra la tarea de los sacerdotes y de los levitas, y da cualquier razón válida de por qué una tarea clara ayuda más que pelear el puesto.",
       "kind": "justificacion-estructural",
       "example": "Los sacerdotes y los levitas tienen su trabajo. Si cada uno sabe qué hacer, no hace falta pelear el puesto.",
       "citations": [
@@ -25,9 +25,9 @@
     {
       "n": 3,
       "prompt": "el Salmo 111 al empezar",
-      "expected": "Pide alabar al Señor de todo corazón. Esa alabanza pone a Dios primero y recuerda sus obras.",
+      "expected": "Nombra lo que el Salmo 111 pide al empezar y da cualquier razón válida de para qué le sirve esa alabanza a quien la dice.",
       "kind": "causa-efecto",
-      "example": "Pide alabar a Dios con todo el corazón. Así no me olvido de lo que Él hizo.",
+      "example": "Pide alabar a Dios. Esa alabanza le sirve para acordarse de Él.",
       "citations": [
         "Salmo 111:1-2"
       ]
@@ -35,9 +35,9 @@
     {
       "n": 4,
       "prompt": "el Salmo 109 cuando pide que se atienda el daño",
-      "expected": "Pide que Dios mire el daño y haga justicia, en vez de devolver el insulto con otro insulto.",
+      "expected": "Cualquier definición válida de lo que hace el Salmo 109 al pedir que se atienda el daño, que distinga pedir que se mire el daño de insultar.",
       "kind": "distincion",
-      "example": "Pide que Dios vea el daño. No es lo mismo que insultar a quien me hizo mal.",
+      "example": "Pide que se mire el daño. No es lo mismo que insultar.",
       "citations": [
         "Salmo 109:1-4"
       ]
@@ -45,9 +45,9 @@
     {
       "n": 5,
       "prompt": "María unge a Jesús",
-      "expected": "El perfume muestra un cuidado costoso y un honor a Jesús, no un gesto vacío.",
+      "expected": "Cualquier explicación válida de lo que muestra el gesto de ungir a Jesús.",
       "kind": "causa-efecto",
-      "example": "María honra a Jesús con un perfume caro. Muestra amor, no un adorno.",
+      "example": "Ese gesto muestra que María honra a Jesús.",
       "citations": [
         "Juan 12:3"
       ]
@@ -55,9 +55,9 @@
     {
       "n": 6,
       "prompt": "un detalle que Juan 13 sí menciona",
-      "expected": "Un detalle del texto, como la toalla o lavar los pies, corrige o confirma la idea de servir: servir es bajarse a la necesidad del otro.",
+      "expected": "Nombra un detalle que Juan 13 sí menciona y da cualquier comparación válida con la idea de servir que se tenía antes, diciendo si ese detalle la corrige o la confirma.",
       "kind": "sintesis",
-      "example": "Juan 13 nombra la toalla. Eso confirma que servir es hacer el trabajo humilde, no solo decirlo.",
+      "example": "Juan 13 nombra la toalla. Eso confirma que servir es hacer un trabajo por otro.",
       "citations": [
         "Juan 13:4-5",
         "Juan 13:14-15"
