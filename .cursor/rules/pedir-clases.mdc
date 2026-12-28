@@ -67,15 +67,15 @@ Las siete materias del día se generan. IA sigue su propio bloque, al final de e
 
 ## Cuántas preguntas
 
-Lenguaje, Identidad, Ciencias e Inglés llevan quince preguntas numeradas, de la 1 a la 15. Tres o diez no alcanzan. `## Escribe` no cuenta entre las quince.
+Lenguaje, Identidad, Ciencias e Inglés llevan quince preguntas numeradas, de la 1 a la 15. Tres o diez no alcanzan, salvo la semana 13. En la semana 13, días 61 a 63, esas cuatro materias llevan diez preguntas numeradas, de la 1 a la 10. IA no cambia. Biblia sigue en seis. Matemática no cambia. `## Escribe` no cuenta entre las preguntas numeradas.
 
 Una Biblia nueva, desde el día 61, lleva seis preguntas numeradas, de la 1 a la 6: dos del Antiguo Testamento, dos de los libros de poesía o sabiduría y dos del Nuevo Testamento. Los días 59 y 60 ya publicados conservan quince. Tres o cuatro no alcanzan en esa Biblia nueva.
 
-Antes de publicar, se cuentan. Si Lenguaje, Identidad, Ciencias o Inglés no llegan a quince, faltan preguntas y el día no está listo. Si una Biblia nueva no llega a seis, o si el reparto no es dos, dos y dos, el día no está listo.
+Antes de publicar, se cuentan. Si Lenguaje, Identidad, Ciencias o Inglés no llegan a quince, faltan preguntas y el día no está listo. En la semana 13, días 61 a 63, esas cuatro materias están listas con diez. Si una Biblia nueva no llega a seis, o si el reparto no es dos, dos y dos, el día no está listo.
 
 Cada pregunta lleva su raya `____________________________________` debajo. Esa raya es el espacio SVG donde el niño escribe. Sin raya, la pregunta no existe.
 
-Las quince de Lenguaje, Identidad, Ciencias e Inglés salen de las dos actividades de la ficha, partidas en pasos chicos del mismo tema. Se mezclan sí o no, elige una, escribe solo y frase corta. No se rellena con otra materia ni con un matiz que la clase no dijo. Las seis de una Biblia nueva salen de la cita de ese día, con el mismo recuento de dos, dos y dos.
+Las quince de Lenguaje, Identidad, Ciencias e Inglés, y las diez de esas materias en la semana 13, salen de las dos actividades de la ficha, partidas en pasos chicos del mismo tema. Se mezclan sí o no, elige una, escribe solo y frase corta. No se rellena con otra materia ni con un matiz que la clase no dijo. Las seis de una Biblia nueva salen de la cita de ese día, con el mismo recuento de dos, dos y dos.
 
 ## Las preguntas, la raya y la metadata
 
@@ -83,7 +83,7 @@ Toda pregunta que el niño contesta nace con su raya. Sin raya no hay dónde esc
 
 En Biblia, Lenguaje, Identidad, Ciencias e Inglés:
 
-- Cada pregunta numerada lleva debajo la raya `____________________________________`. En Lenguaje, Identidad, Ciencias e Inglés van de la 1 a la 15. En una Biblia nueva van de la 1 a la 6.
+- Cada pregunta numerada lleva debajo la raya `____________________________________`. En Lenguaje, Identidad, Ciencias e Inglés van de la 1 a la 15. En la semana 13, días 61 a 63, esas cuatro materias van de la 1 a la 10. En una Biblia nueva van de la 1 a la 6.
 - No hay `@@FIG` en ninguna pregunta.
 - La metadata de estas preguntas es el propio recuadro. No hace falta A ni B.
 - Si la clase trae aclaraciones de tipo y de respuesta, van en `{materia}.review.json`. Esos campos son opcionales: si faltan, la clase y la revisión siguen. El detalle está en `review-question-meta.mdc`.
@@ -157,7 +157,7 @@ Los miles de la multiplicación no se quedan entre 1000 y 3000. En la semana 12,
 - Los cuatro datos están repetidos: nivel, semana, día y cada materia.
 - Cada hoja dice lo mismo que la ficha: proyecto, fase, objetivo y las dos actividades.
 - Hay clase antes de `@@HOJA`, salvo la Biblia del repaso.
-- Cada pregunta tiene su raya. Lenguaje, Identidad, Ciencias e Inglés tienen quince, contadas. Una Biblia nueva tiene seis, contadas, con dos del Antiguo Testamento, dos de poesía o sabiduría y dos del Nuevo Testamento. Si hay tres, no está listo.
+- Cada pregunta tiene su raya. Lenguaje, Identidad, Ciencias e Inglés tienen quince, contadas. En la semana 13, días 61 a 63, esas cuatro materias tienen diez, contadas. Una Biblia nueva tiene seis, contadas, con dos del Antiguo Testamento, dos de poesía o sabiduría y dos del Nuevo Testamento. Si hay tres, no está listo.
 - Cada pregunta dice el tipo de respuesta: sí o no, una elección, una letra, una palabra o una frase corta.
 - En Inglés se ve si se contesta en inglés o en español, y qué debe incluir, sin la frase hecha.
 - No hay `@@FIG` ni la frase «en la imagen».

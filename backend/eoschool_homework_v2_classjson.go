@@ -117,6 +117,7 @@ func homeworkV2ClassJSONSchema() map[string]any {
 			"En las clases nuevas, cada pregunta dice de forma explícita cada requisito que la revisión va a calificar. La pregunta misma dice que la respuesta se espera desde una perspectiva protestante reformada. Una regla oculta de revisión no alcanza.",
 			"En Biblia, cada pregunta lleva citations, el arreglo de citas posibles. En las clases nuevas de Biblia, la pregunta pide esa cita. La revisión exige la cita solo cuando la pregunta la pide. Si la pregunta no pide cita, no se penaliza la respuesta por no traerla. Si la pregunta sí pide cita, faltar la cita es un fallo.",
 			"Si omites la hoja evidencia, el servidor añade las seis fotos.",
+			"La hoja evidencia queda siempre al final. Si las preguntas no caben, la hoja extra de actividad va antes de la evidencia.",
 		},
 		"endpoints": map[string]any{
 			"docs":     "GET /api/v1/docs",
@@ -195,6 +196,7 @@ En Biblia, cada pregunta lleva citations, el arreglo de citas posibles. En las c
 En Matemática, exercise es tabla, multiplicacion, division o redondeo, con a y b.
 
 Si omites la hoja evidencia, el servidor añade seis fotos.
+La hoja evidencia queda siempre al final. Si las preguntas no caben, la hoja extra de actividad va antes de la evidencia.
 Para pedir una clase nueva del día: POST /api/v1/homework-v2/generate con planDay y section. Desde el día 59 esa generación usa las medidas del creador.
 Para entregar una clase ya colocada: POST /api/v1/homework-v2/from-json con este JSON.
 Para bajar una clase ya colocada: POST /api/v1/homework-v2/class-json con la hoja guardada.
@@ -270,6 +272,7 @@ func parseHomeworkV2ClassJSON(raw []byte) (homeworkV2SheetDoc, string, error) {
 		})
 		out.Items = append(out.Items, homeworkV2PhotoItems(photoSheet, section, src.PlanDay)...)
 	}
+	homeworkV2KeepEvidenceLast(&out)
 	return out, strings.TrimSpace(src.Objective), nil
 }
 
