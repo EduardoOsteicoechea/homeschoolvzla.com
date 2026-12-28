@@ -8,7 +8,7 @@ alwaysApply: true
 Antes de escribir código, lee `.memory/README.md` y el archivo de `.memory/` del tema que vas a tocar:
 
 - tinta, sala en vivo, guardado, cola o indicador → `sincronizacion-de-tinta.md`
-- vista de hoja, barra de dibujo, avance de la actividad, Continuar con puntaje 100, modal Debatir, hoja de evidencia al final o citas de Biblia → `hoja-dibujo-y-citas.md`
+- vista de hoja, barra de dibujo, avance de la actividad, Continuar con puntaje 100, modal Debatir, hoja de evidencia al final, citas de Biblia o preguntas de Biblia en la lectura del día → `hoja-dibujo-y-citas.md`
 - sesión, refresh, CSRF o login → `sesion-y-seguridad.md`
 - Kotlin, logs del teléfono o red de Android → `android.md` (la carpeta ya no está en el repositorio)
 - escritorio WPF, lápiz de Windows o logs del escritorio → `escritorio.md` (la carpeta ya no está en el repositorio)

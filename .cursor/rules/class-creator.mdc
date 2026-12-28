@@ -11,7 +11,7 @@ Los días 1 a 58 no se rehacen con esta regla. Esos días siguen `update-class.m
 
 La ficha sigue mandando el contenido: `frontend/eoschool/requirements/curriculum/day-sheets/d{día}.mppe-day.json`. Biblia de 3er grado y de DT1 llevan la misma clase. Un feriado sigue en solo Biblia.
 
-Desde el día 59, Biblia sigue `biblia.mdc`: sin explicación, la cita primero, una fila en blanco y después las preguntas. Los días 59 y 60 ya publicados conservan quince preguntas. Las clases nuevas de Biblia, desde el día 61, llevan seis: dos del Antiguo Testamento, dos de poesía o sabiduría y dos del Nuevo Testamento. Cada pregunta de Biblia lleva `citations` en `biblia.review.json`. En las clases nuevas de Biblia, la pregunta pide esa cita. La revisión exige la cita solo cuando la pregunta la pide.
+Desde el día 59, Biblia sigue `biblia.mdc`: sin explicación, la cita primero, una fila en blanco y después las preguntas. Los días 59 y 60 ya publicados conservan quince preguntas. Las clases nuevas de Biblia, desde el día 61, llevan seis: dos del Antiguo Testamento, dos de poesía o sabiduría y dos del Nuevo Testamento. Cada pregunta de Biblia lleva `citations` en `biblia.review.json`. En las clases nuevas de Biblia, la pregunta pide esa cita. La revisión exige la cita solo cuando la pregunta la pide. Las preguntas de Biblia van siempre sobre los pasajes de la lectura de ese día (`biblia-lectura-del-dia.mdc`).
 
 ## Especificidad de la pregunta
 

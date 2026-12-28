@@ -563,6 +563,9 @@ func generateHomeworkV2(planDay int, section string) (homeworkV2SheetDoc, error)
 	out.Sheets = append(out.Sheets, homeworkV2Page{Index: photoSheet, Kind: pdf.HomeworkKindEvidence, Header: homeworkV2Header(planDay, section, photoSheet), Lattice: homeworkV2Lattice(section, "")})
 	out.Items = append(out.Items, homeworkV2PhotoItems(photoSheet, section, planDay)...)
 	homeworkV2KeepEvidenceLast(&out)
+	if err := homeworkV2BibleReadingOK(planDay, section, out); err != nil {
+		return homeworkV2SheetDoc{}, err
+	}
 	return out, nil
 }
 
@@ -904,7 +907,7 @@ func staleHomeworkV2LinesAnswers(sheet homeworkV2SheetDoc) bool {
 
 func (a *App) currentHomeworkV2Sheet(ctx context.Context, planDay int, section string, sheet homeworkV2SheetDoc) homeworkV2SheetDoc {
 	if homeworkV2SheetHasLines(sheet) {
-		if !staleHomeworkV2LinesGrid(sheet) && !staleHomeworkV2LinesAnswers(sheet) && !staleBibleSourceTextV2Sheet(planDay, section, sheet) && !staleShortAnswerV2Sheet(planDay, section, sheet) && !staleEvidenceSheetOrderV2(sheet) && !staleWeek13QuestionCountV2(planDay, section, sheet) {
+		if !staleHomeworkV2LinesGrid(sheet) && !staleHomeworkV2LinesAnswers(sheet) && !staleBibleSourceTextV2Sheet(planDay, section, sheet) && !staleBibleOffReadingV2Sheet(planDay, section, sheet) && !staleShortAnswerV2Sheet(planDay, section, sheet) && !staleEvidenceSheetOrderV2(sheet) && !staleWeek13QuestionCountV2(planDay, section, sheet) {
 			return sheet
 		}
 		generated, err := generateHomeworkV2LinesLevel(planDay, section, sheet.Level)
@@ -920,7 +923,7 @@ func (a *App) currentHomeworkV2Sheet(ctx context.Context, planDay int, section s
 		}
 		return a.replaceCurrentHomeworkV2Sheet(ctx, sheet, generated)
 	}
-	if !staleEnglishV2Sheet(planDay, section, sheet) && !staleDay57MathV2Sheet(planDay, section, sheet) && !staleDay58MathV2Sheet(planDay, section, sheet) && !staleDay58ReviewV2Sheet(planDay, section, sheet) && !staleDay58BibleV2Sheet(planDay, section, sheet) && !staleDay59BibleV2Sheet(planDay, section, sheet) && !staleBibleRuleV2Sheet(planDay, section, sheet) && !staleBibleSourceTextV2Sheet(planDay, section, sheet) && !staleFourColumnFillV2Sheet(planDay, section, sheet) && !staleAnswerNextRowV2Sheet(planDay, section, sheet) && !staleShortAnswerV2Sheet(planDay, section, sheet) && !staleIMISheet(planDay, section, sheet) && !staleDT1BibleSheet(planDay, section, sheet) && !staleEvidenceSheetOrderV2(sheet) && !staleWeek13QuestionCountV2(planDay, section, sheet) {
+	if !staleEnglishV2Sheet(planDay, section, sheet) && !staleDay57MathV2Sheet(planDay, section, sheet) && !staleDay58MathV2Sheet(planDay, section, sheet) && !staleDay58ReviewV2Sheet(planDay, section, sheet) && !staleDay58BibleV2Sheet(planDay, section, sheet) && !staleDay59BibleV2Sheet(planDay, section, sheet) && !staleBibleRuleV2Sheet(planDay, section, sheet) && !staleBibleSourceTextV2Sheet(planDay, section, sheet) && !staleBibleOffReadingV2Sheet(planDay, section, sheet) && !staleFourColumnFillV2Sheet(planDay, section, sheet) && !staleAnswerNextRowV2Sheet(planDay, section, sheet) && !staleShortAnswerV2Sheet(planDay, section, sheet) && !staleIMISheet(planDay, section, sheet) && !staleDT1BibleSheet(planDay, section, sheet) && !staleEvidenceSheetOrderV2(sheet) && !staleWeek13QuestionCountV2(planDay, section, sheet) {
 		return sheet
 	}
 	generated, err := generateHomeworkV2Level(planDay, section, sheet.Level)
@@ -1662,8 +1665,39 @@ func homeworkV2QuestionTexts(sheet homeworkV2SheetDoc) []string {
 	return out
 }
 
+func homeworkV2BiblePromptTexts(sheet homeworkV2SheetDoc) []string {
+	var out []string
+	for _, item := range sheet.Items {
+		if item.Kind == "pregunta" || strings.Contains(item.Text, "Si faltaste") {
+			out = append(out, item.Text)
+		}
+	}
+	return out
+}
+
+// homeworkV2BibleReadingOK rejects a Bible sheet whose questions cite another passage.
+// This rule lives with docs/biblia-lectura-del-dia.md and
+// .cursor/rules/biblia-lectura-del-dia.mdc. A change in one requires the same
+// change in the other two.
+func homeworkV2BibleReadingOK(planDay int, section string, sheet homeworkV2SheetDoc) error {
+	if section != "bib" {
+		return nil
+	}
+	if pdf.BibleSheetOffReading(planDay, homeworkV2BiblePromptTexts(sheet)) {
+		return fmt.Errorf("bible-reading")
+	}
+	return nil
+}
+
+func staleBibleOffReadingV2Sheet(planDay int, section string, sheet homeworkV2SheetDoc) bool {
+	if section != "bib" {
+		return false
+	}
+	return pdf.BibleSheetOffReading(planDay, homeworkV2BiblePromptTexts(sheet))
+}
+
 func staleBibleSourceTextV2Sheet(planDay int, section string, sheet homeworkV2SheetDoc) bool {
-	if section != "bib" || planDay < 59 || planDay > 65 {
+	if section != "bib" || planDay < homeworkV2FromDay || planDay > 65 {
 		return false
 	}
 	var want homeworkV2SheetDoc
@@ -1813,7 +1847,7 @@ func staleDay58BibleV2Sheet(planDay int, section string, sheet homeworkV2SheetDo
 		if item.Kind != "pregunta" {
 			continue
 		}
-		if strings.Contains(item.Text, "une una imagen de tu lectura") || strings.Contains(item.Text, "ejemplo esencial: qué pasó con los panes") {
+		if strings.Contains(item.Text, "une una imagen de tu lectura") || strings.Contains(item.Text, "ejemplo esencial: qué pasó con los panes") || strings.Contains(item.Text, "qué pasó con los panes en Juan 6") {
 			return true
 		}
 	}
@@ -2852,6 +2886,9 @@ func (a *App) saveHomeworkV2Sheet(ctx context.Context, user *User, body homework
 		body.Sheets[i].Lattice = lattice
 	}
 	homeworkV2KeepEvidenceLast(&body)
+	if err := homeworkV2BibleReadingOK(body.PlanDay, body.Section, body); err != nil {
+		return body, err
+	}
 	now := time.Now().UTC()
 	if body.ID == "" {
 		body.ID = randomID(12)

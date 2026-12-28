@@ -273,6 +273,9 @@ func parseHomeworkV2ClassJSON(raw []byte) (homeworkV2SheetDoc, string, error) {
 		out.Items = append(out.Items, homeworkV2PhotoItems(photoSheet, section, src.PlanDay)...)
 	}
 	homeworkV2KeepEvidenceLast(&out)
+	if err := homeworkV2BibleReadingOK(src.PlanDay, section, out); err != nil {
+		return homeworkV2SheetDoc{}, "", err
+	}
 	return out, strings.TrimSpace(src.Objective), nil
 }
 
