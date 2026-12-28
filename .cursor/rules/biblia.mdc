@@ -13,7 +13,7 @@ Las clases nuevas de Biblia, desde el día 61, llevan seis preguntas numeradas, 
 
 Biblia de 3er grado y de DT1 llevan la misma clase. El detalle está en `dt1-biblia.mdc`. Un feriado sigue en solo Biblia.
 
-La clase se crea en el creador, sobre la retícula, como dice `class-creator.mdc`. El hueco después de la cita es un fragmento `blanco` de una fila. La caja de respuesta empieza en la fila inmediata después de la pregunta.
+La clase se crea en el creador, sobre la retícula, como dice `class-creator.mdc`. El hueco después de la cita es un fragmento `blanco` de una fila. La caja de respuesta empieza en la fila inmediata después de la pregunta. Desde el día 61, la Biblia asignada usa Líneas, con las rayas discontinuas de caligrafía. El día 59 asignado sigue en Filas. El día 60 asignado sigue en Líneas.
 
 Las preguntas de una clase nueva siguen el modelo de calidad del día 60, no el del día 58. Cada pregunta dice qué clase de respuesta pide: una oración, dos oraciones, una cita breve y una oración, una comparación, un proceso, o sí o no junto con la oración que lo justifica. La mayoría pide una oración o más. Un sí o no solo no alcanza. La respuesta esperada y el tipo van en `biblia.review.json` y no se imprimen en la hoja.
 

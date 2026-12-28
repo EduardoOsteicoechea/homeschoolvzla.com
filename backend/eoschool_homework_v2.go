@@ -121,12 +121,25 @@ func homeworkV2Lattice(section, lattice string) string {
 	return "rows"
 }
 
+func homeworkV2LinesSubject(section string) bool {
+	return section != "" && section != "mat" && section != sectionIMI && section != sectionBlender
+}
+
 func homeworkV2LinesDay(planDay int, section string) bool {
-	return section == "bib" && (planDay == 59 || planDay == 60)
+	if !homeworkV2LinesSubject(section) {
+		return false
+	}
+	if planDay == 59 || planDay == 60 {
+		return section == "bib"
+	}
+	return planDay >= 61
 }
 
 func homeworkV2LinesOpenDay(planDay int, section string) bool {
-	return planDay == 60 && section == "bib"
+	if planDay == 60 && section == "bib" {
+		return true
+	}
+	return planDay >= 61 && homeworkV2LinesSubject(section)
 }
 
 func homeworkV2DocLines(doc *homeworkV2SheetDoc) bool {
@@ -561,12 +574,14 @@ func generateHomeworkV2LinesLevel(planDay int, section, grade string) (homeworkV
 	if err != nil {
 		return out, err
 	}
-	homeworkV2ApplyLines(&out)
+	if !homeworkV2SheetHasLines(out) {
+		homeworkV2ApplyLines(&out)
+	}
 	return out, nil
 }
 
 func homeworkV2ApplyLines(doc *homeworkV2SheetDoc) {
-	if doc == nil || !homeworkV2LinesDay(doc.PlanDay, doc.Section) {
+	if doc == nil || !homeworkV2LinesDay(doc.PlanDay, doc.Section) || homeworkV2DocLines(doc) {
 		return
 	}
 	for i := range doc.Sheets {
@@ -894,20 +909,14 @@ func (a *App) currentHomeworkV2Sheet(ctx context.Context, planDay int, section s
 		if err != nil {
 			return sheet
 		}
-		generated.ID = sheet.ID
-		generated.AuthorID = sheet.AuthorID
-		generated.Author = sheet.Author
-		generated.Published = sheet.Published
-		generated.Uses = sheet.Uses
-		generated.Rev = sheet.Rev + 1
-		generated.UpdatedAt = time.Now().UTC()
-		if a != nil && a.db != nil && sheet.ID != "" {
-			_, _ = a.homeworkV2Sheets().ReplaceOne(ctx, bson.M{"_id": sheet.ID}, generated)
+		return a.replaceCurrentHomeworkV2Sheet(ctx, sheet, generated)
+	}
+	if homeworkV2LinesOpenDay(planDay, section) {
+		generated, err := generateHomeworkV2LinesLevel(planDay, section, sheet.Level)
+		if err != nil {
+			return sheet
 		}
-		if section == "bib" && !isDT1Grade(generated.Level) {
-			a.pushDT1BibleLinesCopy(ctx, planDay)
-		}
-		return generated
+		return a.replaceCurrentHomeworkV2Sheet(ctx, sheet, generated)
 	}
 	if !staleEnglishV2Sheet(planDay, section, sheet) && !staleDay57MathV2Sheet(planDay, section, sheet) && !staleDay58MathV2Sheet(planDay, section, sheet) && !staleDay58ReviewV2Sheet(planDay, section, sheet) && !staleDay58BibleV2Sheet(planDay, section, sheet) && !staleDay59BibleV2Sheet(planDay, section, sheet) && !staleBibleRuleV2Sheet(planDay, section, sheet) && !staleBibleSourceTextV2Sheet(planDay, section, sheet) && !staleFourColumnFillV2Sheet(planDay, section, sheet) && !staleAnswerNextRowV2Sheet(planDay, section, sheet) && !staleShortAnswerV2Sheet(planDay, section, sheet) && !staleIMISheet(planDay, section, sheet) && !staleDT1BibleSheet(planDay, section, sheet) {
 		return sheet
@@ -916,6 +925,10 @@ func (a *App) currentHomeworkV2Sheet(ctx context.Context, planDay int, section s
 	if err != nil {
 		return sheet
 	}
+	return a.replaceCurrentHomeworkV2Sheet(ctx, sheet, generated)
+}
+
+func (a *App) replaceCurrentHomeworkV2Sheet(ctx context.Context, sheet, generated homeworkV2SheetDoc) homeworkV2SheetDoc {
 	generated.ID = sheet.ID
 	generated.AuthorID = sheet.AuthorID
 	generated.Author = sheet.Author
@@ -926,8 +939,12 @@ func (a *App) currentHomeworkV2Sheet(ctx context.Context, planDay int, section s
 	if a != nil && a.db != nil && sheet.ID != "" {
 		_, _ = a.homeworkV2Sheets().ReplaceOne(ctx, bson.M{"_id": sheet.ID}, generated)
 	}
-	if section == "bib" && !isDT1Grade(generated.Level) {
-		a.pushDT1BibleCopy(ctx, planDay)
+	if generated.Section == "bib" && !isDT1Grade(generated.Level) {
+		if homeworkV2SheetHasLines(generated) {
+			a.pushDT1BibleLinesCopy(ctx, generated.PlanDay)
+		} else {
+			a.pushDT1BibleCopy(ctx, generated.PlanDay)
+		}
 	}
 	return generated
 }
@@ -2610,7 +2627,7 @@ func (a *App) postHomeworkV2GenerateHandler(w http.ResponseWriter, r *http.Reque
 	lattice := strings.TrimSpace(body.Lattice)
 	if lattice == homeworkV2LatticeLines {
 		if _, err := generateHomeworkV2LinesLevel(body.PlanDay, section, "3er grado"); err != nil {
-			writeErr(w, r, http.StatusBadRequest, "invalid_request", "La hoja de líneas es solo la Biblia de los días 59 y 60.")
+			writeErr(w, r, http.StatusBadRequest, "invalid_request", "La hoja de líneas vale en la Biblia de los días 59 y 60, y desde el día 61 en toda materia que no sea Matemática.")
 			return
 		}
 		saved, err := a.saveGeneratedHomeworkV2Lines(r.Context(), user, body.PlanDay, section, "3er grado")
@@ -2738,6 +2755,9 @@ func (a *App) saveHomeworkV2Sheet(ctx context.Context, user *User, body homework
 		lattice := homeworkV2Lattice(body.Section, body.Sheets[i].Lattice)
 		if lattice == homeworkV2LatticeLines && !homeworkV2LinesDay(body.PlanDay, body.Section) {
 			lattice = homeworkV2Lattice(body.Section, "")
+		}
+		if homeworkV2LinesOpenDay(body.PlanDay, body.Section) && body.Sheets[i].Kind != pdf.HomeworkKindEvidence {
+			lattice = homeworkV2LatticeLines
 		}
 		body.Sheets[i].Lattice = lattice
 	}
@@ -3219,7 +3239,7 @@ func (a *App) postHomeworkV2APIGenerateHandler(w http.ResponseWriter, r *http.Re
 	section := strings.TrimSpace(body.Section)
 	if strings.TrimSpace(body.Lattice) == homeworkV2LatticeLines {
 		if _, err := generateHomeworkV2LinesLevel(body.PlanDay, section, grade); err != nil {
-			writeErr(w, r, http.StatusBadRequest, "invalid_request", "La hoja de líneas es solo la Biblia de los días 59 y 60.")
+			writeErr(w, r, http.StatusBadRequest, "invalid_request", "La hoja de líneas vale en la Biblia de los días 59 y 60, y desde el día 61 en toda materia que no sea Matemática.")
 			return
 		}
 		saved, err := a.saveGeneratedHomeworkV2Lines(r.Context(), user, body.PlanDay, section, grade)
