@@ -79,15 +79,21 @@ func (a *App) ensureWeekClassAssign(ctx context.Context, ownerID, studentKey, gr
 	}
 	for day := 60; day <= 65; day++ {
 		for _, section := range pdf.HomeworkSectionIDs(day) {
-			if homeworkV2LinesOpenDay(day, section) {
+			if day == 60 && homeworkV2LinesOpenDay(day, section) {
 				continue
 			}
 			id := homeworkV2AssignID(ownerID, studentKey, day, section)
-			err := a.homeworkV2Assign().FindOne(ctx, bson.M{"_id": id}).Err()
+			var assign homeworkV2AssignDoc
+			err := a.homeworkV2Assign().FindOne(ctx, bson.M{"_id": id}).Decode(&assign)
 			if err == nil {
-				continue
-			}
-			if err != mongo.ErrNoDocuments {
+				if !homeworkV2LinesOpenDay(day, section) {
+					continue
+				}
+				var sheet homeworkV2SheetDoc
+				if a.homeworkV2Sheets().FindOne(ctx, bson.M{"_id": assign.SheetID}).Decode(&sheet) == nil && homeworkV2SheetHasLines(sheet) && !staleHomeworkV2LinesGrid(sheet) && !staleHomeworkV2LinesAnswers(sheet) && !staleShortAnswerV2Sheet(day, section, sheet) {
+					continue
+				}
+			} else if err != mongo.ErrNoDocuments {
 				continue
 			}
 			saved, genErr := a.saveGeneratedHomeworkV2(ctx, user, day, section, grade)
@@ -96,7 +102,7 @@ func (a *App) ensureWeekClassAssign(ctx context.Context, ownerID, studentKey, gr
 			}
 			now := time.Now().UTC()
 			_, _ = a.homeworkV2Sheets().UpdateOne(ctx, bson.M{"_id": saved.ID}, bson.M{"$set": bson.M{"published": true, "updated_at": now}})
-			assign := homeworkV2AssignDoc{
+			assign = homeworkV2AssignDoc{
 				ID: id, OwnerID: ownerID, StudentKey: studentKey,
 				Level: grade, PlanDay: day, Section: section, SheetID: saved.ID, UpdatedAt: now,
 			}

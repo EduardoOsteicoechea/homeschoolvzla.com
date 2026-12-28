@@ -10,7 +10,7 @@ Si Eduardo pregunta por qué el fondo de escritura no lleva cuadrícula, la expl
 
 ## Dónde vale
 
-Esto vale solo para las hojas de actividad de escritura a mano: la vista de hoja de clases, el creador, la impresión, el recuadro inmersivo y el archivo del día, cuando esa hoja es de Líneas.
+Esto vale solo para las hojas de actividad de escritura a mano: la vista de hoja de clases, el creador, la impresión, el recuadro inmersivo y el archivo del día, cuando esa hoja es de Líneas. Desde el día 61, toda materia que no sea Matemática usa esa hoja de Líneas.
 
 Las rayas horizontales de caligrafía se quedan, incluidas las discontinuas: la raya de 1,75 mm encima de la línea de base, y la línea de base. El tope de la banda sigue continuo.
 

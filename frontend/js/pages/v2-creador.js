@@ -44,8 +44,15 @@ const ADD_KINDS = [
 ];
 const HANDLES = ["nw", "n", "ne", "e", "se", "s", "sw", "w"];
 
-function bibleLinesLatticeDay(day, section) {
-  return section === "bib" && (day === 59 || day === 60);
+function linesLatticeDay(day, section) {
+  if (!section || section === "mat") return false;
+  if (day === 59 || day === 60) return section === "bib";
+  return day >= 61;
+}
+
+function linesOpenDay(day, section) {
+  if (day === 60 && section === "bib") return true;
+  return day >= 61 && section && section !== "mat";
 }
 
 const root = document.querySelector("[data-v2-creador]");
@@ -139,8 +146,13 @@ function fillTools() {
   fillSelect(tools.querySelector("[name=week]"), weeks, state.week);
   fillSelect(tools.querySelector("[name=planDay]"), daysOf(state.week).map((day) => [day, `Día ${day}`]), state.planDay);
   fillSelect(tools.querySelector("[name=section]"), SUBJECTS, state.section);
-  const lattices = [["rows", "Filas"], ["grid", "Reticular"]];
-  if (bibleLinesLatticeDay(state.planDay, state.section)) lattices.push(["lines", "Líneas"]);
+  const lattices = [];
+  if (state.section === "mat") lattices.push(["grid", "Reticular"]);
+  else if (linesOpenDay(state.planDay, state.section)) lattices.push(["lines", "Líneas"]);
+  else {
+    lattices.push(["rows", "Filas"], ["grid", "Reticular"]);
+    if (linesLatticeDay(state.planDay, state.section)) lattices.push(["lines", "Líneas"]);
+  }
   fillSelect(tools.querySelector("[name=lattice]"), lattices, lattice());
   tools.querySelector("[name=title]").value = state.title;
   tools.querySelector("[name=objective]").value = state.objective;
@@ -157,7 +169,7 @@ function openFromURL() {
   state.planDay = day;
   state.section = section;
   state.week = weekOf(day);
-  state.wantLines = q.get("lattice") === "lines" && bibleLinesLatticeDay(day, section);
+  state.wantLines = linesOpenDay(day, section) || (q.get("lattice") === "lines" && linesLatticeDay(day, section));
   fillTools();
   void generate();
 }
@@ -172,20 +184,20 @@ function bind() {
     state.week = Number(event.target.value) || FIRST_WEEK;
     const days = daysOf(state.week);
     state.planDay = days.includes(state.planDay) ? state.planDay : days[0];
-    if (!bibleLinesLatticeDay(state.planDay, state.section)) state.wantLines = false;
+    state.wantLines = linesOpenDay(state.planDay, state.section) || (state.wantLines && linesLatticeDay(state.planDay, state.section));
     fillTools();
     void generate();
   });
   tools.querySelector("[name=planDay]").addEventListener("change", (event) => {
     state.planDay = Number(event.target.value) || FROM_DAY;
     state.week = weekOf(state.planDay);
-    if (!bibleLinesLatticeDay(state.planDay, state.section)) state.wantLines = false;
+    state.wantLines = linesOpenDay(state.planDay, state.section) || (state.wantLines && linesLatticeDay(state.planDay, state.section));
     fillTools();
     void generate();
   });
   tools.querySelector("[name=section]").addEventListener("change", (event) => {
     state.section = event.target.value;
-    if (!bibleLinesLatticeDay(state.planDay, state.section)) state.wantLines = false;
+    state.wantLines = linesOpenDay(state.planDay, state.section) || (state.wantLines && linesLatticeDay(state.planDay, state.section));
     void generate();
   });
   tools.querySelector("[name=sheet]").addEventListener("change", (event) => {
@@ -196,12 +208,13 @@ function bind() {
   });
   tools.querySelector("[name=lattice]").addEventListener("change", (event) => {
     const next = event.target.value;
-    if (next === "lines" && bibleLinesLatticeDay(state.planDay, state.section)) {
+    if (next === "lines" && linesLatticeDay(state.planDay, state.section)) {
       state.wantLines = true;
       void generate();
       return;
     }
     if (lattice() === "lines") {
+      if (linesOpenDay(state.planDay, state.section)) return;
       state.wantLines = false;
       void generate();
       return;
@@ -454,7 +467,7 @@ async function generate() {
     return;
   }
   const payload = { planDay: state.planDay, section: state.section };
-  if (state.wantLines && bibleLinesLatticeDay(state.planDay, state.section)) payload.lattice = "lines";
+  if (state.wantLines && linesLatticeDay(state.planDay, state.section)) payload.lattice = "lines";
   const res = await apiSend("/eoschool/curriculum/homework-v2/generate", {
     method: "POST",
     headers: { "Content-Type": "application/json" },

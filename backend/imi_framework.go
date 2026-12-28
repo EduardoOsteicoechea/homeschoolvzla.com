@@ -128,6 +128,9 @@ func generateHomeworkV2Level(planDay int, section, grade string) (homeworkV2Shee
 			out.Sheets[i].Header = homeworkV2HeaderFor(planDay, section, gradeDT1, out.Sheets[i].Index)
 		}
 	}
+	if homeworkV2LinesOpenDay(planDay, section) {
+		homeworkV2ApplyLines(&out)
+	}
 	return out, nil
 }
 
