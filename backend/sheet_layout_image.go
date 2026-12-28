@@ -84,6 +84,9 @@ func (a *App) postSheetLayoutImageHandler(w http.ResponseWriter, r *http.Request
 	if !ok {
 		return
 	}
+	if a.rejectHomeworkLegacyWrite(w, r, day) {
+		return
+	}
 	if a.s3media == nil {
 		writeErr(w, r, http.StatusBadRequest, "invalid_request", "La imagen no se pudo guardar.")
 		return

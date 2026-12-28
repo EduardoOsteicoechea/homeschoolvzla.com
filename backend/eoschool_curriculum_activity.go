@@ -824,6 +824,9 @@ func (a *App) postEoschoolCurriculumActivityPhotoHandler(w http.ResponseWriter, 
 		return
 	}
 	planDay := planDayOf(dayID)
+	if a.rejectHomeworkLegacyWrite(w, r, planDay) {
+		return
+	}
 	prepared, ext, prepErr := prepareClassEvidence(planDay, sectionID, data)
 	if prepErr != nil {
 		status, code := mapEoschoolStudentPhotoErr(prepErr)
@@ -1132,6 +1135,9 @@ func (a *App) putEoschoolCurriculumActivityRecordHandler(w http.ResponseWriter, 
 	}
 	user, ownerID, ok := a.requireEoschoolCurriculumOwner(w, r, studentKey)
 	if !ok {
+		return
+	}
+	if a.rejectHomeworkLegacyWrite(w, r, planDayOf(dayID)) {
 		return
 	}
 	if !eoschoolActivityScoreKeyOK(user, body.Key) {

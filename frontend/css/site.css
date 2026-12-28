@@ -8210,14 +8210,27 @@ body[data-page="v2-clases"] .homework-task__dialog--board .item-list {
   overflow-x: auto;
 }
 
+body[data-page="v2-clases"] .homework-task__dialog--board .item-list:has(.v2-day-plan) {
+  overflow: auto;
+  min-height: 0;
+}
+
 body[data-page="v2-clases"] .v2-day-plan {
   display: grid;
   grid-auto-flow: column;
-  grid-template-rows: repeat(3, auto);
+  grid-template-rows: repeat(3, max-content);
   grid-auto-columns: minmax(14rem, 1fr);
   gap: var(--rail-gap);
   overflow-x: auto;
-  align-items: stretch;
+  align-items: start;
+  flex: 0 0 auto;
+  min-height: min-content;
+}
+
+body[data-page="v2-clases"] .v2-day-plan .product-dash__card {
+  height: auto;
+  max-height: none;
+  overflow: visible;
 }
 
 .homework-task__subject-row {
@@ -9244,6 +9257,8 @@ body[data-page="v2-creador"] .v2-toolbar button {
 .v2-sheet { position: relative; width: min(100%, 70rem); aspect-ratio: 279.4 / 215.9; background: var(--color-surface); border: var(--border-width) solid var(--color-border); }
 .v2-sheet--mini { width: 100%; }
 .v2-sheet__bg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.v2-sheet__legacy,
+.v2-sheet__legacy-ink { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .v2-item { position: absolute; overflow: hidden; box-sizing: border-box; }
 body[data-page="v2-creador"] .v2-item {
   border: var(--border-width) solid var(--color-border);

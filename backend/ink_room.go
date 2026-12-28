@@ -516,7 +516,7 @@ func (a *App) inkSnap(room *inkRoom, owner, student string, day int, section str
 	for _, row := range rows {
 		if row.SheetIndex == sheet {
 			svg := row.SVG
-			if len(svg) > inkCompactTriggerBytes || strings.Contains(svg, "data-spine=") {
+			if !homeworkLegacyReadOnly(day) && (len(svg) > inkCompactTriggerBytes || strings.Contains(svg, "data-spine=")) {
 				compact := compactInkSVG(svg)
 				if len(compact) < len(svg) && validHomeworkInkSVG(compact) && homeworkInkHasPaths(compact) {
 					svg = compact

@@ -257,6 +257,9 @@ func (a *App) putAnswerHandler(w http.ResponseWriter, r *http.Request) {
 	if a.rejectCoordinatorWrite(w, r, user) {
 		return
 	}
+	if a.rejectHomeworkLegacyWrite(w, r, body.PlanDay) {
+		return
+	}
 	kind := homeworkSheetKind(body.PlanDay, section, body.Sheet)
 	if user.Role == roleStudent && kind != "actividad" && kind != "evidencia" && kind != "clase" {
 		a.writeSafeError(w, r, http.StatusForbidden, "forbidden")

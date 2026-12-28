@@ -906,6 +906,9 @@ func staleHomeworkV2LinesAnswers(sheet homeworkV2SheetDoc) bool {
 }
 
 func (a *App) currentHomeworkV2Sheet(ctx context.Context, planDay int, section string, sheet homeworkV2SheetDoc) homeworkV2SheetDoc {
+	if homeworkLegacyReadOnly(planDay) {
+		return sheet
+	}
 	if homeworkV2SheetHasLines(sheet) {
 		if !staleHomeworkV2LinesGrid(sheet) && !staleHomeworkV2LinesAnswers(sheet) && !staleBibleSourceTextV2Sheet(planDay, section, sheet) && !staleBibleOffReadingV2Sheet(planDay, section, sheet) && !staleShortAnswerV2Sheet(planDay, section, sheet) && !staleEvidenceSheetOrderV2(sheet) && !staleWeek13QuestionCountV2(planDay, section, sheet) {
 			return sheet
@@ -2053,6 +2056,14 @@ func (a *App) getHomeworkV2Handler(w http.ResponseWriter, r *http.Request) {
 	planDay, err := strconv.Atoi(rawDay)
 	if err != nil || planDay < 1 || planDay > 200 {
 		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	if homeworkLegacyReadOnly(planDay) {
+		if section == "" {
+			writeJSON(w, http.StatusOK, map[string]any{"planDay": planDay, "sections": []map[string]any{}})
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"assigned": false, "message": "Este niño no tiene clase v2 asignada."})
 		return
 	}
 	if section == "" {

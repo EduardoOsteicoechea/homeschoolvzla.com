@@ -177,6 +177,9 @@ func (a *App) patchEoschoolCurriculumSectionHandler(w http.ResponseWriter, r *ht
 	if a.rejectStudentOrCoordinator(w, r, user) {
 		return
 	}
+	if a.rejectHomeworkLegacyWrite(w, r, planDayOf(dayID)) {
+		return
+	}
 	doc, err := a.eoschoolCurriculum.SetSectionDone(r.Context(), ownerID, studentKey, dayID, sectionID, body.Completed)
 	if err != nil {
 		a.writeSafeError(w, r, http.StatusInternalServerError, "internal_error")

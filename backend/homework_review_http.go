@@ -280,6 +280,10 @@ func (a *App) reviewRequest(w http.ResponseWriter, r *http.Request) (int, string
 		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
 		return 0, "", "", nil, "", false
 	}
+	if homeworkLegacyReadOnly(planDay) {
+		writeErr(w, r, http.StatusConflict, "conflict", "Esta semana es solo lectura.")
+		return 0, "", "", nil, "", false
+	}
 	studentKey := normalizeEoschoolCurriculumStudentKey(r.FormValue("studentKey"))
 	user, ownerID, ok := a.requireEoschoolCurriculumOwner(w, r, studentKey)
 	if !ok {
@@ -306,6 +310,9 @@ func (a *App) writeHomeworkReview(w http.ResponseWriter, r *http.Request, user *
 }
 
 func (a *App) reviewDayClosed(ctx context.Context, ownerID, studentKey string, planDay int, section string) (bool, error) {
+	if homeworkLegacyReadOnly(planDay) {
+		return true, nil
+	}
 	if !schoolDayPassed(planDay) {
 		return false, nil
 	}
