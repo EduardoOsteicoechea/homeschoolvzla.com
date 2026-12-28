@@ -859,6 +859,31 @@ function canOpenAsk(index) {
   return index <= firstOpenAsk();
 }
 
+// Continuar con puntaje 100. Esta regla vive junta en tres sitios; un cambio
+// en uno exige el mismo cambio en los otros dos:
+// - código: frontend/js/pages/v2-clases.js, continuePerfectAsk
+// - documentación: docs/continuar-puntaje-perfecto.md
+// - regla de Cursor: .cursor/rules/continuar-puntaje-perfecto.mdc
+// Cuando una pregunta queda completamente aprobada, con puntaje 100, y el
+// usuario pulsa Continuar: si la clase estaba antes en actividad inmersiva,
+// se abre la pregunta siguiente en ese modo inmersivo; si esa pregunta
+// perfectamente calificada es la última, se abre la vista de la hoja
+// completa. Un puntaje menor que 100 no toma este camino. La revisión, la
+// réplica y el avance de la actividad se quedan como están, salvo este
+// camino de Continuar.
+function continuePerfectAsk() {
+  const units = askUnits();
+  const next = state.askAt + 1;
+  if (next >= units.length) {
+    setMode("sheet");
+    return;
+  }
+  hideScore();
+  state.askAt = next;
+  paintModes();
+  paintRail();
+}
+
 function pencilControl() {
   const wrap = el("span", { class: "site-rail__pencil-wrap" });
   const write = canInk();
@@ -3215,8 +3240,20 @@ function showScore(rows, average) {
   const pass = one && askAdvanceLocked() ? questionScore === 100 : band !== "mid" && band !== "bad";
   const again = el("button", { type: "button", class: "button", title: pass ? "Continuar" : "Repetir" }, pass ? "Continuar" : "Repetir");
   again.addEventListener("click", () => {
+    // El modo se lee antes de cerrar: Continuar con 100 usa el modo en que
+    // estaba la clase. Ver continuePerfectAsk, docs/continuar-puntaje-perfecto.md
+    // y .cursor/rules/continuar-puntaje-perfecto.mdc.
+    const fromActivity = state.mode === "activity";
     host.hidden = true;
-    if (!pass) setTool("draw");
+    if (!pass) {
+      setTool("draw");
+      paintRail();
+      return;
+    }
+    if (one && fromActivity && questionScore === 100) {
+      continuePerfectAsk();
+      return;
+    }
     paintRail();
   });
   const actions = el("div", { class: "homework-task__grade-actions" });
