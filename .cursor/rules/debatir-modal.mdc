@@ -1,0 +1,35 @@
+---
+description: En la actividad inmersiva y en el par inmersivo, con Debatir abierto, las herramientas operan ese modal y no el recuadro de respuesta.
+alwaysApply: true
+---
+
+# Modal Debatir
+
+Esta regla vive junta en tres sitios. Un cambio en uno exige el mismo cambio en los otros dos:
+
+- código: `frontend/js/pages/v2-clases.js`, funciones `debateChrome`, `paintDrawRail`, `paintZoomRail`, `paintSheetRail`, `openRebuttal`, `closeRebuttal`, `undoLast`, `clearCurrentFragment`
+- documentación: `docs/debatir-modal.md`
+- regla de Cursor: `.cursor/rules/debatir-modal.mdc`
+
+Esta regla vale solo en la actividad inmersiva y en el par inmersivo. Fuera de esos dos modos, Debatir se queda como estaba: el pad del debate sigue dibujando, y las barras, Revisar y Chat no cambian por abrir Debatir.
+
+Mientras el modal Debatir está abierto en la actividad inmersiva o en el par inmersivo, y el usuario dibuja y sube imágenes para argumentar la respuesta, cada control opera el modal Debatir, no el recuadro de respuesta. Ese recuadro queda bloqueado. Los controles son acercar, dibujar, borrar, deshacer y vaciar todo.
+
+Mientras el modal Debatir está abierto en esos dos modos:
+
+- se oculta el botón de revisión de IA, el de chat de IA y la segunda barra lateral, la de las vistas y las hojas
+- el usuario solo opera el modal de debate contra un aspecto particular de la pregunta
+- la barra 3 muestra las herramientas de dibujo del debate
+
+Cuando el modal Debatir se cierra en esos dos modos, esos controles operan otra vez el recuadro de respuesta, la segunda barra lateral aparece, y los botones de revisión de IA y de chat de IA quedan habilitados.
+
+La memoria está en `.memory/hoja-dibujo-y-citas.md`. El detalle de las barras está en `.cursor/rules/barras-y-menu.mdc`. El puntaje y Debatir por error están en `.cursor/rules/v2-class-score.mdc`.
+
+```text
+❌ BAD: en la actividad inmersiva o en el par, con Debatir abierto, el lápiz, la goma, deshacer o vaciar siguen tocando el recuadro de respuesta, y la barra 2, Revisar y Chat siguen a la vista
+✅ GOOD: en esos dos modos, con Debatir abierto, acercar, dibujar, borrar, deshacer y vaciar operan el modal de debate; la barra 2, Revisar y Chat se ocultan
+❌ BAD: al cerrar Debatir en esos dos modos, la barra 2 sigue oculta o las herramientas siguen en el modal
+✅ GOOD: al cerrar Debatir en esos dos modos, la barra 2 aparece, Revisar y Chat vuelven, y las herramientas operan otra vez el recuadro de respuesta
+❌ BAD: aplicar este cambio de barras y herramientas a Debatir abierto en la vista de hoja, en la clase inmersiva o en el dictado
+✅ GOOD: fuera de la actividad inmersiva y del par inmersivo, Debatir se queda como estaba
+```

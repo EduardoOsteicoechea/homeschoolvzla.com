@@ -1,6 +1,6 @@
 # Hoja, dibujo, avance y citas de Biblia
 
-Estas cuatro reglas mandan la clase v2. El código las sigue. El detalle de las barras está en `.cursor/rules/barras-y-menu.mdc`. Biblia está en `.cursor/rules/biblia.mdc`.
+Estas reglas mandan la clase v2. El código las sigue. El detalle de las barras está en `.cursor/rules/barras-y-menu.mdc`. Biblia está en `.cursor/rules/biblia.mdc`.
 
 ## Vista de hoja
 
@@ -32,6 +32,22 @@ Cuando una pregunta queda completamente aprobada, con puntaje 100, y el usuario 
 Un puntaje menor que 100 no toma este camino de Continuar.
 
 La revisión, la réplica y el avance de la actividad se quedan como están, salvo este camino de Continuar.
+
+## Modal Debatir
+
+Esta regla vive junta en tres sitios. Un cambio en uno exige el mismo cambio en los otros dos:
+
+- código: `frontend/js/pages/v2-clases.js`, funciones `debateChrome`, `paintDrawRail`, `paintZoomRail`, `paintSheetRail`, `openRebuttal`, `closeRebuttal`, `undoLast`, `clearCurrentFragment`
+- documentación: `docs/debatir-modal.md`
+- regla de Cursor: `.cursor/rules/debatir-modal.mdc`
+
+Esta regla vale solo en la actividad inmersiva y en el par inmersivo. Fuera de esos dos modos, Debatir se queda como estaba.
+
+Mientras el modal Debatir está abierto en la actividad inmersiva o en el par inmersivo, y el usuario dibuja y sube imágenes para argumentar la respuesta, cada control opera el modal Debatir, no el recuadro de respuesta. Ese recuadro queda bloqueado. Los controles son acercar, dibujar, borrar, deshacer y vaciar todo.
+
+Mientras el modal Debatir está abierto en esos dos modos, se ocultan el botón de revisión de IA, el de chat de IA y la segunda barra lateral, la de las vistas y las hojas. En ese modo el usuario solo opera el modal de debate contra un aspecto particular de la pregunta.
+
+Cuando el modal Debatir se cierra en esos dos modos, esos controles operan otra vez el recuadro de respuesta, la segunda barra lateral aparece, y los botones de revisión de IA y de chat de IA quedan habilitados.
 
 ## Citas de Biblia
 
