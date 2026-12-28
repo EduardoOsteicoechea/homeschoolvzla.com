@@ -1525,6 +1525,7 @@ function openLevels() {
     ...LEVELS.map(([slug, label]) => {
       const button = el("button", { type: "button", "aria-pressed": String(slug === state.nivel) }, label);
       button.addEventListener("click", () => {
+        if (state.nivel !== slug) state.daySections.clear();
         state.nivel = slug;
         openWeeks();
       });

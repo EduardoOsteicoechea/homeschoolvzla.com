@@ -82,21 +82,24 @@ func (a *App) ensureWeekClassAssign(ctx context.Context, ownerID, studentKey, gr
 			if day == 60 && homeworkV2LinesOpenDay(day, section) {
 				continue
 			}
+			classGrade := homeworkV2ClassGrade(grade, section)
 			id := homeworkV2AssignID(ownerID, studentKey, day, section)
 			var assign homeworkV2AssignDoc
 			err := a.homeworkV2Assign().FindOne(ctx, bson.M{"_id": id}).Decode(&assign)
 			if err == nil {
-				if !homeworkV2LinesOpenDay(day, section) {
+				var sheet homeworkV2SheetDoc
+				sheetOK := a.homeworkV2Sheets().FindOne(ctx, bson.M{"_id": assign.SheetID}).Decode(&sheet) == nil
+				wrongDT1 := sheetOK && section != "bib" && isDT1Grade(sheet.Level) && !isDT1Grade(classGrade)
+				if !wrongDT1 && !homeworkV2LinesOpenDay(day, section) {
 					continue
 				}
-				var sheet homeworkV2SheetDoc
-				if a.homeworkV2Sheets().FindOne(ctx, bson.M{"_id": assign.SheetID}).Decode(&sheet) == nil && homeworkV2SheetHasLines(sheet) && !staleHomeworkV2LinesGrid(sheet) && !staleHomeworkV2LinesAnswers(sheet) && !staleShortAnswerV2Sheet(day, section, sheet) {
+				if !wrongDT1 && sheetOK && homeworkV2SheetHasLines(sheet) && !staleHomeworkV2LinesGrid(sheet) && !staleHomeworkV2LinesAnswers(sheet) && !staleShortAnswerV2Sheet(day, section, sheet) {
 					continue
 				}
 			} else if err != mongo.ErrNoDocuments {
 				continue
 			}
-			saved, genErr := a.saveGeneratedHomeworkV2(ctx, user, day, section, grade)
+			saved, genErr := a.saveGeneratedHomeworkV2(ctx, user, day, section, classGrade)
 			if genErr != nil || saved.ID == "" {
 				continue
 			}
@@ -104,7 +107,7 @@ func (a *App) ensureWeekClassAssign(ctx context.Context, ownerID, studentKey, gr
 			_, _ = a.homeworkV2Sheets().UpdateOne(ctx, bson.M{"_id": saved.ID}, bson.M{"$set": bson.M{"published": true, "updated_at": now}})
 			assign = homeworkV2AssignDoc{
 				ID: id, OwnerID: ownerID, StudentKey: studentKey,
-				Level: grade, PlanDay: day, Section: section, SheetID: saved.ID, UpdatedAt: now,
+				Level: classGrade, PlanDay: day, Section: section, SheetID: saved.ID, UpdatedAt: now,
 			}
 			if assign.Level == "" {
 				assign.Level = "3er grado"

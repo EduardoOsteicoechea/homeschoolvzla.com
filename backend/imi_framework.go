@@ -65,21 +65,33 @@ func homeworkV2HeaderFor(planDay int, section, grade string, sheet int) string {
 	return header
 }
 
+func homeworkV2ClassGrade(studentGrade, section string) string {
+	if isDT1Grade(studentGrade) && dt1AllowsSection(section) {
+		return gradeDT1
+	}
+	if isDT1Grade(studentGrade) {
+		return eoschoolCurriculumDefaultGrade
+	}
+	return homeworkV2GradeLabel(studentGrade)
+}
+
 func homeworkV2SectionListFor(planDay int, grade string) []map[string]any {
-	if isDT1Grade(grade) {
-		var out []map[string]any
-		if pdf.HomeworkHasSheet(planDay, "bib") {
-			out = append(out, map[string]any{"id": "bib", "ready": true})
-		}
-		if planDay >= imiFrameworkFrom && planDay <= 200 && len(imiFrameworkDays[planDay]) > 0 {
-			out = append(out, map[string]any{"id": sectionIMI, "ready": true})
-		}
-		if planDay >= blenderDocsFrom && planDay <= 200 && len(blenderDocDays[planDay]) > 0 {
-			out = append(out, map[string]any{"id": sectionBlender, "ready": true})
-		}
+	out := homeworkV2SectionList(planDay)
+	if !isDT1Grade(grade) {
 		return out
 	}
-	return homeworkV2SectionList(planDay)
+	seen := map[string]bool{}
+	for _, row := range out {
+		id, _ := row["id"].(string)
+		seen[id] = true
+	}
+	if planDay >= imiFrameworkFrom && planDay <= 200 && len(imiFrameworkDays[planDay]) > 0 && !seen[sectionIMI] {
+		out = append(out, map[string]any{"id": sectionIMI, "ready": true})
+	}
+	if planDay >= blenderDocsFrom && planDay <= 200 && len(blenderDocDays[planDay]) > 0 && !seen[sectionBlender] {
+		out = append(out, map[string]any{"id": sectionBlender, "ready": true})
+	}
+	return out
 }
 
 func homeworkV2DayCatalog() []int {
