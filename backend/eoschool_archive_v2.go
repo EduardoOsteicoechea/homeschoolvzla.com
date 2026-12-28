@@ -30,13 +30,13 @@ var homeworkV2MathGaps = map[int]bool{
 func (a *App) homeworkV2ClassForArchive(ctx context.Context, ownerID, studentKey string, planDay int, section string) (homeworkV2SheetDoc, error) {
 	var sheet homeworkV2SheetDoc
 	if a == nil || a.db == nil {
-		generated, err := generateHomeworkV2Level(planDay, section, a.homeworkV2StudentGrade(ctx, ownerID, studentKey))
+		generated, err := generateHomeworkV2Level(planDay, section, homeworkV2ClassGrade(a.homeworkV2StudentGrade(ctx, ownerID, studentKey), section))
 		return generated, err
 	}
 	var assign homeworkV2AssignDoc
 	err := a.homeworkV2Assign().FindOne(ctx, bson.M{"_id": homeworkV2AssignID(ownerID, studentKey, planDay, section)}).Decode(&assign)
 	if err == mongo.ErrNoDocuments {
-		return generateHomeworkV2Level(planDay, section, a.homeworkV2StudentGrade(ctx, ownerID, studentKey))
+		return generateHomeworkV2Level(planDay, section, homeworkV2ClassGrade(a.homeworkV2StudentGrade(ctx, ownerID, studentKey), section))
 	}
 	if err != nil {
 		return sheet, err

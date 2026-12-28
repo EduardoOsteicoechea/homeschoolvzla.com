@@ -1982,10 +1982,7 @@ func (a *App) getHomeworkV2Handler(w http.ResponseWriter, r *http.Request) {
 		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
 		return
 	}
-	if isDT1Grade(grade) && !dt1AllowsSection(section) {
-		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
-		return
-	}
+	classGrade := homeworkV2ClassGrade(grade, section)
 	var assign homeworkV2AssignDoc
 	err = a.homeworkV2Assign().FindOne(r.Context(), bson.M{"_id": homeworkV2AssignID(ownerID, studentKey, planDay, section)}).Decode(&assign)
 	preview := false
@@ -1995,7 +1992,7 @@ func (a *App) getHomeworkV2Handler(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, http.StatusOK, map[string]any{"assigned": false, "message": "Este niño no tiene clase v2 asignada."})
 			return
 		}
-		generated, genErr := generateHomeworkV2Level(planDay, section, a.homeworkV2StudentGrade(r.Context(), ownerID, studentKey))
+		generated, genErr := generateHomeworkV2Level(planDay, section, classGrade)
 		if genErr != nil {
 			writeJSON(w, http.StatusOK, map[string]any{"assigned": false, "message": "Este niño no tiene clase v2 asignada."})
 			return
@@ -2009,6 +2006,12 @@ func (a *App) getHomeworkV2Handler(w http.ResponseWriter, r *http.Request) {
 		a.writeSafeError(w, r, http.StatusNotFound, "not_found")
 		return
 	} else {
+		if !isDT1Grade(classGrade) && isDT1Grade(sheet.Level) && section != "bib" {
+			generated, genErr := generateHomeworkV2Level(planDay, section, classGrade)
+			if genErr == nil {
+				sheet = a.replaceCurrentHomeworkV2Sheet(r.Context(), sheet, generated)
+			}
+		}
 		before := sheet.Rev
 		sheet = a.currentHomeworkV2Sheet(r.Context(), planDay, section, sheet)
 		if sheet.Rev != before {
