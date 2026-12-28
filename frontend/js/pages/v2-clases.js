@@ -100,6 +100,13 @@ const state = {
   pinch: null,
   panFrom: null,
   undo: [],
+  rebuttalUndo: [],
+  rebuttalZoom: 1,
+  rebuttalPanX: 0,
+  rebuttalPanY: 0,
+  rebuttalPanFrom: null,
+  rebuttalPinch: null,
+  rebuttalFingers: new Map(),
   inkLive: new Map(),
   inkSaveTail: new Map(),
   inkSaveGen: new Map(),
@@ -829,12 +836,170 @@ function railButton(title, onClick, opts = {}) {
   return button;
 }
 
+// Modal Debatir. Esta regla vive junta en tres sitios; un cambio en uno
+// exige el mismo cambio en los otros dos:
+// - código: frontend/js/pages/v2-clases.js, debateChrome, paintDrawRail,
+//   paintZoomRail, paintSheetRail, openRebuttal, closeRebuttal, undoLast,
+//   clearCurrentFragment
+// - documentación: docs/debatir-modal.md
+// - regla de Cursor: .cursor/rules/debatir-modal.mdc
+// Esta regla vale solo en la actividad inmersiva y en el par inmersivo.
+// Fuera de esos dos modos, Debatir se queda como estaba. Mientras Debatir
+// está abierto en esos dos modos, acercar, dibujar, borrar, deshacer y
+// vaciar operan ese modal, no el recuadro de respuesta. Se ocultan la
+// barra 2, Revisar y Chat. Al cerrar, esos controles vuelven al recuadro
+// de respuesta.
+function debateOpen() {
+  const host = state.rebuttalHost;
+  return Boolean(host && !host.hidden);
+}
+
+function debateChrome() {
+  return debateOpen() && (state.mode === "activity" || state.mode === "pair");
+}
+
+function debateWritable() {
+  return debateChrome() && !state.rebuttalHost._padShowSaved && state.data?.access?.guardar !== false;
+}
+
 function canInk() {
+  if (debateWritable()) return true;
   return state.mode === "activity" || state.mode === "pair" || state.mode === "dictate";
 }
 
 function sheetHandOnly() {
   return state.mode === "sheet";
+}
+
+function rebuttalHasInk() {
+  const svg = state.rebuttalHost?._svg;
+  const inner = svg ? svg.innerHTML : "";
+  return inner.includes("<path") || inner.includes("<circle");
+}
+
+function applyRebuttalTransform() {
+  const stageEl = state.rebuttalHost?._stage;
+  if (!stageEl) return;
+  const zoom = state.rebuttalZoom || 1;
+  const x = state.rebuttalPanX || 0;
+  const y = state.rebuttalPanY || 0;
+  stageEl.style.transform = `translate(${x}px, ${y}px) scale(${zoom})`;
+}
+
+function resetRebuttalView() {
+  state.rebuttalZoom = 1;
+  state.rebuttalPanX = 0;
+  state.rebuttalPanY = 0;
+  state.rebuttalPanFrom = null;
+  state.rebuttalPinch = null;
+  state.rebuttalFingers = new Map();
+  applyRebuttalTransform();
+}
+
+function zoomRebuttalAt(clientX, clientY, factor) {
+  const pad = state.rebuttalHost?._pad;
+  if (!pad) return;
+  const box = pad.getBoundingClientRect();
+  const oldZoom = state.rebuttalZoom || 1;
+  const next = clampZoom(oldZoom * factor);
+  if (next === oldZoom) return;
+  const px = clientX - box.left;
+  const py = clientY - box.top;
+  const sx = (px - (state.rebuttalPanX || 0)) / oldZoom;
+  const sy = (py - (state.rebuttalPanY || 0)) / oldZoom;
+  state.rebuttalZoom = next;
+  state.rebuttalPanX = px - sx * next;
+  state.rebuttalPanY = py - sy * next;
+  applyRebuttalTransform();
+}
+
+function rebuttalFingerDistance() {
+  const pts = [...(state.rebuttalFingers || new Map()).values()];
+  if (pts.length < 2) return 0;
+  return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+}
+
+function bindRebuttalGestures(pad) {
+  if (!pad || pad.dataset.debateBound === "1") return;
+  pad.dataset.debateBound = "1";
+  pad.addEventListener("pointerdown", (event) => {
+    if (!debateChrome()) return;
+    state.rebuttalFingers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (state.rebuttalFingers.size >= 2) {
+      state.rebuttalPinch = { dist: rebuttalFingerDistance(), zoom: state.rebuttalZoom || 1 };
+      state.rebuttalPanFrom = null;
+      return;
+    }
+    if (state.tool === "pan") {
+      state.rebuttalPanFrom = { x: event.clientX, y: event.clientY };
+      pad.setPointerCapture(event.pointerId);
+      event.preventDefault();
+    }
+  });
+  pad.addEventListener("pointermove", (event) => {
+    if (!debateChrome() || !state.rebuttalFingers.has(event.pointerId)) return;
+    state.rebuttalFingers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (state.rebuttalFingers.size >= 2 && state.rebuttalPinch?.dist) {
+      state.rebuttalZoom = clampZoom(state.rebuttalPinch.zoom * (rebuttalFingerDistance() / state.rebuttalPinch.dist));
+      applyRebuttalTransform();
+      return;
+    }
+    if (state.tool === "pan" && state.rebuttalPanFrom) {
+      state.rebuttalPanX += event.clientX - state.rebuttalPanFrom.x;
+      state.rebuttalPanY += event.clientY - state.rebuttalPanFrom.y;
+      state.rebuttalPanFrom = { x: event.clientX, y: event.clientY };
+      applyRebuttalTransform();
+      event.preventDefault();
+    }
+  });
+  const release = (event) => {
+    state.rebuttalFingers.delete(event.pointerId);
+    if (state.rebuttalFingers.size < 2) state.rebuttalPinch = null;
+    if (!state.rebuttalFingers.size) state.rebuttalPanFrom = null;
+  };
+  pad.addEventListener("pointerup", release);
+  pad.addEventListener("pointercancel", release);
+  pad.addEventListener("wheel", (event) => {
+    if (!debateChrome()) return;
+    const delta = wheelDelta(event);
+    if (!delta) return;
+    event.preventDefault();
+    zoomRebuttalAt(event.clientX, event.clientY, delta > 0 ? 0.9 : 1.1);
+  }, { passive: false });
+}
+
+function undoRebuttal() {
+  const last = (state.rebuttalUndo || []).pop();
+  const svg = state.rebuttalHost?._svg;
+  if (last == null || !svg) return;
+  svg.innerHTML = last;
+  paintZoomRail();
+}
+
+function clearRebuttalPad() {
+  if (!debateWritable()) return;
+  const svg = state.rebuttalHost?._svg;
+  if (!svg || !rebuttalHasInk()) return;
+  state.rebuttalUndo.push(svg.innerHTML);
+  svg.replaceChildren();
+  paintZoomRail();
+}
+
+function enterDebateChrome() {
+  if (state.mode !== "activity" && state.mode !== "pair") return;
+  document.body.classList.add("homework-debate-on", "homework-zoom-rail-on");
+  if (state.chat?.isOpen?.()) state.chat.close();
+  if (debateWritable() && state.tool !== "erase") state.tool = "draw";
+  state.rebuttalUndo = [];
+  resetRebuttalView();
+  paintRail();
+  paintZoomRail();
+}
+
+function leaveDebateChrome() {
+  document.body.classList.remove("homework-debate-on");
+  paintModes();
+  paintRail();
 }
 
 function askAdvanceLocked() {
@@ -2323,6 +2488,7 @@ function zoomSheetAt(clientX, clientY, factor) {
 }
 
 function onSheetWheel(event) {
+  if (debateChrome()) return;
   if (!sheetWheelOpen() || !overSheetStage(event)) return;
   const delta = wheelDelta(event);
   if (!delta) return;
@@ -3302,7 +3468,9 @@ function closeRebuttal() {
   state.rebuttalFiles = [];
   state.rebuttalItem = null;
   state.rebuttalTarget = null;
+  state.rebuttalUndo = [];
   host.hidden = true;
+  if (document.body.classList.contains("homework-debate-on")) leaveDebateChrome();
 }
 
 function paintRebuttalThumbs(host) {
@@ -3377,24 +3545,36 @@ function fitRebuttalPadItem(pad, padItem, lattice) {
 function paintRebuttalPad(host, pad, padItem, showSaved, work) {
   const lattice = sheetLattice(state.section, currentPage()?.lattice);
   pad.replaceChildren();
+  const stageEl = el("div", { class: "homework-task__rebuttal-stage" });
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.setAttribute("class", "v2-item__ink");
   svg.setAttribute("viewBox", `0 0 ${padItem.w} ${padItem.h}`);
   svg.setAttribute("preserveAspectRatio", "none");
   if (showSaved && state.rebuttalSaved?.svg) svg.innerHTML = innerSVG(state.rebuttalSaved.svg);
-  pad.append(svg);
-  drawAnswerGuides(pad, padItem, lattice);
+  stageEl.append(svg);
+  drawAnswerGuides(stageEl, padItem, lattice);
+  pad.append(stageEl);
+  if (debateChrome()) bindRebuttalGestures(pad);
   if (!showSaved && state.data?.access?.guardar !== false) {
+    if (debateChrome()) {
+      svg.addEventListener("pointerdown", () => {
+        if (state.tool === "pan") return;
+        state.rebuttalUndo.push(svg.innerHTML);
+      }, true);
+    }
     bindInk(svg, padItem, {
-      tool: () => "draw",
+      tool: () => (debateChrome() ? state.tool : "draw"),
       color: () => state.color,
       stroke: () => state.stroke,
       dash: () => false,
       brush: () => "grafito",
+      draw: debateChrome() ? () => paintZoomRail() : undefined,
     });
   }
   host._svg = svg;
+  host._stage = stageEl;
   host._padItem = padItem;
+  applyRebuttalTransform();
 }
 
 function openRebuttal(item, showSaved, debate) {
@@ -3445,9 +3625,11 @@ function openRebuttal(item, showSaved, debate) {
   dialog.replaceChildren(...[head, note, pad, foot].filter(Boolean));
   paintRebuttalThumbs(host);
   host.hidden = false;
+  enterDebateChrome();
   layoutBars();
   if (!showSaved) fitRebuttalPadItem(pad, padItem, lattice);
   paintRebuttalPad(host, pad, padItem, showSaved, work);
+  paintZoomRail();
 }
 
 async function sendRebuttal() {
@@ -3588,7 +3770,7 @@ function paintModes() {
   const askOn = state.mode === "activity" || state.mode === "pair" || state.mode === "dictate";
   const dictateOn = state.mode === "dictate" || (askOn && isDictatePage());
   document.body.classList.toggle("homework-progress-rail-on", classOn || askOn);
-  document.body.classList.toggle("homework-zoom-rail-on", askOn || state.mode === "sheet");
+  document.body.classList.toggle("homework-zoom-rail-on", askOn || state.mode === "sheet" || debateChrome());
   document.body.classList.toggle("homework-ask-lock", state.mode === "activity");
   document.body.classList.toggle("homework-pair-rail-on", state.mode === "pair");
   document.body.classList.toggle("homework-dictate-rail-on", dictateOn && state.data?.access?.dictado !== false);
@@ -3686,7 +3868,7 @@ function paintAsk() {
       rebuttal: itemHasRebuttal(item),
       pageW: frame.w,
       pageH: frame.h,
-      ink: canInk() && state.data.access?.guardar !== false,
+      ink: canInk() && !debateChrome() && state.data.access?.guardar !== false,
       tool: () => state.tool,
       color: () => state.color,
       stroke: () => state.stroke,
@@ -3957,35 +4139,43 @@ function paintZoomRail() {
     layoutBars();
     return;
   }
+  const debate = debateChrome();
   tools.append(
     railButton("Mover", () => setTool(state.tool === "pan" ? "draw" : "pan"), { icon: "pan_tool", pressed: state.tool === "pan" }),
     pencilControl(),
     colorButton(),
     railButton("Goma", () => setTool("erase"), { icon: "ink_eraser", ink: "erase", pressed: state.tool === "erase", disabled: !canInk() }),
     strokeButton(),
-    railButton("Deshacer", undoLast, { icon: "undo", disabled: state.undo.length === 0 }),
+    railButton("Deshacer", undoLast, { icon: "undo", disabled: debate ? (state.rebuttalUndo || []).length === 0 : state.undo.length === 0 }),
   );
-  if (state.mode === "activity" || state.mode === "pair") {
+  if (debate) {
+    tools.append(railButton("Borrar este fragmento", () => { void clearCurrentFragment(); }, {
+      icon: "delete",
+      disabled: !debateWritable() || !rebuttalHasInk(),
+    }));
+  } else if (state.mode === "activity" || state.mode === "pair") {
     const item = askUnits()[state.askAt];
     tools.append(railButton("Borrar este fragmento", () => { void clearCurrentFragment(); }, {
       icon: "delete",
       disabled: !canInk() || state.data?.access?.guardar === false || !fragmentHasInk(item),
     }));
   }
-  if (isDictatePage() && state.data?.access?.dictado !== false) {
-    tools.append(railButton("Revisar el dictado", () => {
-      const answer = pageItems().find((item) => item.kind === "dictado-respuesta");
-      reviewLog("click.dictate.all", { item: answer?.id });
-      if (answer) void reviewItem(answer);
-    }, { icon: "fact_check" }));
-  } else {
-    tools.append(railButton("Revisar", () => {
-      const item = askUnits()[state.askAt];
-      reviewLog("click.item", { item: item?.id, askAt: state.askAt });
-      if (item) void reviewItem(item);
-    }, { icon: "fact_check", disabled: state.data?.access?.revision === false || reviewing }));
-    if ((state.mode === "pair" || state.mode === "activity") && state.data?.access?.chat) {
-      tools.append(railButton("Chat", toggleChat, { icon: "forum", pressed: Boolean(state.chat?.isOpen?.()) }));
+  if (!debate) {
+    if (isDictatePage() && state.data?.access?.dictado !== false) {
+      tools.append(railButton("Revisar el dictado", () => {
+        const answer = pageItems().find((item) => item.kind === "dictado-respuesta");
+        reviewLog("click.dictate.all", { item: answer?.id });
+        if (answer) void reviewItem(answer);
+      }, { icon: "fact_check" }));
+    } else {
+      tools.append(railButton("Revisar", () => {
+        const item = askUnits()[state.askAt];
+        reviewLog("click.item", { item: item?.id, askAt: state.askAt });
+        if (item) void reviewItem(item);
+      }, { icon: "fact_check", disabled: state.data?.access?.revision === false || reviewing }));
+      if ((state.mode === "pair" || state.mode === "activity") && state.data?.access?.chat) {
+        tools.append(railButton("Chat", toggleChat, { icon: "forum", pressed: Boolean(state.chat?.isOpen?.()) }));
+      }
     }
   }
   zoomRail.replaceChildren(keepBarLabel(zoomRail, "Actividad"), tools);
@@ -3993,6 +4183,10 @@ function paintZoomRail() {
 }
 
 function undoLast() {
+  if (debateChrome()) {
+    undoRebuttal();
+    return;
+  }
   const last = state.undo.pop();
   if (!last) return;
   const item = (state.data.class.items || []).find((row) => row.id === last.id);
@@ -4017,6 +4211,10 @@ function fragmentHasInk(item) {
 }
 
 async function clearCurrentFragment() {
+  if (debateChrome()) {
+    clearRebuttalPad();
+    return;
+  }
   if (state.mode !== "activity" && state.mode !== "pair") return;
   if (state.data?.access?.guardar === false) return;
   const item = askUnits()[state.askAt];
@@ -4171,7 +4369,7 @@ function paintSheetRail() {
     railButton("Comparación", () => { void openCompare(); }, { icon: "compare", pressed: !compareModal.hidden }),
   );
   dock.replaceChildren(...nodes);
-  if (state.data?.class) {
+  if (state.data?.class && !debateChrome()) {
     const button = el("button", {
       type: "button",
       class: "site-rail__review",
@@ -4189,7 +4387,7 @@ function paintSheetRail() {
 function paintDrawRail() {
   if (!inkRail) return;
   if (stage) stage.dataset.tool = state.tool;
-  if (document.body.classList.contains("homework-plan-sheet")) {
+  if (document.body.classList.contains("homework-plan-sheet") || debateChrome()) {
     inkRail.replaceChildren(keepBarLabel(inkRail, "Clase"));
     inkRail.hidden = true;
     layoutBars();

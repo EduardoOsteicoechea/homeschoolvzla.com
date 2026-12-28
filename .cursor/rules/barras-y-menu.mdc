@@ -83,7 +83,7 @@ Abajo, fijos:
 1. Criterios de esta clase
 2. Clases
 3. Comparación
-4. Revisar (botón verde)
+4. Revisar (botón verde). En la actividad inmersiva y en el par inmersivo, mientras el modal Debatir está abierto, este botón se oculta. Al cerrar Debatir, vuelve. Fuera de esos dos modos, Debatir no oculta este botón.
 5. Saldo de DeepSeek y de Eleven Labs, solo para el administrador. Dos líneas: `DpSk` con el total, `Elvn` con lo que queda.
 
 En el teléfono, mientras las bandejas están abiertas, la barra 1 no lleva el botón del menú ni el de Barras al otro lado. Si la clase está abierta, Clases queda primero. El resto de los botones de esa barra sigue el orden de arriba, empezando por Pantalla completa. Tableta y escritorio no cambian.
@@ -132,11 +132,13 @@ Después: un botón por hoja (`h1`, `h2`, …).
 
 La barra 2 no lleva Mover, lápiz, color, goma, pincel, grosor, línea discontinua ni deshacer. La mano que desplaza la hoja no va en la barra 2. En la vista de hoja la mano va en la barra 3.
 
+En la actividad inmersiva y en el par inmersivo, mientras el modal Debatir está abierto, la barra 2 se oculta. En ese modo el usuario solo opera el modal de debate contra un aspecto particular de la pregunta. Al cerrar Debatir, la barra 2 vuelve a aparecer. Fuera de esos dos modos, Debatir no oculta la barra 2. Esa regla vive junta en `frontend/js/pages/v2-clases.js` (`debateChrome`, `paintDrawRail`, `paintZoomRail`), `docs/debatir-modal.md` y `.cursor/rules/debatir-modal.mdc`.
+
 ### Barra 3 — Actividad
 
 Se abre en la vista de hoja, en la actividad inmersiva, en el par inmersivo y en el dictado.
 
-En la vista de hoja el único botón es Mover, la mano. Esa mano desplaza la hoja y acerca o aleja. No hay lápiz, color, goma, grosor, deshacer, borrar este fragmento, revisar ni chat.
+En la vista de hoja el único botón es Mover, la mano. Esa mano desplaza la hoja y acerca o aleja. No hay lápiz, color, goma, grosor, deshacer, borrar este fragmento, revisar ni chat. Abrir Debatir en la vista de hoja no cambia esa barra.
 
 En la actividad inmersiva, en el par inmersivo y en el dictado, en este orden:
 
@@ -150,7 +152,9 @@ En la actividad inmersiva, en el par inmersivo y en el dictado, en este orden:
 8. Revisar, o Revisar el dictado en esa hoja
 9. Chat, en el par y en la actividad, si la clase lo permite
 
-La barra 3 no muestra Pincel ni Línea discontinua. El trazo usa Grafito y línea continua. El grosor de partida es 0,17 mm. Las herramientas de dibujo solo están en el par inmersivo, en la actividad inmersiva y en el dictado. La clase inmersiva no las muestra.
+En la actividad inmersiva y en el par inmersivo, mientras el modal Debatir está abierto, la barra 3 muestra Mover, Lápiz, Color, Goma, Grosor, Deshacer y Borrar este fragmento. Esos controles, y el acercar, operan el recuadro de escritura del modal Debatir, no el recuadro de respuesta de la pregunta. Revisar y Chat no se ven. El botón verde Revisar de la barra 1 tampoco se ve. Al cerrar Debatir, Revisar y Chat vuelven, y esos controles operan otra vez el recuadro de respuesta. Fuera de esos dos modos, Debatir no cambia la barra 3. Esa regla vive junta en `frontend/js/pages/v2-clases.js` (`debateChrome`, `paintDrawRail`, `paintZoomRail`, `paintSheetRail`), `docs/debatir-modal.md` y `.cursor/rules/debatir-modal.mdc`.
+
+La barra 3 no muestra Pincel ni Línea discontinua. El trazo usa Grafito y línea continua. El grosor de partida es 0,17 mm. Las herramientas de dibujo solo están en el par inmersivo, en la actividad inmersiva y en el dictado. La clase inmersiva no las muestra. En la actividad inmersiva y en el par inmersivo, mientras Debatir está abierto, esas herramientas operan el modal de debate.
 
 ### Barra de progreso
 
@@ -186,4 +190,8 @@ Después de la barra 1, en este orden:
 ✅ GOOD: la pregunta abierta tiene que quedar en 100 antes de avanzar, y el cuadrito sigue gris hasta ese 100
 ❌ BAD: un botón que borra la hoja entera, o que aparece en la vista de hoja o en la clase inmersiva
 ✅ GOOD: debajo de Deshacer, solo en la actividad inmersiva y en el par, un botón borra la tinta del fragmento abierto y deja los demás fragmentos, la guía y la hoja
+❌ BAD: en la actividad inmersiva o en el par, con Debatir abierto, el lápiz, la goma, deshacer o borrar siguen tocando el recuadro de respuesta, y la barra 2 y Revisar siguen a la vista
+✅ GOOD: en esos dos modos, con Debatir abierto, acercar, dibujar, borrar, deshacer y vaciar operan el modal de debate; la barra 2, Revisar y Chat se ocultan; al cerrar, vuelven y operan otra vez el recuadro de respuesta
+❌ BAD: ocultar la barra 2 o redirigir las herramientas al abrir Debatir en la vista de hoja
+✅ GOOD: fuera de la actividad inmersiva y del par inmersivo, Debatir deja las barras como estaban
 ```

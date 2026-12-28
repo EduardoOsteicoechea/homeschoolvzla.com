@@ -9434,13 +9434,29 @@ body[data-page="v2-clases"] .homework-task__sheet .v2-item__ink {
   overflow: hidden;
   background: #ffffff;
   border: 1px dashed #ccc;
+  touch-action: none;
+}
+.homework-task__rebuttal-stage {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 0;
 }
 .homework-task__rebuttal-pad .v2-item__guides,
-.homework-task__rebuttal-pad .v2-item__ink {
+.homework-task__rebuttal-pad .v2-item__ink,
+.homework-task__rebuttal-stage .v2-item__guides,
+.homework-task__rebuttal-stage .v2-item__ink {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+}
+body.homework-debate-on .homework-ink-rail {
+  display: none;
+}
+body.homework-debate-on .homework-task__zoom,
+body.homework-debate-on .homework-task__sheet,
+body.homework-debate-on .homework-task__stage {
+  pointer-events: none;
 }
 .homework-task__rebuttal-foot {
   display: flex;
@@ -10113,6 +10129,7 @@ body[data-page="v2-clases"] .v2-ask-card .v2-item__text {
   }
 
   body.homework-plan-sheet[data-page="v2-clases"] .homework-phone-trays .homework-ink-rail,
+  body.homework-debate-on[data-page="v2-clases"] .homework-phone-trays .homework-ink-rail,
   body[data-page="v2-clases"] .homework-phone-trays .homework-ink-rail[hidden],
   body[data-page="v2-clases"] .homework-phone-trays .homework-zoom-rail[hidden],
   body[data-page="v2-clases"] .homework-phone-trays .homework-progress-rail[hidden],
