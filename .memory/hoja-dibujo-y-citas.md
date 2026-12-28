@@ -61,6 +61,16 @@ Esta regla vive junta en tres sitios. Un cambio en uno exige el mismo cambio en 
 
 La hoja de evidencia es siempre la última hoja de la clase. Las hojas de preguntas quedan juntas. Si las preguntas no caben y hace falta otra hoja de actividad, esa hoja de desborde va antes de la evidencia. La evidencia no se queda fija como tercera hoja.
 
+## Preguntas de Biblia en la lectura del día
+
+Esta regla vive junta en tres sitios. Un cambio en uno exige el mismo cambio en los otros dos:
+
+- código: `backend/pkg/pdf/bible_reading.go`, funciones `BibleDayReading`, `BibleTextOffReading` y `BibleSheetOffReading`; y `backend/eoschool_homework_v2.go`, funciones `homeworkV2BibleReadingOK` y `staleBibleOffReadingV2Sheet`
+- documentación: `docs/biblia-lectura-del-dia.md`
+- regla de Cursor: `.cursor/rules/biblia-lectura-del-dia.mdc`
+
+Ninguna pregunta de otro pasaje puede entrar en una clase de Biblia. Las preguntas de una clase de Biblia van siempre sobre los pasajes bíblicos de la lectura de ese día. El pasaje de trabajo de la semana no sustituye esa lectura. Si una pregunta cita un pasaje ajeno, la clase no se publica, y al abrir una hoja guardada se vuelve a generar.
+
 ## Citas de Biblia
 
 Solo en Biblia: cada pregunta lleva un arreglo de citas posibles, `citations`, en `biblia.review.json`. La revisión exige una cita bíblica solo cuando la pregunta la pide. Si la pregunta pide esa cita, faltar la cita es un fallo: el contenido no queda en 100. Si la pregunta no pide una cita, no se penaliza la respuesta por no traerla. Las citas posibles de la metadata no añaden un requisito que la pregunta no dijo. En las clases nuevas, la pregunta misma pide la cita. Esta regla no reescribe las preguntas de los días ya publicados.

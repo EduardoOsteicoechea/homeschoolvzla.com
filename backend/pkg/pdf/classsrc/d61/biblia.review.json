@@ -54,12 +54,12 @@
     },
     {
       "n": 6,
-      "prompt": "qué hace Jesús con la toalla",
-      "expected": "Dice qué hace Jesús con la toalla y da cualquier razón válida de por qué eso es servicio y no un premio.",
+      "prompt": "cuando Lázaro ya está en la tumba",
+      "expected": "Dice qué hace Jesús cuando Lázaro ya está en la tumba y da cualquier explicación válida de ese acto según lo que muestra el texto.",
       "kind": "sintesis",
-      "example": "Se pone la toalla y lava los pies. Sirve, no cobra un premio.",
+      "example": "Jesús llama a Lázaro y Lázaro sale de la tumba.",
       "citations": [
-        "Juan 13:4-5"
+        "Juan 11:43-44"
       ]
     }
   ]

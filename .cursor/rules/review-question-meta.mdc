@@ -15,7 +15,7 @@ Cada pregunta puede traer estos campos. Todos son opcionales. Si falta el archiv
 - `expected`: la respuesta esperada. No se imprime en la hoja y no se le dicta al niño.
 - `kind`: el tipo de pregunta o de respuesta, por ejemplo identificacion, distincion, causa-efecto, auditoria, sintesis, evaluacion-condicional, justificacion-estructural, honestidad-epistemica, si-no, eleccion, palabra o frase-corta.
 - `example`: un ejemplo aceptable, dicho como lo diría un niño.
-- `citations`: solo en Biblia. Arreglo de citas posibles de esa pregunta. La revisión exige una cita solo cuando la pregunta la pide. Si la pregunta no pide cita, no se penaliza la respuesta por no traerla. Si la pregunta sí pide cita, faltar la cita es un fallo, aunque el arreglo falte.
+- `citations`: solo en Biblia. Arreglo de citas posibles de esa pregunta. Esas citas salen de la lectura de ese día, no de otro pasaje (`biblia-lectura-del-dia.mdc`). La revisión exige una cita solo cuando la pregunta la pide. Si la pregunta no pide cita, no se penaliza la respuesta por no traerla. Si la pregunta sí pide cita, faltar la cita es un fallo, aunque el arreglo falte.
 
 La revisión particular de una pregunta y la revisión general de la clase incluyen en el prompt de IA los campos que sí estén publicados. Si un campo falta, esa línea no entra. La ausencia de metadata no bloquea la revisión, no pone la nota en 0 y no impide generar la clase.
 

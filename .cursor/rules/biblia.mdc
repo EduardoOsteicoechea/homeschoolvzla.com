@@ -5,7 +5,7 @@ alwaysApply: true
 
 # Biblia
 
-Desde el día 59, la materia Biblia no lleva explicación. La hoja empieza con la cita bíblica. Después va una fila en blanco. Después van las preguntas numeradas. La cita sale de las referencias de la ficha de ese día.
+Desde el día 59, la materia Biblia no lleva explicación. La hoja empieza con la cita bíblica. Después va una fila en blanco. Después van las preguntas numeradas. La cita sale de las referencias de la ficha de ese día. Ninguna pregunta de otro pasaje puede entrar en una clase de Biblia. Las preguntas van siempre sobre los pasajes bíblicos de la lectura de ese día. El detalle vive junto en `docs/biblia-lectura-del-dia.md`, `.cursor/rules/biblia-lectura-del-dia.mdc` y `backend/pkg/pdf/bible_reading.go`.
 
 Los días 1 a 58 no se reescriben con esta regla. Esos días siguen el texto que ya tienen. Los días 59 y 60 ya publicados conservan sus quince preguntas. Esta regla no reescribe esas hojas.
 
@@ -42,4 +42,6 @@ En las clases nuevas de Biblia, la pregunta misma pide esa cita, porque la revis
 ✅ GOOD: esos días se quedan como están; desde el día 61 la Biblia nueva nace con seis preguntas
 ❌ BAD: una pregunta de Biblia sin arreglo de citas, o una pregunta que pide cita y una respuesta sin cita que igual queda en 100
 ✅ GOOD: cada pregunta de Biblia publica `citations`; si la pregunta pide cita, una respuesta sin cita no queda perfecta; si la pregunta no pide cita, no se penaliza por no traerla
+❌ BAD: la clase lee Juan 11 y una pregunta pide Juan 13, el pasaje de la semana
+✅ GOOD: cada pregunta se queda en los pasajes de la lectura de ese día (`biblia-lectura-del-dia.mdc`)
 ```

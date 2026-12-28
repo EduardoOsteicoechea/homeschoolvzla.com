@@ -42,7 +42,7 @@ La fase decide la tarea:
 
 Un feriado (`dayKind` holiday) se queda como está: solo Biblia. No se le agregan las otras materias.
 
-Al generar una semana, escribe las siete materias de cada día lectivo de esa semana. Los días 51 a 58 ya tienen hoja; al corregirlos, la hoja publicada y la ficha siguen diciendo lo mismo. Desde el día 59, crear o corregir la clase pasa por el creador (`class-creator.mdc`). Del 61 al 200 la ficha es la fuente y la hoja no existe hasta este paso. Un feriado de esa semana se queda en solo Biblia. Desde el día 59, Biblia de ese paso sigue `biblia.mdc`.
+Al generar una semana, escribe las siete materias de cada día lectivo de esa semana. Los días 51 a 58 ya tienen hoja; al corregirlos, la hoja publicada y la ficha siguen diciendo lo mismo. Desde el día 59, crear o corregir la clase pasa por el creador (`class-creator.mdc`). Del 61 al 200 la ficha es la fuente y la hoja no existe hasta este paso. Un feriado de esa semana se queda en solo Biblia. Desde el día 59, Biblia de ese paso sigue `biblia.mdc`. Las preguntas de Biblia van siempre sobre los pasajes de la lectura de ese día (`biblia-lectura-del-dia.mdc`).
 
 Hasta el día 58, la hoja no queda publicada con solo el `.txt`. En el mismo cambio registra el texto para que `homeworkSources` lo sirva. No registres una figura de líneas para la pregunta: `@@FIG` no se usa.
 
