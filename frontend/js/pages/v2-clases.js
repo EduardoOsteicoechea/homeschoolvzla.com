@@ -3995,6 +3995,16 @@ function fitAskFont(stage, frameW) {
   const type = lattice === "lines" ? 4 : 3;
   stage.style.fontSize = `${(type * mm) / root}rem`;
   stage.style.lineHeight = `${(step * mm) / root}rem`;
+  const shrinkAsk = state.mode === "activity" || state.mode === "pair";
+  for (const node of stage.querySelectorAll(".v2-item")) {
+    const text = node.querySelector(".v2-item__text");
+    if (!text) continue;
+    if (shrinkAsk && !itemIsAnswer(node.dataset.kind)) {
+      text.style.fontSize = `${((type * 0.9) * mm) / root}rem`;
+    } else {
+      text.style.fontSize = "";
+    }
+  }
 }
 
 function stepClassSlide(delta) {

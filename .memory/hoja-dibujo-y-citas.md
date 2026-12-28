@@ -10,6 +10,8 @@ En la vista de hoja la barra de dibujo, la barra 3, queda visible. El único bot
 
 Las herramientas de dibujo solo están en el par inmersivo, en la actividad inmersiva y en el dictado. La clase inmersiva no deja dibujar y no abre la barra 3.
 
+En la actividad inmersiva y en el par inmersivo, el texto del recuadro de pregunta mide 0,9 del tamaño de la hoja. El recuadro de respuesta no cambia. La vista de hoja conserva el tamaño de la hoja. El dictado no entra en este recorte.
+
 En la actividad inmersiva y en el par inmersivo, debajo de Deshacer, hay un botón que borra toda la tinta del fragmento abierto. No borra trazo a trazo. No borra otro fragmento, ni la guía, ni el resto de la hoja. Ese botón no se ve en la vista de hoja, en la clase inmersiva ni en el dictado.
 
 ## Avance en la actividad inmersiva
