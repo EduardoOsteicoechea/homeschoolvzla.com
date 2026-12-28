@@ -38,7 +38,7 @@ func (a *App) ensureHomeworkV2Day60BibleLines(ctx context.Context, ownerID, stud
 	err := a.homeworkV2Assign().FindOne(ctx, bson.M{"_id": assignID}).Decode(&assign)
 	if err == nil {
 		var sheet homeworkV2SheetDoc
-		if a.homeworkV2Sheets().FindOne(ctx, bson.M{"_id": assign.SheetID}).Decode(&sheet) == nil && homeworkV2SheetHasLines(sheet) && !staleHomeworkV2LinesGrid(sheet) && !staleHomeworkV2LinesAnswers(sheet) && !staleShortAnswerV2Sheet(planDay, section, sheet) {
+		if a.homeworkV2Sheets().FindOne(ctx, bson.M{"_id": assign.SheetID}).Decode(&sheet) == nil && homeworkV2SheetHasLines(sheet) && !staleHomeworkV2LinesGrid(sheet) && !staleHomeworkV2LinesAnswers(sheet) && !staleShortAnswerV2Sheet(planDay, section, sheet) && !staleEvidenceSheetOrderV2(sheet) && !staleWeek13QuestionCountV2(planDay, section, sheet) {
 			return
 		}
 	} else if err != mongo.ErrNoDocuments {
@@ -93,7 +93,7 @@ func (a *App) ensureWeekClassAssign(ctx context.Context, ownerID, studentKey, gr
 				if !wrongDT1 && !homeworkV2LinesOpenDay(day, section) {
 					continue
 				}
-				if !wrongDT1 && sheetOK && homeworkV2SheetHasLines(sheet) && !staleHomeworkV2LinesGrid(sheet) && !staleHomeworkV2LinesAnswers(sheet) && !staleShortAnswerV2Sheet(day, section, sheet) {
+				if !wrongDT1 && sheetOK && homeworkV2SheetHasLines(sheet) && !staleHomeworkV2LinesGrid(sheet) && !staleHomeworkV2LinesAnswers(sheet) && !staleShortAnswerV2Sheet(day, section, sheet) && !staleEvidenceSheetOrderV2(sheet) && !staleWeek13QuestionCountV2(day, section, sheet) {
 					continue
 				}
 			} else if err != mongo.ErrNoDocuments {

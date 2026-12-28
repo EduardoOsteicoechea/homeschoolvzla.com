@@ -562,6 +562,7 @@ func generateHomeworkV2(planDay int, section string) (homeworkV2SheetDoc, error)
 	photoSheet := len(out.Sheets) + 1
 	out.Sheets = append(out.Sheets, homeworkV2Page{Index: photoSheet, Kind: pdf.HomeworkKindEvidence, Header: homeworkV2Header(planDay, section, photoSheet), Lattice: homeworkV2Lattice(section, "")})
 	out.Items = append(out.Items, homeworkV2PhotoItems(photoSheet, section, planDay)...)
+	homeworkV2KeepEvidenceLast(&out)
 	return out, nil
 }
 
@@ -603,6 +604,7 @@ func homeworkV2ApplyLines(doc *homeworkV2SheetDoc) {
 		}
 	}
 	homeworkV2CreatorPlace(doc)
+	homeworkV2KeepEvidenceLast(doc)
 }
 
 func homeworkV2SnapY(y float64) float64 {
@@ -902,7 +904,7 @@ func staleHomeworkV2LinesAnswers(sheet homeworkV2SheetDoc) bool {
 
 func (a *App) currentHomeworkV2Sheet(ctx context.Context, planDay int, section string, sheet homeworkV2SheetDoc) homeworkV2SheetDoc {
 	if homeworkV2SheetHasLines(sheet) {
-		if !staleHomeworkV2LinesGrid(sheet) && !staleHomeworkV2LinesAnswers(sheet) && !staleBibleSourceTextV2Sheet(planDay, section, sheet) && !staleShortAnswerV2Sheet(planDay, section, sheet) {
+		if !staleHomeworkV2LinesGrid(sheet) && !staleHomeworkV2LinesAnswers(sheet) && !staleBibleSourceTextV2Sheet(planDay, section, sheet) && !staleShortAnswerV2Sheet(planDay, section, sheet) && !staleEvidenceSheetOrderV2(sheet) && !staleWeek13QuestionCountV2(planDay, section, sheet) {
 			return sheet
 		}
 		generated, err := generateHomeworkV2LinesLevel(planDay, section, sheet.Level)
@@ -918,7 +920,7 @@ func (a *App) currentHomeworkV2Sheet(ctx context.Context, planDay int, section s
 		}
 		return a.replaceCurrentHomeworkV2Sheet(ctx, sheet, generated)
 	}
-	if !staleEnglishV2Sheet(planDay, section, sheet) && !staleDay57MathV2Sheet(planDay, section, sheet) && !staleDay58MathV2Sheet(planDay, section, sheet) && !staleDay58ReviewV2Sheet(planDay, section, sheet) && !staleDay58BibleV2Sheet(planDay, section, sheet) && !staleDay59BibleV2Sheet(planDay, section, sheet) && !staleBibleRuleV2Sheet(planDay, section, sheet) && !staleBibleSourceTextV2Sheet(planDay, section, sheet) && !staleFourColumnFillV2Sheet(planDay, section, sheet) && !staleAnswerNextRowV2Sheet(planDay, section, sheet) && !staleShortAnswerV2Sheet(planDay, section, sheet) && !staleIMISheet(planDay, section, sheet) && !staleDT1BibleSheet(planDay, section, sheet) {
+	if !staleEnglishV2Sheet(planDay, section, sheet) && !staleDay57MathV2Sheet(planDay, section, sheet) && !staleDay58MathV2Sheet(planDay, section, sheet) && !staleDay58ReviewV2Sheet(planDay, section, sheet) && !staleDay58BibleV2Sheet(planDay, section, sheet) && !staleDay59BibleV2Sheet(planDay, section, sheet) && !staleBibleRuleV2Sheet(planDay, section, sheet) && !staleBibleSourceTextV2Sheet(planDay, section, sheet) && !staleFourColumnFillV2Sheet(planDay, section, sheet) && !staleAnswerNextRowV2Sheet(planDay, section, sheet) && !staleShortAnswerV2Sheet(planDay, section, sheet) && !staleIMISheet(planDay, section, sheet) && !staleDT1BibleSheet(planDay, section, sheet) && !staleEvidenceSheetOrderV2(sheet) && !staleWeek13QuestionCountV2(planDay, section, sheet) {
 		return sheet
 	}
 	generated, err := generateHomeworkV2Level(planDay, section, sheet.Level)
@@ -1156,7 +1158,92 @@ func homeworkV2CreatorPlace(doc *homeworkV2SheetDoc) {
 		}
 		homeworkV2DropUnusedCreatorSheets(doc, group, used)
 	}
-	homeworkV2RenumberSheets(doc)
+	homeworkV2KeepEvidenceLast(doc)
+}
+
+// homeworkV2KeepEvidenceLast keeps the evidence sheet last.
+// Question sheets stay together. An overflow question sheet comes before evidence.
+// This rule lives with docs/hoja-evidencia-ultima.md and
+// .cursor/rules/hoja-evidencia-ultima.mdc. A change in one requires the same
+// change in the other two.
+func homeworkV2KeepEvidenceLast(doc *homeworkV2SheetDoc) {
+	if doc == nil || len(doc.Sheets) == 0 {
+		return
+	}
+	pages := append([]homeworkV2Page(nil), doc.Sheets...)
+	sort.Slice(pages, func(i, j int) bool { return pages[i].Index < pages[j].Index })
+	rest := make([]homeworkV2Page, 0, len(pages))
+	evidence := make([]homeworkV2Page, 0, 1)
+	for _, page := range pages {
+		if page.Kind == pdf.HomeworkKindEvidence {
+			evidence = append(evidence, page)
+			continue
+		}
+		rest = append(rest, page)
+	}
+	if len(evidence) == 0 {
+		homeworkV2RenumberSheets(doc)
+		return
+	}
+	ordered := append(rest, evidence...)
+	remap := map[int]int{}
+	for i := range ordered {
+		remap[ordered[i].Index] = i + 1
+		ordered[i].Index = i + 1
+		ordered[i].Header = homeworkV2Header(doc.PlanDay, doc.Section, i+1)
+	}
+	doc.Sheets = ordered
+	for i := range doc.Items {
+		if next, ok := remap[doc.Items[i].Sheet]; ok {
+			doc.Items[i].Sheet = next
+		}
+	}
+}
+
+func staleEvidenceSheetOrderV2(sheet homeworkV2SheetDoc) bool {
+	pages := append([]homeworkV2Page(nil), sheet.Sheets...)
+	sort.Slice(pages, func(i, j int) bool { return pages[i].Index < pages[j].Index })
+	seenEvidence := false
+	for _, page := range pages {
+		if page.Kind == pdf.HomeworkKindEvidence {
+			seenEvidence = true
+			continue
+		}
+		if seenEvidence {
+			return true
+		}
+	}
+	return false
+}
+
+func homeworkV2PreguntaCount(sheet homeworkV2SheetDoc) int {
+	n := 0
+	for _, item := range sheet.Items {
+		if item.Kind == "pregunta" {
+			n++
+		}
+	}
+	return n
+}
+
+func staleWeek13QuestionCountV2(planDay int, section string, sheet homeworkV2SheetDoc) bool {
+	if planDay < 61 || planDay > 65 {
+		return false
+	}
+	if section == "mat" || section == "bib" || section == "ia" {
+		return false
+	}
+	var generated homeworkV2SheetDoc
+	var err error
+	if homeworkV2SheetHasLines(sheet) || homeworkV2LinesOpenDay(planDay, section) {
+		generated, err = generateHomeworkV2LinesLevel(planDay, section, sheet.Level)
+	} else {
+		generated, err = generateHomeworkV2Level(planDay, section, sheet.Level)
+	}
+	if err != nil {
+		return false
+	}
+	return homeworkV2PreguntaCount(sheet) != homeworkV2PreguntaCount(generated)
 }
 
 func homeworkV2DropFlowBlanks(doc *homeworkV2SheetDoc) {
@@ -2764,6 +2851,7 @@ func (a *App) saveHomeworkV2Sheet(ctx context.Context, user *User, body homework
 		}
 		body.Sheets[i].Lattice = lattice
 	}
+	homeworkV2KeepEvidenceLast(&body)
 	now := time.Now().UTC()
 	if body.ID == "" {
 		body.ID = randomID(12)

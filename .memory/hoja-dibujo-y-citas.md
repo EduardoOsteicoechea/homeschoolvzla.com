@@ -51,6 +51,16 @@ Mientras el modal Debatir está abierto en esos dos modos, se ocultan el botón 
 
 Cuando el modal Debatir se cierra en esos dos modos, esos controles operan otra vez el recuadro de respuesta, la segunda barra lateral aparece, y los botones de revisión de IA y de chat de IA quedan habilitados.
 
+## Hoja de evidencia al final
+
+Esta regla vive junta en tres sitios. Un cambio en uno exige el mismo cambio en los otros dos:
+
+- código: `backend/eoschool_homework_v2.go`, función `homeworkV2KeepEvidenceLast`
+- documentación: `docs/hoja-evidencia-ultima.md`
+- regla de Cursor: `.cursor/rules/hoja-evidencia-ultima.mdc`
+
+La hoja de evidencia es siempre la última hoja de la clase. Las hojas de preguntas quedan juntas. Si las preguntas no caben y hace falta otra hoja de actividad, esa hoja de desborde va antes de la evidencia. La evidencia no se queda fija como tercera hoja.
+
 ## Citas de Biblia
 
 Solo en Biblia: cada pregunta lleva un arreglo de citas posibles, `citations`, en `biblia.review.json`. La revisión exige una cita bíblica solo cuando la pregunta la pide. Si la pregunta pide esa cita, faltar la cita es un fallo: el contenido no queda en 100. Si la pregunta no pide una cita, no se penaliza la respuesta por no traerla. Las citas posibles de la metadata no añaden un requisito que la pregunta no dijo. En las clases nuevas, la pregunta misma pide la cita. Esta regla no reescribe las preguntas de los días ya publicados.
