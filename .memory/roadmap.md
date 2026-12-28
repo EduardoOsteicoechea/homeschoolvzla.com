@@ -227,6 +227,7 @@
 | web | Debatir sale de la barra de abajo. Cada pastilla de ortografía y el error de contenido llevan su propio Debatir, con su escritura y sus adjuntos. Una imagen sin letra cuenta como réplica. Copiar y Continuar o Repetir quedan en 1,25 rem. | Una captura de la RAE sin escritura se rechazó como réplica vacía, y un solo Debatir mezclaba todos los errores. |
 | web | Si la réplica se acepta, el error original sigue a la vista, con el aviso de que esa corrección fue debatida y el razonamiento de esa aceptación. El cuadrito de la réplica, a la izquierda del puntaje, es un cuadrado claro con un rayo. | Después de aceptar la réplica el error desaparecía, y el cuadrito chico no se notaba. |
 | web | En el resultado de una pregunta, debajo del puntaje de contenido y del de ortografía va una línea de 0,85 rem con los puntos que cada uno aporta: sobre 60 y sobre 40. Las dos líneas suman el puntaje de la pregunta. | El 60 y el 40 por ciento no se veían, y no se sabía cuánto de la nota de la pregunta venía de cada puntaje. |
+| web | Una clase nueva de Biblia lleva seis preguntas: dos del Antiguo Testamento, dos de poesía o sabiduría y dos del Nuevo Testamento. Los días 59 y 60 ya publicados conservan quince. La semana 13, días 61 a 65, nace con ese recuento. | Quince preguntas alargaban la hoja, y el recuento nuevo reparte la lectura del día en tres tramos de dos. |
 
 ## Siguiente, en orden
 

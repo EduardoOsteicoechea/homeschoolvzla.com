@@ -5,155 +5,64 @@
     {
       "n": 1,
       "prompt": "Balaam bendice a Israel",
-      "expected": "La bendición muestra que, en vez de la maldición pedida, Balaam dice bien de Israel porque no puede torcer lo que Dios dice.",
+      "expected": "Cualquier explicación válida de lo que esa bendición muestra, frente a la maldición que se había pedido.",
       "kind": "causa-efecto",
-      "example": "Le pidieron maldecir, y Balaam bendice. Dice bien de Israel.",
+      "example": "Balaam dice bien de Israel. Eso se distingue de la maldición que habían pedido.",
       "citations": [
-        "Números 24:1-5"
+        "Números 24:10",
+        "Números 24:1"
       ]
     },
     {
       "n": 2,
-      "prompt": "nombra un verbo importante del tramo",
-      "expected": "Un verbo es bendecir; esa acción cambia el pedido de maldición por palabras de bien sobre Israel.",
-      "kind": "sintesis",
-      "example": "El verbo es bendecir. En vez de maldecir, dice bien del pueblo.",
+      "prompt": "bendecir y apartarse son lo mismo",
+      "expected": "No; y da cualquier justificación válida, tomada de Números 24 o 25, de que bendecir y apartarse no son lo mismo.",
+      "kind": "si-no",
+      "example": "No. Bendecir es desear bien. Apartarse es dejar el camino de Dios.",
       "citations": [
-        "Números 24:5-9"
+        "Números 24:5-9",
+        "Números 25:1-3"
       ]
     },
     {
       "n": 3,
-      "prompt": "el pueblo se aparta y se une a otro culto",
-      "expected": "Al apartarse, el pueblo deja el camino que traía y se une a otro culto, y eso rompe la fidelidad del grupo.",
+      "prompt": "el Salmo 117 a alabar",
+      "expected": "Nombra a quién llama el Salmo 117 a alabar y da cualquier razón válida de por qué importa que ese salmo sea breve.",
       "kind": "causa-efecto",
-      "example": "Dejan su camino y se juntan a otro culto. El grupo ya no sigue igual.",
+      "example": "Llama a las naciones. Importa que sea breve porque en pocas palabras ya pide alabar.",
       "citations": [
-        "Números 25:1-3"
+        "Salmo 117:1-2"
       ]
     },
     {
       "n": 4,
-      "prompt": "bendecir y apartarse son lo mismo",
-      "expected": "No; Números 24 muestra la bendición, y Números 25 muestra al pueblo que se aparta. Son caminos opuestos.",
-      "kind": "si-no",
-      "example": "No. Bendecir dice bien. Apartarse deja el camino.",
+      "prompt": "la misericordia de Dios es para siempre",
+      "expected": "Cualquier conexión válida entre esa frase y el ánimo de quien empieza un año o un día nuevo.",
+      "kind": "sintesis",
+      "example": "El salmo dice que su misericordia es para siempre. Empiezo el año sabiendo que Dios sigue cuidando.",
       "citations": [
-        "Números 24:5",
-        "Números 25:1-3"
+        "Salmo 118:1"
       ]
     },
     {
       "n": 5,
-      "prompt": "una pregunta de comprensión sobre Números 24 o 25",
-      "expected": "Una pregunta propia, por ejemplo qué hace Balaam en Números 24, respondida con el detalle de que bendice a Israel.",
-      "kind": "sintesis",
-      "example": "¿Qué hace Balaam en Números 24? Bendice a Israel.",
+      "prompt": "Jesús anuncia al Consolador",
+      "expected": "Cualquier explicación válida de lo que el Consolador hará por los discípulos.",
+      "kind": "identificacion",
+      "example": "El Consolador acompañará a los discípulos.",
       "citations": [
-        "Números 24:5-9"
+        "Juan 16:7",
+        "Juan 16:13"
       ]
     },
     {
       "n": 6,
-      "prompt": "el Salmo 117 a alabar",
-      "expected": "Llama a las naciones a alabar; aunque es breve, abre la alabanza más allá de un solo pueblo.",
-      "kind": "causa-efecto",
-      "example": "Llama a las naciones. Aunque es corto, no deja la alabanza solo en un grupo.",
-      "citations": [
-        "Salmo 117:1"
-      ]
-    },
-    {
-      "n": 7,
-      "prompt": "la misericordia de Dios es para siempre",
-      "expected": "El Salmo 118 dice que su misericordia es para siempre; esa frase da ánimo porque el cuidado no se acaba al cerrar un día o un año.",
-      "kind": "sintesis",
-      "example": "El salmo dice que su misericordia es para siempre. Eso me anima a empezar de nuevo.",
-      "citations": [
-        "Salmo 118:1"
-      ]
-    },
-    {
-      "n": 8,
-      "prompt": "cuál de los dos, el 117 o el 118, es más corto",
-      "expected": "El 117 es más corto. El 117 llama a las naciones a alabar. El 118 da gracias y dice que la misericordia es para siempre.",
-      "kind": "distincion",
-      "example": "El 117 es más corto. El 117 llama a alabar. El 118 da gracias.",
-      "citations": [
-        "Salmo 117:1",
-        "Salmo 118:1"
-      ]
-    },
-    {
-      "n": 9,
-      "prompt": "una idea del Salmo 118",
-      "expected": "Una idea es dar gracias porque Dios es bueno y su cuidado dura; eso no es quejarse de lo que falta.",
-      "kind": "distincion",
-      "example": "El salmo da gracias porque Dios es bueno. No se queda en la queja.",
-      "citations": [
-        "Salmo 118:1"
-      ]
-    },
-    {
-      "n": 10,
-      "prompt": "estos salmos piden callar la alabanza",
-      "expected": "No; piden alabar y dar gracias, a las naciones o a quien reconoce la misericordia.",
-      "kind": "si-no",
-      "example": "No. Piden alabar, no callar.",
-      "citations": [
-        "Salmo 117:1",
-        "Salmo 118:1"
-      ]
-    },
-    {
-      "n": 11,
-      "prompt": "Jesús anuncia al Consolador",
-      "expected": "El Consolador acompañará a los discípulos, les dará ánimo y no los dejará solos cuando Jesús se vaya.",
-      "kind": "causa-efecto",
-      "example": "El Consolador se queda con ellos y les da ánimo cuando Jesús ya no está a la vista.",
-      "citations": [
-        "Juan 16:7"
-      ]
-    },
-    {
-      "n": 12,
       "prompt": "por quiénes ora Jesús",
-      "expected": "Ora por sus discípulos; esa oración muestra que, en la despedida, pide cuidado y unidad para ellos.",
-      "kind": "causa-efecto",
-      "example": "Ora por los discípulos. Pide que estén cuidados y unidos.",
-      "citations": [
-        "Juan 17:9"
-      ]
-    },
-    {
-      "n": 13,
-      "prompt": "qué pide Jesús para los que le siguen",
-      "expected": "Juan 17 muestra que Jesús pide cuidado y unidad para los suyos; ese pedido importa porque se despide y no quiere dejarlos sueltos.",
+      "expected": "Nombra por quiénes ora Jesús y qué pide para los que le siguen, y da cualquier razón válida de por qué ese pedido importa en la despedida.",
       "kind": "sintesis",
-      "example": "Jesús pide que los cuide. En la despedida no los deja sin esa petición.",
+      "example": "Ora por sus discípulos. Pide que el Padre los cuide. Ese pedido importa porque Jesús se despide.",
       "citations": [
-        "Juan 17:11"
-      ]
-    },
-    {
-      "n": 14,
-      "prompt": "Juan 16 y Juan 17 uno tras otro",
-      "expected": "Cambia el anuncio del Consolador por la oración de Jesús. Se mantiene el cuidado de los discípulos en la despedida.",
-      "kind": "distincion",
-      "example": "Cambia la promesa del Consolador por la oración. Se mantiene que no los deja solos.",
-      "citations": [
-        "Juan 16:7",
-        "Juan 17:9"
-      ]
-    },
-    {
-      "n": 15,
-      "prompt": "pasar de una despedida triste a seguir el camino",
-      "expected": "Primero siente la tristeza de la despedida, luego recuerda la ayuda prometida, y después sigue el camino sin quedarse solo en el adiós.",
-      "kind": "causa-efecto",
-      "example": "Primero me pongo triste por la despedida, luego recuerdo al Consolador, y después sigo.",
-      "citations": [
-        "Juan 16:7",
+        "Juan 17:9",
         "Juan 17:11"
       ]
     }

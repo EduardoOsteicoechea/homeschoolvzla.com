@@ -5,7 +5,7 @@
     {
       "n": 1,
       "prompt": "la vara de Aarón florece",
-      "expected": "La vara que florece muestra a quién elige Dios para ese servicio y cierra la pelea de quienes querían el mismo puesto.",
+      "expected": "Dice qué deja clara esa señal sobre a quién elige Dios, y da cualquier explicación válida de la pelea que esa señal intenta cerrar.",
       "kind": "causa-efecto",
       "example": "La vara florece para mostrar que Dios elige a Aarón, y así se acaba la pelea por el cargo.",
       "citations": [
@@ -15,7 +15,7 @@
     {
       "n": 2,
       "prompt": "servicio de los sacerdotes y de los levitas",
-      "expected": "Tienen una tarea clara en el culto. Cuando la tarea está dicha, el grupo puede servir sin pelear quién manda.",
+      "expected": "Nombra la tarea de los sacerdotes y de los levitas, y da cualquier razón válida de por qué una tarea clara ayuda más que pelear el puesto.",
       "kind": "justificacion-estructural",
       "example": "Los sacerdotes y los levitas tienen su trabajo. Si cada uno sabe qué hacer, no hace falta pelear el puesto.",
       "citations": [
@@ -24,133 +24,42 @@
     },
     {
       "n": 3,
-      "prompt": "la señal de la vara de una queja del pueblo",
-      "expected": "La vara muestra una prueba que el texto pone a la vista, mientras que la queja protesta y no resuelve quién tiene el encargo.",
-      "kind": "distincion",
-      "example": "La vara muestra una señal, mientras que la queja solo discute y no aclara el servicio.",
+      "prompt": "el Salmo 111 al empezar",
+      "expected": "Nombra lo que el Salmo 111 pide al empezar y da cualquier razón válida de para qué le sirve esa alabanza a quien la dice.",
+      "kind": "causa-efecto",
+      "example": "Pide alabar a Dios. Esa alabanza le sirve para acordarse de Él.",
       "citations": [
-        "Números 17:5"
+        "Salmo 111:1-2"
       ]
     },
     {
       "n": 4,
-      "prompt": "florecer la vara sirve para cuidar al pueblo",
-      "expected": "Sí; la señal cuida al pueblo porque corta la pelea por el cargo y deja claro el servicio, no solo para ganar una discusión.",
-      "kind": "si-no",
-      "example": "Sí. La vara detiene la pelea y el pueblo vuelve a tener claro quién sirve.",
+      "prompt": "el Salmo 109 cuando pide que se atienda el daño",
+      "expected": "Cualquier definición válida de lo que hace el Salmo 109 al pedir que se atienda el daño, que distinga pedir que se mire el daño de insultar.",
+      "kind": "distincion",
+      "example": "Pide que se mire el daño. No es lo mismo que insultar.",
       "citations": [
-        "Números 17:10"
+        "Salmo 109:1-4"
       ]
     },
     {
       "n": 5,
-      "prompt": "un servicio con tarea clara ayuda más",
-      "expected": "Con la tarea dicha, cada uno sabe qué hacer mañana; la pelea por el puesto gasta el tiempo y deja el trabajo sin hacer.",
-      "kind": "causa-efecto",
-      "example": "Si sé cuál es mi tarea, mañana la hago. Si peleo el puesto, el trabajo se queda parado.",
-      "citations": [
-        "Números 18:1-7"
-      ]
-    },
-    {
-      "n": 6,
-      "prompt": "qué pide el Salmo 111 al empezar",
-      "expected": "Pide alabar al Señor; esa alabanza pone delante las obras de Dios y ordena la atención de quien canta.",
-      "kind": "causa-efecto",
-      "example": "Pide alabar. Al alabar, miro lo que Dios hizo y no solo mi problema.",
-      "citations": [
-        "Salmo 111:1"
-      ]
-    },
-    {
-      "n": 7,
-      "prompt": "un señor a la derecha de Dios",
-      "expected": "Nombra el lugar a la derecha de Dios. Ese lugar transmite que ese señor está junto a Dios y no queda solo.",
-      "kind": "distincion",
-      "example": "Nombra la derecha de Dios. Eso da seguridad: no está lejos de Dios.",
-      "citations": [
-        "Salmo 110:1"
-      ]
-    },
-    {
-      "n": 8,
-      "prompt": "una obra que ese salmo invita a recordar",
-      "expected": "El Salmo 111 invita a recordar las obras del Señor; esa memoria impide tratar lo hecho como si no hubiera pasado.",
-      "kind": "sintesis",
-      "example": "El salmo habla de las obras del Señor. Recordarlas me ayuda a no olvidar la ayuda.",
-      "citations": [
-        "Salmo 111:4"
-      ]
-    },
-    {
-      "n": 9,
-      "prompt": "el Salmo 109 cuando pide que se atienda el daño",
-      "expected": "Es pedir que se mire el daño y se haga lo justo, distinto de insultar a la persona sin buscar arreglo.",
-      "kind": "distincion",
-      "example": "Es decir qué daño hubo para que se corrija, no gritarle a alguien.",
-      "citations": [
-        "Salmo 109:1"
-      ]
-    },
-    {
-      "n": 10,
-      "prompt": "servir solo cuando nadie mira",
-      "expected": "No; si el servicio depende del público, deja de cuidar a la persona y se vuelve una actuación.",
-      "kind": "si-no",
-      "example": "No. Si solo ayudo cuando me ven, no estoy cuidando: estoy mostrando.",
-      "citations": [
-        "Juan 12:3",
-        "Juan 13:14"
-      ]
-    },
-    {
-      "n": 11,
       "prompt": "María unge a Jesús",
-      "expected": "El perfume muestra un cuidado costoso y atento hacia Jesús, no un gesto vacío.",
+      "expected": "Cualquier explicación válida de lo que muestra el gesto de ungir a Jesús.",
       "kind": "causa-efecto",
-      "example": "Le pone el perfume para honrarlo y cuidarlo, no para lucirse.",
+      "example": "Ese gesto muestra que María honra a Jesús.",
       "citations": [
         "Juan 12:3"
       ]
     },
     {
-      "n": 12,
-      "prompt": "di qué hace Jesús y por qué eso es servicio",
-      "expected": "Juan 13 muestra que Jesús se levanta y lava los pies; es servicio porque hace el trabajo humilde por los demás.",
-      "kind": "sintesis",
-      "example": "El texto dice que lava los pies. Sirve porque hace esa tarea por los discípulos.",
-      "citations": [
-        "Juan 13:4-5"
-      ]
-    },
-    {
-      "n": 13,
+      "n": 6,
       "prompt": "un detalle que Juan 13 sí menciona",
-      "expected": "El texto menciona la toalla y el lavado de los pies; ese detalle confirma que servir es hacer la tarea, no solo decir que se sirve.",
-      "kind": "auditoria",
-      "example": "Juan 13 nombra la toalla. Yo pensaba que servir era mandar, y el texto muestra que es lavar.",
+      "expected": "Nombra un detalle que Juan 13 sí menciona y da cualquier comparación válida con la idea de servir que se tenía antes, diciendo si ese detalle la corrige o la confirma.",
+      "kind": "sintesis",
+      "example": "Juan 13 nombra la toalla. Eso confirma que servir es hacer un trabajo por otro.",
       "citations": [
-        "Juan 13:4-5"
-      ]
-    },
-    {
-      "n": 14,
-      "prompt": "Juan 12 y Juan 13 uno tras otro",
-      "expected": "Cambia el perfume de María por el lavado de pies de Jesús. Se mantiene el cuidado concreto hacia la persona.",
-      "kind": "distincion",
-      "example": "Cambia el perfume por la toalla y el agua. Se mantiene el cuidado a Jesús o a los discípulos.",
-      "citations": [
-        "Juan 12:3",
-        "Juan 13:5"
-      ]
-    },
-    {
-      "n": 15,
-      "prompt": "el servicio de esta semana a un caso distinto",
-      "expected": "Primero veo una necesidad distinta en casa, luego hago el servicio concreto, y después esa persona queda ayudada.",
-      "kind": "causa-efecto",
-      "example": "Primero veo la mesa sin poner, luego pongo los platos, y después la comida puede empezar.",
-      "citations": [
+        "Juan 13:4-5",
         "Juan 13:14-15"
       ]
     }

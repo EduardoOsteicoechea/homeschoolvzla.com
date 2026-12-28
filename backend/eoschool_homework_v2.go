@@ -1606,6 +1606,9 @@ func staleBibleRuleV2Sheet(planDay int, section string, sheet homeworkV2SheetDoc
 			hasCitation = true
 		}
 	}
+	if planDay >= 61 {
+		return !hasCitation || questions != 6
+	}
 	return !hasCitation || questions < 15
 }
 

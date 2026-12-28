@@ -1,19 +1,21 @@
 ---
-description: Desde el día 59, Biblia es cita, fila en blanco y quince preguntas, sin explicación.
+description: Desde el día 59, Biblia es cita, fila en blanco y preguntas, sin explicación. Las clases nuevas llevan seis preguntas.
 alwaysApply: true
 ---
 
 # Biblia
 
-Desde el día 59, la materia Biblia no lleva explicación. La hoja empieza con la cita bíblica. Después va una fila en blanco. Después van las quince preguntas numeradas, de la 1 a la 15. La cita sale de las referencias de la ficha de ese día.
+Desde el día 59, la materia Biblia no lleva explicación. La hoja empieza con la cita bíblica. Después va una fila en blanco. Después van las preguntas numeradas. La cita sale de las referencias de la ficha de ese día.
 
-Los días 1 a 58 no se reescriben con esta regla. Esos días siguen el texto que ya tienen.
+Los días 1 a 58 no se reescriben con esta regla. Esos días siguen el texto que ya tienen. Los días 59 y 60 ya publicados conservan sus quince preguntas. Esta regla no reescribe esas hojas.
+
+Las clases nuevas de Biblia, desde el día 61, llevan seis preguntas numeradas, de la 1 a la 6: dos del Antiguo Testamento, dos de los libros de poesía o sabiduría, y dos del Nuevo Testamento. El Antiguo Testamento de esa cuenta es Génesis a Ester. La poesía o sabiduría es Job a Cantar de los Cantares, incluidos los Salmos. El Nuevo Testamento es Mateo a Apocalipsis.
 
 Biblia de 3er grado y de DT1 llevan la misma clase. El detalle está en `dt1-biblia.mdc`. Un feriado sigue en solo Biblia.
 
 La clase se crea en el creador, sobre la retícula, como dice `class-creator.mdc`. El hueco después de la cita es un fragmento `blanco` de una fila. La caja de respuesta empieza en la fila inmediata después de la pregunta.
 
-Las quince preguntas siguen el modelo del día 59, no el del día 58. Cada pregunta dice qué clase de respuesta pide: una oración, dos oraciones, una cita breve y una oración, una comparación, un proceso, o sí o no junto con la oración que lo justifica. La mayoría pide una oración o más. Un sí o no solo no alcanza. La respuesta esperada y el tipo van en `biblia.review.json` y no se imprimen en la hoja.
+Las preguntas de una clase nueva siguen el modelo de calidad del día 60, no el del día 58. Cada pregunta dice qué clase de respuesta pide: una oración, dos oraciones, una cita breve y una oración, una comparación, un proceso, o sí o no junto con la oración que lo justifica. La mayoría pide una oración o más. Un sí o no solo no alcanza. La respuesta esperada y el tipo van en `biblia.review.json` y no se imprimen en la hoja.
 
 En las clases nuevas de Biblia, la pregunta dice de forma explícita cada requisito que la revisión va a calificar, con la misma especificidad que la respuesta esperada, el ejemplo y la revisión. Si hay que explicar una distinción, la pregunta lo dice. Lo que la pregunta deja abierto se acepta con cualquier explicación válida. La revisión nunca es más específica que la pregunta. Esta regla no reescribe las preguntas de los días ya publicados. El detalle está en `class-creator.mdc`.
 
@@ -31,13 +33,13 @@ En las clases nuevas de Biblia, la pregunta misma pide esa cita, porque la revis
 
 ```text
 ❌ BAD: una explicación, «Lo que aprendes hoy», o un dibujo antes de las preguntas
-✅ GOOD: la cita, una fila en blanco, y las quince preguntas
-❌ BAD: tres preguntas, o un símbolo para dibujar, en lugar de las quince
-✅ GOOD: quince preguntas numeradas, cada una con su caja de respuesta en la fila siguiente
+✅ GOOD: la cita, una fila en blanco, y las preguntas
+❌ BAD: tres preguntas, o un símbolo para dibujar, en lugar de las seis de una clase nueva
+✅ GOOD: seis preguntas numeradas, dos del Antiguo Testamento, dos de poesía o sabiduría y dos del Nuevo Testamento, cada una con su caja de respuesta en la fila siguiente
 ❌ BAD: «Contesta sí o no» sin pedir la oración que lo justifica, como en el día 58
-✅ GOOD: cada pregunta dice el tipo de respuesta, como el día 59; si hay sí o no, también pide la oración
-❌ BAD: reescribir la Biblia del día 58 para cumplir esta regla
-✅ GOOD: el día 58 se queda como está; desde el día 59 la Biblia nueva nace así
+✅ GOOD: cada pregunta dice el tipo de respuesta, como el día 60; si hay sí o no, también pide la oración
+❌ BAD: reescribir la Biblia del día 58, del 59 o del 60 para cumplir el recuento de seis
+✅ GOOD: esos días se quedan como están; desde el día 61 la Biblia nueva nace con seis preguntas
 ❌ BAD: una pregunta de Biblia sin arreglo de citas, o una pregunta que pide cita y una respuesta sin cita que igual queda en 100
 ✅ GOOD: cada pregunta de Biblia publica `citations`; si la pregunta pide cita, una respuesta sin cita no queda perfecta; si la pregunta no pide cita, no se penaliza por no traerla
 ```

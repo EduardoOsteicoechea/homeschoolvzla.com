@@ -30,7 +30,7 @@ Desde el día 51, abre la ficha de ese día antes de redactar y escribe la hoja 
 
 La guía del año está en `docs/tercero-semanas-11-40.md`. De la ficha salen el proyecto de la semana (`weekProject`), la fase (`phase`) y, en cada materia, el objetivo, el aprendizaje, la meta (`canDo`), las dos actividades y las referencias. El aprendizaje de la ficha es la frase que empieza «Lo que aprendes hoy:».
 
-La hoja explica ese contenido con la voz de `class-redaccion.mdc` y las marcas de `class-sheet-format.mdc` y de `pedir-clases.mdc`: el ejemplo, un segundo caso en el mismo apartado, y quince preguntas con raya en Biblia, Lenguaje, Identidad, Ciencias e Inglés. No uses `@@FIG`. La pregunta no dice «en la imagen». La hoja va en español. La materia Inglés sigue en el programa. La clase y las preguntas van en la retícula de cuatro columnas del día 49. No uses `@@EN`, `@@COL` ni `@@TRES`. Matemática es la planilla del día 54, con exercise, A, B y el área verde. Conserva el proyecto, la fase, el objetivo y las dos actividades. No cambies el tema, no adelantes el de otra semana y no conviertas una referencia parcial o de un grado anterior en un desempeño de secundaria.
+La hoja explica ese contenido con la voz de `class-redaccion.mdc` y las marcas de `class-sheet-format.mdc` y de `pedir-clases.mdc`: el ejemplo, un segundo caso en el mismo apartado, y quince preguntas con raya en Lenguaje, Identidad, Ciencias e Inglés. Una Biblia nueva, desde el día 61, lleva seis preguntas con raya: dos del Antiguo Testamento, dos de poesía o sabiduría y dos del Nuevo Testamento. No uses `@@FIG`. La pregunta no dice «en la imagen». La hoja va en español. La materia Inglés sigue en el programa. La clase y las preguntas van en la retícula de cuatro columnas del día 49. No uses `@@EN`, `@@COL` ni `@@TRES`. Matemática es la planilla del día 54, con exercise, A, B y el área verde. Conserva el proyecto, la fase, el objetivo y las dos actividades. No cambies el tema, no adelantes el de otra semana y no conviertas una referencia parcial o de un grado anterior en un desempeño de secundaria.
 
 La fase decide la tarea:
 
@@ -46,7 +46,7 @@ Al generar una semana, escribe las siete materias de cada día lectivo de esa se
 
 Hasta el día 58, la hoja no queda publicada con solo el `.txt`. En el mismo cambio registra el texto para que `homeworkSources` lo sirva. No registres una figura de líneas para la pregunta: `@@FIG` no se usa.
 
-El mismo texto deja en la interfaz la hoja y los tres modos. No publiques una clase que abra solo en preguntas, salvo la Biblia de un repaso y la Biblia desde el día 59. La del repaso empieza en `@@HOJA`, con quince preguntas en tres bloques, como el día 53. Desde el día 59 la Biblia sigue `biblia.mdc`: no lleva explicación; la cita va arriba, con su fila en blanco, y después empiezan las preguntas.
+El mismo texto deja en la interfaz la hoja y los tres modos. No publiques una clase que abra solo en preguntas, salvo la Biblia de un repaso y la Biblia desde el día 59. La del repaso empieza en `@@HOJA`, con quince preguntas en tres bloques, como el día 53. Desde el día 59 la Biblia sigue `biblia.mdc`: no lleva explicación; la cita va arriba, con su fila en blanco, y después empiezan las preguntas. Una Biblia nueva lleva seis preguntas, no quince.
 
 - **Hoja.** El texto completo, en las columnas.
 - **Clase inmersiva.** Los párrafos de antes de `@@HOJA`, uno por vez y solo lectura, con flechas y «1 de n». Hacen falta títulos `## ` y párrafos. Si el archivo empieza en `@@HOJA`, este modo queda apagado.
@@ -59,7 +59,7 @@ El mismo texto deja en la interfaz la hoja y los tres modos. No publiques una cl
 ❌ BAD: el día 58 de Biblia, que es repaso, abre con párrafos y esconde las quince preguntas
 ✅ GOOD: la Biblia del repaso empieza en @@HOJA, con quince preguntas en tres bloques
 ❌ BAD: el día 59 de Biblia abre con una explicación y las preguntas no empiezan por la cita
-✅ GOOD: desde el día 59, Biblia empieza en @@HOJA; la cita va arriba, con su fila en blanco, y después las quince preguntas (`biblia.mdc`)
+✅ GOOD: desde el día 59, Biblia empieza en @@HOJA; la cita va arriba, con su fila en blanco, y después las preguntas (`biblia.mdc`). Una clase nueva lleva seis: dos del Antiguo Testamento, dos de poesía o sabiduría y dos del Nuevo Testamento
 ```
 
 ```text
