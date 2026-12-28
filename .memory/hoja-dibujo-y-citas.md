@@ -16,6 +16,23 @@ En la actividad inmersiva y en el par inmersivo, debajo de Deshacer, hay un bot�
 
 En la actividad inmersiva el estudiante no pasa a la pregunta siguiente hasta que la pregunta abierta queda en 100. Los cuadritos de las preguntas se quedan grises hasta que cada una queda perfectamente calificada, en 100. Un puntaje menor que 100 no pinta el cuadrito. Así el estudiante produce una respuesta correcta antes de avanzar.
 
+## Continuar con puntaje 100
+
+Esta regla vive junta en tres sitios. Un cambio en uno exige el mismo cambio en los otros dos:
+
+- código: `frontend/js/pages/v2-clases.js`, función `continuePerfectAsk`
+- documentación: `docs/continuar-puntaje-perfecto.md`
+- regla de Cursor: `.cursor/rules/continuar-puntaje-perfecto.mdc`
+
+Cuando una pregunta queda completamente aprobada, con puntaje 100, y el usuario pulsa Continuar:
+
+- Si la clase estaba antes en actividad inmersiva, se abre la pregunta siguiente en ese modo inmersivo.
+- Si esa pregunta perfectamente calificada es la última, se abre la vista de la hoja completa.
+
+Un puntaje menor que 100 no toma este camino de Continuar.
+
+La revisión, la réplica y el avance de la actividad se quedan como están, salvo este camino de Continuar.
+
 ## Citas de Biblia
 
 Solo en Biblia: cada pregunta lleva un arreglo de citas posibles, `citations`, en `biblia.review.json`. La revisión exige una cita bíblica solo cuando la pregunta la pide. Si la pregunta pide esa cita, faltar la cita es un fallo: el contenido no queda en 100. Si la pregunta no pide una cita, no se penaliza la respuesta por no traerla. Las citas posibles de la metadata no añaden un requisito que la pregunta no dijo. En las clases nuevas, la pregunta misma pide la cita. Esta regla no reescribe las preguntas de los días ya publicados.

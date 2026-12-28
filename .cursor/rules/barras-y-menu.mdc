@@ -158,6 +158,8 @@ Se abre en la clase inmersiva, en la actividad, en el par y en el dictado. Cuadr
 
 En la actividad inmersiva el estudiante no pasa a la pregunta siguiente hasta que la pregunta abierta queda en 100. Los cuadritos de las preguntas se quedan grises hasta que cada una queda perfectamente calificada, en 100. Un puntaje menor que 100 no pinta el cuadrito de verde, de amarillo ni de rojo.
 
+Cuando una pregunta queda en 100 y el usuario pulsa Continuar, si la clase estaba antes en actividad inmersiva se abre la pregunta siguiente en ese modo; si esa pregunta es la última, se abre la vista de la hoja completa. Un puntaje menor que 100 no toma este camino. Esa regla vive junta en `frontend/js/pages/v2-clases.js` (`continuePerfectAsk`), `docs/continuar-puntaje-perfecto.md` y `.cursor/rules/continuar-puntaje-perfecto.mdc`.
+
 ### Barra de preguntas
 
 Solo en el par, entre la clase y la pregunta. Los mismos cuadritos y las mismas flechas, para las preguntas.
