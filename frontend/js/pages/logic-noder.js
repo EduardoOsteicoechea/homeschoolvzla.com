@@ -12,6 +12,7 @@ const KINDS = {
   hermeneutic: "Condición hermenéutica",
   premiseSet: "Conjunto de premisas",
   hermeneuticSet: "Hermeneutic set",
+  statement: "Análisis de enunciado",
   conclusion: "Conclusión",
 };
 const ZOOM_MIN = 0.25;
@@ -386,7 +387,7 @@ function nodeById(id) {
 function canWire(fromKind, toKind) {
   if (toKind === "premiseSet") return fromKind === "premise";
   if (toKind === "hermeneuticSet") return fromKind === "hermeneutic";
-  if (toKind === "conclusion") return fromKind === "premiseSet" || fromKind === "hermeneuticSet";
+  if (toKind === "conclusion") return fromKind === "premiseSet" || fromKind === "hermeneuticSet" || fromKind === "statement";
   return false;
 }
 
@@ -395,7 +396,8 @@ function inputAccepts(node, fromKind, socket) {
   if (node.kind === "conclusion") {
     if (socket === "premiseSet") return fromKind === "premiseSet";
     if (socket === "hermeneuticSet") return fromKind === "hermeneuticSet";
-    return fromKind === "premiseSet" || fromKind === "hermeneuticSet";
+    if (socket === "statement") return fromKind === "statement";
+    return fromKind === "premiseSet" || fromKind === "hermeneuticSet" || fromKind === "statement";
   }
   return canWire(fromKind, node.kind);
 }
@@ -610,6 +612,7 @@ function buildNode(node) {
   if (node.kind === "conclusion") {
     body.append(socketEl(node, "in", "premiseSet", "Conjunto de premisas"));
     body.append(socketEl(node, "in", "hermeneuticSet", "Hermeneutic set"));
+    body.append(socketEl(node, "in", "statement", "Análisis de enunciado"));
   } else if (node.kind === "premiseSet" || node.kind === "hermeneuticSet") {
     body.append(socketEl(node, "in", "in", "Entrada"));
   }
@@ -1052,11 +1055,12 @@ function graphPayload() {
   if (!conclusion) return null;
   const premiseWire = state.session.wires.find((wire) => wire.to === conclusion.id && nodeById(wire.from)?.kind === "premiseSet");
   const hermeneuticWire = state.session.wires.find((wire) => wire.to === conclusion.id && nodeById(wire.from)?.kind === "hermeneuticSet");
-  if (!premiseWire || !hermeneuticWire) return null;
+  const statementWire = state.session.wires.find((wire) => wire.to === conclusion.id && nodeById(wire.from)?.kind === "statement");
+  if (!premiseWire || !hermeneuticWire || !statementWire) return null;
   const premises = state.session.wires.filter((wire) => wire.to === premiseWire.from).map((wire) => nodeById(wire.from)).filter(Boolean);
   const hermeneutics = state.session.wires.filter((wire) => wire.to === hermeneuticWire.from).map((wire) => nodeById(wire.from)).filter(Boolean);
   if (!premises.length || !hermeneutics.length) return null;
-  return { conclusion, premises, hermeneutics, premiseSet: nodeById(premiseWire.from), hermeneuticSet: nodeById(hermeneuticWire.from) };
+  return { conclusion, premises, hermeneutics, premiseSet: nodeById(premiseWire.from), hermeneuticSet: nodeById(hermeneuticWire.from), statement: nodeById(statementWire.from) };
 }
 
 async function imagesFor(graph, includeConclusion) {
@@ -1066,6 +1070,7 @@ async function imagesFor(graph, includeConclusion) {
   if (graph.premiseSet) rows.push({ node: graph.premiseSet, label: "Conjunto de premisas" });
   graph.hermeneutics.forEach((node, index) => rows.push({ node, label: `Condición hermenéutica ${index + 1}` }));
   if (graph.hermeneuticSet) rows.push({ node: graph.hermeneuticSet, label: "Hermeneutic set" });
+  if (graph.statement) rows.push({ node: graph.statement, label: "Análisis de enunciado" });
   if (includeConclusion) rows.push({ node: graph.conclusion, label: "Conclusión" });
   for (const row of rows) {
     const svg = row.node.svg || `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${PAD.w} ${PAD.h}"></svg>`;
@@ -1080,7 +1085,7 @@ async function imagesFor(graph, includeConclusion) {
 async function runConclude() {
   const graph = graphPayload();
   if (!graph) {
-    apiFail("Conecta las premisas a un conjunto, las condiciones a un hermeneutic set, y esos dos conjuntos a la conclusión.");
+    apiFail("Conecta las premisas a un conjunto, las condiciones a un hermeneutic set, el análisis de enunciado y esos tres nodos a la conclusión.");
     return;
   }
   setStatus("Generando la conclusión…");
@@ -1109,7 +1114,7 @@ async function runConclude() {
 async function runAnalyze() {
   const graph = graphPayload();
   if (!graph) {
-    apiFail("Conecta las premisas a un conjunto, las condiciones a un hermeneutic set, y esos dos conjuntos a la conclusión.");
+    apiFail("Conecta las premisas a un conjunto, las condiciones a un hermeneutic set, el análisis de enunciado y esos tres nodos a la conclusión.");
     return;
   }
   setStatus("Analizando el argumento…");

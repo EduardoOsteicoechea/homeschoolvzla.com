@@ -70,7 +70,7 @@ func (a *App) logicNoderSessions() *mongo.Collection {
 
 func logicNoderKindOK(kind string) bool {
 	switch kind {
-	case "premise", "hermeneutic", "premiseSet", "hermeneuticSet", "conclusion":
+	case "premise", "hermeneutic", "premiseSet", "hermeneuticSet", "statement", "conclusion":
 		return true
 	}
 	return false
@@ -192,7 +192,7 @@ func logicNoderWireOK(fromKind, toKind string) bool {
 	case "hermeneuticSet":
 		return fromKind == "hermeneutic"
 	case "conclusion":
-		return fromKind == "premiseSet" || fromKind == "hermeneuticSet"
+		return fromKind == "premiseSet" || fromKind == "hermeneuticSet" || fromKind == "statement"
 	}
 	return false
 }
@@ -217,7 +217,7 @@ func logicNoderGraphOK(nodes []logicNoderNode, wires []logicNoderWire) error {
 		}
 		inCount[wire.To][from.Kind]++
 		if to.Kind == "conclusion" {
-			if inCount[wire.To]["premiseSet"] > 1 || inCount[wire.To]["hermeneuticSet"] > 1 {
+			if inCount[wire.To]["premiseSet"] > 1 || inCount[wire.To]["hermeneuticSet"] > 1 || inCount[wire.To]["statement"] > 1 {
 				return fmt.Errorf("conclusion-inputs")
 			}
 		}
@@ -383,7 +383,7 @@ func logicNoderExtractJSON(text string) string {
 func logicNoderSystem(inputs []string, task string) string {
 	var b strings.Builder
 	b.WriteString("Eres el analista de Logic Noder. Lees la letra manuscrita de cada recuadro. ")
-	b.WriteString("Las premisas, las condiciones hermenéuticas y la conclusión se escriben a mano. ")
+	b.WriteString("Las premisas, las condiciones hermenéuticas, el enunciado a analizar y la conclusión se escriben a mano. ")
 	b.WriteString("Respondes en español. Devuelves solo un objeto JSON, sin markdown.\n")
 	b.WriteString(task)
 	kept := 0
@@ -457,6 +457,7 @@ type logicNoderGraph struct {
 	Conclusion     logicNoderNode
 	PremiseSet     logicNoderNode
 	HermeneuticSet logicNoderNode
+	Statement      logicNoderNode
 	Premises       []logicNoderNode
 	Hermeneutics   []logicNoderNode
 }
@@ -478,8 +479,8 @@ func logicNoderReadyGraph(doc logicNoderSession) (logicNoderGraph, error) {
 	var chosen logicNoderGraph
 	found := false
 	for _, conclusion := range conclusions {
-		var premiseSetID, hermeneuticSetID string
-		premiseN, hermeneuticN := 0, 0
+		var premiseSetID, hermeneuticSetID, statementID string
+		premiseN, hermeneuticN, statementN := 0, 0, 0
 		for _, wire := range doc.Wires {
 			if wire.To != conclusion.ID {
 				continue
@@ -493,14 +494,19 @@ func logicNoderReadyGraph(doc logicNoderSession) (logicNoderGraph, error) {
 				hermeneuticSetID = from.ID
 				hermeneuticN++
 			}
+			if from.Kind == "statement" {
+				statementID = from.ID
+				statementN++
+			}
 		}
-		if premiseN != 1 || hermeneuticN != 1 {
+		if premiseN != 1 || hermeneuticN != 1 || statementN != 1 {
 			continue
 		}
 		graph := logicNoderGraph{
 			Conclusion:     conclusion,
 			PremiseSet:     byID[premiseSetID],
 			HermeneuticSet: byID[hermeneuticSetID],
+			Statement:      byID[statementID],
 		}
 		for _, wire := range doc.Wires {
 			if wire.To == premiseSetID {
@@ -551,7 +557,7 @@ func (a *App) postLogicNoderConcludeHandler(w http.ResponseWriter, r *http.Reque
 	}
 	graph, err := logicNoderReadyGraph(*doc)
 	if err != nil {
-		writeErr(w, r, http.StatusBadRequest, "invalid_request", "Conecta un conjunto de premisas y un conjunto hermenéutico a la conclusión.")
+		writeErr(w, r, http.StatusBadRequest, "invalid_request", "Conecta un conjunto de premisas, un conjunto hermenéutico y el análisis de enunciado a la conclusión.")
 		return
 	}
 	images, labels, err := logicNoderImagesFromRequest(r)
@@ -559,11 +565,11 @@ func (a *App) postLogicNoderConcludeHandler(w http.ResponseWriter, r *http.Reque
 		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
 		return
 	}
-	system := logicNoderSystem(doc.Inputs, `Tarea: genera una conclusión a partir del conjunto de premisas y del conjunto hermenéutico.
+	system := logicNoderSystem(doc.Inputs, `Tarea: genera una conclusión que analice el enunciado escrito en el recuadro de análisis de enunciado, a la luz del conjunto de premisas y del conjunto hermenéutico.
 Forma: {"conclusion":"la conclusión en una o más oraciones"}
-La conclusión tiene que seguir las premisas y las condiciones hermenéuticas. No inventes una premisa que no esté escrita.`)
+El enunciado es la premisa que se juzga. La conclusión dice si ese enunciado se sostiene, y cómo, según las premisas y las condiciones hermenéuticas. No inventes una premisa que no esté escrita.`)
 	prompt := logicNoderPromptLabels(labels, images)
-	prompt += fmt.Sprintf("Premisas en orden: %d. Condiciones hermenéuticas: %d.\n", len(graph.Premises), len(graph.Hermeneutics))
+	prompt += fmt.Sprintf("Premisas en orden: %d. Condiciones hermenéuticas: %d. El análisis de enunciado es el recuadro que se juzga a la luz de esas premisas y de esas condiciones.\n", len(graph.Premises), len(graph.Hermeneutics))
 	if text := strings.TrimSpace(doc.GeneratedConclusion); text != "" {
 		prompt += "Conclusión generada antes: " + text + "\n"
 	}
@@ -607,7 +613,7 @@ func (a *App) postLogicNoderAnalyzeHandler(w http.ResponseWriter, r *http.Reques
 	}
 	graph, err := logicNoderReadyGraph(*doc)
 	if err != nil {
-		writeErr(w, r, http.StatusBadRequest, "invalid_request", "Conecta un conjunto de premisas y un conjunto hermenéutico a la conclusión.")
+		writeErr(w, r, http.StatusBadRequest, "invalid_request", "Conecta un conjunto de premisas, un conjunto hermenéutico y el análisis de enunciado a la conclusión.")
 		return
 	}
 	images, labels, err := logicNoderImagesFromRequest(r)
@@ -615,11 +621,11 @@ func (a *App) postLogicNoderAnalyzeHandler(w http.ResponseWriter, r *http.Reques
 		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
 		return
 	}
-	system := logicNoderSystem(doc.Inputs, `Tarea: analiza el conjunto de premisas, el conjunto hermenéutico y la conclusión. Califica la solidez del argumento de 0 a 100.
+	system := logicNoderSystem(doc.Inputs, `Tarea: analiza el enunciado escrito en el recuadro de análisis de enunciado, a la luz del conjunto de premisas y del conjunto hermenéutico, y también la conclusión. Califica la solidez de ese juicio de 0 a 100.
 Forma: {"score":0,"reasoning":"por qué quedó ese puntaje"}
-score es un entero de 0 a 100. 100 solo si el argumento es sólido. reasoning no puede quedar vacío.`)
+El enunciado es la premisa que se juzga. score es un entero de 0 a 100. 100 solo si el enunciado y la conclusión se sostienen a la luz de las premisas y de las condiciones hermenéuticas. reasoning no puede quedar vacío.`)
 	prompt := logicNoderPromptLabels(labels, images)
-	prompt += fmt.Sprintf("Premisas en orden: %d. Condiciones hermenéuticas: %d.\n", len(graph.Premises), len(graph.Hermeneutics))
+	prompt += fmt.Sprintf("Premisas en orden: %d. Condiciones hermenéuticas: %d. El análisis de enunciado es el recuadro que se juzga a la luz de esas premisas y de esas condiciones.\n", len(graph.Premises), len(graph.Hermeneutics))
 	if text := strings.TrimSpace(doc.GeneratedConclusion); text != "" {
 		prompt += "Conclusión generada: " + text + "\n"
 	}
