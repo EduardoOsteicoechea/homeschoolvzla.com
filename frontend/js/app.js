@@ -240,6 +240,7 @@ function mountSiteChrome() {
     menuLink("/app/v2/marketplace", "storefront", "Marketplace", "auth"),
     menuLink("/app/planes", "payments", "Planes", "admin"),
     menuLink("/app/xray", "biotech", "X-ray", "auth"),
+    menuLink("/app/logic-noder", "account_tree", "Logic Noder", "auth"),
     menuLink("/app/clavesapi", "key", "Claves de API", "admin"),
     menuLink("/app/agentes", "smart_toy", "Agentes de IA", "admin"),
     logout,

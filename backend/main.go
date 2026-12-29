@@ -108,6 +108,9 @@ func main() {
 	if _, err = app.sheetLayouts().Indexes().CreateOne(boot, mongo.IndexModel{Keys: bson.D{{Key: "day", Value: 1}, {Key: "section", Value: 1}}, Options: options.Index().SetUnique(true)}); err != nil {
 		log.Fatal(err)
 	}
+	if _, err = app.logicNoderSessions().Indexes().CreateOne(boot, mongo.IndexModel{Keys: bson.D{{Key: "userId", Value: 1}, {Key: "updatedAt", Value: -1}}}); err != nil {
+		log.Fatal(err)
+	}
 	if err = app.ensureAdmin(boot); err != nil {
 		log.Fatal(err)
 	}
@@ -239,6 +242,12 @@ func main() {
 	mux.HandleFunc("POST /api/eoschool/curriculum/homework-v2/request", app.postHomeworkV2RequestHandler)
 	mux.HandleFunc("POST /api/eoschool/curriculum/homework-v2/tutor", app.postHomeworkV2TutorHandler)
 	mux.HandleFunc("GET /api/eoschool/curriculum/homework-v2/xray", app.getHomeworkV2XrayHandler)
+	mux.HandleFunc("GET /api/logic-noder/sessions", app.listLogicNoderSessionsHandler)
+	mux.HandleFunc("POST /api/logic-noder/sessions", app.createLogicNoderSessionHandler)
+	mux.HandleFunc("GET /api/logic-noder/sessions/{id}", app.getLogicNoderSessionHandler)
+	mux.HandleFunc("PUT /api/logic-noder/sessions/{id}", app.putLogicNoderSessionHandler)
+	mux.HandleFunc("POST /api/logic-noder/sessions/{id}/conclude", app.postLogicNoderConcludeHandler)
+	mux.HandleFunc("POST /api/logic-noder/sessions/{id}/analyze", app.postLogicNoderAnalyzeHandler)
 	mux.HandleFunc("PUT /api/eoschool/curriculum/homework-v2/presence", app.putHomeworkV2PresenceHandler)
 	mux.HandleFunc("GET /api/eoschool/curriculum/homework-v2/fragments", app.getHomeworkV2FragmentsHandler)
 	mux.HandleFunc("PUT /api/eoschool/curriculum/homework-v2/fragment", app.putHomeworkV2FragmentHandler)

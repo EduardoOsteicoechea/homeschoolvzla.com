@@ -44,9 +44,10 @@ Lista, en este orden, y cada uno solo si el rol lo permite:
 16. Marketplace
 17. Planes (admin)
 18. X-ray
-19. Claves de API (admin)
-20. Agentes de IA (admin)
-21. Salir (con sesión)
+19. Logic Noder (`/app/logic-noder`)
+20. Claves de API (admin)
+21. Agentes de IA (admin)
+22. Salir (con sesión)
 
 En tableta y en escritorio la lista va en dos columnas: Inicio en la primera y Clases en la segunda. En el teléfono, en cualquier página, la lista va en una columna: Inicio primero y Clases segundo, debajo de Inicio.
 

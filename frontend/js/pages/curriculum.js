@@ -1,4 +1,4 @@
-import { shellReady, firstStudentKey } from "/js/app.js?v=3";
+import { shellReady, firstStudentKey } from "/js/app.js?v=4";
 import { routeStudentKey, routeSemester, syncStudentSelect } from "/js/lib/routes.js";
 import { initStandardsDots } from "/js/lib/standards-dots.js?v=5";
 import { initCurriculumDayCollapse } from "/js/lib/eoschool-curriculum-day-collapse.js";
