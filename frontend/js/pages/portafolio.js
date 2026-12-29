@@ -1,4 +1,4 @@
-import { shellReady } from "/js/app.js?v=3";
+import { shellReady } from "/js/app.js?v=4";
 if (!(await shellReady)) await new Promise(() => {});
 import { studentPath, routeSemester, routeStudentKey } from "/js/lib/routes.js";
 import {

@@ -1,4 +1,4 @@
-import { shellReady } from "/js/app.js?v=3";
+import { shellReady } from "/js/app.js?v=4";
 import { apiSend } from "/js/lib/api.js";
 import { showErrorModal } from "/js/lib/error-modal.js";
 

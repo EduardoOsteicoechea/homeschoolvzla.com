@@ -237,6 +237,7 @@
 | web | Las preguntas de una clase de Biblia van siempre sobre los pasajes de la lectura de ese día. El día 61 pregunta 6 vuelve a Juan 11. También se corrigen las preguntas de los días 56, 58 y 63 que citaban un pasaje ajeno. | El pasaje de la semana se había colado en preguntas de un día que leía otro capítulo. |
 | web | En la actividad inmersiva y en el par inmersivo, el texto del recuadro de pregunta mide 0,765 del tamaño de la hoja: 3,06 mm en Líneas y 2,295 mm en Filas y en Reticular. El recuadro de respuesta no cambia. La vista de hoja conserva 4 mm en Líneas y 3 mm en Filas y en Reticular. | Esos dos modos ya medían 0,9 del tamaño de la hoja, y Eduardo pidió esa letra un 0,85 de ese tamaño actual, sin tocar la respuesta ni la hoja. |
 | web | Clases v2 lista las semanas 1 a 11. Los días 1 a 40 muestran el plan. Los días 41 a 55 abren la hoja, la tinta y la nota de v1, en solo lectura, sin lápiz, revisión, foto nueva ni regenerar. | Eduardo pidió ver esas semanas exactamente como están, sin tocarlas. |
+| web | Logic Noder abre en `/app/logic-noder`. El lienzo tiene premisas, condiciones hermenéuticas, conjuntos y conclusión, cada nodo con escritura a mano. DeepSeek genera la conclusión y califica la solidez de 0 a 100. Cada sesión se guarda por usuario. | Eduardo pidió esa herramienta el 29 de diciembre de 2026. |
 
 ## Siguiente, en orden
 

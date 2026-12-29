@@ -1,4 +1,4 @@
-import { shellReady } from "/js/app.js?v=3";
+import { shellReady } from "/js/app.js?v=4";
 if (!(await shellReady)) await new Promise(() => {});
 import { mountSheetPreview } from "/js/lib/sheet-preview.js";
 import { onAstroPageLoad } from "/js/lib/productGate.js";

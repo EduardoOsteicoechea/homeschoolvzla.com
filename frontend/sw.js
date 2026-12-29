@@ -1,7 +1,7 @@
-const CACHE = "hs-shell-v274";
+const CACHE = "hs-shell-v276";
 const SHELL = [
   "/css/site.css",
-  "/js/app.js?v=3",
+  "/js/app.js?v=4",
   "/js/lib/chat-tray.js",
   // "/js/pages/actividades-editor.js",
   "/js/lib/api.js",
@@ -17,6 +17,7 @@ const SHELL = [
   "/js/pages/v2-clases.js",
   "/js/pages/v2-creador.js",
   "/js/pages/v2-marketplace.js",
+  "/js/pages/logic-noder.js",
   "/js/lib/eoschool-homework-sheet.js",
   "/js/lib/eoschool-curriculum-treats.js",
   "/js/lib/eoschool-curriculum-api.js",
@@ -26,6 +27,7 @@ const SHELL = [
   "/app/v2/clases/index.html",
   "/app/v2/creador/index.html",
   "/app/v2/marketplace/index.html",
+  "/app/logic-noder/index.html",
 ];
 
 // Nested /app/portafolio/ and /app/trabajosemestral/ paths are not files.
@@ -52,6 +54,7 @@ function shellPath(url) {
   // if (path === "/app/clases" || path.startsWith("/app/clases/")) return true;
   // if (path.startsWith("/app/actividades/editor")) return true;
   if (path.startsWith("/app/v2/")) return true;
+  if (path.startsWith("/app/logic-noder")) return true;
   return false;
 }
 
