@@ -17,10 +17,17 @@ const KINDS = {
 const ZOOM_MIN = 0.25;
 const ZOOM_MAX = 2.5;
 const GRID = 24;
+const STROKE_MIN = 0.05;
+const STROKE_MAX = 1;
+const INK_COLORS = paletteColors();
 
 const root = document.querySelector("[data-logic-noder]");
 const banner = root.querySelector("[data-banner]");
 const side = root.querySelector("[data-side]");
+const drawRail = root.querySelector("[data-draw-rail]");
+const drawTools = root.querySelector("[data-draw-tools]");
+const drawCollapse = root.querySelector("[data-draw-collapse]");
+const expandHost = root.querySelector("[data-expand]");
 const board = root.querySelector("[data-board]");
 const world = root.querySelector("[data-world]");
 const nodesHost = root.querySelector("[data-nodes]");
@@ -44,7 +51,19 @@ const state = {
   zoom: 1,
   pointers: new Map(),
   gesture: null,
+  tool: "draw",
+  color: "#0b0b0c",
+  stroke: 0.17,
+  expanded: "",
+  undo: new Map(),
 };
+let colorModal = null;
+let strokeModal = null;
+let colorWheel = null;
+let colorValue = null;
+let inkH = 0;
+let inkS = 0;
+let inkV = 0;
 
 await requireService("homescool", { requireSubscription: true });
 await refreshAuthSession();
@@ -72,12 +91,26 @@ window.addEventListener("keydown", onKey);
 window.addEventListener("resize", () => {
   applyView();
   paintWires();
+  if (state.expanded) placeExpand();
 });
+
+drawCollapse.addEventListener("click", () => {
+  const collapsed = drawRail.dataset.collapsed !== "true";
+  drawRail.dataset.collapsed = collapsed ? "true" : "false";
+  drawCollapse.setAttribute("aria-expanded", String(!collapsed));
+  drawCollapse.setAttribute("aria-label", collapsed ? "Desplegar actividad" : "Plegar actividad");
+  drawCollapse.querySelector(".material-symbols-outlined").textContent = collapsed ? "chevron_right" : "chevron_left";
+  if (state.expanded) placeExpand();
+});
+buildColorModal();
+buildStrokeModal();
+paintDrawRail();
 
 await loadHistory();
 if (state.sessions[0]) await openSession(state.sessions[0].id);
 else await newSession();
 side.hidden = false;
+drawRail.hidden = false;
 board.hidden = false;
 applyView();
 paintWires();
@@ -181,9 +214,12 @@ function applySession(doc) {
   state.selectedNode = "";
   state.selectedWire = "";
   state.gesture = null;
+  state.expanded = "";
+  state.undo = new Map();
   state.panX = 48;
   state.panY = 48;
   state.zoom = 1;
+  hideExpand();
   paintAll();
 }
 
@@ -281,12 +317,66 @@ function addNode(kind) {
   queueSave();
 }
 
+function syncNodeInk(node, source) {
+  const canvas = nodesHost.querySelector(`[data-node="${CSS.escape(node.id)}"] .v2-item__ink`);
+  if (canvas && canvas !== source) canvas.innerHTML = source.innerHTML;
+  const expanded = expandHost.querySelector(".v2-item__ink");
+  if (expanded && expanded !== source) expanded.innerHTML = source.innerHTML;
+}
+
 function collectInk() {
   if (!state.session) return;
   for (const node of state.session.nodes) {
-    const svg = nodesHost.querySelector(`[data-node="${CSS.escape(node.id)}"] .v2-item__ink`);
+    const expanded = state.expanded === node.id ? expandHost.querySelector(".v2-item__ink") : null;
+    const svg = expanded || nodesHost.querySelector(`[data-node="${CSS.escape(node.id)}"] .v2-item__ink`);
     if (svg) node.svg = svgFromInk(svg, PAD);
   }
+}
+
+function activeInk() {
+  if (state.expanded) return expandHost.querySelector(".v2-item__ink");
+  if (!state.selectedNode) return null;
+  return nodesHost.querySelector(`[data-node="${CSS.escape(state.selectedNode)}"] .v2-item__ink`);
+}
+
+function inkTargetId() {
+  return state.expanded || state.selectedNode;
+}
+
+function pushUndo(id, html) {
+  if (!id) return;
+  const stack = state.undo.get(id) || [];
+  stack.push(html);
+  if (stack.length > 40) stack.shift();
+  state.undo.set(id, stack);
+}
+
+function undoLast() {
+  const id = inkTargetId();
+  const svg = activeInk();
+  const stack = id ? state.undo.get(id) : null;
+  if (!svg || !stack?.length) return;
+  svg.innerHTML = stack.pop();
+  const node = nodeById(id);
+  if (node) {
+    node.svg = svgFromInk(svg, PAD);
+    syncNodeInk(node, svg);
+  }
+  paintDrawRail();
+  queueSave();
+}
+
+function clearCurrentFragment() {
+  const id = inkTargetId();
+  const svg = activeInk();
+  const node = nodeById(id);
+  if (!svg || !node) return;
+  pushUndo(id, svg.innerHTML);
+  svg.replaceChildren();
+  node.svg = svgFromInk(svg, PAD);
+  syncNodeInk(node, svg);
+  paintDrawRail();
+  queueSave();
 }
 
 function nodeById(id) {
@@ -344,7 +434,117 @@ function paintNodes() {
   for (const node of state.session?.nodes || []) {
     nodesHost.append(buildNode(node));
   }
+  if (state.expanded) showExpand(state.expanded);
+  paintDrawRail();
   requestAnimationFrame(paintWires);
+}
+
+function bindNodeInk(svg, node) {
+  svg.addEventListener("pointerdown", () => {
+    if (state.tool === "pan") return;
+    pushUndo(node.id, svg.innerHTML);
+  }, true);
+  bindInk(svg, PAD, {
+    tool: () => state.tool,
+    color: () => state.color,
+    stroke: () => state.stroke,
+    dash: () => false,
+    brush: () => "grafito",
+    draw: () => {
+      node.svg = svgFromInk(svg, PAD);
+      syncNodeInk(node, svg);
+      paintDrawRail();
+      queueSave();
+    },
+  });
+}
+
+function siteRailRight() {
+  const rail = document.querySelector("[data-site-rail], .site-rail");
+  return rail ? rail.getBoundingClientRect().right : 0;
+}
+
+function placeExpand() {
+  const siteRight = siteRailRight();
+  drawRail.style.position = "fixed";
+  drawRail.style.top = "0";
+  drawRail.style.bottom = "0";
+  drawRail.style.left = `${siteRight}px`;
+  drawRail.style.zIndex = "15";
+  const railBox = drawRail.getBoundingClientRect();
+  expandHost.style.left = `${Math.max(siteRight, railBox.right)}px`;
+  expandHost.style.top = "0";
+  expandHost.style.right = "0";
+  expandHost.style.bottom = "0";
+}
+
+function clearExpandPlace() {
+  drawRail.style.position = "";
+  drawRail.style.top = "";
+  drawRail.style.bottom = "";
+  drawRail.style.left = "";
+  drawRail.style.zIndex = "";
+  expandHost.style.left = "";
+}
+
+function hideExpand() {
+  state.expanded = "";
+  expandHost.hidden = true;
+  expandHost.replaceChildren();
+  clearExpandPlace();
+}
+
+function expandNode(id) {
+  collectInk();
+  selectNode(id);
+  state.expanded = id;
+  showExpand(id);
+  paintDrawRail();
+}
+
+function showExpand(id) {
+  const node = nodeById(id);
+  if (!node) {
+    hideExpand();
+    return;
+  }
+  expandHost.hidden = false;
+  placeExpand();
+  expandHost.replaceChildren();
+  const head = document.createElement("div");
+  head.className = "logic-noder__expand-head";
+  const title = document.createElement("p");
+  title.className = "logic-noder__expand-title";
+  title.textContent = node.title || KINDS[node.kind] || node.kind;
+  const fold = document.createElement("button");
+  fold.type = "button";
+  fold.className = "logic-noder__icon";
+  fold.title = "Plegar";
+  fold.setAttribute("aria-label", "Plegar");
+  fold.innerHTML = '<span class="material-symbols-outlined" aria-hidden="true">close_fullscreen</span>';
+  fold.addEventListener("click", () => {
+    collectInk();
+    hideExpand();
+    paintNodes();
+  });
+  head.append(title, fold);
+  const wrap = document.createElement("div");
+  wrap.className = "logic-noder__expand-pad";
+  const pad = document.createElement("div");
+  pad.className = "logic-noder__pad";
+  const stage = document.createElement("div");
+  stage.className = "logic-noder__stage";
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("class", "v2-item__ink");
+  svg.setAttribute("viewBox", `0 0 ${PAD.w} ${PAD.h}`);
+  svg.setAttribute("preserveAspectRatio", "none");
+  if (node.svg) svg.innerHTML = innerSVG(node.svg);
+  stage.append(svg);
+  drawAnswerGuides(stage, PAD, "lines");
+  pad.append(stage);
+  wrap.append(pad);
+  expandHost.append(head, wrap);
+  bindNodeInk(svg, node);
 }
 
 function buildNode(node) {
@@ -384,10 +584,24 @@ function buildNode(node) {
     state.session.nodes = state.session.nodes.filter((row) => row.id !== node.id);
     state.session.wires = state.session.wires.filter((wire) => wire.from !== node.id && wire.to !== node.id);
     if (state.selectedNode === node.id) state.selectedNode = "";
+    if (state.expanded === node.id) hideExpand();
     paintNodes();
     queueSave();
   });
-  head.append(title, drop);
+  const grow = document.createElement("button");
+  grow.type = "button";
+  grow.className = "logic-noder__icon";
+  grow.title = "Expandir";
+  grow.setAttribute("aria-label", "Expandir");
+  grow.innerHTML = '<span class="material-symbols-outlined" aria-hidden="true">open_in_full</span>';
+  grow.addEventListener("click", (event) => {
+    event.stopPropagation();
+    expandNode(node.id);
+  });
+  const tools = document.createElement("div");
+  tools.className = "logic-noder__node-tools";
+  tools.append(grow, drop);
+  head.append(title, tools);
   bindHeaderDrag(head, node, card);
 
   const body = document.createElement("div");
@@ -429,17 +643,7 @@ function buildNode(node) {
     selectNode(node.id);
     event.stopPropagation();
   });
-  bindInk(svg, PAD, {
-    tool: () => "draw",
-    color: () => "#0b0b0c",
-    stroke: () => 0.17,
-    dash: () => false,
-    brush: () => "grafito",
-    draw: () => {
-      node.svg = svgFromInk(svg, PAD);
-      queueSave();
-    },
-  });
+  bindNodeInk(svg, node);
   body.append(pad);
 
   if (node.kind === "premiseSet") {
@@ -505,6 +709,7 @@ function selectNode(id) {
     if (card.dataset.node === id) card.dataset.selected = "";
     else delete card.dataset.selected;
   });
+  paintDrawRail();
   paintWires();
 }
 
@@ -613,7 +818,7 @@ function onBoardWheel(event) {
 }
 
 function onBoardPointerDown(event) {
-  if (event.target.closest(".logic-noder__node, [data-socket], .logic-noder__wire-hit")) return;
+  if (event.target.closest(".logic-noder__node, [data-socket], .logic-noder__wire-hit, [data-expand]")) return;
   state.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
   if (state.pointers.size === 2) {
     const pts = [...state.pointers.values()];
@@ -748,6 +953,12 @@ function socketAt(clientX, clientY, radius = 22) {
 function onKey(event) {
   if (event.target.closest("textarea, input")) return;
   if (event.key === "Escape") {
+    if (state.expanded) {
+      collectInk();
+      hideExpand();
+      paintNodes();
+      return;
+    }
     state.gesture = null;
     paintWires();
     return;
@@ -924,4 +1135,409 @@ async function runAnalyze() {
     setStatus("");
     apiFail(err.message || "No se pudo analizar el argumento.");
   }
+}
+
+function railButton(title, onClick, opts = {}) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.title = title;
+  button.setAttribute("aria-label", opts.label || title);
+  if (opts.icon) {
+    const icon = document.createElement("span");
+    icon.className = "material-symbols-outlined";
+    icon.setAttribute("aria-hidden", "true");
+    icon.textContent = opts.icon;
+    button.append(icon);
+  }
+  if (opts.pressed !== undefined) button.setAttribute("aria-pressed", String(opts.pressed));
+  if (opts.ink) button.dataset.ink = opts.ink;
+  if (opts.className) button.classList.add(opts.className);
+  button.disabled = Boolean(opts.disabled);
+  button.addEventListener("click", onClick);
+  return button;
+}
+
+function setTool(tool) {
+  state.tool = tool;
+  paintDrawRail();
+}
+
+function paintDrawRail() {
+  if (!drawTools) return;
+  const canWrite = Boolean(inkTargetId());
+  const wrap = document.createElement("span");
+  wrap.className = "site-rail__pencil-wrap";
+  const pencil = railButton("Lápiz", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    setTool("draw");
+  }, {
+    icon: "draw",
+    className: "site-rail__pencil",
+    pressed: state.tool === "draw",
+  });
+  pencil.addEventListener("pointerdown", (event) => {
+    event.stopPropagation();
+    setTool("draw");
+  });
+  const toErase = state.tool !== "erase";
+  let nubArmed = false;
+  const nub = railButton(toErase ? "Borrador" : "Lápiz", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    if (nubArmed) {
+      nubArmed = false;
+      return;
+    }
+    setTool(state.tool === "erase" ? "draw" : "erase");
+  }, {
+    icon: toErase ? "ink_eraser" : "draw",
+    className: "site-rail__pencil-nub",
+    ink: toErase ? "erase" : "",
+    pressed: state.tool === "erase",
+  });
+  nub.addEventListener("pointerdown", (event) => {
+    event.stopPropagation();
+    nubArmed = true;
+    setTool(state.tool === "erase" ? "draw" : "erase");
+  });
+  wrap.append(pencil, nub);
+  const color = railButton("Color del lápiz", openColorModal, {});
+  const swatch = document.createElement("span");
+  swatch.className = "homework-task__swatch";
+  swatch.style.background = state.color;
+  color.replaceChildren(swatch);
+  const undoStack = inkTargetId() ? state.undo.get(inkTargetId()) : null;
+  drawTools.replaceChildren(
+    railButton("Mover", () => setTool(state.tool === "pan" ? "draw" : "pan"), { icon: "pan_tool", pressed: state.tool === "pan" }),
+    wrap,
+    color,
+    railButton("Goma", () => setTool("erase"), { icon: "ink_eraser", ink: "erase", pressed: state.tool === "erase" }),
+    railButton(`Grosor ${state.stroke} mm`, openStrokeModal, { icon: "line_weight" }),
+    railButton("Deshacer", undoLast, { icon: "undo", disabled: !undoStack?.length }),
+    railButton("Borrar este fragmento", clearCurrentFragment, { icon: "delete", disabled: !canWrite }),
+  );
+}
+
+function buildColorModal() {
+  colorModal = document.createElement("div");
+  colorModal.className = "homework-task__modal";
+  colorModal.hidden = true;
+  const dialog = document.createElement("div");
+  dialog.className = "homework-task__dialog";
+  dialog.setAttribute("role", "dialog");
+  dialog.setAttribute("aria-modal", "true");
+  dialog.setAttribute("aria-labelledby", "logic-color-title");
+  const head = document.createElement("div");
+  head.className = "homework-task__dialog-head";
+  const title = document.createElement("p");
+  title.className = "homework-task__dialog-title";
+  title.id = "logic-color-title";
+  title.textContent = "Color";
+  const close = document.createElement("button");
+  close.type = "button";
+  close.title = "Cerrar";
+  close.setAttribute("aria-label", "Cerrar");
+  close.innerHTML = '<span class="material-symbols-outlined" aria-hidden="true">close</span>';
+  close.addEventListener("click", () => { colorModal.hidden = true; });
+  head.append(title, close);
+  const palette = document.createElement("div");
+  palette.className = "homework-task__colors";
+  for (const color of INK_COLORS) {
+    const swatch = document.createElement("button");
+    swatch.type = "button";
+    swatch.title = color;
+    swatch.setAttribute("aria-label", color);
+    swatch.dataset.inkColor = color;
+    swatch.style.background = color;
+    swatch.addEventListener("click", () => pickSwatch(color));
+    palette.append(swatch);
+  }
+  const picker = document.createElement("div");
+  picker.className = "homework-task__picker";
+  colorWheel = document.createElement("canvas");
+  colorWheel.className = "homework-task__wheel";
+  colorWheel.width = 256;
+  colorWheel.height = 256;
+  colorWheel.setAttribute("aria-label", "Círculo de color");
+  colorWheel.tabIndex = 0;
+  colorValue = document.createElement("canvas");
+  colorValue.className = "homework-task__value";
+  colorValue.width = 32;
+  colorValue.height = 256;
+  colorValue.setAttribute("aria-label", "Intensidad");
+  colorValue.tabIndex = 0;
+  bindPicker(colorWheel, readWheel);
+  bindPicker(colorValue, readValue);
+  picker.append(colorWheel, colorValue);
+  dialog.append(head, palette, picker);
+  colorModal.append(dialog);
+  colorModal.addEventListener("click", (event) => {
+    if (event.target === colorModal) colorModal.hidden = true;
+  });
+  document.body.append(colorModal);
+}
+
+function buildStrokeModal() {
+  strokeModal = document.createElement("div");
+  strokeModal.className = "homework-task__modal";
+  strokeModal.hidden = true;
+  const dialog = document.createElement("div");
+  dialog.className = "homework-task__dialog";
+  dialog.setAttribute("role", "dialog");
+  dialog.setAttribute("aria-modal", "true");
+  dialog.setAttribute("aria-labelledby", "logic-stroke-title");
+  const head = document.createElement("div");
+  head.className = "homework-task__dialog-head";
+  const title = document.createElement("p");
+  title.className = "homework-task__dialog-title";
+  title.id = "logic-stroke-title";
+  title.textContent = "Grosor";
+  const close = document.createElement("button");
+  close.type = "button";
+  close.title = "Cerrar";
+  close.setAttribute("aria-label", "Cerrar");
+  close.innerHTML = '<span class="material-symbols-outlined" aria-hidden="true">close</span>';
+  close.addEventListener("click", () => { strokeModal.hidden = true; });
+  head.append(title, close);
+  const widths = document.createElement("div");
+  widths.className = "homework-task__widths";
+  widths.setAttribute("role", "group");
+  widths.setAttribute("aria-label", "Grosor del trazo");
+  widths.dataset.strokeWidths = "";
+  dialog.append(head, widths);
+  strokeModal.append(dialog);
+  strokeModal.addEventListener("click", (event) => {
+    if (event.target === strokeModal) strokeModal.hidden = true;
+  });
+  document.body.append(strokeModal);
+}
+
+function openColorModal() {
+  if (!colorModal) return;
+  if (strokeModal) strokeModal.hidden = true;
+  const hsv = hexToHsv(state.color);
+  inkH = hsv.h;
+  inkS = hsv.s;
+  inkV = hsv.v;
+  paintColorUi();
+  colorModal.hidden = false;
+}
+
+function openStrokeModal() {
+  if (!strokeModal) return;
+  if (colorModal) colorModal.hidden = true;
+  paintStrokeWidths(strokeModal.querySelector("[data-stroke-widths]"));
+  strokeModal.hidden = false;
+  strokeModal.querySelector("input")?.focus();
+}
+
+function paintStrokeWidths(host) {
+  if (!host) return;
+  const label = document.createElement("span");
+  const input = document.createElement("input");
+  input.type = "range";
+  input.min = String(STROKE_MIN);
+  input.max = String(STROKE_MAX);
+  input.step = "0.01";
+  input.value = String(strokeWidth());
+  input.setAttribute("aria-label", "Grosor del trazo");
+  const show = (mm) => {
+    label.textContent = `${strokeMmText(mm)} mm`;
+    input.value = String(mm);
+    input.title = `Grosor ${strokeMmText(mm)} mm`;
+  };
+  input.addEventListener("input", () => {
+    state.stroke = Math.round(Number(input.value) * 100) / 100;
+    show(state.stroke);
+    paintDrawRail();
+  });
+  host.replaceChildren(label, input);
+  show(strokeWidth());
+}
+
+function strokeMmText(mm) {
+  return mm.toFixed(2).replace(/0+$/, "").replace(/\.$/, "").replace(".", ",");
+}
+
+function strokeWidth() {
+  const mm = Number(state.stroke);
+  if (mm >= STROKE_MIN && mm <= STROKE_MAX) return Math.round(mm * 100) / 100;
+  return 0.17;
+}
+
+function paintWheel(canvas) {
+  if (!canvas) return;
+  const size = canvas.width;
+  const ctx = canvas.getContext("2d");
+  const cx = (size - 1) / 2;
+  const img = ctx.createImageData(size, size);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const dx = x - cx;
+      const dy = y - cx;
+      const dist = Math.hypot(dx, dy) / cx;
+      const i = (y * size + x) * 4;
+      if (dist > 1) continue;
+      let hue = (Math.atan2(dy, dx) * 180) / Math.PI;
+      if (hue < 0) hue += 360;
+      const [r, g, b] = hsvToRgb(hue, dist, inkV);
+      img.data[i] = r;
+      img.data[i + 1] = g;
+      img.data[i + 2] = b;
+      img.data[i + 3] = 255;
+    }
+  }
+  ctx.clearRect(0, 0, size, size);
+  ctx.putImageData(img, 0, 0);
+  const ang = (inkH * Math.PI) / 180;
+  ctx.beginPath();
+  ctx.arc(cx + Math.cos(ang) * inkS * cx, cx + Math.sin(ang) * inkS * cx, size * 0.035, 0, Math.PI * 2);
+  ctx.strokeStyle = inkV > 0.55 ? "#111111" : "#ffffff";
+  ctx.lineWidth = Math.max(2, size * 0.012);
+  ctx.stroke();
+}
+
+function paintValueBar(canvas) {
+  if (!canvas) return;
+  const w = canvas.width;
+  const h = canvas.height;
+  const ctx = canvas.getContext("2d");
+  const img = ctx.createImageData(w, h);
+  for (let y = 0; y < h; y++) {
+    const [r, g, b] = hsvToRgb(inkH, inkS, 1 - y / (h - 1));
+    for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4;
+      img.data[i] = r;
+      img.data[i + 1] = g;
+      img.data[i + 2] = b;
+      img.data[i + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  const y = (1 - inkV) * (h - 1);
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = "#111111";
+  ctx.strokeRect(1, y - 4, w - 2, 8);
+  ctx.strokeStyle = "#ffffff";
+  ctx.strokeRect(2, y - 2, w - 4, 4);
+}
+
+function paintColorUi() {
+  paintWheel(colorWheel);
+  paintValueBar(colorValue);
+  colorModal?.querySelectorAll("[data-ink-color]").forEach((node) => {
+    node.setAttribute("aria-pressed", String(node.getAttribute("data-ink-color") === state.color));
+  });
+}
+
+function setInkFromHsv(arm) {
+  const [r, g, b] = hsvToRgb(inkH, inkS, inkV);
+  state.color = rgbToHex(r, g, b);
+  paintColorUi();
+  paintDrawRail();
+  if (!arm) return;
+  setTool("draw");
+}
+
+function readWheel(event) {
+  const rect = colorWheel.getBoundingClientRect();
+  const x = ((event.clientX - rect.left) / rect.width) * colorWheel.width;
+  const y = ((event.clientY - rect.top) / rect.height) * colorWheel.height;
+  const cx = (colorWheel.width - 1) / 2;
+  const dx = x - cx;
+  const dy = y - cx;
+  let hue = (Math.atan2(dy, dx) * 180) / Math.PI;
+  if (hue < 0) hue += 360;
+  inkH = hue;
+  inkS = Math.min(1, Math.hypot(dx, dy) / cx);
+}
+
+function readValue(event) {
+  const rect = colorValue.getBoundingClientRect();
+  inkV = 1 - Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height));
+}
+
+function bindPicker(canvas, read) {
+  const apply = (event, arm) => {
+    read(event);
+    setInkFromHsv(arm);
+  };
+  canvas.addEventListener("pointerdown", (event) => {
+    event.preventDefault();
+    canvas.setPointerCapture(event.pointerId);
+    apply(event, false);
+  });
+  canvas.addEventListener("pointermove", (event) => {
+    if (!canvas.hasPointerCapture(event.pointerId)) return;
+    apply(event, false);
+  });
+  canvas.addEventListener("pointerup", (event) => {
+    if (!canvas.hasPointerCapture(event.pointerId)) return;
+    apply(event, true);
+  });
+}
+
+function pickSwatch(color) {
+  const hsv = hexToHsv(color);
+  inkH = hsv.h;
+  inkS = hsv.s;
+  inkV = hsv.v;
+  state.color = color;
+  paintColorUi();
+  paintDrawRail();
+  setTool("draw");
+}
+
+function hsvToRgb(h, s, v) {
+  const c = v * s;
+  const hh = (((h % 360) + 360) % 360) / 60;
+  const x = c * (1 - Math.abs((hh % 2) - 1));
+  let r = 0;
+  let g = 0;
+  let b = 0;
+  if (hh < 1) [r, g, b] = [c, x, 0];
+  else if (hh < 2) [r, g, b] = [x, c, 0];
+  else if (hh < 3) [r, g, b] = [0, c, x];
+  else if (hh < 4) [r, g, b] = [0, x, c];
+  else if (hh < 5) [r, g, b] = [x, 0, c];
+  else [r, g, b] = [c, 0, x];
+  const m = v - c;
+  return [r, g, b].map((n) => Math.round((n + m) * 255));
+}
+
+function rgbToHex(r, g, b) {
+  return `#${[r, g, b].map((n) => n.toString(16).padStart(2, "0")).join("")}`;
+}
+
+function hexToHsv(hex) {
+  let body = String(hex || "").trim().toLowerCase().replace(/^#/, "");
+  if (body.length === 3) body = body.split("").map((ch) => ch + ch).join("");
+  const r = parseInt(body.slice(0, 2), 16) / 255;
+  const g = parseInt(body.slice(2, 4), 16) / 255;
+  const b = parseInt(body.slice(4, 6), 16) / 255;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const d = max - min;
+  let hue = 0;
+  if (d) {
+    if (max === r) hue = ((g - b) / d) % 6;
+    else if (max === g) hue = (b - r) / d + 2;
+    else hue = (r - g) / d + 4;
+    hue *= 60;
+    if (hue < 0) hue += 360;
+  }
+  return { h: hue, s: max === 0 ? 0 : d / max, v: max };
+}
+
+function paletteColors() {
+  const colors = [];
+  for (let i = 0; i < 12; i++) {
+    const n = Math.round((255 * (11 - i)) / 11);
+    colors.push(rgbToHex(n, n, n));
+  }
+  for (const v of [1, 0.82, 0.64, 0.46, 0.28]) {
+    for (let i = 0; i < 12; i++) colors.push(rgbToHex(...hsvToRgb(i * 30, 1, v)));
+  }
+  return colors;
 }

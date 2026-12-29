@@ -25,7 +25,7 @@
   <meta name="robots" content="noindex,nofollow">
   <link rel="canonical" href="https://homeschoolvzla.com/app/logic-noder">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;650&amp;family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0">
-  <link rel="stylesheet" href="/css/site.css?v=172">
+  <link rel="stylesheet" href="/css/site.css?v=173">
 </head>
 <body data-page="logic-noder" data-require-session="true">
 <header class="site-header">
@@ -66,11 +66,19 @@
       <div class="logic-noder__sessions" data-sessions></div>
     </div>
   </aside>
+  <aside class="logic-noder__draw" data-draw-rail data-collapsed="false" aria-label="Actividad" hidden>
+    <p class="v2-bar-label">Actividad</p>
+    <div class="logic-noder__draw-tools" data-draw-tools></div>
+    <button type="button" class="v2-collapse" data-draw-collapse aria-label="Plegar actividad" aria-expanded="true">
+      <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
+    </button>
+  </aside>
   <div class="logic-noder__board" data-board hidden>
     <div class="logic-noder__world" data-world>
       <svg class="logic-noder__wires" data-wires aria-hidden="true"></svg>
       <div class="logic-noder__nodes" data-nodes></div>
     </div>
+    <div class="logic-noder__expand" data-expand hidden></div>
   </div>
 </section>
 </main>
@@ -95,6 +103,6 @@
   </div>
 </div>
 <script type="module" src="/js/app.js?v=4"></script>
-<script type="module" src="/js/pages/logic-noder.js?v=5"></script>
+<script type="module" src="/js/pages/logic-noder.js?v=6"></script>
 </body>
 </html>

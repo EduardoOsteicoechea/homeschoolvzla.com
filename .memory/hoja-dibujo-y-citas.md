@@ -10,6 +10,8 @@ En la vista de hoja la barra de dibujo, la barra 3, queda visible. El único bot
 
 Las herramientas de dibujo solo están en el par inmersivo, en la actividad inmersiva y en el dictado. La clase inmersiva no deja dibujar y no abre la barra 3.
 
+Logic Noder, en `/app/logic-noder`, pone esa misma barra de dibujo inmediatamente a la derecha de su barra lateral: Mover, Lápiz con el botoncito de goma, Color, Goma, Grosor, Deshacer y Borrar este fragmento. La barra se pliega con el mismo plegador. Cada nodo tiene Expandir. Expandido, el recuadro muestra las líneas de la actividad inmersiva. Plegado, el nodo vuelve al lienzo. Revisar y Chat siguen siendo de la clase; el análisis de Logic Noder queda en el nodo de conclusión.
+
 En la actividad inmersiva y en el par inmersivo, el texto del recuadro de pregunta mide 0,765 del tamaño de la hoja. El recuadro de respuesta no cambia. La vista de hoja conserva el tamaño de la hoja. El dictado no entra en este recorte.
 
 En la actividad inmersiva y en el par inmersivo, debajo de Deshacer, hay un botón que borra toda la tinta del fragmento abierto. No borra trazo a trazo. No borra otro fragmento, ni la guía, ni el resto de la hoja. Ese botón no se ve en la vista de hoja, en la clase inmersiva ni en el dictado.

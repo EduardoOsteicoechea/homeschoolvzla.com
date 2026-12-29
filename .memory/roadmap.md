@@ -239,6 +239,7 @@
 | web | Clases v2 lista las semanas 1 a 11. Los días 1 a 40 muestran el plan. Los días 41 a 55 abren la hoja, la tinta y la nota de v1, en solo lectura, sin lápiz, revisión, foto nueva ni regenerar. | Eduardo pidió ver esas semanas exactamente como están, sin tocarlas. |
 | web | Logic Noder abre en `/app/logic-noder`. El lienzo tiene premisas, condiciones hermenéuticas, conjuntos y conclusión, cada nodo con escritura a mano. DeepSeek genera la conclusión y califica la solidez de 0 a 100. Cada sesión se guarda por usuario. | Eduardo pidió esa herramienta el 29 de diciembre de 2026. |
 | web | El lienzo de Logic Noder se mueve como el editor de nodos de Blender: cabecera, cuerpo, sockets, cables bezier, arrastre por la cabecera, pan y zoom. | Los nodos se leían como tarjetas sueltas, y hacía falta moverlos y cablearlos como en un editor de nodos. |
+| web | Logic Noder pone a la derecha de la barra lateral la barra de dibujo de la actividad inmersiva, con su plegador. Cada nodo se expande y muestra las líneas de esa actividad; al plegarlo vuelve al lienzo. | El recuadro del nodo era chico, y hacía falta escribir con las mismas herramientas y las mismas líneas. |
 
 ## Siguiente, en orden
 
