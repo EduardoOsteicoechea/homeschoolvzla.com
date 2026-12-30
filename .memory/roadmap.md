@@ -241,6 +241,7 @@
 | web | El lienzo de Logic Noder se mueve como el editor de nodos de Blender: cabecera, cuerpo, sockets, cables bezier, arrastre por la cabecera, pan y zoom. | Los nodos se leían como tarjetas sueltas, y hacía falta moverlos y cablearlos como en un editor de nodos. |
 | web | Logic Noder pone a la derecha de la barra lateral la barra de dibujo de la actividad inmersiva, con su plegador. Cada nodo se expande y muestra las líneas de esa actividad; al plegarlo vuelve al lienzo. | El recuadro del nodo era chico, y hacía falta escribir con las mismas herramientas y las mismas líneas. |
 | web | Logic Noder añade el nodo Análisis de enunciado. Se escribe a mano, se expande como los demás y entra en la conclusión junto con el conjunto de premisas y el conjunto hermenéutico. La conclusión generada y el análisis juzgan ese enunciado a la luz de las premisas y de las condiciones hermenéuticas. | Después de las premisas y de la condición hermenéutica, Eduardo pidió otro nodo que entra en la conclusión: una premisa que se analiza a la luz de esas premisas y de esas condiciones. |
+| web | En Logic Noder, el círculo de color de la barra de dibujo lleva borde, y el plegador de esa barra se ve sobre el fondo oscuro del lienzo. | El blanco del color no se veía sobre la barra clara, y el chevron del plegador quedaba oscuro sobre el lienzo oscuro. |
 
 ## Siguiente, en orden
 
