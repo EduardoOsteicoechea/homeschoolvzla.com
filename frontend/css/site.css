@@ -10524,6 +10524,7 @@ body[data-page="logic-noder"] main {
 .logic-noder__node[data-kind="hermeneuticSet"] .logic-noder__node-head { background: #7a5a28; }
 .logic-noder__node[data-kind="statement"] .logic-noder__node-head { background: #1f6f76; }
 .logic-noder__node[data-kind="conclusion"] .logic-noder__node-head { background: #8a4330; }
+.logic-noder__node[data-kind="analysis"] .logic-noder__node-head { background: #8a4330; }
 
 .logic-noder__node-head .logic-noder__icon {
   color: #f4f4f5;
@@ -10579,15 +10580,18 @@ body[data-page="logic-noder"] main {
   top: 0.72rem;
 }
 
-.logic-noder__node[data-kind="conclusion"] .logic-noder__socket[data-slot="hermeneuticSet"] {
+.logic-noder__node[data-kind="conclusion"] .logic-noder__socket[data-slot="hermeneuticSet"],
+.logic-noder__node[data-kind="analysis"] .logic-noder__socket[data-slot="hermeneuticSet"] {
   top: 0.7rem;
 }
 
-.logic-noder__node[data-kind="conclusion"] .logic-noder__socket[data-slot="premiseSet"] {
+.logic-noder__node[data-kind="conclusion"] .logic-noder__socket[data-slot="premiseSet"],
+.logic-noder__node[data-kind="analysis"] .logic-noder__socket[data-slot="premiseSet"] {
   top: 2.15rem;
 }
 
-.logic-noder__node[data-kind="conclusion"] .logic-noder__socket[data-slot="statement"] {
+.logic-noder__node[data-kind="conclusion"] .logic-noder__socket[data-slot="statement"],
+.logic-noder__node[data-kind="analysis"] .logic-noder__socket[data-slot="statement"] {
   top: 3.6rem;
 }
 

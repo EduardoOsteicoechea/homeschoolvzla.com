@@ -12,9 +12,19 @@ const KINDS = {
   hermeneutic: "Condición hermenéutica",
   premiseSet: "Conjunto de premisas",
   hermeneuticSet: "Hermeneutic set",
-  statement: "Análisis de enunciado",
+  statement: "Enunciado para análisis",
   conclusion: "Conclusión",
+  analysis: "Análisis de enunciado",
 };
+
+function printKind(kind) {
+  return kind === "conclusion" || kind === "analysis";
+}
+
+function shownTitle(node) {
+  if (node.kind === "statement" || node.kind === "analysis") return KINDS[node.kind];
+  return node.title || KINDS[node.kind] || node.kind;
+}
 const ZOOM_MIN = 0.25;
 const ZOOM_MAX = 2.5;
 const GRID = 24;
@@ -213,7 +223,11 @@ function applySession(doc) {
   state.session = {
     id: doc.id,
     title: doc.title || "Sesión",
-    nodes: Array.isArray(doc.nodes) ? doc.nodes : [],
+    nodes: Array.isArray(doc.nodes) ? doc.nodes.map((node) => {
+      if (node.kind === "statement") node.title = "Enunciado para análisis";
+      if (node.kind === "analysis") node.title = "Análisis de enunciado";
+      return node;
+    }) : [],
     wires: Array.isArray(doc.wires) ? doc.wires : [],
     frames: Array.isArray(doc.frames) ? doc.frames : [],
     inputs: Array.isArray(doc.inputs) ? doc.inputs : [],
@@ -344,7 +358,7 @@ function syncNodeInk(node, source) {
 function collectInk() {
   if (!state.session) return;
   for (const node of state.session.nodes) {
-    if (node.kind === "conclusion" || node.writeMode === "keys") continue;
+    if (printKind(node.kind) || node.writeMode === "keys") continue;
     const expanded = state.expanded === node.id ? expandHost.querySelector(".v2-item__ink") : null;
     const svg = expanded || nodesHost.querySelector(`[data-node="${CSS.escape(node.id)}"] .v2-item__ink`);
     if (svg) node.svg = svgFromInk(svg, PAD);
@@ -355,14 +369,14 @@ function activeInk() {
   if (state.expanded) return expandHost.querySelector(".v2-item__ink");
   if (!state.selectedNode) return null;
   const node = nodeById(state.selectedNode);
-  if (!node || node.writeMode === "keys" || node.kind === "conclusion") return null;
+  if (!node || node.writeMode === "keys" || printKind(node.kind)) return null;
   return nodesHost.querySelector(`[data-node="${CSS.escape(state.selectedNode)}"] .v2-item__ink`);
 }
 
 function inkTargetId() {
   if (state.expanded) return state.expanded;
   const node = nodeById(state.selectedNode);
-  if (!node || node.writeMode === "keys" || node.kind === "conclusion") return "";
+  if (!node || node.writeMode === "keys" || printKind(node.kind)) return "";
   return state.selectedNode;
 }
 
@@ -409,13 +423,13 @@ function nodeById(id) {
 function canWire(fromKind, toKind) {
   if (toKind === "premiseSet") return fromKind === "premise";
   if (toKind === "hermeneuticSet") return fromKind === "hermeneutic";
-  if (toKind === "conclusion") return fromKind === "premiseSet" || fromKind === "hermeneuticSet" || fromKind === "statement";
+  if (toKind === "conclusion" || toKind === "analysis") return fromKind === "premiseSet" || fromKind === "hermeneuticSet" || fromKind === "statement";
   return false;
 }
 
 function inputAccepts(node, fromKind, socket) {
   if (!node) return false;
-  if (node.kind === "conclusion") {
+  if (printKind(node.kind)) {
     if (socket === "premiseSet") return fromKind === "premiseSet";
     if (socket === "hermeneuticSet") return fromKind === "hermeneuticSet";
     if (socket === "statement") return fromKind === "statement";
@@ -433,7 +447,7 @@ function connect(fromId, toId, socket) {
     return false;
   }
   if (state.session.wires.some((wire) => wire.from === from.id && wire.to === to.id)) return true;
-  if (to.kind === "conclusion") {
+  if (printKind(to.kind)) {
     state.session.wires = state.session.wires.filter((wire) => wire.to !== to.id || nodeById(wire.from)?.kind !== from.kind);
   }
   state.session.wires.push({ id: uid(), from: from.id, to: to.id });
@@ -533,7 +547,7 @@ function expandNode(id) {
 
 function showExpand(id) {
   const node = nodeById(id);
-  if (!node || node.kind === "conclusion" || node.writeMode === "keys") {
+  if (!node || printKind(node.kind) || node.writeMode === "keys") {
     hideExpand();
     return;
   }
@@ -544,7 +558,7 @@ function showExpand(id) {
   head.className = "logic-noder__expand-head";
   const title = document.createElement("p");
   title.className = "logic-noder__expand-title";
-  title.textContent = node.title || KINDS[node.kind] || node.kind;
+  title.textContent = shownTitle(node);
   const fold = document.createElement("button");
   fold.type = "button";
   fold.className = "logic-noder__icon";
@@ -600,7 +614,7 @@ function buildNode(node) {
   head.className = "logic-noder__node-head";
   const title = document.createElement("p");
   title.className = "logic-noder__node-title";
-  title.textContent = node.title || KINDS[node.kind] || node.kind;
+  title.textContent = shownTitle(node);
   const drop = document.createElement("button");
   drop.type = "button";
   drop.className = "logic-noder__icon";
@@ -643,7 +657,7 @@ function buildNode(node) {
     });
     tools.append(photo, keys);
   }
-  if (node.kind !== "conclusion" && node.writeMode !== "keys") {
+  if (!printKind(node.kind) && node.writeMode !== "keys") {
     const grow = document.createElement("button");
     grow.type = "button";
     grow.className = "logic-noder__icon";
@@ -663,14 +677,14 @@ function buildNode(node) {
   const body = document.createElement("div");
   body.className = "logic-noder__node-body";
 
-  if (node.kind === "conclusion") {
+  if (printKind(node.kind)) {
     body.append(socketEl(node, "in", "hermeneuticSet", "Hermeneutic set"));
     body.append(socketEl(node, "in", "premiseSet", "Conjunto de premisas"));
-    body.append(socketEl(node, "in", "statement", "Análisis de enunciado"));
+    body.append(socketEl(node, "in", "statement", "Enunciado para análisis"));
   } else if (node.kind === "premiseSet" || node.kind === "hermeneuticSet") {
     body.append(socketEl(node, "in", "in", "Entrada"));
   }
-  if (node.kind !== "conclusion") {
+  if (!printKind(node.kind)) {
     body.append(socketEl(node, "out", "out", "Salida"));
   }
 
@@ -679,6 +693,12 @@ function buildNode(node) {
     print.className = "logic-noder__print";
     print.dataset.print = "";
     renderMarkup(print, state.session.generatedConclusion || "");
+    body.append(print);
+  } else if (node.kind === "analysis") {
+    const print = document.createElement("div");
+    print.className = "logic-noder__print";
+    print.dataset.analysis = "";
+    paintAnalysis(print);
     body.append(print);
   } else if (node.kind === "premise" && node.writeMode === "keys") {
     const field = document.createElement("textarea");
@@ -749,12 +769,18 @@ function buildNode(node) {
     genBtn.className = "button";
     genBtn.textContent = "Generar conclusión";
     genBtn.addEventListener("click", () => void runConclude());
+    actions.append(genBtn);
+    body.append(actions);
+  }
+  if (node.kind === "analysis") {
+    const actions = document.createElement("div");
+    actions.className = "logic-noder__actions";
     const scoreBtn = document.createElement("button");
     scoreBtn.type = "button";
     scoreBtn.className = "button";
     scoreBtn.textContent = "Analizar";
     scoreBtn.addEventListener("click", () => void runAnalyze());
-    actions.append(genBtn, scoreBtn);
+    actions.append(scoreBtn);
     body.append(actions);
   }
 
@@ -769,7 +795,7 @@ function socketEl(node, kind, socket, label) {
   button.dataset.socket = kind;
   button.dataset.node = node.id;
   button.dataset.slot = socket;
-  button.dataset.kind = node.kind === "conclusion" && kind === "in" ? socket : node.kind;
+  button.dataset.kind = printKind(node.kind) && kind === "in" ? socket : node.kind;
   button.title = label;
   button.setAttribute("aria-label", label);
   button.addEventListener("pointerdown", (event) => {
@@ -893,7 +919,7 @@ function startLink(event, node, kind, socket) {
 function wiresInto(node, socket) {
   return (state.session?.wires || []).filter((wire) => {
     if (wire.to !== node.id) return false;
-    if (node.kind !== "conclusion") return true;
+    if (!printKind(node.kind)) return true;
     return nodeById(wire.from)?.kind === socket;
   });
 }
@@ -1122,7 +1148,7 @@ function paintWires(tempFrom, tempTo, fromId, toId, toSlot) {
     const toNode = nodeById(wire.to);
     if (!fromNode || !toNode) continue;
     const from = socketPoint(wire.from, "out");
-    const slot = toNode.kind === "conclusion" ? fromNode.kind : "in";
+    const slot = printKind(toNode.kind) ? fromNode.kind : "in";
     const to = socketPoint(wire.to, "in", slot);
     if (!from || !to) continue;
     wiresSvg.append(wirePath(from, to, fromNode.kind, wire.id));
@@ -1174,18 +1200,18 @@ function wirePath(from, to, kind, id, temp) {
   return group;
 }
 
-function graphPayload() {
+function graphPayload(kind) {
   collectInk();
-  const conclusion = state.session.nodes.find((node) => node.kind === "conclusion");
-  if (!conclusion) return null;
-  const premiseWire = state.session.wires.find((wire) => wire.to === conclusion.id && nodeById(wire.from)?.kind === "premiseSet");
-  const hermeneuticWire = state.session.wires.find((wire) => wire.to === conclusion.id && nodeById(wire.from)?.kind === "hermeneuticSet");
-  const statementWire = state.session.wires.find((wire) => wire.to === conclusion.id && nodeById(wire.from)?.kind === "statement");
+  const host = state.session.nodes.find((node) => node.kind === kind);
+  if (!host) return null;
+  const premiseWire = state.session.wires.find((wire) => wire.to === host.id && nodeById(wire.from)?.kind === "premiseSet");
+  const hermeneuticWire = state.session.wires.find((wire) => wire.to === host.id && nodeById(wire.from)?.kind === "hermeneuticSet");
+  const statementWire = state.session.wires.find((wire) => wire.to === host.id && nodeById(wire.from)?.kind === "statement");
   if (!premiseWire || !hermeneuticWire || !statementWire) return null;
   const premises = state.session.wires.filter((wire) => wire.to === premiseWire.from).map((wire) => nodeById(wire.from)).filter(Boolean);
   const hermeneutics = state.session.wires.filter((wire) => wire.to === hermeneuticWire.from).map((wire) => nodeById(wire.from)).filter(Boolean);
   if (!premises.length || !hermeneutics.length) return null;
-  return { conclusion, premises, hermeneutics, premiseSet: nodeById(premiseWire.from), hermeneuticSet: nodeById(hermeneuticWire.from), statement: nodeById(statementWire.from) };
+  return { host, premises, hermeneutics, premiseSet: nodeById(premiseWire.from), hermeneuticSet: nodeById(hermeneuticWire.from), statement: nodeById(statementWire.from) };
 }
 
 function noteLabel(node, title) {
@@ -1203,7 +1229,7 @@ async function imagesFor(graph) {
   if (graph.premiseSet) rows.push({ node: graph.premiseSet, label: noteLabel(graph.premiseSet, "Conjunto de premisas") });
   graph.hermeneutics.forEach((node, index) => rows.push({ node, label: noteLabel(node, `Condición hermenéutica ${index + 1}`) }));
   if (graph.hermeneuticSet) rows.push({ node: graph.hermeneuticSet, label: noteLabel(graph.hermeneuticSet, "Hermeneutic set") });
-  if (graph.statement) rows.push({ node: graph.statement, label: noteLabel(graph.statement, "Análisis de enunciado") });
+  if (graph.statement) rows.push({ node: graph.statement, label: noteLabel(graph.statement, "Enunciado para análisis") });
   for (const row of rows) {
     body.append("label", row.label);
     if (row.node.writeMode === "keys") continue;
@@ -1220,9 +1246,9 @@ async function imagesFor(graph) {
 }
 
 async function runConclude() {
-  const graph = graphPayload();
+  const graph = graphPayload("conclusion");
   if (!graph) {
-    apiFail("Conecta las premisas a un conjunto, las condiciones a un hermeneutic set, el análisis de enunciado y esos tres nodos a la conclusión.");
+    apiFail("Conecta las premisas a un conjunto, las condiciones a un hermeneutic set, el enunciado para análisis y esos tres nodos a la conclusión.");
     return;
   }
   setStatus("Generando la conclusión…");
@@ -1249,9 +1275,9 @@ async function runConclude() {
 }
 
 async function runAnalyze() {
-  const graph = graphPayload();
+  const graph = graphPayload("analysis");
   if (!graph) {
-    apiFail("Conecta las premisas a un conjunto, las condiciones a un hermeneutic set, el análisis de enunciado y esos tres nodos a la conclusión.");
+    apiFail("Conecta las premisas a un conjunto, las condiciones a un hermeneutic set, el enunciado para análisis y esos tres nodos al análisis de enunciado.");
     return;
   }
   setStatus("Analizando el argumento…");
@@ -1271,6 +1297,7 @@ async function runAnalyze() {
     state.session.score = res.data.score;
     state.session.reasoning = res.data.reasoning || "";
     paintScore();
+    paintNodes();
     await loadHistory();
     setStatus("Análisis listo.");
   } catch (err) {
@@ -1468,12 +1495,34 @@ async function refreshSetsFor(noteId) {
   }
 }
 
-function renderMarkup(host, source) {
+function paintAnalysis(host) {
+  host.replaceChildren();
+  if (typeof state.session?.score !== "number" && !state.session?.reasoning) {
+    const empty = document.createElement("p");
+    empty.textContent = "El análisis aparece aquí.";
+    host.append(empty);
+    return;
+  }
+  if (typeof state.session.score === "number") {
+    const head = document.createElement("p");
+    head.className = "logic-noder__print-head";
+    head.textContent = `Puntaje: ${state.session.score}`;
+    host.append(head);
+  }
+  if (state.session.reasoning) {
+    const body = document.createElement("div");
+    renderMarkup(body, state.session.reasoning, "");
+    host.append(body);
+  }
+}
+
+function renderMarkup(host, source, emptyText) {
   host.replaceChildren();
   const text = String(source || "").trim();
   if (!text) {
+    if (emptyText === "") return;
     const empty = document.createElement("p");
-    empty.textContent = "La conclusión aparece aquí.";
+    empty.textContent = emptyText || "La conclusión aparece aquí.";
     host.append(empty);
     return;
   }
