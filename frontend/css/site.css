@@ -10663,11 +10663,25 @@ body[data-page="logic-noder"] main {
   line-height: 1;
 }
 
+.logic-noder__draw .homework-task__swatch {
+  width: calc(var(--icon-size) * 1.5);
+  height: calc(var(--icon-size) * 1.5);
+  border: var(--border-width) solid var(--color-text);
+  border-radius: 50%;
+}
+
 .logic-noder__draw .v2-collapse {
   position: absolute;
   z-index: 9;
   top: 50%;
   left: 100%;
+  background: var(--color-text);
+  color: var(--color-bg);
+}
+
+.logic-noder__draw .v2-collapse .material-symbols-outlined {
+  font-size: var(--icon-size);
+  color: var(--color-bg);
 }
 
 .logic-noder__draw[data-collapsed="true"] {
