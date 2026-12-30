@@ -32,7 +32,14 @@ const expandHost = root.querySelector("[data-expand]");
 const board = root.querySelector("[data-board]");
 const world = root.querySelector("[data-world]");
 const nodesHost = root.querySelector("[data-nodes]");
+const framesHost = root.querySelector("[data-frames]");
 const wiresSvg = root.querySelector("[data-wires]");
+const imagePick = document.createElement("input");
+imagePick.type = "file";
+imagePick.accept = "image/png,image/jpeg,image/webp";
+imagePick.hidden = true;
+root.append(imagePick);
+let imagePickNode = "";
 const inputsHost = root.querySelector("[data-inputs]");
 const sessionsHost = root.querySelector("[data-sessions]");
 const statusEl = root.querySelector("[data-status]");
@@ -43,6 +50,7 @@ const state = {
   session: null,
   sessions: [],
   selectedNode: "",
+  selectedNodes: [],
   selectedWire: "",
   saveTimer: 0,
   saving: false,
@@ -145,6 +153,8 @@ async function saveSession() {
     title: state.session.title,
     nodes: state.session.nodes,
     wires: state.session.wires,
+    frames: state.session.frames || [],
+    selected: state.selectedNodes.slice(),
     inputs: state.session.inputs,
     generatedConclusion: state.session.generatedConclusion || "",
     score: state.session.score ?? null,
@@ -205,6 +215,7 @@ function applySession(doc) {
     title: doc.title || "Sesión",
     nodes: Array.isArray(doc.nodes) ? doc.nodes : [],
     wires: Array.isArray(doc.wires) ? doc.wires : [],
+    frames: Array.isArray(doc.frames) ? doc.frames : [],
     inputs: Array.isArray(doc.inputs) ? doc.inputs : [],
     generatedConclusion: doc.generatedConclusion || "",
     score: typeof doc.score === "number" ? doc.score : null,
@@ -212,7 +223,8 @@ function applySession(doc) {
     createdAt: doc.createdAt,
     updatedAt: doc.updatedAt,
   };
-  state.selectedNode = "";
+  state.selectedNodes = Array.isArray(doc.selected) ? doc.selected.filter((id) => state.session.nodes.some((node) => node.id === id)) : [];
+  state.selectedNode = state.selectedNodes[state.selectedNodes.length - 1] || "";
   state.selectedWire = "";
   state.gesture = null;
   state.expanded = "";
@@ -311,8 +323,12 @@ function addNode(kind) {
     y: center.y - 90 + n * 36,
     svg: "",
     title: KINDS[kind],
+    writeMode: "ink",
+    text: "",
+    imageKey: "",
+    readText: "",
   });
-  state.selectedNode = state.session.nodes[state.session.nodes.length - 1].id;
+  selectOnly(state.session.nodes[state.session.nodes.length - 1].id);
   state.selectedWire = "";
   paintNodes();
   queueSave();
@@ -328,6 +344,7 @@ function syncNodeInk(node, source) {
 function collectInk() {
   if (!state.session) return;
   for (const node of state.session.nodes) {
+    if (node.kind === "conclusion" || node.writeMode === "keys") continue;
     const expanded = state.expanded === node.id ? expandHost.querySelector(".v2-item__ink") : null;
     const svg = expanded || nodesHost.querySelector(`[data-node="${CSS.escape(node.id)}"] .v2-item__ink`);
     if (svg) node.svg = svgFromInk(svg, PAD);
@@ -337,11 +354,16 @@ function collectInk() {
 function activeInk() {
   if (state.expanded) return expandHost.querySelector(".v2-item__ink");
   if (!state.selectedNode) return null;
+  const node = nodeById(state.selectedNode);
+  if (!node || node.writeMode === "keys" || node.kind === "conclusion") return null;
   return nodesHost.querySelector(`[data-node="${CSS.escape(state.selectedNode)}"] .v2-item__ink`);
 }
 
 function inkTargetId() {
-  return state.expanded || state.selectedNode;
+  if (state.expanded) return state.expanded;
+  const node = nodeById(state.selectedNode);
+  if (!node || node.writeMode === "keys" || node.kind === "conclusion") return "";
+  return state.selectedNode;
 }
 
 function pushUndo(id, html) {
@@ -419,6 +441,7 @@ function connect(fromId, toId, socket) {
   setStatus("");
   paintNodes();
   queueSave();
+  if (to.kind === "premiseSet" || to.kind === "hermeneuticSet") void readIntoSet(to, from);
   return true;
 }
 
@@ -436,9 +459,13 @@ function paintNodes() {
   for (const node of state.session?.nodes || []) {
     nodesHost.append(buildNode(node));
   }
+  paintFrames();
   if (state.expanded) showExpand(state.expanded);
   paintDrawRail();
-  requestAnimationFrame(paintWires);
+  requestAnimationFrame(() => {
+    paintFrames();
+    paintWires();
+  });
 }
 
 function bindNodeInk(svg, node) {
@@ -506,7 +533,7 @@ function expandNode(id) {
 
 function showExpand(id) {
   const node = nodeById(id);
-  if (!node) {
+  if (!node || node.kind === "conclusion" || node.writeMode === "keys") {
     hideExpand();
     return;
   }
@@ -554,11 +581,11 @@ function buildNode(node) {
   card.className = "logic-noder__node";
   card.dataset.node = node.id;
   card.dataset.kind = node.kind;
-  if (state.selectedNode === node.id) card.dataset.selected = "";
+  if (state.selectedNodes.includes(node.id)) card.dataset.selected = "";
   card.style.left = `${node.x}px`;
   card.style.top = `${node.y}px`;
   card.addEventListener("pointerdown", (event) => {
-    if (event.target.closest("[data-socket], button, .logic-noder__pad")) return;
+    if (event.target.closest("[data-socket], button, .logic-noder__pad, textarea, input")) return;
     const near = socketAt(event.clientX, event.clientY, 16);
     if (near && near.nodeId === node.id) {
       event.preventDefault();
@@ -566,7 +593,7 @@ function buildNode(node) {
       startLink(event, node, near.kind, near.socket);
       return;
     }
-    selectNode(node.id);
+    selectNode(node.id, event.shiftKey);
   });
 
   const head = document.createElement("header");
@@ -582,27 +609,54 @@ function buildNode(node) {
   drop.innerHTML = '<span class="material-symbols-outlined" aria-hidden="true">delete</span>';
   drop.addEventListener("click", (event) => {
     event.stopPropagation();
-    collectInk();
-    state.session.nodes = state.session.nodes.filter((row) => row.id !== node.id);
-    state.session.wires = state.session.wires.filter((wire) => wire.from !== node.id && wire.to !== node.id);
-    if (state.selectedNode === node.id) state.selectedNode = "";
-    if (state.expanded === node.id) hideExpand();
-    paintNodes();
-    queueSave();
-  });
-  const grow = document.createElement("button");
-  grow.type = "button";
-  grow.className = "logic-noder__icon";
-  grow.title = "Expandir";
-  grow.setAttribute("aria-label", "Expandir");
-  grow.innerHTML = '<span class="material-symbols-outlined" aria-hidden="true">open_in_full</span>';
-  grow.addEventListener("click", (event) => {
-    event.stopPropagation();
-    expandNode(node.id);
+    removeNodes([node.id]);
   });
   const tools = document.createElement("div");
   tools.className = "logic-noder__node-tools";
-  tools.append(grow, drop);
+  if (node.kind === "premise") {
+    const photo = document.createElement("button");
+    photo.type = "button";
+    photo.className = "logic-noder__icon";
+    photo.title = "Añadir imagen";
+    photo.setAttribute("aria-label", "Añadir imagen");
+    photo.innerHTML = '<span class="material-symbols-outlined" aria-hidden="true">image</span>';
+    photo.addEventListener("click", (event) => {
+      event.stopPropagation();
+      imagePickNode = node.id;
+      imagePick.click();
+    });
+    const keys = document.createElement("button");
+    keys.type = "button";
+    keys.className = "logic-noder__icon";
+    const keyboard = node.writeMode === "keys";
+    keys.title = keyboard ? "Escribir a mano" : "Escribir con el teclado";
+    keys.setAttribute("aria-label", keys.title);
+    keys.innerHTML = `<span class="material-symbols-outlined" aria-hidden="true">${keyboard ? "draw" : "keyboard"}</span>`;
+    keys.addEventListener("click", (event) => {
+      event.stopPropagation();
+      collectInk();
+      node.writeMode = keyboard ? "ink" : "keys";
+      if (state.expanded === node.id) hideExpand();
+      paintNodes();
+      queueSave();
+      void refreshSetsFor(node.id);
+    });
+    tools.append(photo, keys);
+  }
+  if (node.kind !== "conclusion" && node.writeMode !== "keys") {
+    const grow = document.createElement("button");
+    grow.type = "button";
+    grow.className = "logic-noder__icon";
+    grow.title = "Expandir";
+    grow.setAttribute("aria-label", "Expandir");
+    grow.innerHTML = '<span class="material-symbols-outlined" aria-hidden="true">open_in_full</span>';
+    grow.addEventListener("click", (event) => {
+      event.stopPropagation();
+      expandNode(node.id);
+    });
+    tools.append(grow);
+  }
+  tools.append(drop);
   head.append(title, tools);
   bindHeaderDrag(head, node, card);
 
@@ -610,8 +664,8 @@ function buildNode(node) {
   body.className = "logic-noder__node-body";
 
   if (node.kind === "conclusion") {
-    body.append(socketEl(node, "in", "premiseSet", "Conjunto de premisas"));
     body.append(socketEl(node, "in", "hermeneuticSet", "Hermeneutic set"));
+    body.append(socketEl(node, "in", "premiseSet", "Conjunto de premisas"));
     body.append(socketEl(node, "in", "statement", "Análisis de enunciado"));
   } else if (node.kind === "premiseSet" || node.kind === "hermeneuticSet") {
     body.append(socketEl(node, "in", "in", "Entrada"));
@@ -620,53 +674,74 @@ function buildNode(node) {
     body.append(socketEl(node, "out", "out", "Salida"));
   }
 
-  const pad = document.createElement("div");
-  pad.className = "logic-noder__pad";
-  const stage = document.createElement("div");
-  stage.className = "logic-noder__stage";
-  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  svg.setAttribute("class", "v2-item__ink");
-  svg.setAttribute("viewBox", `0 0 ${PAD.w} ${PAD.h}`);
-  svg.setAttribute("preserveAspectRatio", "none");
-  if (node.svg) svg.innerHTML = innerSVG(node.svg);
-  stage.append(svg);
-  drawAnswerGuides(stage, PAD, "lines");
-  pad.append(stage);
-  pad.addEventListener("pointerdown", (event) => {
-    const near = socketAt(event.clientX, event.clientY, 14);
-    if (near) {
-      const owner = nodeById(near.nodeId);
-      if (owner) {
-        event.preventDefault();
-        event.stopPropagation();
-        startLink(event, owner, near.kind, near.socket);
-        return;
-      }
-    }
-    selectNode(node.id);
-    event.stopPropagation();
-  });
-  bindNodeInk(svg, node);
-  body.append(pad);
-
-  if (node.kind === "premiseSet") {
-    const order = document.createElement("ol");
-    order.className = "logic-noder__order";
-    state.session.wires.filter((wire) => wire.to === node.id).forEach((wire, index) => {
-      const item = document.createElement("li");
-      item.textContent = `Premisa ${index + 1}`;
-      order.append(item);
+  if (node.kind === "conclusion") {
+    const print = document.createElement("div");
+    print.className = "logic-noder__print";
+    print.dataset.print = "";
+    renderMarkup(print, state.session.generatedConclusion || "");
+    body.append(print);
+  } else if (node.kind === "premise" && node.writeMode === "keys") {
+    const field = document.createElement("textarea");
+    field.className = "logic-noder__keys";
+    field.value = node.text || "";
+    field.rows = 5;
+    field.setAttribute("aria-label", "Texto de la premisa");
+    field.addEventListener("pointerdown", (event) => {
+      event.stopPropagation();
+      selectNode(node.id, event.shiftKey);
     });
-    body.append(order);
+    field.addEventListener("input", () => {
+      node.text = field.value;
+      node.readText = field.value;
+      queueSave();
+      paintSetLists();
+    });
+    field.addEventListener("change", () => void refreshSetsFor(node.id));
+    body.append(field);
+  } else {
+    const pad = document.createElement("div");
+    pad.className = "logic-noder__pad";
+    const stage = document.createElement("div");
+    stage.className = "logic-noder__stage";
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("class", "v2-item__ink");
+    svg.setAttribute("viewBox", `0 0 ${PAD.w} ${PAD.h}`);
+    svg.setAttribute("preserveAspectRatio", "none");
+    if (node.svg) svg.innerHTML = innerSVG(node.svg);
+    stage.append(svg);
+    drawAnswerGuides(stage, PAD, "lines");
+    pad.append(stage);
+    pad.addEventListener("pointerdown", (event) => {
+      const near = socketAt(event.clientX, event.clientY, 14);
+      if (near) {
+        const owner = nodeById(near.nodeId);
+        if (owner) {
+          event.preventDefault();
+          event.stopPropagation();
+          startLink(event, owner, near.kind, near.socket);
+          return;
+        }
+      }
+      selectNode(node.id, event.shiftKey);
+      event.stopPropagation();
+    });
+    bindNodeInk(svg, node);
+    body.append(pad);
+  }
+
+  if (node.kind === "premise" && node.imageKey) {
+    const shot = document.createElement("img");
+    shot.className = "logic-noder__shot";
+    shot.alt = "Imagen de la premisa";
+    shot.src = `/api/logic-noder/sessions/${encodeURIComponent(state.session.id)}/nodes/${encodeURIComponent(node.id)}/image?k=${encodeURIComponent(node.imageKey)}`;
+    body.append(shot);
+  }
+
+  if (node.kind === "premiseSet" || node.kind === "hermeneuticSet") {
+    body.append(setList(node));
   }
 
   if (node.kind === "conclusion") {
-    if (state.session.generatedConclusion) {
-      const gen = document.createElement("p");
-      gen.className = "logic-noder__generated";
-      gen.textContent = state.session.generatedConclusion;
-      body.append(gen);
-    }
     const actions = document.createElement("div");
     actions.className = "logic-noder__actions";
     const genBtn = document.createElement("button");
@@ -705,11 +780,32 @@ function socketEl(node, kind, socket, label) {
   return button;
 }
 
-function selectNode(id) {
-  state.selectedNode = id;
+function selectOnly(id) {
+  state.selectedNodes = id ? [id] : [];
+  state.selectedNode = id || "";
   state.selectedWire = "";
+  paintSelection();
+}
+
+function selectNode(id, additive) {
+  if (additive) {
+    if (state.selectedNodes.includes(id)) {
+      state.selectedNodes = state.selectedNodes.filter((row) => row !== id);
+    } else {
+      state.selectedNodes = state.selectedNodes.concat(id);
+    }
+  } else if (!state.selectedNodes.includes(id)) {
+    state.selectedNodes = [id];
+  }
+  state.selectedNode = state.selectedNodes.includes(id) ? id : (state.selectedNodes[state.selectedNodes.length - 1] || "");
+  state.selectedWire = "";
+  paintSelection();
+  queueSave();
+}
+
+function paintSelection() {
   nodesHost.querySelectorAll(".logic-noder__node").forEach((card) => {
-    if (card.dataset.node === id) card.dataset.selected = "";
+    if (state.selectedNodes.includes(card.dataset.node)) card.dataset.selected = "";
     else delete card.dataset.selected;
   });
   paintDrawRail();
@@ -721,7 +817,12 @@ function bindHeaderDrag(handle, node, card) {
     if (event.target.closest("button")) return;
     event.preventDefault();
     event.stopPropagation();
-    selectNode(node.id);
+    selectNode(node.id, event.shiftKey);
+    const moving = state.selectedNodes.includes(node.id) ? state.selectedNodes.slice() : [node.id];
+    const origins = moving.map((id) => {
+      const row = nodeById(id);
+      return { id, x: row.x, y: row.y };
+    });
     card.style.zIndex = "7";
     handle.setPointerCapture(event.pointerId);
     const worldPt = clientToWorld(event.clientX, event.clientY);
@@ -729,10 +830,19 @@ function bindHeaderDrag(handle, node, card) {
     const grabY = worldPt.y - node.y;
     const move = (ev) => {
       const next = clientToWorld(ev.clientX, ev.clientY);
-      node.x = next.x - grabX;
-      node.y = next.y - grabY;
-      card.style.left = `${node.x}px`;
-      card.style.top = `${node.y}px`;
+      const start = origins.find((item) => item.id === node.id);
+      const dx = next.x - grabX - start.x;
+      const dy = next.y - grabY - start.y;
+      for (const origin of origins) {
+        const row = nodeById(origin.id);
+        const host = nodesHost.querySelector(`[data-node="${CSS.escape(origin.id)}"]`);
+        if (!row || !host) continue;
+        row.x = origin.x + dx;
+        row.y = origin.y + dy;
+        host.style.left = `${row.x}px`;
+        host.style.top = `${row.y}px`;
+      }
+      paintFrames();
       paintWires();
     };
     const up = () => {
@@ -821,7 +931,7 @@ function onBoardWheel(event) {
 }
 
 function onBoardPointerDown(event) {
-  if (event.target.closest(".logic-noder__node, [data-socket], .logic-noder__wire-hit, [data-expand]")) return;
+  if (event.target.closest(".logic-noder__node, .logic-noder__frame, [data-socket], .logic-noder__wire-hit, [data-expand]")) return;
   state.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
   if (state.pointers.size === 2) {
     const pts = [...state.pointers.values()];
@@ -835,10 +945,12 @@ function onBoardPointerDown(event) {
     return;
   }
   if (event.button !== 0 && event.button !== 1) return;
+  state.selectedNodes = [];
   state.selectedNode = "";
   state.selectedWire = "";
   nodesHost.querySelectorAll(".logic-noder__node").forEach((card) => delete card.dataset.selected);
   paintWires();
+  queueSave();
   state.gesture = {
     type: "pan",
     pointerId: event.pointerId,
@@ -966,9 +1078,21 @@ function onKey(event) {
     paintWires();
     return;
   }
-  if ((event.key === "Delete" || event.key === "Backspace") && state.selectedWire) {
+  if (event.key === "Delete" || event.key === "Backspace") {
+    if (state.selectedWire) {
+      event.preventDefault();
+      removeWire(state.selectedWire);
+      return;
+    }
+    if (state.selectedNodes.length) {
+      event.preventDefault();
+      removeNodes(state.selectedNodes.slice());
+    }
+    return;
+  }
+  if ((event.key === "g" || event.key === "G") && !event.ctrlKey && !event.metaKey && !event.altKey) {
     event.preventDefault();
-    removeWire(state.selectedWire);
+    groupSelection();
   }
 }
 
@@ -1040,6 +1164,7 @@ function wirePath(from, to, kind, id, temp) {
         return;
       }
       state.selectedWire = id;
+      state.selectedNodes = [];
       state.selectedNode = "";
       nodesHost.querySelectorAll(".logic-noder__node").forEach((card) => delete card.dataset.selected);
       paintWires();
@@ -1063,21 +1188,33 @@ function graphPayload() {
   return { conclusion, premises, hermeneutics, premiseSet: nodeById(premiseWire.from), hermeneuticSet: nodeById(hermeneuticWire.from), statement: nodeById(statementWire.from) };
 }
 
-async function imagesFor(graph, includeConclusion) {
+function noteLabel(node, title) {
+  const bits = [title];
+  if (node.writeMode === "keys" && node.text) bits.push(`Teclado: ${node.text}`);
+  if (node.readText) bits.push(`Lectura: ${node.readText}`);
+  if (node.imageKey) bits.push("Tiene una imagen adjunta.");
+  return bits.join(". ");
+}
+
+async function imagesFor(graph) {
   const body = new FormData();
   const rows = [];
-  graph.premises.forEach((node, index) => rows.push({ node, label: `Premisa ${index + 1}` }));
-  if (graph.premiseSet) rows.push({ node: graph.premiseSet, label: "Conjunto de premisas" });
-  graph.hermeneutics.forEach((node, index) => rows.push({ node, label: `Condición hermenéutica ${index + 1}` }));
-  if (graph.hermeneuticSet) rows.push({ node: graph.hermeneuticSet, label: "Hermeneutic set" });
-  if (graph.statement) rows.push({ node: graph.statement, label: "Análisis de enunciado" });
-  if (includeConclusion) rows.push({ node: graph.conclusion, label: "Conclusión" });
+  graph.premises.forEach((node, index) => rows.push({ node, label: noteLabel(node, `Premisa ${index + 1}`) }));
+  if (graph.premiseSet) rows.push({ node: graph.premiseSet, label: noteLabel(graph.premiseSet, "Conjunto de premisas") });
+  graph.hermeneutics.forEach((node, index) => rows.push({ node, label: noteLabel(node, `Condición hermenéutica ${index + 1}`) }));
+  if (graph.hermeneuticSet) rows.push({ node: graph.hermeneuticSet, label: noteLabel(graph.hermeneuticSet, "Hermeneutic set") });
+  if (graph.statement) rows.push({ node: graph.statement, label: noteLabel(graph.statement, "Análisis de enunciado") });
   for (const row of rows) {
+    body.append("label", row.label);
+    if (row.node.writeMode === "keys") continue;
     const svg = row.node.svg || `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${PAD.w} ${PAD.h}"></svg>`;
     const blob = await cropSVG(svg, PAD);
     if (!blob) throw new Error("No se pudo leer un recuadro.");
-    body.append("label", row.label);
     body.append("image", blob, "nodo.png");
+    if (row.node.imageKey) {
+      const shot = await fetch(`/api/logic-noder/sessions/${encodeURIComponent(state.session.id)}/nodes/${encodeURIComponent(row.node.id)}/image`, { credentials: "include" });
+      if (shot.ok) body.append("image", await shot.blob(), "nota.webp");
+    }
   }
   return body;
 }
@@ -1091,7 +1228,7 @@ async function runConclude() {
   setStatus("Generando la conclusión…");
   await saveSession();
   try {
-    const body = await imagesFor(graph, false);
+    const body = await imagesFor(graph);
     const res = await apiSend(`/logic-noder/sessions/${encodeURIComponent(state.session.id)}/conclude`, {
       method: "POST",
       body,
@@ -1120,7 +1257,7 @@ async function runAnalyze() {
   setStatus("Analizando el argumento…");
   await saveSession();
   try {
-    const body = await imagesFor(graph, true);
+    const body = await imagesFor(graph);
     const res = await apiSend(`/logic-noder/sessions/${encodeURIComponent(state.session.id)}/analyze`, {
       method: "POST",
       body,
@@ -1140,6 +1277,273 @@ async function runAnalyze() {
     setStatus("");
     apiFail(err.message || "No se pudo analizar el argumento.");
   }
+}
+
+function removeNodes(ids) {
+  if (!state.session || !ids.length) return;
+  collectInk();
+  const drop = new Set(ids);
+  state.session.nodes = state.session.nodes.filter((row) => !drop.has(row.id));
+  state.session.wires = state.session.wires.filter((wire) => !drop.has(wire.from) && !drop.has(wire.to));
+  state.session.frames = (state.session.frames || []).map((frame) => ({
+    ...frame,
+    nodes: frame.nodes.filter((id) => !drop.has(id)),
+  })).filter((frame) => frame.nodes.length);
+  state.selectedNodes = state.selectedNodes.filter((id) => !drop.has(id));
+  state.selectedNode = state.selectedNodes[state.selectedNodes.length - 1] || "";
+  if (drop.has(state.expanded)) hideExpand();
+  paintNodes();
+  queueSave();
+}
+
+function groupSelection() {
+  if (!state.session || state.selectedNodes.length < 1) return;
+  const nodes = state.selectedNodes.filter((id) => nodeById(id));
+  if (!nodes.length) return;
+  state.session.frames = state.session.frames || [];
+  state.session.frames.push({ id: uid(), name: "Marco", nodes });
+  paintFrames();
+  queueSave();
+}
+
+function frameBox(frame) {
+  let left = Infinity;
+  let top = Infinity;
+  let right = -Infinity;
+  let bottom = -Infinity;
+  for (const id of frame.nodes) {
+    const card = nodesHost.querySelector(`[data-node="${CSS.escape(id)}"]`);
+    const node = nodeById(id);
+    if (!card || !node) continue;
+    left = Math.min(left, node.x);
+    top = Math.min(top, node.y);
+    right = Math.max(right, node.x + card.offsetWidth);
+    bottom = Math.max(bottom, node.y + card.offsetHeight);
+  }
+  if (!Number.isFinite(left)) return null;
+  return { left: left - 28, top: top - 46, width: right - left + 56, height: bottom - top + 74 };
+}
+
+function paintFrames() {
+  if (!framesHost) return;
+  framesHost.replaceChildren();
+  for (const frame of state.session?.frames || []) {
+    const box = frameBox(frame);
+    if (!box) continue;
+    const el = document.createElement("section");
+    el.className = "logic-noder__frame";
+    el.dataset.frame = frame.id;
+    el.style.left = `${box.left}px`;
+    el.style.top = `${box.top}px`;
+    el.style.width = `${box.width}px`;
+    el.style.height = `${box.height}px`;
+    const name = document.createElement("input");
+    name.className = "logic-noder__frame-name";
+    name.value = frame.name || "Marco";
+    name.setAttribute("aria-label", "Nombre del marco");
+    name.addEventListener("pointerdown", (event) => event.stopPropagation());
+    name.addEventListener("input", () => {
+      frame.name = name.value;
+      queueSave();
+    });
+    el.append(name);
+    bindFrameDrag(el, frame);
+    framesHost.append(el);
+  }
+}
+
+function bindFrameDrag(handle, frame) {
+  handle.addEventListener("pointerdown", (event) => {
+    if (event.target.closest("input")) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const members = frame.nodes.map((id) => nodeById(id)).filter(Boolean);
+    const origins = members.map((node) => ({ id: node.id, x: node.x, y: node.y }));
+    handle.setPointerCapture(event.pointerId);
+    const start = clientToWorld(event.clientX, event.clientY);
+    const move = (ev) => {
+      const next = clientToWorld(ev.clientX, ev.clientY);
+      const dx = next.x - start.x;
+      const dy = next.y - start.y;
+      for (const origin of origins) {
+        const row = nodeById(origin.id);
+        const host = nodesHost.querySelector(`[data-node="${CSS.escape(origin.id)}"]`);
+        if (!row || !host) continue;
+        row.x = origin.x + dx;
+        row.y = origin.y + dy;
+        host.style.left = `${row.x}px`;
+        host.style.top = `${row.y}px`;
+      }
+      paintFrames();
+      paintWires();
+    };
+    const up = () => {
+      handle.removeEventListener("pointermove", move);
+      handle.removeEventListener("pointerup", up);
+      handle.removeEventListener("pointercancel", up);
+      queueSave();
+    };
+    handle.addEventListener("pointermove", move);
+    handle.addEventListener("pointerup", up);
+    handle.addEventListener("pointercancel", up);
+  });
+}
+
+function setList(node) {
+  const order = document.createElement("ul");
+  order.className = "logic-noder__order";
+  order.dataset.setList = node.id;
+  const wires = state.session.wires.filter((wire) => wire.to === node.id);
+  wires.forEach((wire, index) => {
+    const from = nodeById(wire.from);
+    const item = document.createElement("li");
+    const fallback = node.kind === "hermeneuticSet" ? `Condición ${index + 1}` : `Premisa ${index + 1}`;
+    item.textContent = (from?.readText || from?.text || "").trim() || fallback;
+    order.append(item);
+  });
+  return order;
+}
+
+function paintSetLists() {
+  for (const node of state.session?.nodes || []) {
+    if (node.kind !== "premiseSet" && node.kind !== "hermeneuticSet") continue;
+    const current = nodesHost.querySelector(`[data-set-list="${CSS.escape(node.id)}"]`);
+    if (current) current.replaceWith(setList(node));
+  }
+}
+
+async function noteImages(node) {
+  const images = [];
+  if (node.writeMode !== "keys") {
+    const svg = node.svg || `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${PAD.w} ${PAD.h}"></svg>`;
+    const blob = await cropSVG(svg, PAD);
+    if (blob) images.push(blob);
+  }
+  if (node.imageKey) {
+    const shot = await fetch(`/api/logic-noder/sessions/${encodeURIComponent(state.session.id)}/nodes/${encodeURIComponent(node.id)}/image`, { credentials: "include" });
+    if (shot.ok) images.push(await shot.blob());
+  }
+  return images;
+}
+
+async function readNote(node) {
+  if (node.writeMode === "keys" && (node.text || "").trim()) {
+    node.readText = node.text.trim();
+    return node.readText;
+  }
+  const body = new FormData();
+  if ((node.text || "").trim()) body.append("text", node.text.trim());
+  const images = await noteImages(node);
+  images.forEach((blob, index) => body.append("image", blob, `nota-${index}.png`));
+  if (![...body.keys()].length) {
+    node.readText = "";
+    return "";
+  }
+  const res = await apiSend(`/logic-noder/sessions/${encodeURIComponent(state.session.id)}/read`, {
+    method: "POST",
+    body,
+    timeoutMs: 120000,
+  });
+  if (res.status !== 200) {
+    node.readText = (node.text || "").trim();
+    return node.readText;
+  }
+  node.readText = res.data.text || "";
+  return node.readText;
+}
+
+async function readIntoSet(setNode, note) {
+  setStatus("Leyendo la nota…");
+  await readNote(note);
+  paintSetLists();
+  queueSave();
+  setStatus("");
+}
+
+async function refreshSetsFor(noteId) {
+  const sets = (state.session?.wires || []).filter((wire) => wire.from === noteId).map((wire) => nodeById(wire.to)).filter((node) => node && (node.kind === "premiseSet" || node.kind === "hermeneuticSet"));
+  for (const setNode of sets) {
+    const note = nodeById(noteId);
+    if (note) await readIntoSet(setNode, note);
+  }
+}
+
+function renderMarkup(host, source) {
+  host.replaceChildren();
+  const text = String(source || "").trim();
+  if (!text) {
+    const empty = document.createElement("p");
+    empty.textContent = "La conclusión aparece aquí.";
+    host.append(empty);
+    return;
+  }
+  const lines = text.split(/\n/);
+  let list = null;
+  for (const raw of lines) {
+    const line = raw.trimEnd();
+    const bullet = line.match(/^\s*[-*]\s+(.*)$/);
+    if (bullet) {
+      if (!list) {
+        list = document.createElement("ul");
+        host.append(list);
+      }
+      const item = document.createElement("li");
+      fillInline(item, bullet[1]);
+      list.append(item);
+      continue;
+    }
+    list = null;
+    if (!line.trim()) continue;
+    const heading = line.match(/^#{1,3}\s+(.*)$/);
+    const block = document.createElement(heading ? "p" : "p");
+    if (heading) block.className = "logic-noder__print-head";
+    fillInline(block, heading ? heading[1] : line);
+    host.append(block);
+  }
+}
+
+function fillInline(host, text) {
+  const parts = String(text).split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g);
+  for (const part of parts) {
+    if (part.startsWith("**") && part.endsWith("**")) {
+      const strong = document.createElement("strong");
+      strong.textContent = part.slice(2, -2);
+      host.append(strong);
+    } else if (part.startsWith("*") && part.endsWith("*") && part.length > 2) {
+      const em = document.createElement("em");
+      em.textContent = part.slice(1, -1);
+      host.append(em);
+    } else if (part) {
+      host.append(document.createTextNode(part));
+    }
+  }
+}
+
+imagePick.addEventListener("change", () => void uploadPremiseImage());
+
+async function uploadPremiseImage() {
+  const file = imagePick.files && imagePick.files[0];
+  const node = nodeById(imagePickNode);
+  imagePick.value = "";
+  imagePickNode = "";
+  if (!file || !node || !state.session) return;
+  const body = new FormData();
+  body.append("image", file, file.name);
+  setStatus("Guardando la imagen…");
+  const res = await apiSend(`/logic-noder/sessions/${encodeURIComponent(state.session.id)}/nodes/${encodeURIComponent(node.id)}/image`, {
+    method: "POST",
+    body,
+  });
+  if (res.status !== 200) {
+    setStatus("");
+    apiFail(res.data?.message || "No se pudo guardar la imagen.");
+    return;
+  }
+  node.imageKey = res.data.imageKey || "";
+  paintNodes();
+  queueSave();
+  setStatus("");
+  void refreshSetsFor(node.id);
 }
 
 function railButton(title, onClick, opts = {}) {

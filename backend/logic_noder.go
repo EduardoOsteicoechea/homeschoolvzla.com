@@ -24,17 +24,28 @@ const (
 	logicNoderMaxInputs   = 40
 	logicNoderMaxSVG      = 400000
 	logicNoderMaxText     = 4000
+	logicNoderMaxFrames   = 40
 	logicNoderPadW        = 80.0
 	logicNoderPadH        = 36.0
 )
 
 type logicNoderNode struct {
-	ID    string  `json:"id" bson:"id"`
-	Kind  string  `json:"kind" bson:"kind"`
-	X     float64 `json:"x" bson:"x"`
-	Y     float64 `json:"y" bson:"y"`
-	SVG   string  `json:"svg" bson:"svg"`
-	Title string  `json:"title,omitempty" bson:"title,omitempty"`
+	ID        string  `json:"id" bson:"id"`
+	Kind      string  `json:"kind" bson:"kind"`
+	X         float64 `json:"x" bson:"x"`
+	Y         float64 `json:"y" bson:"y"`
+	SVG       string  `json:"svg" bson:"svg"`
+	Title     string  `json:"title,omitempty" bson:"title,omitempty"`
+	WriteMode string  `json:"writeMode,omitempty" bson:"writeMode,omitempty"`
+	Text      string  `json:"text,omitempty" bson:"text,omitempty"`
+	ImageKey  string  `json:"imageKey,omitempty" bson:"imageKey,omitempty"`
+	ReadText  string  `json:"readText,omitempty" bson:"readText,omitempty"`
+}
+
+type logicNoderFrame struct {
+	ID    string   `json:"id" bson:"id"`
+	Name  string   `json:"name" bson:"name"`
+	Nodes []string `json:"nodes" bson:"nodes"`
 }
 
 type logicNoderWire struct {
@@ -44,17 +55,19 @@ type logicNoderWire struct {
 }
 
 type logicNoderSession struct {
-	ID                  string           `json:"id" bson:"_id"`
-	UserID              string           `json:"-" bson:"userId"`
-	Title               string           `json:"title" bson:"title"`
-	Nodes               []logicNoderNode `json:"nodes" bson:"nodes"`
-	Wires               []logicNoderWire `json:"wires" bson:"wires"`
-	Inputs              []string         `json:"inputs" bson:"inputs"`
-	GeneratedConclusion string           `json:"generatedConclusion" bson:"generatedConclusion"`
-	Score               *int             `json:"score" bson:"score"`
-	Reasoning           string           `json:"reasoning,omitempty" bson:"reasoning,omitempty"`
-	CreatedAt           time.Time        `json:"createdAt" bson:"createdAt"`
-	UpdatedAt           time.Time        `json:"updatedAt" bson:"updatedAt"`
+	ID                  string            `json:"id" bson:"_id"`
+	UserID              string            `json:"-" bson:"userId"`
+	Title               string            `json:"title" bson:"title"`
+	Nodes               []logicNoderNode  `json:"nodes" bson:"nodes"`
+	Wires               []logicNoderWire  `json:"wires" bson:"wires"`
+	Frames              []logicNoderFrame `json:"frames" bson:"frames"`
+	Selected            []string          `json:"selected" bson:"selected"`
+	Inputs              []string          `json:"inputs" bson:"inputs"`
+	GeneratedConclusion string            `json:"generatedConclusion" bson:"generatedConclusion"`
+	Score               *int              `json:"score" bson:"score"`
+	Reasoning           string            `json:"reasoning,omitempty" bson:"reasoning,omitempty"`
+	CreatedAt           time.Time         `json:"createdAt" bson:"createdAt"`
+	UpdatedAt           time.Time         `json:"updatedAt" bson:"updatedAt"`
 }
 
 type logicNoderSessionSummary struct {
@@ -124,7 +137,7 @@ func sanitizeLogicNoderSession(in logicNoderSession) (logicNoderSession, error) 
 		}
 		out.Score = &score
 	}
-	if len(in.Nodes) > logicNoderMaxNodes || len(in.Wires) > logicNoderMaxWires || len(in.Inputs) > logicNoderMaxInputs {
+	if len(in.Nodes) > logicNoderMaxNodes || len(in.Wires) > logicNoderMaxWires || len(in.Inputs) > logicNoderMaxInputs || len(in.Frames) > logicNoderMaxFrames {
 		return out, fmt.Errorf("limit")
 	}
 	seen := map[string]logicNoderNode{}
@@ -142,13 +155,25 @@ func sanitizeLogicNoderSession(in logicNoderSession) (logicNoderSession, error) 
 		if len(svg) > logicNoderMaxSVG {
 			return out, fmt.Errorf("svg")
 		}
+		mode := strings.TrimSpace(node.WriteMode)
+		if mode != "keys" {
+			mode = "ink"
+		}
+		imageKey := strings.TrimSpace(node.ImageKey)
+		if imageKey != "" && !validS3ObjectKey(imageKey) {
+			return out, fmt.Errorf("image")
+		}
 		clean := logicNoderNode{
-			ID:    node.ID,
-			Kind:  node.Kind,
-			X:     node.X,
-			Y:     node.Y,
-			SVG:   svg,
-			Title: clipLogicNoderText(node.Title, 80),
+			ID:        node.ID,
+			Kind:      node.Kind,
+			X:         node.X,
+			Y:         node.Y,
+			SVG:       svg,
+			Title:     clipLogicNoderText(node.Title, 80),
+			WriteMode: mode,
+			Text:      clipLogicNoderText(node.Text, logicNoderMaxText),
+			ImageKey:  imageKey,
+			ReadText:  clipLogicNoderText(node.ReadText, logicNoderMaxText),
 		}
 		seen[node.ID] = clean
 		out.Nodes = append(out.Nodes, clean)
@@ -173,6 +198,38 @@ func sanitizeLogicNoderSession(in logicNoderSession) (logicNoderSession, error) 
 		text := clipLogicNoderText(input, 500)
 		out.Inputs = append(out.Inputs, text)
 	}
+	frameSeen := map[string]bool{}
+	for _, frame := range in.Frames {
+		if !logicNoderIDOK(frame.ID) || frameSeen[frame.ID] {
+			return out, fmt.Errorf("frame")
+		}
+		members := []string{}
+		memberSeen := map[string]bool{}
+		for _, id := range frame.Nodes {
+			if _, ok := seen[id]; !ok || memberSeen[id] {
+				continue
+			}
+			memberSeen[id] = true
+			members = append(members, id)
+		}
+		if len(members) == 0 {
+			continue
+		}
+		frameSeen[frame.ID] = true
+		name := clipLogicNoderText(frame.Name, 80)
+		if name == "" {
+			name = "Marco"
+		}
+		out.Frames = append(out.Frames, logicNoderFrame{ID: frame.ID, Name: name, Nodes: members})
+	}
+	selectedSeen := map[string]bool{}
+	for _, id := range in.Selected {
+		if _, ok := seen[id]; !ok || selectedSeen[id] {
+			continue
+		}
+		selectedSeen[id] = true
+		out.Selected = append(out.Selected, id)
+	}
 	if out.Nodes == nil {
 		out.Nodes = []logicNoderNode{}
 	}
@@ -181,6 +238,12 @@ func sanitizeLogicNoderSession(in logicNoderSession) (logicNoderSession, error) 
 	}
 	if out.Inputs == nil {
 		out.Inputs = []string{}
+	}
+	if out.Frames == nil {
+		out.Frames = []logicNoderFrame{}
+	}
+	if out.Selected == nil {
+		out.Selected = []string{}
 	}
 	return out, nil
 }
@@ -276,6 +339,8 @@ func (a *App) createLogicNoderSessionHandler(w http.ResponseWriter, r *http.Requ
 		Title:     "Sesión " + now.Format("2006-01-02 15:04"),
 		Nodes:     []logicNoderNode{},
 		Wires:     []logicNoderWire{},
+		Frames:    []logicNoderFrame{},
+		Selected:  []string{},
 		Inputs:    []string{},
 		CreatedAt: now,
 		UpdatedAt: now,
@@ -338,6 +403,12 @@ func (a *App) putLogicNoderSessionHandler(w http.ResponseWriter, r *http.Request
 		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
 		return
 	}
+	for _, node := range clean.Nodes {
+		if node.ImageKey != "" && !logicNoderImageKeyOK(user.ID, id, node.ID, node.ImageKey) {
+			a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
+			return
+		}
+	}
 	ctx, cancel := context.WithTimeout(r.Context(), 8*time.Second)
 	defer cancel()
 	now := time.Now().UTC()
@@ -345,6 +416,8 @@ func (a *App) putLogicNoderSessionHandler(w http.ResponseWriter, r *http.Request
 		"title":               clean.Title,
 		"nodes":               clean.Nodes,
 		"wires":               clean.Wires,
+		"frames":              clean.Frames,
+		"selected":            clean.Selected,
 		"inputs":              clean.Inputs,
 		"generatedConclusion": clean.GeneratedConclusion,
 		"score":               clean.Score,
@@ -382,8 +455,8 @@ func logicNoderExtractJSON(text string) string {
 
 func logicNoderSystem(inputs []string, task string) string {
 	var b strings.Builder
-	b.WriteString("Eres el analista de Logic Noder. Lees la letra manuscrita de cada recuadro. ")
-	b.WriteString("Las premisas, las condiciones hermenéuticas, el enunciado a analizar y la conclusión se escriben a mano. ")
+	b.WriteString("Eres el analista de Logic Noder. Lees la letra manuscrita, el texto de teclado y las imágenes de cada nota. ")
+	b.WriteString("Las premisas pueden ir a mano, con una imagen o escritas con el teclado. Las condiciones hermenéuticas y el enunciado se escriben a mano. La conclusión se imprime como texto. ")
 	b.WriteString("Respondes en español. Devuelves solo un objeto JSON, sin markdown.\n")
 	b.WriteString(task)
 	kept := 0
@@ -531,13 +604,36 @@ func logicNoderReadyGraph(doc logicNoderSession) (logicNoderGraph, error) {
 
 func logicNoderPromptLabels(labels []string, images [][]byte) string {
 	var b strings.Builder
-	b.WriteString("Cada imagen es un recuadro de escritura a mano, en el mismo orden.\n")
-	for i := range images {
-		label := fmt.Sprintf("Recuadro %d", i+1)
-		if i < len(labels) && strings.TrimSpace(labels[i]) != "" {
-			label = strings.TrimSpace(labels[i])
+	b.WriteString("Cada nota puede traer texto de teclado, escritura a mano o una imagen.\n")
+	for i, label := range labels {
+		text := strings.TrimSpace(label)
+		if text == "" {
+			text = fmt.Sprintf("Nota %d", i+1)
 		}
-		fmt.Fprintf(&b, "- Imagen %d: %s\n", i+1, label)
+		fmt.Fprintf(&b, "- Nota %d: %s\n", i+1, text)
+	}
+	for i := range images {
+		fmt.Fprintf(&b, "- Imagen %d\n", i+1)
+	}
+	return b.String()
+}
+
+func logicNoderSavedNotes(doc logicNoderSession) string {
+	var b strings.Builder
+	for _, node := range doc.Nodes {
+		text := strings.TrimSpace(node.Text)
+		read := strings.TrimSpace(node.ReadText)
+		if text == "" && read == "" {
+			continue
+		}
+		fmt.Fprintf(&b, "%s", node.Title)
+		if text != "" {
+			fmt.Fprintf(&b, ". Teclado: %s", text)
+		}
+		if read != "" {
+			fmt.Fprintf(&b, ". Lectura: %s", read)
+		}
+		b.WriteByte('\n')
 	}
 	return b.String()
 }
@@ -566,9 +662,10 @@ func (a *App) postLogicNoderConcludeHandler(w http.ResponseWriter, r *http.Reque
 		return
 	}
 	system := logicNoderSystem(doc.Inputs, `Tarea: genera una conclusión que analice el enunciado escrito en el recuadro de análisis de enunciado, a la luz del conjunto de premisas y del conjunto hermenéutico.
-Forma: {"conclusion":"la conclusión en una o más oraciones"}
+Forma: {"conclusion":"la conclusión en markdown, con párrafos, listas o negritas si ayudan a leerla"}
 El enunciado es la premisa que se juzga. La conclusión dice si ese enunciado se sostiene, y cómo, según las premisas y las condiciones hermenéuticas. No inventes una premisa que no esté escrita.`)
 	prompt := logicNoderPromptLabels(labels, images)
+	prompt += logicNoderSavedNotes(*doc)
 	prompt += fmt.Sprintf("Premisas en orden: %d. Condiciones hermenéuticas: %d. El análisis de enunciado es el recuadro que se juzga a la luz de esas premisas y de esas condiciones.\n", len(graph.Premises), len(graph.Hermeneutics))
 	if text := strings.TrimSpace(doc.GeneratedConclusion); text != "" {
 		prompt += "Conclusión generada antes: " + text + "\n"
@@ -621,13 +718,14 @@ func (a *App) postLogicNoderAnalyzeHandler(w http.ResponseWriter, r *http.Reques
 		a.writeSafeError(w, r, http.StatusBadRequest, "invalid_request")
 		return
 	}
-	system := logicNoderSystem(doc.Inputs, `Tarea: analiza el enunciado escrito en el recuadro de análisis de enunciado, a la luz del conjunto de premisas y del conjunto hermenéutico, y también la conclusión. Califica la solidez de ese juicio de 0 a 100.
+	system := logicNoderSystem(doc.Inputs, `Tarea: analiza el enunciado escrito en el recuadro de análisis de enunciado, a la luz del conjunto de premisas y del conjunto hermenéutico, y también la conclusión impresa. Califica la solidez de ese juicio de 0 a 100.
 Forma: {"score":0,"reasoning":"por qué quedó ese puntaje"}
 El enunciado es la premisa que se juzga. score es un entero de 0 a 100. 100 solo si el enunciado y la conclusión se sostienen a la luz de las premisas y de las condiciones hermenéuticas. reasoning no puede quedar vacío.`)
 	prompt := logicNoderPromptLabels(labels, images)
+	prompt += logicNoderSavedNotes(*doc)
 	prompt += fmt.Sprintf("Premisas en orden: %d. Condiciones hermenéuticas: %d. El análisis de enunciado es el recuadro que se juzga a la luz de esas premisas y de esas condiciones.\n", len(graph.Premises), len(graph.Hermeneutics))
 	if text := strings.TrimSpace(doc.GeneratedConclusion); text != "" {
-		prompt += "Conclusión generada: " + text + "\n"
+		prompt += "Conclusión impresa: " + text + "\n"
 	}
 	raw, err := askReviewImages(r.Context(), "logic-noder-analyze", system, prompt, images, 800)
 	if err != nil {

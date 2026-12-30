@@ -10441,11 +10441,43 @@ body[data-page="logic-noder"] main {
   cursor: pointer;
 }
 
+.logic-noder__frames,
 .logic-noder__nodes {
-  position: relative;
-  z-index: 3;
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
+}
+
+.logic-noder__frames {
+  z-index: 1;
+}
+
+.logic-noder__nodes {
+  z-index: 3;
+}
+
+.logic-noder__frame {
+  position: absolute;
+  z-index: 1;
+  box-sizing: border-box;
+  border: 2px solid #3d8f4a;
+  border-radius: var(--border-radius);
+  background: rgb(46 110 58 / 0.42);
+  cursor: grab;
+}
+
+.logic-noder__frame-name {
+  display: block;
+  width: calc(100% - 1.2rem);
+  margin: 0.35rem 0.6rem 0;
+  padding: var(--control-padding-block) var(--control-padding-inline);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--border-radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
 }
 
 .logic-noder__node {
@@ -10547,11 +10579,11 @@ body[data-page="logic-noder"] main {
   top: 0.72rem;
 }
 
-.logic-noder__node[data-kind="conclusion"] .logic-noder__socket[data-slot="premiseSet"] {
+.logic-noder__node[data-kind="conclusion"] .logic-noder__socket[data-slot="hermeneuticSet"] {
   top: 0.7rem;
 }
 
-.logic-noder__node[data-kind="conclusion"] .logic-noder__socket[data-slot="hermeneuticSet"] {
+.logic-noder__node[data-kind="conclusion"] .logic-noder__socket[data-slot="premiseSet"] {
   top: 2.15rem;
 }
 
@@ -10559,8 +10591,43 @@ body[data-page="logic-noder"] main {
   top: 3.6rem;
 }
 
-.logic-noder__node[data-kind="conclusion"] .logic-noder__pad {
+.logic-noder__print {
+  min-height: 7.4rem;
   margin-top: 3.05rem;
+  padding: var(--space-padding);
+  border: 1px dashed #ccc;
+  background: #ffffff;
+  color: #1a1a1a;
+  font-size: var(--font-size-sm);
+}
+
+.logic-noder__print p,
+.logic-noder__print ul {
+  margin: 0 0 0.4rem;
+}
+
+.logic-noder__print-head {
+  font-weight: 650;
+}
+
+.logic-noder__keys {
+  width: 100%;
+  min-height: var(--textarea-min-height);
+  padding: var(--control-padding-block) var(--control-padding-inline);
+  border: 1px dashed #ccc;
+  background: #ffffff;
+  color: #1a1a1a;
+  font: inherit;
+  font-size: var(--font-size-md);
+  resize: vertical;
+}
+
+.logic-noder__shot {
+  display: block;
+  width: 100%;
+  max-height: 8rem;
+  object-fit: contain;
+  background: #ffffff;
 }
 
 .logic-noder__pad {
@@ -10592,7 +10659,8 @@ body[data-page="logic-noder"] main {
   margin: 0;
   padding-left: 1.25rem;
   font-size: var(--font-size-xs);
-  color: #b0b0b0;
+  color: #e6e6e6;
+  overflow-wrap: anywhere;
 }
 
 .logic-noder__actions {
